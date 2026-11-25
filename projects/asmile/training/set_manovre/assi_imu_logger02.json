@@ -1,0 +1,2201 @@
+{
+ "unita": "logger02",
+ "scheda": "A (MPU6050, camera SINISTRA)",
+ "creato": "assi_imu_logger02.py",
+ "data": "2026-11-25",
+ "convenzione": "v_bici = R_imu_to_bici @ v_imu; bici ISO 8855: x avanti, y sinistra, z su; imbardata + = curva a SINISTRA, frenata = accelerazione x NEGATIVA. Accelerometro in g (da fermo legge +1 g verso l'alto), giroscopio in dps meno bias.",
+ "R_imu_to_bici": [
+  [
+   0.04884,
+   -0.04729,
+   -0.99769
+  ],
+  [
+   0.07915,
+   0.99592,
+   -0.04333
+  ],
+  [
+   0.99567,
+   -0.07685,
+   0.05239
+  ]
+ ],
+ "lettura_assi": {
+  "bici_avanti": "-0.998*imu_z",
+  "bici_sinistra": "+0.079*imu_x +0.996*imu_y",
+  "bici_su": "+0.996*imu_x -0.077*imu_y +0.052*imu_z"
+ },
+ "R_imu_to_cam_rett_sx": [
+  [
+   -0.02523,
+   -0.99968,
+   0.00278
+  ],
+  [
+   -0.99704,
+   0.02496,
+   -0.07268
+  ],
+  [
+   0.07259,
+   -0.0046,
+   -0.99735
+  ]
+ ],
+ "confronto_con_v5_23nov_deg": 2.46,
+ "offset_temporale_s": {
+  "valore": -0.0112,
+  "sd_fra_sessioni": 0.0073,
+  "definizione": "t_imu = t_video + offset (stesso orologio della A): lo stesso evento ha timestamp IMU = timestamp fotogramma + offset; offset<0 = timestamp IMU in anticipo",
+  "per_sessione_min_max": [
+   -0.0286,
+   -0.0054
+  ]
+ },
+ "sessioni_usate": [
+  "20261123_101737",
+  "20261123_134617",
+  "20261123_161114",
+  "20261123_170000",
+  "20261124_143247",
+  "20261124_162459",
+  "20261125_104924"
+ ],
+ "sessioni_usate_avanti": [
+  "20261123_102027",
+  "20261123_134617",
+  "20261124_143247",
+  "20261124_162459"
+ ],
+ "stabilita_fra_sessioni_deg": {
+  "imu_cam_max": 0.93,
+  "imu_bici_max": 10.46,
+  "solo_asse_avanti_max": 2.092113592835395,
+  "solo_asse_su_max": 10.441901666476774,
+  "nota": "l'asse avanti e' stabile; lo scarto totale e' soprattutto il ROLLIO (verticale dalle soste: bici inclinata sul cavalletto)"
+ },
+ "sessioni": [
+  {
+   "sessione": "20261120_231733",
+   "secondi_fermi": 325,
+   "bias_gyro_dps": [
+    -1.089,
+    1.103,
+    -0.917
+   ],
+   "n_soste": 30,
+   "modulo_g_fermo": 1.027,
+   "verticale_imu": [
+    0.9853,
+    -0.0987,
+    -0.1394
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 99.92,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 0.59,
+    "p90": 99.09
+   },
+   "offset_grezzo_s": -0.022,
+   "corr_norme": 0.406,
+   "kabsch_n": 1380,
+   "kabsch_residuo_mediano_dps": 15.114,
+   "avanti_cam": [
+    -0.1487,
+    0.3488,
+    0.9253
+   ],
+   "avanti_n": 1073,
+   "avanti_n_stereo": 0,
+   "avanti_dispersione_deg": {
+    "mediana": 86.0,
+    "p90": 136.04
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": 12.96,
+    "asse_ottico_a_destra_dell_avanti_deg": 6.88,
+    "rollio_camera_deg": 4.88
+   },
+   "offset_s": -0.0255,
+   "offset_sd_s": 0.0058,
+   "corr_imbardata": 0.406,
+   "imbardata": {
+    "n_curve_oltre_5dps": 1358,
+    "stesso_segno_frazione": 0.647,
+    "guadagno_visione_su_giro": 0.819
+   },
+   "controllo_espansione": {
+    "n": 0,
+    "frazione_espansione_positiva": NaN,
+    "frazione_cz_positivo": NaN
+   },
+   "meta": {
+    "sessione_A": "20261120_231733",
+    "sessione_B": "20261120_230812",
+    "calib": "calib_logger02.CANDIDATO_v2_20261123.json",
+    "calib_nota": "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato",
+    "size": "(1280, 720)",
+    "f": "1236.2576945462931",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "237",
+    "fotogrammi": "11684"
+   },
+   "R_imu_to_bici": [
+    [
+     -0.12433,
+     0.1452,
+     -0.98156
+    ],
+    [
+     0.1171,
+     0.98447,
+     0.13079
+    ],
+    [
+     0.98531,
+     -0.09868,
+     -0.1394
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.01662,
+     -0.99985,
+     -0.00496
+    ],
+    [
+     -0.99607,
+     0.01699,
+     -0.08692
+    ],
+    [
+     0.08699,
+     0.0035,
+     -0.9962
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 1.05,
+   "scarto_da_globale_imu_bici_deg": 15.01,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261121_085224",
+   "secondi_fermi": 309,
+   "bias_gyro_dps": [
+    -1.12,
+    0.709,
+    -0.989
+   ],
+   "n_soste": 9,
+   "modulo_g_fermo": 1.0491,
+   "verticale_imu": [
+    0.9487,
+    -0.019,
+    0.3155
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 47.58,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 0.04,
+    "p90": 8.1
+   },
+   "offset_grezzo_s": -0.014,
+   "corr_norme": 0.579,
+   "kabsch_n": 701,
+   "kabsch_residuo_mediano_dps": 15.833,
+   "avanti_cam": [
+    0.7936,
+    0.4702,
+    0.3861
+   ],
+   "avanti_n": 461,
+   "avanti_n_stereo": 0,
+   "avanti_dispersione_deg": {
+    "mediana": 70.5,
+    "p90": 127.8
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -14.11,
+    "asse_ottico_a_destra_dell_avanti_deg": -71.85,
+    "rollio_camera_deg": 0.37
+   },
+   "offset_s": -0.0075,
+   "offset_sd_s": 0.0111,
+   "corr_imbardata": 0.608,
+   "imbardata": {
+    "n_curve_oltre_5dps": 700,
+    "stesso_segno_frazione": 0.791,
+    "guadagno_visione_su_giro": 0.881
+   },
+   "controllo_espansione": {
+    "n": 0,
+    "frazione_espansione_positiva": NaN,
+    "frazione_cz_positivo": NaN
+   },
+   "meta": {
+    "sessione_A": "20261121_085224",
+    "sessione_B": "None",
+    "calib": "calib_logger02.CANDIDATO_v2_20261123.json",
+    "calib_nota": "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato",
+    "size": "(1280, 720)",
+    "f": "1236.2576945462931",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "56",
+    "fotogrammi": "3638"
+   },
+   "R_imu_to_bici": [
+    [
+     0.08902,
+     -0.94169,
+     -0.32448
+    ],
+    [
+     0.30331,
+     0.33593,
+     -0.89171
+    ],
+    [
+     0.94872,
+     -0.01904,
+     0.31553
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.00338,
+     -0.99954,
+     -0.03013
+    ],
+    [
+     -0.99716,
+     0.00564,
+     -0.07506
+    ],
+    [
+     0.07519,
+     0.02979,
+     -0.99672
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 2.27,
+   "scarto_da_globale_imu_bici_deg": 68.52,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261123_091531",
+   "secondi_fermi": 368,
+   "bias_gyro_dps": [
+    -0.993,
+    0.692,
+    -0.971
+   ],
+   "n_soste": 5,
+   "modulo_g_fermo": 1.0868,
+   "verticale_imu": [
+    0.5269,
+    -0.0008,
+    0.8499
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 25.86,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 0.04,
+    "p90": 1.79
+   },
+   "offset_grezzo_s": -0.012,
+   "corr_norme": 0.577,
+   "kabsch_n": 1569,
+   "kabsch_residuo_mediano_dps": 9.456,
+   "avanti_cam": [
+    -0.1411,
+    -0.626,
+    0.7669
+   ],
+   "avanti_n": 912,
+   "avanti_n_stereo": 0,
+   "avanti_dispersione_deg": {
+    "mediana": 81.79,
+    "p90": 142.29
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -49.77,
+    "asse_ottico_a_destra_dell_avanti_deg": 4.79,
+    "rollio_camera_deg": -5.34
+   },
+   "offset_s": -0.0087,
+   "offset_sd_s": 0.0009,
+   "corr_imbardata": 0.639,
+   "imbardata": {
+    "n_curve_oltre_5dps": 1618,
+    "stesso_segno_frazione": 0.842,
+    "guadagno_visione_su_giro": 0.816
+   },
+   "controllo_espansione": {
+    "n": 0,
+    "frazione_espansione_positiva": NaN,
+    "frazione_cz_positivo": NaN
+   },
+   "meta": {
+    "sessione_A": "20261123_091531",
+    "sessione_B": "20261123_091409",
+    "calib": "calib_logger02.CANDIDATO_v2_20261123.json",
+    "calib_nota": "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato",
+    "size": "(1280, 720)",
+    "f": "1236.2576945462931",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "58",
+    "fotogrammi": "4760"
+   },
+   "R_imu_to_bici": [
+    [
+     0.83609,
+     0.18031,
+     -0.51812
+    ],
+    [
+     -0.15286,
+     0.98361,
+     0.09565
+    ],
+    [
+     0.52687,
+     -0.00078,
+     0.84995
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.00958,
+     -0.9978,
+     -0.06566
+    ],
+    [
+     -0.98951,
+     0.01892,
+     -0.14323
+    ],
+    [
+     0.14416,
+     0.0636,
+     -0.98751
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 5.71,
+   "scarto_da_globale_imu_bici_deg": 57.26,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261123_095511",
+   "secondi_fermi": 417,
+   "bias_gyro_dps": [
+    -0.965,
+    0.612,
+    -0.976
+   ],
+   "n_soste": 13,
+   "modulo_g_fermo": 1.0499,
+   "verticale_imu": [
+    0.9304,
+    -0.0042,
+    0.3665
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 47.83,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 4.2,
+    "p90": 37.34
+   },
+   "offset_grezzo_s": -0.011,
+   "corr_norme": 0.6,
+   "kabsch_n": 664,
+   "kabsch_residuo_mediano_dps": 6.639,
+   "avanti_cam": [
+    -0.4415,
+    -0.6129,
+    -0.6553
+   ],
+   "avanti_n": 541,
+   "avanti_n_stereo": 0,
+   "avanti_dispersione_deg": {
+    "mediana": 77.73,
+    "p90": 132.6
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -18.58,
+    "asse_ottico_a_destra_dell_avanti_deg": 134.67,
+    "rollio_camera_deg": -1.29
+   },
+   "offset_s": -0.0089,
+   "offset_sd_s": 0.003,
+   "corr_imbardata": 0.652,
+   "imbardata": {
+    "n_curve_oltre_5dps": 845,
+    "stesso_segno_frazione": 0.722,
+    "guadagno_visione_su_giro": 0.922
+   },
+   "controllo_espansione": {
+    "n": 0,
+    "frazione_espansione_positiva": NaN,
+    "frazione_cz_positivo": NaN
+   },
+   "meta": {
+    "sessione_A": "20261123_095511",
+    "sessione_B": "20261123_095516",
+    "calib": "calib_logger02.CANDIDATO_v2_20261123.json",
+    "calib_nota": "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato",
+    "size": "(1280, 720)",
+    "f": "1236.2576945462931",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "39",
+    "fotogrammi": "8116"
+   },
+   "R_imu_to_bici": [
+    [
+     -0.25639,
+     0.70714,
+     0.65895
+    ],
+    [
+     -0.26195,
+     -0.70706,
+     0.65685
+    ],
+    [
+     0.9304,
+     -0.0042,
+     0.36652
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02437,
+     -0.99967,
+     -0.00794
+    ],
+    [
+     -0.99841,
+     0.02475,
+     -0.05074
+    ],
+    [
+     0.05092,
+     0.00669,
+     -0.99868
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 1.4,
+   "scarto_da_globale_imu_bici_deg": 139.06,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261123_101137",
+   "secondi_fermi": 18,
+   "bias_gyro_dps": [
+    -0.983,
+    0.77,
+    -0.926
+   ],
+   "n_soste": 7,
+   "modulo_g_fermo": 1.0469,
+   "verticale_imu": [
+    0.9445,
+    -0.0151,
+    0.3282
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 73.11,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 9.51,
+    "p90": 45.24
+   },
+   "offset_grezzo_s": -0.013,
+   "corr_norme": 0.626,
+   "kabsch_n": 781,
+   "kabsch_residuo_mediano_dps": 6.731,
+   "avanti_cam": [
+    0.1786,
+    0.8543,
+    0.4882
+   ],
+   "avanti_n": 625,
+   "avanti_n_stereo": 0,
+   "avanti_dispersione_deg": {
+    "mediana": 89.53,
+    "p90": 142.23
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -15.32,
+    "asse_ottico_a_destra_dell_avanti_deg": -36.14,
+    "rollio_camera_deg": 0.03
+   },
+   "offset_s": -0.0099,
+   "offset_sd_s": 0.0019,
+   "corr_imbardata": 0.604,
+   "imbardata": {
+    "n_curve_oltre_5dps": 780,
+    "stesso_segno_frazione": 0.817,
+    "guadagno_visione_su_giro": 0.975
+   },
+   "controllo_espansione": {
+    "n": 0,
+    "frazione_espansione_positiva": NaN,
+    "frazione_cz_positivo": NaN
+   },
+   "meta": {
+    "sessione_A": "20261123_101137",
+    "sessione_B": "20261123_101136",
+    "calib": "calib_logger02.CANDIDATO_v2_20261123.json",
+    "calib_nota": "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato",
+    "size": "(1280, 720)",
+    "f": "1236.2576945462931",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "68",
+    "fotogrammi": "5100"
+   },
+   "R_imu_to_bici": [
+    [
+     0.24571,
+     -0.63058,
+     -0.7362
+    ],
+    [
+     0.21809,
+     0.77598,
+     -0.59186
+    ],
+    [
+     0.94449,
+     -0.01514,
+     0.32819
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.0306,
+     -0.99857,
+     0.04376
+    ],
+    [
+     -0.99736,
+     0.02762,
+     -0.06723
+    ],
+    [
+     0.06593,
+     -0.0457,
+     -0.99678
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 2.39,
+   "scarto_da_globale_imu_bici_deg": 39.16,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261123_101737",
+   "secondi_fermi": 61,
+   "bias_gyro_dps": [
+    -1.012,
+    0.828,
+    -0.941
+   ],
+   "n_soste": 3,
+   "modulo_g_fermo": 1.0479,
+   "verticale_imu": [
+    0.9349,
+    -0.0061,
+    0.3548
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 14.34,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 2.96,
+    "p90": 3.68
+   },
+   "offset_grezzo_s": -0.013,
+   "corr_norme": 0.941,
+   "kabsch_n": 517,
+   "kabsch_residuo_mediano_dps": 2.226,
+   "avanti_cam": [
+    -0.9163,
+    -0.0648,
+    0.3952
+   ],
+   "avanti_n": 45,
+   "avanti_n_stereo": 1,
+   "avanti_dispersione_deg": {
+    "mediana": 77.31,
+    "p90": 138.24
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -17.23,
+    "asse_ottico_a_destra_dell_avanti_deg": 66.16,
+    "rollio_camera_deg": -1.57
+   },
+   "offset_s": -0.0121,
+   "offset_sd_s": 0.0014,
+   "corr_imbardata": 0.883,
+   "imbardata": {
+    "n_curve_oltre_5dps": 541,
+    "stesso_segno_frazione": 0.965,
+    "guadagno_visione_su_giro": 0.903
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 0,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": NaN,
+    "segno_concorde": false,
+    "scala_dvdt_visivo_su_acc_imu": NaN,
+    "n_accelerazioni_vere": 0,
+    "corr_acc_avanti_vs_dvdt_visivo": NaN,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 1,
+    "frazione_espansione_positiva": 1.0,
+    "frazione_cz_positivo": 0.0
+   },
+   "meta": {
+    "sessione_A": "20261123_101737",
+    "sessione_B": "20261123_101136",
+    "calib": "calib_logger02.CANDIDATO_v2_20261123.json",
+    "calib_nota": "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato",
+    "size": "(1280, 720)",
+    "f": "1236.2576945462931",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "35",
+    "fotogrammi": "2163"
+   },
+   "R_imu_to_bici": [
+    [
+     0.14754,
+     0.91604,
+     -0.37297
+    ],
+    [
+     -0.32273,
+     0.40105,
+     0.85732
+    ],
+    [
+     0.93492,
+     -0.00612,
+     0.35481
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.03175,
+     -0.99947,
+     -0.00712
+    ],
+    [
+     -0.99758,
+     0.03213,
+     -0.06172
+    ],
+    [
+     0.06191,
+     0.00514,
+     -0.99807
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.93,
+   "scarto_da_globale_imu_bici_deg": 71.86,
+   "usata_nel_globale": true,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261123_102027",
+   "secondi_fermi": 508,
+   "bias_gyro_dps": [
+    -0.997,
+    0.837,
+    -0.939
+   ],
+   "n_soste": 46,
+   "modulo_g_fermo": 1.0305,
+   "verticale_imu": [
+    0.9896,
+    -0.1139,
+    0.0877
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 4.42,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 6.22,
+    "p90": 19.37
+   },
+   "offset_grezzo_s": -0.008,
+   "corr_norme": 0.668,
+   "kabsch_n": 4093,
+   "kabsch_residuo_mediano_dps": 1.24,
+   "avanti_cam": [
+    0.0329,
+    0.0517,
+    0.9981
+   ],
+   "avanti_n": 3233,
+   "avanti_n_stereo": 2180,
+   "avanti_dispersione_deg": {
+    "mediana": 4.89,
+    "p90": 109.39
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -0.89,
+    "asse_ottico_a_destra_dell_avanti_deg": -2.13,
+    "rollio_camera_deg": 4.79
+   },
+   "offset_s": -0.0072,
+   "offset_sd_s": 0.0034,
+   "corr_imbardata": 0.728,
+   "imbardata": {
+    "n_curve_oltre_5dps": 3215,
+    "stesso_segno_frazione": 0.877,
+    "guadagno_visione_su_giro": 0.969
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 1449,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": 4.6,
+    "segno_concorde": true,
+    "scala_dvdt_visivo_su_acc_imu": 0.856,
+    "n_accelerazioni_vere": 678,
+    "corr_acc_avanti_vs_dvdt_visivo": 0.694,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 2180,
+    "frazione_espansione_positiva": 0.835,
+    "frazione_cz_positivo": 0.981
+   },
+   "meta": {
+    "sessione_A": "20261123_102027",
+    "sessione_B": "20261123_101136",
+    "calib": "calib_logger02.CANDIDATO_v2_20261123.json",
+    "calib_nota": "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato",
+    "size": "(1280, 720)",
+    "f": "1236.2576945462931",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "255",
+    "fotogrammi": "16883"
+   },
+   "R_imu_to_bici": [
+    [
+     0.08391,
+     -0.03728,
+     -0.99578
+    ],
+    [
+     0.11673,
+     0.99279,
+     -0.02734
+    ],
+    [
+     0.98961,
+     -0.11394,
+     0.08765
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.03047,
+     -0.99953,
+     -0.00366
+    ],
+    [
+     -0.99688,
+     0.03065,
+     -0.07278
+    ],
+    [
+     0.07286,
+     0.00143,
+     -0.99734
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.48,
+   "scarto_da_globale_imu_bici_deg": 3.05,
+   "usata_nel_globale": false,
+   "avanti_affidabile": true
+  },
+  {
+   "sessione": "20261123_134617",
+   "secondi_fermi": 374,
+   "bias_gyro_dps": [
+    -1.138,
+    0.611,
+    -0.851
+   ],
+   "n_soste": 21,
+   "modulo_g_fermo": 1.0256,
+   "verticale_imu": [
+    0.9923,
+    -0.0945,
+    0.0802
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 11.14,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 3.76,
+    "p90": 13.8
+   },
+   "offset_grezzo_s": -0.007,
+   "corr_norme": 0.828,
+   "kabsch_n": 4882,
+   "kabsch_residuo_mediano_dps": 1.395,
+   "avanti_cam": [
+    0.0208,
+    0.0219,
+    0.9995
+   ],
+   "avanti_n": 4926,
+   "avanti_n_stereo": 4497,
+   "avanti_dispersione_deg": {
+    "mediana": 3.21,
+    "p90": 14.88
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -0.19,
+    "asse_ottico_a_destra_dell_avanti_deg": -1.28,
+    "rollio_camera_deg": 3.91
+   },
+   "offset_s": -0.0076,
+   "offset_sd_s": 0.0027,
+   "corr_imbardata": 0.839,
+   "imbardata": {
+    "n_curve_oltre_5dps": 3608,
+    "stesso_segno_frazione": 0.962,
+    "guadagno_visione_su_giro": 0.981
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 2762,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": 0.1,
+    "segno_concorde": true,
+    "scala_dvdt_visivo_su_acc_imu": 0.879,
+    "n_accelerazioni_vere": 1127,
+    "corr_acc_avanti_vs_dvdt_visivo": 0.918,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 4497,
+    "frazione_espansione_positiva": 0.83,
+    "frazione_cz_positivo": 1.0
+   },
+   "meta": {
+    "sessione_A": "20261123_134617",
+    "sessione_B": "20261123_134615",
+    "calib": "calib_logger02.CANDIDATO_v3_giro2_20261123.json",
+    "calib_nota": "v3 (giro2 23/11 13:46, rosso nei primi 6 min)",
+    "size": "(1280, 720)",
+    "f": "1219.2380337289135",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "330",
+    "fotogrammi": "10879"
+   },
+   "R_imu_to_bici": [
+    [
+     0.07779,
+     -0.02849,
+     -0.99656
+    ],
+    [
+     0.09645,
+     0.99512,
+     -0.02092
+    ],
+    [
+     0.99229,
+     -0.09449,
+     0.08016
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02671,
+     -0.99964,
+     0.00396
+    ],
+    [
+     -0.99671,
+     0.02632,
+     -0.07672
+    ],
+    [
+     0.07659,
+     -0.00599,
+     -0.99704
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.26,
+   "scarto_da_globale_imu_bici_deg": 2.25,
+   "usata_nel_globale": true,
+   "avanti_affidabile": true
+  },
+  {
+   "sessione": "20261123_161114",
+   "secondi_fermi": 335,
+   "bias_gyro_dps": [
+    -1.068,
+    0.594,
+    -0.895
+   ],
+   "n_soste": 4,
+   "modulo_g_fermo": 1.029,
+   "verticale_imu": [
+    0.9916,
+    0.0022,
+    0.1293
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 4.34,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 0.51,
+    "p90": 8.75
+   },
+   "offset_grezzo_s": -0.012,
+   "corr_norme": 0.926,
+   "kabsch_n": 608,
+   "kabsch_residuo_mediano_dps": 2.382,
+   "avanti_cam": [
+    -0.0169,
+    0.0299,
+    0.9994
+   ],
+   "avanti_n": 652,
+   "avanti_n_stereo": 16,
+   "avanti_dispersione_deg": {
+    "mediana": 5.81,
+    "p90": 48.69
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -3.31,
+    "asse_ottico_a_destra_dell_avanti_deg": 1.01,
+    "rollio_camera_deg": -1.27
+   },
+   "offset_s": -0.0166,
+   "offset_sd_s": 0.0042,
+   "corr_imbardata": 0.88,
+   "imbardata": {
+    "n_curve_oltre_5dps": 539,
+    "stesso_segno_frazione": 0.978,
+    "guadagno_visione_su_giro": 0.902
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 11,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": 40.9,
+    "segno_concorde": true,
+    "scala_dvdt_visivo_su_acc_imu": NaN,
+    "n_accelerazioni_vere": 3,
+    "corr_acc_avanti_vs_dvdt_visivo": 0.747,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 16,
+    "frazione_espansione_positiva": 0.938,
+    "frazione_cz_positivo": 1.0
+   },
+   "meta": {
+    "sessione_A": "20261123_161114",
+    "sessione_B": "20261123_161114",
+    "calib": "calib_logger02.CANDIDATO_v3_giro2_20261123.json",
+    "calib_nota": "v3 (giro2 23/11 13:46, rosso nei primi 6 min)",
+    "size": "(1280, 800)",
+    "f": "1188.2627296449264",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "42",
+    "fotogrammi": "1645"
+   },
+   "R_imu_to_bici": [
+    [
+     0.12928,
+     0.00147,
+     -0.99161
+    ],
+    [
+     -0.00241,
+     1.0,
+     0.00117
+    ],
+    [
+     0.99161,
+     0.00224,
+     0.12928
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02198,
+     -0.99965,
+     0.01476
+    ],
+    [
+     -0.99717,
+     0.02086,
+     -0.07222
+    ],
+    [
+     0.07189,
+     -0.01631,
+     -0.99728
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.71,
+   "scarto_da_globale_imu_bici_deg": 6.99,
+   "usata_nel_globale": true,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261123_170000",
+   "secondi_fermi": 120,
+   "bias_gyro_dps": [
+    -1.172,
+    0.472,
+    -0.885
+   ],
+   "n_soste": 1,
+   "modulo_g_fermo": 1.0213,
+   "verticale_imu": [
+    0.9986,
+    0.0148,
+    0.0517
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 5.56,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 0.0,
+    "p90": 0.0
+   },
+   "offset_grezzo_s": -0.031,
+   "corr_norme": 0.779,
+   "kabsch_n": 3279,
+   "kabsch_residuo_mediano_dps": 1.723,
+   "avanti_cam": [
+    0.026,
+    0.0258,
+    0.9993
+   ],
+   "avanti_n": 3647,
+   "avanti_n_stereo": 485,
+   "avanti_dispersione_deg": {
+    "mediana": 2.37,
+    "p90": 10.1
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": 1.52,
+    "asse_ottico_a_destra_dell_avanti_deg": -1.43,
+    "rollio_camera_deg": -2.2
+   },
+   "offset_s": -0.0286,
+   "offset_sd_s": 0.0029,
+   "corr_imbardata": 0.853,
+   "imbardata": {
+    "n_curve_oltre_5dps": 2136,
+    "stesso_segno_frazione": 0.983,
+    "guadagno_visione_su_giro": 0.967
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 345,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": 5.3,
+    "segno_concorde": true,
+    "scala_dvdt_visivo_su_acc_imu": 0.787,
+    "n_accelerazioni_vere": 119,
+    "corr_acc_avanti_vs_dvdt_visivo": 0.516,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 485,
+    "frazione_espansione_positiva": 0.862,
+    "frazione_cz_positivo": 0.992
+   },
+   "meta": {
+    "sessione_A": "20261123_170000",
+    "sessione_B": "20261123_170001",
+    "calib": "calib_logger02.CANDIDATO_v3_giro2_20261123.json",
+    "calib_nota": "v3 (giro2 23/11 13:46, rosso nei primi 6 min)",
+    "size": "(1280, 800)",
+    "f": "1188.2627296449264",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "239",
+    "fotogrammi": "4959"
+   },
+   "R_imu_to_bici": [
+    [
+     0.05203,
+     -0.02556,
+     -0.99832
+    ],
+    [
+     -0.01346,
+     0.99956,
+     -0.0263
+    ],
+    [
+     0.99855,
+     0.01481,
+     0.05167
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02347,
+     -0.99972,
+     -0.0017
+    ],
+    [
+     -0.99667,
+     0.02353,
+     -0.07809
+    ],
+    [
+     0.07811,
+     -0.00014,
+     -0.99694
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.42,
+   "scarto_da_globale_imu_bici_deg": 5.4,
+   "usata_nel_globale": true,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261123_174112",
+   "secondi_fermi": 118,
+   "bias_gyro_dps": [
+    -1.197,
+    0.375,
+    -0.917
+   ],
+   "n_soste": 1,
+   "modulo_g_fermo": 1.0249,
+   "verticale_imu": [
+    0.995,
+    0.0155,
+    0.0988
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 4.4,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 0.0,
+    "p90": 0.0
+   },
+   "offset_grezzo_s": -0.024,
+   "corr_norme": 0.795,
+   "kabsch_n": 2262,
+   "kabsch_residuo_mediano_dps": 1.93,
+   "avanti_cam": [
+    0.0533,
+    0.0565,
+    0.997
+   ],
+   "avanti_n": 2743,
+   "avanti_n_stereo": 490,
+   "avanti_dispersione_deg": {
+    "mediana": 2.69,
+    "p90": 22.04
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -2.74,
+    "asse_ottico_a_destra_dell_avanti_deg": -2.9,
+    "rollio_camera_deg": -3.01
+   },
+   "offset_s": -0.032,
+   "offset_sd_s": 0.0053,
+   "corr_imbardata": 0.715,
+   "imbardata": {
+    "n_curve_oltre_5dps": 1392,
+    "stesso_segno_frazione": 0.948,
+    "guadagno_visione_su_giro": 0.924
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 346,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": 14.8,
+    "segno_concorde": true,
+    "scala_dvdt_visivo_su_acc_imu": 0.572,
+    "n_accelerazioni_vere": 113,
+    "corr_acc_avanti_vs_dvdt_visivo": 0.344,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 490,
+    "frazione_espansione_positiva": 0.859,
+    "frazione_cz_positivo": 0.992
+   },
+   "meta": {
+    "sessione_A": "20261123_174112",
+    "sessione_B": "20261123_174110",
+    "calib": "calib_logger02.CANDIDATO_v3_giro2_20261123.json",
+    "calib_nota": "v3 (giro2 23/11 13:46, rosso nei primi 6 min)",
+    "size": "(1280, 800)",
+    "f": "1188.2627296449264",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "194",
+    "fotogrammi": "3835"
+   },
+   "R_imu_to_bici": [
+    [
+     0.09942,
+     -0.04871,
+     -0.99385
+    ],
+    [
+     -0.01057,
+     0.99869,
+     -0.05
+    ],
+    [
+     0.99499,
+     0.01547,
+     0.09877
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.0369,
+     -0.99931,
+     -0.00299
+    ],
+    [
+     -0.99801,
+     0.037,
+     -0.05101
+    ],
+    [
+     0.05109,
+     0.0011,
+     -0.99869
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 1.45,
+   "scarto_da_globale_imu_bici_deg": 5.92,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261123_175114",
+   "secondi_fermi": 773,
+   "bias_gyro_dps": [
+    -1.205,
+    0.524,
+    -0.884
+   ],
+   "n_soste": 25,
+   "modulo_g_fermo": 1.0252,
+   "verticale_imu": [
+    0.9969,
+    -0.011,
+    0.0779
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 8.46,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 1.37,
+    "p90": 8.19
+   },
+   "offset_grezzo_s": -0.032,
+   "corr_norme": 0.719,
+   "kabsch_n": 7472,
+   "kabsch_residuo_mediano_dps": 1.593,
+   "avanti_cam": [
+    0.0311,
+    0.0657,
+    0.9974
+   ],
+   "avanti_n": 7657,
+   "avanti_n_stereo": 957,
+   "avanti_dispersione_deg": {
+    "mediana": 2.79,
+    "p90": 16.39
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -0.17,
+    "asse_ottico_a_destra_dell_avanti_deg": -1.72,
+    "rollio_camera_deg": -1.0
+   },
+   "offset_s": -0.0229,
+   "offset_sd_s": 0.002,
+   "corr_imbardata": 0.757,
+   "imbardata": {
+    "n_curve_oltre_5dps": 4554,
+    "stesso_segno_frazione": 0.951,
+    "guadagno_visione_su_giro": 0.957
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 752,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": 7.2,
+    "segno_concorde": true,
+    "scala_dvdt_visivo_su_acc_imu": 0.689,
+    "n_accelerazioni_vere": 115,
+    "corr_acc_avanti_vs_dvdt_visivo": 0.232,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 957,
+    "frazione_espansione_positiva": 0.853,
+    "frazione_cz_positivo": 0.993
+   },
+   "meta": {
+    "sessione_A": "20261123_175114",
+    "sessione_B": "20261123_175113",
+    "calib": "calib_logger02.CANDIDATO_v3_giro2_20261123.json",
+    "calib_nota": "v3 (giro2 23/11 13:46, rosso nei primi 6 min)",
+    "size": "(1280, 800)",
+    "f": "1188.2627296449264",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "564",
+    "fotogrammi": "14374"
+   },
+   "R_imu_to_bici": [
+    [
+     0.07757,
+     -0.02565,
+     -0.99666
+    ],
+    [
+     0.01293,
+     0.99961,
+     -0.02472
+    ],
+    [
+     0.9969,
+     -0.01097,
+     0.07788
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02792,
+     -0.99959,
+     -0.00652
+    ],
+    [
+     -0.99679,
+     0.02833,
+     -0.07485
+    ],
+    [
+     0.075,
+     0.00441,
+     -0.99717
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.57,
+   "scarto_da_globale_imu_bici_deg": 4.26,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261124_143247",
+   "secondi_fermi": 763,
+   "bias_gyro_dps": [
+    -1.086,
+    0.628,
+    -0.877
+   ],
+   "n_soste": 23,
+   "modulo_g_fermo": 1.0205,
+   "verticale_imu": [
+    0.9943,
+    0.1034,
+    0.0274
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 6.08,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 1.71,
+    "p90": 14.32
+   },
+   "offset_grezzo_s": -0.005,
+   "corr_norme": 0.979,
+   "kabsch_n": 3640,
+   "kabsch_residuo_mediano_dps": 1.066,
+   "avanti_cam": [
+    0.0412,
+    0.1283,
+    0.9909
+   ],
+   "avanti_n": 2977,
+   "avanti_n_stereo": 2974,
+   "avanti_dispersione_deg": {
+    "mediana": 2.09,
+    "p90": 8.29
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": 2.45,
+    "asse_ottico_a_destra_dell_avanti_deg": -1.39,
+    "rollio_camera_deg": -7.47
+   },
+   "offset_s": -0.0054,
+   "offset_sd_s": 0.0006,
+   "corr_imbardata": 0.99,
+   "imbardata": {
+    "n_curve_oltre_5dps": 2091,
+    "stesso_segno_frazione": 1.0,
+    "guadagno_visione_su_giro": 0.994
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 1845,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": 0.3,
+    "segno_concorde": true,
+    "scala_dvdt_visivo_su_acc_imu": 0.873,
+    "n_accelerazioni_vere": 717,
+    "corr_acc_avanti_vs_dvdt_visivo": 0.925,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 2974,
+    "frazione_espansione_positiva": 0.829,
+    "frazione_cz_positivo": 1.0
+   },
+   "meta": {
+    "sessione_A": "20261124_143247",
+    "sessione_B": "20261124_143252",
+    "calib": "calib_logger02.CANDIDATO_v4_20261124.json",
+    "calib_nota": "v4 (case fissato 24/11, metro +-3% a 1.2-1.9 m)",
+    "size": "(1280, 800)",
+    "f": "1176.8884996204981",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "215",
+    "fotogrammi": "7217"
+   },
+   "R_imu_to_bici": [
+    [
+     0.03127,
+     -0.03629,
+     -0.99885
+    ],
+    [
+     -0.10229,
+     0.99398,
+     -0.03931
+    ],
+    [
+     0.99426,
+     0.10341,
+     0.02737
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02689,
+     -0.99962,
+     0.00581
+    ],
+    [
+     -0.9971,
+     0.02641,
+     -0.07135
+    ],
+    [
+     0.07117,
+     -0.00772,
+     -0.99743
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.21,
+   "scarto_da_globale_imu_bici_deg": 10.46,
+   "usata_nel_globale": true,
+   "avanti_affidabile": true
+  },
+  {
+   "sessione": "20261124_152331",
+   "secondi_fermi": 393,
+   "bias_gyro_dps": [
+    -1.137,
+    0.564,
+    -0.886
+   ],
+   "n_soste": 35,
+   "modulo_g_fermo": 1.0523,
+   "verticale_imu": [
+    0.9176,
+    -0.0649,
+    0.3921
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 20.79,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 4.5,
+    "p90": 21.47
+   },
+   "offset_grezzo_s": -0.008,
+   "corr_norme": 0.84,
+   "kabsch_n": 672,
+   "kabsch_residuo_mediano_dps": 1.653,
+   "avanti_cam": [
+    -0.3778,
+    0.4949,
+    -0.7825
+   ],
+   "avanti_n": 183,
+   "avanti_n_stereo": 0,
+   "avanti_dispersione_deg": {
+    "mediana": 79.37,
+    "p90": 137.09
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -19.25,
+    "asse_ottico_a_destra_dell_avanti_deg": 158.66,
+    "rollio_camera_deg": 2.65
+   },
+   "offset_s": -0.0135,
+   "offset_sd_s": 0.0037,
+   "corr_imbardata": 0.748,
+   "imbardata": {
+    "n_curve_oltre_5dps": 541,
+    "stesso_segno_frazione": 0.928,
+    "guadagno_visione_su_giro": 0.997
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 0,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": NaN,
+    "segno_concorde": false,
+    "scala_dvdt_visivo_su_acc_imu": NaN,
+    "n_accelerazioni_vere": 0,
+    "corr_acc_avanti_vs_dvdt_visivo": NaN,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 0,
+    "frazione_espansione_positiva": NaN,
+    "frazione_cz_positivo": NaN
+   },
+   "meta": {
+    "sessione_A": "20261124_152331",
+    "sessione_B": "20261124_152342",
+    "calib": "calib_logger02.CANDIDATO_v4_20261124.json",
+    "calib_nota": "v4 (case fissato 24/11, metro +-3% a 1.2-1.9 m)",
+    "size": "(1280, 800)",
+    "f": "1176.8884996204981",
+    "B": "0.2",
+    "d0": "-2.55",
+    "moto_imu_s": "31",
+    "fotogrammi": "4229"
+   },
+   "R_imu_to_bici": [
+    [
+     -0.33706,
+     0.39544,
+     0.85441
+    ],
+    [
+     -0.2105,
+     -0.91619,
+     0.341
+    ],
+    [
+     0.91765,
+     -0.06492,
+     0.39205
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02729,
+     -0.99958,
+     0.0098
+    ],
+    [
+     -0.99743,
+     0.02658,
+     -0.06652
+    ],
+    [
+     0.06623,
+     -0.01159,
+     -0.99774
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.55,
+   "scarto_da_globale_imu_bici_deg": 161.11,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261124_154511",
+   "secondi_fermi": 744,
+   "bias_gyro_dps": [
+    -1.217,
+    0.57,
+    -0.836
+   ],
+   "n_soste": 83,
+   "modulo_g_fermo": 1.1069,
+   "verticale_imu": [
+    -0.1087,
+    0.081,
+    0.9908
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 3.14,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 4.02,
+    "p90": 5.69
+   },
+   "offset_grezzo_s": -0.001,
+   "corr_norme": 0.353,
+   "kabsch_n": 293,
+   "kabsch_residuo_mediano_dps": 22.548,
+   "avanti_cam": [
+    0.7903,
+    -0.5736,
+    0.2156
+   ],
+   "avanti_n": 178,
+   "avanti_n_stereo": 0,
+   "avanti_dispersione_deg": {
+    "mediana": 81.55,
+    "p90": 141.98
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -25.55,
+    "asse_ottico_a_destra_dell_avanti_deg": -68.07,
+    "rollio_camera_deg": -12.67
+   },
+   "offset_s": -0.0074,
+   "offset_sd_s": 0.0086,
+   "corr_imbardata": 0.267,
+   "imbardata": {
+    "n_curve_oltre_5dps": 351,
+    "stesso_segno_frazione": 0.581,
+    "guadagno_visione_su_giro": 0.853
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 0,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": NaN,
+    "segno_concorde": false,
+    "scala_dvdt_visivo_su_acc_imu": NaN,
+    "n_accelerazioni_vere": 0,
+    "corr_acc_avanti_vs_dvdt_visivo": NaN,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 0,
+    "frazione_espansione_positiva": NaN,
+    "frazione_cz_positivo": NaN
+   },
+   "meta": {
+    "sessione_A": "20261124_154511",
+    "sessione_B": "20261124_153756",
+    "calib": "calib_logger02.CANDIDATO_v6_20261125.json",
+    "calib_nota": "v6 (dopo rimessa a fuoco 24/11 ~15:30, metro 25/11)",
+    "size": "(1280, 800)",
+    "f": "1178.8223245319823",
+    "B": "0.18740019406936181",
+    "d0": "-2.55",
+    "moto_imu_s": "44",
+    "fotogrammi": "7507"
+   },
+   "R_imu_to_bici": [
+    [
+     -0.41968,
+     -0.90724,
+     0.0281
+    ],
+    [
+     0.90114,
+     -0.41275,
+     0.13264
+    ],
+    [
+     -0.10874,
+     0.08099,
+     0.99077
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.75095,
+     -0.6184,
+     -0.23163
+    ],
+    [
+     -0.03088,
+     0.38327,
+     -0.92312
+    ],
+    [
+     0.65964,
+     -0.68606,
+     -0.30691
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 87.1,
+   "scarto_da_globale_imu_bici_deg": 134.98,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261124_160413",
+   "secondi_fermi": 490,
+   "bias_gyro_dps": [
+    -1.029,
+    0.539,
+    -0.994
+   ],
+   "n_soste": 30,
+   "modulo_g_fermo": 1.0223,
+   "verticale_imu": [
+    0.9955,
+    -0.0842,
+    0.0442
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 44.16,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 2.81,
+    "p90": 66.33
+   },
+   "offset_grezzo_s": -0.019,
+   "corr_norme": 0.607,
+   "kabsch_n": 637,
+   "kabsch_residuo_mediano_dps": 1.215,
+   "avanti_cam": [
+    0.1625,
+    -0.9688,
+    0.1871
+   ],
+   "avanti_n": 264,
+   "avanti_n_stereo": 1,
+   "avanti_dispersione_deg": {
+    "mediana": 79.78,
+    "p90": 142.42
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": 2.0,
+    "asse_ottico_a_destra_dell_avanti_deg": -33.81,
+    "rollio_camera_deg": 3.54
+   },
+   "offset_s": -0.0072,
+   "offset_sd_s": 0.004,
+   "corr_imbardata": 0.463,
+   "imbardata": {
+    "n_curve_oltre_5dps": 573,
+    "stesso_segno_frazione": 0.768,
+    "guadagno_visione_su_giro": 0.929
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 0,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": NaN,
+    "segno_concorde": false,
+    "scala_dvdt_visivo_su_acc_imu": NaN,
+    "n_accelerazioni_vere": 0,
+    "corr_acc_avanti_vs_dvdt_visivo": NaN,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 1,
+    "frazione_espansione_positiva": 0.0,
+    "frazione_cz_positivo": 0.0
+   },
+   "meta": {
+    "sessione_A": "20261124_160413",
+    "sessione_B": "20261124_160420",
+    "calib": "calib_logger02.CANDIDATO_v6_20261125.json",
+    "calib_nota": "v6 (dopo rimessa a fuoco 24/11 ~15:30, metro 25/11)",
+    "size": "(1280, 800)",
+    "f": "1178.8223245319823",
+    "B": "0.18740019406936181",
+    "d0": "-2.55",
+    "moto_imu_s": "67",
+    "fotogrammi": "8716"
+   },
+   "R_imu_to_bici": [
+    [
+     -0.01162,
+     -0.56885,
+     -0.82236
+    ],
+    [
+     0.09434,
+     0.81812,
+     -0.56726
+    ],
+    [
+     0.99547,
+     -0.08418,
+     0.04416
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02336,
+     -0.99955,
+     0.0186
+    ],
+    [
+     -0.99671,
+     0.02184,
+     -0.07803
+    ],
+    [
+     0.07759,
+     -0.02037,
+     -0.99678
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.96,
+   "scarto_da_globale_imu_bici_deg": 32.14,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261124_162459",
+   "secondi_fermi": 207,
+   "bias_gyro_dps": [
+    -1.036,
+    0.49,
+    -0.936
+   ],
+   "n_soste": 5,
+   "modulo_g_fermo": 1.0198,
+   "verticale_imu": [
+    0.9916,
+    -0.1253,
+    0.0307
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 8.86,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 4.98,
+    "p90": 10.72
+   },
+   "offset_grezzo_s": -0.008,
+   "corr_norme": 0.978,
+   "kabsch_n": 8592,
+   "kabsch_residuo_mediano_dps": 1.68,
+   "avanti_cam": [
+    0.0587,
+    0.1007,
+    0.9932
+   ],
+   "avanti_n": 8841,
+   "avanti_n_stereo": 8725,
+   "avanti_dispersione_deg": {
+    "mediana": 3.56,
+    "p90": 10.83
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": 2.24,
+    "asse_ottico_a_destra_dell_avanti_deg": -3.94,
+    "rollio_camera_deg": 5.83
+   },
+   "offset_s": -0.0074,
+   "offset_sd_s": 0.0009,
+   "corr_imbardata": 0.98,
+   "imbardata": {
+    "n_curve_oltre_5dps": 5786,
+    "stesso_segno_frazione": 0.997,
+    "guadagno_visione_su_giro": 0.996
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 5366,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": 2.3,
+    "segno_concorde": true,
+    "scala_dvdt_visivo_su_acc_imu": 0.802,
+    "n_accelerazioni_vere": 798,
+    "corr_acc_avanti_vs_dvdt_visivo": 0.316,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 8725,
+    "frazione_espansione_positiva": 0.821,
+    "frazione_cz_positivo": 1.0
+   },
+   "meta": {
+    "sessione_A": "20261124_162459",
+    "sessione_B": "20261124_162506",
+    "calib": "calib_logger02.CANDIDATO_v6_20261125.json",
+    "calib_nota": "v6 (dopo rimessa a fuoco 24/11 ~15:30, metro 25/11)",
+    "size": "(1280, 800)",
+    "f": "1178.8223245319823",
+    "B": "0.18740019406936181",
+    "d0": "-2.55",
+    "moto_imu_s": "566",
+    "fotogrammi": "11244"
+   },
+   "R_imu_to_bici": [
+    [
+     0.02229,
+     -0.06782,
+     -0.99745
+    ],
+    [
+     0.12705,
+     0.9898,
+     -0.06446
+    ],
+    [
+     0.99165,
+     -0.12529,
+     0.03068
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02407,
+     -0.99971,
+     0.00282
+    ],
+    [
+     -0.99728,
+     0.02382,
+     -0.0698
+    ],
+    [
+     0.06971,
+     -0.00449,
+     -0.99756
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.18,
+   "scarto_da_globale_imu_bici_deg": 3.33,
+   "usata_nel_globale": true,
+   "avanti_affidabile": true
+  },
+  {
+   "sessione": "20261125_083430",
+   "secondi_fermi": 2734,
+   "bias_gyro_dps": [
+    -1.245,
+    0.7,
+    -0.701
+   ],
+   "n_soste": 53,
+   "modulo_g_fermo": 1.1016,
+   "verticale_imu": [
+    0.5275,
+    -0.0118,
+    0.8495
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 7.42,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 31.39,
+    "p90": 125.76
+   },
+   "offset_grezzo_s": -0.013,
+   "corr_norme": 0.713,
+   "kabsch_n": 676,
+   "kabsch_residuo_mediano_dps": 3.043,
+   "avanti_cam": [
+    -0.7728,
+    -0.4367,
+    -0.4606
+   ],
+   "avanti_n": 371,
+   "avanti_n_stereo": 11,
+   "avanti_dispersione_deg": {
+    "mediana": 85.28,
+    "p90": 142.11
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -53.03,
+    "asse_ottico_a_destra_dell_avanti_deg": 85.51,
+    "rollio_camera_deg": 0.98
+   },
+   "offset_s": -0.0112,
+   "offset_sd_s": 0.0012,
+   "corr_imbardata": 0.646,
+   "imbardata": {
+    "n_curve_oltre_5dps": 902,
+    "stesso_segno_frazione": 0.828,
+    "guadagno_visione_su_giro": 0.954
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 0,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": NaN,
+    "segno_concorde": false,
+    "scala_dvdt_visivo_su_acc_imu": NaN,
+    "n_accelerazioni_vere": 0,
+    "corr_acc_avanti_vs_dvdt_visivo": NaN,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 11,
+    "frazione_espansione_positiva": 0.0,
+    "frazione_cz_positivo": 0.545
+   },
+   "meta": {
+    "sessione_A": "20261125_083430",
+    "sessione_B": "20261125_082502",
+    "calib": "calib_logger02.CANDIDATO_v6_20261125.json",
+    "calib_nota": "v6 (dopo rimessa a fuoco 24/11 ~15:30, metro 25/11)",
+    "size": "(1280, 800)",
+    "f": "1178.8223245319823",
+    "B": "0.18740019406936181",
+    "d0": "-2.55",
+    "moto_imu_s": "79",
+    "fotogrammi": "8151"
+   },
+   "R_imu_to_bici": [
+    [
+     0.10326,
+     0.99338,
+     -0.05028
+    ],
+    [
+     -0.84327,
+     0.11425,
+     0.5252
+    ],
+    [
+     0.52747,
+     -0.01183,
+     0.84949
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.0198,
+     -0.99975,
+     0.01053
+    ],
+    [
+     -0.99583,
+     0.01878,
+     -0.08926
+    ],
+    [
+     0.08904,
+     -0.01226,
+     -0.99595
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 1.1,
+   "scarto_da_globale_imu_bici_deg": 101.45,
+   "usata_nel_globale": false,
+   "avanti_affidabile": false
+  },
+  {
+   "sessione": "20261125_104924",
+   "secondi_fermi": 2586,
+   "bias_gyro_dps": [
+    -1.183,
+    0.518,
+    -0.873
+   ],
+   "n_soste": 19,
+   "modulo_g_fermo": 0.9837,
+   "verticale_imu": [
+    -0.9819,
+    0.0361,
+    0.1859
+   ],
+   "verticale_fonte": "soste (mediana)",
+   "verticale_marcia_vs_soste_deg": 92.02,
+   "verticale_dispersione_soste_deg": {
+    "mediana": 0.06,
+    "p90": 163.96
+   },
+   "offset_grezzo_s": -0.012,
+   "corr_norme": 0.918,
+   "kabsch_n": 642,
+   "kabsch_residuo_mediano_dps": 6.577,
+   "avanti_cam": [
+    -0.0462,
+    0.5149,
+    -0.856
+   ],
+   "avanti_n": 581,
+   "avanti_n_stereo": 0,
+   "avanti_dispersione_deg": {
+    "mediana": 84.18,
+    "p90": 148.38
+   },
+   "camera_su_bici": {
+    "asse_ottico_sopra_orizzonte_deg": -14.71,
+    "asse_ottico_a_destra_dell_avanti_deg": -176.67,
+    "rollio_camera_deg": -179.37
+   },
+   "offset_s": -0.0112,
+   "offset_sd_s": 0.0026,
+   "corr_imbardata": 0.862,
+   "imbardata": {
+    "n_curve_oltre_5dps": 629,
+    "stesso_segno_frazione": 0.905,
+    "guadagno_visione_su_giro": 1.001
+   },
+   "controllo_accelerometro": {
+    "n_campioni_10hz": 0,
+    "angolo_avanti_acc_vs_avanti_visivo_deg": NaN,
+    "segno_concorde": false,
+    "scala_dvdt_visivo_su_acc_imu": NaN,
+    "n_accelerazioni_vere": 0,
+    "corr_acc_avanti_vs_dvdt_visivo": NaN,
+    "nota": "passa-banda 2-8 s; scala = regressione di dv/dt visivo su accelerazione IMU dove |a|>0.2 m/s2: ~1 = scala della velocita' visiva coerente con l'accelerometro (include beccheggio in frenata e tolleranza MPU6050 +-3%); corr bassa = poche accelerazioni"
+   },
+   "controllo_espansione": {
+    "n": 0,
+    "frazione_espansione_positiva": NaN,
+    "frazione_cz_positivo": NaN
+   },
+   "meta": {
+    "sessione_A": "20261125_104924",
+    "sessione_B": "20261125_103915",
+    "calib": "calib_logger02.CANDIDATO_v6_20261125.json",
+    "calib_nota": "v6 (dopo rimessa a fuoco 24/11 ~15:30, metro 25/11)",
+    "size": "(1280, 800)",
+    "f": "1178.8223245319823",
+    "B": "0.18740019406936181",
+    "d0": "-2.55",
+    "moto_imu_s": "30",
+    "fotogrammi": "2921"
+   },
+   "R_imu_to_bici": [
+    [
+     0.18745,
+     0.04604,
+     0.98119
+    ],
+    [
+     0.02681,
+     0.99829,
+     -0.05197
+    ],
+    [
+     -0.98191,
+     0.03605,
+     0.18589
+    ]
+   ],
+   "R_imu_to_cam_rett_sx": [
+    [
+     -0.02671,
+     -0.99963,
+     -0.00437
+    ],
+    [
+     -0.9972,
+     0.02695,
+     -0.06972
+    ],
+    [
+     0.06981,
+     0.0025,
+     -0.99756
+    ]
+   ],
+   "scarto_da_globale_imu_cam_deg": 0.45,
+   "scarto_da_globale_imu_bici_deg": 166.41,
+   "usata_nel_globale": true,
+   "avanti_affidabile": false
+  }
+ ]
+}

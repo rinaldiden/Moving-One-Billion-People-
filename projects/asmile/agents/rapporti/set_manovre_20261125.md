@@ -141,3 +141,21 @@ Come le trova SAM 3. Prova su 15 fotogrammi veri (8 #001, 3 logger001, 4 logger0
 7. Note tecniche:
    - il modello di sfondo Mask2Former carica con alcuni pesi di normalizzazione "MISSING" (avviso di transformers): da controllare;
    - il registro delle cose nuove va esteso a tutte le sessioni.
+
+## 7. Seguito 25/11 sera — logger02 entra nel set (assi IMU + velocità dal video)
+
+Solo Mac, dati già scaricati (nessun accesso al logger). Codice in `training/set_manovre/`: `logger02_comune.py`, `vo_stereo_logger02.py`, `assi_imu_logger02.py`, `sync_ab_logger02.py`, `velocita_logger02.py`, `vo_ruota_ble_logger001.py`, `estrai_manovre_logger.py` (parte logger02). Intermedi pesanti in `asmile-loggers/_work/logger02_velocita/` (non su git).
+
+- **Assi IMU A** (`assi_imu_logger02.json`) **[verificato]**: avanti bici = −imu_z, sinistra = +imu_y, su = +imu_x (scarti di 3-5°). IMU→camera dalle velocità angolari (giroscopio contro rotazione visiva): stabile entro 0,9° su 7 sessioni, 2,5° dalla stima v5 del 23/11. Asse avanti stabile entro 2,1° su 4 giri. L'accelerometro da solo dà lo stesso avanti entro 0,1-4,6°, segno concorde. Imbardata: stesso segno nel 88-100% delle curve, guadagno visione/giroscopio 0,97-1,00. Il flusso si espande quando la camera avanza (cz>0 nel 98-100% dei casi). Il rollio non è sicuro (±10°): la verticale viene dalle soste, con la bici inclinata sul cavalletto.
+- **Offset IMU↔video**: t_imu = t_video + offset, con offset da −5 a −12 ms nei giri buoni (±1-3 ms). Il 23/11 dalle 17:00 è più grande: da −23 a −32 ms. Valore per sessione nel JSON; mediana −11 ms.
+- **Sincronia A↔B vera, misurata dalle immagini** (`sync_ab_logger02.json`): 0-1,3 ms anche prima del fix firmware, su 5 sessioni misurabili.
+- **Velocità** (`velocita_logger02_sessioni.csv`): l'IMU vede 0,87 h di marcia (include il maneggio in officina). La velocità è affidabile su **0,46 h** (0,44 h di qualità media).
+  - Il resto non è affidabile soprattutto perché manca la B: 23/11 17:00-18:05 e la notte del 20/11, circa 0,29 h.
+  - Poi le scene troppo vicine, senza disparità (officina, vicoli): circa 0,1 h.
+  - Poco buio.
+- **Scala**: la VO rallenta circa l'80-88% di quanto dice l'accelerometro. Può essere la VO che sottostima fino al ~15%, oppure il beccheggio in frenata che gonfia l'IMU. **NON risolto.**
+- **Riferimento ruota BLE**: su logger02 non c'è. Su logger001 (21/11, stesso codice) il confronto **non è riuscito**: scala ~2,7 volte e correlazione 0,19. La colpa è probabilmente della calib CANDIDATA rossa di logger001 (`errore_vo_ruota_ble_logger001.json`). Nessun errore misurato.
+- **Manovre logger02 nel set**: 65 frenate (19 stop) e 72 sterzate, qualità media (5 bassa).
+  - Scartate: 175 frenate e 119 sterzate con velocità non affidabile, più 55 frenate "visive" che l'accelerometro non conferma.
+  - Set: 864 righe.
+- **Serve la ruota BLE su logger02** (CooSpo, circonferenza misurata): per misurare l'errore di scala VO (±15% aperto) e per coprire i tratti senza B o in vicoli stretti, dove oggi la velocità manca.

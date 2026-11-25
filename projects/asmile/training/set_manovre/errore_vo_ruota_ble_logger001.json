@@ -1,0 +1,42 @@
+{
+ "riferimento": "ruota BLE CooSpo su asmile-logger001, circonferenza 1.576 m (metro 10 giri), giro 21/11 14:30; BLE coerente coi giri ruota",
+ "video": "clip_20261121_143032 (36078 fotogrammi = frames.csv completo; decodifica con -r 15: lo stream ha timestamp a 1.2 MHz)",
+ "calib": "calib_asmile-logger001.CANDIDATO_20261121.json",
+ "metodo": "vo_stereo_logger02.Passo (stesso codice di logger02), VO mediana su 1 s vs BLE interpolato; scartati i fotogrammi ripetuti",
+ "fotogrammi_ripetuti_frazione": 0.065,
+ "ritardo_ble_s": -1.0,
+ "corr_vo_ble": 0.194,
+ "secondi_confronto": 192.1,
+ "GREZZO": {
+  "rapporto_vo_su_ble_mediano": 0.366,
+  "rapporto_p10_p90": [
+   0.004,
+   0.763
+  ],
+  "errore_assoluto_mediano_ms": 2.15,
+  "errore_p95_ms": 5.61,
+  "per_fascia": {
+   "1.5-3 m/s": 0.37,
+   "3-5 m/s": 0.404,
+   "5-7 m/s": 0.173
+  }
+ },
+ "DOPO_UNA_SCALA_tenuta_fuori": {
+  "fit_pari": {
+   "k": 2.764,
+   "n": 1356,
+   "errore_assoluto_mediano_ms": 1.35,
+   "errore_p95_ms": 4.51,
+   "errore_relativo_mediano": 0.372
+  },
+  "fit_dispari": {
+   "k": 2.669,
+   "n": 1525,
+   "errore_assoluto_mediano_ms": 2.85,
+   "errore_p95_ms": 5.98,
+   "errore_relativo_mediano": 0.845
+  }
+ },
+ "esito": "CONFRONTO NON RIUSCITO: nessun errore del metodo misurato",
+ "lettura": "Su logger001 la VO stereo NON segue la ruota: scala ~2.7 volte troppo piccola e correlazione bassa (vedi corr_vo_ble), anche dopo una scala unica tenuta fuori (errore relativo 37-85%). Spostamento per fotogramma ~0.07 m contro ~0.27 m della ruota, senza bimodalita' (non sono fotogrammi doppi). Causa piu' probabile: la calib CANDIDATA del 21/11 (gate ROSSO, |dy| stereo ~2 px, d0=0 mentre la calib col metro dell'08/11 dava d0=+26 px): la distanza dei punti e' sbagliata e quindi anche lo spostamento. NON VERIFICATO. Quindi questo NON e' un errore del metodo applicabile a logger02 (la cui calib ha metro 25/11 +-3% e il controllo accelerometro con guadagno ~1). Riferimento diretto su logger02: assente (nessuna ruota BLE nei suoi dati)."
+}
