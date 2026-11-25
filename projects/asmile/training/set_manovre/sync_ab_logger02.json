@@ -1,0 +1,107 @@
+{
+ "20261124_162459": {
+  "sessione": "20261124_162459",
+  "sessione_B": "20261124_162506",
+  "n": 1500,
+  "firmware_dopo_fix": true,
+  "pendenza_px_per_rad_s": 0.0,
+  "dt_ms": 0.0,
+  "dt_ms_ic95": [
+   -0.2,
+   0.0
+  ],
+  "fondo_disparita_px_a_imbardata_zero": 2.38,
+  "scarto_csv_b_dt_us_mediano": 22.0
+ },
+ "20261123_134617": {
+  "sessione": "20261123_134617",
+  "sessione_B": "20261123_134615",
+  "n": 1495,
+  "firmware_dopo_fix": false,
+  "pendenza_px_per_rad_s": -0.99,
+  "dt_ms": -0.8,
+  "dt_ms_ic95": [
+   -1.3,
+   -0.4
+  ],
+  "fondo_disparita_px_a_imbardata_zero": 4.75,
+  "scarto_csv_b_dt_us_mediano": 19.0
+ },
+ "_nota": "dt>0 = la B espone DOPO la A (segno da verificare con il controllo dopo-fix ~0). Spostamento disparita' = f*w*dt; con |dt|>5 ms e imbardata 20 gradi/s l'errore sul fondo supera 2 px: la stereo in curva non vale.",
+ "20261123_102027": {
+  "sessione": "20261123_102027",
+  "sessione_B": "20261123_101136",
+  "n": 1499,
+  "firmware_dopo_fix": false,
+  "pendenza_px_per_rad_s": -1.61,
+  "dt_ms": -1.3,
+  "dt_ms_ic95": [
+   -3.0,
+   0.0
+  ],
+  "fondo_disparita_px_a_imbardata_zero": 19.5,
+  "scarto_csv_b_dt_us_mediano": 22.0
+ },
+ "20261123_175114": {
+  "sessione": "20261123_175114",
+  "sessione_B": "20261123_175113",
+  "n": 618,
+  "firmware_dopo_fix": false,
+  "pendenza_px_per_rad_s": 0.0,
+  "dt_ms": 0.0,
+  "dt_ms_ic95": [
+   -0.4,
+   0.5
+  ],
+  "fondo_disparita_px_a_imbardata_zero": 4.0,
+  "scarto_csv_b_dt_us_mediano": 2336.5
+ },
+ "20261123_095511": {
+  "sessione": "20261123_095511",
+  "errore": "pochi fotogrammi"
+ },
+ "20261120_231733": {
+  "sessione": "20261120_231733",
+  "errore": "pochi fotogrammi"
+ },
+ "20261123_170000": {
+  "sessione": "20261123_170000",
+  "sessione_B": "20261123_170001",
+  "n": 248,
+  "firmware_dopo_fix": false,
+  "pendenza_px_per_rad_s": 0.0,
+  "dt_ms": 0.0,
+  "dt_ms_ic95": [
+   -0.2,
+   0.1
+  ],
+  "fondo_disparita_px_a_imbardata_zero": 2.5,
+  "scarto_csv_b_dt_us_mediano": 2424.5
+ },
+ "20261123_174112": {
+  "sessione": "20261123_174112",
+  "sessione_B": "20261123_174110",
+  "n": 230,
+  "firmware_dopo_fix": false,
+  "pendenza_px_per_rad_s": 0.0,
+  "dt_ms": 0.0,
+  "dt_ms_ic95": [
+   0.0,
+   0.2
+  ],
+  "fondo_disparita_px_a_imbardata_zero": 2.12,
+  "scarto_csv_b_dt_us_mediano": 2026.0
+ },
+ "20261123_161114": {
+  "sessione": "20261123_161114",
+  "errore": "pochi fotogrammi"
+ },
+ "20261123_101137": {
+  "sessione": "20261123_101137",
+  "errore": "pochi fotogrammi"
+ },
+ "20261123_091531": {
+  "sessione": "20261123_091531",
+  "errore": "pochi fotogrammi"
+ }
+}
