@@ -53,6 +53,9 @@ Per ogni lavoro del piano:
    config che gira sul Pi in `fleet/<ruolo>/` + commit + push su GitHub (decisione di Daniele 2026-11-09).
 6. Video nuovi: dati (logger-ingest → ingest-critico → log-harvester → dati-auditor), poi percezione
    (skill `asmile-segmentazione-modello`, `asmile-depth` → `asmile-occhio`).
+   Segmentazione, distanza, perché, traiettoria, casi dubbi e allenamento del maestro: segui la skill **`maestro`**
+   (`.claude/skills/maestro/SKILL.md`), che parte sempre dal registro delle decisioni di Daniele
+   (`training/perception_pipeline/casi_dubbi/decisioni_daniele.jsonl`).
 7. Pipeline intere già esistenti: usa le loro skill (`asmile-sim2real-pipeline`, `asmile-segmentazione-modello`,
    `asmile-vtest-banco-virtuale`) dentro la verticale giusta, con i contro-agenti della sezione palla.
 
