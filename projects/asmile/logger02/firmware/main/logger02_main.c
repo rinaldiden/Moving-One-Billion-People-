@@ -97,6 +97,7 @@ void app_main(void)
     for (size_t i = 0; i < sizeof(sblocca) / sizeof(sblocca[0]); i++) gpio_hold_dis(sblocca[i]);
     ESP_ERROR_CHECK(example_video_init());
     logger02_batt_avvio();                 /* A: batteria < 3,1 V = non avvio e dormo senza risvegli (Daniele 24/11) */
+    logger02_led_start();                  /* A: LED che respira col colore della batteria (Daniele 26/11) */
     logger02_saluto();
     const logger02_ruolo_t *ru = logger02_ruolo();
     ESP_LOGI(TAG, "scheda %c, risveglio: %d", ru->is_a ? 'A' : 'B', (int)esp_sleep_get_wakeup_cause());
