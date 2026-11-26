@@ -10,10 +10,17 @@ sessione alla volta (lock: mai due maestri insieme) e fa girare i passi GIA' ESI
   2. segmentazione SAM 3 + sfondo:  training/segmentation/seg_teacher_student.py <sessione> --cam left --out _seg_auto
   3. manovre dai sensori:           training/set_manovre/estrai_manovre_001.py   (tutte le sessioni #001, deterministico)
   4. classi attorno alle manovre:   training/set_manovre/classi_finestre.py --lista ... --out _seg_sam3/auto_001/<sessione>
-  5. indice del set:                training/set_manovre/build_set.py
-  6. casi dubbi nuovi in coda -> avviso a Daniele (agents/avvisa.py info, pagina http://localhost:8765)
-Un passo che fallisce non ferma gli altri: finisce nel log. Distanza stereo per oggetto, perche' (regole + VLM), clip e
-traiettoria sono ancora scritti per il giro del 25/11 (sessione fissa nel codice): qui NON girano finche' non sono generalizzati.
+  5. distanza stereo per oggetto:   training/perception_pipeline/frenate_estrai_001.py --sess <sessione> --frames ...
+                                    (griglia 3 Hz da -4 a +1 s attorno alle manovre di Daniele) -> _seg_sam3/set_manovre_001/<sessione>
+  6. indice del set + perche' della regola: training/set_manovre/build_set.py (usa le distanze del passo 5)
+  7. perche' del VLM:               training/vlm/descrivi.py sessione --sessione <sessione> --escludi <frenate di prova>
+  8. casi dubbi (regola e VLM non d'accordo, regola senza motivo, VLM poco sicuro; mai frenate di prova, mai casi gia'
+     decisi): training/set_manovre/casi_sessione_001.py -> clip + coda + pagina http://localhost:8765/casi/<sessione>/
+  9. traiettoria:                   training/traiettoria/traiettoria_vera.py run --sessione <sessione> (CSV; i suoi casi NON
+                                    vanno in coda: la regola della traiettoria e' ancora da pulire)
+ 10. casi dubbi nuovi in coda -> avviso a Daniele (agents/avvisa.py info)
+A ogni giro, anche con la coda vuota, le risposte date sulla pagina (risposte_daniele_<sessione>.csv) entrano nel registro
+(casi_dubbi/registra_decisioni.py, si aggiunge soltanto). Un passo che fallisce non ferma gli altri: finisce nel log.
 Video e pesi restano sul Mac (asmile-loggers/, mai su git).
 
 Uso:  python3 maestro_auto.py            # una sessione dalla coda, se c'e'
@@ -30,6 +37,9 @@ REGISTRO = os.path.join(HERE, "casi_dubbi", "decisioni_daniele.jsonl")
 QUEUE_CASI = os.path.join(HERE, "casi_dubbi", "queue")
 LOG = "/tmp/asmile-maestro-auto.log"
 VENV = os.path.expanduser("~/.asmile_depth_venv/bin/python")                 # torch/MPS (SAM 3, Mask2Former)
+VLM = os.path.expanduser("~/.asmile_vlm_venv/bin/python")                    # mlx-vlm (Qwen3-VL)
+RISPOSTE = os.path.join(ROOT, "training", "set_manovre")
+STEP_Z = 5                                                                    # griglia 3 Hz come frenate_estrai_001
 PY = "/opt/homebrew/bin/python3" if os.path.exists("/opt/homebrew/bin/python3") else sys.executable   # pandas
 LUMA_BUIO = 45            # media 0-255 sul video della camera destra fisica; di giorno ~90-110
 OFFS_S = (-4, -2, -1, 0, 1)                                                   # fotogrammi attorno a ogni manovra
@@ -73,6 +83,44 @@ def frenate_di_prova(sess):
             if f:
                 out.add(int(f.group(1)))
     return out
+
+
+def prove_numeri(sess):
+    """numeri delle frenate (numerazione di casi_sessione_001) che Daniele ha segnato come prova: mai al maestro"""
+    out = set()
+    if os.path.exists(REGISTRO):
+        ultimo = {}
+        for r in map(json.loads, filter(str.strip, open(REGISTRO))):
+            if r.get("sessione") == sess and r.get("frenata") is not None:
+                ultimo[int(r["frenata"])] = r
+        out = {n for n, r in ultimo.items() if r.get("uso") == "solo_freno_come" or r.get("motivo") == "frenata_di_prova"}
+    return out
+
+
+def frame_distanze(sess, escludi):
+    """griglia 3 Hz da -4 a +1 s attorno alle manovre di Daniele della sessione (senza frenate di prova)"""
+    src = os.path.join(ROOT, "training", "set_manovre", "manovre_001.csv")
+    out = set()
+    if os.path.exists(src):
+        for r in csv.DictReader(open(src)):
+            if r.get("sessione_video") != sess or r.get("chi") != "Daniele" or not str(r.get("frame", "")).replace(".0", "").isdigit():
+                continue
+            f0 = int(float(r["frame"]))
+            if r.get("tipo") == "frenata" and any(abs(f0 - f) <= FPS for f in escludi):
+                continue
+            out |= {f for f in range(max(0, f0 - 4 * FPS), f0 + FPS + 1) if f % STEP_Z == 0}
+    return sorted(out)
+
+
+def registra_risposte(prova):
+    """risposte date sulla pagina /casi/<sessione>/ -> registro (idempotente: registra_decisioni salta le gia' scritte)"""
+    for f in sorted(glob.glob(os.path.join(RISPOSTE, "risposte_daniele_session_*.csv"))):
+        sess = os.path.basename(f)[len("risposte_daniele_"):-4]
+        segno = os.path.join(FATTI, f".registrato_{sess}")
+        if os.path.exists(segno) and os.path.getmtime(segno) >= os.path.getmtime(f):
+            continue                                                  # nessuna risposta nuova da quel giro
+        if passo(f"registro {sess}", [PY, os.path.join(HERE, "casi_dubbi", "registra_decisioni.py"), f, "asmile-001", sess], prova) and not prova:
+            open(segno, "w").close()
 
 
 def passo(nome, cmd, prova, cwd=ROOT):
@@ -133,7 +181,19 @@ def lavora(m, prova):
             stato["passi"]["classi_manovre"] = passo("classi_manovre", [VENV, "training/set_manovre/classi_finestre.py",
                                                      "--lista", lista, "--out",
                                                      os.path.join(ROOT, "asmile-loggers", "_seg_sam3", "auto_001", sess)], prova)
+        fz = frame_distanze(sess, escludi) if not prova else []
+        log(f"  fotogrammi per le distanze: {len(fz) if not prova else '?'}")
+        if prova or fz:
+            stato["passi"]["distanze"] = passo("distanze", [VENV, "training/perception_pipeline/frenate_estrai_001.py", "--sess", sess,
+                                               "--frames", ",".join(map(str, fz)) or "0", "--out",
+                                               os.path.join(ROOT, "asmile-loggers", "_seg_sam3", "set_manovre_001", sess)], prova)
         stato["passi"]["set"] = passo("set", [PY, "training/set_manovre/build_set.py"], prova)
+        pn = prove_numeri(sess)
+        stato["passi"]["vlm"] = passo("vlm", [VLM, "training/vlm/descrivi.py", "sessione", "--sessione", sess,
+                                      "--escludi", ",".join(map(str, sorted(pn)))], prova)
+        stato["passi"]["casi"] = passo("casi", [PY, "training/set_manovre/casi_sessione_001.py", "--sessione", sess], prova)
+        stato["passi"]["traiettoria"] = passo("traiettoria", [PY, "training/traiettoria/traiettoria_vera.py", "run",
+                                              "--sessione", sess], prova)
     nuovi = len(glob.glob(os.path.join(QUEUE_CASI, "*.json"))) - casi_prima
     stato["casi_nuovi"] = nuovi
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
@@ -142,7 +202,7 @@ def lavora(m, prova):
     if nuovi > 0 and not prova:
         subprocess.run([PY, os.path.join(ROOT, "agents", "avvisa.py"), "info",
                         f"Il maestro ha guardato il giro {sess} di asmile #001 e ha {nuovi} dubbi nuovi. "
-                        f"Quando puoi rispondi qui: http://localhost:8765"])
+                        f"Quando puoi rispondi qui: http://localhost:8765/casi/{sess}/"])
     return stato
 
 
@@ -163,6 +223,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         print("maestro gia' al lavoro: salto"); return
+    registra_risposte(a.prova)
     coda = sorted(glob.glob(os.path.join(CODA, "*.json")), key=os.path.getmtime)
     if not coda:
         return

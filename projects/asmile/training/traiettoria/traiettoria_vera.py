@@ -121,9 +121,24 @@ def mappa_sterzo(st, v, gz, k_tan):
     return np.concatenate([[ends[0]], xs, [ends[1]]]), np.concatenate([[ke[0]], ys, [ke[1]]])
 
 
+def sensori_sessione(sess):
+    """(file sensori, offset orologio, centro sterzo) di una sessione #001 qualsiasi, da manovre_001.csv (come build_set.py).
+    Per il giro del 25/11 09:50 restano i due file fissi di perche_frenate_001 (default invariato)."""
+    off = json.load(open(os.path.join(D.LOGS, sess, "metadata.json")))["clock_map_start"]["wall_minus_boottime_s"]
+    if sess == "session_20261125_095037":
+        return None, off, None
+    m = [r for r in csv.DictReader(open(os.path.join(ROOT, "training", "set_manovre", "manovre_001.csv"))) if r["sessione_video"] == sess]
+    files = sorted({os.path.join(ROOT, r["file_sensori"]) for r in m})
+    if not files:
+        raise SystemExit(f"{sess}: nessun file sensori in manovre_001.csv")
+    cen = next((int(k) for k in ("6606", "4112") if m[0]["centro_sterzo"].startswith(k)), None)
+    return files, off, cen
+
+
 class Odo:
     def __init__(self):
-        d, self.bias = P.carica_sensori()
+        files, off, cen = sensori_sessione(SESS)
+        d, self.bias = P.carica_sensori(files, off=off, center=cen) if files else P.carica_sensori()
         self.off = json.load(open(os.path.join(D.LOGS, SESS, "metadata.json")))["clock_map_start"]["wall_minus_boottime_s"]
         self.t = d.tw.values; self.s = d.s.values; self.v = d.v.values; self.gz = d.gz.values; self.steer = d.steer.values
         dt = np.diff(self.t, prepend=self.t[0])
@@ -471,14 +486,15 @@ def casi_dubbi_traiettoria(righe, scrivi_in=None):
         tipo = "scarto_auto_ferma" if any(r["flag_scarto_auto"] for r in e) else "passaggio_stretto"
         km = min(e, key=lambda r: min(float(x) for x in (r["margine_sx_m"], r["margine_dx_m"], 9.0) if x != ""))
         cid = hashlib.sha1(f"traiettoria|{SESS}|{e[0]['frame']}|{e[-1]['frame']}".encode()).hexdigest()[:12]
+        gg = f"{SESS[14:16]}/{SESS[12:14]}" if SESS.startswith("session_") else "?"
         ms, md = km["margine_sx_m"], km["margine_dx_m"]
-        domanda = (f"Giro #001 del 25/11, a {km['t_video_s']:.1f} s dal'inizio (fotogramma {km['frame']}): "
+        domanda = (f"Giro #001 del {gg}, a {km['t_video_s']:.1f} s dal'inizio (fotogramma {km['frame']}): "
                    + ("hai scartato un'auto ferma che era sulla linea dritta. " if tipo == "scarto_auto_ferma" else "passaggio stretto. ")
                    + f"Margine misurato dal bordo ruota: sx {ms if ms != '' else '-'} m ({km['ost_sx_cat'] or '-'}), dx {md if md != '' else '-'} m ({km['ost_dx_cat'] or '-'}). "
                    "La linea che hai tenuto e' quella che vuoi insegnare?")
         casi.append({
             "id": cid, "session": SESS, "frame_range": [str(e[0]["frame"]), str(e[-1]["frame"])], "stage": "traiettoria",
-            "created": "2026-11-25",
+            "created": f"{SESS[8:12]}-{SESS[12:14]}-{SESS[14:16]}",
             "scene_summary": {"classes": sorted({r["ost_sx_cls"] for r in e if r["ost_sx_cls"]} | {r["ost_dx_cls"] for r in e if r["ost_dx_cls"]}),
                               "distances_m": {"margine_sx_min": ms, "margine_dx_min": md, "varco_min": km["varco_m"]},
                               "traiettoria": {"scarto_10m": km["x_10m"], "k_fut_3s": km["k_fut_3s"], "tipo": tipo},
@@ -691,7 +707,7 @@ def cmd_run(a):
             ts, X, Z = odo.futuro(tf[i]); vis = percorso_visibile(cam, X, Z)
             Bimg = disegna(R, cam, X, Z, ts, tf[i], vis, titolo=f"f{i} = +{a.dopo / 15:.0f} s (percorso da qui)")
             sbs = np.hstack([cv2.resize(A, (960, 600)), cv2.resize(Bimg, (960, 600))])
-            cv2.imwrite(os.path.join(IMG_DIR, f"traiettoria_001_20261125_f{j:05d}.jpg"), sbs, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            cv2.imwrite(os.path.join(IMG_DIR, f"traiettoria_001_{SESS[8:16]}_f{j:05d}.jpg"), sbs, [cv2.IMWRITE_JPEG_QUALITY, 80])
         if i not in segs: continue
         js = json.load(open(os.path.join(SEG, f"f{i:06d}.json")))
         stuff = np.load(os.path.join(SEG, f"stuff_f{i:06d}.npy"))
@@ -767,7 +783,15 @@ def main():
     v.add_argument("--senza_yaw", action="store_true"); v.add_argument("--salva", default=None)
     r = sp.add_parser("run"); r.add_argument("--controllo", default=""); r.add_argument("--dopo", type=int, default=30)
     r.add_argument("--solo_immagini", action="store_true")
+    for x in (v, r):        # maestro automatico: una sessione #001 qualsiasi (default = giro 25/11 09:50, invariato)
+        x.add_argument("--sessione", default=None); x.add_argument("--seg", default=None, help="cartella f*.json + stuff_f*.npy")
+        x.add_argument("--out", default=None, help="CSV di uscita")
     a = ap.parse_args()
+    global SESS, SEG, OUT_CSV
+    if getattr(a, "sessione", None):
+        SESS = a.sessione
+        SEG = a.seg or os.path.join(ROOT, "asmile-loggers", "_seg_sam3", "set_manovre_001", SESS)
+        OUT_CSV = a.out or os.path.join(HERE, f"traiettoria_001_{SESS[8:]}.csv")
     {"fuga": cmd_fuga, "verifica": cmd_verifica, "run": cmd_run}[a.cmd](a)
 
 

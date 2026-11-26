@@ -38,7 +38,7 @@ def frame_dir_001(sess):
 def carica_frames(sess, video, off, tms):
     """record per-fotogramma con t_wall, dalle due fonti possibili"""
     F = []
-    fd = frame_dir_001(sess) if sess.startswith("session_20261125") else None
+    fd = frame_dir_001(sess) if sess >= "session_20261125" else None    # calib VALIDATA dal 25/11 (maestro_auto: set_manovre_001/<sess>)
     if fd:
         F = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(fd, "f*.json")))]
         return F, True

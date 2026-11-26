@@ -15,6 +15,7 @@ Due tassonomie:
 Uso:
   ~/.asmile_vlm_venv/bin/python training/vlm/descrivi.py uno --sessione session_20261125_095037 --frame 617 [--tassonomia v2]
   ~/.asmile_vlm_venv/bin/python training/vlm/descrivi.py frenate_001          # 30 frenate, v1 e v2 -> vlm_frenate_001_20261125.csv
+  ~/.asmile_vlm_venv/bin/python training/vlm/descrivi.py sessione --sessione session_X [--escludi 3,7]   # maestro automatico
   ~/.asmile_vlm_venv/bin/python training/vlm/descrivi.py confronta --risposte training/set_manovre/perche_daniele_frenate_001_20261125.csv
     (CSV con colonne frenata,motivo_daniele; motivi multipli con '+'; 'frenata_di_prova' esce dall'accuratezza e si
      misura a parte quante volte il VLM dice 'nessun motivo visibile')
@@ -329,6 +330,53 @@ def frenate_001(args):
     if dan and not args.solo: confronta(DANIELE_CSV, OUT_CSV)
 
 
+# ---------------------------------------------------------------- una sessione qualsiasi (maestro automatico)
+def frenate_sessione(sessione, unita="asmile-001", escludi=()):
+    """frenate di Daniele di una sessione dall'indice set_manovre.jsonl, numerate in ordine di tempo (1, 2, ...): lo stesso
+    numero usano casi_sessione_001.py, la pagina delle risposte e il registro. escludi = numeri delle frenate di prova."""
+    p = os.path.join(ROOT, "training", "set_manovre", "set_manovre.jsonl")
+    fr = [r for r in map(json.loads, open(p)) if r.get("unita") == unita and r.get("sessione_video") == sessione
+          and r.get("tipo") == "frenata" and r.get("chi") == "Daniele" and r.get("frame") is not None]
+    fr.sort(key=lambda r: float(r["t_ms"]))
+    return [dict(r, n=i) for i, r in enumerate(fr, 1) if i not in set(escludi)]
+
+
+def vlm_sessione(args):
+    """VLM (tassonomia v2) sulle frenate di Daniele di una sessione -> training/set_manovre/vlm_<sessione>.csv; si riprende
+    da dove era arrivato (righe gia' scritte saltate). Le cose nuove vanno nel registro come per le 30 del 25/11."""
+    esc = [int(x) for x in args.escludi.split(",") if x.strip()] if args.escludi else []
+    rows = frenate_sessione(args.sessione, args.unita, esc)
+    out_csv = os.path.join(ROOT, "training", "set_manovre", f"vlm_{args.sessione}.csv")
+    fatte = {r["n"] for r in csv.DictReader(open(out_csv))} if os.path.exists(out_csv) else set()
+    cart = tempfile.mkdtemp(prefix="vlm_sess_")
+    viste, nuove = {}, 0
+    campi = ["n", "frame", "t_ms", "v0_kmh", "v1_kmh", "perche_regola", "motivo_vlm_v2", "conf_vlm_v2", "accordo_vlm_regola",
+             "perche_vlm_v2", "scena_vlm", "oggetti_vlm", "cose_nuove_vlm", "fotogrammi", "secondi"]
+    for r in rows:
+        if str(r["n"]) in fatte: continue
+        if args.max is not None and nuove >= args.max: break
+        f0 = int(float(r["frame"]))
+        sens = f"Velocita': da {float(r['v0_kmh']):.0f} a {float(r['v1_kmh'] or 0):.0f} km/h in {float(r['durata_s'] or 0):.1f} s."
+        x = descrivi_manovra(args.unita, args.sessione, f0, sensori=sens, tassonomie=("v2",), cartella=cart)["v2"]
+        riga = dict(n=r["n"], frame=f0, t_ms=r["t_ms"], v0_kmh=r["v0_kmh"], v1_kmh=r["v1_kmh"], perche_regola=r.get("perche") or "",
+                    motivo_vlm_v2=x["motivo"], conf_vlm_v2=x["confidenza"], accordo_vlm_regola=(r.get("perche") or "") in grossi(x["motivo"]),
+                    perche_vlm_v2=x["perche"], scena_vlm=x["scena"],
+                    oggetti_vlm="; ".join(f"{o['nome']} {o['posizione']} {o['distanza']}" for o in x["oggetti"]),
+                    cose_nuove_vlm="; ".join(x["cose_nuove"]), fotogrammi=" ".join(map(str, x["fotogrammi"])), secondi=x["secondi"])
+        nuovo = not os.path.exists(out_csv)
+        with open(out_csv, "a", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=campi)
+            if nuovo: w.writeheader()
+            w.writerow(riga)
+        nuove += 1
+        for n in x["cose_nuove"]:
+            viste.setdefault(n, []).append(dict(unita=args.unita, sessione=args.sessione, frame=f0, frenata=r["n"],
+                                                video=f"asmile-loggers/{args.unita}/{args.sessione}_left.h264 (camera destra fisica, non rettificata)"))
+        print(f"#{r['n']:>2} f{f0} vlm={x['motivo']}({x['confidenza']}) regola={riga['perche_regola']} | {x['perche'][:80]}", flush=True)
+    print(f"{nuove} frenate descritte, {len(rows)} in tutto -> {out_csv}")
+    if viste and not args.no_registro: print("cose nuove aggiunte al registro:", registra_nuove(viste))
+
+
 # ---------------------------------------------------------------- confronto con le risposte di Daniele
 def _chiavi(m):
     """'auto_in_arrivo+svolta' o testo di un bottone -> insieme di chiavi."""
@@ -375,6 +423,9 @@ def main():
     f = sp.add_parser("frenate_001"); f.add_argument("--solo", help="es. 4,8,11 (prova, non scrive il CSV)")
     f.add_argument("--tassonomie", default="v1,v2"); f.add_argument("--grezzo", action="store_true")
     f.add_argument("--no-registro", action="store_true")
+    s_ = sp.add_parser("sessione"); s_.add_argument("--sessione", required=True); s_.add_argument("--unita", default="asmile-001")
+    s_.add_argument("--escludi", default="", help="numeri delle frenate di prova (mai al maestro)"); s_.add_argument("--no-registro", action="store_true")
+    s_.add_argument("--max", type=int, default=None, help="al massimo N frenate (prova)")
     c = sp.add_parser("confronta"); c.add_argument("--risposte", default=DANIELE_CSV); c.add_argument("--vlm", default=OUT_CSV)
     a = ap.parse_args()
     if a.cmd == "uno":
@@ -384,6 +435,8 @@ def main():
         print(json.dumps(r, ensure_ascii=False, indent=1))
     elif a.cmd == "frenate_001":
         frenate_001(a)
+    elif a.cmd == "sessione":
+        vlm_sessione(a)
     else:
         confronta(a.risposte, a.vlm)
 
