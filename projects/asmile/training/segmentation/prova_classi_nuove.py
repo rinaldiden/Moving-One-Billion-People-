@@ -3,7 +3,7 @@
 Per ogni fotogramma (video grezzo h264 + indice, eventualmente meta' sinistra per i logger side-by-side) gira SAM 3 con
 TUTTE le frasi di classi.json (cosi' le classi si contendono le regioni come nella pipeline vera), salva il fotogramma
 annotato SOLO con le classi chieste (--solo) e un json con le rilevazioni. Il giudizio "bene/male" lo da' chi guarda.
-Uso: ~/.asmile_depth_venv/bin/python training/segmentation/prova_classi_nuove.py --out DIR --frames lista.txt [--solo railing,chain]
+Uso: ~/.asmile_depth_venv/bin/python training/segmentation/prova_classi_nuove.py --out DIR --frames lista.txt [--solo railing,chain] [--extra "arch:arco"]
 lista.txt: una riga per fotogramma: <unita> <video.h264> <indice> [sx]   (sx = tieni la meta' sinistra, logger SBS)
 """
 import argparse, json, os, subprocess, sys
@@ -23,7 +23,10 @@ def frame_at(video, idx):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--frames", required=True)
     ap.add_argument("--solo", default=""); ap.add_argument("--conf", type=float, default=0.30)
+    ap.add_argument("--extra", default="", help="frasi in prova non ancora in classi.json, es. 'arch:arco,street lamp:lampione'")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    for x in filter(None, a.extra.split(",")):   # candidate: si contendono le regioni con le classi vere
+        en, _, it = x.partition(":"); S.THINGS.append(en); S.THINGS_IT[en] = it or en
     solo = set(x for x in a.solo.split(",") if x)
     th = S.ThingsTeacher("mps"); assert th.kind == "sam3"; th.pred.args.save = False; th.pred.args.show = False
     th.pred.args.conf = a.conf

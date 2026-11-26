@@ -15,7 +15,7 @@ Allievo (quello che girerà sul Pi): YOLOE-26-N con le classi fissate, 320 px, N
 Uscite in <out>/<sessione>/:
   seg_<cam>.mp4        maestro | allievo affiancati
   objects_<cam>.csv    frame,t_ms,track_id,classe,conf,x1,y1,x2,y2,area_px (maestro)
-  stuff_<cam>.csv      frame,t_ms,% strada,% marciapiede,… (maestro, sui frame dove gira)
+  stuff_<cam>.csv      frame,t_ms,% strada,% marciapiede,…,linea_stop (maestro, sui frame dove gira)
   summary.json         tempi per frame di maestro e allievo, conteggi per classe
 
 Uso:
@@ -181,7 +181,37 @@ class StuffTeacher:
             x = self.proc(images=np.ascontiguousarray(img[:, :, ::-1]), size={"height": 512, "width": 832},
                           return_tensors="pt").to(self.device)
             seg = self.proc.post_process_semantic_segmentation(self.model(**x), target_sizes=[(h, w)])[0]
-        return self.lut[seg.cpu().numpy().astype(np.uint8)]
+        self.raw = seg.cpu().numpy().astype(np.uint8)     # id Mapillary grezzi: servono per la linea di stop
+        return self.lut[self.raw]
+
+
+# Linea di stop dipinta a terra (Daniele 25/11, frenate 11, 21, 22). Mapillary v1.2 non ha la classe: la vernice
+# finisce in Lane Marking (24) o Crosswalk (23). La riconosciamo dalla forma: banda TRASVERSALE, lunga e sottile,
+# sulla strada vicina davanti alla bici. Prova su 30 frenate #001 25/11 (linea_stop.py): 3/3 stop veri, 0/27 falsi.
+STOP_MARK_IDS = (24, 23)
+STOP_Y_MIN, STOP_ANG_MAX, STOP_LUNG_MIN, STOP_SNELL_MIN, STOP_X_CORR = 0.55, 18, 0.22, 4.0, (0.15, 0.85)
+
+
+def linee_stop(raw):
+    """Bande di vernice trasversali davanti alla bici: lista di dict(rect, lung (frazione larghezza), ang, y)."""
+    h, w = raw.shape
+    m = np.isin(raw, STOP_MARK_IDS).astype(np.uint8)
+    m[: int(STOP_Y_MIN * h)] = 0
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 15), np.uint8))   # ricuce la linea spezzata dal codec
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    out = []
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] < 300:
+            continue
+        pts = np.column_stack(np.nonzero(lab == i)[::-1]).astype(np.float32)
+        rect = cv2.minAreaRect(pts)
+        (cx, cy), (a, b), ang = rect
+        L, T = max(a, b), max(1.0, min(a, b))
+        ang = (((ang + 90 if a < b else ang) + 90) % 180) - 90
+        if abs(ang) <= STOP_ANG_MAX and L >= STOP_LUNG_MIN * w and L / T >= STOP_SNELL_MIN \
+                and STOP_X_CORR[0] * w <= cx <= STOP_X_CORR[1] * w:
+            out.append(dict(rect=rect, lung=L / w, ang=ang, y=cy / h))
+    return out
 
 
 def draw_stuff(img, lab):
@@ -250,11 +280,11 @@ def main():
     fo = csv.writer(open(os.path.join(out_dir, f"objects_{a.cam}.csv"), "w", newline=""))
     fo.writerow(["frame", "t_ms", "track_id", "classe", "conf", "x1", "y1", "x2", "y2", "area_px"])
     fs = csv.writer(open(os.path.join(out_dir, f"stuff_{a.cam}.csv"), "w", newline=""))
-    fs.writerow(["frame", "t_ms"] + [f"pct_{k}" for k in STUFF])
+    fs.writerow(["frame", "t_ms"] + [f"pct_{k}" for k in STUFF] + ["linea_stop"])
 
     t_teach, t_stuff, t_stud = [], [], []
     counts, tracks = Counter(), defaultdict(set)
-    lab, lg, n_ego = None, legend(h), 0
+    lab, stop, lg, n_ego = None, [], legend(h), 0
     start = int(a.start * 15)
     every = a.teacher_every or (3 if teacher.kind == "sam3" else 1)   # SAM 3 ~1,9 s/frame su Mac → 5 Hz
     r = None
@@ -270,9 +300,12 @@ def main():
         if i % a.stuff_every == 0 or lab is None:
             t0 = time.time()
             lab = stuff(img)
+            stop = linee_stop(stuff.raw)
             t_stuff.append(time.time() - t0)
             tot = lab.size
-            fs.writerow([i, t_ms] + [round(100 * np.count_nonzero(lab == k) / tot, 1) for k in range(len(STUFF))])
+            fs.writerow([i, t_ms] + [round(100 * np.count_nonzero(lab == k) / tot, 1) for k in range(len(STUFF))]
+                        + [int(bool(stop))])
+            counts["linea_stop"] += bool(stop)
         small = cv2.resize(img, (w // 2, h // 2))
         t0 = time.time()
         rs = student.predict(small, imgsz=320, conf=0.25, device="cpu", verbose=False)[0]
@@ -291,6 +324,10 @@ def main():
                     tracks[names[c]].add(tid)
 
         base = draw_stuff(img, lab)
+        for b in stop:
+            cv2.drawContours(base, [cv2.boxPoints(b["rect"]).astype(np.int32)], 0, (0, 0, 255), 3)
+            cv2.putText(base, "linea di stop", (int(b["rect"][0][0]) - 60, int(b["rect"][0][1]) - 12),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
         for m in (teacher.ego if fresh else []):    # pezzo di bici: grigio, escluso (solo sul frame visto)
             if len(m):
                 pts_e = m.astype(np.int32)
