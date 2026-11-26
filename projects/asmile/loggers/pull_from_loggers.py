@@ -173,6 +173,8 @@ def pull_sessions(lg):
             done += 1
             print(f"  {sess}: OK ({len(files)} file, checksum confermato) -> cancellata dal Pi")
             nuove.append(sess)
+            sync_sensors(lg, dest)                     # 26/11: subito in coda, senza aspettare le sessioni vecchie e lunghe
+            segna_per_maestro(lg["name"], sess, dest)
     sync_sensors(lg, dest)
     for sess in nuove:                                 # dopo i sensori: la sessione e' completa (video + sensori)
         segna_per_maestro(lg["name"], sess, dest)
