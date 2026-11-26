@@ -169,8 +169,6 @@ def lavora(m, prova):
     log(f"  luminosita' {lu if lu is None else round(lu)} -> {'BUIO: solo segmentazione' if buio else 'giorno'}")
     casi_prima = len(glob.glob(os.path.join(QUEUE_CASI, "*.json")))
     seg_dir = os.path.join(os.path.dirname(left), sess)
-    stato["passi"]["segmentazione"] = passo("segmentazione", [VENV, "training/segmentation/seg_teacher_student.py",
-                                            seg_dir, "--cam", "left", "--out", SEG_OUT], prova)
     if not buio:
         stato["passi"]["manovre"] = passo("manovre", [PY, "training/set_manovre/estrai_manovre_001.py"], prova)
         lista = os.path.join(SEG_OUT, sess, "lista_manovre.csv")
@@ -194,6 +192,12 @@ def lavora(m, prova):
         stato["passi"]["casi"] = passo("casi", [PY, "training/set_manovre/casi_sessione_001.py", "--sessione", sess], prova)
         stato["passi"]["traiettoria"] = passo("traiettoria", [PY, "training/traiettoria/traiettoria_vera.py", "run",
                                               "--sessione", sess], prova)
+    # 26/11 decisione del maestro: la segmentazione della sessione INTERA (SAM 3 ogni 3 fotogrammi, sfondo ogni 5) non serve
+    # a nessun passo qui sopra (manovre, distanze, perche', casi lavorano da soli sulle finestre attorno alle manovre): e'
+    # il materiale per l'allievo e per le classi nuove. Va per ULTIMA, cosi' i casi dubbi arrivano a Daniele in minuti,
+    # non dopo ore. Densita' invariata: e' gia' rada, e per l'allievo servono anche i tratti senza manovre.
+    stato["passi"]["segmentazione"] = passo("segmentazione", [VENV, "training/segmentation/seg_teacher_student.py",
+                                            seg_dir, "--cam", "left", "--out", SEG_OUT], prova)
     nuovi = len(glob.glob(os.path.join(QUEUE_CASI, "*.json"))) - casi_prima
     stato["casi_nuovi"] = nuovi
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
