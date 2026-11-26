@@ -227,7 +227,8 @@
    "it": "porta",
    "gruppo": "contesto",
    "aggiunta": "2026-11-26",
-   "nota": "porta di casa (può uscire una persona); NON la porta dell'auto"
+   "nota": "porta di casa (può uscire una persona); NON la porta dell'auto; distanza dalla cornice come le vetrate (f3300 25/11: porte a 10 m date a 1,1 m)",
+   "depth_affidabile": false
   },
   {
    "prompt": "arrow road marking",

@@ -90,8 +90,61 @@ def coherent_disp(v, kind):
     return (float(np.median(keep)) if len(keep) >= 20 else float(np.median(v))), keep
 
 
-def mask_depth(rc, disp, mask, dmin=4.0, thin_frac=None, classe=None, width_px=None):
-    """Distanza di un oggetto dalla sua maschera (erosa 2 px). Ritorna (Z, Zp25, Zp75, n_valid, frac_valid)."""
+# Vetrate: la stereo sul vetro misura i riflessi o l'interno. Daniele 26/11: "non misurare loro, misura appena a fianco
+# il muro o lo spigolo dove sono inserite, quello piu' vicino". Classi con depth_affidabile=false in classi.json.
+VETRO = {c["prompt"] for c in json.load(open(os.path.join(ROOT, "training", "segmentation", "classi.json")))["cose"]
+         if c.get("depth_affidabile") is False}
+CORNICE_PX = (4, 22)        # fascia attorno alla vetrata: da 4 px (bordo maschera impreciso) a 22 px fuori
+
+
+def cornice_depth(rc, disp, mask, dmin=4.0, escludi=None):
+    """Distanza di una vetrata dal muro/spigolo che la contiene: fasce a sinistra, destra e sopra la maschera (mai sotto:
+    li' c'e' la strada, piu' vicina). Per ogni lato la disparita' coerente; vince il lato piu' vicino.
+    escludi: maschera degli altri oggetti (auto, persone...) che coprono la cornice: non sono il muro."""
+    ys, xs = np.nonzero(mask)
+    x1, x2, y1, y2 = xs.min(), xs.max(), ys.min(), ys.max()
+    a, b = CORNICE_PX
+    anello = (cv2.dilate(mask, np.ones((2 * b + 1, 2 * b + 1), np.uint8)) > 0) & \
+             ~(cv2.dilate(mask, np.ones((2 * a + 1, 2 * a + 1), np.uint8)) > 0)
+    if escludi is not None:
+        anello &= ~(escludi > 0)
+    yy, xx = np.mgrid[:mask.shape[0], :mask.shape[1]]
+    lati = {"sx": anello & (xx < x1 + a) & (yy <= y2), "dx": anello & (xx > x2 - a) & (yy <= y2),
+            "sopra": anello & (yy < y1 + a)}
+    def disp_di(m):
+        v = disp[m]
+        v = v[v > dmin]
+        if len(v) < 30 or len(v) < 0.2 * m.sum():
+            return None
+        return coherent_disp(v, "mid") + (len(v), len(v) / m.sum())
+    sopra = disp_di(lati["sopra"])
+    best = None
+    for nome, m in lati.items():
+        r = disp_di(m)
+        if r is None:
+            continue
+        d, keep, n, fr = r
+        if nome != "sopra":
+            # cornice vera = continua col muro sopra la vetrata vicino a quell'angolo; se il lato e' molto piu' vicino e'
+            # qualcosa DAVANTI (spigolo del palazzo che sfioriamo, f3390 25/11), non dove la vetrata e' inserita
+            xa = x1 if nome == "sx" else x2
+            ang = disp_di(lati["sopra"] & (np.abs(xx - xa) < 60)) or sopra
+            if ang is not None and d > 1.4 * ang[0]:
+                continue
+        if best is None or d > best[0]:
+            q1, q3 = np.percentile(keep, [25, 75])
+            best = (d, q1, q3, n, fr, nome)
+    if best is None:
+        return None
+    d, q1, q3, n, fr, nome = best
+    return rc.Z(d), rc.Z(q3), rc.Z(q1), int(n), fr
+
+
+def mask_depth(rc, disp, mask, dmin=4.0, thin_frac=None, classe=None, width_px=None, altri=None):
+    """Distanza di un oggetto dalla sua maschera (erosa 2 px). Ritorna (Z, Zp25, Zp75, n_valid, frac_valid).
+    altri: maschera degli oggetti non-vetro del fotogramma (serve solo alle vetrate)."""
+    if classe in VETRO:
+        return cornice_depth(rc, disp, mask, dmin, escludi=altri)
     m = cv2.erode(mask, np.ones((5, 5), np.uint8)) > 0
     if m.sum() < 40:
         m = mask > 0
@@ -255,6 +308,10 @@ def cmd_run(a):
                 names = __import__("seg_teacher_student").THINGS
                 polys = r.masks.xy if r.masks is not None else []
                 allb, allc, allf = r.boxes.xyxy.tolist(), r.boxes.cls.int().tolist(), r.boxes.conf.tolist()
+                altri = np.zeros((H, W), np.uint8)       # oggetti non-vetro: non fanno da cornice alle vetrate
+                for k in keepk:
+                    if k < len(polys) and len(polys[k]) >= 3 and names[allc[k]] not in VETRO:
+                        cv2.fillPoly(altri, [polys[k].astype(np.int32)], 1)
                 for k in keepk:
                     b, c, cf = allb[k], allc[k], allf[k]
                     if k >= len(polys) or len(polys[k]) < 3:
@@ -262,7 +319,8 @@ def cmd_run(a):
                     m = np.zeros((H, W), np.uint8)
                     cv2.fillPoly(m, [polys[k].astype(np.int32)], 1)
                     bw, bh = max(1, b[2] - b[0]), max(1, b[3] - b[1])
-                    md = mask_depth(rc, disp, m, thin_frac=float(m.sum()) / (bw * bh), classe=names[c], width_px=float(m.sum()) / bh)
+                    md = mask_depth(rc, disp, m, thin_frac=float(m.sum()) / (bw * bh), classe=names[c], width_px=float(m.sum()) / bh,
+                                    altri=altri)
                     ys, xs = np.nonzero(m)
                     row = [i, tL[i], names[c], round(cf, 3), *[int(v) for v in b], int(xs.mean()), int(ys.mean())]
                     if md and md[0] <= a.zmax and cf >= 0.5 and md[3] >= 150:
