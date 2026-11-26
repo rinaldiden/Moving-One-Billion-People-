@@ -188,6 +188,9 @@ class StuffTeacher:
 # Linea di stop dipinta a terra (Daniele 25/11, frenate 11, 21, 22). Mapillary v1.2 non ha la classe: la vernice
 # finisce in Lane Marking (24) o Crosswalk (23). La riconosciamo dalla forma: banda TRASVERSALE, lunga e sottile,
 # sulla strada vicina davanti alla bici. Prova su 30 frenate #001 25/11 (linea_stop.py): 3/3 stop veri, 0/27 falsi.
+# Regole di Daniele 26/11: le frecce a terra non sono stop (obbligo di direzione); conta solo lo stop nel NOSTRO verso
+# (f4170: stop contromano al centro); la linea resta davanti finché non ci passiamo sopra (#22 t-1 s: sotto la ruota).
+# Le ultime due vanno fatte con la traiettoria (stop sul percorso futuro + metri dall'encoder), non qui.
 STOP_MARK_IDS = (24, 23)
 STOP_Y_MIN, STOP_ANG_MAX, STOP_LUNG_MIN, STOP_SNELL_MIN, STOP_X_CORR = 0.55, 18, 0.22, 4.0, (0.15, 0.85)
 

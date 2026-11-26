@@ -1,6 +1,6 @@
 {
  "_nota": "UNICO elenco delle classi di segmentazione di Asmile (cose = SAM 3 a frasi, sfondo = Mask2Former Mapillary). Letto da seg_teacher_student.py e quindi da tutta la pipeline. Per allungare la lista: aggiungi IN FONDO (non riordinare: l'indice delle classi vecchie deve restare uguale). Lista di Daniele 25/11: 'poi li vediamo strada facendo'. depth_affidabile=false = la distanza stereo su quella superficie NON va creduta (vetro, riflessi).",
- "versione": "2026-11-25",
+ "versione": "2026-11-26",
  "cose": [
   {
    "prompt": "person",
@@ -207,6 +207,42 @@
    "it": "animale (altro)",
    "gruppo": "animali",
    "aggiunta": "2026-11-25"
+  },
+  {
+   "prompt": "arch",
+   "it": "arco",
+   "gruppo": "contesto",
+   "aggiunta": "2026-11-26",
+   "nota": "Daniele: non è un pericolo a meno che sia più basso della bici"
+  },
+  {
+   "prompt": "street lamp",
+   "it": "lampione",
+   "gruppo": "bordo strada",
+   "aggiunta": "2026-11-26",
+   "nota": "Daniele: a lato della strada; il muro dietro è l'ostacolo vero"
+  },
+  {
+   "prompt": "door",
+   "it": "porta",
+   "gruppo": "contesto",
+   "aggiunta": "2026-11-26",
+   "nota": "porta di casa (può uscire una persona); NON la porta dell'auto"
+  },
+  {
+   "prompt": "arrow road marking",
+   "it": "freccia a terra",
+   "gruppo": "segnali",
+   "aggiunta": "2026-11-26",
+   "nota": "Daniele: obbligo di direzione, mai uno stop"
+  },
+  {
+   "prompt": "glass storefront",
+   "it": "facciata a vetri",
+   "gruppo": "ostacoli",
+   "aggiunta": "2026-11-26",
+   "depth_affidabile": false,
+   "nota": "Daniele 26/11: porte a vetri molte di più di quelle trovate; 'glass storefront' le prende (0.9), il vetro inganna la stereo"
   }
  ],
  "sfondo": [
