@@ -161,7 +161,7 @@ def mask_depth(rc, disp, mask, dmin=4.0, thin_frac=None, classe=None, width_px=N
     return rc.Z(d), rc.Z(q3), rc.Z(q1), int(len(v)), len(v) / m.sum()
 
 
-CAM_H = 0.825          # altezza camera #001 (calib)
+CAM_H = 0.828          # altezza camera #001, misurata col metro da Daniele 26/11
 PITCH = np.radians(7.4)
 
 

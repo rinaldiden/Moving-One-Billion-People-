@@ -41,7 +41,7 @@ PROFILE_001 = dict(
     file_left_is_physical="right",
     hfov_deg=58.0,
     pitch_deg=7.4,
-    cam_height_m=0.825,
+    cam_height_m=0.828,   # #001 misurata col metro 26/11
     wheel_circ_m=1.576,            # 10 giri col metro = 15.760 m
     blur_sigma_px=0.9,             # M12 economico: sfocatura al centro, piu' ai bordi
     noise_sigma=2.0,               # DN su 255
