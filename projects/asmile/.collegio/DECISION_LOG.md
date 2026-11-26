@@ -458,3 +458,35 @@ fermare gli agenti che fanno push durante. Alternativa: non riscrivere (la chiav
 Dopo: chiudere l'avviso su GitHub come «Revoked»; primo OTA del firmware nuovo sulla A guardando che torni su 100.117.207.99.
 
 **Firma:**
+
+---
+
+## D016 — logger HW3: LED KY-016 che respira col colore della batteria + stato di carica della flotta dal Mac
+**Data proposta:** 2026-11-26 · **Autore:** doppio di Daniele (Claude) · **Stato:** DA FIRMARE
+
+**Voce di Daniele (2026-11-26).** «Fai preparare lo script per vedere lo stato di carica del logger 02 e poi di tutti gli
+altri della flotta. Voglio che il led respiri, quindi in deep breath. Verde da 3,6 a 4,2 V; da 3,3 a 3,6 V arancione;
+da 3,1 a 3,3 V rosso, da ricaricare.»
+
+**Fatto (locale, niente caricato, niente push).**
+1. Firmware (`logger02/firmware/main/`): `logger02_led_logic.h` (fasce, isteresi 0,03 V, respiro exp(-cos) 8 s, logica
+   pura) + `logger02_led.c` (3 canali LEDC sulla A, 50 Hz) + hook: si accende subito dopo il controllo batteria
+   all'avvio, si spegne in `spegni_periferiche()` prima di ogni sonno, colore in `/api/stato` → `imu.led`.
+   Tensione = quella vera tarata (25/11), media 5 s. Prova sul Mac: `host_test/test_led_logic.c`, 30/30 ok.
+   Compilato in copia separata `~/esp/l02_led/fw` (il `firmware/build` di `ota.sh` NON toccato).
+2. Mac: `logger02/batteria_flotta.py` — una GET per logger alla A (Tailscale), tensione + colore; se dorme, ultima
+   tensione nota dai CSV IMU scaricati. Provato 26/11: logger02 3,72 V → verde.
+3. Cablaggio per contatto in `logger/hw3/PIN_logger002.md`: R pin 29 (GPIO33), G pin 31 (GPIO26), B pin 33 (GPIO48), − pin 30.
+
+**Scelte mie da confermare (A-E).**
+- A. Pin 29/31/33/30 (liberi, vicini, nessuno di strapping).
+- B. Respiro 4 s su + 4 s giù, luminosità massima 60 %.
+- C. Batteria non leggibile → LED spento (non invento un colore). Fra 3,0 e 3,1 V da accesa → rosso (sotto 3,0 si spegne).
+- D. In deep sleep il LED è spento (un LED acceso in sonno svuoterebbe il pacco in garage): si vede solo da sveglio.
+- E. Il "respiro" è uguale per i tre colori; il rosso non lampeggia più veloce (non chiesto).
+
+**Per caricarlo.** KY-016 cablato sulla A → `bash logger02/ota.sh` SOLO su logger02 (regola ferrea 18/11), commit+push
+prima. La flotta solo dopo la tua prova, con `OK_DANIELE=... ota_flotta.sh`. Logger001 (Pi, pacco diverso, avviso
+Telegram sotto 10 V) resta fuori.
+
+**Firma:**

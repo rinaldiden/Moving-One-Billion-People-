@@ -51,6 +51,8 @@ static float s_batt = -1;
 static l02_batt_t s_bl;                         /* media mobile + conteggio sotto 3 V (logger02_batt_logic.h) */
 static l02_batt_esito_t s_batt_esito = L02_BATT_ASSENTE;
 static int64_t s_batt_avviso_t;
+static float s_batt_avvio_v = -1;              /* media dei primi 3 s: il LED ha un colore subito, prima del batt_task */
+static volatile bool s_batt_letta;              /* il batt_task ha letto almeno una volta: da li' conta solo lui */
 static volatile int64_t s_ultimo_scarico;      /* ultimo BLOCCO davvero inviato (non /api/files) */
 static volatile int64_t s_ultimo_inizio;
 static int s_moto_fila;
@@ -236,6 +238,7 @@ static void batt_task(void *arg)
         vTaskDelayUntil(&t0, pdMS_TO_TICKS(1000));
         int64_t t = esp_timer_get_time();
         s_batt = leggi_batteria();
+        s_batt_letta = true;
         s_batt_esito = l02_batt_campione(&s_bl, t, s_batt);
         if (s_batt_esito == L02_BATT_SPEGNI) {
             char m[96];
@@ -358,6 +361,12 @@ float logger02_batteria_v(void)
     return s_batt;
 }
 
+float logger02_batteria_media_v(void)
+{
+    if (s_bl.n) return s_bl.media;              /* finestra vuota dopo la prima lettura = batteria non leggibile */
+    return s_batt_letta ? -1 : s_batt_avvio_v;
+}
+
 void logger02_imu_stato(char *json, size_t n)
 {
     int64_t fermo = (esp_timer_get_time() - s_ultimo_moto) / 1000000;
@@ -365,10 +374,10 @@ void logger02_imu_stato(char *json, size_t n)
     if (s_batt > 0) snprintf(bv, sizeof(bv), "%.2f", s_batt);
     else snprintf(bv, sizeof(bv), "\"non collegata\"");
     snprintf(json, n, "{\"campioni\":%lu,\"errori\":%lu,\"acc_g\":[%.3f,%.3f,%.3f],\"gyro_dps\":[%.2f,%.2f,%.2f],"
-             "\"fermo_s\":%lld,\"spegne_dopo_s\":%d,\"batteria_v\":%s,\"batt_media_v\":%.2f,\"protezione_3v\":\"%s\"}",
+             "\"fermo_s\":%lld,\"spegne_dopo_s\":%d,\"batteria_v\":%s,\"batt_media_v\":%.2f,\"protezione_3v\":\"%s\",\"led\":\"%s\"}",
              (unsigned long)s_campioni, (unsigned long)s_errori, s_ax, s_ay, s_az, s_gx, s_gy, s_gz,
              (long long)fermo, FERMO_S, bv, s_bl.n ? s_bl.media : 0.0f,
-             s_batt_esito == L02_BATT_ASSENTE ? "NON attiva (batteria non leggibile)" : "attiva");
+             s_batt_esito == L02_BATT_ASSENTE ? "NON attiva (batteria non leggibile)" : "attiva", logger02_led_stato());
 }
 
 /* arma il motion interrupt come imu_wake.py "arma" (taratura di stamattina) */
@@ -396,6 +405,7 @@ uint32_t g_dormi_prova_s;   /* >0: sveglia anche a tempo (solo per le prove dal 
 /* tutto quello che non serve per svegliarsi: spento e tenuto spento durante il deep sleep */
 static void spegni_periferiche(void)
 {
+    logger02_led_spegni();       /* LED batteria: uscite basse, poi in sonno pin liberi */
     const struct { int pin, livello; } off[] = {
         {L02_PIN_C6_EN, 0},      /* wifi C6 in reset */
         {L02_PIN_SD_PWR, 1},     /* SD senza alimentazione */
@@ -470,6 +480,7 @@ void logger02_batt_avvio(void)
         return;
     }
     if (ok) {
+        s_batt_avvio_v = media;
         ESP_LOGI(TAG, "batteria all'avvio %.2f V (soglia %.1f V)", media, L02_BATT_START_V);
         return;
     }

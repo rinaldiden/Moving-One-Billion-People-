@@ -42,6 +42,14 @@ batteria ADC + avviso Telegram · deep sleep + risveglio da INT IMU + autospegni
   (rifiuta se il logger di prova non gira già quel .bin). Firmware che tocca avvio/rete/sonno: prima UNA scheda col cavo.
 - logger02 (montato prima della NVS "ident") resta riconosciuto dal MAC: niente da riflashare.
 
+## LED batteria che respira + stato di carica della flotta (26/11/2026, PROPOSTA D016)
+- Firmware: `main/logger02_led.c` + logica pura `main/logger02_led_logic.h` (prova sul Mac: `cc -I../main test_led_logic.c -lm`
+  in `host_test/`). KY-016 sulla A, pin 29/31/33 + GND 30 (`../logger/hw3/PIN_logger002.md`). Respiro 8 s: verde 3,6-4,2 V,
+  arancione 3,3-3,6 V, rosso sotto. Lo stato (`/api/stato` → `imu.led`) dice il colore. **NON ancora caricato**: va prima il
+  KY-016 cablato, poi `ota.sh` solo su logger02 (regola ferrea), su tuo ok.
+- Mac: `python3 logger02/batteria_flotta.py [loggerNN]` → per ogni logger di `flotta.csv` tensione + colore. Una sola GET alla A.
+  Logger che dorme = non risponde: mostra l'ultima tensione nota dai CSV IMU scaricati.
+
 ## Compilare
 ```
 . ~/esp/esp-idf-556/export.sh        # ESP-IDF v5.5.6 (serve per P4 rev v3.x)
