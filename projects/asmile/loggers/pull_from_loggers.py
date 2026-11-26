@@ -143,6 +143,7 @@ def pull_sessions(lg):
     dest = os.path.join(DEST_BASE, lg["name"])
     os.makedirs(dest, exist_ok=True)
     done = 0
+    nuove = []                                         # sessioni scaricate complete in questo giro -> coda del maestro
     for remote in complete_sessions(lg):
         sess = os.path.basename(remote)
         # Con l'overlay l'orologio riparte da un'ora finta a ogni boot (prima di NTP): lo
@@ -169,8 +170,32 @@ def pull_sessions(lg):
             ssh(lg, f"rm -rf {shlex.quote(remote)}")       # libera il Pi dopo conferma di TUTTI i file
             done += 1
             print(f"  {sess}: OK ({len(files)} file, checksum confermato) -> cancellata dal Pi")
+            nuove.append(sess)
     sync_sensors(lg, dest)
+    for sess in nuove:                                 # dopo i sensori: la sessione e' completa (video + sensori)
+        segna_per_maestro(lg["name"], sess, dest)
     return done
+
+
+# 26/11 (Daniele: "il maestro deve partire da solo, io non dovrei avvisarti"): ogni sessione completa di una bici
+# finisce nella coda del maestro; la lavora training/perception_pipeline/maestro_auto.py (launchd ogni 10 min).
+CODA_MAESTRO = os.path.abspath(os.path.join(HERE, "..", "training", "perception_pipeline", "coda_maestro"))
+
+
+def segna_per_maestro(unita, sess, dest):
+    left, right = (os.path.join(dest, f"{sess}_{c}.h264") for c in ("left", "right"))
+    if not (os.path.isfile(left) and os.path.isfile(right)):
+        print(f"  {sess}: manca un video, non va al maestro")
+        return
+    os.makedirs(CODA_MAESTRO, exist_ok=True)
+    m = os.path.join(CODA_MAESTRO, f"{unita}_{sess}.json")
+    if os.path.exists(m) or os.path.exists(os.path.join(CODA_MAESTRO, "fatti", os.path.basename(m))):
+        return                                         # gia' in coda o gia' lavorata: idempotente
+    with open(m + ".tmp", "w") as f:
+        json.dump(dict(unita=unita, sessione=sess, left=left, right=right, sidecar=os.path.join(dest, sess),
+                       sensori=os.path.join(dest, "_sensors"), quando=time.strftime("%Y-%m-%dT%H:%M:%S")), f, indent=1)
+    os.replace(m + ".tmp", m)
+    print(f"  {sess}: in coda per il maestro")
 
 
 def sync_sensors(lg, dest):

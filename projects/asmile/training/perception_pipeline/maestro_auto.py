@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""maestro_auto.py — il maestro parte DA SOLO sulle sessioni nuove delle bici (Daniele 26/11: "io non dovrei avvisarti").
+
+Lo scarico (loggers/pull_from_loggers.py) mette ogni sessione #001 completa (left + right + sensori) in
+training/perception_pipeline/coda_maestro/<unita>_<sessione>.json. Questo script (launchd ogni 10 min) prende UNA
+sessione alla volta (lock: mai due maestri insieme) e fa girare i passi GIA' ESISTENTI del maestro, con le loro opzioni vere:
+  0. registro decisioni_daniele.jsonl: letto per primo; le frenate segnate solo_freno_come (frenate di prova) non vanno
+     al maestro
+  1. luminosita' (3 fotogrammi): sotto LUMA_BUIO la sessione e' "buio" -> solo segmentazione
+  2. segmentazione SAM 3 + sfondo:  training/segmentation/seg_teacher_student.py <sessione> --cam left --out _seg_auto
+  3. manovre dai sensori:           training/set_manovre/estrai_manovre_001.py   (tutte le sessioni #001, deterministico)
+  4. classi attorno alle manovre:   training/set_manovre/classi_finestre.py --lista ... --out _seg_sam3/auto_001/<sessione>
+  5. indice del set:                training/set_manovre/build_set.py
+  6. casi dubbi nuovi in coda -> avviso a Daniele (agents/avvisa.py info, pagina http://localhost:8765)
+Un passo che fallisce non ferma gli altri: finisce nel log. Distanza stereo per oggetto, perche' (regole + VLM), clip e
+traiettoria sono ancora scritti per il giro del 25/11 (sessione fissa nel codice): qui NON girano finche' non sono generalizzati.
+Video e pesi restano sul Mac (asmile-loggers/, mai su git).
+
+Uso:  python3 maestro_auto.py            # una sessione dalla coda, se c'e'
+      python3 maestro_auto.py --prova [--sessione session_X]   # mostra i passi e i comandi, non calcola niente
+Log: /tmp/asmile-maestro-auto.log   Stato: coda_maestro/fatti/<unita>_<sessione>.json
+"""
+import argparse, csv, datetime, fcntl, glob, json, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))                       # projects/asmile
+CODA = os.path.join(HERE, "coda_maestro")
+FATTI = os.path.join(CODA, "fatti")
+REGISTRO = os.path.join(HERE, "casi_dubbi", "decisioni_daniele.jsonl")
+QUEUE_CASI = os.path.join(HERE, "casi_dubbi", "queue")
+LOG = "/tmp/asmile-maestro-auto.log"
+VENV = os.path.expanduser("~/.asmile_depth_venv/bin/python")                 # torch/MPS (SAM 3, Mask2Former)
+PY = "/opt/homebrew/bin/python3" if os.path.exists("/opt/homebrew/bin/python3") else sys.executable   # pandas
+LUMA_BUIO = 45            # media 0-255 sul video della camera destra fisica; di giorno ~90-110
+OFFS_S = (-4, -2, -1, 0, 1)                                                   # fotogrammi attorno a ogni manovra
+FPS = 15
+SEG_OUT = os.path.join(ROOT, "asmile-loggers", "_seg_auto")
+
+
+def log(msg):
+    riga = f"[{datetime.datetime.now():%Y-%m-%d %H:%M:%S}] {msg}"
+    print(riga, flush=True)
+    with open(LOG, "a") as f:
+        f.write(riga + "\n")
+
+
+def luma(video):
+    """media di 3 fotogrammi (a 10, 30, 60 s, o prima se il video e' corto)"""
+    vals = []
+    for t in (10, 30, 60):
+        p = subprocess.run(["ffmpeg", "-v", "error", "-framerate", str(FPS), "-i", video, "-frames:v", "1",   # h264 grezzo:
+                            "-vf", f"select=eq(n\\,{t * FPS}),scale=320:-1,format=gray",          # niente -ss, scelgo il numero
+                            "-f", "rawvideo", "-"], capture_output=True)
+        if p.stdout:
+            vals.append(sum(p.stdout) / len(p.stdout))
+    return sum(vals) / len(vals) if vals else None
+
+
+def frenate_di_prova(sess):
+    """frame delle frenate che Daniele ha segnato come prova (uso solo_freno_come): mai al maestro"""
+    out = set()
+    if not os.path.exists(REGISTRO):
+        return out
+    ultimo = {}
+    for r in map(json.loads, filter(str.strip, open(REGISTRO))):
+        ultimo[r.get("caso_id") or r.get("id") or len(ultimo)] = r                 # l'ultima riga per caso vince
+    for r in ultimo.values():
+        if r.get("sessione") == sess and r.get("uso") == "solo_freno_come":
+            for k in ("frame", "fotogramma"):
+                if str(r.get(k, "")).isdigit():
+                    out.add(int(r[k]))
+            f = re.search(r"fotogramma (\d+)", r.get("domanda", ""))     # 25/11: il frame sta nel testo della domanda
+            if f:
+                out.add(int(f.group(1)))
+    return out
+
+
+def passo(nome, cmd, prova, cwd=ROOT):
+    log(f"  passo {nome}: {' '.join(cmd)}")
+    if prova:
+        return True
+    p = subprocess.run(["nice", "-n", "10"] + cmd, cwd=cwd, capture_output=True, text=True)
+    with open(LOG, "a") as f:
+        f.write((p.stdout or "")[-3000:] + (p.stderr or "")[-3000:] + "\n")
+    log(f"  passo {nome}: {'OK' if p.returncode == 0 else 'FALLITO (codice %d)' % p.returncode}")
+    return p.returncode == 0
+
+
+def lista_manovre(sess, video, out_csv, escludi):
+    """righe video,frame attorno alle manovre di questa sessione (da manovre_001.csv), senza le frenate di prova"""
+    src = os.path.join(ROOT, "training", "set_manovre", "manovre_001.csv")
+    n, righe = 0, []
+    if os.path.exists(src):
+        for r in csv.DictReader(open(src)):
+            if r.get("sessione_video") != sess or not str(r.get("frame", "")).replace(".0", "").isdigit():
+                continue
+            f0 = int(float(r["frame"]))
+            if r.get("tipo") == "frenata" and any(abs(f0 - f) <= FPS for f in escludi):
+                continue
+            n += 1
+            righe += [dict(video=video, frame=max(0, f0 + o * FPS), meta="") for o in OFFS_S]
+    with open(out_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["video", "frame", "meta"]); w.writeheader(); w.writerows(righe)
+    return n
+
+
+def lavora(m, prova):
+    unita, sess, left = m["unita"], m["sessione"], m["left"]
+    stato = dict(m, inizio=datetime.datetime.now().isoformat(timespec="seconds"), passi={})
+    n_dec = sum(1 for _ in open(REGISTRO)) if os.path.exists(REGISTRO) else 0
+    escludi = frenate_di_prova(sess)
+    log(f"{unita}/{sess}: registro decisioni {n_dec} righe, frenate di prova escluse {sorted(escludi) or 'nessuna'}")
+    if unita != "asmile-001":
+        log(f"{unita}: per ora il maestro automatico lavora solo #001 (calib e sensori per unita')")
+        stato["esito"] = "unita_non_gestita"
+        return stato
+    lu = None if prova else luma(left)
+    stato["luma"] = lu
+    buio = lu is not None and lu < LUMA_BUIO
+    stato["buio"] = buio
+    log(f"  luminosita' {lu if lu is None else round(lu)} -> {'BUIO: solo segmentazione' if buio else 'giorno'}")
+    casi_prima = len(glob.glob(os.path.join(QUEUE_CASI, "*.json")))
+    seg_dir = os.path.join(os.path.dirname(left), sess)
+    stato["passi"]["segmentazione"] = passo("segmentazione", [VENV, "training/segmentation/seg_teacher_student.py",
+                                            seg_dir, "--cam", "left", "--out", SEG_OUT], prova)
+    if not buio:
+        stato["passi"]["manovre"] = passo("manovre", [PY, "training/set_manovre/estrai_manovre_001.py"], prova)
+        lista = os.path.join(SEG_OUT, sess, "lista_manovre.csv")
+        os.makedirs(os.path.dirname(lista), exist_ok=True)
+        n = lista_manovre(sess, os.path.relpath(left, ROOT), lista, escludi) if not prova else "?"
+        log(f"  manovre di questa sessione: {n}")
+        if prova or n:
+            stato["passi"]["classi_manovre"] = passo("classi_manovre", [VENV, "training/set_manovre/classi_finestre.py",
+                                                     "--lista", lista, "--out",
+                                                     os.path.join(ROOT, "asmile-loggers", "_seg_sam3", "auto_001", sess)], prova)
+        stato["passi"]["set"] = passo("set", [PY, "training/set_manovre/build_set.py"], prova)
+    nuovi = len(glob.glob(os.path.join(QUEUE_CASI, "*.json"))) - casi_prima
+    stato["casi_nuovi"] = nuovi
+    ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
+    stato["esito"] = "buio" if buio else ("ok" if not ko else "parziale")
+    log(f"{unita}/{sess}: fatto ({', '.join(ok) or '-'}), falliti: {', '.join(ko) or 'nessuno'}, casi dubbi nuovi {nuovi}")
+    if nuovi > 0 and not prova:
+        subprocess.run([PY, os.path.join(ROOT, "agents", "avvisa.py"), "info",
+                        f"Il maestro ha guardato il giro {sess} di asmile #001 e ha {nuovi} dubbi nuovi. "
+                        f"Quando puoi rispondi qui: http://localhost:8765"])
+    return stato
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--prova", action="store_true", help="mostra passi e comandi, non calcola e non tocca la coda")
+    ap.add_argument("--sessione", help="con --prova: sessione #001 gia' scaricata da mostrare")
+    a = ap.parse_args()
+    os.makedirs(FATTI, exist_ok=True)
+    if a.prova and a.sessione:
+        d = os.path.join(ROOT, "asmile-loggers", "asmile-001")
+        m = dict(unita="asmile-001", sessione=a.sessione, left=os.path.join(d, f"{a.sessione}_left.h264"),
+                 right=os.path.join(d, f"{a.sessione}_right.h264"))
+        lavora(m, True)
+        return
+    lock = open(os.path.join(CODA, ".lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("maestro gia' al lavoro: salto"); return
+    coda = sorted(glob.glob(os.path.join(CODA, "*.json")), key=os.path.getmtime)
+    if not coda:
+        return
+    path = coda[0]
+    m = json.load(open(path))
+    log(f"=== maestro automatico: {os.path.basename(path)} ({len(coda)} in coda)")
+    if a.prova:
+        lavora(m, True); return
+    try:
+        stato = lavora(m, False)
+    except Exception as e:                       # mai bloccare la coda su una sessione rotta
+        stato = dict(m, esito=f"errore: {e}")
+        log(f"  ERRORE: {e}")
+    stato["fine"] = datetime.datetime.now().isoformat(timespec="seconds")
+    json.dump(stato, open(os.path.join(FATTI, os.path.basename(path)), "w"), indent=1)
+    os.remove(path)
+
+
+if __name__ == "__main__":
+    main()

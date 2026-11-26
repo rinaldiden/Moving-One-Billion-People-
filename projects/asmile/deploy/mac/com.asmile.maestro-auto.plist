@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.asmile.maestro-auto</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/python3</string>
+    <string>-u</string>
+    <string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/training/perception_pipeline/maestro_auto.py</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>StartInterval</key><integer>600</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/tmp/asmile-maestro-auto.out</string>
+  <key>StandardErrorPath</key><string>/tmp/asmile-maestro-auto.out</string>
+</dict>
+</plist>
