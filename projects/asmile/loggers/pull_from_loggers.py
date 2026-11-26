@@ -135,7 +135,9 @@ def complete_sessions(lg):
     sess = [f.strip() for f in r.stdout.splitlines() if f.strip()]
     if ssh(lg, "pgrep -f [d]ual_cam_recorder.py >/dev/null").returncode == 0:
         sess = sess[1:]
-    return sess
+    # 26/11: prima le sessioni col nome piu' recente (data vera nel nome): una vecchia da 12 GB con l'ora sballata
+    # dall'overlay bloccava per ore i giri nuovi (e il maestro aspettava)
+    return sorted(sess, key=os.path.basename, reverse=True)
 
 
 def pull_sessions(lg):
@@ -161,7 +163,7 @@ def pull_sessions(lg):
             local = (os.path.join(dest, f"{sess}_{name[len('video_'):]}")
                      if name.startswith("video_") and name.endswith(".h264")
                      else os.path.join(side, name))
-            rc = subprocess.run(["rsync", "-a", "-e", "ssh " + " ".join(SSH_OPTS),
+            rc = subprocess.run(["rsync", "-a", "--partial", "-e", "ssh " + " ".join(SSH_OPTS),   # --partial: un giro interrotto riprende
                                  f"{lg['user']}@{lg['host']}:{rem}", local]).returncode
             if rc != 0 or sha256_local(local) != sha256_remote(lg, rem):
                 ok = False
