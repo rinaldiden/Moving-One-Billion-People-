@@ -24,6 +24,12 @@ PLANE_FISSO = (0.249, 227.5, 0.0)
 ZS = [4, 6, 8, 10, 14, 18]
 
 
+class MEZZA:
+    """rc a mezza risoluzione per depth_seg_001.cornice_depth (Z dalla disparita' di disp_right)"""
+    def __init__(self, rc): self.rc = rc
+    def Z(self, d): return self.rc.fh * self.rc.B / max(float(d), 1e-3)
+
+
 def setup():
     rc = D.Rect(D.CALIB)
     rc.B = float(np.linalg.norm(rc.c.T)) if hasattr(rc.c, "T") else 0.19656
@@ -134,6 +140,13 @@ def main():
             lap = cv2.Laplacian(R, cv2.CV_32F); sh = float(lap.var()) + 1e-6
             boxes, cls, conf = res.boxes.xyxy.tolist(), res.boxes.cls.int().tolist(), res.boxes.conf.tolist()
             polys = res.masks.xy if res.masks is not None else [np.zeros((0, 2))] * len(boxes)
+            # vetrate e porte (classi.json depth_affidabile=false): la distanza e' quella della cornice (regola Daniele 26/11,
+            # depth_seg_001.cornice_depth); gli altri oggetti davanti non sono il muro
+            altri = np.zeros((h // 2, w // 2), np.uint8)
+            if res.masks is not None:
+                for k2, ci2 in enumerate(cls):
+                    if S.THINGS[ci2] not in D.VETRO:
+                        altri |= cv2.resize(res.masks.data[k2].cpu().numpy().astype(np.uint8), (w // 2, h // 2), interpolation=cv2.INTER_NEAREST)
             for k, (b, ci, cf, m) in enumerate(zip(boxes, cls, conf, polys)):
                 cn = S.THINGS[ci]
                 mk = cv2.resize(res.masks.data[k].cpu().numpy().astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST) > 0 if res.masks is not None else None
@@ -142,7 +155,10 @@ def main():
                     mh = cv2.resize(mk.astype(np.uint8), (w // 2, h // 2), interpolation=cv2.INTER_NEAREST) > 0
                     dv = disp[mh]; dv = dv[dv > 5]
                     nst = int(len(dv))
-                    if nst >= 25:
+                    if cn in D.VETRO:
+                        cz = D.cornice_depth(MEZZA(rc), disp, mh.astype(np.uint8), dmin=5.0, escludi=altri)
+                        zst, nst = (float(cz[0]), int(cz[3])) if cz else (None, 0)
+                    elif nst >= 25:
                         zz = rc.fh * rc.B / np.maximum(dv, 1e-3); zst = float(np.median(zz))
                     ys_, xs_ = np.nonzero(mk)
                     vb = float(np.percentile(ys_, 97)) / 2
