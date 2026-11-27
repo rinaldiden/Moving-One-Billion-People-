@@ -100,12 +100,13 @@ button.sel{{background:var(--acc);color:#fff;border-color:var(--acc)}} textarea{
 background:transparent;color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:6px}} .ok{{color:var(--acc);font-size:14px}}
 </style></head><body><h1>Asmile #001 &middot; giro del {giorno}</h1>
 <p class="info">{len(meta)} frenate dove il maestro non e' sicuro. Guarda il video, tocca il motivo, aggiungi una nota se serve.</p>
+<p class="ok" id="conta">risposte salvate: ...</p>
 {"".join(blocchi)}
 <script>
 const base=location.pathname.replace(/[^/]*$/,"");
 async function manda(n,m){{const t=document.querySelector('textarea[data-n="'+n+'"]').value;
  const r=await fetch(base+"risposta",{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{frenata:n,motivo:m,nota:t}})}});
- document.getElementById("ok"+n).textContent=r.ok?("salvato"+(m?": "+m:" (nota)")):"errore nel salvataggio";}}
+ document.getElementById("ok"+n).textContent=r.ok?("salvato"+(m?": "+m:" (nota)")):"errore nel salvataggio";conta();}}
 document.querySelectorAll(".b").forEach(d=>d.addEventListener("click",e=>{{const b=e.target.closest("button");if(!b)return;
  d.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");manda(+d.dataset.n,b.dataset.m);}}));
 // 27/11: la nota si salva SEMPRE, anche senza aver toccato un motivo (prima andava persa), mentre scrivi (dopo 1 s) e quando esci
@@ -113,6 +114,9 @@ const notaT={{}};
 function mandaNota(t){{const s=document.querySelector('.b[data-n="'+t.dataset.n+'"] .sel');manda(+t.dataset.n,s?s.dataset.m:null);}}
 document.querySelectorAll("textarea").forEach(t=>{{t.addEventListener("input",()=>{{clearTimeout(notaT[t.dataset.n]);notaT[t.dataset.n]=setTimeout(()=>mandaNota(t),1000);}});
  t.addEventListener("change",()=>{{clearTimeout(notaT[t.dataset.n]);mandaNota(t);}});}});
+function conta(){{fetch(base+"risposte").then(r=>r.json()).then(R=>{{document.getElementById("conta").textContent=
+ "risposte salvate: "+Object.keys(R).length+" su {len(meta)}";}}).catch(()=>{{document.getElementById("conta").textContent="il Mac non risponde: le risposte NON si salvano";}});}}
+conta();
 fetch(base+"risposte").then(r=>r.json()).then(R=>{{for(const n in R){{const d=document.querySelector('.b[data-n="'+n+'"]');if(!d)continue;
  const b=d.querySelector('button[data-m="'+R[n].motivo+'"]');if(b)b.classList.add("sel");
  const t=document.querySelector('textarea[data-n="'+n+'"]');if(t&&R[n].nota)t.value=R[n].nota;}}}}).catch(()=>{{}});
