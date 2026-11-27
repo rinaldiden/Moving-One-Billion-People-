@@ -157,6 +157,14 @@ def pull_sessions(lg):
         side = os.path.join(dest, sess)
         os.makedirs(side, exist_ok=True)
         files = [f.strip() for f in ssh(lg, f"ls {shlex.quote(remote)}").stdout.splitlines() if f.strip()]
+        # 27/11: disco del Mac pieno a meta' di una sessione da 12 GB -> niente scarico se dopo restano meno di 15 GB liberi
+        try:
+            byte = int(ssh(lg, f"du -sb {shlex.quote(remote)}").stdout.split()[0])
+        except (ValueError, IndexError):
+            byte = 0
+        if shutil.disk_usage(dest).free - byte < 15e9:
+            print(f"  {sess}: {byte/1e9:.1f} GB ma il Mac ha {shutil.disk_usage(dest).free/1e9:.1f} GB liberi: salto (resta sul Pi)")
+            continue
         ok = True
         for name in files:
             rem = f"{remote}/{name}"
