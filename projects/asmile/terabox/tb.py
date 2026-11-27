@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Client TeraBox minimo per i pacchi del maestro (Daniele 27/11/2026). Nessuna API ufficiale: usa le stesse chiamate
+della pagina web, con la sessione salvata nel profilo Chrome degli agenti (login.py). Se TeraBox cambia qualcosa,
+qui si rompe RUMOROSAMENTE (errno != 0 -> eccezione): mai un "caricato" non vero.
+
+  carica(locale, remoto)   precreate (md5 di ogni blocco da 4 MB) -> blocchi su superfile2 -> create; verifica byte
+  lista(cartella)          [{server_filename, size, isdir, path, md5}]
+  mkdir(cartella)          crea la cartella (e le mancanti sopra)
+  scarica(remoto, locale)  per rielaborare: un pacco alla volta
+"""
+import hashlib, json, os, time
+from pathlib import Path
+import requests
+from playwright.sync_api import sync_playwright
+
+APP = {"app_id": "250528", "web": "1", "channel": "dubox", "clienttype": "0"}
+BLOCCO = 4 * 1024 * 1024
+WWW = "https://www.terabox.com"
+
+
+class TeraBox:
+    def __init__(self):
+        tok = {}
+        with sync_playwright() as p:
+            ctx = p.chromium.launch_persistent_context(os.path.expanduser("~/.claude_pw_profile"), channel="chrome",
+                                                       headless=True, args=["--disable-blink-features=AutomationControlled"])
+            pg = ctx.new_page()
+
+            def guarda(r):
+                if "jsToken=" in r.url and "jsToken" not in tok:
+                    tok["jsToken"] = r.url.split("jsToken=")[1].split("&")[0]
+            pg.on("request", guarda)
+            pg.goto(WWW + "/main?category=all", timeout=60000)
+            for _ in range(30):
+                if "jsToken" in tok:
+                    break
+                pg.wait_for_timeout(500)
+            if "login" in pg.url or "jsToken" not in tok:
+                raise RuntimeError("TeraBox: sessione scaduta -> rilancia terabox/login.py")
+            self.bdstoken = pg.evaluate("() => (window.locals && (locals.bdstoken || (locals.get && locals.get('bdstoken')))) || ''")
+            ua = pg.evaluate("() => navigator.userAgent")
+            cookies = ctx.cookies(WWW)
+            ctx.close()
+        self.s = requests.Session()
+        self.s.headers.update({"User-Agent": ua, "Referer": WWW + "/main", "Origin": WWW})
+        for c in cookies:
+            self.s.cookies.set(c["name"], c["value"], domain=c["domain"])
+        self.q = dict(APP, jsToken=tok["jsToken"])
+
+    def _ok(self, r, cosa):
+        r.raise_for_status()
+        j = r.json()
+        if j.get("errno", j.get("error_code", 0)) != 0:
+            raise RuntimeError(f"TeraBox {cosa}: {json.dumps(j)[:300]}")
+        return j
+
+    def lista(self, cartella):
+        out, pag = [], 1
+        while True:
+            j = self.s.get(WWW + "/api/list", params=dict(self.q, dir=cartella, num=1000, page=pag, order="name"), timeout=60)
+            j = j.json()
+            if j.get("errno") == -9:                 # cartella che non c'e'
+                return []
+            if j.get("errno"):
+                raise RuntimeError(f"TeraBox lista {cartella}: {j}")
+            out += j.get("list", [])
+            if len(j.get("list", [])) < 1000:
+                return out
+            pag += 1
+
+    def mkdir(self, cartella):
+        d = {"path": cartella, "isdir": "1", "block_list": "[]"}
+        j = self.s.post(WWW + "/api/create", params=dict(self.q, a="commit", bdstoken=self.bdstoken), data=d, timeout=60).json()
+        if j.get("errno") not in (0, -8):            # -8 = esiste gia'
+            raise RuntimeError(f"TeraBox mkdir {cartella}: {j}")
+
+    def _host(self):
+        try:
+            j = self.s.get("https://d.terabox.com/rest/2.0/pcs/file", params=dict(self.q, method="locateupload"), timeout=30).json()
+            return j.get("host") or "c-jp.terabox.com"
+        except Exception:
+            return "c-jp.terabox.com"
+
+    def carica(self, locale, remoto, avanzamento=None):
+        locale = Path(locale)
+        n = locale.stat().st_size
+        md5 = []
+        with locale.open("rb") as f:
+            while True:
+                b = f.read(BLOCCO)
+                if not b:
+                    break
+                md5.append(hashlib.md5(b).hexdigest())
+        mt = str(int(locale.stat().st_mtime))
+        base = {"path": remoto, "size": str(n), "block_list": json.dumps(md5), "local_mtime": mt}
+        j = self._ok(self.s.post(WWW + "/api/precreate", params=dict(self.q, bdstoken=self.bdstoken),
+                                 data=dict(base, autoinit="1", isdir="0", rtype="1",
+                                           target_path=remoto.rsplit("/", 1)[0] + "/"), timeout=120), "precreate")
+        if j.get("return_type") != 2:                # 2 = TeraBox ha gia' il file (caricamento istantaneo)
+            uid, host = j["uploadid"], self._host()
+            mancano = j.get("block_list", list(range(len(md5)))) or list(range(len(md5)))
+            with locale.open("rb") as f:
+                for i in mancano:
+                    f.seek(i * BLOCCO)
+                    b = f.read(BLOCCO)
+                    for tent in range(5):
+                        try:
+                            r = self.s.post(f"https://{host}/rest/2.0/pcs/superfile2",
+                                            params=dict(self.q, method="upload", type="tmpfile", path=remoto,
+                                                        uploadid=uid, uploadsign="0", partseq=str(i)),
+                                            files={"file": ("blob", b)}, timeout=300)
+                            jj = r.json()
+                            if jj.get("md5") and jj["md5"] != md5[i]:
+                                raise RuntimeError(f"blocco {i}: md5 {jj['md5']} != {md5[i]}")
+                            if r.status_code == 200 and "error_code" not in jj:
+                                break
+                            raise RuntimeError(str(jj)[:200])
+                        except Exception as e:
+                            if tent == 4:
+                                raise RuntimeError(f"TeraBox blocco {i} di {remoto}: {e}")
+                            time.sleep(3 * (tent + 1))
+                    if avanzamento:
+                        avanzamento(i + 1, len(md5))
+            self._ok(self.s.post(WWW + "/api/create", params=dict(self.q, isdir="0", rtype="1", bdstoken=self.bdstoken),
+                                 data=dict(base, isdir="0", uploadid=uid, rtype="1",
+                                           target_path=remoto.rsplit("/", 1)[0] + "/"), timeout=120), "create")
+        # verifica: il file c'e' con gli stessi byte (gli md5 dei blocchi li ha gia' controllati il server)
+        su = [x for x in self.lista(remoto.rsplit("/", 1)[0]) if x.get("path") == remoto]
+        if not su or int(su[0]["size"]) != n:
+            raise RuntimeError(f"TeraBox: {remoto} non verificato (su TeraBox: {su[:1]})")
+        return su[0]
+
+    def scarica(self, remoto, locale):
+        su = [x for x in self.lista(remoto.rsplit("/", 1)[0]) if x.get("path") == remoto]
+        if not su:
+            raise RuntimeError(f"TeraBox: {remoto} non c'e'")
+        j = self._ok(self.s.get(WWW + "/api/filemetas", params=dict(self.q, target=json.dumps([remoto]), dlink="1"),
+                                timeout=60), "filemetas")
+        url = j["info"][0]["dlink"]
+        with self.s.get(url, stream=True, timeout=300, allow_redirects=True) as r, open(locale, "wb") as f:
+            r.raise_for_status()
+            for b in r.iter_content(8 << 20):
+                f.write(b)
+        if Path(locale).stat().st_size != int(su[0]["size"]):
+            raise RuntimeError(f"TeraBox: scaricato {locale} incompleto")

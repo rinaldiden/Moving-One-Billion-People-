@@ -11,7 +11,7 @@ with sync_playwright() as p:
                                                headless=False, viewport=None,
                                                args=["--disable-blink-features=AutomationControlled"])
     pg = ctx.new_page()
-    pg.goto("https://www.terabox.com/login")
+    pg.goto("https://www.terabox.com/main?category=all")   # porta da sola al login se non sei dentro
     print("Entra in TeraBox nella finestra di Chrome (aspetto fino a 10 minuti)...")
     for _ in range(600):
         if any(c["name"] == "ndus" for c in ctx.cookies("https://www.terabox.com")):
