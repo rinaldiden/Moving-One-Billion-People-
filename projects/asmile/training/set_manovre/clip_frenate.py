@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from perche_frenate_001 import carica_sensori, OUT as CSV_FRENATE, T0_VIDEO, ROOT
 
-PRIMA, DOPO, FPS = 6.0, 3.0, 15
+PRIMA, DOPO, FPS = 6.0, 6.0, 15      # 27/11 Daniele: «se vedevi ancora due secondi vedevi che ho svoltato» -> 6 s anche dopo
 VIDEO = os.path.join(ROOT, "asmile-loggers/asmile-001/session_20261125_095037_left.h264")
 W, H = 640, 400
 
