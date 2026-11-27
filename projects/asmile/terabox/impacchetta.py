@@ -3,7 +3,8 @@
 
 Per ogni unità (asmile-001, asmile-logger, logger02) e ogni GIORNO di registrazione mette insieme TUTTO quello che
 serve al maestro: video (.h264), frame CSV, sensori, ruota, attuatori, salute/errori, metadata. Niente derivati
-(_seg*, _work...: restano sul Mac, sono piccoli). Pacchi .tar non compressi (l'h264 non si comprime) sotto LIMITE
+(_seg*, _work...: restano sul Mac, sono piccoli). Pacchi .tar.gz (Daniele 27/11: comprimere; video -4%, CSV -76%,
+senza perdite: lo sha256 di ogni file nel manifest lo prova alla decompressione) sotto LIMITE
 (piano gratuito TeraBox: 4 GB per file). Un file più grande del limite viene tagliato in pezzi .partNN e il manifest
 dice come riunirlo.
 
@@ -127,9 +128,9 @@ def impacchetta(u, k, fs):
     for arc, p, da, n in voci:
         if pacco is None or usati + n + 1_000_000 > LIMITE:
             chiudi()
-            path = dest / f"{nome}_p{idx:02d}.tar"
+            path = dest / f"{nome}_p{idx:02d}.tar.gz"
             idx += 1
-            pacco, usati = (tarfile.open(path, "w", format=tarfile.PAX_FORMAT), path), 0
+            pacco, usati = (tarfile.open(path, "w:gz", compresslevel=6, format=tarfile.PAX_FORMAT), path), 0
         ti = tarfile.TarInfo(arc)
         ti.size, ti.mtime = n, int(p.stat().st_mtime)
         with p.open("rb") as f:
