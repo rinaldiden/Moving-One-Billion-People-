@@ -1,0 +1,99 @@
+{
+ "K_left": [
+  [
+   1123.5266816247774,
+   0.0,
+   637.1193194822565
+  ],
+  [
+   0.0,
+   1117.7614117085075,
+   429.55570764520536
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "dist_left": [
+  -0.48725930636482206,
+  0.2603551538467432,
+  0.0,
+  0.0,
+  -0.05145923768923879
+ ],
+ "K_right": [
+  [
+   1123.5266816247774,
+   0.0,
+   616.356011591207
+  ],
+  [
+   0.0,
+   1117.7614117085075,
+   365.7973072729049
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "dist_right": [
+  -0.478183767785219,
+  0.21961733927449004,
+  0.0,
+  0.0,
+  -0.014838310230006424
+ ],
+ "R": [
+  [
+   0.9998806134619341,
+   0.014387576164973387,
+   -0.005635288376236747
+  ],
+  [
+   -0.014468135259824431,
+   0.9997898182894625,
+   -0.014525574233985532
+  ],
+  [
+   0.005425116136054989,
+   0.01460537219041983,
+   0.9998786182422792
+  ]
+ ],
+ "T": [
+  -0.18844625685988328,
+  -0.0014999833325623861,
+  0.0003207753116434177
+ ],
+ "size": [
+  1280,
+  800
+ ],
+ "baseline_mm": 188.4524995092918,
+ "order": "LR",
+ "flip180": false,
+ "d0_px": -2.55,
+ "d0_nota": "PROVVISORIO: copiato da v4/v3 (colline lontane, fuoco PRIMA della rimessa a fuoco). Ry e cx1-cx2 invariati da v4 (non osservabili dall epipolare). Da esaminare con la foto col metro.",
+ "modello": "v6 + delta: Rx,Rz,Ty,Tz,cy dx; k1,k2,k3 di entrambe le lenti (sx -0.033/+0.023/-0.009, dx -0.024/-0.018/+0.027 su k1,k2,k5). f, cx, Ry da v6 invariati (gauge orizzontale: dy non li vede).",
+ "camera_hw": {
+  "model": "Inno-Maker OV9281 x2 su 2 ESP32-P4, A=SINISTRA B=DESTRA",
+  "size": "1280x720 H.264"
+ },
+ "valid_for": "SOLO logger02, queste 2 camere. Offset verticale (beccheggio relativo) VALIDO per il pomeriggio del 26/11 (16:09-17:00): nei giorni/ore prima era diverso di fino a 4.5 px (vedi rapporto): rimisurare dy a inizio sessione.",
+ "stato": "CANDIDATO: geometria (rx,rz,Ty,Tz,cy dx,lente k1k2k3 sx e dx) fittata su vicolo 26/11 16:30-16:40 (flusso denso DIS, 8 fotogrammi); fuori fit: vicolo altri fotogrammi, garage, strada. Scala k=1.0056 dal metro 25/11 (pt 2-6; offset verticale del 25/11 compensato con cy dx +2.1 px) NON riconfermata col metro il 26/11. d0=-2.55 NON rimisurato (provvisorio).",
+ "focal_rect_px": 1175.0646614391435,
+ "baseline_note": "|T|=200 mm lasciato (misurato dai pixel 199+-4 mm). Focale +-5% non risolta: Z assoluta +-5-6%",
+ "sorgente": "calib_asmile-001.json (SOLO come punto di partenza della lente sinistra; centri ottici rifatti)",
+ "focal_fit_px": 1273.3,
+ "focal_scale_vs_v1": 1.03,
+ "version": "v7_20261126_CANDIDATO",
+ "baseline_nota": "|T|=200 mm non toccato (non misurato in questo giro)",
+ "focal_nota": "K (focale) = v4, NON rimisurata: giroscopio incoerente (q pari 1.044 vs dispari 0.973; imbardata stabile 1.02; rollio 1.065 fuori da 1+-0.05; gravita non usabile: 1 transizione). Focale +-5%, Z assoluta +-5-6% fino alla foto col metro.",
+ "scala_nota": "|T| scalato k=1.0056 sul metro 25/11; residuo per punto -4.7%..+2.2% (pt1 bordo sx 1.95 m): scala +-4% a 2-4 m, NON verificata a 5-10 m.",
+ "cam_height_m": 0.825,
+ "cam_height_nota": "misurata col metro da Daniele 27/11/2026 (terra-centro lenti); la stima dal piano strada del 23/11 era 0.84 (IQR 0.81-0.86). Se la stima per sessione si allontana di >3 cm: avvisare Daniele."
+}
