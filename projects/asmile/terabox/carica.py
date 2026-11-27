@@ -52,7 +52,8 @@ def uno(tb, u, k, fs):
     for pc in man["pacchi"]:
         loc = mp.parent / pc["nome"]
         print(f"  {pc['nome']} {pc['byte']/1e9:.2f} GB -> {dest}")
-        tb.carica(loc, f"{dest}/{pc['nome']}")
+        tb.carica(loc, f"{dest}/{pc['nome']}",
+                  lambda i, n: print(f"    {pc['nome']}: blocco {i}/{n} ({100*i//n}%)", flush=True) if i % 50 == 0 or i == n else None)
         caricati.append(pc["nome"])
     tb.carica(mp, f"{dest}/{mp.name}")
     su = {x["server_filename"]: int(x["size"]) for x in tb.lista(dest)}
