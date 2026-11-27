@@ -72,6 +72,15 @@ def uno(tb, u, k, fs):
 
 def main():
     a = sys.argv[1:] or ["piano"]
+    if a[0] in ("prossimo", "tutti"):        # 27/11: lo rilancia launchd ogni 15 min e al login: mai due insieme
+        import fcntl
+        imp.OUT.mkdir(parents=True, exist_ok=True)
+        global _lock
+        _lock = open(imp.OUT / "carica.lock", "w")
+        try:
+            fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
     if a[0] == "piano":
         for u, k, fs in da_fare():
             print(f"{cartella(u, k, fs):55s} {len(fs):6d} file {sum(p.stat().st_size for p in fs)/1e9:6.2f} GB")

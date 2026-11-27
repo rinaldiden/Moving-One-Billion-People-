@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.movingonebillionpeople.terabox-carica</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/caffeinate</string><string>-is</string>
+    <string>/Users/danielerinaldi/.asmile_depth_venv/bin/python</string><string>-u</string>
+    <string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/terabox/carica.py</string><string>tutti</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/terabox</string>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>900</integer>
+  <key>StandardOutPath</key><string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/terabox/../asmile-loggers/_terabox/carica.log</string>
+  <key>StandardErrorPath</key><string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/terabox/../asmile-loggers/_terabox/carica.log</string>
+</dict></plist>
