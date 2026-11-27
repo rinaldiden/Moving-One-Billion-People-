@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Carica su TeraBox i giorni di registrazione, uno alla volta (disco del Mac): impacchetta -> carica pacchi + manifest
 -> verifica (blocchi md5 controllati dal server + byte uguali) -> registro "verificato" -> toglie i .tar temporanei.
-Gli ORIGINALI restano: si cancellano solo quando il maestro ha finito quel giorno (cancella.py, su ok di Daniele).
+Daniele 27/11: verificato su TeraBox -> gli originali di quel giorno si cancellano dal Mac (solo i file del manifest, e
+solo se byte e data non sono cambiati dopo l'impacchettamento). Per rielaborare: riscarica.py li rimette identici.
 
 Cartelle (Daniele 27/11): /asmile-video/<AAAA-MM-GG>/<asmiles|loggers>/<unita>/
 Il giorno di oggi si salta (lo scarico dai mezzi puo' essere ancora in corso).
@@ -68,6 +69,31 @@ def uno(tb, u, k, fs):
     for pc in man["pacchi"]:
         (mp.parent / pc["nome"]).unlink()            # i .tar temporanei; il manifest resta sul Mac (e' piccolo)
     print(f"{u} {k}: verificato su TeraBox in {dest} ({mb:.0f} MB, {mb/max(1, time.time()-t0):.1f} MB/s)")
+    cancella_originali(u, k, man)
+
+
+def cancella_originali(u, k, man):
+    import json
+    via, tenuti = 0, []
+    t_pacco = time.mktime(time.strptime(man["creato"], "%Y-%m-%dT%H:%M:%S"))
+    for f in man["file"]:
+        p = imp.BASE / f["percorso"]
+        if not p.exists():
+            continue
+        st = p.stat()
+        if st.st_size != f["byte"] or st.st_mtime > t_pacco:     # cambiato dopo l'impacchettamento: lo tengo
+            tenuti.append(f["percorso"])
+            continue
+        p.unlink()
+        via += f["byte"]
+    for d in sorted({(imp.BASE / f["percorso"]).parent for f in man["file"]}, key=lambda x: -len(x.parts)):
+        try:
+            if d != imp.BASE / u:
+                d.rmdir()                            # solo se vuota
+        except OSError:
+            pass
+    imp.scrivi_registro({"unita": u, "giorno": k, "stato": "cancellato", "liberati_byte": via, "tenuti": tenuti})
+    print(f"{u} {k}: tolti dal Mac {via/1e9:.2f} GB" + (f", tenuti {len(tenuti)} file cambiati" if tenuti else ""))
 
 
 def main():
@@ -90,6 +116,10 @@ def main():
         fs = imp.gruppi().get((a[1], a[2])) or sys.exit("gruppo vuoto")
         uno(tb, a[1], a[2], fs)
     elif a[0] in ("prossimo", "tutti"):
+        import json
+        for (u, k), r in imp.registro().items():     # verificati prima della regola "cancella dopo TeraBox"
+            if r.get("stato") == "verificato":
+                cancella_originali(u, k, json.loads((imp.BASE / r["manifest"]).read_text()))
         for u, k, fs in da_fare():
             uno(tb, u, k, fs)
             if a[0] == "prossimo":
