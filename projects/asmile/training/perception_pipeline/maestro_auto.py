@@ -228,6 +228,10 @@ def main():
     except OSError:
         print("maestro gia' al lavoro: salto"); return
     registra_risposte(a.prova)
+    if not a.prova:                              # 27/11: dy e altezza camere di logger02 a ogni giro nuovo (Daniele:
+        with open("/tmp/asmile-monitor-calib.log", "a") as lg:   # «monitoralo e dimmelo se cambia»); in background,
+            subprocess.Popen([PY, os.path.join(ROOT, "logger02", "monitor_calib.py"), "--auto"],   # lock suo, idempotente
+                             stdout=lg, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=True)
     coda = sorted(glob.glob(os.path.join(CODA, "*.json")), key=os.path.getmtime)
     if not coda:
         return
