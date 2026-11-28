@@ -26,7 +26,7 @@ TRIG camere: A pin19 (GPIO3) → J3 TRIG camera SX + DX; J3 GND → GND.
 ## Alimentazione
 B: buck USB-C. A: Mac via USB per le prove; in scatola buck su pin2 (5V) + pin6 (GND). Mai due alimentazioni sulla stessa scheda.
 
-## LED batteria che respira → A (PROPOSTA 26/11/2026, D016 da firmare; firmware `logger02_led.c`, non ancora caricato)
+## LED batteria che respira → A (firmware `logger02_led.c` caricato su logger02 dal 26/11; cablaggio completo: CABLAGGIO_HW3_v6.md)
 KY-016 (LED RGB a catodo comune, piedini R · G · B · −). Pin dal pinout ufficiale Waveshare (immagine "Pin Definitions"),
 stessa numerazione di questo file. Quattro pin vicini, in fondo al pettine, tutti liberi sulla A:
 Per contatto:
@@ -34,7 +34,7 @@ Per contatto:
 - KY-016 **G** → pin 31 A (GPIO26)
 - KY-016 **B** → pin 33 A (GPIO48)
 - KY-016 **−** → pin 30 A (GND) (+ GND comune: già lo stesso nodo)
-Resistenze: guarda il modulo. Se ha **3 resistenze SMD saldate** sopra, i fili vanno diretti. Se non le ha: **150 Ω** in serie su R,
+Resistenze: il modulo comprato (AliExpress SZHJW, 28/11) ha **3 SMD «151» = 150 Ω** già saldate → fili diretti. Su un modulo senza: Se non le ha: **150 Ω** in serie su R,
 **100 Ω** su G e su B (a 3,3 V circa 8 mA per colore; il firmware ne usa al massimo il 60 %).
 Scartati: GPIO36 (strapping), GPIO0/1 (quarzo 32 kHz), GPIO45/53/54 (SD, audio, C6), GPIO21 (SYNC della B), 24/25 (USB).
 Colori: respiro lento 4 s + 4 s · **verde** 3,6-4,2 V (anche in carica) · **arancione** 3,3-3,6 V · **rosso** sotto 3,3 V (da
