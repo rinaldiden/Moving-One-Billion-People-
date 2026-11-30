@@ -93,6 +93,10 @@ class DualCamRecorder:
             "--bitrate", str(BITRATE),
             "--codec", "h264",
             "--profile", "baseline",
+            "--inline",                                # 30/11: SPS/PPS a ogni fotogramma chiave: avoid_collision parte dalla
+                                                       # fine del file senza decodificare la sessione (carico -> sottotensione)
+            "--flush",                                 # 30/11: ogni fotogramma subito nel file (avoid_collision lo legge
+                                                       # mentre cresce: senza, arrivava a blocchi con 1,7 s di ritardo)
             "--timeout", str(self.duration_min * 60 * 1000 if self.duration_min else 0),
             "--nopreview",
             "--sync", sync_role,
@@ -294,7 +298,15 @@ class DualCamRecorder:
         print(f"\n[SESSION] Saved to {self.session_dir}")
 
 
+CAMERE_DIRETTE_FLAG = "/data/camere_dirette"      # 30/11: se c'e', le camere le apre camere_dirette.py (memoria condivisa
+                                                  # per avoid_collision + stessi video). Contenuto opzionale: fps. Rollback: rm.
+
+
 def main():
+    if os.path.exists(CAMERE_DIRETTE_FLAG) and not os.path.exists(CALIB_FLAG) and "--calib" not in sys.argv:
+        fps = (open(CAMERE_DIRETTE_FLAG).read().strip() or str(FPS))
+        cd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "camere_dirette.py")
+        os.execv(sys.executable, [sys.executable, "-u", cd, "--fps", fps])   # stesso PID: il master non se ne accorge
     parser = argparse.ArgumentParser(description="Asmile Dual Camera Recorder")
     parser.add_argument("--duration", type=int, default=None,
                         help="Recording duration in minutes")
