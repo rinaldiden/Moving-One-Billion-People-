@@ -90,13 +90,25 @@
   "avvicinamento": {
    "attivo": true,
    "campioni": 3,
-   "calo_min_m": 0.3,
+   "calo_min_m": 0.15,
    "frazione_v": 0.5,
    "_cosa": "Daniele 30/11 (variante da misurare in ombra sui giri a 5 Mbps prima di attivarla): si frena solo se l'ostacolo RESTA nel corridoio mentre ci si avvicina: presente in 'campioni' campioni DI FILA e la sua distanza cala di almeno max(calo_min_m, frazione_v * v * tempo). Se si sterza e l'ostacolo esce dal corridoio, niente frenata.",
-   "_misura_30_11": "Attivata sui numeri (giro frenate contro ostacoli 30/11 09:07, 0,86 km, 5 Mbps): fermate di Daniele prese 13/16 come la regola base, frenate del modello senza una frenata di Daniele vicina 17 invece di 24 (20/km invece di 28/km)."
+   "_misura_30_11": "Attivata sui numeri (giro frenate contro ostacoli 30/11 09:07, 0,86 km, 5 Mbps): fermate di Daniele prese 13/16 come la regola base, frenate del modello senza una frenata di Daniele vicina 17 invece di 24 (20/km invece di 28/km).",
+   "_calo_30_11_sera": "0.3 -> 0.15: partendo da fermo a 2,65 m dal muro il calo di 0,3 m arrivava 0,3 s dopo che lo spazio superava la distanza. Rigiocato (16:09 + 16:01, caso peggiore Daniele spinge): fermo a 0,57-0,73 m e 1,5-1,6 m dal muro; citta' invariata (25/11 inutili 49->50, 30/11 43=43, fermate prese uguali)."
   },
   "_v_min": "REGOLA FERREA Daniele 30/11: deve frenare SEMPRE per evitare la collisione, da 0,1 km/h (0,03 m/s). Prima 0,5 m/s: con un muro a 4 m sotto 5,6 km/h non faceva niente.",
-  "_impara_20261130": "giro di apprendimento 30/11 (Daniele: 'deve frenare come me, ripeti cosi' impara'): griglia 324 combinazioni su conferma/finestra/rilascio/avvicinamento, imparata sui 19 giri del 25/11, provata sul giro 30/11 09:07 mai visto. Scelta: finestra 4->6 (3 conferme su 6), avvicinamento calo_min 0.3->0.5 m. Test: frenate inutili in moto 39->35, dopo Daniele 13->9, fermate prese prima di lui 10/18 invariate. Fisica del freno (profili) NON toccata."
+  "_impara_20261130": "giro di apprendimento 30/11 (Daniele: 'deve frenare come me, ripeti cosi' impara'): griglia 324 combinazioni su conferma/finestra/rilascio/avvicinamento, imparata sui 19 giri del 25/11, provata sul giro 30/11 09:07 mai visto. Scelta: finestra 4->6 (3 conferme su 6), avvicinamento calo_min 0.3->0.5 m. Test: frenate inutili in moto 39->35, dopo Daniele 13->9, fermate prese prima di lui 10/18 invariate. Fisica del freno (profili) NON toccata.",
+  "pronto": {
+   "attivo": true,
+   "entro_m": 6.0,
+   "_cosa": "Daniele 30/11 (muro, partenza da ferma a 2,65 m: il morso arrivava dopo 1,2 s): ostacolo nel corridoio entro entro_m con la bici in moto -> freno a 25 gradi (corsa a vuoto, non frena), poi l'emergenza chiude subito. Lo fa avoid (attuazione.py), il limiter esegue."
+  },
+  "previsione": {
+   "attivo": true,
+   "ritardo_s": 0.6,
+   "a_filtro_s": 0.2,
+   "_cosa": "come lo speed limiter (vp = v + a*ritardo_comando_decel_s 0.6, a filtrata 0.2 s): spazio sulla velocita' prevista se si accelera (Daniele 30/11, muro da fermo a 2,65 m)."
+  }
  },
  "servizio": {
   "uscita": "/run/asmile/avoid_collision.json",

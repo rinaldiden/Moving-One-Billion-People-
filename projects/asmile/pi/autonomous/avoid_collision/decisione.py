@@ -14,7 +14,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-ORDINE = {None: 0, "stretto": 1, "frenata": 2, "emergenza": 3}
+ORDINE = {None: 0, "pronto": 1, "stretto": 2, "frenata": 3, "emergenza": 4}
 
 
 def profili(unita="asmile-001", path=None):
@@ -74,8 +74,10 @@ class Decisore:
         if avvicinamento is not None:
             self.av["attivo"] = bool(avvicinamento)
         self.fila = deque(maxlen=max(2, int(self.av.get("campioni", 3))))   # (t, dmin) consecutivi nel corridoio
+        self.pr = dict(self.d.get("pronto", {"attivo": False}))
         self.livello, self.t_conf = None, None
         self.tracce = Tracce()
+        self._tv, self._vv, self._af = None, 0.0, 0.0   # velocita' prevista (previsione): ultimo t, v, accelerazione filtrata
         self._t_slot = None                 # inizio della casella di storia corrente (periodo_storia_s)
         self.t_stop_fatto = -1e9            # A7: fermi alla linea di stop -> si riparte (linee ignorate per 10 s)
         self._v = 0.0
@@ -111,6 +113,17 @@ class Decisore:
         for b in blobs:
             if b.get("fonte") == "stop" and t - self.t_stop_fatto < 10.0:
                 b["_ignora"] = True
+        # VELOCITA' PREVISTA come nello speed limiter (vp = v + a * ritardo_comando_decel, a filtrata): se si sta accelerando
+        # (30/11, partenza da ferma a 2,65 m dal muro: +0,3 m/s dopo l'ordine) lo spazio si calcola sulla velocita' che si avra'
+        # quando il freno morde. Solo l'accelerazione (mai meno della v vera: se si rallenta lo spazio non si accorcia).
+        v_vero = v
+        pv = self.d.get("previsione", {})
+        if pv.get("attivo"):
+            if self._tv is not None and t > self._tv:
+                a_ist = (v - self._vv) / (t - self._tv)
+                self._af += min(1.0, (t - self._tv) / pv["a_filtro_s"]) * (a_ist - self._af)
+            self._tv, self._vv = t, v
+            v = v + max(0.0, self._af) * pv["ritardo_s"]
         cand = [] if cieco else [b for b in blobs if self.minaccia(b, v)]
         # l'ostacolo che conta e' quello col minor tempo all'impatto (fermo o in movimento, stessa regola)
         crit = min(cand, key=lambda b: b["d"] / max(self.v_rel(b, v), 0.3), default=None)
@@ -143,13 +156,14 @@ class Decisore:
             pieno = len(self.fila) == self.fila.maxlen
             if pieno:
                 (t0, d0), (t1, d1) = self.fila[0], self.fila[-1]
-                cala = d0 - d1 >= max(A["calo_min_m"], A["frazione_v"] * vr * (t1 - t0))
+                vr_vero = self.v_rel(crit, v_vero) if crit else v_vero      # il calo si confronta con la velocita' VERA
+                cala = d0 - d1 >= max(A["calo_min_m"], A["frazione_v"] * vr_vero * (t1 - t0))
             if not (pieno and cala):
                 conf = None
         stretto = (not cieco) and any(0 < b["d"] < D["stretto_entro_m"] and
                                       ((b["xr0"] > hw and b["xr0"] - hw < D["stretto_lato_m"]) or
                                        (b["xr1"] < -hw and -hw - b["xr1"] < D["stretto_lato_m"])) for b in blobs)
-        sf, se = spazio(vr, self.p["frenata"]), spazio(vr, self.p["emergenza"])
+        sf, se = spazio(vr, self.p["frenata"]), spazio(vr, self.p["emergenza"])      # sulla velocita' prevista
         nuovo, motivo = None, "libero"
         if vr >= D["v_min_ms"] and not cieco:
             if conf is not None and conf < se:
@@ -158,6 +172,10 @@ class Decisore:
                 nuovo, motivo = "frenata", "ostacolo nel corridoio entro lo spazio di frenata"
             elif stretto:
                 nuovo, motivo = "stretto", "passaggio stretto"
+            elif self.pr.get("attivo") and dmin is not None and dmin < self.pr["entro_m"] and len(self.fila) >= 2:
+                # PRONTO (Daniele 30/11, muro da 2,65 m partendo da fermo): ostacolo nel corridoio e bici in moto verso di lui
+                # -> freno a 25 gradi (prepara, NON frena) cosi' se arriva l'emergenza il morso non aspetta la corsa a vuoto.
+                nuovo, motivo = "pronto", "ostacolo nel corridoio: freno pronto"
         # sale subito, scende solo dopo rilascio_s senza conferma (niente su/giu' a ogni fotogramma)
         if ORDINE[nuovo] >= ORDINE[self.livello]:
             if nuovo:
@@ -182,4 +200,6 @@ class Decisore:
                 r["a_voluta"] = p["a"]
         elif self.livello == "stretto":
             r["v_obiettivo"], r["a_voluta"] = 1.25, self.p["frenata"]["a"]
+        elif self.livello == "pronto":
+            r["v_obiettivo"], r["a_voluta"] = 0.0, 0.0           # a_voluta 0 = solo pronto a 25 gradi (attuazione.py)
         return r
