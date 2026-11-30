@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""pagina_casi.py — TUTTI i casi dubbi aperti del maestro su una pagina locale cliccabile (Daniele 30/11: "dammi la
+possibilita' di rispondere mentre prosegui coi lavori"). Ogni risposta: riga in decisioni_daniele.jsonl (si aggiunge e
+basta, l'ultima riga per caso vince, come registra_decisioni.py) + caso in queue/ chiuso (status=resolved, resolution).
+Uso: python3 pagina_casi.py [--porta 8766]   ->  http://localhost:8766/"""
+import argparse, glob, html, json, os, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASM = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+QDIR, REG = os.path.join(HERE, "queue"), os.path.join(HERE, "decisioni_daniele.jsonl")
+ORDINE = {"ombra_freno": 0, "perche": 1, "2-verification": 2}
+
+
+def aperti():
+    cs = []
+    for f in glob.glob(os.path.join(QDIR, "*.json")):
+        d = json.load(open(f))
+        if d.get("status") == "open":
+            cs.append(d)
+    cs.sort(key=lambda c: (ORDINE.get(c.get("stage"), 9), c.get("session", ""), str(c.get("frame_range"))))
+    return cs
+
+
+def pagina():
+    cs = aperti()
+    o = ['<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Casi dubbi</title>'
+         '<style>body{font-family:system-ui;background:#111;color:#eee;margin:16px}.c{border:1px solid #444;border-radius:8px;padding:12px;'
+         'margin:14px 0;max-width:1000px}img{max-width:100%;border-radius:6px}h2{font-size:14px;color:#9cf}.s{color:#fa0}'
+         'button{display:block;width:100%;text-align:left;margin:5px 0;padding:9px;border-radius:6px;border:1px solid #555;background:#222;'
+         'color:#eee;font-size:15px;cursor:pointer}button:hover{background:#2d4a6a}textarea{width:100%;background:#1a1a1a;color:#eee;'
+         'border:1px solid #555;border-radius:6px}.ok{color:#6d6}</style>',
+         f'<h1>Casi dubbi aperti: {len(cs)}</h1><p>Clicca la risposta (la nota e\' facoltativa). Ogni risposta va subito nel registro delle tue decisioni.</p>']
+    for i, c in enumerate(cs, 1):
+        o.append(f'<div class=c id="c{c["id"]}"><h2>#{i} · <span class=s>{html.escape(c.get("stage", ""))}</span> · '
+                 f'{html.escape(c.get("session", ""))} · fotogrammi {html.escape(str(c.get("frame_range")))}</h2>')
+        if c.get("frame_ref") and os.path.exists(os.path.join(ASM, c["frame_ref"])):
+            o.append(f'<img loading=lazy src="/img/{c["id"]}">')
+        o.append(f'<p><b>{html.escape(c.get("question", ""))}</b></p>')
+        ci = c.get("candidate_interpretations") or []
+        if ci:
+            o.append('<p style="color:#999">' + html.escape("; ".join(x.get("reading", "") for x in ci)) + '</p>')
+        o.append(f'<textarea id="n{c["id"]}" rows=2 placeholder="nota (facoltativa)"></textarea>')
+        for k, opt in enumerate(c.get("options") or [], 1):
+            o.append(f'<button onclick="r(\'{c["id"]}\',{k})">{k}. {html.escape(str(opt))}</button>')
+        o.append('</div>')
+    o.append('<script>function r(id,k){fetch("/risposta",{method:"POST",body:new URLSearchParams({id:id,k:k,'
+             'nota:document.getElementById("n"+id).value})}).then(x=>x.text()).then(t=>{document.getElementById("c"+id).innerHTML='
+             '"<p class=ok>registrato: "+t+"</p>"})}</script>')
+    return "\n".join(o)
+
+
+def registra(cid, k, nota):
+    f = os.path.join(QDIR, cid + ".json")
+    d = json.load(open(f))
+    opt = (d.get("options") or [])[k - 1]
+    c = d.get("contesto") or {}
+    riga = dict(quando=time.strftime("%Y-%m-%dT%H:%M:%S"), unita=c.get("unita", "asmile-001"), sessione=d.get("session"),
+                frenata=c.get("frenata"), caso_id=cid, stage=d.get("stage"), domanda=d.get("question"), motivo=opt, bottone=k,
+                nota=nota, uso=c.get("uso", "maestro_perche+freno_come"), fonte="pagina_casi.py")
+    with open(REG, "a") as r:
+        r.write(json.dumps(riga, ensure_ascii=False) + "\n")
+    d["status"], d["resolution"] = "resolved", dict(scelta=opt, bottone=k, nota=nota, quando=riga["quando"], fonte="pagina_casi.py")
+    tmp = f + ".tmp"
+    json.dump(d, open(tmp, "w"), indent=1, ensure_ascii=False); os.replace(tmp, f)
+    return opt
+
+
+class H(BaseHTTPRequestHandler):
+    def _out(self, code, body, ctype="text/html; charset=utf-8"):
+        b = body if isinstance(body, bytes) else body.encode()
+        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(b)))
+        self.end_headers(); self.wfile.write(b)
+
+    def do_GET(self):
+        if self.path.startswith("/img/"):
+            cid = os.path.basename(self.path)
+            d = json.load(open(os.path.join(QDIR, cid + ".json")))
+            return self._out(200, open(os.path.join(ASM, d["frame_ref"]), "rb").read(), "image/jpeg")
+        self._out(200, pagina())
+
+    def do_POST(self):
+        q = parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
+        try:
+            self._out(200, html.escape(registra(os.path.basename(q["id"][0]), int(q["k"][0]), q.get("nota", [""])[0])))
+        except Exception as e:
+            self._out(400, "errore: %s" % e)
+
+    def log_message(self, *a):
+        pass
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--porta", type=int, default=8766); a = ap.parse_args()
+    ThreadingHTTPServer(("127.0.0.1", a.porta), H).serve_forever()
