@@ -259,8 +259,12 @@ def main():
     ap.add_argument("--out", default="asmile-loggers/_seg")
     ap.add_argument("--max-frames", type=int)
     ap.add_argument("--start", type=float, default=0, help="secondo da cui partire")
-    ap.add_argument("--teacher-every", type=int, help="maestro ogni N frame (default: 3 con SAM 3, 1 con YOLOE)")
-    ap.add_argument("--stuff-every", type=int, default=5, help="sfondo ogni N frame (15 fps / 5 = 3 Hz)")
+    ap.add_argument("--hz", type=float, default=3.0,
+                    help="Daniele 30/11: SEMPRE 3 fotogrammi al secondo per imparare le etichette (a 15-17 fps non si perde "
+                         "nessun oggetto; di piu' appesantisce e rallenta per niente)")
+    ap.add_argument("--fps", type=float, default=15.0, help="fps del video (#001 15, logger02 16.8)")
+    ap.add_argument("--teacher-every", type=int, help="(solo prove) maestro ogni N frame; default da --hz e --fps")
+    ap.add_argument("--stuff-every", type=int, help="(solo prove) sfondo ogni N frame; default da --hz e --fps")
     ap.add_argument("--device", default="mps")
     a = ap.parse_args()
 
@@ -291,7 +295,9 @@ def main():
     counts, tracks = Counter(), defaultdict(set)
     lab, stop, lg, n_ego = None, [], legend(h), 0
     start = int(a.start * 15)
-    every = a.teacher_every or (2 if teacher.kind == "sam3" else 1)   # Daniele: 1 fotogramma su 2 di tutti i video
+    passo_hz = max(1, round(a.fps / a.hz))                              # 3 Hz: 1 su 5 a 15 fps, 1 su 6 a 16.8 fps
+    every = a.teacher_every or passo_hz
+    a.stuff_every = a.stuff_every or passo_hz
     import gc, torch
     r = None
     for i, img in enumerate(video_frames(video, None if a.max_frames is None else start + a.max_frames)):
