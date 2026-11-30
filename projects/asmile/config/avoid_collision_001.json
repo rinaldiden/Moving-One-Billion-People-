@@ -83,11 +83,12 @@
   "rilascio_s": 1.0,
   "_conferma": "ostacolo valido se presente in 3 degli ultimi 4 campioni con distanza coerente (contro i fantasmi della stereo); il livello scende solo dopo rilascio_s senza conferma",
   "avvicinamento": {
-   "attivo": false,
+   "attivo": true,
    "campioni": 3,
    "calo_min_m": 0.3,
    "frazione_v": 0.5,
-   "_cosa": "Daniele 30/11 (variante da misurare in ombra sui giri a 5 Mbps prima di attivarla): si frena solo se l'ostacolo RESTA nel corridoio mentre ci si avvicina: presente in 'campioni' campioni DI FILA e la sua distanza cala di almeno max(calo_min_m, frazione_v * v * tempo). Se si sterza e l'ostacolo esce dal corridoio, niente frenata."
+   "_cosa": "Daniele 30/11 (variante da misurare in ombra sui giri a 5 Mbps prima di attivarla): si frena solo se l'ostacolo RESTA nel corridoio mentre ci si avvicina: presente in 'campioni' campioni DI FILA e la sua distanza cala di almeno max(calo_min_m, frazione_v * v * tempo). Se si sterza e l'ostacolo esce dal corridoio, niente frenata.",
+   "_misura_30_11": "Attivata sui numeri (giro frenate contro ostacoli 30/11 09:07, 0,86 km, 5 Mbps): fermate di Daniele prese 13/16 come la regola base, frenate del modello senza una frenata di Daniele vicina 17 invece di 24 (20/km invece di 28/km)."
   }
  },
  "servizio": {
