@@ -1,0 +1,26 @@
+# avoid_collision (Daniele 30/11) — LIVELLO 1 della catena freno contro ostacoli di asmile #001.
+# Parte in OMBRA (calcola e registra, comanda=false). Per farlo comandare: aggiungere --comanda a ExecStart, SOLO col vai di
+# Daniele e dopo asmile-sicurezza + deploy (deploy/registra_deploy.sh). Non tocca mai GPIO12: il servo lo muove speed_limiter_v3.
+# Se muore, si riavvia da solo; intanto il limiter applica la ridondanza 1 (passo d'uomo) se avoid stava comandando.
+[Unit]
+Description=Asmile avoid_collision (freno contro ostacoli, livello 1)
+After=sensor_hub.service
+Wants=sensor_hub.service
+
+[Service]
+Type=simple
+User=asmile
+WorkingDirectory=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile/pi/autonomous
+RuntimeDirectory=asmile
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 -u -m avoid_collision.servizio
+Restart=always
+RestartSec=1
+StartLimitIntervalSec=60
+StartLimitBurst=20
+Nice=-5
+StandardOutput=append:/data/logging/avoid_collision/servizio.log
+StandardError=append:/data/logging/avoid_collision/servizio.log
+
+[Install]
+WantedBy=multi-user.target
