@@ -5,26 +5,73 @@
  "camera": {
   "_fonte": "ombra ostacoli 25/11 v2 (training/depth/ombra_ostacoli_001.py), calib logger/depth/calib_asmile-001.json VALIDATA; mezza risoluzione 640x400 rettificata; riferimento = h264 'right' (cam0 = DESTRA)",
   "calib": "logger/depth/calib_asmile-001.json",
-  "sgbm": {"numDisparities": 160, "blockSize": 9, "P1": 648, "P2": 1944, "disp12MaxDiff": 2, "uniquenessRatio": 5, "speckleWindowSize": 100, "speckleRange": 1, "preFilterCap": 31},
+  "sgbm": {
+   "numDisparities": 160,
+   "blockSize": 9,
+   "P1": 648,
+   "P2": 1944,
+   "disp12MaxDiff": 2,
+   "uniquenessRatio": 5,
+   "speckleWindowSize": 100,
+   "speckleRange": 1,
+   "preFilterCap": 31
+  },
   "piano_riga_min_h": 225,
-  "piano_colonne_h": [[110, 330], [470, 550]],
-  "piano_pendenza_h": [0.12, 0.45],
+  "piano_colonne_h": [
+   [
+    110,
+    330
+   ],
+   [
+    470,
+    550
+   ]
+  ],
+  "piano_pendenza_h": [
+   0.12,
+   0.45
+  ],
   "piano_min_px": 1500,
-  "piano_frazione_min": 0.20,
-  "piano_tieni_campioni": 15,
-  "altezza_cam_plausibile_m": [0.70, 0.95],
+  "piano_frazione_min": 0.2,
+  "piano_tieni_campioni": 3,
+  "altezza_cam_plausibile_m": [
+   0.7,
+   0.95
+  ],
   "disp_min_px": 5,
-  "x_off_m": 0.098
+  "x_off_m": 0.098,
+  "piano_per_riga": true,
+  "piano_banda_px": 2.5,
+  "_piano_per_riga": "oltre al piano unico: per ogni riga la mediana delle disparita' strada entro +-banda dal piano (pendenze, ciottoli, dossi); dove la riga non ha abbastanza punti resta il piano",
+  "tessitura_min": 3.0,
+  "bordo_rettifica_px": 8,
+  "_tessitura": "pixel senza disegno (muri lisci, cielo): media 7x7 di |gradiente orizzontale| < tessitura_min livelli di grigio -> nessuna misura (la stereo li' inventa distanze corte). Bordo: niente misura entro bordo_rettifica_px dalle zone nere della rettifica.",
+  "piano_inclinato": true,
+  "piano_colonne_inclinato_h": [
+   [
+    170,
+    340
+   ],
+   [
+    470,
+    640
+   ]
+  ],
+  "piano_pendenza_laterale_max": 0.08,
+  "_piano_inclinato": "strade inclinate di traverso (vicoli di Tirano) e bici che rolla: piano d = a*v + b*u + c (mezza ris.), RANSAC a 3 punti sulle righe basse su tutta la larghezza utile (escluse le colonne della barra sfocata 340-470 e le prime 160 senza disparita'); |b| <= piano_pendenza_laterale_max px/px",
+  "_tieni": "piano strada non trovato: si tiene l'ultimo al massimo 3 campioni (0.6 s a 5 Hz), poi CIECO dichiarato (prima 15 = 3 s: piano vecchio -> altezze sbagliate, 30/11)"
  },
  "ostacoli": {
   "fascia_laterale_m": 1.5,
   "altezza_min_m": 0.25,
-  "altezza_min_vicino_m": 0.10,
+  "altezza_min_vicino_m": 0.1,
   "vicino_m": 4.0,
   "altezza_max_m": 2.0,
   "z_max_m": 20.0,
   "max_blob": 12,
-  "_altezza": "entro vicino_m basta altezza_min_vicino (cordoli, marciapiedi); oltre 2 m dal suolo si ignora (Daniele)"
+  "_altezza": "entro vicino_m basta altezza_min_vicino (cordoli, marciapiedi); oltre 2 m dal suolo si ignora (Daniele)",
+  "z_min_m": 1.5,
+  "_z_min": "sotto 1.5 m dalla CAMERA la stereo a mezza risoluzione (160 disparita') non misura: la strada vicina esce 'alta'. Come l'ombra 25/11 v2. Zona CIECA dichiarata (punto 4)."
  },
  "decisione": {
   "conferma_su": 3,

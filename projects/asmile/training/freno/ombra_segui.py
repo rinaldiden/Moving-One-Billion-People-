@@ -53,6 +53,7 @@ def giro():
         fatte += 1
     if fatte:
         subprocess.run([PY, os.path.join(HERE, "ombra_analisi_001.py")])
+        subprocess.run([PY, os.path.join(HERE, "ombra_classi_001.py")])      # SAM 3 sui momenti che contano
     return fatte
 
 

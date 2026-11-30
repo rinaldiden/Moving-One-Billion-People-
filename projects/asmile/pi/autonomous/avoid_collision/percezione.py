@@ -29,11 +29,20 @@ class Percezione:
                                           mode=cv2.STEREO_SGBM_MODE_SGBM_3WAY)
         self.fh, self.cxh, self.B = f_full / 2.0, cx_full / 2.0, float(B)
         self.g, self.eta = None, 999
+        self.valida = None        # maschera (mezza ris.) dei pixel con dati veri: tessitura + dentro la rettifica
 
     def disparita(self, L_full, R_full):
         Lh = cv2.resize(L_full, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
         Rh = cv2.resize(R_full, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
-        return self.sgbm.compute(Lh, Rh).astype(np.float32) / 16.0
+        d = self.sgbm.compute(Lh, Rh).astype(np.float32) / 16.0
+        c = self.c
+        tess = cv2.blur(np.abs(cv2.Sobel(Lh, cv2.CV_32F, 1, 0, ksize=3)), (7, 7)) >= c.get("tessitura_min", 0.0)
+        b = c.get("bordo_rettifica_px", 0)
+        if b:
+            dentro = cv2.erode(((Lh > 0) & (Rh > 0)).astype(np.uint8), np.ones((2 * b + 1, 2 * b + 1), np.uint8)) > 0
+            tess &= dentro
+        self.valida = tess
+        return d
 
     def piano(self, disp):
         c = self.c
@@ -69,6 +78,63 @@ class Percezione:
             return None
         return float(s), float(-k / s), float(inl.mean())
 
+    def piano_righe(self, disp, dg):
+        """strada riga per riga: mediana delle disparita' entro +-banda dal piano unico nelle colonne davanti alla bici,
+        lisciata su 15 righe; dove mancano punti resta il piano unico."""
+        c = self.c
+        r0, b = c["piano_riga_min_h"], c["piano_banda_px"]
+        sub = np.hstack([disp[:, x0:x1] for (x0, x1) in c["piano_colonne_h"]])
+        pred = dg[:, 0]
+        ok = np.abs(sub - pred[:, None]) <= b
+        cnt = ok.sum(1)
+        med = np.where(cnt >= 30, np.nanmedian(np.where(ok, sub, np.nan), axis=1) if ok.any() else pred, pred)
+        med = np.where(np.isfinite(med), med, pred)
+        med[:r0] = pred[:r0]
+        k = np.ones(15) / 15.0
+        corr = np.convolve(np.pad(med - pred, 7, mode="edge"), k, mode="valid")
+        return np.maximum(pred + corr, 0.1)[:, None]
+
+    def piano_incl(self, disp):
+        """piano strada con inclinazione laterale: d = a*v + b*u + c. -> (a, b, c, frazione inlier) o None."""
+        c = self.c
+        r0 = c["piano_riga_min_h"]
+        vs, us = [], []
+        for (x0, x1) in c["piano_colonne_inclinato_h"]:
+            sub = disp[r0:, x0:x1]
+            v_, u_ = np.nonzero(sub > c["disp_min_px"] + 1)
+            vs.append(v_ + r0); us.append(u_ + x0)
+        v = np.concatenate(vs).astype(np.float32); u = np.concatenate(us).astype(np.float32)
+        if len(v) < c["piano_min_px"]:
+            return None
+        rng = np.random.default_rng(0)
+        idx = rng.choice(len(v), min(len(v), 20000), replace=False); v, u = v[idx], u[idx]
+        d = disp[v.astype(int), u.astype(int)]
+        A = np.stack([v, u, np.ones_like(v)], 1)
+        lo, hi = c["piano_pendenza_h"]; bmax = c["piano_pendenza_laterale_max"]
+        best = None
+        for _ in range(200):
+            j = rng.choice(len(v), 3, replace=False)
+            try:
+                p = np.linalg.solve(A[j], d[j])
+            except np.linalg.LinAlgError:
+                continue
+            if not (lo < p[0] < hi and abs(p[1]) <= bmax):
+                continue
+            n = int((np.abs(A @ p - d) < 1.0).sum())
+            if best is None or n > best[0]:
+                best = (n, p)
+        if best is None or best[0] < c["piano_frazione_min"] * len(v):
+            return None
+        inl = np.abs(A @ best[1] - d) < 1.0
+        p = np.linalg.lstsq(A[inl], d[inl], rcond=None)[0]
+        if not (lo < p[0] < hi and abs(p[1]) <= bmax):
+            return None
+        uc = self.cxh
+        h0, h1 = c["altezza_cam_plausibile_m"]
+        if not h0 <= self.B / p[0] <= h1:
+            return None
+        return float(p[0]), float(p[1]), float(p[2]), float(inl.mean())
+
     def misura(self, disp, cor):
         """-> (piano dict | None se cieco, lista blob ordinata per distanza dalla punta del muso)."""
         g = self.piano(disp)
@@ -83,7 +149,20 @@ class Percezione:
         H, W = disp.shape
         rows = np.arange(H, dtype=np.float32)[:, None]
         dg = np.maximum(a * (rows - vh), 0.1)
+        if self.c.get("piano_inclinato"):
+            pi_ = self.piano_incl(disp)
+            if pi_ is not None:
+                self.gi = pi_
+            if getattr(self, "gi", None) is not None and self.eta <= self.c["piano_tieni_campioni"]:
+                ai, bi, ci, _ = self.gi
+                cols = np.arange(W, dtype=np.float32)[None, :]
+                dg = np.maximum(ai * rows + bi * cols + ci, 0.1)
+                a = ai                                   # scala dell'altezza dalla pendenza verticale del piano inclinato
+        if self.c.get("piano_per_riga"):
+            dg = dg + (self.piano_righe(disp, dg[:, [int(self.cxh)]]) - dg[:, [int(self.cxh)]])
         valid = disp > self.c["disp_min_px"]
+        if self.valida is not None and self.valida.shape == disp.shape:
+            valid &= self.valida
         Z = np.where(valid, self.fh * self.B / np.maximum(disp, 1e-3), 0)
         X = (np.arange(W, dtype=np.float32)[None, :] - self.cxh) * Z / self.fh - self.c["x_off_m"]
         hperp = self.B / a
@@ -92,18 +171,21 @@ class Percezione:
         zc = np.clip(Z, cor.muso, o["z_max_m"])
         xp = cor.x_percorso(zc)
         lat = cor.hw + o["fascia_laterale_m"]
-        m = (valid & (Z >= cor.muso) & (Z <= o["z_max_m"]) & ((np.abs(X - xp) <= lat) | (np.abs(X) <= lat))
+        m = (valid & (Z >= max(cor.muso, o["z_min_m"])) & (Z <= o["z_max_m"]) & ((np.abs(X - xp) <= lat) | (np.abs(X) <= lat))
              & (y >= hmin + 2 * hperp / np.maximum(disp, 1.0)) & (y <= o["altezza_max_m"]))
+        m0 = m
         m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
         n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+        m0 = m0 & (m > 0)              # le misure solo sui pixel VERI (la chiusura riempie i buchi con pixel senza Z)
         out = []
         for k in range(1, n):
             x0, y0, bw, bh, area = st[k]
-            mk = lab[y0:y0 + bh, x0:x0 + bw] == k
+            mk = (lab[y0:y0 + bh, x0:x0 + bw] == k) & m0[y0:y0 + bh, x0:x0 + bw]
             zz = Z[y0:y0 + bh, x0:x0 + bw][mk]
             if len(zz) < 8:
                 continue
+            area = int(mk.sum())
             z20, z50, z80 = np.percentile(zz, [20, 50, 80])
             vic = z50 <= o["vicino_m"]
             if area * (z50 / self.fh) ** 2 < (0.005 if vic else 0.02) or bh * z50 / self.fh < (0.06 if vic else 0.20):

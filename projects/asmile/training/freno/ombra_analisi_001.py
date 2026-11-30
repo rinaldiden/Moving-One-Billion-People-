@@ -51,7 +51,8 @@ def analizza(path, P, MAN):
     fren = [t for t in fren if t0s <= t <= t1s]
     ster = [r for r in ster if t0s <= float(r["t_ms"]) / 1000 <= t1s]
     dec, km, prev_t = [], 0.0, None
-    n_cieco = sum(1 for r in rows if r["cieco"] or r["stale"])
+    moto = [r for r in rows if r["v"] >= 0.5]                    # cieco contato solo con la bici in moto
+    n_cieco = sum(1 for r in moto if r["cieco"] or r["stale"])
     DEC = Decisore(carica_config("asmile-001"), profili_pi(), HW)
     for r in rows:
         dt = 0.2 if prev_t is None else min(r["ts"] - prev_t, 1.0)
@@ -90,7 +91,7 @@ def analizza(path, P, MAN):
                              frenata_insieme=("forte" if fz and max(fz) >= 1.0 else "piccola" if fz else "nessuna"),
                              dec_picco=max(fz) if fz else None))
     return dict(sessione=meta["sessione"], file_sensori=meta.get("file_sensori"), campioni=len(rows),
-                cieco_frac=round(n_cieco / max(len(rows), 1), 3), km=round(km, 3),
+                cieco_frac=round(n_cieco / max(len(moto), 1), 3), campioni_moto=len(moto), km=round(km, 3),
                 episodi=[dict(t0=round(e["t0"], 2), dur=round(e["t1"] - e["t0"], 2), f0=e["f0"], v0_kmh=round(e["v0"] * 3.6, 1),
                               livelli=sorted(e["liv"]), dmin=round(e["dmin"], 2), daniele_dt=e["daniele"]) for e in eps],
                 frenate_daniele=len(fren), prese=prese, evitamenti=evit)
