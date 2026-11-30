@@ -1,4 +1,23 @@
-# Case logger v8 sulla JC-ESP32P4-M3-DEV — BOZZA da firmare (28/11/2026)
+# Case logger v8 sulla JC-ESP32P4-M3-DEV
+
+> **AGGIORNAMENTO 30/11/2026 — DISEGNATA in Fusion** (componenti «case HW3 v8» + «ingombri HW3 v8», documento
+> «case logger HW3 (2x ESP32-P4)», NON salvato: lo salva Daniele). Dettaglio, ordine di stampa e viti:
+> `~/progetti/doppio/fusion/progetti/case-logger-hw3/STAMPA_v8.md`; STL in `stl_v8/`; controlli a zero in `controlli_v8_esito.txt`.
+>
+> | | v7 | v8 disegnata | bozza 28/11 |
+> |---|---|---|---|
+> | scatola senza flangia | 203 × 64,3 × 52 | **205,7 × 69,4 × 49,5** | 213 × 70,3 × 52 |
+> | con flangia | 221,2 | **223,9** | 231,2 |
+> | O-ring coperchio | 164 × 2 | **169 × 2** | 175 × 2 |
+>
+> Più corta della bozza perché con la B girata la RJ45 di una sta davanti alle USB-C dell'altra (94,7 + 93 + 3 di aria),
+> la U del flat è a pieghe strette (5 mm) e il foro sotto il flat resta senza colonnina. Due JC (una per camera), come qui sotto.
+> **IPOTESI da verificare con la scheda in mano prima di stampare**: posizione e altezza della RJ45, posizione di J2
+> (camera) e verso d'ingresso del flat, altezze dei componenti (tutto dalla foto quotata del venditore, niente CAD).
+> Servono flat da 150 mm, distanziali 9,0 e viti M2×16 per il supporto A.
+
+---
+
 
 Richiesta di Daniele (28/11): «Rifai con Asmile/capo il case del logger v8 sull'ingombro della scheda JC-ESP32P4-M3-DEV.
 Dimensioni totali 62x93, dal CAD. Vai che rifacciamo il case definitivo su queste.»
