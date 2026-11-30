@@ -4,7 +4,7 @@ cose nuove da segmentare; a guidare il maestro impara da asmile #001 (maestro_au
 dalla sola visione sara' stimabile, qui si aggiungera' anche quella.
 
 Per ogni video nuovo dei logger (logger02: camera A, clip_<data>_A_<n>.h264; logger001: *.h264) fa girare la segmentazione
-del maestro (training/segmentation/seg_teacher_student.py: SAM 3 cose + sfondo Mapillary, classi di classi.json) a 1 fotogramma su 2 (Daniele 30/11) e scrive il segno di fatto
+del maestro (training/segmentation/seg_teacher_student.py: SAM 3 cose + sfondo Mapillary, classi di classi.json) a 3 fotogrammi al secondo (Daniele 30/11: sempre 3 Hz) e scrive il segno di fatto
 asmile-loggers/_seg_auto/loggers/<unita>/<video>.fatto. TeraBox (terabox/carica.py) carica un giorno di un logger solo
 quando tutti i suoi video hanno il segno di fatto. Uno alla volta (lock), un video che fallisce lascia .fallito col motivo.
 Uso: maestro_logger.py [--una-volta]     (launchd: gira sempre, controllo ogni 60 s)"""
@@ -14,7 +14,18 @@ LOGS = os.path.join(ROOT, "asmile-loggers")
 OUT = os.path.join(LOGS, "_seg_auto", "loggers")
 VENV = os.path.expanduser("~/.asmile_depth_venv/bin/python")
 UNITA = ["logger02", "asmile-logger"]
-OGNI = "2"                       # Daniele 30/11: 1 fotogramma su 2 di tutti i video (sfondo: default 3 Hz)
+HZ = "3"                         # Daniele 30/11: SEMPRE 3 fotogrammi al secondo (cose e sfondo)
+
+
+def fps_clip(v):
+    """fps veri dalla clip (logger02: <clip>_frames.csv, t_us); se non c'e', 15."""
+    import csv
+    f = v[:-5] + "_frames.csv"
+    try:
+        t = [int(r[1]) for r in list(csv.reader(open(f)))[1:300]]
+        return round((len(t) - 1) / ((t[-1] - t[0]) / 1e6), 2)
+    except Exception:
+        return 15.0
 
 
 def video_da_fare(unita):
@@ -41,7 +52,7 @@ def segmenta(unita, v):
     out = os.path.join(OUT, unita)
     os.makedirs(out, exist_ok=True)
     r = subprocess.run([VENV, os.path.join(ROOT, "training", "segmentation", "seg_teacher_student.py"), sess_path,
-                        "--cam", cam, "--out", out, "--teacher-every", OGNI],
+                        "--cam", cam, "--out", out, "--hz", HZ, "--fps", str(fps_clip(v))],
                        capture_output=True, text=True, cwd=ROOT)
     segno = os.path.join(out, n + (".fatto" if r.returncode == 0 else ".fallito"))
     open(segno, "w").write(r.stdout[-1500:] + "\n" + r.stderr[-1500:])
