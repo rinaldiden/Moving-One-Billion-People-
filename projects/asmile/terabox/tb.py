@@ -137,9 +137,26 @@ class TeraBox:
         j = self._ok(self.s.get(WWW + "/api/filemetas", params=dict(self.q, target=json.dumps([remoto]), dlink="1"),
                                 timeout=60), "filemetas")
         url = j["info"][0]["dlink"]
-        with self.s.get(url, stream=True, timeout=300, allow_redirects=True) as r, open(locale, "wb") as f:
-            r.raise_for_status()
-            for b in r.iter_content(8 << 20):
-                f.write(b)
-        if Path(locale).stat().st_size != int(su[0]["size"]):
+        tot = int(su[0]["size"])
+        # 30/11: RIPRESA dal punto raggiunto (Range) + nuovi tentativi: TeraBox va a ~8 MB/min e cade per timeout; prima
+        # ogni caduta ripartiva da zero e un pacco da 1,7 GB non finiva mai. La taglia si controlla alla fine (e riscarica.py
+        # controlla lo sha256 di ogni file del manifest).
+        for tentativo in range(30):
+            gia = Path(locale).stat().st_size if Path(locale).exists() else 0
+            if gia >= tot:
+                break
+            try:
+                hdr = {"Range": f"bytes={gia}-"} if gia else {}
+                with self.s.get(url, stream=True, timeout=300, allow_redirects=True, headers=hdr) as r:
+                    r.raise_for_status()
+                    if gia and r.status_code != 206:
+                        gia = 0                                  # il server non riprende: si riparte da capo
+                    with open(locale, "ab" if gia else "wb") as f:
+                        for b in r.iter_content(8 << 20):
+                            f.write(b)
+            except requests.exceptions.RequestException as e:
+                print(f"  scarico interrotto a {Path(locale).stat().st_size if Path(locale).exists() else 0} byte "
+                      f"({e.__class__.__name__}), riprendo (tentativo {tentativo + 1})", flush=True)
+                time.sleep(10)
+        if Path(locale).stat().st_size != tot:
             raise RuntimeError(f"TeraBox: scaricato {locale} incompleto")
