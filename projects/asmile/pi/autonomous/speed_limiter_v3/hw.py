@@ -17,6 +17,7 @@ from .validazione import SogliaError
 ENC_CUM_FILE = "/tmp/encoder_wheel_cum"        # "<count srotolati> <t_monotonic>" ~880 Hz dal bridge
 BLE_FILE = "/tmp/bike_speed"
 EMERGENCY_FLAG = "/tmp/emergency_brake"
+AVOID_FILE = "/run/asmile/avoid_collision.json"   # richieste di avoid_collision (30/11): precedenza sul limiter
 GPS_JSON = "/tmp/gps_state.json"
 GPIO_CHIP, SERVO_PIN = 0, 12
 IMU_ADDR, INA_ADDR = 0x68, 0x40
@@ -201,7 +202,8 @@ class ServoOmbra:
 class RegistroOmbra:
     """Una riga per ciclo con quello che il limiter avrebbe fatto, per confrontarlo con le frenate di Daniele (persistente in /data)."""
     CAMPI = ["t_wall", "t", "fonte", "v", "a", "dec", "v_enc", "a_enc", "enc_fresco", "v_fus", "dec_imu", "d03", "imu_ok",
-             "frena", "livello", "a_des", "target", "angolo", "tetto", "rilascia_ora", "bloccato", "motivi", "emergenza", "ina_ma"]
+             "frena", "livello", "a_des", "target", "angolo", "tetto", "rilascia_ora", "bloccato", "motivi", "emergenza", "ina_ma",
+             "av_vivo", "av_comanda", "av_livello", "av_d", "av_req", "av_fase", "av_target", "av_applicato"]
 
     def __init__(self, cartella="/data/logging/limiter_v3"):
         import csv
@@ -223,13 +225,15 @@ class RegistroOmbra:
 class LettoreSensori:
     """Tutte le letture in try: un sensore che sbaglia = None, mai un'eccezione nel loop. Percorsi e bus iniettabili (test)."""
 
-    def __init__(self, bus=None, enc_file=ENC_CUM_FILE, ble_file=BLE_FILE, gps_json=GPS_JSON, emerg=EMERGENCY_FLAG):
+    def __init__(self, bus=None, enc_file=ENC_CUM_FILE, ble_file=BLE_FILE, gps_json=GPS_JSON, emerg=EMERGENCY_FLAG,
+                 avoid_file=AVOID_FILE):
         if bus is None:
             import smbus2
             bus = smbus2.SMBus(1)
             bus.write_byte_data(IMU_ADDR, 0x6B, 0x00)
         self.bus = bus
         self.enc_file, self.ble_file, self.gps_json, self.emerg = enc_file, ble_file, gps_json, emerg
+        self.avoid_file, self._avoid_m, self._avoid = avoid_file, None, None
         self._ult_enc_t = None
         self._ult_gps_t = None
         self._ult_ble_m = None
@@ -294,9 +298,22 @@ class LettoreSensori:
         except OSError:
             return None
 
+    def avoid(self):
+        """ultimo messaggio di avoid_collision (riletto solo se il file cambia). Freschezza: la decide Controllo col t_mono."""
+        try:
+            m = os.stat(self.avoid_file).st_mtime_ns
+            if m != self._avoid_m:
+                self._avoid_m = m
+                with open(self.avoid_file) as f:
+                    d = json.load(f)
+                self._avoid = d if isinstance(d, dict) else None
+        except (OSError, ValueError):
+            self._avoid = None
+        return self._avoid
+
     def campione(self, t):
         return Campione(t=t, enc=self.enc(), imu=self.imu(), gps=self.gps(), ble=self.ble(), ina_ma=self.ina_ma(),
-                        emergenza=os.path.exists(self.emerg))
+                        emergenza=os.path.exists(self.emerg), avoid=self.avoid())
 
 
 def main():
@@ -319,7 +336,16 @@ def main():
             scrivi_stato(STATO_DEFAULT, {"t": time.time(), "stato": "NON_PARTITO", "errore": str(e)})
             return 3
         servo = crea_servo()
-    ctl = Controllo(cfg, servo, log_eventi=lambda t, da, a, m: print(f"[FONTE] {da} -> {a}: {m}", flush=True))
+    registro = None
+    if cfg.get("avoid_collision", {}).get("attiva"):
+        try:                                             # registro unico con avoid_collision e master (30/11)
+            from avoid_collision.registro import Registro
+            registro = Registro("/data/logging/avoid_collision", "speed_limiter")
+            registro.scrivi("avvio", ombra=ombra)
+        except Exception as e:                           # il registro non deve mai fermare il freno
+            print(f"[LIMITER] registro avoid_collision non disponibile: {e!r}", flush=True)
+    ctl = Controllo(cfg, servo, log_eventi=lambda t, da, a, m: print(f"[FONTE] {da} -> {a}: {m}", flush=True),
+                    registro=registro)
     reg = RegistroOmbra()                           # registro di ogni ciclo, in ombra e da attivo (confronto con Daniele)
     battito = [time.monotonic()]
     passo0 = ctl.passo

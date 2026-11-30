@@ -70,6 +70,17 @@ LIMITI = {
     "regolatore.a_pos_max_ms2": (0.05, 0.6), "regolatore.banda_morta_ms2": (0.0, 0.2), "regolatore.a_filtro_s": (0.05, 0.5),
 }
 BOOL = ["anti_impuntata.tetto_precoce.attivo", "regolatore.incrementale.attivo"]
+# avoid_collision (30/11): sezione OPZIONALE. Assente = il limiter ignora avoid_collision (funzione spenta, non una soglia
+# di default). Presente = tutte le chiavi qui sotto obbligatorie e nei limiti.
+LIMITI_AVOID = {
+    "avoid_collision.battito_max_s": (0.1, 1.0), "avoid_collision.banda_v_kmh": (0.0, 2.0),
+    "avoid_collision.banda_dec_ms2": (0.05, 0.5), "avoid_collision.prepara_deg": (0.0, 30.0),
+    "avoid_collision.prepara_deg_s": (5.0, 50.0), "avoid_collision.chiudi_deg_s": (1.0, 16.7),
+    "avoid_collision.apri_deg_s": (1.0, 50.0), "avoid_collision.visione_persa_v_max_ms": (0.5, 3.0),
+    "avoid_collision.visione_persa_dopo_s": (0.2, 2.0), "avoid_collision.visione_persa_decel_ms2": (0.3, 1.5),
+}
+BOOL_AVOID = ["avoid_collision.attiva"]
+_LIMITI, _BOOL = LIMITI, BOOL
 
 
 def _foglie(d, p=""):
@@ -101,6 +112,9 @@ def leggi(path):
 
 def valida(cfg):
     trovati = dict(_foglie(cfg))
+    LIMITI, BOOL = _LIMITI, _BOOL
+    if "avoid_collision" in cfg:
+        LIMITI, BOOL = {**_LIMITI, **LIMITI_AVOID}, _BOOL + BOOL_AVOID
     for k in LIMITI:
         if k not in trovati:
             raise SogliaError("soglia mancante: %s (niente default silenziosi)" % k)

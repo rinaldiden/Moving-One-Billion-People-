@@ -1,8 +1,8 @@
 {
  "_cosa": "Tabella UNICA delle distanze/soglie che attivano freno e sterzo. Il codice (depth video, ombra, planner, allievo sul Pi) le LEGGE da qui, mai numeri scritti nel codice. Daniele 2026-11-12.",
  "unita": "asmile-001",
- "stato": "SEGNAPOSTO da formule — da SOSTITUIRE con valori estratti dalle guide di #001 (insegnante della flotta) e validati da Daniele",
- "versione": 1,
+ "stato": "v3 30/11: profili_frenata (frenata/emergenza) dai log del servo #001; tabella_per_velocita/formule sotto = vecchio segnaposto 12/11",
+ "versione": 3,
  "data": "2026-11-12",
  "parametri": {
   "t_latenza_s": 0.5,
@@ -107,5 +107,41 @@
   "in_piano_per_s": 0.2,
   "ripresa_forza_frazione": 0.7,
   "_note": "soglie sopra il rumore in moto (p99 12 dps) e sotto le impuntate viste (22-26 dps, 4-4.5 gradi). Segno del beccheggio in avanti da confermare col video."
+ },
+ "profili_frenata": {
+  "_cosa": "Soglie nuove 30/11 contro QUALSIASI ostacolo (pianta, muro, stop, persona, cancello, cordolo...). Spazio = v*t_latenza + v^2/(2*decel) + cuscinetto, dalla PUNTA DEL MUSO. Ostacolo nel corridoio entro lo spazio FRENATA -> frenata dolce; entro lo spazio EMERGENZA -> emergenza. Il modello stima la distanza, la velocita' sceglie lo spazio.",
+  "formula": "v*t_latenza_s + v^2/(2*decel_ms2) + cuscinetto_m",
+  "frenata": {
+   "decel_ms2": 0.8,
+   "t_latenza_s": 1.2,
+   "cuscinetto_m": 1.0,
+   "_cosa": "DOLCE, va bene in ogni situazione, soglie lunghe (Daniele 30/11)",
+   "_fonte": "decel: frenate del servo #001 col limiter VALIDA 25/11 dalle 10:23, p90 per frenata 0.5-0.9 m/s2 (21 frenate) e frenate normali di Daniele 0.5-1.0; latenza = percezione 0.3 s + comando->decel p90 0.94 s (mediana 0.36). agents/prove/freno_ostacoli_20261130/",
+   "spazio_arresto_m_per_kmh": {
+    "3": 2.43,
+    "5": 3.87,
+    "8": 6.75,
+    "10": 9.16,
+    "12": 11.94,
+    "15": 16.85,
+    "20": 26.96
+   }
+  },
+  "emergenza": {
+   "decel_ms2": 1.5,
+   "t_latenza_s": 0.8,
+   "cuscinetto_m": 0.5,
+   "_cosa": "MORDE DI PIU', ferma in meno spazio per evitare la collisione (Daniele 30/11)",
+   "_fonte": "PROVVISORIA: picchi del servo 1.3-2.3 m/s2 a 35-50 gradi (mai fino allo stop nei log), forti di Daniele ~1.5; latenza = percezione 0.3 + comando->decel mediana 0.36 + margine. DA VERIFICARE con prova di arresto (spazio di arresto 5/8/10/12/15 km/h) prima di usarla attiva.",
+   "spazio_arresto_m_per_kmh": {
+    "3": 1.4,
+    "5": 2.25,
+    "8": 3.92,
+    "10": 5.29,
+    "12": 6.87,
+    "15": 9.62,
+    "20": 15.23
+   }
+  }
  }
 }

@@ -8,6 +8,10 @@ import time
 from .fonti import Arbitro, Encoder, Fusione, ImuLong, Campione, sanifica_velocita
 from .freno import (TETTO_ASSOLUTO, AntiImpuntata, GuardiaIna, ImpulsoServo, Rampa, Regolatore)
 from .validazione import SogliaError, leggi
+try:                                               # avoid_collision (30/11) sta accanto: pi/autonomous/avoid_collision
+    from avoid_collision.attuazione import FrenoDecel, richiesta_valida
+except ImportError:                                # pragma: no cover  (senza il pacchetto: sezione ignorata, avviso)
+    FrenoDecel = richiesta_valida = None
 
 TETTO_FALLBACK_MAX = 15.0       # gradi: con GPS/BLE come fonte (encoder non usabile) mai oltre
 LOOP_LENTO_S = 0.06             # ciclo oltre 60 ms (deve essere 20): niente aumenti del freno
@@ -21,8 +25,13 @@ def carica_soglie(path=None):
 
 
 class Controllo:
-    def __init__(self, cfg, backend_servo, log_eventi=None, stato_contatto=None, adesso=time.time):
+    def __init__(self, cfg, backend_servo, log_eventi=None, stato_contatto=None, adesso=time.time, registro=None):
         self.cfg = cfg
+        # avoid_collision (Daniele 30/11): prende SEMPRE il comando del freno quando chiede di frenare (precedenza sul limiter)
+        self.av_cfg = cfg.get("avoid_collision") if cfg.get("avoid_collision", {}).get("attiva") else None
+        self.av_fd = FrenoDecel(self.av_cfg) if (self.av_cfg and FrenoDecel) else None
+        self.av_t_vivo, self.av_comandava, self.av_prec = None, False, None
+        self.registro = registro                  # registro unico con timestamp (avoid_collision/registro.py) o None
         self.enc = Encoder(cfg["encoder"])
         self.imu = ImuLong(cfg["imu"], cfg["anti_impuntata"], cfg["fallback"]["imu_scala_vs_enc"])
         self.fus = Fusione(cfg["fusione_gps_imu"])
@@ -150,6 +159,10 @@ class Controllo:
             self._salva_contatto(t, subito=self.reg.corretto_ora)
         if c.emergenza:
             target = TETTO_ASSOLUTO
+        # 5b) avoid_collision: precedenza (target = max) se comanda; ridondanza 1 se tace mentre comandava
+        av = self._avoid(c, t, v, dec, dt)
+        if av["av_applicato"] and av["av_target"] > target:
+            target = av["av_target"]
         # 6) tetti
         fr = cfg["freno"]
         tetto = min(fr["tetto_deg"], TETTO_ASSOLUTO)
@@ -191,6 +204,8 @@ class Controllo:
         elif no_aum:
             motivi.append("ripresa_attesa")
         r_su, r_giu = (None, None) if c.emergenza else (self.reg.rate_su, self.reg.rate_giu)
+        if av["av_applicato"] and not c.emergenza and target >= av["av_target"]:
+            r_su, r_giu = av["_rate"]
         angolo = self.rampa.passo(target, tetto, dt, su_max, self.reg.livello == "sopra15" or c.emergenza, r_su, r_giu)
         # 7) comando servo: stesso ciclo
         self.servo.tick(t, angolo)
@@ -222,7 +237,43 @@ class Controllo:
             "frena": self.reg.frena, "livello": self.reg.livello, "fase": self.reg.fase, "contatto": self.reg.contatto, "a_nat": self.reg.a_nat, "a_des": self.reg.a_des,
             "target": target, "angolo": angolo, "tetto": tetto, "rilascia_ora": rilascia, "bloccato": no_aum,
             "motivi": ",".join(motivi), "emergenza": c.emergenza, "avvisi": avvisi, "ina_ma": c.ina_ma,
+            **{k: v_ for k, v_ in av.items() if not k.startswith("_")},
         }
+
+    def _avoid(self, c, t, v, dec, dt):
+        """avoid_collision -> richiesta di frenata. LIVELLO 2 della catena: il limiter (padrone unico del servo) esegue le
+        richieste con la precedenza; se avoid_collision COMANDAVA e ora tace (morto, camera ferma) con la bici sopra
+        visione_persa_v_max, frena da solo fino a passo d'uomo (ridondanza 1). Tutto nel registro unico."""
+        out = dict(av_vivo=False, av_comanda=False, av_livello=None, av_d=None, av_req=None, av_fase=None,
+                   av_target=None, av_applicato=False, _rate=(None, None))
+        if self.av_fd is None:
+            return out
+        A = self.av_cfg
+        vivo, comanda, liv = richiesta_valida(c.avoid, t, A["battito_max_s"])
+        out.update(av_vivo=vivo, av_comanda=comanda, av_livello=liv if vivo else None)
+        req = None
+        if vivo:
+            self.av_t_vivo, self.av_comandava = t, comanda
+            out["av_d"] = c.avoid.get("d")
+            if liv in ("frenata", "emergenza", "stretto"):
+                req = (c.avoid.get("v_obiettivo"), c.avoid.get("a_voluta"), liv, comanda)
+        elif (self.av_comandava and self.av_t_vivo is not None and v is not None and v > A["visione_persa_v_max_ms"]
+              and t - self.av_t_vivo >= A["battito_max_s"] + A["visione_persa_dopo_s"]):
+            req = (A["visione_persa_v_max_ms"], A["visione_persa_decel_ms2"], "visione_persa", True)
+        if req is not None:
+            out["av_req"] = req[2]
+            r = self.av_fd.passo(v, dec, self.rampa.angolo, dt, req[0], req[1])
+            out["av_fase"] = self.av_fd.fase
+            if r is not None:
+                out.update(av_target=r[0], av_applicato=bool(req[3]), _rate=(r[1], r[2]))
+        else:
+            self.av_fd.passo(None, None, 0.0, dt, None, None)
+        stato = (out["av_req"], out["av_applicato"], out["av_vivo"])
+        if self.registro is not None and stato != self.av_prec:
+            self.registro.scrivi(out["av_req"] or ("avoid_vivo" if vivo else "avoid_muto"), applicato=out["av_applicato"],
+                                 livello=liv, d=out["av_d"], v=v, dec=dec, angolo=self.rampa.angolo, target=out["av_target"])
+        self.av_prec = stato
+        return out
 
     def chiudi(self):
         self.servo.chiudi()

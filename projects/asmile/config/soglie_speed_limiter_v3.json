@@ -215,5 +215,20 @@
    "acc_calo_ms2": 0.05,
    "_14_40": "Daniele 25/11 dopo giro 14:40 (rallentava troppo): chiude solo se v sopra obiettivo E accelera ancora come prima (acc > v_stabile e non calata di oltre acc_calo rispetto alla media su acc_rif_s); appena il freno fa effetto rilascia a 16,7 gradi/s fino a 25. Ingaggio/disimpegno sulla velocita' media vera (non prevista). Uscita: sopra 25 a 16,7, poi 0 in 0,5 s."
   }
+ },
+ "avoid_collision": {
+  "_cosa": "Daniele 30/11: avoid_collision prende SEMPRE il comando del freno (precedenza sul limiter) quando chiede FRENATA/EMERGENZA/stretto e manda comanda=true; in ombra (comanda=false) il limiter registra soltanto. Rampa come VALIDA 25/11 (veloce a 25, poi 16,7 gradi/s), comandano velocita' e decel, tetto 50, anti-impuntata sopra tutto.",
+  "attiva": true,
+  "battito_max_s": 0.5,
+  "banda_v_kmh": 0.5,
+  "banda_dec_ms2": 0.15,
+  "prepara_deg": 25.0,
+  "prepara_deg_s": 50.0,
+  "chiudi_deg_s": 16.7,
+  "apri_deg_s": 16.7,
+  "visione_persa_v_max_ms": 1.5,
+  "visione_persa_dopo_s": 0.5,
+  "visione_persa_decel_ms2": 0.8,
+  "_visione_persa": "RIDONDANZA 1 (PROPOSTA da firmare): avoid_collision che COMANDAVA e tace da piu' di battito_max_s+visione_persa_dopo_s con la bici sopra 1.5 m/s -> il limiter frena da solo fino a passo d'uomo con decel 0.8 (profilo FRENATA) e lo scrive nel registro. Il messaggio 'zero sconti' chiedeva fino allo stop: da decidere con Daniele."
  }
 }
