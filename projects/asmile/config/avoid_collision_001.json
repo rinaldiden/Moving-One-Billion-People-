@@ -108,7 +108,9 @@
    "ritardo_s": 0.6,
    "a_filtro_s": 0.2,
    "_cosa": "come lo speed limiter (vp = v + a*ritardo_comando_decel_s 0.6, a filtrata 0.2 s): spazio sulla velocita' prevista se si accelera (Daniele 30/11, muro da fermo a 2,65 m)."
-  }
+  },
+  "margine_laterale_m": 0.1,
+  "_margine_laterale": "Daniele 30/11: corridoio un po' piu' largo della bici per sicurezza: 1,10 (bici) + 0,10 per parte = 1,30 m."
  },
  "servizio": {
   "uscita": "/run/asmile/avoid_collision.json",

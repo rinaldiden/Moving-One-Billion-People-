@@ -5,16 +5,17 @@ frenata avoid e indicami cosa l'ha fatto frenare"). Dal giro VERO con avoid_coll
     strada: barra alla distanza dell'ostacolo, larga quanto lui rispetto al percorso; rosso spesso = quello che ha fatto frenare;
   - banda: livello di avoid, distanza, velocita' (ruota), angolo del servo e decel dal registro del limiter, eta' dell'immagine;
   - a ogni frenata ESEGUITA dal limiter (av_applicato, frenata/emergenza/stretto in moto) il video si FERMA 3 s con il motivo.
-Il corridoio disegnato e' quello dritto largo 1,10 m (la curvatura non e' nel registro di avoid): indicativo.
+Il corridoio e' quello VERO: corridoio.py del Pi rigiocato sul sensor_hub del giro (ruota, sterzo, giroscopio), largo 1,30 m.
 Uso: video_giro_avoid.py <cartella giro> [--da HH:MM:SS] [--a HH:MM:SS]"""
 import argparse, csv, datetime, glob, json, math, os, subprocess, sys
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
-sys.path.insert(0, os.path.join(ASM, "logger", "depth"))
+sys.path.insert(0, os.path.join(ASM, "logger", "depth")); sys.path.insert(0, os.path.join(ASM, "pi", "autonomous"))
 from stereo_common import Calib    # noqa: E402
+from corridoio import Corridoio, VelRuota   # noqa: E402
 
 W, H, OW, OH, BANDA = 1280, 800, 960, 600, 96
-H_CAM, PITCH, MUSO, HW = 0.828, math.radians(7.4), 0.3, 0.55
+H_CAM, PITCH, MUSO, HW = 0.828, math.radians(7.4), 0.3, 0.65     # corridoio 1,30 m (Daniele 30/11)
 COL = {"frenata": (0, 140, 255), "emergenza": (200, 0, 200), "stretto": (0, 220, 220), "pronto": (120, 120, 0)}
 T = lambda t: datetime.datetime.fromtimestamp(t).strftime("%H:%M:%S")
 
@@ -59,9 +60,19 @@ def main():
                 fren.append(t)
             t_ult = t
     fren = [t for t in fren if a.da <= T(t) <= a.a]
+    cal_s = json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+    cor = Corridoio("asmile-001", calib=cal_s); vr = VelRuota(cor.par["m_per_count_ruota"])
+    sens = []
+    for x in csv.DictReader(open(sorted(glob.glob(os.path.join(d, "sensors_*.csv")))[-1])):
+        try:
+            sens.append((int(x["t_ms"]) / 1000, int(float(x["enc_steer_raw"])), int(float(x["enc_wheel_cum"])), float(x["imu_gz_dps"])))
+        except (ValueError, TypeError):
+            pass
+    si = 0
     out = os.path.join(d, "video_giro_avoid_frenate.mp4")
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OW}x{OH + BANDA}", "-framerate", "30",
                            "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    fr = list(csv.DictReader(open(os.path.join(d, "frames_right.csv"))))
     j, n_fren, fatte = 0, 0, set()
     elenco = []
     for i, g in enumerate(gray_frames(os.path.join(d, "video_right.h264"))):
@@ -76,12 +87,18 @@ def main():
             continue
         k = int(np.clip(np.searchsorted(lt, r["t_wall"]), 0, len(lim) - 1)); L = lim[k]
         img = cv2.cvtColor(cv2.resize(cv2.remap(g, R["m1x"], R["m1y"], cv2.INTER_LINEAR), (OW, OH)), cv2.COLOR_GRAY2BGR)
-        # corridoio dritto indicativo
-        for Z in (1.5, 3, 5, 10, 20):
-            cv2.line(img, (u_px(-HW + 0.098, Z), v_px(Z)), (u_px(HW + 0.098, Z), v_px(Z)), (255, 255, 255), 1)
-            cv2.putText(img, f"{Z:g} m", (u_px(HW + 0.098, Z) + 4, v_px(Z)), cv2.FONT_HERSHEY_PLAIN, 0.9, (255, 255, 255), 1)
-        cv2.line(img, (u_px(-HW + .098, 1.5), v_px(1.5)), (u_px(-HW + .098, 20), v_px(20)), (255, 255, 255), 1)
-        cv2.line(img, (u_px(HW + .098, 1.5), v_px(1.5)), (u_px(HW + .098, 20), v_px(20)), (255, 255, 255), 1)
+        # corridoio VERO: sensor_hub rigiocato fino all'istante del fotogramma
+        t_img = int(fr[i]["t_ms"]) / 1000 if i < len(fr) else None
+        while t_img is not None and si < len(sens) and sens[si][0] <= t_img:
+            tt, st, cum, gz = sens[si]; cor.update(tt, st, vr.update(tt, cum), gz); si += 1
+        zs = np.linspace(1.5, 20, 40); xp = cor.x_percorso(zs)
+        sx = np.array([(u_px(x - HW, z), v_px(z)) for x, z in zip(xp, zs)], np.int32)
+        dx = np.array([(u_px(x + HW, z), v_px(z)) for x, z in zip(xp, zs)], np.int32)
+        cv2.polylines(img, [sx], False, (255, 255, 255), 2); cv2.polylines(img, [dx], False, (255, 255, 255), 2)
+        for Z in (3, 5, 10, 20):
+            x = float(cor.x_percorso(np.array([Z]))[0])
+            cv2.line(img, (u_px(x - HW, Z), v_px(Z)), (u_px(x + HW, Z), v_px(Z)), (255, 255, 255), 1)
+            cv2.putText(img, f"{Z:g} m", (u_px(x + HW, Z) + 4, v_px(Z)), cv2.FONT_HERSHEY_PLAIN, 0.9, (255, 255, 255), 1)
         lv = r.get("cosa") if r.get("cosa") in COL else None
         for b in (r.get("blob") or []):
             dd, x0, x1, hh = b[:4]; Z = dd + MUSO
@@ -90,7 +107,8 @@ def main():
             causa = lv in ("frenata", "emergenza") and r.get("d") is not None and abs(dd - r["d"]) < 0.05
             dentro = x0 <= HW and x1 >= -HW
             c = (0, 0, 255) if causa else ((0, 200, 255) if dentro else (180, 180, 180))
-            y = v_px(Z); ua, ub = sorted((u_px(x0 + .098, Z), u_px(x1 + .098, Z)))
+            xpz = float(cor.x_percorso(np.array([Z]))[0])
+            y = v_px(Z); ua, ub = sorted((u_px(x0 + xpz, Z), u_px(x1 + xpz, Z)))
             top = int(y - f * sc * hh / Z)
             cv2.rectangle(img, (ua, top), (ub, y), c, 4 if causa else 2)
             cv2.putText(img, f"{dd:.1f}m h{hh:.2f}", (ua, max(12, top - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, c, 1)
@@ -101,7 +119,7 @@ def main():
         txt2 = (f"{T(r['t_wall'])}  v {float(L['v'] or 0) * 3.6:4.1f} km/h  servo {float(L['angolo'] or 0):4.1f} gradi  decel {float(L['dec'] or 0):+.2f}"
                 f"  limiter: {'ESEGUE' if L['av_applicato'] == 'True' else '-'}  immagine {r.get('eta_img_s', 0) * 1000:.0f} ms")
         cv2.putText(ban, txt2, (8, 62), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1)
-        cv2.putText(ban, "rosso = ostacolo che fa frenare  arancio = nel corridoio  grigio = fuori  bianco = corridoio dritto 1,10 m (indicativo)",
+        cv2.putText(ban, "rosso = ostacolo che fa frenare  arancio = nel corridoio  grigio = fuori  bianco = corridoio VERO 1,30 m (sterzo+giroscopio)",
                     (8, 86), cv2.FONT_HERSHEY_PLAIN, 0.9, (200, 200, 200), 1)
         frame = np.vstack([ban, img])
         ff.stdin.write(frame.tobytes())
