@@ -118,7 +118,7 @@ def main():
         c.pre_callback = cb
         cams[nome] = c
         if not a.senza_video:
-            e = LibavH264Encoder(bitrate=BITRATE, repeat=True, iperiod=15, framerate=a.fps)
+            e = LibavH264Encoder(bitrate=BITRATE, repeat=True, iperiod=int(a.fps), framerate=int(round(a.fps)))   # PyAV: fps intero
             enc[nome] = (e, FileOutput(str(sd / f"video_{nome}.h264"), pts=str(sd / f"pts_{nome}.txt")))
     for nome in ("right", "left"):
         if nome in enc:
