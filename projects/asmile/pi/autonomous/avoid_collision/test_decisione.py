@@ -11,8 +11,9 @@ def blob(d, x0=-0.2, x1=0.2):
     return dict(d=d, xr0=x0, xr1=x1, xs0=x0, xs1=x1)
 
 
-def corsa(dist, v=2.78, dt=0.2, lato=None):
-    D = Decisore(CFG, P, 0.55); out = []
+def corsa(dist, v=2.78, dt=0.2, lato=None, avvicinamento=False):
+    """avvicinamento=False: questi test guardano conferma, scala e rilascio (la variante ha il suo test sotto)."""
+    D = Decisore(CFG, P, 0.55, avvicinamento=avvicinamento); out = []
     for i, d in enumerate(dist):
         b = [] if d is None else [blob(d) if lato is None else blob(d, *lato)]
         out.append(D.passo(i * dt, v, b, False))
