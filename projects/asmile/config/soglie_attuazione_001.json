@@ -112,28 +112,28 @@
   "_cosa": "Soglie nuove 30/11 contro QUALSIASI ostacolo (pianta, muro, stop, persona, cancello, cordolo...). Spazio = v*t_latenza + v^2/(2*decel) + cuscinetto, dalla PUNTA DEL MUSO. Ostacolo nel corridoio entro lo spazio FRENATA -> frenata dolce; entro lo spazio EMERGENZA -> emergenza. Il modello stima la distanza, la velocita' sceglie lo spazio.",
   "formula": "v*t_latenza_s + v^2/(2*decel_ms2) + cuscinetto_m",
   "frenata": {
-   "decel_ms2": 0.8,
+   "decel_ms2": 1.1,
    "t_latenza_s": 1.2,
    "cuscinetto_m": 1.0,
    "_cosa": "DOLCE, va bene in ogni situazione, soglie lunghe (Daniele 30/11)",
-   "_fonte": "decel: frenate del servo #001 col limiter VALIDA 25/11 dalle 10:23, p90 per frenata 0.5-0.9 m/s2 (21 frenate) e frenate normali di Daniele 0.5-1.0; latenza = percezione 0.3 s + comando->decel p90 0.94 s (mediana 0.36). agents/prove/freno_ostacoli_20261130/ | 30/11: frenate dolci di Daniele (rallentamenti n.5,14,17,23,25,29,31,33) media 0.3-0.7, picco <=1.2: si tiene 0.8.",
+   "_fonte": "30/11 fermate DOLCI di Daniele contro ostacoli e non (n.6,9,11,13,19,34; impuntate escluse): decel media 1.03-1.15 -> 1.1, picco tenuto a 1.6. Latenza 1.2 s = percezione ~0.4 (prova a banco) + comando->decel p90 0.94. Cuscinetto 1 m (Daniele si ferma a ~0 dall'ostacolo, il sistema no).",
    "spazio_arresto_m_per_kmh": {
-    "3": 2.43,
-    "5": 3.87,
-    "8": 6.75,
-    "10": 9.16,
-    "12": 11.94,
-    "15": 16.85,
-    "20": 26.96
+    "3": 2.32,
+    "5": 3.54,
+    "8": 5.91,
+    "10": 7.84,
+    "12": 10.05,
+    "15": 13.89,
+    "20": 21.7
    },
-   "decel_picco_max_ms2": 1.2
+   "decel_picco_max_ms2": 1.6
   },
   "emergenza": {
    "decel_ms2": 1.4,
    "t_latenza_s": 0.8,
    "cuscinetto_m": 0.5,
    "_cosa": "MORDE DI PIU', ferma in meno spazio per evitare la collisione (Daniele 30/11)",
-   "_fonte": "30/11 frenate contro ostacoli di Daniele (34 frenate, giro 09:07): impuntate (IMU, muso giu' = gx +, segno confermato col video corr -0.74) alla n.3 (picco 3.43, media 2.05, anti-impuntata del limiter in ombra scattata) e n.12 (picco 2.48, media 1.45, 3.5 gradi in 1 s): SCARTATE. Emergenza sotto la piu' bassa: media 1.4, picco mai oltre 2.2. Frenate forti sicure di Daniele: media 1.0-1.6 (n.4, 22, 30 picco ~2.9 senza beccheggio, tenute fuori dal massimo per prudenza).",
+   "_fonte": "30/11 frenate contro ostacoli di Daniele (34 frenate, giro 09:07): impuntate (IMU, muso giu' = gx +, segno confermato col video corr -0.74) alla n.3 (picco 3.43, media 2.05, anti-impuntata del limiter in ombra scattata) e n.12 (picco 2.48, media 1.45, 3.5 gradi in 1 s): SCARTATE. Emergenza sotto la piu' bassa: media 1.4, picco mai oltre 2.2. Frenate forti sicure di Daniele: media 1.0-1.6 (n.4, 22, 30 picco ~2.9 senza beccheggio, tenute fuori dal massimo per prudenza). | Conferma dalle 5 fermate FORTI contro ostacoli (n.2,4,10,21,22): media 1.41.",
    "spazio_arresto_m_per_kmh": {
     "3": 1.41,
     "5": 2.3,
