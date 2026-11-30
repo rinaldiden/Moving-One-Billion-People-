@@ -206,3 +206,101 @@ class Percezione:
                             area=int(area), box=[int(2 * x0), int(2 * y0), int(2 * (x0 + bw)), int(2 * (y0 + bh))]))
         out.sort(key=lambda b: b["d"])
         return dict(a=round(a, 4), vh=round(vh, 1), frac=round(frac, 3)), out[:o["max_blob"]]
+
+
+    # ------------------------------------------------------------------------------------------ segmentazione (30/11)
+    def misura_seg(self, disp, cor, cose, cose_cls, cose_conf, sfondo, sfondo_nomi, stop, cfg_seg):
+        """Ostacoli dalla SEGMENTAZIONE del maestro (o dell'allievo a bordo), stesse coordinate dei blob stereo.
+        cose: etichette di istanza (H,W) mezza ris. (0 = niente, k = istanza k-1 in cose_cls/cose_conf);
+        sfondo: classi di sfondo (H,W) mezza ris. (indici in sfondo_nomi); stop: linee di stop [{cx, cy, ...}] mezza ris.
+        -> lista di blob con 'classe' e 'fonte' ('cose' | 'sfondo' | 'stop'). Usa il piano strada dell'ultima misura()."""
+        if self.g is None:
+            return []
+        a, vh, _ = self.g
+        S = cfg_seg
+        o = self.o
+        H, W = disp.shape
+        valid = disp > self.c["disp_min_px"]
+        if self.valida is not None and self.valida.shape == disp.shape:
+            valid &= self.valida
+        Z = np.where(valid, self.fh * self.B / np.maximum(disp, 1e-3), 0)
+        X = (np.arange(W, dtype=np.float32)[None, :] - self.cxh) * Z / self.fh - self.c["x_off_m"]
+        hperp = self.B / a
+        out = []
+
+        def z_da_riga(v):                                       # distanza dal piano strada alla riga v (punto a terra)
+            dg = a * (v - vh)
+            return self.fh * self.B / dg if dg > 0.5 else None
+
+        def x_da(u, z):
+            return (u - self.cxh) * z / self.fh - self.c["x_off_m"]
+
+        # --- cose: ogni istanza e' un ostacolo (tranne le marcature a terra)
+        for k, (cl, cf) in enumerate(zip(cose_cls, cose_conf), start=1):
+            if cl in S["cose_non_ostacolo"] or cf < S["conf_min"]:
+                continue
+            mk = cose == k
+            if not mk.any():
+                continue
+            vs, us = np.nonzero(mk)
+            vbase = float(np.percentile(vs, 97))                 # dove tocca terra
+            mv = mk & valid
+            if mv.sum() >= S["min_px_disparita"]:
+                zz = Z[mv]; xx = X[mv]
+                z = float(np.percentile(zz, 20))
+                dg = a * (np.nonzero(mv)[0] - vh)
+                yy = hperp * (disp[mv] - np.maximum(dg, 0.1)) / np.maximum(disp[mv], 1e-3)
+                if np.percentile(yy, 5) > o["altezza_max_m"]:
+                    continue                                     # tutto sopra 2 m (lampioni, insegne, arco alto)
+                metodo = "stereo"
+            else:                                                # vetrate, catene, pali sottili: distanza dal punto a terra
+                z = z_da_riga(vbase)
+                if z is None:
+                    continue
+                xx = np.array([x_da(float(np.percentile(us, 5)), z), x_da(float(np.percentile(us, 95)), z)])
+                metodo = "a_terra"
+            if not (cor.muso < z <= o["z_max_m"]):
+                continue
+            xp = float(cor.x_percorso(np.array([z]))[0])
+            out.append(dict(z=round(z, 2), d=round(z - cor.muso, 2), xr0=round(float(np.percentile(xx, 5)) - xp, 2),
+                            xr1=round(float(np.percentile(xx, 95)) - xp, 2), xs0=round(float(np.percentile(xx, 5)), 2),
+                            xs1=round(float(np.percentile(xx, 95)), 2), classe=cl, conf=cf, fonte="cose", metodo=metodo,
+                            box=[int(2 * us.min()), int(2 * vs.min()), int(2 * us.max()), int(2 * vs.max())]))
+
+        # --- sfondo: raggio sul piano strada dentro la sagoma, primo metro non guidabile
+        guid = {i for i, n in enumerate(sfondo_nomi) if n in S["sfondo_guidabile"]}
+        ign = {i for i, n in enumerate(sfondo_nomi) if n in S["sfondo_ignora"]}
+        n_c = S["campioni_sagoma"]
+        for zz in np.arange(max(cor.muso, o["z_min_m"]), o["z_max_m"], S["passo_raggio_m"]):
+            v = vh + self.fh * self.B / (zz * a)
+            if not (0 <= v < H):
+                continue
+            xp = float(cor.x_percorso(np.array([zz]))[0])
+            bad = []
+            for x in np.linspace(xp - cor.hw, xp + cor.hw, n_c):
+                u = self.cxh + self.fh * (x + self.c["x_off_m"]) / zz
+                if not (0 <= u < W):
+                    continue
+                lb = int(sfondo[int(v), int(u)])
+                if lb not in guid and lb not in ign and lb < len(sfondo_nomi):
+                    bad.append((x, lb))
+            if len(bad) >= S["sfondo_conferma_px"]:
+                from collections import Counter
+                lb = Counter(b[1] for b in bad).most_common(1)[0][0]
+                xs = [b[0] for b in bad]
+                out.append(dict(z=round(float(zz), 2), d=round(float(zz) - cor.muso, 2), xr0=round(min(xs) - xp, 2),
+                                xr1=round(max(xs) - xp, 2), xs0=round(min(xs), 2), xs1=round(max(xs), 2),
+                                classe=sfondo_nomi[lb], fonte="sfondo", metodo="raggio_piano"))
+                break
+
+        # --- linea di stop dipinta: ci si ferma alla linea (se e' sul nostro corridoio)
+        for sl in stop or []:
+            z = z_da_riga(float(sl["cy"]))
+            if z is None or not (cor.muso < z <= o["z_max_m"]):
+                continue
+            x = x_da(float(sl["cx"]), z); xp = float(cor.x_percorso(np.array([z]))[0])
+            if abs(x - xp) <= cor.hw + 0.5:
+                out.append(dict(z=round(z, 2), d=round(z - cor.muso, 2), xr0=round(x - xp - 0.3, 2), xr1=round(x - xp + 0.3, 2),
+                                xs0=round(x - 0.3, 2), xs1=round(x + 0.3, 2), classe="stop line", fonte="stop", metodo="a_terra"))
+        out.sort(key=lambda b: b["d"])
+        return out

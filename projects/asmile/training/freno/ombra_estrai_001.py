@@ -144,7 +144,10 @@ def main():
     cal = json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json")))
     cor = Corridoio("asmile-001", calib=cal); vr = VelRuota(cor.par["m_per_count_ruota"])
     rc = O.setup()
-    P = Percezione(carica_config("asmile-001"), rc.f, rc.cx, rc.B)
+    CFG = carica_config("asmile-001")
+    P = Percezione(CFG, rc.f, rc.cx, rc.B)
+    seg_dir = os.path.join(D.LOGS, "_ombra_freno", "seg", sess)           # maschere del maestro (ombra_seg_001.py), se ci sono
+    seg_cl = json.load(open(os.path.join(seg_dir, "classi.json"))) if os.path.exists(os.path.join(seg_dir, "classi.json")) else None
     vL = os.path.join(a.dir, f"{sess}_right.h264"); vR = os.path.join(a.dir, f"{sess}_left.h264")    # cam0 = DESTRA
     si, n, t0 = 0, 0, time.time()
     with open(out, "w") as fo:
@@ -161,9 +164,20 @@ def main():
                 w_, st_, cum_, gz_ = sens[si]; cor.update(w_, st_, vr.update(w_, cum_), gz_); si += 1
             stale = si == 0 or ts - sens[si - 1][0] > 0.5
             L, R = rc(Lr, Rr)
-            gg, bl = P.misura(P.disparita(L, R), cor)
+            disp = P.disparita(L, R)
+            gg, bl = P.misura(disp, cor)
+            for b in bl:
+                b["fonte"] = "stereo"
+            n_seg = 0
+            if seg_cl and gg is not None and not stale:
+                fs = next((os.path.join(seg_dir, f"f{j:06d}.npz") for j in sorted(range(i - 2, i + 3), key=lambda j: abs(j - i))
+                           if os.path.exists(os.path.join(seg_dir, f"f{j:06d}.npz"))), None)
+                if fs:
+                    z = np.load(fs); m = json.loads(str(z["meta"]))
+                    sb = P.misura_seg(disp, cor, z["cose"], m["cls"], m["conf"], z["sfondo"], seg_cl["sfondo"], m["stop"], CFG["segmentazione"])
+                    bl = sorted(bl + sb, key=lambda b: b["d"]); n_seg = len(sb)
             row = dict(f=i, ts=round(ts, 3), tw=round(tw, 3), v=round(float(cor.v_f), 3), k=round(float(cor.k), 5),
-                       sterzo=round(float(cor.steer_deg), 2), stale=stale, cieco=gg is None, blob=[] if stale else bl)
+                       sterzo=round(float(cor.steer_deg), 2), stale=stale, cieco=gg is None, blob=[] if stale else bl[:30], n_seg=n_seg)
             if gg is not None:
                 row["piano"] = gg
             fo.write(json.dumps(row) + "\n"); n += 1
