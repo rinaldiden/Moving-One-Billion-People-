@@ -8,6 +8,7 @@
     <string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/training/perception_pipeline/maestro_logger.py</string>
   </array>
   <key>WorkingDirectory</key><string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile</string>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>60</integer>
