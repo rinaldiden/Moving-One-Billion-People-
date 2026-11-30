@@ -43,11 +43,16 @@ def maestro_ha_finito(u, fs):
     Per #001: ogni sessione video del giorno deve avere il suo stato in coda_maestro/fatti/ (senza errore) e l'estratto in
     ombra del freno (o un .salto col motivo scritto)."""
     if u != "asmile-001":
-        return True
+        # logger (Daniele 30/11): servono per le situazioni e le cose nuove -> prima la segmentazione del maestro
+        # (training/perception_pipeline/maestro_logger.py) su ogni video della camera che si segmenta
+        vids = [p for p in fs if p.suffix == ".h264" and (u != "logger02" or "_A_" in p.name)]
+        segni = imp.BASE / "_seg_auto" / "loggers" / u
+        return all((segni / (p.stem + ".fatto")).exists() or (segni / (p.stem + ".fallito")).exists() for p in vids)
     sess = {p.name[:-len("_right.h264")] for p in fs if p.name.endswith("_right.h264")}
     for s in sess:
         f = FATTI / f"{u}_{s}.json"
-        if not f.exists() or str(json.loads(f.read_text()).get("esito", "")).startswith("errore"):
+        st = json.loads(f.read_text()) if f.exists() else {}
+        if not st or str(st.get("esito", "")).startswith("errore") or not st.get("passi", {}).get("segmentazione"):
             return False
         if not ((OMBRA / f"{s}.jsonl").exists() or (OMBRA / f"{s}.salto").exists()):
             return False
