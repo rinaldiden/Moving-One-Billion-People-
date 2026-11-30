@@ -63,6 +63,9 @@ def main():
     if nuovo:
         w.writerow(["sessione", "f", "eventi", "v_kmh", "cieco", "blob_corridoio", "sam3_non_visti", "sam3_tutti"])
     for sess in sess_l:
+        if not os.path.exists(os.path.join(OMBRA, sess + ".jsonl")):
+            print("classi:", sess, "senza estratto in ombra (vedi .salto): niente da fare", flush=True)
+            continue
         meta, rows, mom = momenti(sess)
         sel = {f: e for f, e in mom.items() if (sess, f) not in fatti}
         if not sel:
