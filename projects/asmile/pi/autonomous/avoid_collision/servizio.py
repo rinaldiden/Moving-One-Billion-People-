@@ -57,8 +57,12 @@ def scrivi_atomico(path, d):
 class CodaH264:
     """decodifica in grigio un .h264 che cresce (tail -f | ffmpeg); un fotogramma alla volta."""
     def __init__(self, path):
-        cmd = f"tail -c +1 -f '{path}' | ffmpeg -loglevel error -f h264 -i - -pix_fmt gray -f rawvideo -"
-        self.p = subprocess.Popen(["bash", "-c", cmd], stdout=subprocess.PIPE, bufsize=W * H * 2)
+        # bassa latenza (30/11, prova a banco): senza, ffmpeg aspetta ~5 MB di dati prima di decodificare = 8 s di ritardo
+        # -fps_mode passthrough: l'h264 delle camere non ha timestamp; senza, ffmpeg SCARTA fotogrammi (3 su 30 alla prova
+        # a banco 30/11) e l'indice non corrisponde piu' a frames_left.csv (tempi sbagliati).
+        cmd = (f"tail -c +1 -f '{path}' | ffmpeg -loglevel error -probesize 32 -analyzeduration 0 -fflags nobuffer "
+               f"-flags low_delay -framerate 15 -f h264 -i - -fps_mode passthrough -pix_fmt gray -f rawvideo -")
+        self.p = subprocess.Popen(["bash", "-c", cmd], stdout=subprocess.PIPE, bufsize=W * H * 2, start_new_session=True)
 
     def leggi(self):
         buf = self.p.stdout.read(W * H)
@@ -66,7 +70,7 @@ class CodaH264:
 
     def chiudi(self):
         try:
-            self.p.kill()
+            os.killpg(self.p.pid, 9)                    # bash + tail -f + ffmpeg (tail -f non finirebbe mai da solo)
         except Exception:
             pass
 
@@ -129,15 +133,25 @@ def main():
     ap.add_argument("--comanda", action="store_true", help="il limiter esegue le richieste (solo col vai di Daniele)")
     ap.add_argument("--unita", default="asmile-001")
     ap.add_argument("--sessione", default=None)
+    ap.add_argument("--hub", default=None, help="(prova a banco) stato live del hub")
+    ap.add_argument("--uscita", default=None, help="(prova a banco) file della richiesta al limiter")
+    ap.add_argument("--registro", default=None, help="(prova a banco) cartella del registro")
+    ap.add_argument("--limiti", default=None, help="(prova a banco) calib sterzo dell'unita'")
+    ap.add_argument("--max-campioni", type=int, default=None)
     a = ap.parse_args()
-    cfg = carica_config(a.unita); S = cfg["servizio"]
+    cfg = carica_config(a.unita); S = dict(cfg["servizio"])
+    for k in ("hub", "uscita"):
+        if getattr(a, k):
+            S[k] = getattr(a, k)
+    if a.registro:
+        S["registro_dir"] = a.registro
     reg = Registro(S["registro_dir"], "avoid_collision")
     reg.scrivi("avvio", comanda=a.comanda, unita=a.unita)
     from stereo_common import Calib
     cal = Calib.load(os.path.join(ROOT, cfg["camera"]["calib"])); R = cal.rectify()
     B = float(np.linalg.norm(cal.T)) / (1000.0 if np.linalg.norm(cal.T) > 10 else 1.0)
     per = Percezione(cfg, R["focal_px"], R["P1"][0, 2], B)
-    lim = json.load(open(f"/data/steering_limits_{a.unita}.json"))
+    lim = json.load(open(a.limiti or f"/data/steering_limits_{a.unita}.json"))
     cor = Corridoio(a.unita, calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
     dec = Decisore(cfg, profili(a.unita), cor.hw)
     hub = Hub(S["hub"], cor, vr); hub.start()
@@ -165,7 +179,7 @@ def main():
                 with hub.lock:
                     t_hub, v = hub.t_ult, hub.v
                 ritardo = (t_hub - t_ms / 1000.0) if t_hub is not None else None
-                if ritardo is None or ritardo > RITARDO_MAX_S:
+                if ritardo is None or ritardo > S.get("ritardo_max_s", RITARDO_MAX_S):
                     reg.scrivi("salto", f=i, ritardo_s=ritardo)       # immagine vecchia: niente decisione, niente battito
                     continue
                 t0 = time.monotonic()
@@ -177,6 +191,8 @@ def main():
                 msg = dict(t_mono=round(time.monotonic(), 4), seq=seq, t_ms=t_ms, f=i, comanda=a.comanda, v=round(v, 3),
                            ritardo_s=round(ritardo, 3), calcolo_s=round(time.monotonic() - t0, 3), **x)
                 scrivi_atomico(S["uscita"], msg)
+                if a.max_campioni and seq >= a.max_campioni:
+                    return
                 reg.scrivi(x["livello"] or "campione", **{k: msg[k] for k in ("seq", "t_ms", "f", "v", "d", "motivo", "cieco",
                                                                                 "ritardo_s", "calcolo_s", "a_voluta", "comanda")},
                            blob=[(b["d"], b["xr0"], b["xr1"], b["h"]) for b in blobs[:4]])

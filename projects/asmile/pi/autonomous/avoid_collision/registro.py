@@ -1,7 +1,7 @@
 """registro.py — REGISTRO UNICO con timestamp di avoid_collision e delle sue ridondanze (Daniele 30/11: "tutto loggato in un
 registro in timestamp"). Una riga JSON per evento/decisione: t_mono (CLOCK_MONOTONIC, = t_ms delle camere e del hub / 1000),
 t_wall, chi (avoid_collision | speed_limiter | master), cosa, e i dati. Righe piccole, flush a ogni scrittura degli eventi
-importanti (frenata, emergenza, visione persa, morte di un livello), ogni 50 righe per i campioni normali.
+importanti (frenata, emergenza, visione persa, morte di un livello) e ogni 50 righe; flush a ogni riga.
 Ricostruibile: dal registro si sa perche' ha frenato e perche' NO (cieco, non confermato, fuori sagoma)."""
 import json
 import os
@@ -21,8 +21,8 @@ class Registro:
         r = dict(t_mono=round(time.monotonic(), 4), t_wall=round(time.time(), 3), chi=self.chi, cosa=cosa, **dati)
         self.f.write(json.dumps(r, separators=(",", ":"), default=str) + "\n")
         self.n += 1
+        self.f.flush()                                   # ogni riga nel file (se il processo muore non si perde nulla)
         if cosa in IMPORTANTI or self.n % 50 == 0:
-            self.f.flush()
             os.fsync(self.f.fileno())
 
     def chiudi(self):

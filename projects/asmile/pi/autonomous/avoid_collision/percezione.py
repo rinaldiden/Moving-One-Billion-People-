@@ -87,7 +87,9 @@ class Percezione:
         pred = dg[:, 0]
         ok = np.abs(sub - pred[:, None]) <= b
         cnt = ok.sum(1)
-        med = np.where(cnt >= 30, np.nanmedian(np.where(ok, sub, np.nan), axis=1) if ok.any() else pred, pred)
+        with np.errstate(all="ignore"), __import__("warnings").catch_warnings():
+            __import__("warnings").simplefilter("ignore")
+            med = np.where(cnt >= 30, np.nanmedian(np.where(ok, sub, np.nan), axis=1) if ok.any() else pred, pred)
         med = np.where(np.isfinite(med), med, pred)
         med[:r0] = pred[:r0]
         k = np.ones(15) / 15.0
@@ -159,7 +161,8 @@ class Percezione:
                 dg = np.maximum(ai * rows + bi * cols + ci, 0.1)
                 a = ai                                   # scala dell'altezza dalla pendenza verticale del piano inclinato
         if self.c.get("piano_per_riga"):
-            dg = dg + (self.piano_righe(disp, dg[:, [int(self.cxh)]]) - dg[:, [int(self.cxh)]])
+            c0 = min(int(self.cxh), dg.shape[1] - 1)    # dg e' (H,1) col piano unico, (H,W) con quello inclinato
+            dg = dg + (self.piano_righe(disp, dg[:, [c0]]) - dg[:, [c0]])
         valid = disp > self.c["disp_min_px"]
         if self.valida is not None and self.valida.shape == disp.shape:
             valid &= self.valida
