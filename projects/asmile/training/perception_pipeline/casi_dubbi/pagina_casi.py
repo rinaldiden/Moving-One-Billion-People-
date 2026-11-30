@@ -35,6 +35,9 @@ def pagina():
     for i, c in enumerate(cs, 1):
         o.append(f'<div class=c id="c{c["id"]}"><h2>#{i} · <span class=s>{html.escape(c.get("stage", ""))}</span> · '
                  f'{html.escape(c.get("session", ""))} · fotogrammi {html.escape(str(c.get("frame_range")))}</h2>')
+        clip = (c.get("contesto") or {}).get("clip")
+        if clip and os.path.exists(os.path.join(ASM, clip)):          # spezzone di video della frenata (casi 'perche')
+            o.append(f'<video controls muted loop playsinline preload=metadata width=100% src="/clip/{c["id"]}"></video>')
         if c.get("frame_ref") and os.path.exists(os.path.join(ASM, c["frame_ref"])):
             o.append(f'<img loading=lazy src="/img/{c["id"]}">')
         o.append(f'<p><b>{html.escape(c.get("question", ""))}</b></p>')
@@ -81,6 +84,17 @@ class H(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(b)
 
     def do_GET(self):
+        if self.path.startswith("/clip/"):
+            d = json.load(open(os.path.join(QDIR, os.path.basename(self.path) + ".json")))
+            b = open(os.path.join(ASM, d["contesto"]["clip"]), "rb").read()
+            rg = self.headers.get("Range")                       # Chrome chiede pezzi (Range) per far scorrere il video
+            if rg and rg.startswith("bytes="):
+                a, _, z = rg[6:].partition("-")
+                a = int(a or 0); z = int(z) if z else len(b) - 1
+                self.send_response(206); self.send_header("Content-Type", "video/mp4"); self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {a}-{z}/{len(b)}"); self.send_header("Content-Length", str(z - a + 1))
+                self.end_headers(); self.wfile.write(b[a:z + 1]); return
+            return self._out(200, b, "video/mp4")
         if self.path.startswith("/img/"):
             cid = os.path.basename(self.path)
             d = json.load(open(os.path.join(QDIR, cid + ".json")))
