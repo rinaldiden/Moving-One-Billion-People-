@@ -58,6 +58,10 @@ class Percezione:
     def disparita(self, L_full, R_full):
         Lh = cv2.resize(L_full, None, fx=self.fatt, fy=self.fatt, interpolation=cv2.INTER_AREA)
         Rh = cv2.resize(R_full, None, fx=self.fatt, fy=self.fatt, interpolation=cv2.INTER_AREA)
+        return self.disparita_ridotta(Lh, Rh)
+
+    def disparita_ridotta(self, Lh, Rh):
+        """come disparita() ma con le immagini rettificate GIA' alla scala di lavoro (fatt): camere dirette 30/11."""
         d = self.sgbm.compute(Lh, Rh).astype(np.float32) / 16.0
         c = self.c
         tess = cv2.blur(np.abs(cv2.Sobel(Lh, cv2.CV_32F, 1, 0, ksize=3)), (7, 7)) >= c.get("tessitura_min", 0.0)

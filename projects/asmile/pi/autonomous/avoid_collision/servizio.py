@@ -147,6 +147,25 @@ def compensa_ritardo(blobs, v, ritardo):
     return out
 
 
+class RettificaVeloce:
+    """camere dirette 30/11: invece di rettificare a 1280x800 (16 ms su un core) e poi ridurre, dimezza l'immagine grezza
+    (INTER_AREA), rettifica a 640x400 con le mappe dimezzate e riduce alla scala di lavoro. Stesso risultato (verificato
+    su coppie vere di #001), ~5 ms."""
+    def __init__(self, R, fatt):
+        self.fatt = fatt
+        h = lambda m: cv2.resize(m, (W // 2, H // 2), interpolation=cv2.INTER_LINEAR) * 0.5
+        self.m1 = cv2.convertMaps(h(R["m1x"]), h(R["m1y"]), cv2.CV_16SC2)
+        self.m2 = cv2.convertMaps(h(R["m2x"]), h(R["m2y"]), cv2.CV_16SC2)
+
+    def __call__(self, Lraw, Rraw):
+        out = []
+        for img, (a, b) in ((Lraw, self.m1), (Rraw, self.m2)):
+            m = cv2.resize(img, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+            m = cv2.remap(m, a, b, cv2.INTER_LINEAR)
+            out.append(cv2.resize(m, None, fx=self.fatt * 2, fy=self.fatt * 2, interpolation=cv2.INTER_AREA))
+        return out
+
+
 def coppie_dirette(max_diff_ms=5.0):
     """camere lette DIRETTAMENTE (pi/camera/camere_dirette.py, memoria condivisa): l'ultima coppia sincronizzata appena
     esce dall'ISP, niente h264. Riferimento = cam1 ('right', come i file), l'altra = cam0 ('left'). Coppia valida se i due
@@ -183,6 +202,7 @@ def main():
     ap.add_argument("--fattore", type=float, default=0.25, help="scala di lavoro della stereo (Pi: 0.25 = 320x200)")
     ap.add_argument("--da-fine", action="store_true", help="parti dalla fine del video (Pi, registratore con --inline)")
     ap.add_argument("--diretta", action="store_true", help="camere lette direttamente (pi/camera/camere_dirette.py), niente h264")
+    ap.add_argument("--thread", type=int, default=2, help="thread OpenCV (camere dirette)")
     a = ap.parse_args()
     cfg = carica_config(a.unita); S = dict(cfg["servizio"])
     for k in ("hub", "uscita"):
@@ -202,7 +222,9 @@ def main():
     hub = Hub(S["hub"], cor, vr); hub.start()
     seq = 0
     if a.diretta:
-        reg.scrivi("sessione", sessione="camere dirette (memoria condivisa)")
+        cv2.setNumThreads(a.thread)
+        rv = RettificaVeloce(R, per.fatt)
+        reg.scrivi("sessione", sessione="camere dirette (memoria condivisa)", thread=a.thread)
         for Lr, Rr, t_ms, i in coppie_dirette():
             with hub.lock:
                 t_hub, v = hub.t_ult, hub.v
@@ -210,9 +232,9 @@ def main():
             if ritardo is None or ritardo > S.get("ritardo_max_s", RITARDO_MAX_S):
                 reg.scrivi("salto", f=i, ritardo_s=ritardo); continue
             t0 = time.monotonic()
-            L = cv2.remap(Lr, R["m1x"], R["m1y"], cv2.INTER_LINEAR); Rx = cv2.remap(Rr, R["m2x"], R["m2y"], cv2.INTER_LINEAR)
+            Lh, Rh = rv(Lr, Rr)
             with hub.lock:
-                piano, blobs = per.misura(per.disparita(L, Rx), cor)
+                piano, blobs = per.misura(per.disparita_ridotta(Lh, Rh), cor)
             blobs = compensa_ritardo(blobs, v, ritardo)
             x = dec.passo(t_ms / 1000.0, v, blobs, piano is None)
             seq += 1
