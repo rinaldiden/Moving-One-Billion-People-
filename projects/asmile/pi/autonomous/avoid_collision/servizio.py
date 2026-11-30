@@ -161,8 +161,12 @@ def main():
         if sd is None:
             reg.scrivi("errore", motivo="nessuna sessione del registratore"); time.sleep(2); continue
         reg.scrivi("sessione", sessione=os.path.basename(sd))
-        # cam0 = DESTRA su #001: la vista di riferimento (sinistra in rettifica) e' il file _right (come nel Mac)
-        qL, qR = CodaH264(sd + "_right.h264"), CodaH264(sd + "_left.h264")
+        # cam0 = DESTRA su #001: la vista di riferimento (sinistra in rettifica) e' il file 'right' (come nel Mac).
+        # Sul Pi i video stanno DENTRO la cartella (video_right.h264), sul Mac accanto (session_X_right.h264).
+        dentro = os.path.exists(os.path.join(sd, "video_right.h264"))
+        vr_, vl_ = ((os.path.join(sd, "video_right.h264"), os.path.join(sd, "video_left.h264")) if dentro
+                    else (sd + "_right.h264", sd + "_left.h264"))
+        qL, qR = CodaH264(vr_), CodaH264(vl_)
         tf = TempiFotogrammi(os.path.join(sd, "frames_left.csv"))
         i = -1
         try:

@@ -79,7 +79,7 @@
   "conferma_su": 3,
   "finestra": 4,
   "salto_d_m": 1.0,
-  "v_min_ms": 0.5,
+  "v_min_ms": 0.03,
   "stretto_entro_m": 4.0,
   "stretto_lato_m": 0.15,
   "rilascio_s": 1.0,
@@ -91,7 +91,8 @@
    "frazione_v": 0.5,
    "_cosa": "Daniele 30/11 (variante da misurare in ombra sui giri a 5 Mbps prima di attivarla): si frena solo se l'ostacolo RESTA nel corridoio mentre ci si avvicina: presente in 'campioni' campioni DI FILA e la sua distanza cala di almeno max(calo_min_m, frazione_v * v * tempo). Se si sterza e l'ostacolo esce dal corridoio, niente frenata.",
    "_misura_30_11": "Attivata sui numeri (giro frenate contro ostacoli 30/11 09:07, 0,86 km, 5 Mbps): fermate di Daniele prese 13/16 come la regola base, frenate del modello senza una frenata di Daniele vicina 17 invece di 24 (20/km invece di 28/km)."
-  }
+  },
+  "_v_min": "REGOLA FERREA Daniele 30/11: deve frenare SEMPRE per evitare la collisione, da 0,1 km/h (0,03 m/s). Prima 0,5 m/s: con un muro a 4 m sotto 5,6 km/h non faceva niente."
  },
  "servizio": {
   "uscita": "/run/asmile/avoid_collision.json",
