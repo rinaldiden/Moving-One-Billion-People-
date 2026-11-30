@@ -125,6 +125,7 @@ def sensori(f, t0, t1):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("sessione"); ap.add_argument("--step", type=int, default=3)
     ap.add_argument("--out", default=None); ap.add_argument("--max", type=int, default=10**9)
+    ap.add_argument("--senza-vis", action="store_true", help="non usare la direzione della strada dalla segmentazione")
     ap.add_argument("--dir", default=D.LOGS, help="cartella con session_X/ e session_X_*.h264 (default asmile-loggers/asmile-001)"); a = ap.parse_args()
     sess = a.sessione; sd = os.path.join(a.dir, sess)
     out = a.out or os.path.join(D.LOGS, "_ombra_freno", sess + ".jsonl")
@@ -145,11 +146,13 @@ def main():
     cor = Corridoio("asmile-001", calib=cal); vr = VelRuota(cor.par["m_per_count_ruota"])
     rc = O.setup()
     CFG = carica_config("asmile-001")
+    usa_vis = not a.senza_vis
     P = Percezione(CFG, rc.f, rc.cx, rc.B)
     seg_dir = os.path.join(D.LOGS, "_ombra_freno", "seg", sess)           # maschere del maestro (ombra_seg_001.py), se ci sono
     seg_cl = json.load(open(os.path.join(seg_dir, "classi.json"))) if os.path.exists(os.path.join(seg_dir, "classi.json")) else None
     vL = os.path.join(a.dir, f"{sess}_right.h264"); vR = os.path.join(a.dir, f"{sess}_left.h264")    # cam0 = DESTRA
     si, n, t0 = 0, 0, time.time()
+    vis, t_vis = None, -1e9                     # direzione della strada dalla segmentazione (percorso_visione), tenuta 0.4 s
     with open(out, "w") as fo:
         fo.write(json.dumps(dict(meta=True, sessione=sess, n_frame=len(fr), sensori=len(sens), file_sensori=fsens, off=off, metodo="ombra_estrai_001 v1",
                                  calib="calib_asmile-001.json VALIDATA", muso=cor.muso, hw=cor.hw)) + "\n")
@@ -161,7 +164,8 @@ def main():
             ts = int(fr[i]["t_ms"]) / 1000
             tw = ts + off
             while si < len(sens) and sens[si][0] <= ts:
-                w_, st_, cum_, gz_ = sens[si]; cor.update(w_, st_, vr.update(w_, cum_), gz_); si += 1
+                w_, st_, cum_, gz_ = sens[si]
+                cor.update(w_, st_, vr.update(w_, cum_), gz_, vis=vis if (vis and w_ - t_vis <= 0.4) else None); si += 1
             stale = si == 0 or ts - sens[si - 1][0] > 0.5
             L, R = rc(Lr, Rr)
             disp = P.disparita(L, R)
@@ -175,8 +179,10 @@ def main():
                 if fs:
                     z = np.load(fs); m = json.loads(str(z["meta"]))
                     sb = P.misura_seg(disp, cor, z["cose"], m["cls"], m["conf"], z["sfondo"], seg_cl["sfondo"], m["stop"], CFG["segmentazione"])
+                    if usa_vis:
+                        vis = P.percorso_da_sfondo(z["sfondo"], seg_cl["sfondo"], cor, CFG["percorso_visione"], CFG["segmentazione"]); t_vis = ts
                     bl = sorted(bl + sb, key=lambda b: b["d"]); n_seg = len(sb)
-            row = dict(f=i, ts=round(ts, 3), tw=round(tw, 3), v=round(float(cor.v_f), 3), k=round(float(cor.k), 5),
+            row = dict(f=i, ts=round(ts, 3), tw=round(tw, 3), v=round(float(cor.v_f), 3), k=round(float(cor.k), 5), vis=bool(vis and ts - t_vis <= 0.4),
                        sterzo=round(float(cor.steer_deg), 2), stale=stale, cieco=gg is None, blob=[] if stale else bl[:30], n_seg=n_seg)
             if gg is not None:
                 row["piano"] = gg

@@ -59,7 +59,9 @@
   ],
   "piano_pendenza_laterale_max": 0.08,
   "_piano_inclinato": "strade inclinate di traverso (vicoli di Tirano) e bici che rolla: piano d = a*v + b*u + c (mezza ris.), RANSAC a 3 punti sulle righe basse su tutta la larghezza utile (escluse le colonne della barra sfocata 340-470 e le prime 160 senza disparita'); |b| <= piano_pendenza_laterale_max px/px",
-  "_tieni": "piano strada non trovato: si tiene l'ultimo al massimo 3 campioni (0.6 s a 5 Hz), poi CIECO dichiarato (prima 15 = 3 s: piano vecchio -> altezze sbagliate, 30/11)"
+  "_tieni": "piano strada non trovato: si tiene l'ultimo al massimo 3 campioni (0.6 s a 5 Hz), poi CIECO dichiarato (prima 15 = 3 s: piano vecchio -> altezze sbagliate, 30/11)",
+  "riga_min_ostacolo_h": 100,
+  "_riga_min": "blob con il fondo sopra la riga 100 (mezza ris., quarto alto dell'immagine) = sopra i 2 m da terra alle distanze utili: scartato (fantasmi negli angoli alti, 30/11)"
  },
  "ostacoli": {
   "fascia_laterale_m": 1.5,
@@ -131,5 +133,16 @@
   "campioni_sagoma": 7,
   "sfondo_conferma_px": 2,
   "_sfondo": "raggio sul piano strada dentro la sagoma: al primo metro dove almeno sfondo_conferma_px dei campioni_sagoma punti cadono su sfondo non guidabile c'e' un bordo/ostacolo (marciapiede che entra, muro, aiuola...)"
+ },
+ "percorso_visione": {
+  "_cosa": "Daniele 30/11 (frenate in piu' = muri in curva): il corridoio previsto dallo sterzo va dritto contro il muro prima che si sterzi del tutto. La segmentazione dice dove continua il GUIDABILE: per ogni distanza si prende il centro del tratto guidabile che contiene il percorso attuale e si fitta x = x0 + h*Z + k/2*Z^2; il corridoio (corridoio.py, ingresso 'vis') si piega verso la strada col peso qui sotto.",
+  "z_da_m": 2.0,
+  "z_a_m": 10.0,
+  "passo_m": 0.5,
+  "x_max_m": 4.0,
+  "passo_x_m": 0.1,
+  "larghezza_min_m": 1.2,
+  "punti_min": 6,
+  "peso": 0.6
  }
 }
