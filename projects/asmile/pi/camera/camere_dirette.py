@@ -82,7 +82,8 @@ class LettoreDiretto:
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--fps", type=float, default=15); ap.add_argument("--sessione", default=None)
-    ap.add_argument("--senza-video", action="store_true", help="solo memoria condivisa (prove di latenza)"); a = ap.parse_args()
+    ap.add_argument("--senza-video", action="store_true", help="solo memoria condivisa (prove di latenza)")
+    ap.add_argument("--esposizione", default="corta", choices=["corta", "normale"]); a = ap.parse_args()
     from picamera2 import Picamera2, MappedArray
     from picamera2.encoders import LibavH264Encoder
     from picamera2.outputs import FileOutput
@@ -96,6 +97,8 @@ def main():
     for idx, nome, ruolo in ((1, "right", "Client"), (0, "left", "Server")):      # client prima, poi server (come rpicam)
         c = Picamera2(idx)
         ctr = {"FrameRate": a.fps}
+        if a.esposizione == "corta":                       # meno mosso in bici (AE con tempi brevi, guadagno piu' alto)
+            ctr["AeExposureMode"] = controls.AeExposureModeEnum.Short
         try:
             ctr["SyncMode"] = getattr(controls.rpi.SyncModeEnum, ruolo)
         except AttributeError:
