@@ -84,6 +84,13 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--fps", type=float, default=15); ap.add_argument("--sessione", default=None)
     ap.add_argument("--senza-video", action="store_true", help="solo memoria condivisa (prove di latenza)")
     ap.add_argument("--esposizione", default="corta", choices=["corta", "normale"]); a = ap.parse_args()
+    # 30/11: all'OFF il master chiude le camere con 'killall -9 rpicam-vid' (_kill_camera_zombies), non chiude il registratore:
+    # col nome del processo 'rpicam-vid' veniamo chiusi come le camere del vecchio registratore (master invariato).
+    try:
+        import ctypes
+        ctypes.CDLL(None).prctl(15, b"rpicam-vid", 0, 0, 0)          # PR_SET_NAME
+    except Exception:
+        pass
     from picamera2 import Picamera2, MappedArray
     from picamera2.encoders import LibavH264Encoder
     from picamera2.outputs import FileOutput
