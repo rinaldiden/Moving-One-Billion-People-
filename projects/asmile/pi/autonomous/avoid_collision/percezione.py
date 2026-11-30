@@ -198,6 +198,10 @@ class Percezione:
             xx = X[y0:y0 + bh, x0:x0 + bw][mk]; yy = y[y0:y0 + bh, x0:x0 + bw][mk]
             rr = np.nonzero(mk)[0] + y0
             base = rr >= np.percentile(rr, 85)
+            # 30/11 (fantasmi E1/E2/E4 del giro frenate): un blob tutto nella parte alta dell'immagine e' sopra i 2 m da terra
+            # per qualunque distanza utile -> non e' un ostacolo (bordi della rettifica, cielo, insegne)
+            if y0 + bh < self.c.get("riga_min_ostacolo_h", 0):
+                continue
             xr = xx - cor.x_percorso(np.clip(zz, cor.muso, o["z_max_m"]))
             out.append(dict(z=round(float(z20), 2), z50=round(float(z50), 2), d=round(float(z20 - cor.muso), 2),
                             xr0=round(float(np.percentile(xr, 5)), 2), xr1=round(float(np.percentile(xr, 95)), 2),
@@ -304,3 +308,44 @@ class Percezione:
                                 xs0=round(x - 0.3, 2), xs1=round(x + 0.3, 2), classe="stop line", fonte="stop", metodo="a_terra"))
         out.sort(key=lambda b: b["d"])
         return out
+
+
+    def percorso_da_sfondo(self, sfondo, sfondo_nomi, cor, cfg_pv, cfg_seg):
+        """Dove continua la strada (30/11): per Z da z_da a z_a il centro del tratto GUIDABILE (sfondo) che contiene il
+        percorso previsto; fit x = x0 + h Z + (k/2) Z^2 -> dict per Corridoio.update(vis=...) o None se non si vede."""
+        if self.g is None:
+            return None
+        a, vh, _ = self.g
+        H, W = sfondo.shape
+        guid = np.array([n in cfg_seg["sfondo_guidabile"] for n in sfondo_nomi] + [False] * 256)
+        P = cfg_pv
+        Zs, Xc = [], []
+        for z in np.arange(P["z_da_m"], P["z_a_m"] + 1e-6, P["passo_m"]):
+            v = vh + self.fh * self.B / (z * a)
+            if not (0 <= v < H):
+                continue
+            xs = np.arange(-P["x_max_m"], P["x_max_m"] + 1e-6, P["passo_x_m"])
+            us = (self.cxh + self.fh * (xs + self.c["x_off_m"]) / z).astype(int)
+            ok = (us >= 0) & (us < W)
+            g = np.zeros(len(xs), bool)
+            g[ok] = guid[sfondo[int(v), us[ok]]]
+            x0 = float(cor.x_percorso(np.array([z]))[0])
+            i0 = int(np.argmin(np.abs(xs - x0)))
+            if not g[i0]:                                  # il percorso previsto e' fuori dal guidabile: il tratto piu' vicino
+                idx = np.nonzero(g)[0]
+                if not len(idx):
+                    continue
+                i0 = int(idx[np.argmin(np.abs(idx - i0))])
+            i, j = i0, i0
+            while i > 0 and g[i - 1]:
+                i -= 1
+            while j < len(g) - 1 and g[j + 1]:
+                j += 1
+            if xs[j] - xs[i] < P["larghezza_min_m"]:
+                continue
+            Zs.append(z); Xc.append(0.5 * (xs[i] + xs[j]))
+        if len(Zs) < P["punti_min"]:
+            return None
+        c2, c1, c0 = np.polyfit(np.array(Zs), np.array(Xc), 2)
+        # solo direzione e curvatura della strada: la bici resta dov'e' (niente offset verso il centro della strada)
+        return dict(k=float(2 * c2), heading_rad=float(np.arctan(c1)), offset_m=None, peso=P["peso"])
