@@ -69,9 +69,10 @@
   "forte_picco_max": 1.1,
   "massima_tollerata": 1.3,
   "massima_picco_max": 2.0,
-  "mai_oltre": 2.5,
+  "mai_oltre": 2.2,
   "jerk_max_ms3": 4.0,
-  "forte_se_sopra_kmh": 10.0
+  "forte_se_sopra_kmh": 10.0,
+  "_mai_oltre_30_11": "Daniele 30/11: impuntata vista a picco 2.48 m/s2 (frenata n.12) e 3.43 (n.3): mai oltre 2.2 (prima 2.5). Sopra, l'angolo si dimezza."
  },
  "freno": {
   "tetto_deg": 50.0,

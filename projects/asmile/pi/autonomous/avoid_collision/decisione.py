@@ -17,7 +17,8 @@ ORDINE = {None: 0, "stretto": 1, "frenata": 2, "emergenza": 3}
 
 def profili(unita="asmile-001", path=None):
     d = json.load(open(path or os.path.join(ROOT, "config", f"soglie_attuazione_{unita.replace('asmile-', '')}.json")))["profili_frenata"]
-    return {k: dict(t=d[k]["t_latenza_s"], a=d[k]["decel_ms2"], c=d[k]["cuscinetto_m"]) for k in ("frenata", "emergenza")}
+    return {k: dict(t=d[k]["t_latenza_s"], a=d[k]["decel_ms2"], c=d[k]["cuscinetto_m"],
+                    amax=d[k].get("decel_picco_max_ms2", d[k]["decel_ms2"])) for k in ("frenata", "emergenza")}
 
 
 def spazio(v, p):
@@ -88,7 +89,8 @@ class Decisore:
             p = self.p[self.livello]
             r["v_obiettivo"] = 0.0
             if conf is not None:
-                r["a_voluta"] = round(max(p["a"], v * v / (2 * max(conf - p["c"], 0.1))), 2)
+                # mai oltre il picco del profilo (30/11: impuntata a 2.48 m/s2): se non basta, si frena comunque al massimo sicuro
+                r["a_voluta"] = round(min(p["amax"], max(p["a"], v * v / (2 * max(conf - p["c"], 0.1)))), 2)
             else:
                 r["a_voluta"] = p["a"]
         elif self.livello == "stretto":

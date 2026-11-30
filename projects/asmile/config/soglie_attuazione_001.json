@@ -116,7 +116,7 @@
    "t_latenza_s": 1.2,
    "cuscinetto_m": 1.0,
    "_cosa": "DOLCE, va bene in ogni situazione, soglie lunghe (Daniele 30/11)",
-   "_fonte": "decel: frenate del servo #001 col limiter VALIDA 25/11 dalle 10:23, p90 per frenata 0.5-0.9 m/s2 (21 frenate) e frenate normali di Daniele 0.5-1.0; latenza = percezione 0.3 s + comando->decel p90 0.94 s (mediana 0.36). agents/prove/freno_ostacoli_20261130/",
+   "_fonte": "decel: frenate del servo #001 col limiter VALIDA 25/11 dalle 10:23, p90 per frenata 0.5-0.9 m/s2 (21 frenate) e frenate normali di Daniele 0.5-1.0; latenza = percezione 0.3 s + comando->decel p90 0.94 s (mediana 0.36). agents/prove/freno_ostacoli_20261130/ | 30/11: frenate dolci di Daniele (rallentamenti n.5,14,17,23,25,29,31,33) media 0.3-0.7, picco <=1.2: si tiene 0.8.",
    "spazio_arresto_m_per_kmh": {
     "3": 2.43,
     "5": 3.87,
@@ -125,23 +125,25 @@
     "12": 11.94,
     "15": 16.85,
     "20": 26.96
-   }
+   },
+   "decel_picco_max_ms2": 1.2
   },
   "emergenza": {
-   "decel_ms2": 1.5,
+   "decel_ms2": 1.4,
    "t_latenza_s": 0.8,
    "cuscinetto_m": 0.5,
    "_cosa": "MORDE DI PIU', ferma in meno spazio per evitare la collisione (Daniele 30/11)",
-   "_fonte": "PROVVISORIA: picchi del servo 1.3-2.3 m/s2 a 35-50 gradi (mai fino allo stop nei log), forti di Daniele ~1.5; latenza = percezione 0.3 + comando->decel mediana 0.36 + margine. DA VERIFICARE con prova di arresto (spazio di arresto 5/8/10/12/15 km/h) prima di usarla attiva.",
+   "_fonte": "30/11 frenate contro ostacoli di Daniele (34 frenate, giro 09:07): impuntate (IMU, muso giu' = gx +, segno confermato col video corr -0.74) alla n.3 (picco 3.43, media 2.05, anti-impuntata del limiter in ombra scattata) e n.12 (picco 2.48, media 1.45, 3.5 gradi in 1 s): SCARTATE. Emergenza sotto la piu' bassa: media 1.4, picco mai oltre 2.2. Frenate forti sicure di Daniele: media 1.0-1.6 (n.4, 22, 30 picco ~2.9 senza beccheggio, tenute fuori dal massimo per prudenza).",
    "spazio_arresto_m_per_kmh": {
-    "3": 1.4,
-    "5": 2.25,
-    "8": 3.92,
-    "10": 5.29,
-    "12": 6.87,
-    "15": 9.62,
-    "20": 15.23
-   }
+    "3": 1.41,
+    "5": 2.3,
+    "8": 4.04,
+    "10": 5.48,
+    "12": 7.13,
+    "15": 10.03,
+    "20": 15.97
+   },
+   "decel_picco_max_ms2": 2.2
   }
  }
 }
