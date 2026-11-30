@@ -132,8 +132,12 @@ def main():
 
     fine = {"ora": False}
     signal.signal(signal.SIGTERM, lambda *_: fine.update(ora=True)); signal.signal(signal.SIGINT, lambda *_: fine.update(ora=True))
+    padre = os.getppid()
     while not fine["ora"]:
         time.sleep(0.2)
+        if os.getppid() != padre:          # 30/11: il master (via sudo) l'ha chiuso all'OFF ma noi restavamo vivi con le camere
+            print("[camere] padre morto: chiudo", flush=True)      # aperte -> all'ON 'recorder failed 5 times'
+            break
     for nome, c in cams.items():
         try:
             c.stop_recording() if nome in enc else c.stop()
