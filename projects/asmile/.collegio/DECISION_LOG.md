@@ -311,7 +311,7 @@ resti `validate.py` sul muro-test del **primo asmile-logger**; (d) i parametri d
 ---
 
 ## D011 — Encoder ruota #001: la scala si tara COL METRO (10 giri = 15.760 m), il GPS solo verifica
-**Data proposta:** 2026-11-09 · **Autore:** doppio di Daniele (Claude) · **Stato:** DA FIRMARE
+**Data proposta:** 2026-11-09 · **Autore:** doppio di Daniele (Claude) · **Stato:** FIRMATA 2026-11-30
 
 **Scelta proposta.** Il riferimento della velocità encoder di #001 diventa la **misura di Daniele**:
 10 giri completi di ruota = **15.760 m** (C = 1.5760 m). `m_per_count = 15.760 / Δcount` della spinta a
@@ -334,7 +334,7 @@ si rinomina per non toccare il limiter); la proposta aggiunge `ruota_circonferen
 **Cosa serve per firmare.** (a) metro come riferimento primario, GPS come verifica; (b) vai al deploy
 del JSON quando verifica-critico dà PASSA e il giro sta sotto il 5%.
 
-**Firma:** ______________________  **Data:** __________
+**Firma:** Daniele ("a posto - fallo", chat col capo)  **Data:** 2026-11-30
 
 ## D012 — Calibrazione camere: gate e metodo rivisti coi consigli di Daniele (per unità, prima #001)
 **Data proposta:** 2026-11-09 · **Autore:** doppio di Daniele (Claude) · **Stato:** DA FIRMARE
