@@ -72,3 +72,38 @@ def test_avvicinamento_ostacolo_che_resta_frena_muro_evitato_no():
     assert all(evit.passo(i * 0.2, v, b, False)["livello"] in (None, "stretto") for i, b in enumerate(seq))
     base = Decisore(CFG, P, 0.55, avvicinamento=False)
     assert any(base.passo(i * 0.2, v, b, False)["livello"] == "emergenza" for i, b in enumerate([[blob(5.0)], [blob(4.5)], [blob(4.0)]]))
+
+
+def _prima_frenata(seq, v=2.78, dt=0.2, avv=True):
+    D = Decisore(CFG, P, 0.55, avvicinamento=avv)
+    for i, b in enumerate(seq):
+        x = D.passo(i * dt, v, b, False)
+        if x["livello"] in ("frenata", "emergenza"):
+            return i, x
+    return None, None
+
+
+def test_fermo_o_in_movimento_stessa_regola_chi_arriva_prima_frena_prima():
+    v = 2.78
+    fermo = [[blob(14 - v * 0.2 * i)] for i in range(40)]
+    incontro = [[dict(blob(14 - (v + 1.5) * 0.2 * i), fonte="cose", classe="person")] for i in range(40)]   # persona a 1,5 m/s verso di noi
+    i_f, _ = _prima_frenata(fermo); i_p, xp = _prima_frenata(incontro)
+    assert i_p is not None and i_f is not None and i_p < i_f          # chi viene verso di noi fa frenare prima
+    assert xp["v_rel"] > v
+
+
+def test_oggetto_che_attraversa_da_destra_fa_frenare():
+    v = 2.78
+    seq = [[dict(d=6 - v * 0.2 * i, xr0=1.6 - 0.25 * i, xr1=2.0 - 0.25 * i, xs0=0, xs1=0, fonte="cose", classe="cat")] for i in range(20)]
+    i, x = _prima_frenata(seq, avv=False)
+    assert i is not None and x["livello"] in ("frenata", "emergenza")
+
+
+def test_stop_alla_linea_poi_si_riparte():
+    D = Decisore(CFG, P, 0.55, avvicinamento=False)
+    linea = lambda d: [dict(d=d, xr0=-0.3, xr1=0.3, xs0=-0.3, xs1=0.3, fonte="stop", classe="stop line")]
+    for i in range(5):
+        D.passo(i * 0.2, 2.0, linea(3.0 - 0.4 * i), False)
+    D.passo(1.2, 0.1, linea(1.0), False)                               # fermi davanti alla linea
+    r = D.passo(3.0, 1.2, linea(0.8), False)                           # si riparte: la linea non blocca piu'
+    assert r["livello"] is None or r["classe"] != "stop line"

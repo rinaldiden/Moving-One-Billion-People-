@@ -105,5 +105,31 @@
   "visione_persa_v_max_ms": 1.5,
   "visione_persa_dopo_s": 0.5,
   "_visione_persa": "PROPOSTA da firmare (Daniele): avoid_collision morto/muto con bici in moto -> il limiter frena con profilo FRENATA fino a passo d'uomo (1.5 m/s) e suona; il messaggio 'zero sconti' chiedeva fino allo stop"
+ },
+ "segmentazione": {
+  "_cosa": "Daniele 30/11: TUTTO quello che il maestro sa segmentare entra in avoid_collision (marciapiede, persona, gatto, muro, albero, cancello, vetrata... ogni singola cosa). Cose: ostacolo con la loro maschera (distanza dalla stereo nella maschera, o dal punto a terra dove la stereo non misura: vetrate, catene, pali sottili). Sfondo: lungo il corridoio, dove finisce il guidabile. Linea di stop: ci si ferma alla linea.",
+  "cose_non_ostacolo": [
+   "road marking",
+   "arrow road marking",
+   "stop line"
+  ],
+  "cose_stop": [
+   "stop line"
+  ],
+  "sfondo_guidabile": [
+   "strada",
+   "strisce",
+   "linee_stradali",
+   "tombino"
+  ],
+  "sfondo_ignora": [
+   "cielo"
+  ],
+  "conf_min": 0.45,
+  "min_px_disparita": 30,
+  "passo_raggio_m": 0.25,
+  "campioni_sagoma": 7,
+  "sfondo_conferma_px": 2,
+  "_sfondo": "raggio sul piano strada dentro la sagoma: al primo metro dove almeno sfondo_conferma_px dei campioni_sagoma punti cadono su sfondo non guidabile c'e' un bordo/ostacolo (marciapiede che entra, muro, aiuola...)"
  }
 }

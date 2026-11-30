@@ -10,6 +10,8 @@ import json
 import os
 from collections import deque
 
+import numpy as np
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 ORDINE = {None: 0, "stretto": 1, "frenata": 2, "emergenza": 3}
@@ -25,6 +27,44 @@ def spazio(v, p):
     return v * p["t"] + v * v / (2 * p["a"]) + p["c"]
 
 
+class Tracce:
+    """Daniele 30/11: oggetti FERMI o IN MOVIMENTO non devono fare differenza. Ogni ostacolo e' seguito fra i campioni
+    (vicino in distanza e posizione laterale, stessa fonte); vc = velocita' con cui la distanza CALA (m/s, + = si avvicina,
+    contiene la nostra velocita' e la sua), vx = velocita' laterale rispetto al percorso (m/s, + = verso destra)."""
+
+    def __init__(self, finestra_s=1.0):
+        self.w, self.tr, self.nid = finestra_s, [], 0
+
+    def aggiorna(self, t, blobs):
+        liberi = set(range(len(self.tr)))
+        for b in blobs:
+            xc = 0.5 * (b["xr0"] + b["xr1"])
+            best, bd = None, 1e9
+            for i in liberi:
+                tr = self.tr[i]
+                if tr["fonte"] != b.get("fonte", "stereo"):
+                    continue
+                _, d0, x0 = tr["s"][-1]
+                dd = abs(b["d"] - d0) / (1.0 + 0.3 * b["d"]) + abs(xc - x0) / 0.8
+                if dd < 1.2 and dd < bd:
+                    best, bd = i, dd
+            if best is None:
+                self.tr.append(dict(id=self.nid, fonte=b.get("fonte", "stereo"), s=deque([(t, b["d"], xc)])))
+                self.nid += 1; best = len(self.tr) - 1
+            else:
+                liberi.discard(best); self.tr[best]["s"].append((t, b["d"], xc))
+            s = self.tr[best]["s"]
+            while len(s) > 2 and s[0][0] < t - self.w:
+                s.popleft()
+            b["traccia"] = self.tr[best]["id"]; b["vc"] = None; b["vx"] = 0.0
+            if len(s) >= 3 and s[-1][0] - s[0][0] >= 0.3:
+                tt = np.array([q[0] for q in s]) - s[0][0]
+                b["vc"] = float(-np.polyfit(tt, [q[1] for q in s], 1)[0])
+                b["vx"] = float(np.polyfit(tt, [q[2] for q in s], 1)[0])
+        self.tr = [tr for tr in self.tr if tr["s"][-1][0] >= t - self.w]
+        return blobs
+
+
 class Decisore:
     def __init__(self, cfg, prof, hw, avvicinamento=None):
         """avvicinamento: None = come in config; True/False = forza la variante (per confrontarle in ombra)."""
@@ -35,18 +75,51 @@ class Decisore:
             self.av["attivo"] = bool(avvicinamento)
         self.fila = deque(maxlen=max(2, int(self.av.get("campioni", 3))))   # (t, dmin) consecutivi nel corridoio
         self.livello, self.t_conf = None, None
+        self.tracce = Tracce()
+        self.t_stop_fatto = -1e9            # A7: fermi alla linea di stop -> si riparte (linee ignorate per 10 s)
+        self._v = 0.0
 
     def dentro(self, b):
         return b["d"] > 0 and b["xr0"] <= self.hw and b["xr1"] >= -self.hw
 
+    def v_rel(self, b, v):
+        """velocita' di avvicinamento all'ostacolo: la nostra, o di piu' se lui viene verso di noi (mai meno: un oggetto che
+        si allontana non ci autorizza ad andare piu' forte)."""
+        return max(v, b.get("vc") or 0.0)
+
+    def in_arrivo(self, b, v):
+        """di lato ora, ma al nostro arrivo sara' nella sagoma (si sposta verso il corridoio)."""
+        vx = b.get("vx") or 0.0
+        if abs(vx) < 0.15 or b["d"] <= 0:
+            return False
+        ta = min(b["d"] / max(self.v_rel(b, v), 0.3), 2.5)
+        return (b["xr0"] + vx * ta) <= self.hw and (b["xr1"] + vx * ta) >= -self.hw
+
+    def minaccia(self, b, v):
+        if b.get("fonte") == "stop" and b.get("_ignora"):
+            return False
+        return self.dentro(b) or self.in_arrivo(b, v)
+
     def passo(self, t, v, blobs, cieco):
         """-> dict(livello, d, motivo, v_obiettivo, a_voluta, conferma, spazio_frenata, spazio_emergenza)."""
         D, hw = self.d, self.hw
-        dmin = None if cieco else min((b["d"] for b in blobs if self.dentro(b)), default=None)
+        if not cieco:
+            self.tracce.aggiorna(t, blobs)
+        if v < 0.3 and any(b.get("fonte") == "stop" and 0 < b["d"] < 3.0 for b in blobs):
+            self.t_stop_fatto = t                      # fermi davanti alla linea: stop rispettato (A7)
+        for b in blobs:
+            if b.get("fonte") == "stop" and t - self.t_stop_fatto < 10.0:
+                b["_ignora"] = True
+        cand = [] if cieco else [b for b in blobs if self.minaccia(b, v)]
+        # l'ostacolo che conta e' quello col minor tempo all'impatto (fermo o in movimento, stessa regola)
+        crit = min(cand, key=lambda b: b["d"] / max(self.v_rel(b, v), 0.3), default=None)
+        dmin = crit["d"] if crit else None
+        vr = self.v_rel(crit, v) if crit else v
+        self._v = vr
         self.storia.append(dmin)
         ok = [x for x in self.storia if x is not None]
         conf = dmin if (dmin is not None and len(ok) >= D["conferma_su"]
-                        and max(ok) - min(ok) <= D["salto_d_m"] + len(self.storia) * 0.2 * max(v, D["v_min_ms"])) else None
+                        and max(ok) - min(ok) <= D["salto_d_m"] + len(self.storia) * 0.2 * max(vr, D["v_min_ms"])) else None
         if dmin is None:
             self.fila.clear()
         else:
@@ -57,15 +130,15 @@ class Decisore:
             pieno = len(self.fila) == self.fila.maxlen
             if pieno:
                 (t0, d0), (t1, d1) = self.fila[0], self.fila[-1]
-                cala = d0 - d1 >= max(A["calo_min_m"], A["frazione_v"] * v * (t1 - t0))
+                cala = d0 - d1 >= max(A["calo_min_m"], A["frazione_v"] * vr * (t1 - t0))
             if not (pieno and cala):
                 conf = None
         stretto = (not cieco) and any(0 < b["d"] < D["stretto_entro_m"] and
                                       ((b["xr0"] > hw and b["xr0"] - hw < D["stretto_lato_m"]) or
                                        (b["xr1"] < -hw and -hw - b["xr1"] < D["stretto_lato_m"])) for b in blobs)
-        sf, se = spazio(v, self.p["frenata"]), spazio(v, self.p["emergenza"])
+        sf, se = spazio(vr, self.p["frenata"]), spazio(vr, self.p["emergenza"])
         nuovo, motivo = None, "libero"
-        if v >= D["v_min_ms"] and not cieco:
+        if vr >= D["v_min_ms"] and not cieco:
             if conf is not None and conf < se:
                 nuovo, motivo = "emergenza", "ostacolo nel corridoio entro lo spazio di emergenza"
             elif conf is not None and conf < sf:
@@ -83,14 +156,15 @@ class Decisore:
             self.livello, self.t_conf = nuovo, (t if nuovo else None)
         else:
             motivo = "tengo (" + str(self.livello) + ")"
-        r = dict(livello=self.livello, d=conf, motivo=motivo, cieco=cieco, spazio_frenata=round(sf, 2),
+        r = dict(livello=self.livello, d=conf, motivo=motivo, cieco=cieco, v_rel=round(vr, 2),
+                 classe=(crit or {}).get("classe"), fonte=(crit or {}).get("fonte"), spazio_frenata=round(sf, 2),
                  spazio_emergenza=round(se, 2), v_obiettivo=None, a_voluta=None)
         if self.livello in ("frenata", "emergenza"):
             p = self.p[self.livello]
             r["v_obiettivo"] = 0.0
             if conf is not None:
                 # mai oltre il picco del profilo (30/11: impuntata a 2.48 m/s2): se non basta, si frena comunque al massimo sicuro
-                r["a_voluta"] = round(min(p["amax"], max(p["a"], v * v / (2 * max(conf - p["c"], 0.1)))), 2)
+                r["a_voluta"] = round(min(p["amax"], max(p["a"], vr * vr / (2 * max(conf - p["c"], 0.1)))), 2)
             else:
                 r["a_voluta"] = p["a"]
         elif self.livello == "stretto":
