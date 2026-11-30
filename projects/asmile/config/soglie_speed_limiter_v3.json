@@ -221,7 +221,7 @@
   "_cosa": "Daniele 30/11: avoid_collision prende SEMPRE il comando del freno (precedenza sul limiter) quando chiede FRENATA/EMERGENZA/stretto e manda comanda=true; in ombra (comanda=false) il limiter registra soltanto. Rampa come VALIDA 25/11 (veloce a 25, poi 16,7 gradi/s), comandano velocita' e decel, tetto 50, anti-impuntata sopra tutto.",
   "attiva": true,
   "battito_max_s": 0.5,
-  "banda_v_kmh": 0.5,
+  "banda_v_kmh": 0.1,
   "banda_dec_ms2": 0.15,
   "prepara_deg": 25.0,
   "prepara_deg_s": 50.0,
@@ -230,6 +230,7 @@
   "visione_persa_v_max_ms": 1.5,
   "visione_persa_dopo_s": 0.5,
   "visione_persa_decel_ms2": 0.8,
-  "_visione_persa": "RIDONDANZA 1 (PROPOSTA da firmare): avoid_collision che COMANDAVA e tace da piu' di battito_max_s+visione_persa_dopo_s con la bici sopra 1.5 m/s -> il limiter frena da solo fino a passo d'uomo con decel 0.8 (profilo FRENATA) e lo scrive nel registro. Il messaggio 'zero sconti' chiedeva fino allo stop: da decidere con Daniele."
+  "_visione_persa": "RIDONDANZA 1 (PROPOSTA da firmare): avoid_collision che COMANDAVA e tace da piu' di battito_max_s+visione_persa_dopo_s con la bici sopra 1.5 m/s -> il limiter frena da solo fino a passo d'uomo con decel 0.8 (profilo FRENATA) e lo scrive nel registro. Il messaggio 'zero sconti' chiedeva fino allo stop: da decidere con Daniele.",
+  "_banda_30_11": "REGOLA FERREA Daniele 30/11: frenare sempre per evitare la collisione da 0,1 km/h: la frenata di avoid_collision finisce solo sotto 0,1 km/h (prima 0,5)."
  }
 }
