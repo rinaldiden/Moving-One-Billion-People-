@@ -96,7 +96,9 @@
   "hub": "/dev/shm/asmile_hub.json",
   "ogni_n_fotogrammi": 3,
   "battito_max_s": 0.5,
-  "_battito": "il limiter considera avoid_collision VIVO se l'ultimo messaggio e' piu' giovane di battito_max_s"
+  "_battito": "il limiter considera avoid_collision VIVO se l'ultimo messaggio e' piu' giovane di battito_max_s",
+  "ritardo_max_s": 0.5,
+  "_ritardo": "immagine piu' vecchia di cosi' (rispetto ai sensori) = niente decisione. Prova a banco Mac 30/11: h264->file->tail->decodifica = 0,31 s mediana, 0,37 p90: DA MISURARE SUL PI"
  },
  "ridondanza": {
   "visione_persa_v_max_ms": 1.5,
