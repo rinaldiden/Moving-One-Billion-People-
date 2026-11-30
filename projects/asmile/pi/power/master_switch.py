@@ -264,6 +264,26 @@ class MasterSwitch:
             return
         print(f"[WATCHDOG] speed_limiter MORTO (codice {p.returncode}): freno a {RELEASE_ANGLE}° e pin libero", flush=True)
         self.speed_limiter_proc = None
+        # 30/11 Daniele, RIDONDANZA 2: se avoid_collision sta chiedendo di frenare (e comanda), frena il master invece di
+        # rilasciare (avoid_collision/riserva.py, stessa logica velocita'/decel del limiter); poi rilascia a rampa.
+        try:
+            sys.path.insert(0, SL_DIR)
+            import json as _json
+            from avoid_collision import riserva
+            from avoid_collision.registro import Registro
+            from speed_limiter_v3.lock_gpio12 import acquisisci_lock_attendi
+            from speed_limiter_v3.hw import crea_servo, leggi_angolo, scrivi_angolo
+            from speed_limiter_v3.servizio import rampa_servo, chiudi_servo
+            cfg_sl = _json.load(open(os.path.join(SL_DIR, "..", "..", "config", "soglie_speed_limiter_v3.json")))
+            cav = cfg_sl.get("avoid_collision")
+            if cav and cav.get("attiva") and riserva.serve_riserva(cav):
+                print("[WATCHDOG] avoid_collision chiede di frenare: FRENA IL MASTER (riserva)", flush=True)
+                buzzer_sweep(1500, 600)
+                riserva.frena_di_riserva(cav, cfg_sl["encoder"]["m_per_count"], crea_servo, rampa_servo, chiudi_servo,
+                                         leggi_angolo, scrivi_angolo, lambda: acquisisci_lock_attendi(timeout_s=1.0),
+                                         registro=Registro("/data/logging/avoid_collision", "master"))
+        except Exception as e:                            # la riserva non deve mai impedire il rilascio sotto
+            print(f"[WATCHDOG] riserva avoid_collision non riuscita: {e!r}", flush=True)
         _porta_freno(RELEASE_ANGLE, "watchdog: speed_limiter morto, rilascio", attesa_lock_s=1.0)
         try:
             with open("/run/speed_limiter_v3.state", "w") as f:

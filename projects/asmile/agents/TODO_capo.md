@@ -194,3 +194,29 @@ Dettaglio e domande in `agents/sicurezza/ARCHITETTURA_SICUREZZA.md` §8. Ordine:
 - 24/11 BMS 1S scelto in carrello (non comprato): AliExpress Choice 10 pz 3 A DW01A+FS8205 2,24 € (logger/hw3_acquisti_bms/carrello.md). Cablaggio: B+/B- alla cella, P+/P- a step-up E caricatore.
 - 24/11 19:20 logger02 sveglio: NON era il rilevatore di fermo (Daniele: prima andava in sleep perfetto, non cambiare niente). Lo tenevano sveglio le mie richieste ripetute (/api/files, /del, /api/stato contano come scarico nel fw ac6d8974) + probabilmente tocchi col tester. Mandato a dormire con /dormi.
 - 25/11 08:45 TERZO PUNTO batteria logger02 (Daniele col multimetro, cella carica): lettura grezza 4,05 ↔ 4,16 V veri (fw 17:05, senza taratura). Fra 3,2 e 4,2 V la lettura è quasi 1:1: V = 1,025 × lettura + 0,01 (punti 3,24↔3,33 e 4,05↔4,16); il punto 2,03↔1,90 (cella sovrascarica) è fuori retta (ADC ESP32 non lineare in basso). Il fattore 0,936 del 2f8cad2e è SBAGLIATO in questa fascia: spegnerebbe a ~3,2 V veri e rifiuterebbe l'avvio sotto ~3,3 V. Da sostituire con guadagno+offset dai 2 punti alti. Firmware NON toccato (lavoro fermato da Daniele): solo su suo ordine.
+
+## 2026-11-27 sera — logger02 si riaccende da fermo: diagnosi (dai CSV salute/IMU scaricati, nessuna lettura al logger)
+- Due cause diverse. 1) RISVEGLI DA DEEP SLEEP SENZA MOVIMENTO: 26/11 22:24, 27/11 ~11:37, ~14:39, ~18:06 → giroscopio max 1,8 °/s (rumore), inclinazione identica inizio/fine. Soglia di risveglio IMU al minimo (arma_imu: MOT_THR=1 ≈2 mg, MOT_DUR=1 campione, passa-alto 0,63 Hz) → basta una vibrazione (porta, passi, furgone). Poi resta sveglio 2 min + fino a 10 min ad aspettare lo scarico del Mac (ATTESA_SCARICO_S) se ci sono pezzi.
+- 2) CRASH (panic) AL MOMENTO DI ADDORMENTARSI: 18:18:10 "deep sleep: bici ferma" → 18:18:13 riavvio per crash (contatore 5→6); 19:10 crash di nuovo (6→7, fw hw3-def-20261127-calib, ~12 min dopo l'OTA 18:59 = proprio l'ora del sonno). Ogni crash = riaccensione + altri 5-12 min svegli. Backtrace perso: core dump spento (CONFIG_ESP_COREDUMP_ENABLE_TO_NONE). Il motivo del risveglio va solo in ESP_LOGI → non finisce in errori_*.log.
+- Proposte (firmware: solo logger02, una scheda col cavo, su ok di Daniele): a) scrivere in errori_*.log causa risveglio + INT_STATUS IMU all'avvio; b) soglia risveglio più alta (MOT_THR ~10-20, MOT_DUR 2-5) da tarare con colpetti/sobbalzi veri; c) core dump su flash (serve partizione → cavo) per trovare il panic.
+- 27/11 20:15 FATTO (NON caricato): firmware hw3-def-20261127-sonno, ramo logger02-rete-25nov-5-ruota commit fc83dc56, set di flash in logger02/rilasci/hw3-def-20261127-sonno/ (con ELF), bin sha256 61e96d56…. Causa del crash trovata nel codice: CSV ruota BLE scritto dal task NimBLE mentre dormi() lo chiude (+ riapertura con SD in spegnimento). Fix a+c, MOT_THR 1→2, guardia sonno 20 s. Va col CAVO (tabella partizioni nuova): prima la A, poi la B, su ok di Daniele.
+- PROPOSTA servizi mai appesi: task watchdog oggi guarda solo gli idle e non fa nulla (CONFIG_ESP_TASK_WDT_PANIC off) → iscrivere imu, rec, rete, ruota/regista al TWDT con panic ON (col core dump ora si vede chi si è appeso) + battito per servizio in /api/stato.
+
+## 2026-11-28 — case logger v8 sulla JC-ESP32P4-M3-DEV (Daniele: «rifacciamo il case definitivo su queste»)
+- BOZZA `logger/hw3/CASE_v8_JC_BOZZA.md`: v7 che cresce a 213 × 70,3 × 52 (lungo +5 per parte, alto +6 in su, camere ferme a interasse 150), O-ring 175×2, 12 M2.5. Calcolo `doppio/fusion/progetti/case-logger-hw3/dimensioni_v8.py`.
+- SERVE da Daniele: CAD della scheda (STEP su Telegram o nome file Fusion) → poi hw3v8_lib/geom/controlli/STL come la v7.
+- DA FIRMARE: D-CASE-v8-1 (crescita), D-CASE-v8-2 (due JC). DOMANDA: carica pacco dalla JC o restano HW-775+MT3608+presa?
+- Con la JC cambia il pettine (26 pin): PIN_logger002 e firmware da rifare per la JC, prima su una scheda di prova.
+
+## 2026-11-30 — OGGI: freno contro ostacoli (Daniele + capo col maestro, NIENTE agenti)
+Ordine di Daniele: fare ESCLUSIVAMENTE questo. Tutto sul Mac finché non c'è il vai per il Pi.
+1. [ ] Elenco CONFLITTI VERI nei giri (qualcosa entra nel corridoio in avvicinamento) + cosa ha fatto Daniele; dubbi -> casi dubbi col video.
+2. [ ] Come frena davvero #001 dai log 24-25/11 (servo collegato): ritardo comando->decel, decel per angolo, spazio di arresto per velocità.
+3. [ ] Quando frena Daniele per tipo di cosa (persona, auto, cancello, cordolo, stop, pianta): distanza e velocità di inizio.
+4. [ ] Dove la visione è cieca, misurato: piano strada assente, pali sottili, cancelli/grate, cordoli bassi, linea di stop; quanto tenere un oggetto che sparisce per qualche fotogramma.
+5. [ ] OMBRA sul Mac: avrebbe frenato? giudici = conflitti presi in tempo + frenate inutili per km.
+6. [ ] SOGLIE NUOVE per qualsiasi ostacolo, due frenate: FRENATA (dolce, soglie lunghe) ed EMERGENZA (morde di più, meno spazio). Decel max + spazio di arresto minimo per velocità, dai numeri del punto 2.
+7. [ ] Sterzate per evitare ostacoli (con piccole o forti frenate): valutarle col maestro e preparare lo stesso set di apprendimento per lo sterzo (lo sterzo viene dopo).
+8. [ ] Ogni video nuovo che arriva: il maestro lo lavora in automatico (punti 1, 3, 4, 5, 7).
+9. [ ] Percezione SUL PI: profondità, avvicinamento, velocità relativa funzionanti a bordo (dopo i primi test sul Mac, col maestro: modo ottimale percezione -> attuazione).
+10. [ ] Servizio avoid_collision a bordo: prende SEMPRE il comando anche col speed_limiter, sicurezze del messaggio "zero sconti" (da valutare). DOPPIA RIDONDANZA SOFTWARE sull'attuazione se avoid_collision salta (secondo canale = nostro software, NON le leve a mano). Tutto in un registro con timestamp. Nessun deploy senza sicurezza + vai di Daniele.

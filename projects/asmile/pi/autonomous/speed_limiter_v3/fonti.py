@@ -29,6 +29,7 @@ class Campione:
     ble: Optional[tuple] = None      # speed_ms SOLO se nuovo
     ina_ma: Optional[float] = None   # corrente servo
     emergenza: bool = False          # flag /tmp/emergency_brake
+    avoid: Optional[dict] = None     # ultimo messaggio di avoid_collision (/run/asmile/avoid_collision.json); freschezza in Controllo
 
 
 def _solve3(M, Y):

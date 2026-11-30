@@ -1,0 +1,52 @@
+{
+ "_cosa": "avoid_collision di asmile #001 (Daniele 30/11): percezione + decisione del freno contro QUALSIASI ostacolo. Stesse soglie sul Mac (ombra) e sul Pi. Le distanze di frenata stanno in soglie_attuazione_001.json (profili_frenata).",
+ "unita": "asmile-001",
+ "stato": "PRIMA VERSIONE 30/11 - solo ombra finche' Daniele non da' il vai",
+ "camera": {
+  "_fonte": "ombra ostacoli 25/11 v2 (training/depth/ombra_ostacoli_001.py), calib logger/depth/calib_asmile-001.json VALIDATA; mezza risoluzione 640x400 rettificata; riferimento = h264 'right' (cam0 = DESTRA)",
+  "calib": "logger/depth/calib_asmile-001.json",
+  "sgbm": {"numDisparities": 160, "blockSize": 9, "P1": 648, "P2": 1944, "disp12MaxDiff": 2, "uniquenessRatio": 5, "speckleWindowSize": 100, "speckleRange": 1, "preFilterCap": 31},
+  "piano_riga_min_h": 225,
+  "piano_colonne_h": [[110, 330], [470, 550]],
+  "piano_pendenza_h": [0.12, 0.45],
+  "piano_min_px": 1500,
+  "piano_frazione_min": 0.20,
+  "piano_tieni_campioni": 15,
+  "altezza_cam_plausibile_m": [0.70, 0.95],
+  "disp_min_px": 5,
+  "x_off_m": 0.098
+ },
+ "ostacoli": {
+  "fascia_laterale_m": 1.5,
+  "altezza_min_m": 0.25,
+  "altezza_min_vicino_m": 0.10,
+  "vicino_m": 4.0,
+  "altezza_max_m": 2.0,
+  "z_max_m": 20.0,
+  "max_blob": 12,
+  "_altezza": "entro vicino_m basta altezza_min_vicino (cordoli, marciapiedi); oltre 2 m dal suolo si ignora (Daniele)"
+ },
+ "decisione": {
+  "conferma_su": 3,
+  "finestra": 4,
+  "salto_d_m": 1.0,
+  "v_min_ms": 0.5,
+  "stretto_entro_m": 4.0,
+  "stretto_lato_m": 0.15,
+  "rilascio_s": 1.0,
+  "_conferma": "ostacolo valido se presente in 3 degli ultimi 4 campioni con distanza coerente (contro i fantasmi della stereo); il livello scende solo dopo rilascio_s senza conferma"
+ },
+ "servizio": {
+  "uscita": "/run/asmile/avoid_collision.json",
+  "registro_dir": "/data/logging/avoid_collision",
+  "hub": "/dev/shm/asmile_hub.json",
+  "ogni_n_fotogrammi": 3,
+  "battito_max_s": 0.5,
+  "_battito": "il limiter considera avoid_collision VIVO se l'ultimo messaggio e' piu' giovane di battito_max_s"
+ },
+ "ridondanza": {
+  "visione_persa_v_max_ms": 1.5,
+  "visione_persa_dopo_s": 0.5,
+  "_visione_persa": "PROPOSTA da firmare (Daniele): avoid_collision morto/muto con bici in moto -> il limiter frena con profilo FRENATA fino a passo d'uomo (1.5 m/s) e suona; il messaggio 'zero sconti' chiedeva fino allo stop"
+ }
+}
