@@ -58,3 +58,16 @@ def test_rilascio_solo_dopo_rilascio_s():
 def test_cieco_non_frena_da_solo():
     D = Decisore(CFG, P, 0.55)
     assert D.passo(0, 3.0, [blob(2.0)], True)["livello"] is None
+
+
+def test_avvicinamento_ostacolo_che_resta_frena_muro_evitato_no():
+    v = 2.78
+    resta = Decisore(CFG, P, 0.55, avvicinamento=True)
+    liv = [resta.passo(i * 0.2, v, [blob(8 - v * 0.2 * i)], False)["livello"] for i in range(20)]
+    assert "emergenza" in liv
+    # muro che entra nel corridoio a 5 m e ne esce dopo 2 campioni perche' Daniele sterza
+    evit = Decisore(CFG, P, 0.55, avvicinamento=True)
+    seq = [[blob(5.0)], [blob(4.5)], [blob(4.0, 0.7, 1.2)], [blob(3.5, 0.9, 1.4)], [], []]
+    assert all(evit.passo(i * 0.2, v, b, False)["livello"] in (None, "stretto") for i, b in enumerate(seq))
+    base = Decisore(CFG, P, 0.55, avvicinamento=False)
+    assert any(base.passo(i * 0.2, v, b, False)["livello"] == "emergenza" for i, b in enumerate([[blob(5.0)], [blob(4.5)], [blob(4.0)]]))

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.movingonebillionpeople.maestro-ombra</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/caffeinate</string><string>-is</string>
+    <string>/Users/danielerinaldi/.asmile_depth_venv/bin/python</string><string>-u</string>
+    <string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/training/freno/ombra_segui.py</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/asmile-loggers/asmile-001/_ombra_freno/segui.log</string>
+  <key>StandardErrorPath</key><string>/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/asmile-loggers/asmile-001/_ombra_freno/segui.log</string>
+</dict></plist>

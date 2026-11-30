@@ -135,7 +135,10 @@ def main():
     t0, t1 = int(fr[0]["t_ms"]), int(fr[-1]["t_ms"])
     f_s, perche = scegli_file_sensori(sess, t0, t1, off, a.dir)
     if f_s is None:
-        print("SALTO", sess, "sensori:", perche); return
+        print("SALTO", sess, "sensori:", perche)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(os.path.splitext(out)[0] + ".salto", "w").write(f"sensori: {perche}\n")    # il motivo resta scritto
+        return
     print("sensori:", os.path.basename(f_s))
     sens, fsens = sensori(f_s, t0 - 5000, t1 + 5000), os.path.basename(f_s)
     cal = json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json")))

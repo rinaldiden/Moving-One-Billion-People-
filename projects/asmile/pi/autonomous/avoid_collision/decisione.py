@@ -25,9 +25,14 @@ def spazio(v, p):
 
 
 class Decisore:
-    def __init__(self, cfg, prof, hw):
+    def __init__(self, cfg, prof, hw, avvicinamento=None):
+        """avvicinamento: None = come in config; True/False = forza la variante (per confrontarle in ombra)."""
         self.d, self.p, self.hw = cfg["decisione"], prof, hw
         self.storia = deque(maxlen=self.d["finestra"])
+        self.av = dict(self.d.get("avvicinamento", {"attivo": False}))
+        if avvicinamento is not None:
+            self.av["attivo"] = bool(avvicinamento)
+        self.fila = deque(maxlen=max(2, int(self.av.get("campioni", 3))))   # (t, dmin) consecutivi nel corridoio
         self.livello, self.t_conf = None, None
 
     def dentro(self, b):
@@ -41,6 +46,19 @@ class Decisore:
         ok = [x for x in self.storia if x is not None]
         conf = dmin if (dmin is not None and len(ok) >= D["conferma_su"]
                         and max(ok) - min(ok) <= D["salto_d_m"] + len(self.storia) * 0.2 * max(v, D["v_min_ms"])) else None
+        if dmin is None:
+            self.fila.clear()
+        else:
+            self.fila.append((t, dmin))
+        if self.av.get("attivo") and conf is not None:
+            # resta nel corridoio mentre ci si avvicina: N campioni di fila e distanza in calo coerente con la nostra velocita'
+            A = self.av
+            pieno = len(self.fila) == self.fila.maxlen
+            if pieno:
+                (t0, d0), (t1, d1) = self.fila[0], self.fila[-1]
+                cala = d0 - d1 >= max(A["calo_min_m"], A["frazione_v"] * v * (t1 - t0))
+            if not (pieno and cala):
+                conf = None
         stretto = (not cieco) and any(0 < b["d"] < D["stretto_entro_m"] and
                                       ((b["xr0"] > hw and b["xr0"] - hw < D["stretto_lato_m"]) or
                                        (b["xr1"] < -hw and -hw - b["xr1"] < D["stretto_lato_m"])) for b in blobs)
