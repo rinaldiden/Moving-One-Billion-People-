@@ -178,7 +178,16 @@ def lavora(m, prova):
     log(f"  luminosita' {lu if lu is None else round(lu)} -> {'BUIO: solo segmentazione' if buio else 'giorno'}")
     casi_prima = len(glob.glob(os.path.join(QUEUE_CASI, "*.json")))
     seg_dir = os.path.join(os.path.dirname(left), sess)
-    if not buio:
+    # 30/11: prima di unire video e sensori, l'aggancio deve essere CERTO (orologio finto '30/10 18:00' uguale fra le
+    # accensioni: la 180025 era la bici in garage con le frenate di un altro giro -> 5 casi dubbi sbagliati a Daniele)
+    agg = None if prova else subprocess.run([VENV, os.path.join(ROOT, "training", "freno", "verifica_aggancio.py"), sess,
+                                             "--dir", os.path.dirname(left)], capture_output=True, text=True, cwd=ROOT)
+    agganciata = prova or agg.returncode == 0
+    stato["aggancio_sensori"] = "prova" if prova else (agg.stdout.strip().splitlines() or ["?"])[-1]
+    log(f"  aggancio video-sensori: {stato['aggancio_sensori']}")
+    if not buio and not agganciata:
+        log("  sensori NON agganciati con certezza: solo segmentazione (niente manovre, perche', casi dubbi, ombra)")
+    if not buio and agganciata:
         stato["passi"]["manovre"] = passo("manovre", [PY, "training/set_manovre/estrai_manovre_001.py"], prova)
         lista = os.path.join(SEG_OUT, sess, "lista_manovre.csv")
         os.makedirs(os.path.dirname(lista), exist_ok=True)
