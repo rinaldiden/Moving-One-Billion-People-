@@ -41,7 +41,7 @@ def manovre():
     return out
 
 
-def analizza(path, P, MAN):
+def analizza(path, P, MAN, avvicinamento=None):
     L = [json.loads(l) for l in open(path)]
     meta, rows = L[0], L[1:]
     ev = MAN.get(meta.get("file_sensori") or "", [])
@@ -53,7 +53,7 @@ def analizza(path, P, MAN):
     dec, km, prev_t = [], 0.0, None
     moto = [r for r in rows if r["v"] >= 0.5]                    # cieco contato solo con la bici in moto
     n_cieco = sum(1 for r in moto if r["cieco"] or r["stale"])
-    DEC = Decisore(carica_config("asmile-001"), profili_pi(), HW)
+    DEC = Decisore(carica_config("asmile-001"), profili_pi(), HW, avvicinamento=avvicinamento)
     for r in rows:
         dt = 0.2 if prev_t is None else min(r["ts"] - prev_t, 1.0)
         prev_t = r["ts"]; v = r["v"]; km += v * dt / 1000
@@ -97,10 +97,26 @@ def analizza(path, P, MAN):
                 frenate_daniele=len(fren), prese=prese, evitamenti=evit)
 
 
+def riassunto(tutti, P):
+    km = sum(s["km"] for s in tutti)
+    eps = [e for s in tutti for e in s["episodi"]]
+    senza = [e for e in eps if e["daniele_dt"] is None]
+    prese = [p for s in tutti for p in s["prese"]]
+    pp = [p for p in prese if p is not None]
+    return dict(sessioni=len(tutti), km=round(km, 2), episodi_ombra=len(eps),
+                emergenza=sum(1 for e in eps if "emergenza" in e["livelli"]), frenata=sum(1 for e in eps if "frenata" in e["livelli"]),
+                stretto=sum(1 for e in eps if e["livelli"] == ["stretto"]), secondi_in_frenata=round(sum(e["dur"] for e in eps), 1),
+                ombra_senza_frenata_daniele=len(senza), per_km_senza_daniele=round(len(senza) / km, 2) if km else None,
+                frenate_daniele=len(prese), prese=len(pp), anticipo_mediano_s=float(np.median(pp)) if pp else None,
+                cieco_frac_medio=round(float(np.mean([s["cieco_frac"] for s in tutti])), 3) if tutti else None,
+                evitamenti=sum(len(s["evitamenti"]) for s in tutti))
+
+
 def main():
     P = profili(); MAN = manovre()
     files = sys.argv[1:] or sorted(glob.glob(os.path.join(OMBRA, "*.jsonl")))
-    tutti = [analizza(f, P, MAN) for f in files]
+    tutti = [analizza(f, P, MAN, avvicinamento=False) for f in files]
+    var = [analizza(f, P, MAN, avvicinamento=True) for f in files]
     km = sum(s["km"] for s in tutti)
     eps = [e for s in tutti for e in s["episodi"]]
     n_em = sum(1 for e in eps if "emergenza" in e["livelli"]); n_fr = sum(1 for e in eps if "frenata" in e["livelli"])
@@ -114,7 +130,9 @@ def main():
                  cieco_frac_medio=round(float(np.mean([s["cieco_frac"] for s in tutti])), 3) if tutti else None,
                  evitamenti=sum(len(s["evitamenti"]) for s in tutti), profili=P)
     os.makedirs(PROVE, exist_ok=True)
-    json.dump(dict(riassunto=riass, sessioni=tutti), open(os.path.join(PROVE, "ombra_analisi.json"), "w"), indent=1)
+    riass["variante_avvicinamento"] = riassunto(var, P)
+    riass["base"] = riassunto(tutti, P)
+    json.dump(dict(riassunto=riass, sessioni=tutti, sessioni_avvicinamento=var), open(os.path.join(PROVE, "ombra_analisi.json"), "w"), indent=1)
     with open(os.path.join(HERE, "conflitti_001.csv"), "w", newline="") as fo:
         w = csv.writer(fo); w.writerow(["sessione", "t0", "frame", "v0_kmh", "livelli", "dmin_m", "daniele_dt_s", "origine", "verdetto_daniele"])
         for s in tutti:

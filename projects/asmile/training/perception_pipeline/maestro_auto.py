@@ -40,7 +40,16 @@ VENV = os.path.expanduser("~/.asmile_depth_venv/bin/python")                 # t
 VLM = os.path.expanduser("~/.asmile_vlm_venv/bin/python")                    # mlx-vlm (Qwen3-VL)
 RISPOSTE = os.path.join(ROOT, "training", "set_manovre")
 STEP_Z = 5                                                                    # griglia 3 Hz come frenate_estrai_001
-PY = "/opt/homebrew/bin/python3" if os.path.exists("/opt/homebrew/bin/python3") else sys.executable   # pandas
+def _py_con_pandas():
+    """30/11: Homebrew ha portato python3 a 3.15 SENZA numpy/pandas e i passi manovre/set/casi/traiettoria fallivano
+    (codice 1). Si usa il primo interprete che importa davvero numpy+pandas+scipy."""
+    for c in ("/opt/homebrew/bin/python3.14", "/opt/homebrew/bin/python3", "/opt/homebrew/bin/python3.13", sys.executable):
+        if os.path.exists(c) and subprocess.run([c, "-c", "import numpy, pandas, scipy"], capture_output=True).returncode == 0:
+            return c
+    return sys.executable
+
+
+PY = _py_con_pandas()
 LUMA_BUIO = 45            # media 0-255 sul video della camera destra fisica; di giorno ~90-110
 OFFS_S = (-4, -2, -1, 0, 1)                                                   # fotogrammi attorno a ogni manovra
 FPS = 15
@@ -192,6 +201,11 @@ def lavora(m, prova):
         stato["passi"]["casi"] = passo("casi", [PY, "training/set_manovre/casi_sessione_001.py", "--sessione", sess], prova)
         stato["passi"]["traiettoria"] = passo("traiettoria", [PY, "training/traiettoria/traiettoria_vera.py", "run",
                                               "--sessione", sess], prova)
+        # 30/11 Daniele: freno contro ostacoli (avoid_collision) in OMBRA + sterzate di evitamento + che cosa c'era davanti
+        stato["passi"]["ombra_freno"] = passo("ombra_freno", [VENV, "training/freno/ombra_estrai_001.py", sess,
+                                              "--dir", os.path.dirname(left)], prova)
+        stato["passi"]["ombra_analisi"] = passo("ombra_analisi", [VENV, "training/freno/ombra_analisi_001.py"], prova)
+        stato["passi"]["ombra_classi"] = passo("ombra_classi", [VENV, "training/freno/ombra_classi_001.py", sess], prova)
     # 26/11 decisione del maestro: la segmentazione della sessione INTERA (SAM 3 ogni 3 fotogrammi, sfondo ogni 5) non serve
     # a nessun passo qui sopra (manovre, distanze, perche', casi lavorano da soli sulle finestre attorno alle manovre): e'
     # il materiale per l'allievo e per le classi nuove. Va per ULTIMA, cosi' i casi dubbi arrivano a Daniele in minuti,

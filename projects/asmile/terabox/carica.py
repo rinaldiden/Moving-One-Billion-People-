@@ -9,7 +9,7 @@ Il giorno di oggi si salta (lo scarico dai mezzi puo' essere ancora in corso).
 
 Uso:  python carica.py piano | prossimo | tutti | giorno <unita> <chiave>
 """
-import sys, time
+import json, sys, time
 from datetime import date
 from pathlib import Path
 
@@ -33,11 +33,35 @@ def cartella(u, k, fs):
     return f"{RADICE}/{giorno_di(u, k, fs)}/{CHI[u]}/{NOME.get(u, u)}"
 
 
+OMBRA = imp.BASE / "asmile-001" / "_ombra_freno"
+FATTI = imp.BASE.parent / "training" / "perception_pipeline" / "coda_maestro" / "fatti"
+
+
+def maestro_ha_finito(u, fs):
+    """Daniele 30/11: su TeraBox si manda solo DOPO tutto il lavoro del maestro (segmentazione, depth, manovre, perche',
+    casi dubbi, traiettoria, ombra freno + sterzate: training/perception_pipeline/maestro_auto.py), cosi' non si riscarica.
+    Per #001: ogni sessione video del giorno deve avere il suo stato in coda_maestro/fatti/ (senza errore) e l'estratto in
+    ombra del freno (o un .salto col motivo scritto)."""
+    if u != "asmile-001":
+        return True
+    sess = {p.name[:-len("_right.h264")] for p in fs if p.name.endswith("_right.h264")}
+    for s in sess:
+        f = FATTI / f"{u}_{s}.json"
+        if not f.exists() or str(json.loads(f.read_text()).get("esito", "")).startswith("errore"):
+            return False
+        if not ((OMBRA / f"{s}.jsonl").exists() or (OMBRA / f"{s}.salto").exists()):
+            return False
+    return True
+
+
 def da_fare():
     st = imp.registro()
     oggi = date.today().strftime("%Y%m%d")
     for (u, k), fs in sorted(imp.gruppi().items()):
         if k == oggi or st.get((u, k), {}).get("stato") in ("verificato", "elaborato", "cancellato"):
+            continue
+        if not maestro_ha_finito(u, fs):
+            print(f"{u} {k}: aspetto il maestro (ombra freno non ancora fatta su tutte le sessioni)", flush=True)
             continue
         yield u, k, fs
 

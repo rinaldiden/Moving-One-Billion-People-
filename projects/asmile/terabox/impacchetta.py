@@ -30,6 +30,7 @@ TAGLIO = int(os.environ.get("TB_TAGLIO", 1_000_000_000))   # pezzi di un file tr
 RE_DATA = re.compile(r"(20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))")
 RE_BOOT = re.compile(r"(boot\d{4})")
 SCARTA = {".DS_Store"}
+DERIVATI = {"_ombra_freno"}       # 30/11: lavoro del maestro sul Mac (derivati), mai impacchettati ne' cancellati con gli originali
 
 
 def chiave(rel: str) -> str:
@@ -44,7 +45,7 @@ def gruppi():
     g = defaultdict(list)
     for u in UNITA:
         for p in sorted((BASE / u).rglob("*")):
-            if not p.is_file() or p.name in SCARTA or p.name.endswith(".part"):
+            if not p.is_file() or p.name in SCARTA or p.name.endswith(".part") or DERIVATI & set(p.relative_to(BASE).parts):
                 continue                                  # .part = scarico ancora in corso
             rel = p.relative_to(BASE).as_posix()
             g[(u, chiave(rel))].append(p)
