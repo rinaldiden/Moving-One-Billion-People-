@@ -88,6 +88,9 @@ def main():
             r = byf.get(i, {}); bl = r.get("blob", [])
             dentro = [b for b in bl if b["d"] > 0 and b["xr0"] <= HW and b["xr1"] >= -HW]
             def classe_di(b):
+                # sfondo / linea di stop (30/11) non hanno box: la classe ce l'hanno gia'
+                if "box" not in b:
+                    return b.get("classe") or "sconosciuto"
                 best, bi = None, 0.0
                 for d in dets:
                     x0, y0 = max(b["box"][0], d["box"][0]), max(b["box"][1], d["box"][1])

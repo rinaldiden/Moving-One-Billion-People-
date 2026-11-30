@@ -4,6 +4,7 @@ Metodo = ombra 25/11 v2: SGBM, piano strada d = a (v - vh) con RANSAC sulle righ
 piano; blob sopra il piano fra altezza_min (0.10 m entro 4 m: cordoli) e 2 m; posizione laterale rispetto al percorso
 curvo (xr*) e a quello dritto (xs*, per le sterzate di evitamento)."""
 import json
+import math
 import os
 
 import cv2
@@ -18,26 +19,49 @@ def carica_config(unita="asmile-001", path=None):
 
 
 class Percezione:
-    def __init__(self, cfg, f_full, cx_full, B):
+    def __init__(self, cfg, f_full, cx_full, B, fattore=None, cy_full=None):
         """f_full, cx_full: focale e centro (px) della rettifica a PIENA risoluzione; B baseline (m)."""
-        self.c, self.o = cfg["camera"], cfg["ostacoli"]
-        s = self.c["sgbm"]
+        self.c, self.o = dict(cfg["camera"]), cfg["ostacoli"]
+        # 30/11: scala di lavoro. I numeri in pixel della config sono per MEZZA risoluzione (0.5); sul Pi 0.25 (320x200):
+        # SGBM 4-8 volte piu' leggero (a 0.5 costava 0,47 s/campione sul Pi e il carico pieno l'ha fatto cadere).
+        self.fatt = float(fattore if fattore is not None else self.c.get("fattore", 0.5))
+        k = self.fatt / 0.5
+        c = self.c
+        c["piano_riga_min_h"] = int(round(c["piano_riga_min_h"] * k))
+        c["piano_colonne_h"] = [[int(round(a * k)), int(round(b * k))] for a, b in c["piano_colonne_h"]]
+        c["piano_colonne_inclinato_h"] = [[int(round(a * k)), int(round(b * k))] for a, b in c.get("piano_colonne_inclinato_h", [])]
+        c["piano_min_px"] = int(round(c["piano_min_px"] * k * k))
+        c["piano_pendenza_h"] = [x for x in c["piano_pendenza_h"]]       # disparita'/riga: invariata con la scala
+        c["disp_min_px"] = c["disp_min_px"] * k
+        c["riga_min_ostacolo_h"] = int(round(c.get("riga_min_ostacolo_h", 0) * k))
+        self.k = k
+        s = dict(self.c["sgbm"])
+        s["numDisparities"] = max(16, int(round(s["numDisparities"] * k / 16.0)) * 16)
+        s["blockSize"] = max(5, int(round(s["blockSize"] * k)) | 1)
+        s["P1"], s["P2"] = int(8 * s["blockSize"] ** 2), int(24 * s["blockSize"] ** 2)
         self.sgbm = cv2.StereoSGBM_create(minDisparity=0, numDisparities=s["numDisparities"], blockSize=s["blockSize"],
                                           P1=s["P1"], P2=s["P2"], disp12MaxDiff=s["disp12MaxDiff"],
                                           uniquenessRatio=s["uniquenessRatio"], speckleWindowSize=s["speckleWindowSize"],
                                           speckleRange=s["speckleRange"], preFilterCap=s["preFilterCap"],
                                           mode=cv2.STEREO_SGBM_MODE_SGBM_3WAY)
-        self.fh, self.cxh, self.B = f_full / 2.0, cx_full / 2.0, float(B)
+        self.fh, self.cxh, self.B = f_full * self.fatt, cx_full * self.fatt, float(B)
         self.g, self.eta = None, 999
+        # piano FISSO dalla geometria (regola ferrea: mai 'cieco' per piano non trovato): d(v) = a (v - vh)
+        self.g_fisso = None
+        if cy_full is not None and "altezza_m" in self.c:
+            p_ = math.radians(self.c.get("pitch_deg", 0.0)); cyh = cy_full * self.fatt
+            a_ = self.B * math.cos(p_) / self.c["altezza_m"]
+            self.g_fisso = (a_, cyh - self.fh * math.tan(p_), 0.0)
+        self.piano_usato = None
         self.valida = None        # maschera (mezza ris.) dei pixel con dati veri: tessitura + dentro la rettifica
 
     def disparita(self, L_full, R_full):
-        Lh = cv2.resize(L_full, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
-        Rh = cv2.resize(R_full, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
+        Lh = cv2.resize(L_full, None, fx=self.fatt, fy=self.fatt, interpolation=cv2.INTER_AREA)
+        Rh = cv2.resize(R_full, None, fx=self.fatt, fy=self.fatt, interpolation=cv2.INTER_AREA)
         d = self.sgbm.compute(Lh, Rh).astype(np.float32) / 16.0
         c = self.c
         tess = cv2.blur(np.abs(cv2.Sobel(Lh, cv2.CV_32F, 1, 0, ksize=3)), (7, 7)) >= c.get("tessitura_min", 0.0)
-        b = c.get("bordo_rettifica_px", 0)
+        b = int(round(c.get("bordo_rettifica_px", 0) * self.k))
         if b:
             dentro = cv2.erode(((Lh > 0) & (Rh > 0)).astype(np.uint8), np.ones((2 * b + 1, 2 * b + 1), np.uint8)) > 0
             tess &= dentro
@@ -89,7 +113,7 @@ class Percezione:
         cnt = ok.sum(1)
         with np.errstate(all="ignore"), __import__("warnings").catch_warnings():
             __import__("warnings").simplefilter("ignore")
-            med = np.where(cnt >= 30, np.nanmedian(np.where(ok, sub, np.nan), axis=1) if ok.any() else pred, pred)
+            med = np.where(cnt >= max(8, int(30 * self.k)), np.nanmedian(np.where(ok, sub, np.nan), axis=1) if ok.any() else pred, pred)
         med = np.where(np.isfinite(med), med, pred)
         med[:r0] = pred[:r0]
         k = np.ones(15) / 15.0
@@ -141,11 +165,15 @@ class Percezione:
         """-> (piano dict | None se cieco, lista blob ordinata per distanza dalla punta del muso)."""
         g = self.piano(disp)
         if g is not None:
-            self.g, self.eta = g, 0
+            self.g, self.eta, self.piano_usato = g, 0, "stimato"
         else:
             self.eta += 1
         if self.g is None or self.eta > self.c["piano_tieni_campioni"]:
-            return None, []
+            if self.g_fisso is None:
+                return None, []
+            self.g, self.piano_usato = self.g_fisso, "fisso"          # muro davanti, piano non visibile: geometria della bici
+        elif self.eta > 0:
+            self.piano_usato = "tenuto"
         a, vh, frac = self.g
         o = self.o
         H, W = disp.shape
@@ -186,7 +214,7 @@ class Percezione:
             x0, y0, bw, bh, area = st[k]
             mk = (lab[y0:y0 + bh, x0:x0 + bw] == k) & m0[y0:y0 + bh, x0:x0 + bw]
             zz = Z[y0:y0 + bh, x0:x0 + bw][mk]
-            if len(zz) < 8:
+            if len(zz) < max(4, int(8 * self.k * self.k)):
                 continue
             area = int(mk.sum())
             z20, z50, z80 = np.percentile(zz, [20, 50, 80])
@@ -207,7 +235,7 @@ class Percezione:
                             xr0=round(float(np.percentile(xr, 5)), 2), xr1=round(float(np.percentile(xr, 95)), 2),
                             xs0=round(float(np.percentile(xx, 5)), 2), xs1=round(float(np.percentile(xx, 95)), 2),
                             h=round(float(np.percentile(yy, 90)), 2), poggia=bool(np.median(yy[base]) <= 0.40),
-                            area=int(area), box=[int(2 * x0), int(2 * y0), int(2 * (x0 + bw)), int(2 * (y0 + bh))]))
+                            area=int(area), box=[int(x0 / self.fatt), int(y0 / self.fatt), int((x0 + bw) / self.fatt), int((y0 + bh) / self.fatt)]))
         out.sort(key=lambda b: b["d"])
         return dict(a=round(a, 4), vh=round(vh, 1), frac=round(frac, 3)), out[:o["max_blob"]]
 
@@ -248,6 +276,8 @@ class Percezione:
                 continue
             vs, us = np.nonzero(mk)
             vbase = float(np.percentile(vs, 97))                 # dove tocca terra
+            if S.get("cose_riga_min") and vbase < self.c.get("riga_min_ostacolo_h", 0):
+                continue                                         # 30/11: come i blob stereo, tutto nel quarto alto = sopra i 2 m
             mv = mk & valid
             if mv.sum() >= S["min_px_disparita"]:
                 zz = Z[mv]; xx = X[mv]
@@ -256,6 +286,9 @@ class Percezione:
                 yy = hperp * (disp[mv] - np.maximum(dg, 0.1)) / np.maximum(disp[mv], 1e-3)
                 if np.percentile(yy, 5) > o["altezza_max_m"]:
                     continue                                     # tutto sopra 2 m (lampioni, insegne, arco alto)
+                pm = S.get("piatta_max_m")
+                if pm is not None and cl not in S.get("cose_buche", []) and np.percentile(yy, 95) < pm:
+                    continue                                     # 30/11: a filo del piano (griglie/tombini): ci si passa sopra; le buche restano
                 metodo = "stereo"
             else:                                                # vetrate, catene, pali sottili: distanza dal punto a terra
                 z = z_da_riga(vbase)
@@ -287,6 +320,14 @@ class Percezione:
                     continue
                 lb = int(sfondo[int(v), int(u)])
                 if lb not in guid and lb not in ign and lb < len(sfondo_nomi):
+                    # 30/11 (giro di apprendimento sulle frenate inutili): sfondo A FILO della strada (lastre lisce di
+                    # Tirano prese per marciapiede) non e' un bordo. Se la stereo li' misura e l'altezza sul piano e'
+                    # sotto filo_strada_m, il punto non conta; dove la stereo non misura si tiene (prudenza).
+                    fm = S.get("filo_strada_m")
+                    if fm is not None and valid[int(v), int(u)]:
+                        dd = disp[int(v), int(u)]
+                        if hperp * (dd - max(a * (v - vh), 0.1)) / max(dd, 1e-3) < fm:
+                            continue
                     bad.append((x, lb))
             if len(bad) >= S["sfondo_conferma_px"]:
                 from collections import Counter
