@@ -134,6 +134,14 @@ class Hub(threading.Thread):
             time.sleep(0.01)
 
 
+def per_limiter(msg):
+    """il limiter esegue solo frenata/emergenza/stretto: il PRONTO di avoid gli arriva come 'frenata' con a_voluta 0, che
+    attuazione.py (avoid) esegue come sola corsa a vuoto a 25 gradi. Nel registro di avoid resta 'pronto'."""
+    if msg.get("livello") == "pronto":
+        return dict(msg, livello="frenata", pronto=True)
+    return msg
+
+
 def compensa_ritardo(blobs, v, ritardo):
     """prova al muro 30/11: l'immagine ha 'ritardo' secondi; nel frattempo la bici ha fatto v*ritardo metri verso
     l'ostacolo. Si decide sulla distanza VERA di adesso (d e z calano), non su quella dello scatto."""
@@ -242,7 +250,7 @@ def main():
             eta = time.clock_gettime(time.CLOCK_BOOTTIME) - t_ms / 1000.0
             msg = dict(t_mono=round(time.monotonic(), 4), seq=seq, t_ms=t_ms, f=i, comanda=a.comanda, v=round(v, 3), piano=per.piano_usato,
                        ritardo_s=round(ritardo, 3), eta_img_s=round(eta, 3), calcolo_s=round(time.monotonic() - t0, 3), **x)
-            scrivi_atomico(S["uscita"], msg)
+            scrivi_atomico(S["uscita"], per_limiter(msg))
             if a.max_campioni and seq >= a.max_campioni:
                 return
             reg.scrivi(x["livello"] or "campione", **{k: msg[k] for k in ("seq", "t_ms", "f", "v", "d", "motivo", "cieco",
@@ -288,7 +296,7 @@ def main():
                 seq += 1
                 msg = dict(t_mono=round(time.monotonic(), 4), seq=seq, t_ms=t_ms, f=i, comanda=a.comanda, v=round(v, 3), piano=per.piano_usato,
                            ritardo_s=round(ritardo, 3), calcolo_s=round(time.monotonic() - t0, 3), **x)
-                scrivi_atomico(S["uscita"], msg)
+                scrivi_atomico(S["uscita"], per_limiter(msg))
                 if a.max_campioni and seq >= a.max_campioni:
                     return
                 reg.scrivi(x["livello"] or "campione", **{k: msg[k] for k in ("seq", "t_ms", "f", "v", "d", "motivo", "cieco",

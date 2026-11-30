@@ -37,7 +37,7 @@ def test_ostacolo_che_si_avvicina_frenata_poi_emergenza():
 
 def test_fantasma_isolato_non_frena():
     r = corsa([None, None, 3.0, None, None, None, 3.0, None, None])
-    assert all(x["livello"] is None for x in r)
+    assert all(x["livello"] in (None, "pronto") for x in r)   # pronto = 25 gradi a vuoto, non frena
 
 
 def test_ostacolo_di_lato_fuori_sagoma_non_frena_ma_stretto_si():
@@ -69,7 +69,7 @@ def test_avvicinamento_ostacolo_che_resta_frena_muro_evitato_no():
     # muro che entra nel corridoio a 5 m e ne esce dopo 2 campioni perche' Daniele sterza
     evit = Decisore(CFG, P, 0.55, avvicinamento=True)
     seq = [[blob(5.0)], [blob(4.5)], [blob(4.0, 0.7, 1.2)], [blob(3.5, 0.9, 1.4)], [], []]
-    assert all(evit.passo(i * 0.2, v, b, False)["livello"] in (None, "stretto") for i, b in enumerate(seq))
+    assert all(evit.passo(i * 0.2, v, b, False)["livello"] in (None, "stretto", "pronto") for i, b in enumerate(seq))
     base = Decisore(CFG, P, 0.55, avvicinamento=False)
     assert any(base.passo(i * 0.2, v, b, False)["livello"] == "emergenza" for i, b in enumerate([[blob(5.0)], [blob(4.5)], [blob(4.0)]]))
 

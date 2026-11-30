@@ -31,6 +31,14 @@ class FrenoDecel:
             return None
         self.attivo = True
         bd = c["banda_dec_ms2"]
+        if a_voluta <= 0.0:
+            # PRONTO (30/11): solo la corsa a vuoto fino a prepara_deg (25, NON frena) con le stesse rampe; se si arriva da una
+            # frenata scende a prepara con apri_deg_s. L'emergenza dopo parte da qui e chiude subito.
+            if angolo < c["prepara_deg"]:
+                nuovo, self.fase = min(c["prepara_deg"], angolo + c["prepara_deg_s"] * dt), "pronto"
+            else:
+                nuovo, self.fase = max(c["prepara_deg"], angolo - c["apri_deg_s"] * dt), "pronto"
+            return min(TETTO, max(0.0, nuovo)), max(c["prepara_deg_s"], c["chiudi_deg_s"]), c["apri_deg_s"]
         if angolo < c["prepara_deg"]:
             nuovo, self.fase = min(c["prepara_deg"], angolo + c["prepara_deg_s"] * dt), "prepara"
         elif dec < a_voluta - bd:
