@@ -41,20 +41,27 @@ def pagina():
         ci = c.get("candidate_interpretations") or []
         if ci:
             o.append('<p style="color:#999">' + html.escape("; ".join(x.get("reading", "") for x in ci)) + '</p>')
-        o.append(f'<textarea id="n{c["id"]}" rows=2 placeholder="nota (facoltativa)"></textarea>')
+        o.append(f'<textarea id="n{c["id"]}" rows=2 placeholder="scrivi qui (Invio = manda la nota da sola; oppure clicca una risposta, la nota va con lei)" '
+                 f'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){{event.preventDefault();r(\'{c["id"]}\',0)}}"></textarea>'
+                 f'<button onclick="r(\'{c["id"]}\',0)">✉️ manda solo la nota (risposta libera)</button>')
         for k, opt in enumerate(c.get("options") or [], 1):
             o.append(f'<button onclick="r(\'{c["id"]}\',{k})">{k}. {html.escape(str(opt))}</button>')
         o.append('</div>')
     o.append('<script>function r(id,k){fetch("/risposta",{method:"POST",body:new URLSearchParams({id:id,k:k,'
-             'nota:document.getElementById("n"+id).value})}).then(x=>x.text()).then(t=>{document.getElementById("c"+id).innerHTML='
-             '"<p class=ok>registrato: "+t+"</p>"})}</script>')
+             'nota:document.getElementById("n"+id).value})}).then(x=>x.text().then(t=>{if(!x.ok)throw t;document.getElementById("c"+id).innerHTML='
+             '"<p class=ok>registrato: "+t+"</p>"})).catch(e=>alert("NON registrato: "+e))}</script>')
     return "\n".join(o)
 
 
 def registra(cid, k, nota):
     f = os.path.join(QDIR, cid + ".json")
     d = json.load(open(f))
-    opt = (d.get("options") or [])[k - 1]
+    if k == 0:
+        if not nota.strip():
+            raise ValueError("nota vuota")
+        opt = "risposta libera"
+    else:
+        opt = (d.get("options") or [])[k - 1]
     c = d.get("contesto") or {}
     riga = dict(quando=time.strftime("%Y-%m-%dT%H:%M:%S"), unita=c.get("unita", "asmile-001"), sessione=d.get("session"),
                 frenata=c.get("frenata"), caso_id=cid, stage=d.get("stage"), domanda=d.get("question"), motivo=opt, bottone=k,
