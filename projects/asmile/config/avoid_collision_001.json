@@ -61,7 +61,10 @@
   "_piano_inclinato": "strade inclinate di traverso (vicoli di Tirano) e bici che rolla: piano d = a*v + b*u + c (mezza ris.), RANSAC a 3 punti sulle righe basse su tutta la larghezza utile (escluse le colonne della barra sfocata 340-470 e le prime 160 senza disparita'); |b| <= piano_pendenza_laterale_max px/px",
   "_tieni": "piano strada non trovato: si tiene l'ultimo al massimo 3 campioni (0.6 s a 5 Hz), poi CIECO dichiarato (prima 15 = 3 s: piano vecchio -> altezze sbagliate, 30/11)",
   "riga_min_ostacolo_h": 100,
-  "_riga_min": "blob con il fondo sopra la riga 100 (mezza ris., quarto alto dell'immagine) = sopra i 2 m da terra alle distanze utili: scartato (fantasmi negli angoli alti, 30/11)"
+  "_riga_min": "blob con il fondo sopra la riga 100 (mezza ris., quarto alto dell'immagine) = sopra i 2 m da terra alle distanze utili: scartato (fantasmi negli angoli alti, 30/11)",
+  "altezza_m": 0.828,
+  "pitch_deg": 7.4,
+  "_piano_fisso": "REGOLA FERREA (30/11, muro che riempie l'immagine: piano non trovato = 'cieco' = niente frenata): se il piano strada non si trova si usa il piano FISSO dalla geometria (camera 82,8 cm misurata col metro, pitch 7,4 gradi selfcalib #001), mai cieco"
  },
  "ostacoli": {
   "fascia_laterale_m": 1.5,
@@ -77,7 +80,7 @@
  },
  "decisione": {
   "conferma_su": 3,
-  "finestra": 4,
+  "finestra": 6,
   "salto_d_m": 1.0,
   "v_min_ms": 0.03,
   "stretto_entro_m": 4.0,
@@ -92,7 +95,8 @@
    "_cosa": "Daniele 30/11 (variante da misurare in ombra sui giri a 5 Mbps prima di attivarla): si frena solo se l'ostacolo RESTA nel corridoio mentre ci si avvicina: presente in 'campioni' campioni DI FILA e la sua distanza cala di almeno max(calo_min_m, frazione_v * v * tempo). Se si sterza e l'ostacolo esce dal corridoio, niente frenata.",
    "_misura_30_11": "Attivata sui numeri (giro frenate contro ostacoli 30/11 09:07, 0,86 km, 5 Mbps): fermate di Daniele prese 13/16 come la regola base, frenate del modello senza una frenata di Daniele vicina 17 invece di 24 (20/km invece di 28/km)."
   },
-  "_v_min": "REGOLA FERREA Daniele 30/11: deve frenare SEMPRE per evitare la collisione, da 0,1 km/h (0,03 m/s). Prima 0,5 m/s: con un muro a 4 m sotto 5,6 km/h non faceva niente."
+  "_v_min": "REGOLA FERREA Daniele 30/11: deve frenare SEMPRE per evitare la collisione, da 0,1 km/h (0,03 m/s). Prima 0,5 m/s: con un muro a 4 m sotto 5,6 km/h non faceva niente.",
+  "_impara_20261130": "giro di apprendimento 30/11 (Daniele: 'deve frenare come me, ripeti cosi' impara'): griglia 324 combinazioni su conferma/finestra/rilascio/avvicinamento, imparata sui 19 giri del 25/11, provata sul giro 30/11 09:07 mai visto. Scelta: finestra 4->6 (3 conferme su 6), avvicinamento calo_min 0.3->0.5 m. Test: frenate inutili in moto 39->35, dopo Daniele 13->9, fermate prese prima di lui 10/18 invariate. Fisica del freno (profili) NON toccata."
  },
  "servizio": {
   "uscita": "/run/asmile/avoid_collision.json",
@@ -133,7 +137,10 @@
   "passo_raggio_m": 0.25,
   "campioni_sagoma": 7,
   "sfondo_conferma_px": 2,
-  "_sfondo": "raggio sul piano strada dentro la sagoma: al primo metro dove almeno sfondo_conferma_px dei campioni_sagoma punti cadono su sfondo non guidabile c'e' un bordo/ostacolo (marciapiede che entra, muro, aiuola...)"
+  "_sfondo": "raggio sul piano strada dentro la sagoma: al primo metro dove almeno sfondo_conferma_px dei campioni_sagoma punti cadono su sfondo non guidabile c'e' un bordo/ostacolo (marciapiede che entra, muro, aiuola...)",
+  "filo_strada_m": 0.06,
+  "cose_riga_min": true,
+  "_impara_percezione_20261130": "giro di apprendimento sulla percezione 30/11: 35 frenate inutili del giro 09:07 guardate una a una. filo_strada_m: un bordo di sfondo conta solo se la stereo ci vede qualcosa sopra 6 cm dal piano (le lastre lisce di Tirano prese per marciapiede non fermano piu'); dove la stereo non misura si tiene. cose_riga_min: le cose con il fondo nel quarto alto (sopra i 2 m: lampioni, ringhiere di balconi) si scartano come i blob stereo. Giro 09:07 (calo 0.3): prima di Daniele 14->22, mancate 10->4, fermate prese prima 10->12, frenate inutili 36->41. Provato solo su 090751 (i giri 25/11 non hanno segmentazione). piatta_max_m (griglie/tombini a filo, buche escluse) NON attiva: da sola perdeva una fermata."
  },
  "percorso_visione": {
   "_cosa": "Daniele 30/11 (frenate in piu' = muri in curva): il corridoio previsto dallo sterzo va dritto contro il muro prima che si sterzi del tutto. La segmentazione dice dove continua il GUIDABILE: per ogni distanza si prende il centro del tratto guidabile che contiene il percorso attuale e si fitta x = x0 + h*Z + k/2*Z^2; il corridoio (corridoio.py, ingresso 'vis') si piega verso la strada col peso qui sotto.",

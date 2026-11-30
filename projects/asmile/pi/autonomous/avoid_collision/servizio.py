@@ -56,12 +56,18 @@ def scrivi_atomico(path, d):
 
 class CodaH264:
     """decodifica in grigio un .h264 che cresce (tail -f | ffmpeg); un fotogramma alla volta."""
-    def __init__(self, path):
+    def __init__(self, path, da_fine=False):
         # bassa latenza (30/11, prova a banco): senza, ffmpeg aspetta ~5 MB di dati prima di decodificare = 8 s di ritardo
         # -fps_mode passthrough: l'h264 delle camere non ha timestamp; senza, ffmpeg SCARTA fotogrammi (3 su 30 alla prova
         # a banco 30/11) e l'indice non corrisponde piu' a frames_left.csv (tempi sbagliati).
-        cmd = (f"tail -c +1 -f '{path}' | ffmpeg -loglevel error -probesize 32 -analyzeduration 0 -fflags nobuffer "
-               f"-flags low_delay -framerate 15 -f h264 -i - -fps_mode passthrough -pix_fmt gray -f rawvideo -")
+        # tail -s 0.02: su Linux/overlay tail -f controlla il file ogni 1 s (niente inotify) -> 1,7 s di ritardo (Pi 30/11)
+        sl = " -s 0.02" if sys.platform.startswith("linux") else ""
+        # da_fine (Pi, 30/11): si parte dalla FINE del file (serve --inline nel registratore): niente rincorsa della sessione,
+        # che portava il Pi al massimo e il Pololu in sottotensione (2 cadute). -threads 1: il decoder a piu' thread
+        # tratteneva 20 fotogrammi (1,33 s).
+        da = "-c 0" if da_fine else "-c +1"
+        cmd = (f"tail {da} -f{sl} '{path}' | ffmpeg -loglevel error -probesize 32 -analyzeduration 0 -fflags nobuffer "
+               f"-flags low_delay -threads 1 -framerate 15 -f h264 -i - -fps_mode passthrough -pix_fmt gray -f rawvideo -")
         self.p = subprocess.Popen(["bash", "-c", cmd], stdout=subprocess.PIPE, bufsize=W * H * 2, start_new_session=True)
 
     def leggi(self):
@@ -77,8 +83,13 @@ class CodaH264:
 
 class TempiFotogrammi:
     """t_ms del fotogramma i da frames_left.csv che cresce (riletto in coda quando serve)."""
-    def __init__(self, path):
+    def __init__(self, path, da_fine=False):
         self.path, self.t, self.pos = path, [], 0
+
+    def ultimo(self):
+        """t_ms dell'ultimo fotogramma scritto (per la sorgente 'da_fine': il fotogramma appena decodificato e' l'ultimo)."""
+        self.get(10 ** 9)
+        return self.t[-1] if self.t else None
 
     def get(self, i):
         while i >= len(self.t):
@@ -123,6 +134,37 @@ class Hub(threading.Thread):
             time.sleep(0.01)
 
 
+def compensa_ritardo(blobs, v, ritardo):
+    """prova al muro 30/11: l'immagine ha 'ritardo' secondi; nel frattempo la bici ha fatto v*ritardo metri verso
+    l'ostacolo. Si decide sulla distanza VERA di adesso (d e z calano), non su quella dello scatto."""
+    s = max(0.0, v) * max(0.0, ritardo or 0.0)
+    if s <= 0:
+        return blobs
+    out = []
+    for b in blobs:
+        b = dict(b); b["d_img"] = b["d"]; b["d"] = round(b["d"] - s, 2); b["z"] = round(b.get("z", b["d"]) - s, 2)
+        out.append(b)
+    return out
+
+
+def coppie_dirette(max_diff_ms=5.0):
+    """camere lette DIRETTAMENTE (pi/camera/camere_dirette.py, memoria condivisa): l'ultima coppia sincronizzata appena
+    esce dall'ISP, niente h264. Riferimento = cam1 ('right', come i file), l'altra = cam0 ('left'). Coppia valida se i due
+    SensorTimestamp distano meno di max_diff_ms; altrimenti si aspetta il fotogramma gemello."""
+    sys.path.insert(0, os.path.join(ROOT, "pi", "camera"))
+    from camere_dirette import LettoreDiretto
+    lR, lL = LettoreDiretto("right"), LettoreDiretto("left")
+    ultR = ultL = None
+    while True:
+        a, b = lR.ultimo(), lL.ultimo()
+        ultR, ultL = a or ultR, b or ultL
+        if (a or b) and ultR and ultL and abs(ultR[1] - ultL[1]) / 1e6 <= max_diff_ms:
+            yield ultR[0], ultL[0], ultR[1] // 1_000_000, ultR[2]
+            ultR = ultL = None
+        else:
+            time.sleep(0.002)
+
+
 def sessione_attiva():
     c = [s for b in SESSIONI for s in glob.glob(os.path.join(b, "session_*")) if os.path.isdir(s)]
     return max(c, key=os.path.getmtime) if c else None
@@ -138,6 +180,9 @@ def main():
     ap.add_argument("--registro", default=None, help="(prova a banco) cartella del registro")
     ap.add_argument("--limiti", default=None, help="(prova a banco) calib sterzo dell'unita'")
     ap.add_argument("--max-campioni", type=int, default=None)
+    ap.add_argument("--fattore", type=float, default=0.25, help="scala di lavoro della stereo (Pi: 0.25 = 320x200)")
+    ap.add_argument("--da-fine", action="store_true", help="parti dalla fine del video (Pi, registratore con --inline)")
+    ap.add_argument("--diretta", action="store_true", help="camere lette direttamente (pi/camera/camere_dirette.py), niente h264")
     a = ap.parse_args()
     cfg = carica_config(a.unita); S = dict(cfg["servizio"])
     for k in ("hub", "uscita"):
@@ -150,12 +195,38 @@ def main():
     from stereo_common import Calib
     cal = Calib.load(os.path.join(ROOT, cfg["camera"]["calib"])); R = cal.rectify()
     B = float(np.linalg.norm(cal.T)) / (1000.0 if np.linalg.norm(cal.T) > 10 else 1.0)
-    per = Percezione(cfg, R["focal_px"], R["P1"][0, 2], B)
+    per = Percezione(cfg, R["focal_px"], R["P1"][0, 2], B, fattore=a.fattore, cy_full=R["P1"][1, 2])
     lim = json.load(open(a.limiti or f"/data/steering_limits_{a.unita}.json"))
     cor = Corridoio(a.unita, calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
     dec = Decisore(cfg, profili(a.unita), cor.hw)
     hub = Hub(S["hub"], cor, vr); hub.start()
     seq = 0
+    if a.diretta:
+        reg.scrivi("sessione", sessione="camere dirette (memoria condivisa)")
+        for Lr, Rr, t_ms, i in coppie_dirette():
+            with hub.lock:
+                t_hub, v = hub.t_ult, hub.v
+            ritardo = (t_hub - t_ms / 1000.0) if t_hub is not None else None
+            if ritardo is None or ritardo > S.get("ritardo_max_s", RITARDO_MAX_S):
+                reg.scrivi("salto", f=i, ritardo_s=ritardo); continue
+            t0 = time.monotonic()
+            L = cv2.remap(Lr, R["m1x"], R["m1y"], cv2.INTER_LINEAR); Rx = cv2.remap(Rr, R["m2x"], R["m2y"], cv2.INTER_LINEAR)
+            with hub.lock:
+                piano, blobs = per.misura(per.disparita(L, Rx), cor)
+            blobs = compensa_ritardo(blobs, v, ritardo)
+            x = dec.passo(t_ms / 1000.0, v, blobs, piano is None)
+            seq += 1
+            # eta' vera dell'immagine al momento della decisione (orologio dello scatto = CLOCK_BOOTTIME del Pi)
+            eta = time.clock_gettime(time.CLOCK_BOOTTIME) - t_ms / 1000.0
+            msg = dict(t_mono=round(time.monotonic(), 4), seq=seq, t_ms=t_ms, f=i, comanda=a.comanda, v=round(v, 3), piano=per.piano_usato,
+                       ritardo_s=round(ritardo, 3), eta_img_s=round(eta, 3), calcolo_s=round(time.monotonic() - t0, 3), **x)
+            scrivi_atomico(S["uscita"], msg)
+            if a.max_campioni and seq >= a.max_campioni:
+                return
+            reg.scrivi(x["livello"] or "campione", **{k: msg[k] for k in ("seq", "t_ms", "f", "v", "d", "motivo", "cieco",
+                                                                            "ritardo_s", "eta_img_s", "calcolo_s", "a_voluta", "comanda")},
+                       blob=[(b["d"], b["xr0"], b["xr1"], b["h"]) for b in blobs[:4]])
+        return
     while True:
         sd = a.sessione or sessione_attiva()
         if sd is None:
@@ -166,7 +237,7 @@ def main():
         dentro = os.path.exists(os.path.join(sd, "video_right.h264"))
         vr_, vl_ = ((os.path.join(sd, "video_right.h264"), os.path.join(sd, "video_left.h264")) if dentro
                     else (sd + "_right.h264", sd + "_left.h264"))
-        qL, qR = CodaH264(vr_), CodaH264(vl_)
+        qL, qR = CodaH264(vr_, da_fine=a.da_fine), CodaH264(vl_, da_fine=a.da_fine)
         tf = TempiFotogrammi(os.path.join(sd, "frames_left.csv"))
         i = -1
         try:
@@ -177,7 +248,7 @@ def main():
                 i += 1
                 if i % S["ogni_n_fotogrammi"]:
                     continue
-                t_ms = tf.get(i)
+                t_ms = tf.ultimo() if a.da_fine else tf.get(i)
                 if t_ms is None:
                     continue
                 with hub.lock:
@@ -190,9 +261,10 @@ def main():
                 L = cv2.remap(Lr, R["m1x"], R["m1y"], cv2.INTER_LINEAR); Rx = cv2.remap(Rr, R["m2x"], R["m2y"], cv2.INTER_LINEAR)
                 with hub.lock:
                     piano, blobs = per.misura(per.disparita(L, Rx), cor)
+                blobs = compensa_ritardo(blobs, v, ritardo)
                 x = dec.passo(t_ms / 1000.0, v, blobs, piano is None)
                 seq += 1
-                msg = dict(t_mono=round(time.monotonic(), 4), seq=seq, t_ms=t_ms, f=i, comanda=a.comanda, v=round(v, 3),
+                msg = dict(t_mono=round(time.monotonic(), 4), seq=seq, t_ms=t_ms, f=i, comanda=a.comanda, v=round(v, 3), piano=per.piano_usato,
                            ritardo_s=round(ritardo, 3), calcolo_s=round(time.monotonic() - t0, 3), **x)
                 scrivi_atomico(S["uscita"], msg)
                 if a.max_campioni and seq >= a.max_campioni:

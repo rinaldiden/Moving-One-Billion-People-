@@ -130,7 +130,7 @@
   },
   "emergenza": {
    "decel_ms2": 1.4,
-   "t_latenza_s": 0.8,
+   "t_latenza_s": 1.4,
    "cuscinetto_m": 0.5,
    "_cosa": "MORDE DI PIU', ferma in meno spazio per evitare la collisione (Daniele 30/11)",
    "_fonte": "30/11 frenate contro ostacoli di Daniele (34 frenate, giro 09:07): impuntate (IMU, muso giu' = gx +, segno confermato col video corr -0.74) alla n.3 (picco 3.43, media 2.05, anti-impuntata del limiter in ombra scattata) e n.12 (picco 2.48, media 1.45, 3.5 gradi in 1 s): SCARTATE. Emergenza sotto la piu' bassa: media 1.4, picco mai oltre 2.2. Frenate forti sicure di Daniele: media 1.0-1.6 (n.4, 22, 30 picco ~2.9 senza beccheggio, tenute fuori dal massimo per prudenza). | Conferma dalle 5 fermate FORTI contro ostacoli (n.2,4,10,21,22): media 1.41.",
@@ -143,7 +143,8 @@
     "15": 10.03,
     "20": 15.97
    },
-   "decel_picco_max_ms2": 2.2
+   "decel_picco_max_ms2": 2.2,
+   "_latenza_30_11": "Prova al muro 30/11 14:44-14:45 (5 andate 4-6 km/h, freno comandato dal regolatore del limiter: 25 gradi a 50/s poi 16,7/s): dall'ordine al morso (decel >= 1 m/s2) 0,88 / 1,01 / 1,39 / 1,43 / 1,55 s -> mediana 1,4 (prima 0,8 supposta). Margine dal muro con 0,8: -0,4..+0,1 m (Daniele: 'con su me prendevo il muro'). Il ritardo dell'immagine e' tolto a parte in avoid_collision (d - v*eta')."
   }
  }
 }
