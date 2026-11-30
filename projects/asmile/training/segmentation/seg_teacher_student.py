@@ -105,6 +105,8 @@ class ThingsTeacher:
         if self.kind == "sam3":
             self.pred.set_image(img)
             r = self.pred(text=THINGS)[0]
+            r = r.cpu() if r is not None else r
+            self.pred.reset_image()      # 30/11: senza reset le feature restavano in memoria (40 GB dopo 14 h su 180042)
         else:
             r = self.model.track(img, persist=True, conf=0.25, imgsz=960, device=self.device,
                                  tracker="bytetrack.yaml", verbose=False, retina_masks=False)[0]
@@ -289,12 +291,17 @@ def main():
     counts, tracks = Counter(), defaultdict(set)
     lab, stop, lg, n_ego = None, [], legend(h), 0
     start = int(a.start * 15)
-    every = a.teacher_every or (3 if teacher.kind == "sam3" else 1)   # SAM 3 ~1,9 s/frame su Mac → 5 Hz
+    every = a.teacher_every or (2 if teacher.kind == "sam3" else 1)   # Daniele: 1 fotogramma su 2 di tutti i video
+    import gc, torch
     r = None
     for i, img in enumerate(video_frames(video, None if a.max_frames is None else start + a.max_frames)):
         if i < start:
             continue
         t_ms = pts[i] if i < len(pts) else round(i * 1000 / 15)
+        if i % 50 == 0:                  # 30/11: memoria MPS e oggetti liberati a intervalli (perdita di 40 GB in 14 h)
+            gc.collect()
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
         fresh = (i - start) % every == 0
         if fresh:
             t0 = time.time()

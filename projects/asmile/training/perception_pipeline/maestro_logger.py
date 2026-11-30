@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""maestro_logger.py — il maestro sui video dei LOGGER (Daniele 30/11): i logger servono per le SITUAZIONI e per imparare
+cose nuove da segmentare; a guidare il maestro impara da asmile #001 (maestro_auto.py). Quando la proiezione del percorso
+dalla sola visione sara' stimabile, qui si aggiungera' anche quella.
+
+Per ogni video nuovo dei logger (logger02: camera A, clip_<data>_A_<n>.h264; logger001: *.h264) fa girare la segmentazione
+del maestro (training/segmentation/seg_teacher_student.py: SAM 3 cose + sfondo Mapillary, classi di classi.json) a 1 fotogramma su 2 (Daniele 30/11) e scrive il segno di fatto
+asmile-loggers/_seg_auto/loggers/<unita>/<video>.fatto. TeraBox (terabox/carica.py) carica un giorno di un logger solo
+quando tutti i suoi video hanno il segno di fatto. Uno alla volta (lock), un video che fallisce lascia .fallito col motivo.
+Uso: maestro_logger.py [--una-volta]     (launchd: gira sempre, controllo ogni 60 s)"""
+import glob, os, subprocess, sys, time, fcntl
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+LOGS = os.path.join(ROOT, "asmile-loggers")
+OUT = os.path.join(LOGS, "_seg_auto", "loggers")
+VENV = os.path.expanduser("~/.asmile_depth_venv/bin/python")
+UNITA = ["logger02", "asmile-logger"]
+OGNI = "2"                       # Daniele 30/11: 1 fotogramma su 2 di tutti i video (sfondo: default 3 Hz)
+
+
+def video_da_fare(unita):
+    """video completi (niente .part, fermi da 2 min) della camera che si segmenta."""
+    for v in sorted(glob.glob(os.path.join(LOGS, unita, "**", "*.h264"), recursive=True)):
+        n = os.path.basename(v)
+        if unita == "logger02" and "_A_" not in n:
+            continue                                      # logger02: basta la camera A per le situazioni
+        if os.path.exists(v + ".part") or time.time() - os.path.getmtime(v) < 120:
+            continue
+        base = os.path.join(OUT, unita, n[:-5])
+        if os.path.exists(base + ".fatto") or os.path.exists(base + ".fallito"):
+            continue
+        yield v
+
+
+def segmenta(unita, v):
+    n = os.path.basename(v)[:-5]
+    if unita == "logger02" and "_A_" in n:
+        sess, cam = n[:n.index("_A_")], n[n.index("_A_") + 1:]          # clip_<data> + A_<n>
+    else:
+        sess, cam = n.rsplit("_", 1) if "_" in n else (n, "v")
+    sess_path = os.path.join(os.path.dirname(v), sess)
+    out = os.path.join(OUT, unita)
+    os.makedirs(out, exist_ok=True)
+    r = subprocess.run([VENV, os.path.join(ROOT, "training", "segmentation", "seg_teacher_student.py"), sess_path,
+                        "--cam", cam, "--out", out, "--teacher-every", OGNI],
+                       capture_output=True, text=True, cwd=ROOT)
+    segno = os.path.join(out, n + (".fatto" if r.returncode == 0 else ".fallito"))
+    open(segno, "w").write(r.stdout[-1500:] + "\n" + r.stderr[-1500:])
+    return r.returncode == 0
+
+
+LOCK_SAM3 = os.path.join(HERE, "coda_maestro", ".lock")     # lo stesso del maestro automatico: mai due SAM 3 insieme (RAM)
+
+
+def giro():
+    fatti = 0
+    for u in UNITA:
+        for v in video_da_fare(u):
+            if glob.glob(os.path.join(HERE, "coda_maestro", "*.json")):
+                return fatti                              # prima le sessioni di #001 (il maestro impara a guidare da li')
+            lk = open(LOCK_SAM3, "w")
+            try:
+                fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return fatti                              # il maestro automatico sta lavorando: riprovo al prossimo giro
+            try:
+                ok = segmenta(u, v)
+            finally:
+                lk.close()
+            print(time.strftime("%H:%M:%S"), u, os.path.basename(v), "ok" if ok else "FALLITO", flush=True)
+            fatti += 1
+    return fatti
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    lock = open(os.path.join(OUT, ".lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit("maestro logger gia' al lavoro")
+    while True:
+        giro()
+        if "--una-volta" in sys.argv:
+            break
+        time.sleep(60)
