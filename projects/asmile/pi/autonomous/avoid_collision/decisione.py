@@ -76,6 +76,7 @@ class Decisore:
         self.fila = deque(maxlen=max(2, int(self.av.get("campioni", 3))))   # (t, dmin) consecutivi nel corridoio
         self.livello, self.t_conf = None, None
         self.tracce = Tracce()
+        self._t_slot = None                 # inizio della casella di storia corrente (periodo_storia_s)
         self.t_stop_fatto = -1e9            # A7: fermi alla linea di stop -> si riparte (linee ignorate per 10 s)
         self._v = 0.0
 
@@ -116,14 +117,26 @@ class Decisore:
         dmin = crit["d"] if crit else None
         vr = self.v_rel(crit, v) if crit else v
         self._v = vr
-        self.storia.append(dmin)
+        # URTO AL MURO 30/11 16:01 (camere dirette, 19 decisioni/s): conferma e avvicinamento contavano CAMPIONI tarati a 5/s;
+        # a 19/s 3 campioni = 0,15 s, a 5 km/h il calo era 0,2 m < 0,3 -> 'si avvicina' mai vero, il muro visto da 3,3 m non
+        # faceva frenare. Ora la storia va a INTERVALLI di tempo >= periodo_storia_s: dentro l'intervallo si aggiorna l'ultima
+        # casella con la misura piu' fresca (un fotogramma vuoto non cancella). A 5/s ogni campione e' una casella (come prima).
+        nuova = self._t_slot is None or t - self._t_slot >= D.get("periodo_storia_s", 0.15)
+        if nuova:
+            self._t_slot = t
+            self.storia.append(dmin)
+        elif dmin is not None:
+            self.storia[-1] = dmin
         ok = [x for x in self.storia if x is not None]
         conf = dmin if (dmin is not None and len(ok) >= D["conferma_su"]
                         and max(ok) - min(ok) <= D["salto_d_m"] + len(self.storia) * 0.2 * max(vr, D["v_min_ms"])) else None
         if dmin is None:
-            self.fila.clear()
-        else:
+            if nuova:
+                self.fila.clear()
+        elif nuova or not self.fila:
             self.fila.append((t, dmin))
+        else:
+            self.fila[-1] = (t, dmin)
         if self.av.get("attivo") and conf is not None:
             # resta nel corridoio mentre ci si avvicina: N campioni di fila e distanza in calo coerente con la nostra velocita'
             A = self.av
