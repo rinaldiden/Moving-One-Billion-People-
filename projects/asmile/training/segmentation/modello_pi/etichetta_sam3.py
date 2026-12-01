@@ -18,7 +18,7 @@ Decisioni di Daniele applicate (decisioni_daniele.jsonl, classi.json, casi 2-ver
   - insegne: nessuna classe; archi = contesto; lampioni a lato = classe propria; vetrate = classe propria (distanza a valle).
 Uscite (locali): _dataset_corridoio/lab/<...>.png (uint8, id classe, 255 = ignora) alla risoluzione di img/,
                  _dataset_corridoio/sam3_index.jsonl (per immagine: rilevamenti, dubbi, frazione di strada).
-Riprende da dove era rimasto. Uso:
+Dopo le etichette: correggi_daniele.py (risposte ai casi dubbi del modello Pi). Riprende da dove era rimasto. Uso:
   ~/.asmile_depth_venv/bin/python training/segmentation/modello_pi/etichetta_sam3.py [--max N] [--logger-ogni 2]
 """
 import argparse, csv, gc, json, os, sys, time
@@ -81,8 +81,10 @@ def etichetta(pred, img):
             mk = cv2.resize(md[k].astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST) > 0 if md is not None else None
             if mk is None or not mk.any():
                 continue
-            ego = (cid in EGO_LIKE and b[3] >= h - 4 and (b[3] - b[1]) > 0.55 * h and (b[2] - b[0]) < 0.35 * w
-                   and float(lap[mk].var()) < 0.3 * sh)
+            ego = (((cid in EGO_LIKE and b[3] >= h - 4 and (b[3] - b[1]) > 0.55 * h)
+                    # guaina del freno davanti alle camere (Daniele 01/12, caso 27e94544f61c): qualsiasi classe, alta quasi tutta
+                    or (b[3] >= h - 8 and (b[3] - b[1]) > 0.80 * h))
+                   and (b[2] - b[0]) < 0.35 * w and float(lap[mk].var()) < 0.3 * sh)
             sicuro = cf >= GF.get(cid, CONF_LOW)
             dets.append(dict(id=cid, conf=float(cf), box=[int(v) for v in b], mask=mk, ego=ego, sicuro=sicuro))
     return dets
@@ -173,12 +175,16 @@ def dipingi(dets, h, w, img=None, orizzonte=None):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--max", type=int, default=10 ** 9); ap.add_argument("--logger-ogni", type=int, default=2)
     ap.add_argument("--device", default="mps")
+    ap.add_argument("--solo-extra", action="store_true", help="solo le righe 'extra_stop' del manifest (aggiungi_stop.py), con la frase in piu' per la linea di stop")
     a = ap.parse_args()
     rows = list(csv.DictReader(open(MANIFEST)))
+    if a.solo_extra:
+        rows = [r for r in rows if r["sorgente_corridoio"].startswith("extra_stop")]
+        PROMPTS.append("white stop line painted across the road"); P2ID.append(ID["stop line"])
     sel = [r for r in rows if r["unita"] == "asmile-001"]
     lg = [r for r in rows if r["unita"] != "asmile-001"]
     sel += lg[::a.logger_ogni]
-    idx_path = os.path.join(OUT, "sam3_index.jsonl")
+    idx_path = os.path.join(OUT, "sam3_index_extra.jsonl" if a.solo_extra else "sam3_index.jsonl")   # due processi = due file
     done = set()
     if os.path.exists(idx_path):
         done = {json.loads(l)["file"] for l in open(idx_path)}

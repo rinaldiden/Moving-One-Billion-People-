@@ -29,11 +29,15 @@ CL = json.load(open(os.path.join(HERE, "classi_pi.json")))["classi"]
 NC = len(CL)
 SPLIT = os.path.join(HERE, "split.json")
 STRADA_IDS = [v["id"] for v in CL if v["macro"] in ("strada", "marciapiede_cordolo", "linee", "linea_stop", "strisce")]
+RARE = {"stop line", "arrow road marking", "road marking", "strisce", "cordolo", "linee_stradali", "pothole", "step", "glass door",
+        "shop window", "glass storefront", "gate", "chain", "barrier", "boom barrier", "traffic cone", "bicycle", "wheelchair", "stroller"}
 PESI_IMAGENET = os.path.expanduser("~/.asmile_seg_models/pretrained_imagenet/DDRNet23s_imagenet.pth")
 
 
 def carica_indice(min_strada):
     idx = [json.loads(l) for l in open(os.path.join(D, "sam3_index.jsonl"))]
+    if os.path.exists(os.path.join(D, "sam3_index_extra.jsonl")):      # fotogrammi stop in piu' (aggiungi_stop.py)
+        idx += [json.loads(l) for l in open(os.path.join(D, "sam3_index_extra.jsonl"))]
     seen, out = set(), []
     for r in idx:
         if r["file"] in seen or not os.path.exists(os.path.join(D, "lab", r["file"].split(os.sep, 1)[1])):
@@ -125,7 +129,13 @@ def main():
     ap.add_argument("--min-strada", type=float, default=0.05); ap.add_argument("--da", default=None, help="pesi vecchi per fine-tuning (classi allungate)")
     ap.add_argument("--no-imagenet", action="store_true"); ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--out", default=os.path.expanduser("~/.asmile_seg_models/pi/runs")); ap.add_argument("--tag", default="")
+    ap.add_argument("--sovra", type=float, default=2.0, help="sovracampionamento immagini con classi rare (0 = no)")
+    ap.add_argument("--sovra-stop", type=float, default=6.0, help="peso in piu' per le immagini con la linea di stop (priorita' Daniele)")
     ap.add_argument("--val-ogni", type=int, default=4); ap.add_argument("--solo-unita", default=None)
+    ap.add_argument("--deboli", default=os.path.expanduser("~/.asmile_seg_models/pi/runs/ddrnet23slim_512x288_round1/risultati.json"),
+                    help="risultati.json di un giro vecchio: le classi con IoU basso pesano di piu' (Daniele 01/12: 'allena il piccolo su quello che vede meno'); '' = no")
+    ap.add_argument("--forza-deboli", type=float, default=2.0, help="peso classe x (1 + forza*(1-IoU)); immagini: + forza*somma(1-IoU) delle classi presenti")
+    ap.add_argument("--no-adatta", action="store_true", help="non riaggiornare i pesi dalle IoU di val durante l'allenamento")
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
     idx, rows = carica_indice(a.min_strada)
@@ -148,6 +158,19 @@ def main():
             px[int(k)] += v
     fr = px / px.sum(); med = np.median(fr[fr > 0])
     wcl = np.where(fr > 0, np.clip(np.sqrt(med / np.maximum(fr, 1e-12)), 0.3, 10.0), 1.0)
+    # classi DEBOLI: quelle che il piccolo vede meno (IoU basso) pesano di piu', all'inizio dal giro vecchio, poi da val
+    nomi_cl = [v["chiave"] for v in CL]
+    def fattori(per_classe):
+        return np.array([1.0 + a.forza_deboli * (1.0 - per_classe[n]) if per_classe.get(n) is not None else 1.0 for n in nomi_cl])
+    fd = np.ones(NC)
+    if a.deboli and os.path.exists(a.deboli):
+        rv = json.load(open(a.deboli)); pc = {}
+        for k in ("prova_asmile-001", "prova_logger02"):   # #001 prima (test grande); il logger solo dove #001 non ha la classe
+            for n, v in rv.get(k, {}).get("per_classe", {}).items():
+                if v is not None and n not in pc:
+                    pc[n] = v
+        fd = fattori(pc)
+        print("classi deboli (fattore): " + ", ".join(f"{CL[i]['it']} {fd[i]:.1f}" for i in np.argsort(-fd)[:15]), flush=True)
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     net = RETI[a.rete](NC)
     info = {}
@@ -160,9 +183,19 @@ def main():
         info["init"] = "da zero (pesi ImageNet di PIDNet-S non scaricabili: link Google Drive morto, 01/12)"
     print(info["init"], flush=True)
     net.to(dev)
-    wt = torch.tensor(wcl, dtype=torch.float32, device=dev)
+    wt = torch.tensor(np.clip(wcl * fd, 0.3, 20.0), dtype=torch.float32, device=dev)
     opt = torch.optim.SGD(net.parameters(), lr=a.lr, momentum=0.9, weight_decay=5e-4, nesterov=False)
-    dl = DataLoader(DS(tr, a.w, a.h, True), batch_size=a.batch, shuffle=True, num_workers=a.workers, drop_last=True, persistent_workers=True)
+    # sovracampionamento delle immagini con classi rare e sottili (linea di stop, strisce, segnaletica, cordolo, buca, vetro):
+    # peso = 1 + sovra * (numero di classi rare presenti), cosi' una linea di stop vista 8 volte pesa come 40
+    rare = {v["id"] for v in CL if v["chiave"].split(":", 1)[1] in RARE}
+    stop_id = [v["id"] for v in CL if v["chiave"] == "cose:stop line"][0]
+    def pesi_immagini(fd):
+        return [1.0 + a.sovra * sum(1 for k in r["pixel"] if int(k) in rare) + (a.sovra_stop if str(stop_id) in r["pixel"] else 0)
+                + sum(fd[int(k)] - 1.0 for k in r["pixel"]) for r in tr]
+    pesi_img = pesi_immagini(fd)
+    smp = torch.utils.data.WeightedRandomSampler(pesi_img, num_samples=len(tr), replacement=True) if a.sovra > 0 else None
+    dl = DataLoader(DS(tr, a.w, a.h, True), batch_size=a.batch, shuffle=smp is None, sampler=smp, num_workers=a.workers, drop_last=True,
+                    persistent_workers=True)
     it_tot = a.epoche * len(dl); it = 0; best = (-1, -1); storia = []
     t0 = time.time()
     for ep in range(1, a.epoche + 1):
@@ -189,6 +222,12 @@ def main():
             m = metriche.valuta(net, va, a.w, a.h, dev, D, CL)
             msg += f"  val mIoU {m['miou_presenti']:.3f} (macro {m['macro']['miou_presenti']:.3f})"
             storia.append(dict(ep=ep, loss=tl / len(dl), val_miou=m["miou_presenti"], val_macro=m["macro"]["miou_presenti"]))
+            if not a.no_adatta:   # sposta il peso sulle classi che in val vede ancora meno (media con i fattori di prima)
+                fd = 0.5 * fd + 0.5 * np.where([m["per_classe"].get(n) is not None for n in nomi_cl], fattori(m["per_classe"]), fd)
+                wt.copy_(torch.tensor(np.clip(wcl * fd, 0.3, 20.0), dtype=torch.float32))
+                if smp is not None:
+                    smp.weights = torch.as_tensor(pesi_immagini(fd), dtype=torch.double)
+                msg += "  deboli: " + ", ".join(CL[i]["it"] for i in np.argsort(-fd)[:5])
             if m["miou_presenti"] > best[0]:
                 best = (m["miou_presenti"], ep)
                 torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": ep}, os.path.join(od, "migliore.pt"))
@@ -197,9 +236,9 @@ def main():
     if not os.path.exists(os.path.join(od, "migliore.pt")):
         torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": a.epoche}, os.path.join(od, "migliore.pt"))
     sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
-    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
+    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
                n_prova=len(te), split=sp, storia=storia, minuti=round((time.time() - t0) / 60, 1),
-               pesi_classi=[round(float(v), 3) for v in wcl],
+               pesi_classi=[round(float(v), 3) for v in wcl], fattori_deboli_finali=[round(float(v), 3) for v in fd], forza_deboli=a.forza_deboli,
                esempi_train={int(i): dict(px=int(px[i]), immagini=sum(1 for r in tr if str(i) in r["pixel"])) for i in range(NC)})
     for u in sorted({r["unita"] for r in te}):
         ris[f"prova_{u}"] = metriche.valuta(net, [r for r in te if r["unita"] == u], a.w, a.h, dev, D, CL, corridoio=True)
