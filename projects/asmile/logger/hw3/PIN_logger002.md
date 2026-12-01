@@ -17,7 +17,7 @@ Prima di collegare pin13: nodo ≈ batteria/4, mai > 3,3 V. Satura sopra ~12,4 V
 
 ## A ↔ B (come cablato da Daniele 17/11, per GPIO)
 GND↔GND · SYNC A GPIO3 (pin 19) → B GPIO21 (pin 11) · WAKE A GPIO5 → B GPIO5 (pin 16, LP su B) ·
-UART incrociata: A GPIO22 (TX, pin 10) → B GPIO23 (RX, pin 7), B GPIO22 (TX, pin 10) → A GPIO23 (RX, pin 7).
+UART incrociata: A pin 10 → B pin 7 (GPIO23, RX), B pin 10 → A pin 7. **01/12: il pin 10 è GPIO38, non GPIO22** (GPIO22 = pin 12; le schede del 17/11 erano cablate per GPIO, quelle del 29/11 per pin) → firmware TX = GPIO38 da hw3-def-20261201-uart38.
 (Schema Waveshare P6, letto 20/11: loro numerano a specchio, loro pin 1 = 5V, 2 = 3V3; qui pin 1 = 3V3. Pin 17 = secondo 3V3.)
 
 ## Dopo (prova 4)
