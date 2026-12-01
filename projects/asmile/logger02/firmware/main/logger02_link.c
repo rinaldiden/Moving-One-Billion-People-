@@ -31,6 +31,7 @@ static double s_fase_us = 1e9, s_fase_max_us;     /* B: sfasamento fotogrammi B 
 static double s_fase_hist[N_FIT];
 static int s_fh;
 static bool s_valido;
+static volatile uint32_t s_rx_byte, s_rx_righe, s_rx_sporchi, s_tx_righe;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 
 static void IRAM_ATTR sync_isr(void *arg)
@@ -88,6 +89,7 @@ void logger02_link_invia(const char *riga)
     char b[100];                                     /* 25/11: riga e \n in UNA scrittura: due task (sync e imu) non si mescolano */
     int n = snprintf(b, sizeof(b), "%s\n", riga);
     uart_write_bytes(UARTN, b, n < (int)sizeof(b) ? n : (int)sizeof(b) - 1);
+    s_tx_righe++;
     uart_wait_tx_done(UARTN, pdMS_TO_TICKS(100));    /* esce davvero dal filo (prima del deep sleep) */
 }
 
@@ -178,6 +180,9 @@ static void comando(const char *riga)
     }
 }
 
+/* 01/12: contatori della seriale (la B non riceveva niente dopo il rimontaggio): byte arrivati, righe, byte non
+ * stampabili (= segnale sporco o velocita' sbagliata). In /api/stato sync.uart_rx */
+
 static void rx_task(void *arg)
 {
     char riga[96];
@@ -185,9 +190,11 @@ static void rx_task(void *arg)
     uint8_t c;
     while (1) {
         if (uart_read_bytes(UARTN, &c, 1, portMAX_DELAY) == 1) {
+            s_rx_byte++;
+            if (c != '\n' && c != '\r' && (c < 0x20 || c > 0x7e)) s_rx_sporchi++;
             if (c == '\n' || n == sizeof(riga) - 1) {
                 riga[n] = 0;
-                if (n) comando(riga);
+                if (n) { s_rx_righe++; comando(riga); }
                 n = 0;
             } else if (c != '\r') {
                 riga[n++] = c;
@@ -222,7 +229,7 @@ static void sync_task(void *arg)
 
 esp_err_t logger02_link_init(void)
 {
-    uart_config_t cfg = {.baud_rate = 921600, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
+    uart_config_t cfg = {.baud_rate = 115200,   /* 01/12: era 921600; una riga S (~50 B) = 4 ms, la B la aspetta 500 ms */ .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
                          .stop_bits = UART_STOP_BITS_1, .flow_ctrl = UART_HW_FLOWCTRL_DISABLE, .source_clk = UART_SCLK_DEFAULT};
     ESP_ERROR_CHECK(uart_driver_install(UARTN, 2048, 2048, 0, NULL, 0));
     ESP_ERROR_CHECK(uart_param_config(UARTN, &cfg));
@@ -253,7 +260,9 @@ esp_err_t logger02_link_init(void)
 void logger02_sync_stato(char *json, size_t n)
 {
     if (logger02_ruolo()->is_a) {
-        snprintf(json, n, "{\"ruolo\":\"A\",\"nota\":\"orologio di riferimento\"}");
+        snprintf(json, n, "{\"ruolo\":\"A\",\"nota\":\"orologio di riferimento\",\"uart\":{\"baud\":115200,"
+                 "\"tx_righe\":%lu,\"rx_byte\":%lu,\"rx_righe\":%lu,\"rx_sporchi\":%lu}}", (unsigned long)s_tx_righe,
+                 (unsigned long)s_rx_byte, (unsigned long)s_rx_righe, (unsigned long)s_rx_sporchi);
         return;
     }
     int nh = s_fh < N_FIT ? s_fh : N_FIT;
@@ -263,8 +272,10 @@ void logger02_sync_stato(char *json, size_t n)
              "{\"ruolo\":\"B\",\"valido\":%s,\"campioni\":%lu,\"fronti\":%lu,\"offset_us\":%.1f,"
              "\"deriva_ppm\":%.3f,\"scarto_orologi_rms_us\":%.2f,\"scarto_orologi_max_us\":%.2f,"
              "\"fase_camere_us\":%.1f,\"fase_camere_media_30s_us\":%.1f,\"fase_camere_max_30s_us\":%.1f,"
-             "\"riga_us\":%.2f,\"correzioni\":%lu}",
+             "\"riga_us\":%.2f,\"correzioni\":%lu,\"uart\":{\"baud\":115200,\"tx_righe\":%lu,\"rx_byte\":%lu,"
+             "\"rx_righe\":%lu,\"rx_sporchi\":%lu}}",
              s_valido ? "true" : "false", (unsigned long)s_campioni, (unsigned long)s_fronti, s_a, s_b,
              s_resid_us, s_resid_max_us, s_fase_us, nh ? somma / nh : -1, mx, logger02_rec_riga_us(),
-             (unsigned long)logger02_rec_correzioni());
+             (unsigned long)logger02_rec_correzioni(), (unsigned long)s_tx_righe, (unsigned long)s_rx_byte,
+             (unsigned long)s_rx_righe, (unsigned long)s_rx_sporchi);
 }

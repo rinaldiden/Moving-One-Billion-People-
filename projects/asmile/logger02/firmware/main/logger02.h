@@ -14,7 +14,10 @@
 #define L02_PIN_WAKE        5       /* A out → B in (LP GPIO su B) */
 #define L02_PIN_SYNC_A      3       /* A out (pin 19) → B GPIO21 (pin 11): impulso ogni secondo per allineare gli orologi */
 #define L02_PIN_SYNC_B      21
-#define L02_PIN_UART_TX     22
+/* 01/12: TX sul GPIO38 = pin 10 del pettine (lo schema v6 diceva "pin 10 = GPIO22": sbagliato, GPIO22 e' il pin 12;
+ * le schede del 29/11 sono cablate sul pin 10). GPIO38 e' anche la RX della console USB: con il cavo USB attaccato i due
+ * driver si contendono il filo, quindi cavo solo per flashare (in download mode l'app non gira). */
+#define L02_PIN_UART_TX     38
 #define L02_PIN_UART_RX     23
 #define L02_PIN_BATT_ADC    20      /* A: partitore 100k/33k */
 #define L02_PIN_C6_EN       54      /* reset della C6 (wifi): basso prima del deep sleep */
