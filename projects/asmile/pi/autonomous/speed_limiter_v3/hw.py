@@ -118,17 +118,32 @@ class ServoPwmHw:
     impulsi esatti al us (il SER0062 ha zona morta 1 us: col PWM software di lgpio il servo ballava). Stessa interfaccia di
     ServoLgpio: pwm(angolo) aggiorna l'impulso (il nuovo valore parte al periodo dopo), libera() = nessun impulso per un
     periodo e poi pin in ingresso (mai LOW tenuto), chiudi() = toglie l'overlay cosi' il master torna a usare lgpio."""
-    CHIP, CH, PERIODO_NS = "/sys/class/pwm/pwmchip0", 0, 20_000_000
+    CH, PERIODO_NS = 0, 20_000_000
+    # 01/12: il PWM del GPIO12 e' l'RP1 pwm@98000. Mai cercarlo per nome: con la ventola montata pwmchip0 e' il pwm@9c000
+    # della ventola (GPIO45) e gli impulsi del freno finivano li' (servo fermo, GPIO12 mai pilotato)
+    DEV_GPIO12 = "1f00098000.pwm"
+
+    @classmethod
+    def _trova_chip(cls):
+        import glob
+        for c in glob.glob("/sys/class/pwm/pwmchip*"):
+            if cls.DEV_GPIO12 in os.path.realpath(c):
+                return c
+        return None
 
     def __init__(self):
         import subprocess
         self.sp = subprocess
-        if not os.path.exists(self.CHIP):
+        self.CHIP = self._trova_chip()
+        if self.CHIP is None:
             subprocess.run(["dtoverlay", "pwm", "pin=%d" % SERVO_PIN, "func=4"], check=True, timeout=5)
             for _ in range(20):
-                if os.path.exists(self.CHIP):
+                self.CHIP = self._trova_chip()
+                if self.CHIP:
                     break
                 time.sleep(0.05)
+            if self.CHIP is None:
+                raise RuntimeError("PWM del GPIO12 (%s) non comparso dopo dtoverlay" % self.DEV_GPIO12)
         pin_in_ingresso()                            # l'overlay mette il pin in PWM a LOW: subito libero
         self.p = "%s/pwm%d" % (self.CHIP, self.CH)
         if not os.path.exists(self.p):
