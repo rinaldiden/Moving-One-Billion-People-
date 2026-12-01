@@ -39,7 +39,7 @@ def main():
     sd = torch.load(ck, map_location="cpu", weights_only=False)
     base = RETI["ddrnet23slim"](TD.NC); net = TD.DDRNetDistanza(base); net.load_state_dict(sd["modello"]); net.eval()
     m = DueUscite(net).eval()
-    nome = "asmile_seg_ddrnet23slim_512x288_61cl_distanzaA"
+    nome = "asmile_seg_ddrnet23slim_512x288_61cl_" + os.path.basename(os.path.dirname(os.path.abspath(ck))).split("512x288_", 1)[-1]
     fp32 = os.path.join(OUTD, nome + "_fp32.onnx")
     torch.onnx.export(m, torch.rand(1, 1, 288, 512) * 255, fp32, input_names=["gray"], output_names=["classi", "distanza"],
                       opset_version=17, dynamo=False)
