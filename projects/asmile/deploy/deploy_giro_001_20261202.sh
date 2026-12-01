@@ -1,0 +1,74 @@
+#!/bin/bash
+# deploy_giro_001_20261202.sh — #001 pronto per il giro del 02/12 col modello piccolino, TUTTO IN OMBRA (notte 01/12).
+# Installa in modo PERSISTENTE (vista viva + /media/root-ro, .bak_20261202, md5 confrontati):
+#   avoid_collision (senza muro_veloce), seg_ombra (modello piccolino), supervisore ombra_giro (+ unit), registratore
+#   --inline --flush, health_logger col bus chiuso, config avoid, macro classi; modello del giro in /data/seg.
+# NON tocca: speed_limiter_v3/*, master_switch.py, config/soglie_speed_limiter_v3.json (resta la VALIDA 25/11 + fix PWM).
+# Condizioni di asmile-sicurezza (PASSA CON CONDIZIONI, 01/12 notte) controllate PRIMA di copiare: se una manca, si ferma.
+# Nessun riavvio. Riavvia solo asmile_health e avvia ombra_giro. Il registratore nuovo entra al prossimo ciclo
+# dell'interruttore (lo fa Daniele). Rollback: ROLLBACK=1 bash deploy/deploy_giro_001_20261202.sh
+# Uso (dal Mac): HOST=192.168.1.108 bash deploy/deploy_giro_001_20261202.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."                                      # projects/asmile
+H=asmile@${HOST:-100.75.198.118}
+R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile
+MOD=$HOME/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx
+FILES="pi/autonomous/avoid_collision/__init__.py pi/autonomous/avoid_collision/attuazione.py
+pi/autonomous/avoid_collision/decisione.py pi/autonomous/avoid_collision/percezione.py
+pi/autonomous/avoid_collision/registro.py pi/autonomous/avoid_collision/riserva.py
+pi/autonomous/avoid_collision/servizio.py pi/autonomous/seg_ombra/__init__.py pi/autonomous/seg_ombra/servizio.py
+pi/camera/dual_cam_recorder.py pi/power/health_logger.py deploy/giro_001/ombra_giro.sh
+config/avoid_collision_001.json training/segmentation/modello_pi/macro_avoid.json
+logger/depth/stereo_common.py logger/depth/calib_asmile-001.json"
+
+echo "== controlli prima del deploy (asmile-sicurezza)"
+for f in $FILES; do [ -f "$f" ] || { echo "manca $f"; exit 1; }; done
+if grep -v '^\s*#' deploy/giro_001/ombra_giro.sh | grep -q -- '--comanda'; then echo "STOP: --comanda nel supervisore"; exit 1; fi
+if echo "$FILES" | grep -qE 'speed_limiter_v3|master_switch|soglie_speed_limiter'; then echo "STOP: file del freno in lista"; exit 1; fi
+ssh $H "
+  set -e
+  if systemctl is-enabled asmile-autoupdate 2>/dev/null | grep -q enabled; then echo 'STOP: asmile-autoupdate enabled (porterebbe limiter/master col git pull)'; exit 1; fi
+  if [ -e /data/camere_dirette ]; then echo 'STOP: /data/camere_dirette presente'; exit 1; fi
+  test -x /data/seg/venv/bin/python || { echo 'STOP: manca /data/seg/venv'; exit 1; }
+  /data/seg/venv/bin/python -c 'import onnxruntime, cv2, numpy' || { echo 'STOP: venv senza onnxruntime/cv2/numpy'; exit 1; }
+  test -f /data/steering_limits_asmile-001.json || { echo 'STOP: manca /data/steering_limits_asmile-001.json'; exit 1; }
+  grep -q avoid $R/pi/power/master_switch.py && echo 'nota: master_switch sul Pi cita avoid (riserva): ok in ombra, comanda=false' || true
+  echo controlli-pi-ok
+"
+
+TMP=/tmp/giro_001_$$
+ssh $H "rm -rf $TMP; mkdir -p $TMP"
+tar cf - $FILES | ssh $H "tar xf - -C $TMP"
+scp -q deploy/giro_001/ombra_giro.service $H:$TMP/
+[ "${ROLLBACK:-0}" = 1 ] || scp -q "$MOD" $H:/data/seg/
+ssh $H "echo asmile | sudo -S -p '' bash -c '
+set -e
+ROLL=${ROLLBACK:-0}
+mount -o remount,rw /media/root-ro
+for f in $(echo $FILES); do
+  for base in \"\" /media/root-ro; do
+    d=\$base$R/\$f; mkdir -p \$(dirname \$d)
+    if [ \$ROLL = 1 ]; then
+      if [ -f \$d.bak_20261202 ]; then cp -p \$d.bak_20261202 \$d; else rm -f \$d; fi
+    else
+      [ -f \$d ] && [ ! -f \$d.bak_20261202 ] && cp -p \$d \$d.bak_20261202
+      cp $TMP/\$f \$d; chown asmile:asmile \$d
+    fi
+  done
+done
+for base in \"\" /media/root-ro; do
+  if [ \$ROLL = 1 ]; then rm -f \$base/etc/systemd/system/ombra_giro.service \$base/etc/systemd/system/multi-user.target.wants/ombra_giro.service
+  else cp $TMP/ombra_giro.service \$base/etc/systemd/system/; mkdir -p \$base/etc/systemd/system/multi-user.target.wants
+       ln -sf /etc/systemd/system/ombra_giro.service \$base/etc/systemd/system/multi-user.target.wants/ombra_giro.service; fi
+done
+sync
+ko=0; for f in $(echo $FILES); do a=\$(md5sum < $R/\$f 2>/dev/null); b=\$(md5sum < /media/root-ro$R/\$f 2>/dev/null); [ \"\$a\" = \"\$b\" ] || { echo DIVERSO \$f; ko=1; }; done
+mount -o remount,ro /media/root-ro 2>/dev/null || true
+[ \$ko = 0 ] && echo md5-vivo-uguale-root-ro
+echo /data/seg/asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx > /data/seg/MODELLO_GIRO
+systemctl daemon-reload
+systemctl restart asmile_health
+if [ \$ROLL = 1 ]; then systemctl stop ombra_giro 2>/dev/null || true; else systemctl restart ombra_giro; fi
+sleep 3; systemctl is-active ombra_giro asmile_health master_switch || true
+'; rm -rf $TMP; tail -3 /data/logging/ombra_giro.log 2>/dev/null"
+echo "== fatto. Il registratore nuovo entra al prossimo ciclo dell'interruttore. Poi: bash deploy/registra_deploy.sh 001 \"giro 02/12 in ombra\""
