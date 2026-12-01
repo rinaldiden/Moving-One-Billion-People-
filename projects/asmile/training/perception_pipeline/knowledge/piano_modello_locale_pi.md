@@ -38,3 +38,72 @@ Approccio più semplice e veloce (consigliato ora): Unity o Godot con un modello
 CARLA / Isaac Sim (più pesante ma potente): CARLA è overkill per bici a bassa velocità, ma si può usare per generare scene urbane e poi ritagliare il corridoio. Isaac Sim (NVIDIA) ha domain randomization eccellente e supporta meglio la fisica a bassa velocità.
 MicroDuck / vtest che abbiamo già: esiste già sim2real e microduck_vtest_banco_virtuale.md. Spingerlo: usare il banco virtuale per generare migliaia di frame di "almost collision" e "recovery" che nella realtà sono rari e pericolosi.
 Regola d'oro: ogni frame sintetico deve passare attraverso lo stesso preprocessing del reale (stessa risoluzione, stessa distorsione se possibile, stesso timestamp style).
+
+<!-- voce di Daniele, 2026-12-01 (seguito) — integrata com'è: training loop a ciclo chiuso, priorità della settimana, extra tecnici, e le regole deterministiche di sicurezza/comportamento che girano col modello piccolo del Pi. -->
+
+## 3. Architettura e training loop consigliato
+Pipeline ideale a ciclo chiuso:
+Giri reali / Logger → Keyframe extractor (smart + brute)
+↓
+Pseudo-label (modello attuale + SAM 3)
+↓
+Correzioni umane solo sui casi critici
+↓
+Mix reale + sintetico
+↓
+Train DDRNet (o fine-tune)
+↓
+Eval su test set fisso + video di prova
+↓
+Deploy su Pi → Shadow / Autonomous test
+↓
+Raccogli failure → torna all'inizio
+
+Aggiungete:
+- Test set fisso (mai usato per training) con metriche separate: mIoU, precision/recall su ostacolo e pericolo, false positive rate sul corridoio.
+- Closed-loop evaluation: non solo mIoU, ma "quante volte l'avoid sarebbe scattato correttamente" su video reali.
+
+## 4. Cosa fare questa settimana (priorità)
+- Sistemare logger02 B (cablaggio) → raddoppia i dati.
+- Aumentare pesi sulle classi critiche + OHEM + Dice loss.
+- Generare 5-10k frame sintetici di corridoio (anche grezzi) e mescolarli.
+- Fare un secondo round di training e confrontare con confronta.py.
+- Registrare 3-4 giri "hard" dedicati solo a situazioni al limite dell'avoid.
+
+## 5. Extra tecnici utili
+- Quantizzazione INT8 il prima possibile (Hailo o XNNPACK sul Pi). DDRNet-23-slim quantizza bene.
+- Multi-frame: invece di singolo frame a 2 Hz, considerate uno stack temporale leggero (3 frame) per stabilizzare le decisioni.
+- Behavioral cloning end-to-end (sterzo + freno) può partire in parallelo non appena avete un buon modello di percezione: usate la segmentazione come input o come auxiliary task.
+
+## Regole deterministiche sul Pi (servizi del modello piccolino)
+Questi sono punti per i servizi che devono girare nel modello piccolino del Pi.
+Queste regole sono più sottili e importanti dei semplici "frena" / "sterza". Sono il vero cervello di sicurezza e comportamento, e devono essere deterministiche, leggibili e testabili (non neurali).
+
+1. Corridor / Free-space Management (il più importante)
+- Larghezza corridoio effettiva: calcola continuamente la larghezza libera a 1.5–4 m davanti (usando segmentazione + depth).
+- Margine di sicurezza laterale: se il margine sinistro o destro scende sotto una soglia (es. 0.25–0.35 m), genera un bias di sterzo proporzionale.
+- Centering vs Preferred side: regola che decide se stare al centro del corridoio o preferire un lato (es. destra in presenza di ostacoli intermittenti a sinistra).
+- Corridor collapse prediction: se il corridoio si stringe troppo rapidamente nel tempo → pre-frenata o stop.
+
+2. Risk & Threat Assessment (oltre il semplice "ostacolo")
+- Time-to-collision (TTC) e Time-to-closest-approach per ogni ostacolo dinamico e statico.
+- Closing rate (si sta avvicinando o allontanando?).
+- Risk score multi-fattore: distanza + TTC + classe (persona > bici > auto > statico) + velocità relativa.
+- Hard vs Soft obstacle: muro/cordolo vs persona/animale vs vegetazione.
+
+3. Speed Policy (molto sottile e critica)
+- Velocità massima consentita in funzione della larghezza del corridoio libero.
+- Velocità massima in funzione del rischio massimo nel campo visivo.
+- Decelerazione preventiva quando il corridoio si restringe o appare un ostacolo lontano.
+- "Comfort speed" vs "Emergency speed".
+- Stop completo se il corridoio libero davanti scende sotto una distanza minima (es. 1.8–2.2 m a seconda della velocità).
+
+4. Lateral Behavior Rules
+- Lane centering (o corridor centering) con guadagno variabile.
+- Obstacle sidestep: se un ostacolo è su un lato e c'è spazio sull'altro → spostamento laterale controllato invece di sola frenata.
+- Wall following leggero quando si è molto vicini a un muro (tipico in passaggi stretti).
+- Recovery da scostamento: se si è fuori dal corridoio ideale, torna dentro con rampa di sterzo limitata.
+
+5. Class-specific Behaviors (deterministici)
+- Persona / bambino / animale: margini di sicurezza più alti + decelerazione più aggressiva + preferenza a fermarsi piuttosto che passare vicino.
+- Veicolo in movimento: yield / stop se taglia la traiettoria.
