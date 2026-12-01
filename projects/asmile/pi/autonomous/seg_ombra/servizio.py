@@ -69,6 +69,7 @@ class Geometria:
                 a = int(max(0, ((cx - du) - x0) * sc)); b = int(min(W_IN, ((cx + du) - x0) * sc) + 1)
                 self.maschera[r, a:b] = True
         self.x0, self.sc = x0, sc
+        self.maschera_8 = cv2.resize(self.maschera.astype(np.uint8), (W_IN // 8, H_IN // 8), interpolation=cv2.INTER_NEAREST) > 0
 
 
 class Salute:
@@ -175,7 +176,9 @@ def main():
                 rect = cv2.remap(g, R["m1x"], R["m1y"], cv2.INTER_LINEAR)
                 img = cv2.resize(rect[y0:y0 + ch, geo.x0:geo.x0 + cw], (W_IN, H_IN), interpolation=cv2.INTER_AREA)
                 t1 = time.monotonic()
-                cls = sess.run(None, {nome_in: img[None, None].astype(np.float32)})[0][0]
+                usc = sess.run(None, {nome_in: img[None, None].astype(np.float32)})
+                cls = usc[0][0]
+                dist = usc[1][0] if len(usc) > 1 else None        # modello con la testa distanza: metri a 1/8 (36x64)
                 ms_mod = (time.monotonic() - t1) * 1000
                 mac = lut[cls]
                 zona = {}
@@ -185,11 +188,15 @@ def main():
                     if n:
                         r = int(np.nonzero(m.any(1))[0].max())          # riga piu' bassa = piu' vicina sul piano strada
                         zona[nm] = [n, round(float(geo.z_riga[r]), 2)]
+                d_mod = None
+                if dist is not None:                              # distanza minima (5 percentile) del modello nel corridoio
+                    zc = dist[geo.maschera_8]
+                    d_mod = round(float(np.percentile(zc, 5)), 2) if zc.size else None
                 eta = (time.clock_gettime(time.CLOCK_BOOTTIME) - t_ms / 1000.0) if (t_ms and not a.dall_inizio) else None
                 seq += 1
                 scrivi(cosa="campione", seq=seq, f=i, t_ms=t_ms, ms_modello=round(ms_mod, 1),
                        ms_totale=round((time.monotonic() - t0) * 1000, 1), eta_img_s=None if eta is None else round(eta, 3),
-                       stato_5v=stato, v5=v5, zona=zona, comanda=False)
+                       stato_5v=stato, v5=v5, zona=zona, d_modello_corridoio=d_mod, comanda=False)
                 if adesso - t_salva >= a.salva_ogni_s:
                     t_salva = adesso
                     cv2.imwrite(os.path.join(cart_mappe, f"f{i:06d}_{t_ms}.png"), cls)
