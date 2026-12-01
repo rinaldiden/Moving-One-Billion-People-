@@ -46,7 +46,7 @@ VETRO = {ID[k] for k in ("glass door", "shop window", "glass storefront")}
 MACRO = {v["id"]: v["macro"] for v in CL}
 CONF_LOW, CONF_SURE = 0.45, 0.70
 CHIARO_MIN = 20          # livelli di grigio: segnaletica vera = vernice nettamente piu' chiara del suolo attorno
-ORIZZ = {"asmile-001": 77 / 648, "logger02": 242 / 522}   # riga dell'orizzonte nel ritaglio (#001 pitch 7,4; logger02 pitch ignoto = 0)
+ORIZZ = {"asmile-001": 77 / 648, "logger02": 244 / 524}   # riga dell'orizzonte nel ritaglio (#001 pitch 7,4; logger02 pitch ignoto = 0)
 
 
 def forma_stop(mask):

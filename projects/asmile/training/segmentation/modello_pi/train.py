@@ -77,7 +77,7 @@ class DS(Dataset):
     def __getitem__(self, i):
         r = self.rows[i]
         img = cv2.imread(os.path.join(D, r["file"]), 0)
-        lab = cv2.imread(os.path.join(D, "lab", r["file"].split(os.sep, 1)[1]), 0)
+        lab = metriche.leggi_lab(D, r)
         if self.aug:
             img, lab = augment(img, lab)
         if img.shape[1] != self.w or img.shape[0] != self.h:

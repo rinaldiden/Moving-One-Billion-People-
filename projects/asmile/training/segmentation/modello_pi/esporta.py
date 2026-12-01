@@ -7,6 +7,8 @@ INT8: onnxruntime.quantization.quantize_static, calibrazione su --n-calib ritagl
 controllo: accordo pixel INT8 vs FP32 e mIoU sulla prova (onnxruntime CPU). Tempo CPU del Mac (2 thread) solo indicativo:
 quello che conta e' la misura sul Pi (la fa /capo).
 Uscite in ~/.asmile_seg_models/pi/: <nome>_fp32.onnx, <nome>_int8.onnx, <nome>_export.json
+Piano B Hailo (sempre): <nome>_hailo_fp32_opset13.onnx (ingresso statico 1x3xHxW normalizzato, uscita logit) e
+calib_hailo/ (~500 ritagli di train, NHWC uint8, README con risoluzione, normalizzazione, canali).
 Uso: ~/.asmile_depth_venv/bin/python training/segmentation/modello_pi/esporta.py <run_dir>/migliore.pt
 """
 import json, os, random, sys, time
@@ -31,13 +33,64 @@ def leggi(r, w, h):
 def miou_onnx(sess, rows, w, h, CL):
     nc = len(CL); cm = np.zeros((nc, nc), np.int64)
     for r in rows:
-        y = cv2.imread(os.path.join(T.D, "lab", r["file"].split(os.sep, 1)[1]), 0)
+        y = metriche.leggi_lab(T.D, r)
         p = sess.run(None, {"gray": leggi(r, w, h)})[0][0]
         if p.shape != y.shape:
             p = cv2.resize(p, (y.shape[1], y.shape[0]), interpolation=cv2.INTER_NEAREST)
         m = y != 255
         cm += np.bincount(y[m].astype(np.int64) * nc + p[m].astype(np.int64), minlength=nc * nc).reshape(nc, nc)
     return metriche.iou_da_conf(cm, [v["chiave"] for v in CL])
+
+
+class PerHailo(torch.nn.Module):
+    """Piano B Hailo (approvato 01/12): ingresso STATICO 1x3xHxW gia' normalizzato (la normalizzazione la fa il .alls
+    dell'Hailo: normalization(mean, std) su 0..255), uscita = logit 1xNCxH/8xW/8 (argmax e ricampionamento sull'host).
+    Nessun operatore dinamico: forma fissa, opset 13."""
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x3):
+        n = self.net
+        orig = n.inp
+        n.inp = torch.nn.Identity()
+        try:
+            return n(x3)
+        finally:
+            n.inp = orig
+
+
+def esporta_hailo(net, nome, w, h, tr, n=500):
+    import onnx
+    path = os.path.join(OUTD, nome + "_hailo_fp32_opset13.onnx")
+    torch.onnx.export(PerHailo(net).eval(), torch.randn(1, 3, h, w), path, input_names=["input_3ch_norm"], output_names=["logit"],
+                      opset_version=13, dynamo=False)
+    ops = sorted({nd.op_type for nd in onnx.load(path).graph.node})
+    # set di calibrazione: ~500 ritagli di sessioni di TRAIN, vari per unita'/luce (stratificati per luminosita')
+    cd = os.path.join(OUTD, "calib_hailo"); os.makedirs(cd, exist_ok=True)
+    rows = sorted(tr, key=lambda r: (r["unita"], r["file"]))
+    lum = []
+    for r in rows:
+        lum.append(float(cv2.imread(os.path.join(T.D, r["file"]), 0).mean()))
+    order = np.argsort(lum); pick = [rows[i] for i in order[np.linspace(0, len(order) - 1, min(n, len(order))).astype(int)]]
+    arr = np.stack([np.repeat(leggi(r, w, h)[0, 0][..., None], 3, -1).astype(np.uint8) for r in pick])
+    np.save(os.path.join(cd, f"calib_{w}x{h}_nhwc_uint8.npy"), arr)
+    with open(os.path.join(cd, f"calib_{w}x{h}_elenco.txt"), "w") as fo:
+        fo.write("\n".join(r["file"] for r in pick) + "\n")
+    open(os.path.join(cd, "README.md"), "w").write(f"""# Set di calibrazione Hailo — modello segmentazione Pi (maestro, {time.strftime('%Y-%m-%d')})
+- File: `calib_{w}x{h}_nhwc_uint8.npy` = {len(pick)} ritagli, forma (N, {h}, {w}, 3), uint8 0..255, ordine NHWC.
+- Origine: dataset corridoio (training/segmentation/dataset_corridoio/manifest.csv), SOLO sessioni di train (mai prova/val),
+  stratificati per luminosita' (dal piu' scuro al piu' chiaro), unita': {sorted(set(r['unita'] for r in pick))}. Elenco: `calib_{w}x{h}_elenco.txt`.
+- Risoluzione: {w}x{h} (larghezza x altezza), uguale all'ingresso del modello.
+- Canali: camera OV9281 in BIANCO E NERO -> il grigio e' replicato identico su 3 canali (R=G=B), quindi l'ordine RGB/BGR non conta.
+- Normalizzazione (da mettere nel .alls, NON nel file): mean = [123.675, 116.28, 103.53], std = [58.395, 57.12, 57.375]
+  (ImageNet su scala 0..255), cioe' `normalization1 = normalization([123.675, 116.28, 103.53], [58.395, 57.12, 57.375])`.
+- Modello: `{os.path.basename(path)}` — ingresso statico 1x3x{h}x{w} gia' normalizzato, uscita logit 1xNCx{h // 8}x{w // 8}
+  (NC = classi di training/segmentation/modello_pi/classi_pi.json, indice stabile); argmax + ricampionamento sull'host.
+- Operatori nel grafo: {', '.join(ops)}.
+- Compilazione Hailo NON fatta (il Dataflow Compiler gira solo su Linux x86).
+""")
+    return dict(hailo_onnx=path, hailo_opset=13, hailo_operatori=ops, calib_hailo=cd, calib_n=len(pick))
 
 
 def main():
@@ -104,6 +157,7 @@ def main():
                mb_fp32=round(os.path.getsize(fp32) / 1e6, 1), mb_int8=round(os.path.getsize(int8) / 1e6, 1),
                ms_mac_cpu_2thread_fp32=tempo(s32), ms_mac_cpu_2thread_int8=tempo(s8), n_calib=n_cal,
                nota="tempi del Mac M4 Pro, NON del Pi: la misura vera e' sul Pi 5 (taskset 2 core, 3 min a regime caldo)")
+    rep.update(esporta_hailo(net, nome, w, h, tr))
     json.dump(rep, open(os.path.join(OUTD, nome + "_export.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in rep.items() if not k.startswith("per_classe")}, indent=1))
 
