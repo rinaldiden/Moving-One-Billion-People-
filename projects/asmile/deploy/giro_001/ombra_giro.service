@@ -1,0 +1,15 @@
+# ombra_giro (01/12 notte): a ogni registrazione lancia avoid_collision + seg_ombra (modello piccolino) IN OMBRA sulla sessione
+# che cresce, li chiude a registrazione ferma. Non tocca GPIO12/freno/limiter/master. Rollback: systemctl disable --now ombra_giro.
+[Unit]
+Description=Asmile ombra del giro (avoid_collision + modello piccolino, solo registro)
+After=sensor_hub.service master_switch.service
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /home/asmile/wip/Moving-One-Billion-People-/projects/asmile/deploy/giro_001/ombra_giro.sh
+Restart=always
+RestartSec=3
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target
