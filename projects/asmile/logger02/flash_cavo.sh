@@ -26,6 +26,8 @@ MAC=$("$ESPTOOL" --chip esp32p4 -p "$P" read_mac 2>/dev/null | grep -m1 -oE "([0
 COL=$([ "$R" = A ] && echo 4 || echo 5); ATTESO=$(grep "^$NOME," "$QUI/flotta.csv" | cut -d, -f$COL)
 echo "porta $P, MAC $MAC (flotta.csv: ${ATTESO:-non registrato})"
 if [ -n "$ATTESO" ] && [ "$MAC" != "$ATTESO" ]; then echo "STOP: non e' la $R di $NOME"; exit 1; fi
+[ -n "$MAC" ] || { echo "STOP: MAC non letto"; exit 1; }
+if [ "$R" = B ] && [ "$MAC" = "$(grep "^$NOME," "$QUI/flotta.csv" | cut -d, -f4)" ]; then echo "STOP: questa e' la A, non la B"; exit 1; fi
 COPIA="$BK/${NOME}_${R}_${MAC//:/}_testa128k_$(date +%Y%m%d_%H%M).bin"
 leggi() { for t in 1 2 3 4 5; do "$ESPTOOL" --chip esp32p4 -p "$P" -b 115200 read_flash 0 0x20000 "$1" >/dev/null 2>&1 && return 0; done; return 1; }
 leggi "$COPIA" && leggi "$COPIA.2" || { echo "STOP: non riesco a leggere la testa della flash"; exit 1; }
