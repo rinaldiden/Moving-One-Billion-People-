@@ -8,6 +8,29 @@ import torch.nn.functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _COR = {}
+_CLJ = json.load(open(os.path.join(HERE, "classi_pi.json")))["classi"]
+_ID = {v["chiave"].split(":", 1)[1]: v["id"] for v in _CLJ}
+# Classi che SAM 3 sbaglia spesso sotto 0,70 (casi 2-verification: animali su muri e tetti, griglia su finestre senza
+# inferriata, gradino alla base dei muri; porte giganti sui muri): sotto 0,70 i loro pixel diventano 'ignora'.
+ALTA_SOGLIA = {_ID[k] for k in ("dog", "cat", "bird", "horse", "animal", "door", "metal grille", "step")}
+SOGLIA_ALTA = 0.70
+
+
+def leggi_lab(D, r):
+    """Etichetta SAM 3 + pulizia: rilevamenti incerti (<0,70) delle classi ALTA_SOGLIA -> 255 nel loro riquadro."""
+    lab = cv2.imread(os.path.join(D, "lab", r["file"].split(os.sep, 1)[1]), 0)
+    dets = [d for d in r.get("det", []) if d["id"] in ALTA_SOGLIA and d.get("sicuro") and d["conf"] < SOGLIA_ALTA]
+    if dets:
+        sx = lab.shape[1] / HR_W.get(r["unita"], lab.shape[1]); sy = lab.shape[0] / HR_H.get(r["unita"], lab.shape[0])
+        for d in dets:
+            x0, y0, x1, y1 = d["box"]
+            sl = (slice(int(y0 * sy), int(y1 * sy) + 1), slice(int(x0 * sx), int(x1 * sx) + 1))
+            sub = lab[sl]; sub[sub == d["id"]] = 255
+    return lab
+
+
+HR_W = {"asmile-001": 1152, "logger02": 932}
+HR_H = {"asmile-001": 648, "logger02": 524}
 
 
 def corridoi(D):
@@ -38,7 +61,7 @@ def valuta(net, rows, w, h, dev, D, CL, corridoio=False):
     for k in range(0, len(rows), 16):
         b = rows[k:k + 16]; xs, ys = [], []
         for r in b:
-            img = cv2.imread(os.path.join(D, r["file"]), 0); lab = cv2.imread(os.path.join(D, "lab", r["file"].split(os.sep, 1)[1]), 0)
+            img = cv2.imread(os.path.join(D, r["file"]), 0); lab = leggi_lab(D, r)
             if img.shape[1] != w or img.shape[0] != h:
                 img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
             xs.append(img); ys.append(lab)

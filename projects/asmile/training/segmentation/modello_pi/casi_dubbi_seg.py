@@ -47,12 +47,31 @@ DOMANDE = {
 }
 
 
+REG = os.path.join(ASM, "training", "perception_pipeline", "casi_dubbi", "decisioni_daniele.jsonl")
+
+
+def gia_decisi():
+    """(sessione, fotogramma) dove Daniele ha GIA' detto che c'e' (o non c'e') una linea di stop: niente domanda la' (+-90 fotogrammi)."""
+    import re
+    out = []
+    for l in open(REG):
+        r = json.loads(l); t = (str(r.get("motivo")) + " " + str(r.get("nota"))).lower()
+        if "stop" not in t and "frecc" not in t:
+            continue
+        for m in re.finditer(r"(?:fotogramma |f)(\d{3,5})", str(r.get("domanda")) + " " + str(r.get("nota"))):
+            out.append((r.get("sessione"), int(m.group(1))))
+    return out
+
+
 def scegli(idx, nmax):
+    noti = gia_decisi()
     cand = []
     for r in idx:
         if r["unita"] != "asmile-001":
             continue
         for d in r["dubbi"]:
+            if d["tipo"].startswith("stop") and any(se == r["sessione"] and abs(f - r["frame"]) <= 90 for se, f in noti):
+                continue
             c = d["conf"] if not isinstance(d["conf"], list) else min(d["conf"])
             cand.append((PRIO.get(d["tipo"], 9), abs(c - 0.55), r, d))
     cand.sort(key=lambda x: (x[0], x[1]))
