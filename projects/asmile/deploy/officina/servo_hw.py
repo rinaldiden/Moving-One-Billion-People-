@@ -6,7 +6,17 @@ Pulse-and-free: impulsi solo durante il movimento + tenuta, poi impulso a 0 e pi
 Uso: sudo python3 servo_hw.py DA A [secondi_rampa] [tenuta_s]   (gradi logici: 0 = rilasciato, +N = N gradi di freno)"""
 import os, subprocess, sys, time
 
-CHIP, CH, PERIODO_NS = "/sys/class/pwm/pwmchip0", 0, 20_000_000
+CH, PERIODO_NS = 0, 20_000_000
+
+def _chip_gpio12():
+    """01/12: il PWM del GPIO12 e' l'RP1 pwm@98000; con la ventola montata pwmchip0 e' quello della ventola (pwm@9c000)."""
+    import glob
+    for c in glob.glob("/sys/class/pwm/pwmchip*"):
+        if "1f00098000.pwm" in os.path.realpath(c):
+            return c
+    return "/sys/class/pwm/pwmchip-assente"   # overlay non caricato: sudo dtoverlay pwm pin=12 func=4
+
+CHIP = _chip_gpio12()
 PIN, MAX_DEG = 12, 50.0
 P = f"{CHIP}/pwm{CH}"
 

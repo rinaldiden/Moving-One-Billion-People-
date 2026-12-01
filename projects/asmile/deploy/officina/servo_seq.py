@@ -6,7 +6,17 @@ Uso: sudo python3 servo_seq.py PARTENZA  A1:SEC1  A2:SEC2 ...   (gradi logici 0.
 import os, subprocess, sys, time
 import smbus2
 
-CHIP, CH, PERIODO_NS, PIN, MAX_DEG = "/sys/class/pwm/pwmchip0", 0, 20_000_000, 12, 50.0
+CH, PERIODO_NS, PIN, MAX_DEG = 0, 20_000_000, 12, 50.0
+
+def _chip_gpio12():
+    """01/12: il PWM del GPIO12 e' l'RP1 pwm@98000; con la ventola montata pwmchip0 e' quello della ventola (pwm@9c000)."""
+    import glob
+    for c in glob.glob("/sys/class/pwm/pwmchip*"):
+        if "1f00098000.pwm" in os.path.realpath(c):
+            return c
+    return "/sys/class/pwm/pwmchip-assente"   # overlay non caricato: sudo dtoverlay pwm pin=12 func=4
+
+CHIP = _chip_gpio12()
 P = f"{CHIP}/pwm{CH}"
 
 
