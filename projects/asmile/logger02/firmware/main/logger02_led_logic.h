@@ -9,7 +9,7 @@
  *  - Isteresi L02_LED_ISTERESI_V sui confini: a 3,30-3,31 V col carico che va e viene il colore non sfarfalla.
  *  - Batteria non leggibile = LED spento (non invento un colore: "non so" e' spento).
  *  - Respiro: curva exp(-cos) (quella delle luci di riposo dei portatili): parte da buio, sale piano, pieno a meta', scende.
- *    L02_LED_RESPIRO_MS = un respiro intero (inspira + espira), 4 s + 4 s = respiro profondo. */
+ *    L02_LED_RESPIRO_MS = un respiro intero (inspira + espira), 2,5 s + 2,5 s (01/12; prima 4 + 4). */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -18,7 +18,7 @@
 #define L02_LED_VERDE_V      3.6f
 #define L02_LED_ARANCIO_V    3.3f
 #define L02_LED_ISTERESI_V   0.03f
-#define L02_LED_RESPIRO_MS   8000u    /* deep breath: 4 s dentro, 4 s fuori */
+#define L02_LED_RESPIRO_MS   5000u    /* 01/12 Daniele: piu' corto, 2,5 s dentro + 2,5 s fuori (era 8 s) */
 #define L02_LED_MAX          0.60f    /* luminosita' massima (0-1): basta da vedere, non abbaglia, consuma poco */
 
 typedef enum { L02_LED_SPENTO = 0, L02_LED_VERDE = 1, L02_LED_ARANCIO = 2, L02_LED_ROSSO = 3 } l02_led_colore_t;
