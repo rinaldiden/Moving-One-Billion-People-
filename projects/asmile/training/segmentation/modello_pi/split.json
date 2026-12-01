@@ -1,0 +1,22 @@
+{
+ "prova": [
+  "session_20261030_180025",
+  "session_20261125_100852",
+  "session_20261125_104101",
+  "logger02__clip_20261127_183827",
+  "logger02__clip_20261128_152825",
+  "logger02__clip_20261127_162052",
+  "logger02_stereo__clip_20261118_074723",
+  "logger02_stereo__clip_20261118_071230",
+  "logger02_stereo__clip_20261118_071837",
+  "logger02__clip_20261128_070621",
+  "logger02__clip_20261127_214003",
+  "logger02_giro2_20261123__A__clip_20261123_140634"
+ ],
+ "val": [
+  "session_20261130_155957_39cced83",
+  "session_20261125_102332",
+  "session_20261125_101706"
+ ],
+ "regola": "sessioni intere, mai fotogrammi; prova ~15%, val ~10% delle immagini per unita'"
+}

@@ -7,7 +7,10 @@ Pittura (l'ultimo vince): superfici grandi -> cose in ordine di confidenza cresc
 coprire SOLO strada/strisce/marciapiede/nulla (mai un oggetto).
 Soglie come seg_sam3_001.py (L1.classi v2): sicuro >=0.70, basso 0.45-0.70 (tenuto), ignoto <0.45 -> pixel 255 (ignora)
 se nessun'altra classe sicura li copre; cancello/recinzione sotto 0.90 = ignoto. Pezzo di bici davanti (ego) = 255.
-Decisioni di Daniele applicate (decisioni_daniele.jsonl, classi.json):
+Decisioni di Daniele applicate (decisioni_daniele.jsonl, classi.json, casi 2-verification risolti il 01/12):
+  - buche solo sulla strada (e sicure); ringhiere solo a livello strada/marciapiede (no balconi);
+  - muretto/parapetto = muro (non recinzione); portone di casa = porta, portone carrabile chiuso = cancello (SAM 3 decide);
+  - liste di pietra chiara nel porfido = segnaletica SOLO se molto chiare (vernice), altrimenti niente;
   - frecce a terra NON sono stop: linea di stop sovrapposta a una freccia -> freccia (e caso dubbio registrato);
   - linea di stop = banda TRASVERSALE (forma come linea_stop.py: angolo <=18 gradi, lunga e sottile), altrimenti diventa
     'road marking' e si registra il dubbio;
@@ -42,6 +45,8 @@ VEICOLI = {ID[k] for k in ("car", "van", "truck", "bus", "tractor", "veicolo")}
 VETRO = {ID[k] for k in ("glass door", "shop window", "glass storefront")}
 MACRO = {v["id"]: v["macro"] for v in CL}
 CONF_LOW, CONF_SURE = 0.45, 0.70
+CHIARO_MIN = 20          # livelli di grigio: segnaletica vera = vernice nettamente piu' chiara del suolo attorno
+ORIZZ = {"asmile-001": 77 / 648, "logger02": 242 / 522}   # riga dell'orizzonte nel ritaglio (#001 pitch 7,4; logger02 pitch ignoto = 0)
 
 
 def forma_stop(mask):
@@ -83,7 +88,7 @@ def etichetta(pred, img):
     return dets
 
 
-def dipingi(dets, h, w):
+def dipingi(dets, h, w, img=None, orizzonte=None):
     lab = np.full((h, w), 255, np.uint8)
     dubbi, note = [], []
     # regole di Daniele prima della pittura
@@ -103,6 +108,34 @@ def dipingi(dets, h, w):
             dubbi.append(dict(tipo="stop_forma", conf=round(d["conf"], 2), box=d["box"]))
         elif d["conf"] < CONF_SURE:
             dubbi.append(dict(tipo="stop_incerto", conf=round(d["conf"], 2), box=d["box"]))
+    # Daniele 01/12 (casi 2-verification risolti stamattina):
+    #  - buche "stanno sulla strada": tenute solo se sicure (>=0.70) e per meta' almeno sopra strada/marciapiede;
+    #  - ringhiere "solo quelle in strada e sui marciapiedi": fuori quelle dei balconi (bordo basso sopra l'orizzonte);
+    #  - liste di pietra nel porfido: segnaletica "se sono molto chiare si', ma vanno riconosciute come linee o simboli",
+    #    altrimenti disegni senza significato -> la segnaletica deve essere nettamente piu' chiara della strada attorno.
+    suolo = np.zeros((h, w), bool)
+    for d in dets:
+        if d["sicuro"] and d["id"] in (ID["strada"], ID["marciapiede"], ID["strisce"], ID["tombino"]):
+            suolo |= d["mask"]
+    for d in dets:
+        if not d["sicuro"]:
+            continue
+        if d["id"] in (ID["pothole"],) and (d["conf"] < CONF_SURE or (d["mask"] & suolo).sum() < 0.5 * d["mask"].sum()):
+            d["sicuro"] = False; d["tolta"] = "buca fuori strada o incerta (Daniele 01/12)"
+        if d["id"] in (ID["railing"], ID["ringhiera"]) and orizzonte is not None and d["box"][3] < orizzonte:
+            d["sicuro"] = False; d["tolta"] = "ringhiera di balcone (Daniele 01/12: solo strada e marciapiedi)"
+        if img is not None and d["id"] in (ID["road marking"], ID["linee_stradali"], ID["arrow road marking"], ID["stop line"]):
+            k = np.ones((15, 15), np.uint8)
+            anello = (cv2.dilate(d["mask"].astype(np.uint8), k) > 0) & ~d["mask"] & suolo
+            if anello.sum() > 50 and float(img[d["mask"]].mean()) - float(img[anello].mean()) < CHIARO_MIN:
+                if d["id"] == ID["stop line"]:
+                    dubbi.append(dict(tipo="stop_scuro", conf=round(d["conf"], 2), box=d["box"]))
+                d["sicuro"] = False; d["tolta"] = "non abbastanza chiara: disegno del porfido (Daniele 01/12)"
+    #  - "muretto basso continuo / parapetto" = muro (Daniele 01/12: 'wall'), non recinzione/barriera
+    muri = [d for d in dets if d["sicuro"] and d["id"] == ID["muri"]]
+    for d in dets:
+        if d["sicuro"] and d["id"] in (ID["fence"], ID["barrier"]) and any((d["mask"] & m["mask"]).sum() > 0.5 * d["mask"].sum() for m in muri):
+            d["id"] = ID["muri"]; d["tolta"] = "muretto/parapetto = muro (Daniele 01/12)"
     # pittura
     sup = sorted([d for d in dets if d["sicuro"] and not d["ego"] and d["id"] in SUPERFICI], key=lambda d: (SUPERFICI.index(d["id"]), d["conf"]))
     cose = sorted([d for d in dets if d["sicuro"] and not d["ego"] and d["id"] not in SUPERFICI and d["id"] not in SEGNALETICA], key=lambda d: d["conf"])
@@ -167,7 +200,7 @@ def main():
         if img is None or lo is None:
             continue
         tt = time.time(); dets = etichetta(pred, img); dt = time.time() - tt
-        lab, dubbi = dipingi(dets, *img.shape)
+        lab, dubbi = dipingi(dets, *img.shape, img=img, orizzonte=ORIZZ.get(r["unita"], 0.3) * img.shape[0])
         lab_lo = cv2.resize(lab, (lo.shape[1], lo.shape[0]), interpolation=cv2.INTER_NEAREST)
         lp = os.path.join(OUT, "lab", r["file"].split(os.sep, 1)[1]); os.makedirs(os.path.dirname(lp), exist_ok=True)
         cv2.imwrite(lp, lab_lo)
