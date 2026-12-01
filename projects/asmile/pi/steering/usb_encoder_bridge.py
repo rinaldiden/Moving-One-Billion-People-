@@ -19,6 +19,11 @@ fit lineare (corregge la deriva del risonatore dell'Uno, fino a ~0,5%) appoggiat
 MINIMO della finestra. Sketch vecchio a 2 campi: t = istante di arrivo della riga.
 Scritture ATOMICHE (tmp + rename): prima open("w") troncava il file e il lettore a volte
 trovava il file vuoto → "encoder non fresco" → 27 cadute della velocità a 0 nel giro 2026-11-07.
+CPU (01/12, Daniele: "meno CPU senza cambiare nulla"): strace mostrava ~13k read + 13k pselect al secondo
+(readline() di pyserial legge UN byte per chiamata) e 4 file riscritti per riga. Ora: lettura a blocchi
+(tutto quello che e' arrivato) e divisione in righe qui, stessa formula per t_recv; sterzo/ruota/posizione
+riscritti solo se il valore cambia o almeno ogni HEARTBEAT_S (chi guarda l'mtime li vede sempre freschi);
+encoder_wheel_cum resta scritto a OGNI riga come prima.
 
 Uso:
   python3 usb_encoder_bridge.py            # gira in loop
@@ -41,6 +46,7 @@ FW_VERSION_FILE = "/tmp/encoder_fw_version"   # riga "# ..." che lo sketch stamp
 BAUD_BYTE_S = 10.0 / BAUD               # 1 byte seriale = 10 bit: la riga finisce DOPO la misura
 CLOCK_WIN_S = 5.0                       # finestra del fit micros()->Pi
 CLOCK_REFIT_S = 0.5
+HEARTBEAT_S = 0.02                      # sterzo/ruota/posizione invariati: riscritti comunque ogni 20 ms
 
 
 class ArduinoClock:
@@ -115,6 +121,29 @@ def write_int(path, v):
     write_atomic(path, str(int(v)))
 
 
+class IntFile:
+    """Scrive l'intero solo se cambia, o se l'ultima scrittura ha piu' di HEARTBEAT_S."""
+
+    def __init__(self, path):
+        self.path, self.v, self.t = path, None, 0.0
+
+    def put(self, v, now):
+        if v != self.v or now - self.t >= HEARTBEAT_S:
+            write_int(self.path, v)
+            self.v, self.t = v, now
+
+
+def lines_of(s, buf):
+    """Righe complete dalla seriale, leggendo a blocchi (readline() di pyserial = una read() per byte).
+    Ritorna (righe, buf) con le righe come bytes senza fine riga. Senza dati attende fino a timeout come prima."""
+    chunk = s.read(s.in_waiting or 1)
+    if not chunk:
+        return [b""], buf               # timeout: come readline() vuota (il watchdog va avanti)
+    buf += chunk
+    *righe, buf = buf.split(b"\n")
+    return righe, buf
+
+
 def main():
     show = "--print" in sys.argv
     while True:
@@ -129,13 +158,18 @@ def main():
         last_good = time.time() + 2.5        # margine per bootloader + setup
 
         last_wheel, cum = None, 0
+        f_steer, f_wheel, f_compat = IntFile(STEER_FILE), IntFile(WHEEL_FILE), IntFile(COMPAT_FILE)
+        buf = b""
         clock = ArduinoClock()           # nuova connessione = Arduino resettato = micros() da 0
         write_atomic(FW_VERSION_FILE, "sconosciuta (sketch senza banner, <= v1)\n")
         try:
             while True:
-                line = s.readline().decode("ascii", "replace").strip()
+              righe, buf = lines_of(s, buf)
+              t_blocco = time.monotonic()
+              for raw in righe:
+                line = raw.decode("ascii", "replace").strip()
                 now = time.time()
-                t_recv = time.monotonic() - (len(line) + 2) * BAUD_BYTE_S   # fine misura ≈ inizio TX
+                t_recv = t_blocco - (len(line) + 2) * BAUD_BYTE_S   # fine misura ≈ inizio TX
                 if line.startswith("#"):
                     write_atomic(FW_VERSION_FILE, line.lstrip("# ") + "\n")
                     print("[bridge] firmware: %s" % line, flush=True)
@@ -146,9 +180,10 @@ def main():
                         steer = int(f[0])
                         wheel = int(f[1])
                         t_meas = clock.to_pi(int(f[2]), t_recv) if len(f) >= 3 else t_recv
-                        write_int(STEER_FILE, steer)
-                        write_int(WHEEL_FILE, wheel)
-                        write_int(COMPAT_FILE, steer)
+                        mono = time.monotonic()
+                        f_steer.put(steer, mono)
+                        f_wheel.put(wheel, mono)
+                        f_compat.put(steer, mono)
                         if wheel >= 0:
                             if last_wheel is not None:
                                 d = (wheel - last_wheel + WHEEL_CPR // 2) % WHEEL_CPR - WHEEL_CPR // 2

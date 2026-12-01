@@ -39,3 +39,4 @@
 - 2026-11-25 15:30 001: video 5 Mbps per camera + freno automatico in ombra 
 - 2026-11-30 15:36 001: camere dirette 30 fps (flag /data/camere_dirette) + avoid --diretta 2 core + latenza emergenza 1,4 s + compensazione eta' immagine + regole filo strada/cose in alto - CANDIDATO, da validare su strada 
 - 2026-12-01 14:21 001: alleggerito: niente desktop grafico (multi-user.target), packagekit masked, rpcbind/nfs/cups disabled — Daniele 01/12 deploy/deploy_alleggerisci_001_20261201.sh
+- 2026-12-01 14:35 001: usb_encoder_bridge meno CPU (15%->6%): lettura seriale a blocchi + scrive sterzo/ruota/posizione solo se cambiano o ogni 20 ms; wheel_cum a ogni riga; A/B su pty identico pi/steering/usb_encoder_bridge.py deploy/deploy_bridge_cpu_20261201.sh
