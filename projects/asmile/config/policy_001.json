@@ -1,0 +1,119 @@
+{
+ "_cosa": "Parametri della POLICY DETERMINISTICA di asmile #001 (pi/autonomous/policy/). Voce di Daniele 01/12 notte: stati chiari, transizioni deterministiche, isteresi su tutte le soglie, rate limit, orizzonte di previsione, bassa confidenza, progresso minimo, alto vs basso, segnaletica. Nessun numero nel codice: tutto qui, scritto nel registro all'avvio. Spazi di frenata = profili_frenata di soglie_attuazione_001.json (dai log del servo).",
+ "unita": "asmile-001",
+ "versione": 1,
+ "data": "2026-12-01",
+ "stato": "BOZZA in OMBRA (D017 da firmare): calcola e registra, non comanda. Valori iniziali da tarare sui giri (rigioca_policy.py) e sul banco virtuale.",
+ "soglie_attuazione": "config/soglie_attuazione_001.json",
+
+ "stati": {
+  "_cosa": "limiti per stato: v_max_ms (m/s), k_sterzo (guadagno del bias laterale, 0 = niente sterzo), permanenza_min_s (prima di poter scendere di stato)",
+  "NORMAL_CRUISE":   {"v_max_ms": 4.2, "k_sterzo": 0.6, "permanenza_min_s": 0.0},
+  "CAUTIOUS":        {"v_max_ms": 2.2, "k_sterzo": 0.8, "permanenza_min_s": 1.0},
+  "AVOIDING":        {"v_max_ms": 1.7, "k_sterzo": 1.0, "permanenza_min_s": 1.0},
+  "YIELDING":        {"v_max_ms": 0.0, "k_sterzo": 0.0, "permanenza_min_s": 1.0},
+  "EMERGENCY_BRAKE": {"v_max_ms": 0.0, "k_sterzo": 0.0, "permanenza_min_s": 1.0},
+  "RECOVERY":        {"v_max_ms": 1.4, "k_sterzo": 0.5, "permanenza_min_s": 2.0},
+  "BLOCKED":         {"v_max_ms": 0.0, "k_sterzo": 0.0, "permanenza_min_s": 2.0}
+ },
+
+ "conferma": {
+  "_cosa": "un oggetto conta per frenare se visto da almeno eta_min_s (contro i fantasmi della stereo; in SECONDI, mai in campioni: lezione urto 30/11). Per l'EMERGENZA basta eta_min_emergenza_s.",
+  "eta_min_s": 0.25,
+  "eta_min_emergenza_s": 0.15,
+  "rilascio_s": 1.0
+ },
+
+ "corridoio": {
+  "_cosa": "corridoio libero misurato fra 1,5 e 4 m davanti (voce 01/12). larghezza_asmile_m = sagoma; mezzo_corridoio_m = meta' del corridoio di avoid (1,30 m, Daniele 30/11).",
+  "larghezza_asmile_m": 1.10,
+  "mezzo_corridoio_m": 0.65,
+  "zona_m": [1.5, 4.0],
+  "larghezza_vista_max_m": 4.0,
+  "stretto_entra_m": 1.60,
+  "stretto_esce_m": 1.85,
+  "margine_lato_min_m": 0.30,
+  "k_bias_margine": 0.8,
+  "collasso_entra_ms": -0.5,
+  "collasso_esce_ms": -0.2,
+  "v_max_per_larghezza": [[1.20, 0.8], [1.40, 1.4], [1.60, 2.0], [2.00, 2.8], [3.00, 4.2]],
+  "stop_libero_min_m": [[0.0, 1.8], [4.2, 2.2]],
+  "lato_preferito": "destra"
+ },
+
+ "rischio": {
+  "_cosa": "rischio 0..1 per oggetto = peso_classe * max(fattore_ttc, fattore_distanza). Isteresi: CAUTIOUS entra a medio_entra, esce a medio_esce.",
+  "peso_classe": {"vulnerabile": 1.0, "veicolo": 0.85, "bici": 0.8, "statico_alto": 0.6, "statico_basso": 0.5, "segnaletica": 0.3},
+  "ttc_pieno_s": 1.5,
+  "ttc_zero_s": 6.0,
+  "dist_pieno_m": 1.5,
+  "dist_zero_m": 10.0,
+  "medio_entra": 0.45,
+  "medio_esce": 0.30,
+  "v_max_per_rischio": [[0.0, 4.2], [0.45, 2.2], [0.7, 1.2], [0.9, 0.6]]
+ },
+
+ "classi": {
+  "_cosa": "categoria dalla classe del modello (parole chiave) e dall'altezza sopra il piano strada h. Alto vs basso (voce 01/12): muro/cancello/auto parcheggiata = ci si ferma prima; cordolo/buca/sasso = scanso se c'e' spazio, se no passo d'uomo/stop.",
+  "vulnerabile": ["person", "child", "persona", "bambino", "dog", "cat", "animal", "animale", "horse", "bird", "stroller", "wheelchair"],
+  "veicolo": ["car", "van", "truck", "bus", "tractor", "motorcycle", "vehicle", "veicolo", "camion"],
+  "bici": ["bicycle", "bici", "ciclista"],
+  "segnaletica": ["stop line", "crosswalk", "strisce"],
+  "alto_sempre": ["wall", "muri", "gate", "fence", "railing", "boom barrier", "metal grille", "glass door", "shop window", "glass storefront", "door", "barrier", "chain", "edifici"],
+  "basso_sempre": ["pothole", "buca", "curb", "cordolo", "step", "manhole cover", "tombino"],
+  "h_alto_m": 0.50,
+  "margine_lato_m": {"vulnerabile": 0.80, "veicolo": 0.60, "bici": 0.50, "statico_alto": 0.30, "statico_basso": 0.20, "segnaletica": 0.0},
+  "scanso_ammesso": {"vulnerabile": false, "veicolo": false, "bici": false, "statico_alto": false, "statico_basso": true, "segnaletica": false},
+  "scanso_alto_se_lato_libero_m": 1.8,
+  "_scanso_alto": "un ostacolo ALTO si scansa solo se dall'altro lato c'e' almeno questo spazio libero (auto parcheggiata in strada larga); altrimenti ci si ferma"
+ },
+
+ "previsione": {
+  "_cosa": "proietta bici e oggetti avanti di orizzonte_s (1-2 s, voce 01/12) a passi di dt_s, moto rettilineo uniforme relativo; collisione = distanza <= cuscinetto e sovrapposizione laterale con la sagoma + margine della classe",
+  "orizzonte_s": 2.0,
+  "dt_s": 0.1,
+  "cuscinetto_m": 0.5,
+  "v_lat_min_ms": 0.15
+ },
+
+ "confidenza": {
+  "_cosa": "bassa confidenza (seg o depth) nella zona critica = piu' prudente, MAI cieco (lezione 30/11 piano fisso). Isteresi su entra/esce. Allunga gli spazi di frenata e abbassa la v ammessa; non toglie mai una frenata.",
+  "bassa_entra": 0.45,
+  "bassa_esce": 0.60,
+  "fattore_v": 0.6,
+  "cuscinetto_extra_m": 0.5
+ },
+
+ "segnaletica": {
+  "_cosa": "stop line: fermarsi prima della linea, fermi almeno fermo_s, poi la stessa linea si ignora per ignora_s (A7). Strisce: CAUTIOUS entro strisce_entro_m.",
+  "stop_fermo_s": 2.0,
+  "stop_ignora_s": 10.0,
+  "stop_davanti_m": 0.3,
+  "strisce_entro_m": 8.0
+ },
+
+ "progresso": {
+  "_cosa": "progresso minimo (voce 01/12): in uno stato non normale con una minaccia, se in finestra_s si avanza meno di avanzamento_min_m -> prova a scansare se ammesso, altrimenti BLOCKED (stop + segnalazione). Fermi con ostacolo che non si scansa per blocco_fermo_s -> BLOCKED.",
+  "finestra_s": 8.0,
+  "avanzamento_min_m": 1.0,
+  "blocco_fermo_s": 5.0,
+  "v_fermo_ms": 0.1
+ },
+
+ "rate": {
+  "_cosa": "rate limit (voce 01/12): non solo limiti assoluti. v_obiettivo sale al massimo di accel_ms2; la decel richiesta cambia al massimo di jerk_ms3 (salvo ENTRATA in EMERGENZA: chiude subito, come oggi avoid); sterzo bias a max sterzo_dps (15 gradi/s = sterzo approvato 09/11), mai oltre sterzo_max_deg.",
+  "accel_ms2": 0.5,
+  "jerk_ms3": 3.0,
+  "sterzo_dps": 15.0,
+  "sterzo_max_deg": 12.0,
+  "deg_per_m": 8.0
+ },
+
+ "recovery": {
+  "_cosa": "dopo EMERGENZA/STOP/SCANSO o dopo perdita di corridoio (cieco): durata minima a velocita' ridotta prima di tornare normale",
+  "durata_s": 2.0
+ },
+
+ "v_min_ms": 0.03,
+ "_v_min": "REGOLA FERREA 30/11: frena per evitare la collisione da 0,1 km/h (0,03 m/s)"
+}
