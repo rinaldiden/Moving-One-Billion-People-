@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""etichetta_sam3.py — ETICHETTE del modello Pi con SAM 3 a frasi, per OGGETTI e SFONDO (niente Mapillary, Daniele 01/12).
+
+Per ogni ritaglio del dataset corridoio (hr/, risoluzione nativa) SAM 3 riceve TUTTE le frasi di classi_pi.json
+(una sola passata dell'encoder, poi le frasi). Ogni maschera diventa pixel della sua classe (indice stabile del modello Pi).
+Pittura (l'ultimo vince): superfici grandi -> cose in ordine di confidenza crescente -> segnaletica a terra, che puo'
+coprire SOLO strada/strisce/marciapiede/nulla (mai un oggetto).
+Soglie come seg_sam3_001.py (L1.classi v2): sicuro >=0.70, basso 0.45-0.70 (tenuto), ignoto <0.45 -> pixel 255 (ignora)
+se nessun'altra classe sicura li copre; cancello/recinzione sotto 0.90 = ignoto. Pezzo di bici davanti (ego) = 255.
+Decisioni di Daniele applicate (decisioni_daniele.jsonl, classi.json):
+  - frecce a terra NON sono stop: linea di stop sovrapposta a una freccia -> freccia (e caso dubbio registrato);
+  - linea di stop = banda TRASVERSALE (forma come linea_stop.py: angolo <=18 gradi, lunga e sottile), altrimenti diventa
+    'road marking' e si registra il dubbio;
+  - porta dentro un'auto/furgone = porta dell'auto -> tolta (f3690 26/11);
+  - insegne: nessuna classe; archi = contesto; lampioni a lato = classe propria; vetrate = classe propria (distanza a valle).
+Uscite (locali): _dataset_corridoio/lab/<...>.png (uint8, id classe, 255 = ignora) alla risoluzione di img/,
+                 _dataset_corridoio/sam3_index.jsonl (per immagine: rilevamenti, dubbi, frazione di strada).
+Riprende da dove era rimasto. Uso:
+  ~/.asmile_depth_venv/bin/python training/segmentation/modello_pi/etichetta_sam3.py [--max N] [--logger-ogni 2]
+"""
+import argparse, csv, gc, json, os, sys, time
+import numpy as np, cv2
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+OUT = os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")
+MANIFEST = os.path.join(HERE, "..", "dataset_corridoio", "manifest.csv")
+CL = json.load(open(os.path.join(HERE, "classi_pi.json")))["classi"]
+MODELS = os.path.expanduser("~/.asmile_seg_models")
+
+PROMPTS, P2ID = [], []
+for v in CL:
+    for p in v["prompt"]:
+        PROMPTS.append(p); P2ID.append(v["id"])
+ID = {v["chiave"].split(":", 1)[1]: v["id"] for v in CL}
+SUPERFICI = [ID[k] for k in ("cielo", "edifici", "muri", "alberi", "prato", "ringhiera", "strada", "marciapiede", "cordolo",
+                             "strisce", "tombino", "linee_stradali", "veicolo")]
+SEGNALETICA = [ID["road marking"], ID["arrow road marking"], ID["stop line"]]   # ordine di pittura: stop per ultimo
+SOTTO_SEGNALETICA = {ID["strada"], ID["strisce"], ID["marciapiede"], ID["tombino"], ID["linee_stradali"], ID["road marking"], 255}
+GF = {ID["gate"]: 0.90, ID["fence"]: 0.90}
+EGO_LIKE = {ID[k] for k in ("pole", "bollard", "barrier", "traffic sign", "traffic light", "traffic cone")}
+VEICOLI = {ID[k] for k in ("car", "van", "truck", "bus", "tractor", "veicolo")}
+VETRO = {ID[k] for k in ("glass door", "shop window", "glass storefront")}
+MACRO = {v["id"]: v["macro"] for v in CL}
+CONF_LOW, CONF_SURE = 0.45, 0.70
+
+
+def forma_stop(mask):
+    """True se la maschera e' una banda trasversale lunga e sottile (come linee_stop in seg_teacher_student.py)."""
+    m = mask.astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    h, w = m.shape
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] < 0.0003 * h * w:
+            continue
+        pts = np.column_stack(np.nonzero(lab == i)[::-1]).astype(np.float32)
+        (cx, cy), (a, b), ang = cv2.minAreaRect(pts)
+        L, T = max(a, b), max(1.0, min(a, b))
+        ang = (((ang + 90 if a < b else ang) + 90) % 180) - 90
+        if abs(ang) <= 18 and L >= 0.12 * w and L / T >= 4.0:
+            return True
+    return False
+
+
+def etichetta(pred, img):
+    h, w = img.shape[:2]
+    pred.set_image(cv2.cvtColor(img, cv2.COLOR_GRAY2BGR))
+    res = pred(text=PROMPTS)[0]
+    pred.reset_image()
+    dets = []
+    if res is not None and res.boxes is not None and len(res.boxes):
+        boxes, cls, conf = res.boxes.xyxy.tolist(), res.boxes.cls.int().tolist(), res.boxes.conf.tolist()
+        md = res.masks.data.cpu().numpy() if res.masks is not None else None
+        lap = cv2.Laplacian(img, cv2.CV_32F); sh = float(lap.var()) + 1e-6
+        for k, (b, ci, cf) in enumerate(zip(boxes, cls, conf)):
+            cid = P2ID[ci]
+            mk = cv2.resize(md[k].astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST) > 0 if md is not None else None
+            if mk is None or not mk.any():
+                continue
+            ego = (cid in EGO_LIKE and b[3] >= h - 4 and (b[3] - b[1]) > 0.55 * h and (b[2] - b[0]) < 0.35 * w
+                   and float(lap[mk].var()) < 0.3 * sh)
+            sicuro = cf >= GF.get(cid, CONF_LOW)
+            dets.append(dict(id=cid, conf=float(cf), box=[int(v) for v in b], mask=mk, ego=ego, sicuro=sicuro))
+    return dets
+
+
+def dipingi(dets, h, w):
+    lab = np.full((h, w), 255, np.uint8)
+    dubbi, note = [], []
+    # regole di Daniele prima della pittura
+    auto = [d for d in dets if d["id"] in VEICOLI and d["sicuro"]]
+    for d in dets:
+        if d["id"] == ID["door"] and any((d["mask"] & a["mask"]).sum() > 0.5 * d["mask"].sum() for a in auto):
+            d["sicuro"] = False; d["tolta"] = "porta dell'auto (Daniele 26/11)"
+    frecce = [d for d in dets if d["id"] == ID["arrow road marking"] and d["sicuro"]]
+    for d in dets:
+        if d["id"] != ID["stop line"] or not d["sicuro"]:
+            continue
+        if any((d["mask"] & f["mask"]).sum() > 0.3 * d["mask"].sum() for f in frecce):
+            d["sicuro"] = False; d["tolta"] = "freccia, non stop (Daniele 26/11)"
+            dubbi.append(dict(tipo="stop_su_freccia", conf=round(d["conf"], 2), box=d["box"]))
+        elif not forma_stop(d["mask"]):
+            d["id"] = ID["road marking"]; d["tolta"] = "forma non trasversale -> segnaletica"
+            dubbi.append(dict(tipo="stop_forma", conf=round(d["conf"], 2), box=d["box"]))
+        elif d["conf"] < CONF_SURE:
+            dubbi.append(dict(tipo="stop_incerto", conf=round(d["conf"], 2), box=d["box"]))
+    # pittura
+    sup = sorted([d for d in dets if d["sicuro"] and not d["ego"] and d["id"] in SUPERFICI], key=lambda d: (SUPERFICI.index(d["id"]), d["conf"]))
+    cose = sorted([d for d in dets if d["sicuro"] and not d["ego"] and d["id"] not in SUPERFICI and d["id"] not in SEGNALETICA], key=lambda d: d["conf"])
+    seg = sorted([d for d in dets if d["sicuro"] and not d["ego"] and d["id"] in SEGNALETICA], key=lambda d: (SEGNALETICA.index(d["id"]), d["conf"]))
+    for d in sup + cose:
+        lab[d["mask"]] = d["id"]
+    for d in seg:
+        ok = d["mask"] & np.isin(lab, list(SOTTO_SEGNALETICA))
+        lab[ok] = d["id"]
+    for d in dets:                                  # ego e incerti: 255 dove nessuna classe sicura
+        if d["ego"]:
+            lab[d["mask"]] = 255
+    # conflitti fra macro diverse (due cose sicure sullo stesso posto)
+    for i, a in enumerate(cose):
+        for b in cose[i + 1:]:
+            if MACRO[a["id"]] == MACRO[b["id"]]:
+                continue
+            inter = (a["mask"] & b["mask"]).sum()
+            if inter > 0.5 * min(a["mask"].sum(), b["mask"].sum()):
+                dubbi.append(dict(tipo="conflitto", classi=[a["id"], b["id"]], conf=[round(a["conf"], 2), round(b["conf"], 2)], box=b["box"]))
+    for d in dets:
+        if d["id"] in VETRO and CONF_LOW <= d["conf"] < CONF_SURE:
+            dubbi.append(dict(tipo="vetro_incerto", id=d["id"], conf=round(d["conf"], 2), box=d["box"]))
+        if d["id"] == ID["cordolo"] and CONF_LOW <= d["conf"] < 0.6:
+            dubbi.append(dict(tipo="cordolo_incerto", conf=round(d["conf"], 2), box=d["box"]))
+    curbs = [d for d in dets if d["id"] == ID["cordolo"] and d["sicuro"]]
+    steps = [d for d in dets if d["id"] == ID["step"] and d["sicuro"]]
+    for a in curbs:
+        for b in steps:
+            if (a["mask"] & b["mask"]).sum() > 0.5 * min(a["mask"].sum(), b["mask"].sum()):
+                dubbi.append(dict(tipo="cordolo_o_gradino", conf=[round(a["conf"], 2), round(b["conf"], 2)], box=b["box"]))
+    return lab, dubbi
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--max", type=int, default=10 ** 9); ap.add_argument("--logger-ogni", type=int, default=2)
+    ap.add_argument("--device", default="mps")
+    a = ap.parse_args()
+    rows = list(csv.DictReader(open(MANIFEST)))
+    sel = [r for r in rows if r["unita"] == "asmile-001"]
+    lg = [r for r in rows if r["unita"] != "asmile-001"]
+    sel += lg[::a.logger_ogni]
+    idx_path = os.path.join(OUT, "sam3_index.jsonl")
+    done = set()
+    if os.path.exists(idx_path):
+        done = {json.loads(l)["file"] for l in open(idx_path)}
+    # ordine a passate (1 su 4 di ogni sessione, poi le altre): si puo' allenare su un sottoinsieme gia' bilanciato
+    pos = {}
+    for r in sel:
+        k = (r["unita"], r["sessione"]); r["_k"] = pos.get(k, 0); pos[k] = r["_k"] + 1
+    sel.sort(key=lambda r: (r["_k"] % 4, r["unita"] != "asmile-001", r["sessione"], r["_k"]))
+    todo = [r for r in sel if r["file"] not in done][:a.max]
+    print(f"{len(sel)} scelte, {len(done)} gia' fatte, {len(todo)} da fare; {len(PROMPTS)} frasi", flush=True)
+    from ultralytics.models.sam import SAM3SemanticPredictor
+    import torch
+    pred = SAM3SemanticPredictor(overrides=dict(conf=0.30, task="segment", mode="predict", model=os.path.join(MODELS, "sam3.pt"),
+                                                device=a.device, verbose=False, save=False, show=False))
+    fo = open(idx_path, "a"); t0 = time.time()
+    for n, r in enumerate(todo, 1):
+        hr = os.path.join(OUT, "hr", r["file"].split(os.sep, 1)[1])[:-4] + ".jpg"
+        img = cv2.imread(hr, 0); lo = cv2.imread(os.path.join(OUT, r["file"]), 0)
+        if img is None or lo is None:
+            continue
+        tt = time.time(); dets = etichetta(pred, img); dt = time.time() - tt
+        lab, dubbi = dipingi(dets, *img.shape)
+        lab_lo = cv2.resize(lab, (lo.shape[1], lo.shape[0]), interpolation=cv2.INTER_NEAREST)
+        lp = os.path.join(OUT, "lab", r["file"].split(os.sep, 1)[1]); os.makedirs(os.path.dirname(lp), exist_ok=True)
+        cv2.imwrite(lp, lab_lo)
+        cnt = np.bincount(lab_lo.ravel(), minlength=256)
+        strada = float(cnt[[ID["strada"], ID["strisce"], ID["marciapiede"], ID["tombino"], ID["linee_stradali"], ID["road marking"],
+                            ID["stop line"], ID["arrow road marking"], ID["cordolo"]]].sum() / lab_lo.size)
+        rec = dict(file=r["file"], unita=r["unita"], sessione=r["sessione"], frame=int(r["frame"]), sam3_s=round(dt, 2),
+                   n_det=len(dets), ignora=round(float(cnt[255] / lab_lo.size), 3), frazione_strada=round(strada, 3),
+                   det=[dict(id=d["id"], conf=round(d["conf"], 3), box=d["box"], sicuro=bool(d["sicuro"]), ego=bool(d["ego"]),
+                             **({"tolta": d["tolta"]} if "tolta" in d else {})) for d in dets],
+                   pixel={int(k): int(cnt[k]) for k in np.nonzero(cnt[:255])[0]}, dubbi=dubbi)
+        fo.write(json.dumps(rec) + "\n"); fo.flush()
+        if n % 25 == 0:
+            gc.collect(); torch.mps.empty_cache()
+            el = time.time() - t0
+            print(f"{n}/{len(todo)}  {el / n:.2f} s/img  restano {(len(todo) - n) * el / n / 3600:.1f} h", flush=True)
+    print("FATTO", len(todo), "in", round(time.time() - t0), "s")
+
+
+if __name__ == "__main__":
+    main()

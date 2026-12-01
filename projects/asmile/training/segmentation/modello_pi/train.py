@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""train.py — allena il modello di segmentazione del Pi (DDRNet-23-slim o PIDNet-S) sul dataset corridoio, sul Mac (MPS).
+
+Dati: ritagli 512x288 (dataset_corridoio/manifest.csv) + etichette SAM 3 (etichetta_sam3.py, indice classi_pi.json, 255 = ignora).
+Risoluzione: --w/--h (default 512x288; domani forse 384x224 dopo la misura sul Pi): immagini e etichette vengono
+ridimensionate al volo, nessun dato da rifare.
+Divisione per SESSIONE, mai per fotogramma: split.json (in git) fissato alla prima esecuzione e poi riusato
+(val ~10%, prova ~15% delle immagini #001; per i logger stessa regola). Frame senza strada visibile (<5% di
+strada/marciapiede/segnaletica nelle etichette) esclusi: logger portato a mano, officina, muro davanti.
+Perdita: cross-entropy pesata (radice della frequenza inversa, 0,3-10) + testa ausiliaria 0,4; PIDNet anche la testa dei
+bordi (BCE sui bordi delle etichette). SGD 0,01 poly come gli autori. Augment: scala 0,75-1,5 + ritaglio, specchio,
+luminosita'/contrasto/gamma forti, rumore, sfocatura da moto, rotazione +-5 gradi. Niente mosaic.
+Metriche (metriche.py): IoU per classe su tutte le classi e sulle 12 macro di avoid, ritaglio intero e solo corridoio+margine.
+Allungare le classi: rilancia classi_pi.py, poi train.py --da <pesi vecchi>.pt (copia le classi vecchie, fine-tuning).
+Uso: ~/.asmile_depth_venv/bin/python training/segmentation/modello_pi/train.py --rete ddrnet23slim [--w 384 --h 224] [--epoche 80]
+"""
+import argparse, csv, json, math, os, random, sys, time
+import numpy as np, cv2, torch
+import torch.nn.functional as F
+from torch.utils.data import Dataset, DataLoader
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, HERE)
+from reti import RETI, allunga_testa  # noqa: E402
+import metriche  # noqa: E402
+
+D = os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")
+CL = json.load(open(os.path.join(HERE, "classi_pi.json")))["classi"]
+NC = len(CL)
+SPLIT = os.path.join(HERE, "split.json")
+STRADA_IDS = [v["id"] for v in CL if v["macro"] in ("strada", "marciapiede_cordolo", "linee", "linea_stop", "strisce")]
+PESI_IMAGENET = os.path.expanduser("~/.asmile_seg_models/pretrained_imagenet/DDRNet23s_imagenet.pth")
+
+
+def carica_indice(min_strada):
+    idx = [json.loads(l) for l in open(os.path.join(D, "sam3_index.jsonl"))]
+    seen, out = set(), []
+    for r in idx:
+        if r["file"] in seen or not os.path.exists(os.path.join(D, "lab", r["file"].split(os.sep, 1)[1])):
+            continue
+        seen.add(r["file"])
+        strada = sum(r["pixel"].get(str(i), 0) for i in STRADA_IDS) / (512 * 288)
+        r["_strada"] = strada
+        if strada >= min_strada:
+            out.append(r)
+    return idx, out
+
+
+def fai_split(rows):
+    """Sessioni intere: per unita', ordinate per nome, ogni ~7a sessione alla prova e la successiva alla val, finche'
+    prova ~15% e val ~10% delle immagini. Deterministico; scritto in split.json e poi sempre riusato."""
+    sp = {"prova": [], "val": [], "regola": "sessioni intere, mai fotogrammi; prova ~15%, val ~10% delle immagini per unita'"}
+    for u in sorted({r["unita"] for r in rows}):
+        cnt = {}
+        for r in rows:
+            if r["unita"] == u:
+                cnt[r["sessione"]] = cnt.get(r["sessione"], 0) + 1
+        tot = sum(cnt.values()); ses = sorted(cnt, key=lambda s: (-cnt[s], s))
+        rng = random.Random(7); rng.shuffle(ses)
+        p = v = 0
+        for s in ses:
+            if p < 0.15 * tot and cnt[s] <= 0.2 * tot:
+                sp["prova"].append(s); p += cnt[s]
+            elif v < 0.10 * tot and cnt[s] <= 0.15 * tot:
+                sp["val"].append(s); v += cnt[s]
+    json.dump(sp, open(SPLIT, "w"), indent=1)
+    return sp
+
+
+class DS(Dataset):
+    def __init__(self, rows, w, h, aug):
+        self.rows, self.w, self.h, self.aug = rows, w, h, aug
+
+    def __len__(self):
+        return len(self.rows)
+
+    def __getitem__(self, i):
+        r = self.rows[i]
+        img = cv2.imread(os.path.join(D, r["file"]), 0)
+        lab = cv2.imread(os.path.join(D, "lab", r["file"].split(os.sep, 1)[1]), 0)
+        if self.aug:
+            img, lab = augment(img, lab)
+        if img.shape[1] != self.w or img.shape[0] != self.h:
+            img = cv2.resize(img, (self.w, self.h), interpolation=cv2.INTER_AREA)
+            lab = cv2.resize(lab, (self.w, self.h), interpolation=cv2.INTER_NEAREST)
+        return torch.from_numpy(img.astype(np.float32))[None], torch.from_numpy(lab.astype(np.int64))
+
+
+def augment(img, lab):
+    h, w = img.shape
+    s = random.uniform(0.75, 1.5); a = random.uniform(-5, 5)
+    M = cv2.getRotationMatrix2D((w / 2, h / 2), a, s)
+    M[0, 2] += random.uniform(-0.1, 0.1) * w; M[1, 2] += random.uniform(-0.08, 0.08) * h
+    img = cv2.warpAffine(img, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    lab = cv2.warpAffine(lab, M, (w, h), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=255)
+    if random.random() < 0.5:
+        img, lab = img[:, ::-1].copy(), lab[:, ::-1].copy()
+    f = img.astype(np.float32) / 255
+    f = np.clip(f ** random.uniform(0.6, 1.6), 0, 1)
+    f = np.clip((f - 0.5) * random.uniform(0.6, 1.4) + 0.5 + random.uniform(-0.25, 0.25), 0, 1)
+    if random.random() < 0.3:
+        k = random.choice([3, 5, 7, 9]); ker = np.zeros((k, k), np.float32)
+        ker[k // 2, :] = 1 / k if random.random() < 0.5 else 0
+        if ker.sum() == 0:
+            ker[:, k // 2] = 1 / k
+        f = cv2.filter2D(f, -1, ker)
+    if random.random() < 0.5:
+        f = f + np.random.normal(0, random.uniform(0.005, 0.03), f.shape).astype(np.float32)
+    return (np.clip(f, 0, 1) * 255).astype(np.uint8), lab
+
+
+def bordi(lab):
+    """Mappa dei bordi (1 dove la classe cambia) per la testa D di PIDNet."""
+    l = lab.clone(); l[l == 255] = NC
+    e = torch.zeros_like(l, dtype=torch.float32)
+    e[:, 1:, :] += (l[:, 1:, :] != l[:, :-1, :]).float(); e[:, :, 1:] += (l[:, :, 1:] != l[:, :, :-1]).float()
+    e = (F.max_pool2d(e[:, None], 3, 1, 1)[:, 0] > 0).float()
+    return e
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rete", default="ddrnet23slim", choices=list(RETI)); ap.add_argument("--w", type=int, default=512); ap.add_argument("--h", type=int, default=288)
+    ap.add_argument("--epoche", type=int, default=80); ap.add_argument("--batch", type=int, default=16); ap.add_argument("--lr", type=float, default=0.01)
+    ap.add_argument("--min-strada", type=float, default=0.05); ap.add_argument("--da", default=None, help="pesi vecchi per fine-tuning (classi allungate)")
+    ap.add_argument("--no-imagenet", action="store_true"); ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--out", default=os.path.expanduser("~/.asmile_seg_models/pi/runs")); ap.add_argument("--tag", default="")
+    ap.add_argument("--val-ogni", type=int, default=4); ap.add_argument("--solo-unita", default=None)
+    a = ap.parse_args()
+    torch.manual_seed(0); random.seed(0); np.random.seed(0)
+    idx, rows = carica_indice(a.min_strada)
+    if a.solo_unita:
+        rows = [r for r in rows if r["unita"] == a.solo_unita]
+    sp = json.load(open(SPLIT)) if os.path.exists(SPLIT) else fai_split(rows)
+    tr = [r for r in rows if r["sessione"] not in sp["prova"] and r["sessione"] not in sp["val"]]
+    va = [r for r in rows if r["sessione"] in sp["val"]]
+    te = [r for r in rows if r["sessione"] in sp["prova"]]
+    nome = f"{a.rete}_{a.w}x{a.h}{('_' + a.tag) if a.tag else ''}"
+    od = os.path.join(a.out, nome); os.makedirs(od, exist_ok=True)
+    print(f"{nome}: etichettate {len(idx)}, con strada {len(rows)}; train {len(tr)} val {len(va)} prova {len(te)}", flush=True)
+    # pesi delle classi dalla frequenza dei pixel nel train
+    px = np.zeros(NC)
+    for r in tr:
+        for k, v in r["pixel"].items():
+            px[int(k)] += v
+    fr = px / px.sum(); med = np.median(fr[fr > 0])
+    wcl = np.where(fr > 0, np.clip(np.sqrt(med / np.maximum(fr, 1e-12)), 0.3, 10.0), 1.0)
+    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    net = RETI[a.rete](NC)
+    info = {}
+    if a.da:
+        sd = torch.load(a.da, map_location="cpu", weights_only=False); sd = sd.get("modello", sd)
+        allunga_testa(net, sd, NC); info["init"] = f"fine-tuning da {a.da}"
+    elif a.rete == "ddrnet23slim" and not a.no_imagenet:
+        n, t = net.carica_imagenet(PESI_IMAGENET); info["init"] = f"ImageNet-1k ufficiale DDRNet ({n}/{t} tensori, tronco intero)"
+    else:
+        info["init"] = "da zero (pesi ImageNet di PIDNet-S non scaricabili: link Google Drive morto, 01/12)"
+    print(info["init"], flush=True)
+    net.to(dev)
+    wt = torch.tensor(wcl, dtype=torch.float32, device=dev)
+    opt = torch.optim.SGD(net.parameters(), lr=a.lr, momentum=0.9, weight_decay=5e-4, nesterov=False)
+    dl = DataLoader(DS(tr, a.w, a.h, True), batch_size=a.batch, shuffle=True, num_workers=a.workers, drop_last=True, persistent_workers=True)
+    it_tot = a.epoche * len(dl); it = 0; best = (-1, -1); storia = []
+    t0 = time.time()
+    for ep in range(1, a.epoche + 1):
+        net.train(); tl = 0
+        for x, y in dl:
+            x, y = x.to(dev), y.to(dev)
+            lr = a.lr * (1 - it / it_tot) ** 0.9
+            for g in opt.param_groups:
+                g["lr"] = lr
+            outs = net(x)
+            loss = 0
+            for j, o in enumerate(outs[:2]):
+                o = F.interpolate(o, size=y.shape[-2:], mode="bilinear", align_corners=False)
+                loss = loss + (1.0 if j == 0 else 0.4) * F.cross_entropy(o, y, weight=wt, ignore_index=255)
+            if len(outs) == 3:
+                e = bordi(y); o = F.interpolate(outs[2], size=y.shape[-2:], mode="bilinear", align_corners=False)[:, 0]
+                valid = (y != 255).float()
+                pw = torch.clamp((1 - e).sum() / e.sum().clamp(min=1), max=20)
+                loss = loss + 1.0 * (F.binary_cross_entropy_with_logits(o, e, pos_weight=pw, reduction="none") * valid).mean()
+            opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+            tl += float(loss); it += 1
+        msg = f"ep {ep}/{a.epoche} loss {tl / len(dl):.3f} lr {lr:.4f} {(time.time() - t0) / 60:.1f} min"
+        if ep % a.val_ogni == 0 or ep == a.epoche:
+            m = metriche.valuta(net, va, a.w, a.h, dev, D, CL)
+            msg += f"  val mIoU {m['miou_presenti']:.3f} (macro {m['macro']['miou_presenti']:.3f})"
+            storia.append(dict(ep=ep, loss=tl / len(dl), val_miou=m["miou_presenti"], val_macro=m["macro"]["miou_presenti"]))
+            if m["miou_presenti"] > best[0]:
+                best = (m["miou_presenti"], ep)
+                torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": ep}, os.path.join(od, "migliore.pt"))
+        print(msg, flush=True)
+    torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": a.epoche}, os.path.join(od, "ultimo.pt"))
+    sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
+    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
+               n_prova=len(te), split=sp, storia=storia, minuti=round((time.time() - t0) / 60, 1),
+               pesi_classi=[round(float(v), 3) for v in wcl],
+               esempi_train={int(i): dict(px=int(px[i]), immagini=sum(1 for r in tr if str(i) in r["pixel"])) for i in range(NC)})
+    for u in sorted({r["unita"] for r in te}):
+        ris[f"prova_{u}"] = metriche.valuta(net, [r for r in te if r["unita"] == u], a.w, a.h, dev, D, CL, corridoio=True)
+    json.dump(ris, open(os.path.join(od, "risultati.json"), "w"), indent=1)
+    print(json.dumps({k: ris[k] for k in ("rete", "epoca_migliore", "val_miou", "minuti")}))
+    for u in sorted({r["unita"] for r in te}):
+        p = ris[f"prova_{u}"]
+        print(f"PROVA {u}: mIoU {p['miou_presenti']:.3f}  corridoio {p['corridoio']['miou_presenti']:.3f}  macro {p['macro']['miou_presenti']:.3f}")
+
+
+if __name__ == "__main__":
+    main()
