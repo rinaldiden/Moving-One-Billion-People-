@@ -129,12 +129,48 @@ def valuta(net, rows, dev, zona):
                                pericolosi=pericolosi, pericolosi_frazione=round(pericolosi / max(1, len(c)), 4)))
 
 
+def TD_feature(base, x):
+    """feature 1/8 (x + x_) di una DDRNet23Slim qualsiasi (stessa strada di DDRNetDistanza.feature)."""
+    return DDRNetDistanza.feature(type("_", (), {"base": base})(), x)
+
+
+class SoloSeg(nn.Module):
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x):
+        return self.net(x)[0]
+
+
+def valuta_seg(net, dev):
+    """IoU sul test fisso della segmentazione (stesse righe e metriche di train.py) e confronto col modello in uso."""
+    import train as T, metriche
+    _, righe = T.carica_indice(0.05); sp = json.load(open(T.SPLIT))
+    te = [r for r in righe if r["sessione"] in sp["prova"] and r["unita"] == "asmile-001"]
+    m = metriche.valuta(SoloSeg(net).eval(), te, 512, 288, dev, T.D, T.CL, corridoio=True)
+    uso = json.load(open(os.path.join(open(os.path.expanduser("~/.asmile_seg_models/pi/IN_USO")).read().strip(), "risultati.json")))["prova_asmile-001"]
+    contano = ("persona", "linea_stop", "ostacolo", "strada", "veicolo", "marciapiede_cordolo")
+    cfr = {k: (uso["macro"]["per_classe"].get(k), m["macro"]["per_classe"].get(k)) for k in uso["macro"]["per_classe"]}
+    peggio = [k for k in contano if cfr.get(k, (None, None))[0] is not None and cfr[k][1] is not None and cfr[k][1] < cfr[k][0] - 0.03]
+    if m["macro"]["miou_presenti"] < uso["macro"]["miou_presenti"] - 0.02:
+        peggio.append("media macro")
+    return dict(media_macro=[uso["macro"]["miou_presenti"], m["macro"]["miou_presenti"]], macro=cfr, peggio=peggio,
+                verdetto="PEGGIO" if peggio else "UGUALE/MEGLIO")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--epoche", type=int, default=12); ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=0.01); ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--da", default=None, help="pesi del modello in uso (default ~/.asmile_seg_models/pi/IN_USO/migliore.pt)")
     ap.add_argument("--tag", default="distanza_A")
+    ap.add_argument("--fase", default="A", choices=["A", "B"],
+                    help="A = base congelata (seg identica); B = base sbloccata a lr bassa, seg tenuta uguale al modello in uso per "
+                         "distillazione (KL verso le classi del round2 congelato, niente etichette nuove) + controllo sul test fisso")
+    ap.add_argument("--lr-base", type=float, default=0.001); ap.add_argument("--peso-seg", type=float, default=1.0)
+    ap.add_argument("--perdita", default="berhu_q", choices=["berhu_q", "log"], help="log = L1 su log z (errore relativo uniforme)")
+    ap.add_argument("--da-testa", default=None, help="(fase B) checkpoint della fase A per partire con la testa gia' allenata")
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
     da = a.da or os.path.join(open(os.path.expanduser("~/.asmile_seg_models/pi/IN_USO")).read().strip(), "migliore.pt")
@@ -151,13 +187,25 @@ def main():
     base = RETI["ddrnet23slim"](NC)
     sd = torch.load(da, map_location="cpu", weights_only=False); base.load_state_dict(sd.get("modello", sd))
     net = DDRNetDistanza(base).to(dev)
-    for p in net.base.parameters():
-        p.requires_grad = False
+    if a.da_testa:
+        net.load_state_dict(torch.load(a.da_testa, map_location="cpu", weights_only=False)["modello"])
+    maestro = None
+    if a.fase == "A":
+        for p in net.base.parameters():
+            p.requires_grad = False
+    else:
+        import copy
+        maestro = copy.deepcopy(net.base).eval()
+        for p in maestro.parameters():
+            p.requires_grad = False
     sys.path.insert(0, os.path.join(ASM, "logger", "depth"))
     from stereo_common import Calib
     Rr = Calib.load(os.path.join(ASM, "logger", "depth", "calib_asmile-001.json")).rectify()
     zona = zona_corridoio(Rr["focal_px"], Rr["P1"][0, 2], Rr["P1"][1, 2])
-    opt = torch.optim.SGD(net.testa_dist.parameters(), lr=a.lr, momentum=0.9, weight_decay=5e-4)
+    gruppi = [{"params": net.testa_dist.parameters(), "lr0": a.lr}]
+    if a.fase == "B":
+        gruppi.append({"params": net.base.parameters(), "lr0": a.lr_base})
+    opt = torch.optim.SGD([dict(g, lr=g["lr0"]) for g in gruppi], lr=a.lr, momentum=0.9, weight_decay=5e-4)
     dl = DataLoader(DS(tr, True), batch_size=a.batch, shuffle=True, num_workers=a.workers, drop_last=True, persistent_workers=True)
     od = os.path.join(os.path.expanduser("~/.asmile_seg_models/pi/runs"), f"ddrnet23slim_512x288_{a.tag}"); os.makedirs(od, exist_ok=True)
     it_tot, it, best, storia, t0 = a.epoche * len(dl), 0, None, [], time.time()
@@ -166,26 +214,44 @@ def main():
         for x, z in dl:
             x, z = x.to(dev), z.to(dev)
             for g in opt.param_groups:
-                g["lr"] = a.lr * (1 - it / it_tot) ** 0.9
-            with torch.no_grad():
+                g["lr"] = g["lr0"] * (1 - it / it_tot) ** 0.9
+            if a.fase == "A":
+                with torch.no_grad():
+                    f = net.feature(x)
+            else:
                 f = net.feature(x)
             q = Q_MIN + (Q_MAX - Q_MIN) * torch.sigmoid(net.testa_dist(f))
             q = F.interpolate(q, size=z.shape[-2:], mode="bilinear", align_corners=False)[:, 0]
             m = z > 0
-            loss = berhu(q, torch.where(m, 1.0 / z.clamp(min=Z_MIN), torch.zeros_like(z)), m)
+            if a.perdita == "log":
+                loss = (torch.log(q[m]) + torch.log(z[m].clamp(min=Z_MIN))).abs().mean() if m.any() else q.sum() * 0
+            else:
+                loss = berhu(q, torch.where(m, 1.0 / z.clamp(min=Z_MIN), torch.zeros_like(z)), m)
+            if maestro is not None:                              # la segmentazione resta quella del modello in uso
+                with torch.no_grad():
+                    t_seg = maestro.final_layer(TD_feature(maestro, x))
+                s_seg = net.base.final_layer(f)
+                loss = loss + a.peso_seg * F.kl_div(F.log_softmax(s_seg, 1), F.softmax(t_seg, 1), reduction="batchmean") / (s_seg.shape[-1] * s_seg.shape[-2])
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); tl += float(loss.detach()); it += 1
         v = valuta(net, va, dev, zona) if va else {}
         storia.append(dict(ep=ep, loss=tl / len(dl), **v))
         print(f"ep {ep}/{a.epoche} loss {tl / len(dl):.4f} val {json.dumps(v)} {(time.time() - t0) / 60:.1f} min", flush=True)
         if v and (best is None or v["absrel"] < best[0]):
             best = (v["absrel"], ep)
-            torch.save({"modello": net.state_dict(), "da": da, "ep": ep, "fase": "A stop-gradient"}, os.path.join(od, "migliore.pt"))
+            torch.save({"modello": net.state_dict(), "da": da, "ep": ep, "fase": a.fase}, os.path.join(od, "migliore.pt"))
     sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
     prova = valuta(net, te, dev, zona)
-    ris = dict(fase="A: base congelata (seg identica al modello in uso), solo testa distanza", da=da, epoca_migliore=best[1] if best else None,
+    seg = None
+    if a.fase == "B":                                            # gate: la segmentazione sul test fisso non deve peggiorare
+        seg = valuta_seg(net, dev)
+    ris = dict(fase=("A: base congelata (seg identica al modello in uso), solo testa distanza" if a.fase == "A" else
+                     f"B: base sbloccata lr {a.lr_base}, seg distillata dal modello in uso (peso {a.peso_seg}), perdita {a.perdita}"),
+               segmentazione_prova_001=seg, da=da, epoca_migliore=best[1] if best else None,
                n_train=len(tr), n_val=len(va), n_prova=len(te), storia=storia, prova_asmile001=prova, minuti=round((time.time() - t0) / 60, 1))
     json.dump(ris, open(os.path.join(od, "risultati.json"), "w"), indent=1)
     print("PROVA #001:", json.dumps(prova), flush=True)
+    if seg:
+        print("SEGMENTAZIONE (test fisso):", seg["verdetto"], json.dumps(seg["media_macro"]), seg["peggio"], flush=True)
 
 
 if __name__ == "__main__":
