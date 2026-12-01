@@ -162,7 +162,7 @@ def pull_sessions(lg):
             byte = int(ssh(lg, f"du -sb {shlex.quote(remote)}").stdout.split()[0])
         except (ValueError, IndexError):
             byte = 0
-        if shutil.disk_usage(dest).free - byte < 15e9:
+        if shutil.disk_usage(dest).free - byte < float(os.environ.get("MARGINE_GB", "15")) * 1e9:   # 01/12: margine regolabile (una tantum)
             print(f"  {sess}: {byte/1e9:.1f} GB ma il Mac ha {shutil.disk_usage(dest).free/1e9:.1f} GB liberi: salto (resta sul Pi)")
             continue
         ok = True

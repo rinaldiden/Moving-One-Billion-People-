@@ -112,7 +112,8 @@ def main():
     w, h, nc, rete = sd["w"], sd["h"], sd["nc"], sd["rete"]
     net = RETI[rete](nc); net.load_state_dict(sd["modello"]); net.eval()
     m = ConArgmax(net).eval()
-    nome = f"asmile_seg_{rete}_{w}x{h}_{nc}cl"
+    giro = os.path.basename(os.path.dirname(os.path.abspath(ck))).split(f"{w}x{h}_", 1)[-1]   # 01/12: round2, agg_20261202...
+    nome = f"asmile_seg_{rete}_{w}x{h}_{nc}cl" + ("" if giro == "round1" else "_" + giro)      # round1 tiene il nome di prima
     os.makedirs(OUTD, exist_ok=True)
     fp32 = os.path.join(OUTD, nome + "_fp32.onnx")
     x = torch.rand(1, 1, h, w) * 255

@@ -195,6 +195,9 @@ def main():
     sel.sort(key=lambda r: (r["_k"] % 4, r["unita"] != "asmile-001", r["sessione"], r["_k"]))
     todo = [r for r in sel if r["file"] not in done][:a.max]
     print(f"{len(sel)} scelte, {len(done)} gia' fatte, {len(todo)} da fare; {len(PROMPTS)} frasi", flush=True)
+    import fcntl                                  # SAM 3: UN processo alla volta sul Mac (01/12: due insieme = scambio 28 GB, Mac piantato)
+    _lk = open(os.path.join(ASM, "training", "perception_pipeline", "coda_maestro", ".lock"), "w")   # stesso lucchetto di maestro_auto/ombra
+    print("aspetto il lucchetto SAM 3 (coda_maestro/.lock)...", flush=True); fcntl.flock(_lk, fcntl.LOCK_EX)
     from ultralytics.models.sam import SAM3SemanticPredictor
     import torch
     pred = SAM3SemanticPredictor(overrides=dict(conf=0.30, task="segment", mode="predict", model=os.path.join(MODELS, "sam3.pt"),

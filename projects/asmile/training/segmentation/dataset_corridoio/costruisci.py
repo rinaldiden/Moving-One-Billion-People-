@@ -23,6 +23,8 @@ Uscite: immagini PNG grigie in asmile-loggers/_dataset_corridoio/img/<unita>/<se
         stesso ritaglio a risoluzione nativa in hr/ (JPEG, per SAM 3),
         corridoi.jsonl accanto, e training/segmentation/dataset_corridoio/manifest.csv (in git).
 Uso: ~/.asmile_depth_venv/bin/python training/segmentation/dataset_corridoio/costruisci.py [--solo-inventario] [--w 512 --h 288]
+     --solo-nuove (01/12, aggiornamenti dai giri nuovi): aggiunge in coda SOLO le sessioni che non sono gia' nel manifest, senza
+     riscrivere niente (i video vecchi vanno su TeraBox e spariscono dal Mac: rifare da zero perderebbe le loro righe e gli extra_stop)
 """
 import argparse, csv, datetime, glob, json, math, os, subprocess, sys, time
 import numpy as np, cv2
@@ -307,27 +309,40 @@ CAMPI = ["unita", "sessione", "frame", "t_ms", "file", "sorgente_corridoio", "v_
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--w", type=int, default=512); ap.add_argument("--h", type=int, default=288)
     ap.add_argument("--solo-inventario", action="store_true"); ap.add_argument("--no-logger", action="store_true")
+    ap.add_argument("--solo-nuove", action="store_true", help="solo sessioni non ancora nel manifest, in coda, senza riscrivere")
     a = ap.parse_args()
     t0 = time.time(); sidx = sensori_001(); SIDX.extend(sidx); print(f"indice sensori: {len(sidx)} file in {time.time() - t0:.0f} s", flush=True)
     inv = inventario_001(sidx)
+    gia = set()
+    if a.solo_nuove and os.path.exists(MANIFEST):
+        gia = {r["sessione"] for r in csv.DictReader(open(MANIFEST))}
+        vecchie = {r["sessione"]: r for r in csv.DictReader(open(INVENTARIO))} if os.path.exists(INVENTARIO) else {}
+        vecchie.update({r["sessione"]: r for r in inv}); inv_tutto = list(vecchie.values())   # inventario: vecchie + nuove
     with open(INVENTARIO, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(inv[0].keys())); w.writeheader(); w.writerows(inv)
+        w = csv.DictWriter(fh, fieldnames=list(inv[0].keys()), extrasaction="ignore"); w.writeheader()
+        w.writerows(inv_tutto if a.solo_nuove and os.path.exists(MANIFEST) else inv)
     for r in inv:
         print(r["sessione"], r["n_frame"], r["wall_inizio"], os.path.basename(r["sensori"]), r["esito"])
     if a.solo_inventario:
         return
     os.makedirs(OUT, exist_ok=True)
-    with open(MANIFEST, "w", newline="") as fm, open(os.path.join(OUT, "corridoi.jsonl"), "w") as fc:
-        wm = csv.DictWriter(fm, fieldnames=CAMPI); wm.writeheader()
+    modo = "a" if gia else "w"
+    with open(MANIFEST, modo, newline="") as fm, open(os.path.join(OUT, "corridoi.jsonl"), modo) as fc:
+        wm = csv.DictWriter(fm, fieldnames=CAMPI)
+        if not gia:
+            wm.writeheader()
         n001 = 0
         for r in inv:
-            if r["esito"] != "ok":
+            if r["esito"] != "ok" or r["sessione"] in gia:
                 continue
             n = campiona_001(r, a.w, a.h, wm, fc, n001); n001 += n; fm.flush(); fc.flush()
             print(f"#001 {r['sessione']}: {n} immagini (tot {n001})", flush=True)
         nl = 0
         if not a.no_logger:
             for p, fr in clip_logger02():
+                ses = os.path.relpath(p, LOGS).replace(os.sep, "__")[:-5]
+                if gia and "__".join(ses.split("__")[:-1]) + "__" + "_".join(os.path.basename(p).split("_")[:3]) in gia:
+                    continue
                 n = campiona_logger02(p, fr, a.w, a.h, wm, fc); nl += n; fm.flush()
                 print(f"logger02 {os.path.relpath(p, LOGS)}: {n} (tot {nl})", flush=True)
     print(f"FATTO: #001 {n001} immagini, logger02 {nl}, in {time.time() - t0:.0f} s")
