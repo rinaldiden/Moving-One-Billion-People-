@@ -30,7 +30,7 @@ class Policy:
     def __init__(self, P):
         self.P = P
         self.stato, self.t_entrata, self.t_cond = "NORMAL_CRUISE", None, None
-        self.f = dict(stretto=False, rischio=False, bassa_conf=False, collasso=False)
+        self.f = dict(stretto=False, rischio=False, bassa_conf=False, collasso=False, lontano=False)
         self.t_prec, self.s = None, 0.0
         self.v_ob, self.a, self.sterzo = None, 0.0, 0.0
         self.prog = deque()                        # (t, s) in stati non normali con minaccia
@@ -61,6 +61,9 @@ class Policy:
         crit = sc["critico"]
         vr = R.v_rel(crit, v) if crit else v
         se, sf = R.spazio(vr, pr["emergenza"], extra), R.spazio(vr, pr["frenata"], extra)
+        Rk = P["rischio"]
+        self.f["lontano"] = R.isteresi(self.f["lontano"], (crit["d"] / sf) if crit else None,
+                                       Rk["lontano_entra_x_sf"], Rk["lontano_esce_x_sf"]) if crit else False
         conf_e = crit is not None and crit["eta_s"] >= K["eta_min_emergenza_s"]
         conf_f = crit is not None and crit["eta_s"] >= K["eta_min_s"]
         sc_m = R.scanso(crit, sc["oggetti"], mezzo, P) if crit else None
@@ -77,8 +80,10 @@ class Policy:
             self.t_stop_fermo = None
 
         # fermi davanti a qualcosa?
-        vicino = conf_f and crit["d"] < max(sf, R.stop_libero_min(v, P)) + 0.5
-        if v < P["progresso"]["v_fermo_ms"] and vicino and sc_m is None:
+        G = P["progresso"]
+        fermo = v < G["v_fermo_ms"]
+        vicino = conf_f and crit["dentro"] and crit["d"] < G["tieni_fermo_entro_m"]
+        if fermo and vicino and sc_m is None:
             self.t_fermo = self.t_fermo or t
         else:
             self.t_fermo = None
@@ -105,6 +110,9 @@ class Policy:
             regole.append("stop_line")
         elif sc["larghezza"] < C["larghezza_asmile_m"] and v >= P["v_min_ms"]:
             prop, motivo = "YIELDING", f"corridoio {sc['larghezza']:.2f} m piu' stretto della bici"
+        elif self.stato in ("YIELDING", "EMERGENCY_BRAKE", "BLOCKED") and fermo and vicino:
+            prop, motivo = "YIELDING", f"fermo davanti a {crit['cat']} a {crit['d']:.2f} m: tengo"
+            regole.append("tieni_fermo")
         elif conf_f and sc_m is not None and crit["d"] < 1.5 * sf + 2.0:
             prop, motivo = "AVOIDING", f"scanso {crit['cat']} di {sc_m:+.2f} m"
             regole.append("scanso_" + ("alto" if crit["cat"] == "statico_alto" else "basso"))
@@ -115,8 +123,10 @@ class Policy:
             cause = [k for k in ("stretto", "rischio", "bassa_conf", "collasso") if self.f[k]]
             if sc["strisce"] and sc["strisce"]["d"] < S["strisce_entro_m"]:
                 cause.append("strisce")
-            if crit is not None and crit["d"] < 2 * sf:
+            if self.f["lontano"]:
                 cause.append("ostacolo_lontano")
+            if sc.get("angolo_cieco"):
+                cause.append("angolo_cieco")
             if cause:
                 prop, motivo = "CAUTIOUS", "+".join(cause)
         if sc["cieco"] and RANGO[prop] <= 1:
@@ -159,7 +169,8 @@ class Policy:
         if RANGO[prop] > RANGO[cur] or (prop == "RECOVERY" and RANGO[cur] <= 1):
             self._entra(t, prop)
         elif perm and rilascio:
-            self._entra(t, "RECOVERY" if cur in INTERVENTI else prop)
+            # da un intervento si passa per RECOVERY, salvo scendere a un altro intervento (EMERGENZA -> fermi e tengo)
+            self._entra(t, prop if (cur in INTERVENTI and prop in INTERVENTI) else ("RECOVERY" if cur in INTERVENTI else prop))
         else:
             self.motivo = f"tengo {cur} ({motivo})"
 
@@ -176,6 +187,8 @@ class Policy:
                    R.interp(P["rischio"]["v_max_per_rischio"], sc["rischio_max"]))
         if self.f["bassa_conf"]:
             vmax *= P["confidenza"]["fattore_v"]
+        if sc.get("angolo_cieco") and st in ("NORMAL_CRUISE", "CAUTIOUS", "RECOVERY"):
+            vmax = min(vmax, P["angolo_cieco"]["v_max_ms"])
         v_ob, a = vmax, 0.0
         if st == "EMERGENCY_BRAKE":
             v_ob = 0.0

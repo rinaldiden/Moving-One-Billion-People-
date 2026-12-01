@@ -27,13 +27,12 @@ class Mondo:
         bl = [] if cieco else copy.deepcopy(list(blobs))
         if not cieco:
             self.tracce.aggiorna(t, bl)
-        ogg, vivi = [], set()
+        ogg = []
         for b in bl:
             o = dict(d=float(b["d"]), xr0=float(b["xr0"]), xr1=float(b["xr1"]), h=b.get("h"), classe=b.get("classe"),
                      fonte=b.get("fonte", "stereo"), conf=b.get("conf"), vc=b.get("vc"), vx=b.get("vx") or 0.0,
                      traccia=b.get("traccia"))
             tid = o["traccia"]
-            vivi.add(tid)
             self.visto.setdefault(tid, t)
             o["eta_s"] = t - self.visto[tid]
             o["cat"] = R.categoria(o["classe"], o["fonte"], o["h"], P)
@@ -42,7 +41,11 @@ class Mondo:
             o["collide"], o["t_coll"], o["dlat"] = R.collisione_prevista(o, v, mezzo, P)
             o["rischio"] = round(R.rischio(o, v, P), 3) if (o["dentro"] or o["collide"]) else round(0.5 * R.rischio(o, v, P), 3)
             ogg.append(o)
-        self.visto = {k: tv for k, tv in self.visto.items() if k in vivi}
+        # l'eta' vive finche' la TRACCIA esiste (Tracce la tiene 1 s): un fotogramma senza l'oggetto non riazzera la conferma
+        # (banco virtuale 01/12: col 10% di buchi la conferma ripartiva da capo e la frenata arrivava tardi)
+        if not cieco:
+            esistenti = {tr["id"] for tr in self.tracce.tr}
+            self.visto = {k: tv for k, tv in self.visto.items() if k in esistenti}
         larg, msx, mdx = R.corridoio_libero(ogg, P)
         self.storia_l.append((t, larg))
         while len(self.storia_l) > 2 and self.storia_l[0][0] < t - 1.0:
@@ -55,7 +58,11 @@ class Mondo:
                    key=lambda o: o["d"], default=None)
         strisce = min((o for o in ogg if any(k in (o["classe"] or "").lower() for k in ("crosswalk", "strisce"))),
                       key=lambda o: o["d"], default=None)
-        return dict(t=t, v=v, cieco=cieco, conf=0.0 if cieco else float(conf_zona), oggetti=ogg, minacce=minacce,
+        A = P["angolo_cieco"]
+        cieco_lat = any(o["cat"] in ("statico_alto", "veicolo") and not o["dentro"] and o["fonte"] != "sfondo"
+                        and (o["h"] or 0) >= A["h_min_m"] and 0 < o["d"] < A["entro_m"] and o["dlat"] < A["gap_lato_m"]
+                        for o in ogg)
+        return dict(t=t, v=v, angolo_cieco=cieco_lat, cieco=cieco, conf=0.0 if cieco else float(conf_zona), oggetti=ogg, minacce=minacce,
                     critico=crit, larghezza=round(larg, 2), margine_sx=round(msx, 2), margine_dx=round(mdx, 2),
                     collasso_ms=round(collasso, 2), rischio_max=max((o["rischio"] for o in ogg), default=0.0),
                     stop=stop, strisce=strisce)
