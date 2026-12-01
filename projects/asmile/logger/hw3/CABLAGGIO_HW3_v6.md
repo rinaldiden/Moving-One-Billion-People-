@@ -61,15 +61,15 @@ Saldi una volta sola: prima di accendere controlla ogni riga col tester (continu
 | LED R | pin 29 della A (GPIO33) · piedino **R** del KY-016 |
 | LED G | pin 31 della A (GPIO26) · piedino **G** del KY-016 |
 | LED B | pin 33 della A (GPIO48) · piedino **B** del KY-016 |
-| UART A→B | **pin 10** della A (GPIO22, TX) · **pin 7** della B (GPIO23, RX) |
-| UART B→A | **pin 10** della B (GPIO22, TX) · **pin 7** della A (GPIO23, RX) |
+| UART A→B | **pin 10** della A (GPIO38, TX dal fw hw3-def-20261201-uart38) · **pin 7** della B (GPIO23, RX) |
+| UART B→A | **pin 10** della B (GPIO38, TX dal fw hw3-def-20261201-uart38) · **pin 7** della A (GPIO23, RX) |
 | camere | flat camera SINISTRA → connettore CSI della A · flat camera DESTRA → CSI della B |
 | altoparlante | presa SPK della A (spina sua) |
 | (se c'è la protezione 1S) | pacco → B+/B− della protezione; il suo P+/P− (o OUT+/OUT−) diventa PACCO+ e GND comune |
 | USB-C della A e della B | **niente in scatola**: solo per flash/prove al banco. Mai cavo USB e MT3608 insieme sulla stessa scheda |
 
 Niente interruttore (Daniele 21/11: "non serve, deve andare in automatico"): il logger dorme da solo dopo 2 minuti fermo e si sveglia col movimento (INT dell'IMU). Il partitore consuma ~30 µA sempre.
-Pin 7 = GPIO23 e pin 10 = GPIO22: letti dallo schema Waveshare (P6) il 20/11, con la stessa numerazione di questo file (pin 1 = 3V3; nello schema Waveshare la numerazione è a specchio: loro 1 = 5V).
+**CORRETTO 01/12:** pin 10 = **GPIO38** (RXD della console USB), NON GPIO22 (GPIO22 = pin 12): errore del 20/11, scoperto quando le schede del 29/11 cablate sul pin 10 non si parlavano. Il firmware ora trasmette sul GPIO38 (pin 10), riceve sul GPIO23 (pin 7); col cavo USB attaccato la console e la seriale A-B si contendono il pin 10, quindi USB solo per flashare. Fonte: immagine "Pin Definitions" docs.waveshare.com/ESP32-P4-Module-DEV-KIT. Testo vecchio: pin 7 = GPIO23 e pin 10 = GPIO22, letti dallo schema Waveshare (P6) il 20/11, con la stessa numerazione di questo file (pin 1 = 3V3; nello schema Waveshare la numerazione è a specchio: loro 1 = 5V).
 
 ## Ordine di lavoro
 1. **MT3608 da solo** sul pacco (fusibile già messo): gira il trimmer fino a **5,1 V** a vuoto col tester. Solo dopo lo colleghi alle schede.
