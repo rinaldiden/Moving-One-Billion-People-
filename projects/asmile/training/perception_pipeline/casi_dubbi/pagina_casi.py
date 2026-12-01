@@ -13,6 +13,12 @@ QDIR, REG = os.path.join(HERE, "queue"), os.path.join(HERE, "decisioni_daniele.j
 ORDINE = {"ombra_freno": 0, "perche": 1, "2-verification": 2}
 
 
+def ref_img(c):
+    """percorso dell'immagine del caso: alcuni casi vecchi hanno una descrizione dopo il percorso ('... .jpg (unita ...)')."""
+    r = (c.get("frame_ref") or "").split(" (")[0].strip()
+    return r if r and os.path.exists(os.path.join(ASM, r)) else None
+
+
 def aperti():
     cs = []
     for f in glob.glob(os.path.join(QDIR, "*.json")):
@@ -38,7 +44,7 @@ def pagina():
         clip = (c.get("contesto") or {}).get("clip")
         if clip and os.path.exists(os.path.join(ASM, clip)):          # spezzone di video della frenata (casi 'perche')
             o.append(f'<video controls muted loop playsinline preload=metadata width=100% src="/clip/{c["id"]}"></video>')
-        if c.get("frame_ref") and os.path.exists(os.path.join(ASM, c["frame_ref"])):
+        if ref_img(c):
             o.append(f'<img loading=lazy src="/img/{c["id"]}">')
         o.append(f'<p><b>{html.escape(c.get("question", ""))}</b></p>')
         ci = c.get("candidate_interpretations") or []
@@ -98,7 +104,7 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/img/"):
             cid = os.path.basename(self.path)
             d = json.load(open(os.path.join(QDIR, cid + ".json")))
-            return self._out(200, open(os.path.join(ASM, d["frame_ref"]), "rb").read(), "image/jpeg")
+            return self._out(200, open(os.path.join(ASM, ref_img(d)), "rb").read(), "image/jpeg")
         self._out(200, pagina())
 
     def do_POST(self):
