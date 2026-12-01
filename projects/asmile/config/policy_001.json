@@ -48,6 +48,9 @@
   "ttc_zero_s": 6.0,
   "dist_pieno_m": 1.5,
   "dist_zero_m": 10.0,
+  "lontano_entra_x_sf": 2.0,
+  "lontano_esce_x_sf": 3.0,
+  "_lontano": "ostacolo nel corridoio entro 2x lo spazio di frenata -> CAUTIOUS; esce solo oltre 3x (banco 01/12: senza isteresi, rallentando lo spazio si accorciava e si tornava NORMAL, poi si riaccelerava verso il muro)",
   "medio_entra": 0.45,
   "medio_esce": 0.30,
   "v_max_per_rischio": [[0.0, 4.2], [0.45, 2.2], [0.7, 1.2], [0.9, 0.6]]
@@ -97,7 +100,17 @@
   "finestra_s": 8.0,
   "avanzamento_min_m": 1.0,
   "blocco_fermo_s": 5.0,
-  "v_fermo_ms": 0.1
+  "v_fermo_ms": 0.1,
+  "tieni_fermo_entro_m": 4.0,
+  "_tieni": "banco virtuale 01/12: fermi davanti a un ostacolo nel corridoio entro tieni_fermo_entro_m si RESTA fermi (YIELDING, poi BLOCKED) finche' non esce dal corridoio; prima si rilasciava e il ciclista si riavvicinava a passo d'uomo"
+ },
+
+ "angolo_cieco": {
+  "_cosa": "blind spot (voce 01/12) + banco virtuale 01/12 (bambino che sbuca da un'auto parcheggiata: a 10 km/h non e' fisicamente evitabile, 7 m di arresto). Un oggetto ALTO o un veicolo fermo accanto al corridoio (fuori sagoma, a meno di gap_lato_m) entro entro_m nasconde quello che c'e' dietro -> CAUTIOUS con v_max_ms.",
+  "entro_m": 12.0,
+  "gap_lato_m": 1.2,
+  "h_min_m": 1.0,
+  "v_max_ms": 1.4
  },
 
  "rate": {
