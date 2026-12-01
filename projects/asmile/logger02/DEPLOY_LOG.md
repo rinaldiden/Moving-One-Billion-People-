@@ -48,3 +48,7 @@
 | 2026-11-27 18:59 | logger02 A | hw3-def-20261126 Nov 26 2026 18:31:14 | hw3-def-20261127-calib Nov 27 2026 18:46:20 | ok (freno-001-valida-20261125-1500-33-gc462c953-dirty) |
 | 2026-12-01 16:05 | logger02 A | hw3-def-20261127-calib Nov 27 2026 18:46:20 | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | ok (CAVO, senza erase: NVS tenuta = IP .122, ruolo A, sensore ruota d9:7b:b7:89:9f:fa; partizione coredump 1M; ota_0; sha256 61e96d56; copia testa 128k in _backup_fw; letto da /api/stato) |
 | 2026-12-01 16:09 | logger02 B | (cavo) | hw3-def-20261127-sonno | ok (CAVO, senza erase, NVS tenuta; MAC e8:f6:0a:e8:97:30 ora in flotta.csv; copia testa 128k; verify_flash dei 4 pezzi = digest uguali; partita e andata in deep sleep perche' la A era staccata (WAKE basso): verifica /api/stato via A quando rimontate) |
+| 2026-12-01 18:09 | logger02 B | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | hw3-def-20261127-calib Nov 27 2026 18:46:20 | ROLLBACK ok |
+| 2026-12-01 18:09 | logger02 A | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | hw3-def-20261127-calib Nov 27 2026 18:46:20 | ROLLBACK ok |
+| 2026-12-01 18:09 | logger02 B | hw3-def-20261127-calib Nov 27 2026 18:46:20 | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | ROLLBACK ok |
+| 2026-12-01 18:10 | logger02 A | hw3-def-20261127-calib Nov 27 2026 18:46:20 | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | ROLLBACK ok |
