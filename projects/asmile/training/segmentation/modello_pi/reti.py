@@ -84,7 +84,8 @@ def _ddr_layer(block, inplanes, planes, blocks, stride=1):
 
 
 def up(x, ref):
-    return F.interpolate(x, size=ref.shape[-2:], mode="bilinear", align_corners=False)
+    # dimensioni come interi Python: nell'export ONNX diventano costanti (niente Shape/Gather/Slice, grafo statico per Hailo)
+    return F.interpolate(x, size=(int(ref.shape[-2]), int(ref.shape[-1])), mode="bilinear", align_corners=False)
 
 
 class SegHead(nn.Module):
@@ -323,5 +324,5 @@ class ConArgmax(nn.Module):
 
     def forward(self, x):
         y = self.net(x)
-        y = F.interpolate(y, size=x.shape[-2:], mode="bilinear", align_corners=False)
+        y = F.interpolate(y, size=(int(x.shape[-2]), int(x.shape[-1])), mode="bilinear", align_corners=False)
         return torch.argmax(y, dim=1).to(torch.uint8)
