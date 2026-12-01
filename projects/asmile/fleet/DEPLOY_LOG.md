@@ -38,3 +38,4 @@
 - 2026-11-25 14:54 001: freno: angolo servo persistente in /data 
 - 2026-11-25 15:30 001: video 5 Mbps per camera + freno automatico in ombra 
 - 2026-11-30 15:36 001: camere dirette 30 fps (flag /data/camere_dirette) + avoid --diretta 2 core + latenza emergenza 1,4 s + compensazione eta' immagine + regole filo strada/cose in alto - CANDIDATO, da validare su strada 
+- 2026-12-01 14:21 001: alleggerito: niente desktop grafico (multi-user.target), packagekit masked, rpcbind/nfs/cups disabled — Daniele 01/12 deploy/deploy_alleggerisci_001_20261201.sh
