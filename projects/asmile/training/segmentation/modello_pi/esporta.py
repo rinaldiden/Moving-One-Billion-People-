@@ -42,6 +42,15 @@ def miou_onnx(sess, rows, w, h, CL):
     return metriche.iou_da_conf(cm, [v["chiave"] for v in CL])
 
 
+def semplifica(path):
+    """onnx-simplifier: piega le costanti (via Shape/Gather/Slice/Cast dal tracciamento) -> grafo statico."""
+    import onnx, onnxsim
+    m, ok = onnxsim.simplify(onnx.load(path))
+    if ok:
+        onnx.save(m, path)
+    return ok
+
+
 class PerHailo(torch.nn.Module):
     """Piano B Hailo (approvato 01/12): ingresso STATICO 1x3xHxW gia' normalizzato (la normalizzazione la fa il .alls
     dell'Hailo: normalization(mean, std) su 0..255), uscita = logit 1xNCxH/8xW/8 (argmax e ricampionamento sull'host).
@@ -65,6 +74,7 @@ def esporta_hailo(net, nome, w, h, tr, n=500):
     path = os.path.join(OUTD, nome + "_hailo_fp32_opset13.onnx")
     torch.onnx.export(PerHailo(net).eval(), torch.randn(1, 3, h, w), path, input_names=["input_3ch_norm"], output_names=["logit"],
                       opset_version=13, dynamo=False)
+    semplifica(path)
     ops = sorted({nd.op_type for nd in onnx.load(path).graph.node})
     # set di calibrazione: ~500 ritagli di sessioni di TRAIN, vari per unita'/luce (stratificati per luminosita')
     cd = os.path.join(OUTD, "calib_hailo"); os.makedirs(cd, exist_ok=True)
@@ -107,6 +117,7 @@ def main():
     fp32 = os.path.join(OUTD, nome + "_fp32.onnx")
     x = torch.rand(1, 1, h, w) * 255
     torch.onnx.export(m, x, fp32, input_names=["gray"], output_names=["classi"], opset_version=17, dynamo=False)
+    semplifica(fp32)
     CL = T.CL
     _, rows = T.carica_indice(0.05)
     sp = json.load(open(T.SPLIT))
