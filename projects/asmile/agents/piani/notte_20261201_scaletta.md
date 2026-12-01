@@ -22,6 +22,19 @@ Riprende e sostituisce `notte_20261201.md` (capo, fermato da Daniele dopo gli st
 | D | **Mock camere #001** (render stereo con la calib VALIDATA) + 200 frame sintetici | depth SGBM sul sintetico ≈ vera | basso; il mix nel training solo dopo che Daniele vede i frame |
 | E | Rapporto del mattino (cosa è pronto per il giro, numeri, cosa firmare) + decisioni nel registro + Telegram | | |
 
+## Revisione dopo i controlli (asmile-capo-critico VETO correggibile, asmile-ricercatore)
+Ordine nuovo: **0** disco+git, round2 CONGELATO come modello del giro (fallback sicuro) → **A** come `avvia_giro.sh`
+unico e idempotente in /data (venv, /run/asmile, seg_ombra, avoid in ombra) provato a banco 10 min con TUTTO acceso
+(temp, 5V min, fps, ritardo avoid) + persistenza in root-ro dopo audit asmile-sicurezza → **C** con gate: (a) solo frame di
+#001 per la distanza (calib per unità, logger mascherati), (b) errore anche sui punti col metro (agents/prove/foto_metro_*),
+non solo vs SGBM, zone SGBM inaffidabili mascherate, (c) una variabile alla volta: prima testa distanza in stop-gradient
+(seg identica), poi OHEM, poi Dice; confronta.py con ostacolo/veicolo/persona che non scendono, (d) ritardo camera→decisione
+misurato, (e) tetto disco 3 GB → **B ridotto**: rigioco policy sui registri veri + dopo_il_giro.sh (il banco a 20 scenari
+c'è già) → **D** mock camere (chiesto da Daniele, ultimo) → **E** rapporto con fallback dichiarato.
+Testa distanza (ricercatore): SegHead(128,64,1) su x+x_ a 1/8, predice profondità inversa q=1/z, berHu su q mascherata
+(SGBM valido L-R, 0,5-15 m, niente cielo/muri lisci), fase A stop-gradient, stima +3-6 ms sul Pi (da misurare).
+Git: solo file per percorso, mai add -A (agents/prove ha foto/video non tracciati).
+
 ## Cosa NO stanotte
 - nessun cambio a freno, limiter, master, soglie: niente comanda (tutto `comanda=false`), ombra ovunque
 - nessun riavvio del Pi; servizi nuovi partono al prossimo ciclo dell'interruttore o li lancio a mano
