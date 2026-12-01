@@ -7,7 +7,8 @@ stop-gradient come linea di base). Testa = SegHead(128, 64, 1) sulla stessa feat
 segmentazione: costa una conv 3x3 + una 1x1 a 64x36 (stima +3-6 ms sul Pi, da misurare).
 Uscita = profondita' INVERSA q = 1/z (1/m), z = 1/q, limitata a 0,5-15 m (sigmoide scalata). Perdita berHu su q, solo
 sui pixel con etichetta (SGBM di #001 controllato sinistra-destra, etichetta_distanza.py, 256x144 col minimo per cella).
-Solo fotogrammi di #001 (calib per unita'). Divisione per sessione = split.json del modello (stesse sessioni di prova).
+Solo fotogrammi di #001 (calib per unita'): dataset estrai_distanza.py, divisione per sessione split_distanza.json
+(prova = giorno 01/12 mai visto + sessioni di prova della segmentazione).
 Metriche sulla PROVA (mai viste): AbsRel e errore mediano per fascia 0,5-2 / 2-5 / 5-10 / 10-15 m, e la metrica che
 serve per frenare: nella zona corridoio davanti (1,30 m, 1,5-8 m) la distanza minima predetta contro quella della stereo,
 con il conto dei casi PERICOLOSI (ostacolo sotto 5 m dato piu' lontano di 0,5 m + 10%).
@@ -24,7 +25,7 @@ sys.path.insert(0, HERE)
 from reti import RETI, SegHead, up  # noqa: E402
 
 D = os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")
-DIST = os.path.expanduser("~/.asmile_seg_models/pi/distanza_sgbm")
+DS_DIST = os.path.expanduser("~/.asmile_seg_models/pi/dataset_distanza")   # estrai_distanza.py
 CL = json.load(open(os.path.join(HERE, "classi_pi.json")))["classi"]
 NC = len(CL)
 Z_MIN, Z_MAX = 0.5, 15.0
@@ -66,7 +67,7 @@ class DS(Dataset):
 
     def __getitem__(self, i):
         r = self.rows[i]
-        img = cv2.imread(os.path.join(D, r["file"]), 0)
+        img = cv2.imread(r["_img"], 0)
         z = cv2.imread(r["_dist"], -1).astype(np.float32) / 1000.0
         if self.aug:                                            # solo luce: la geometria e' la distanza
             f = img.astype(np.float32) / 255
@@ -137,17 +138,13 @@ def main():
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
     da = a.da or os.path.join(open(os.path.expanduser("~/.asmile_seg_models/pi/IN_USO")).read().strip(), "migliore.pt")
-    sp = json.load(open(os.path.join(HERE, "split.json")))
-    idx = [json.loads(l) for l in open(os.path.join(D, "sam3_index.jsonl"))]
-    rows, seen = [], set()
-    for r in idx:
-        if r["unita"] != "asmile-001" or r["file"] in seen:
-            continue
-        seen.add(r["file"])
-        p = os.path.join(DIST, r["sessione"], os.path.basename(r["file"]))
-        if os.path.exists(p) and os.path.exists(os.path.join(D, r["file"])):
-            r["_dist"] = p; rows.append(r)
-    tr = [r for r in rows if r["sessione"] not in sp["prova"] and r["sessione"] not in sp["val"]]
+    sp = json.load(open(os.path.join(HERE, "split_distanza.json")))
+    rows = []
+    for l in open(os.path.join(DS_DIST, "indice.jsonl")):
+        r = json.loads(l); r["_img"] = os.path.join(DS_DIST, "img", r["file"]); r["_dist"] = os.path.join(DS_DIST, "dist", r["file"])
+        if os.path.exists(r["_img"]) and os.path.exists(r["_dist"]):
+            rows.append(r)
+    tr = [r for r in rows if r["sessione"] in sp["train"]]
     va = [r for r in rows if r["sessione"] in sp["val"]]; te = [r for r in rows if r["sessione"] in sp["prova"]]
     print(f"fotogrammi #001 con distanza: {len(rows)}; train {len(tr)} val {len(va)} prova {len(te)}", flush=True)
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")

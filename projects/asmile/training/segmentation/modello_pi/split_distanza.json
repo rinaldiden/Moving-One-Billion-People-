@@ -1,0 +1,38 @@
+{
+ "prova": [
+  "session_20261030_180025",
+  "session_20261201_142301",
+  "session_20261201_145249",
+  "session_20261201_151327",
+  "session_20261201_152609",
+  "session_20261201_211547"
+ ],
+ "val": [
+  "session_20261129_171222",
+  "session_20261129_171956"
+ ],
+ "train": [
+  "session_20261030_180022",
+  "session_20261030_180023",
+  "session_20261030_180024_eb45c3fe",
+  "session_20261030_180024",
+  "session_20261030_180025_f8f72c22",
+  "session_20261030_180029_c8e175c6",
+  "session_20261030_180041",
+  "session_20261030_180042",
+  "session_20261130_090751",
+  "session_20261130_105430",
+  "session_20261130_110109_2afecce8",
+  "session_20261130_110904",
+  "session_20261130_113232",
+  "session_20261130_143413",
+  "session_20261130_143711",
+  "session_20261130_155957_39ae9434",
+  "session_20261130_155957_39cced83",
+  "session_20261130_155957_9e785f35",
+  "session_20261130_155957_eacb3925",
+  "session_20261130_155957",
+  "session_20261130_163106"
+ ],
+ "regola": "sessioni intere; prova = 01/12 + prova della segmentazione; val = 29/11"
+}
