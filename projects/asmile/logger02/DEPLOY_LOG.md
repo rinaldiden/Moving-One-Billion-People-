@@ -52,3 +52,6 @@
 | 2026-12-01 18:09 | logger02 A | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | hw3-def-20261127-calib Nov 27 2026 18:46:20 | ROLLBACK ok |
 | 2026-12-01 18:09 | logger02 B | hw3-def-20261127-calib Nov 27 2026 18:46:20 | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | ROLLBACK ok |
 | 2026-12-01 18:10 | logger02 A | hw3-def-20261127-calib Nov 27 2026 18:46:20 | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | ROLLBACK ok |
+| 2026-12-01 18:22 | logger02 A | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | hw3-def-20261201-uart Dec  1 2026 18:17:19 | ok (freno-001-valida-20261125-1500-88-gdeb84d8a-dirty) |
+| 2026-12-01 18:27 | logger02 B | hw3-def-20261127-sonno Nov 27 2026 20:09:50 | hw3-def-20261201-uart Dec  1 2026 18:17:19 | ok (freno-001-valida-20261125-1500-88-gdeb84d8a-dirty) |
+| 2026-12-01 18:44 | logger02 B | hw3-def-20261201-uart Dec  1 2026 18:17:19 |  | TORNATO INDIETRO dopo 4 min (freno-001-valida-20261125-1500-88-gdeb84d8a-dirty) |
