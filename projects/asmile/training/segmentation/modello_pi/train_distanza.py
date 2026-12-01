@@ -77,6 +77,19 @@ class DS(Dataset):
         return torch.from_numpy(img.astype(np.float32))[None], torch.from_numpy(z)
 
 
+def maschera_ego(rows, soglia=0.25, n=1500):
+    """01/12 notte: un pezzo della bici (manubrio/fanale) entra a destra nell'inquadratura e la stereo lo vede sempre a
+    meno di 2 m. Non e' un ostacolo: i pixel sotto i 2 m in piu' di `soglia` dei fotogrammi di train sono esclusi da
+    perdita e metriche."""
+    rr = random.Random(1).sample(rows, min(n, len(rows))); acc = None
+    for r in rr:
+        z = cv2.imread(r["_dist"], -1).astype(np.float32) / 1000.0
+        v = (z > 0) & (z < 2.0)
+        acc = v.astype(np.float32) if acc is None else acc + v
+    m = cv2.dilate(((acc / len(rr)) > soglia).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    return m
+
+
 def berhu(pred, gt, m):
     d = (pred - gt).abs()[m]
     if d.numel() == 0:
@@ -99,7 +112,7 @@ def zona_corridoio(f, cx, cy, wo=256, ho=144):
 
 
 @torch.no_grad()
-def valuta(net, rows, dev, zona):
+def valuta(net, rows, dev, zona, ego=None):
     net.eval(); ar, fasce, corr = [], {k: [] for k in ("0.5-2", "2-5", "5-10", "10-15")}, []
     pericolosi = 0
     dl = DataLoader(DS(rows, False), batch_size=8, num_workers=2)
@@ -108,7 +121,7 @@ def valuta(net, rows, dev, zona):
         zp = (1.0 / F.interpolate(q, size=z.shape[-2:], mode="bilinear", align_corners=False)[:, 0]).cpu().numpy()
         z = z.numpy()
         for zi, pi in zip(z, zp):
-            m = zi > 0
+            m = (zi > 0) if ego is None else ((zi > 0) & ~ego)
             if not m.any():
                 continue
             e = np.abs(pi[m] - zi[m]) / zi[m]; ar.append(float(e.mean()))
@@ -170,6 +183,8 @@ def main():
                          "distillazione (KL verso le classi del round2 congelato, niente etichette nuove) + controllo sul test fisso")
     ap.add_argument("--lr-base", type=float, default=0.001); ap.add_argument("--peso-seg", type=float, default=1.0)
     ap.add_argument("--perdita", default="berhu_q", choices=["berhu_q", "log"], help="log = L1 su log z (errore relativo uniforme)")
+    ap.add_argument("--solo-valuta", default=None, help="checkpoint da valutare sulla prova (niente allenamento)")
+    ap.add_argument("--ego", action="store_true", help="esclude la sagoma fissa della bici (manubrio/fanale) da perdita e metriche")
     ap.add_argument("--da-testa", default=None, help="(fase B) checkpoint della fase A per partire con la testa gia' allenata")
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
@@ -202,6 +217,19 @@ def main():
     from stereo_common import Calib
     Rr = Calib.load(os.path.join(ASM, "logger", "depth", "calib_asmile-001.json")).rectify()
     zona = zona_corridoio(Rr["focal_px"], Rr["P1"][0, 2], Rr["P1"][1, 2])
+    ego = maschera_ego(tr) if a.ego else None
+    if ego is not None:
+        print(f"maschera bici (ego): {int(ego.sum())} pixel su {ego.size} esclusi", flush=True)
+        np.save(os.path.join(os.path.expanduser("~/.asmile_seg_models/pi"), "maschera_ego_256x144.npy"), ego)
+    ego_t = None if ego is None else torch.from_numpy(ego).to(dev)
+    if a.solo_valuta:
+        net.load_state_dict(torch.load(a.solo_valuta, map_location="cpu", weights_only=False)["modello"])
+        prova = valuta(net, te, dev, zona, ego)
+        print("PROVA #001:", json.dumps(prova), flush=True)
+        if a.fase == "B":
+            seg = valuta_seg(net, dev)
+            print("SEGMENTAZIONE (test fisso):", seg["verdetto"], json.dumps(seg["media_macro"]), seg["peggio"], json.dumps(seg["macro"]), flush=True)
+        return
     gruppi = [{"params": net.testa_dist.parameters(), "lr0": a.lr}]
     if a.fase == "B":
         gruppi.append({"params": net.base.parameters(), "lr0": a.lr_base})
@@ -223,6 +251,8 @@ def main():
             q = Q_MIN + (Q_MAX - Q_MIN) * torch.sigmoid(net.testa_dist(f))
             q = F.interpolate(q, size=z.shape[-2:], mode="bilinear", align_corners=False)[:, 0]
             m = z > 0
+            if ego_t is not None:
+                m = m & ~ego_t
             if a.perdita == "log":
                 loss = (torch.log(q[m]) + torch.log(z[m].clamp(min=Z_MIN))).abs().mean() if m.any() else q.sum() * 0
             else:
@@ -233,14 +263,14 @@ def main():
                 s_seg = net.base.final_layer(f)
                 loss = loss + a.peso_seg * F.kl_div(F.log_softmax(s_seg, 1), F.softmax(t_seg, 1), reduction="batchmean") / (s_seg.shape[-1] * s_seg.shape[-2])
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); tl += float(loss.detach()); it += 1
-        v = valuta(net, va, dev, zona) if va else {}
+        v = valuta(net, va, dev, zona, ego) if va else {}
         storia.append(dict(ep=ep, loss=tl / len(dl), **v))
         print(f"ep {ep}/{a.epoche} loss {tl / len(dl):.4f} val {json.dumps(v)} {(time.time() - t0) / 60:.1f} min", flush=True)
         if v and (best is None or v["absrel"] < best[0]):
             best = (v["absrel"], ep)
             torch.save({"modello": net.state_dict(), "da": da, "ep": ep, "fase": a.fase}, os.path.join(od, "migliore.pt"))
     sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
-    prova = valuta(net, te, dev, zona)
+    prova = valuta(net, te, dev, zona, ego)
     seg = None
     if a.fase == "B":                                            # gate: la segmentazione sul test fisso non deve peggiorare
         seg = valuta_seg(net, dev)
