@@ -1,0 +1,560 @@
+{
+ "_nota": "Indice STABILE delle uscite del modello Pi. Non riordinare mai: le voci nuove vanno in coda (rilancia classi_pi.py). 255 = ignora (pixel senza etichetta sicura). Generato da classi.json.",
+ "versione_classi": "2026-12-01",
+ "n": 61,
+ "classi": [
+  {
+   "id": 0,
+   "chiave": "cose:person",
+   "it": "persona",
+   "prompt": [
+    "person"
+   ],
+   "macro": "persona"
+  },
+  {
+   "id": 1,
+   "chiave": "cose:child",
+   "it": "bambino",
+   "prompt": [
+    "child"
+   ],
+   "macro": "persona"
+  },
+  {
+   "id": 2,
+   "chiave": "cose:bicycle",
+   "it": "bici",
+   "prompt": [
+    "bicycle"
+   ],
+   "macro": "bici"
+  },
+  {
+   "id": 3,
+   "chiave": "cose:motorcycle",
+   "it": "moto",
+   "prompt": [
+    "motorcycle"
+   ],
+   "macro": "bici"
+  },
+  {
+   "id": 4,
+   "chiave": "cose:car",
+   "it": "auto",
+   "prompt": [
+    "car"
+   ],
+   "macro": "veicolo"
+  },
+  {
+   "id": 5,
+   "chiave": "cose:van",
+   "it": "furgone",
+   "prompt": [
+    "van"
+   ],
+   "macro": "veicolo"
+  },
+  {
+   "id": 6,
+   "chiave": "cose:truck",
+   "it": "camion",
+   "prompt": [
+    "truck"
+   ],
+   "macro": "veicolo"
+  },
+  {
+   "id": 7,
+   "chiave": "cose:bus",
+   "it": "autobus",
+   "prompt": [
+    "bus"
+   ],
+   "macro": "veicolo"
+  },
+  {
+   "id": 8,
+   "chiave": "cose:tractor",
+   "it": "trattore",
+   "prompt": [
+    "tractor"
+   ],
+   "macro": "veicolo"
+  },
+  {
+   "id": 9,
+   "chiave": "cose:dog",
+   "it": "cane",
+   "prompt": [
+    "dog"
+   ],
+   "macro": "animale"
+  },
+  {
+   "id": 10,
+   "chiave": "cose:cat",
+   "it": "gatto",
+   "prompt": [
+    "cat"
+   ],
+   "macro": "animale"
+  },
+  {
+   "id": 11,
+   "chiave": "cose:stop sign",
+   "it": "cartello stop",
+   "prompt": [
+    "stop sign"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 12,
+   "chiave": "cose:traffic sign",
+   "it": "cartello stradale",
+   "prompt": [
+    "traffic sign"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 13,
+   "chiave": "cose:traffic light",
+   "it": "semaforo",
+   "prompt": [
+    "traffic light"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 14,
+   "chiave": "cose:traffic cone",
+   "it": "cono",
+   "prompt": [
+    "traffic cone"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 15,
+   "chiave": "cose:bollard",
+   "it": "paletto",
+   "prompt": [
+    "bollard"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 16,
+   "chiave": "cose:pole",
+   "it": "palo",
+   "prompt": [
+    "pole"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 17,
+   "chiave": "cose:barrier",
+   "it": "barriera",
+   "prompt": [
+    "barrier"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 18,
+   "chiave": "cose:trash can",
+   "it": "bidone",
+   "prompt": [
+    "trash can"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 19,
+   "chiave": "cose:bench",
+   "it": "panchina",
+   "prompt": [
+    "bench"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 20,
+   "chiave": "cose:stroller",
+   "it": "passeggino",
+   "prompt": [
+    "stroller"
+   ],
+   "macro": "persona"
+  },
+  {
+   "id": 21,
+   "chiave": "cose:wheelchair",
+   "it": "carrozzina",
+   "prompt": [
+    "wheelchair"
+   ],
+   "macro": "persona"
+  },
+  {
+   "id": 22,
+   "chiave": "cose:gate",
+   "it": "cancello",
+   "prompt": [
+    "gate"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 23,
+   "chiave": "cose:fence",
+   "it": "recinzione",
+   "prompt": [
+    "fence"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 24,
+   "chiave": "cose:railing",
+   "it": "ringhiera",
+   "prompt": [
+    "railing"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 25,
+   "chiave": "cose:glass door",
+   "it": "porta a vetri",
+   "prompt": [
+    "glass door"
+   ],
+   "macro": "vetro",
+   "depth_affidabile": false
+  },
+  {
+   "id": 26,
+   "chiave": "cose:shop window",
+   "it": "vetrina",
+   "prompt": [
+    "shop window"
+   ],
+   "macro": "vetro",
+   "depth_affidabile": false
+  },
+  {
+   "id": 27,
+   "chiave": "cose:chain",
+   "it": "catena",
+   "prompt": [
+    "chain"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 28,
+   "chiave": "cose:boom barrier",
+   "it": "sbarra",
+   "prompt": [
+    "boom barrier"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 29,
+   "chiave": "cose:metal grille",
+   "it": "griglia",
+   "prompt": [
+    "metal grille"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 30,
+   "chiave": "cose:pothole",
+   "it": "buca",
+   "prompt": [
+    "pothole"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 31,
+   "chiave": "cose:step",
+   "it": "gradino",
+   "prompt": [
+    "step"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 32,
+   "chiave": "cose:road marking",
+   "it": "segnaletica orizzontale",
+   "prompt": [
+    "road marking"
+   ],
+   "macro": "linee"
+  },
+  {
+   "id": 33,
+   "chiave": "cose:stop line",
+   "it": "linea di stop a terra",
+   "prompt": [
+    "stop line"
+   ],
+   "macro": "linea_stop"
+  },
+  {
+   "id": 34,
+   "chiave": "cose:bird",
+   "it": "uccello",
+   "prompt": [
+    "bird"
+   ],
+   "macro": "animale"
+  },
+  {
+   "id": 35,
+   "chiave": "cose:horse",
+   "it": "cavallo",
+   "prompt": [
+    "horse"
+   ],
+   "macro": "animale"
+  },
+  {
+   "id": 36,
+   "chiave": "cose:animal",
+   "it": "animale (altro)",
+   "prompt": [
+    "animal"
+   ],
+   "macro": "animale"
+  },
+  {
+   "id": 37,
+   "chiave": "cose:arch",
+   "it": "arco",
+   "prompt": [
+    "arch"
+   ],
+   "macro": "sfondo",
+   "nota": "contesto (Daniele 26/11), non pericolo se piu' alto della bici"
+  },
+  {
+   "id": 38,
+   "chiave": "cose:street lamp",
+   "it": "lampione",
+   "prompt": [
+    "street lamp"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 39,
+   "chiave": "cose:door",
+   "it": "porta",
+   "prompt": [
+    "door"
+   ],
+   "macro": "vetro",
+   "depth_affidabile": false,
+   "nota": "porta di casa: distanza dalla cornice come le vetrate (depth non affidabile)"
+  },
+  {
+   "id": 40,
+   "chiave": "cose:arrow road marking",
+   "it": "freccia a terra",
+   "prompt": [
+    "arrow road marking"
+   ],
+   "macro": "linee"
+  },
+  {
+   "id": 41,
+   "chiave": "cose:glass storefront",
+   "it": "facciata a vetri",
+   "prompt": [
+    "glass storefront"
+   ],
+   "macro": "vetro",
+   "depth_affidabile": false
+  },
+  {
+   "id": 42,
+   "chiave": "cose:planter",
+   "it": "fioriera",
+   "prompt": [
+    "planter"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 43,
+   "chiave": "sfondo:strada",
+   "it": "strada",
+   "prompt": [
+    "road"
+   ],
+   "macro": "strada"
+  },
+  {
+   "id": 44,
+   "chiave": "sfondo:strisce",
+   "it": "strisce",
+   "prompt": [
+    "crosswalk"
+   ],
+   "macro": "strisce"
+  },
+  {
+   "id": 45,
+   "chiave": "sfondo:marciapiede",
+   "it": "marciapiede",
+   "prompt": [
+    "sidewalk"
+   ],
+   "macro": "marciapiede_cordolo"
+  },
+  {
+   "id": 46,
+   "chiave": "sfondo:cordolo",
+   "it": "cordolo",
+   "prompt": [
+    "curb"
+   ],
+   "macro": "marciapiede_cordolo"
+  },
+  {
+   "id": 47,
+   "chiave": "sfondo:prato",
+   "it": "prato",
+   "prompt": [
+    "grass"
+   ],
+   "macro": "sfondo"
+  },
+  {
+   "id": 48,
+   "chiave": "sfondo:alberi",
+   "it": "alberi",
+   "prompt": [
+    "tree"
+   ],
+   "macro": "ostacolo",
+   "nota": "tronco solido = ostacolo"
+  },
+  {
+   "id": 49,
+   "chiave": "sfondo:edifici",
+   "it": "edifici",
+   "prompt": [
+    "building"
+   ],
+   "macro": "ostacolo",
+   "nota": "muro/edificio = ostacolo vero (Daniele 26/11: 'il muro dietro e' l'ostacolo')"
+  },
+  {
+   "id": 50,
+   "chiave": "sfondo:muri",
+   "it": "muri",
+   "prompt": [
+    "wall"
+   ],
+   "macro": "ostacolo",
+   "nota": "idem"
+  },
+  {
+   "id": 51,
+   "chiave": "sfondo:cielo",
+   "it": "cielo",
+   "prompt": [
+    "sky"
+   ],
+   "macro": "sfondo"
+  },
+  {
+   "id": 52,
+   "chiave": "sfondo:tombino",
+   "it": "tombino",
+   "prompt": [
+    "manhole cover"
+   ],
+   "macro": "strada"
+  },
+  {
+   "id": 53,
+   "chiave": "sfondo:buca",
+   "it": "buca",
+   "prompt": [],
+   "macro": "ostacolo",
+   "alias_di": "cose:pothole"
+  },
+  {
+   "id": 54,
+   "chiave": "sfondo:linee_stradali",
+   "it": "linee_stradali",
+   "prompt": [
+    "lane line"
+   ],
+   "macro": "linee"
+  },
+  {
+   "id": 55,
+   "chiave": "sfondo:ringhiera",
+   "it": "ringhiera",
+   "prompt": [
+    "guard rail"
+   ],
+   "macro": "ostacolo"
+  },
+  {
+   "id": 56,
+   "chiave": "sfondo:animale",
+   "it": "animale",
+   "prompt": [],
+   "macro": "animale",
+   "alias_di": "cose:animal"
+  },
+  {
+   "id": 57,
+   "chiave": "sfondo:veicolo",
+   "it": "veicolo",
+   "prompt": [
+    "vehicle"
+   ],
+   "macro": "veicolo"
+  },
+  {
+   "id": 58,
+   "chiave": "sfondo:persona",
+   "it": "persona",
+   "prompt": [],
+   "macro": "persona",
+   "alias_di": "cose:person"
+  },
+  {
+   "id": 59,
+   "chiave": "sfondo:palo_cartello",
+   "it": "palo_cartello",
+   "prompt": [],
+   "macro": "ostacolo",
+   "alias_di": "cose:pole"
+  },
+  {
+   "id": 60,
+   "chiave": "sfondo:bidone",
+   "it": "bidone",
+   "prompt": [],
+   "macro": "ostacolo",
+   "alias_di": "cose:trash can"
+  }
+ ]
+}

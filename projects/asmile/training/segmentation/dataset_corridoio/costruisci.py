@@ -20,6 +20,7 @@ logger02 (2 OV9281 su ESP32-P4, A = sinistra, 1280x720, NESSUN sensore di sterzo
 Le calibrazioni NON si mescolano: ogni unita' usa la sua (feedback_calib_per_unit).
 
 Uscite: immagini PNG grigie in asmile-loggers/_dataset_corridoio/img/<unita>/<sessione>/f<frame>.png (locale, fuori git),
+        stesso ritaglio a risoluzione nativa in hr/ (JPEG, per SAM 3),
         corridoi.jsonl accanto, e training/segmentation/dataset_corridoio/manifest.csv (in git).
 Uso: ~/.asmile_depth_venv/bin/python training/segmentation/dataset_corridoio/costruisci.py [--solo-inventario] [--w 512 --h 288]
 """
@@ -47,6 +48,12 @@ CROP_001 = (1152, 648, 152)    # w, h, y0 sul rettificato 1280x800
 Z_CENTRO = 10.0
 CALIB_001 = os.path.join(ASM, "logger", "depth", "calib_asmile-001.json")
 CALIB_L02 = os.path.join(ASM, "logger", "depth", "calib_logger02.CANDIDATO_v8_20261127.json")
+
+
+def salva_hr(fn, crop):
+    """Ritaglio alla risoluzione NATIVA (per SAM 3: le linee sottili lontane non si perdono). img/ -> hr/, JPEG 95."""
+    hr = fn.replace(os.sep + "img" + os.sep, os.sep + "hr" + os.sep)[:-4] + ".jpg"
+    os.makedirs(os.path.dirname(hr), exist_ok=True); cv2.imwrite(hr, crop, [cv2.IMWRITE_JPEG_QUALITY, 95])
 
 
 def gray_frames(path, w, h):
@@ -223,7 +230,7 @@ def campiona_001(r, W, H, fo_man, fo_cor, n_tot):
             continue
         t_next = ti + 1.0 / HZ
         img = cv2.resize(crop, (W, H), interpolation=cv2.INTER_AREA)
-        fn = os.path.join(od, f"f{i:06d}.png"); cv2.imwrite(fn, img)
+        fn = os.path.join(od, f"f{i:06d}.png"); cv2.imwrite(fn, img); salva_hr(fn, crop)
         zs = np.linspace(cor.muso + 0.05, max(cor.muso + 1, min(20.0, cor.orizzonte if cor.orizzonte else 20.0)), 30)
         zs = np.linspace(1.0, 20.0, 30)
         xp = cor.x_percorso(zs)
@@ -279,7 +286,7 @@ def campiona_logger02(p, fr, W, H, fo_man, fo_cor):
         if not (LUM_MIN <= lum <= LUM_MAX):
             continue
         t_next = ti + 1.0 / HZ
-        fn = os.path.join(od, f"f{i:06d}.png"); cv2.imwrite(fn, cv2.resize(crop, (W, H), interpolation=cv2.INTER_AREA))
+        fn = os.path.join(od, f"f{i:06d}.png"); cv2.imwrite(fn, cv2.resize(crop, (W, H), interpolation=cv2.INTER_AREA)); salva_hr(fn, crop)
         zs = np.linspace(1.0, 20.0, 30); hc = c.get("cam_height_m", 0.825)
         def pts(hw):
             sx = [((cx - f * hw / z - x0) * sc, (cy + f * hc / z - y0) * sc) for z in zs]
