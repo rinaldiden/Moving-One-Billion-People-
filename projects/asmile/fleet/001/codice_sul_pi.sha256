@@ -101,7 +101,7 @@ e847ff0df9b1279de15e774625f162352b330023835a2d8d06497a62dc2bec00  ./pi/steering/
 927cca5b2cd6950220c99fab0f82b8a7bceb0fff16a0606d3d395102df6fa92d  ./pi/steering/test_multimeter.py
 1ac796a37a3aa0f2410a6f25c0a39c20a26728836a0a0408691adf23d54a68e1  ./pi/steering/test_power_steering.py
 4a5f729ab1e5eae2e98e80c41b77a8294753b1019188304192afb18dbc4ac4cb  ./pi/steering/test_vesc_uart.py
-f19428a6f8342ee6410062ead7457fe3562568600aea10e85f19097230ee537f  ./pi/steering/usb_encoder_bridge.py
+455eb820927a97b4064a734869c314767410745db78fea856a406b35ea9875d7  ./pi/steering/usb_encoder_bridge.py
 708ccd9a3c923d4334e40002e207873d2ce231783c2ea4f8db7bcc9b3be9d52e  ./pi/steering/vesc_config_backup.py
 affd7eb6bf8ea4588fb94474ee34e4bd1b40ee732b6ad6b6cce3be0b5db3b1ab  ./pi/steering/vesc_spin.py
 9b400a42440bcee6ad1860b2a8424d8a4dbf9af016c6c58114b821c7d7852cef  ./pi/steering/vesc_telemetry.py
