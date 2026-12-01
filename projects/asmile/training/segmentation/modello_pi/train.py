@@ -131,7 +131,10 @@ def main():
     idx, rows = carica_indice(a.min_strada)
     if a.solo_unita:
         rows = [r for r in rows if r["unita"] == a.solo_unita]
-    sp = json.load(open(SPLIT)) if os.path.exists(SPLIT) else fai_split(rows)
+    if os.path.exists(SPLIT):
+        sp = json.load(open(SPLIT))
+    else:   # dal manifest intero (tutte le immagini scelte), non solo da quelle gia' etichettate
+        sp = fai_split(list(csv.DictReader(open(os.path.join(HERE, "..", "dataset_corridoio", "manifest.csv")))))
     tr = [r for r in rows if r["sessione"] not in sp["prova"] and r["sessione"] not in sp["val"]]
     va = [r for r in rows if r["sessione"] in sp["val"]]
     te = [r for r in rows if r["sessione"] in sp["prova"]]
@@ -180,9 +183,9 @@ def main():
                 pw = torch.clamp((1 - e).sum() / e.sum().clamp(min=1), max=20)
                 loss = loss + 1.0 * (F.binary_cross_entropy_with_logits(o, e, pos_weight=pw, reduction="none") * valid).mean()
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
-            tl += float(loss); it += 1
+            tl += float(loss.detach()); it += 1
         msg = f"ep {ep}/{a.epoche} loss {tl / len(dl):.3f} lr {lr:.4f} {(time.time() - t0) / 60:.1f} min"
-        if ep % a.val_ogni == 0 or ep == a.epoche:
+        if va and (ep % a.val_ogni == 0 or ep == a.epoche):
             m = metriche.valuta(net, va, a.w, a.h, dev, D, CL)
             msg += f"  val mIoU {m['miou_presenti']:.3f} (macro {m['macro']['miou_presenti']:.3f})"
             storia.append(dict(ep=ep, loss=tl / len(dl), val_miou=m["miou_presenti"], val_macro=m["macro"]["miou_presenti"]))
@@ -191,6 +194,8 @@ def main():
                 torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": ep}, os.path.join(od, "migliore.pt"))
         print(msg, flush=True)
     torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": a.epoche}, os.path.join(od, "ultimo.pt"))
+    if not os.path.exists(os.path.join(od, "migliore.pt")):
+        torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": a.epoche}, os.path.join(od, "migliore.pt"))
     sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
     ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
                n_prova=len(te), split=sp, storia=storia, minuti=round((time.time() - t0) / 60, 1),

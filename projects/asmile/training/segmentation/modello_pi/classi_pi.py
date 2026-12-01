@@ -56,7 +56,7 @@ def costruisci():
     by_key = {v["chiave"]: v for v in old}
     out = list(old)
     for k, x in voci:
-        if k in by_key:
+        if k in by_key or x.get("pi") is False:      # pi=false: solo maestro, non nel modello del Pi (es. insegna, Daniele 01/12)
             continue
         sez, nome = k.split(":", 1)
         if sez == "cose":

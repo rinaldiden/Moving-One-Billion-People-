@@ -251,6 +251,14 @@
    "gruppo": "ostacoli",
    "aggiunta": "2026-12-01",
    "nota": "Daniele 30/11 frenata 4: 'stavo andando a sbattere contro la fioriera!'"
+  },
+  {
+   "prompt": "shop sign",
+   "it": "insegna",
+   "gruppo": "contesto",
+   "aggiunta": "2026-12-01",
+   "pi": false,
+   "nota": "Daniele 01/12: 'aggiungilo ma non ci serve per la guida sulla strada. direi di tralasciare per il piccolo sul pi' -> resta nel maestro, NON nel modello del Pi (pi=false)"
   }
  ],
  "sfondo": [
