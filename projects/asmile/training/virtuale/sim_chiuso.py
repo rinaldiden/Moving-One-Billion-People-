@@ -134,6 +134,7 @@ def corri(sc, tipo, P, seme, sterzo=False, traccia=False):
     a_prec, jerk_max, d_min = 0.0, 0.0, math.inf
     amax = P["profili"]["emergenza"]["amax"]
     fermo_linea = False
+    inutile = 0.0                              # 01/12 notte: secondi di freno senza niente nel corridoio entro 8 m (rigioco 30/11)
     n = int(sc["durata"] / DT)
     for i in range(n):
         t = i * DT
@@ -162,6 +163,10 @@ def corri(sc, tipo, P, seme, sterzo=False, traccia=False):
             x += v * math.tan(math.radians(sterzo_deg)) * 0.5 * DT
         s += v * DT
         stati.append(st)
+        d_ora = min([o["d"] for o in blobs if o["xr1"] >= -MEZZA_SAGOMA and o["xr0"] <= MEZZA_SAGOMA and o["fonte"] != "sfondo"
+                     and (o["classe"] or "") != "stop line"] or [math.inf])
+        if frena and v > 0.3 and d_ora > 8.0:
+            inutile += DT
         for o in blobs:
             if o["xr1"] >= -MEZZA_SAGOMA and o["xr0"] <= MEZZA_SAGOMA and (o["classe"] or "") != "stop line" and o["fonte"] != "sfondo":
                 d_min = min(d_min, o["d"])
@@ -188,7 +193,7 @@ def corri(sc, tipo, P, seme, sterzo=False, traccia=False):
         if sc["nome"] == "stop_line":
             ok = ok and fermo_linea
     return dict(scenario=sc["nome"], cervello=tipo, seme=seme, ok=ok, atteso=atteso, urto=urtato, investito=investito, s_fine=round(s, 2), v_fine=round(v, 2),
-                d_min=None if math.isinf(d_min) else round(d_min, 2), cambi_stato=len(cambi), sfarfallii=sfarfallii,
+                d_min=None if math.isinf(d_min) else round(d_min, 2), cambi_stato=len(cambi), sfarfallii=sfarfallii, freno_inutile_s=round(inutile, 2),
                 jerk_cmd_max=round(jerk_max, 1), stati=sorted(set(stati)), segnala=segnala,
                 fermo_linea=fermo_linea if sc["nome"] == "stop_line" else None, sequenza=cambi[:12], traccia=righe or None)
 
@@ -221,7 +226,8 @@ def main():
             urti = [r["urto"] for r in rr if r["urto"]]
             dmin = min([r["d_min"] for r in rr if r["d_min"] is not None] or [None]) if any(r["d_min"] is not None for r in rr) else None
             sf = max(r["sfarfallii"] for r in rr)
-            cel.append(f"{nok}/{len(rr)} ok urti={len(urti)} dmin={dmin} sfarf={sf}")
+            inu = max(r["freno_inutile_s"] for r in rr)
+            cel.append(f"{nok}/{len(rr)} ok urti={len(urti)} dmin={dmin} sfarf={sf} inutile={inu}s")
             ko = next((r for r in rr if not r["ok"]), None)
             if c == "policy" and nok < len(rr):
                 veto.append(f"{sc['nome']}: {nok}/{len(rr)} ok" + (f", urto {urti[0]}" if urti else f", atteso '{ko['atteso']}' mancato (seme {ko['seme']}, s_fine {ko['s_fine']}, v_fine {ko['v_fine']}, stati {ko['stati']})"))
