@@ -107,3 +107,40 @@ Queste regole sono più sottili e importanti dei semplici "frena" / "sterza". So
 5. Class-specific Behaviors (deterministici)
 - Persona / bambino / animale: margini di sicurezza più alti + decelerazione più aggressiva + preferenza a fermarsi piuttosto che passare vicino.
 - Veicolo in movimento: yield / stop se taglia la traiettoria.
+- Ostacolo statico alto (muro, cancello, auto parcheggiata): comportamento diverso da ostacolo basso (cordolo, buca, sasso).
+- Segnaletica / stop line / attraversamento: regole dedicate (anche se ancora semplici).
+
+<!-- voce di Daniele, 2026-12-01 notte (seguito, "Ad Asmile/capo") — integrata com'è. Implementazione: pi/autonomous/policy/ + training/virtuale/, piano della notte in agents/piani/notte_20261201.md -->
+
+6. State Machine di alto livello
+Dovete avere stati chiari e transizioni deterministiche:
+- NORMAL_CRUISE
+- CAUTIOUS (corridoio stretto o rischio medio)
+- AVOIDING (manovra laterale in corso)
+- YIELDING / STOPPING
+- EMERGENCY_BRAKE
+- RECOVERY (dopo un intervento o perdita di corridoio)
+- BLOCKED (impossibile proseguire → stop + eventuale segnalazione)
+Ogni stato ha i suoi limiti di velocità, guadagni di sterzo e soglie di rischio.
+
+7. Altre regole sottili ma potenti
+- Hysteresis su tutte le soglie (per evitare oscillazioni: entrata e uscita da uno stato con soglie diverse).
+- Rate limiting su sterzo e freno (non solo limiti assoluti).
+- Prediction horizon: proietta la posizione della bici e degli ostacoli 1–2 secondi avanti e valuta la collisione futura.
+- Blind spot / low confidence handling: se la segmentazione o la depth ha confidenza bassa in una zona critica → comportamento più conservativo.
+- Minimum progress rule: se dopo X secondi non si è avanzati abbastanza (es. bloccati da ostacolo mobile), cambia strategia o si ferma in sicurezza.
+
+Come organizzarli nel codice
+Perception (DDRNet + Depth + Tracking)
+        ↓
+World Model / Scene Representation (corridoio, oggetti, TTC, risk map)
+        ↓
+Deterministic Policy Layer  ← qui vivono le regole
+        ↓
+Low-level Controllers (steering PID / VESC + brake servo)
+Le regole devono essere pure funzioni o una piccola state machine, con parametri facilmente tunabili e loggabili.
+
+Mandato a capo (stessa voce): automatizzare ancora meglio i giri e le richieste del maestro; alzare il livello di percezione;
+pipeline virtuale di training con mock delle camere calibrate di #001 e situazioni simili a quelle viste o inventate;
+scegliere quello che serve davvero al target, log di ogni decisione, scaletta prima di partire, step dopo step.
+"Domani mattina esco a provare il modello piccolino sul Pi."
