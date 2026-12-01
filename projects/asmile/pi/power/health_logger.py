@@ -109,8 +109,8 @@ def uptime_s():
 def read_ina219():
     try:
         import smbus2
-        bus = smbus2.SMBus(1)
-        raw = bus.read_word_data(0x40, 0x04)
+        with smbus2.SMBus(1) as bus:                 # 01/12: prima un SMBus aperto e mai chiuso al secondo -> dopo ~1000 righe
+            raw = bus.read_word_data(0x40, 0x04)     # (limite 1024 file) il log smetteva di scrivere: 30/11 pomeriggio perso
         raw = ((raw & 0xFF) << 8) | ((raw >> 8) & 0xFF)
         if raw > 32767:
             raw -= 65536
