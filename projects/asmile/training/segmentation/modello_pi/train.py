@@ -261,7 +261,7 @@ def main():
     if not os.path.exists(os.path.join(od, "migliore.pt")):
         torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": a.epoche}, os.path.join(od, "migliore.pt"))
     sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
-    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
+    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, pila3=a.pila3, mix_aumentato=a.mix_aumentato, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
                n_prova=len(te), split=sp, storia=storia, minuti=round((time.time() - t0) / 60, 1),
                pesi_classi=[round(float(v), 3) for v in wcl], fattori_deboli_finali=[round(float(v), 3) for v in fd], forza_deboli=a.forza_deboli,
                esempi_train={int(i): dict(px=int(px[i]), immagini=sum(1 for r in tr if str(i) in r["pixel"])) for i in range(NC)})

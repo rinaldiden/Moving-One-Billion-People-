@@ -24,14 +24,24 @@ MAN = os.path.join(HERE, "..", "dataset_corridoio", "manifest.csv")
 EVENTI = os.path.join(HERE, "..", "dataset_corridoio", "esempi_difficili.csv")
 
 
+PILA = False
+
+
+def leggi(r):
+    return metriche.leggi_img(T.D, r, PILA)
+
+
 @torch.no_grad()
 def predici(net, img):
-    x = torch.from_numpy(img.astype(np.float32))[None, None]
+    x = torch.from_numpy(img.astype(np.float32))
+    x = x.permute(2, 0, 1)[None] if x.ndim == 3 else x[None, None]
     o = net(x)
-    return torch.nn.functional.interpolate(o, size=img.shape, mode="bilinear", align_corners=False).argmax(1)[0].numpy()
+    return torch.nn.functional.interpolate(o, size=img.shape[:2], mode="bilinear", align_corners=False).argmax(1)[0].numpy()
 
 
 def valuta(run):
+    global PILA
+    PILA = bool(json.load(open(os.path.join(run, "risultati.json"))).get("pila3")) if os.path.exists(os.path.join(run, "risultati.json")) else False
     net = RETI["ddrnet23slim"](T.NC); net.load_state_dict(torch.load(os.path.join(run, "migliore.pt"), map_location="cpu", weights_only=False)["modello"])
     net.eval(); torch.set_num_threads(4)
     sys.path.insert(0, os.path.join(CS.ASM, "logger", "depth"))
@@ -43,7 +53,7 @@ def valuta(run):
     te = [r for r in idx if r["unita"] == "asmile-001" and r["sessione"] in sp["prova"]]
     tp = fp = fn = 0; fr = dict(tp=0, fp=0, fn=0, tn=0)
     for r in te:
-        img = cv2.imread(os.path.join(T.D, r["file"]), 0); lab = metriche.leggi_lab(T.D, r)
+        img = leggi(r); lab = metriche.leggi_lab(T.D, r)
         if img is None or lab is None:
             continue
         pr = predici(net, img); v = lab != 255
@@ -68,7 +78,7 @@ def valuta(run):
             fs = [r for r in per_ses.get(e["sessione"], []) if int(e["frame"]) - 30 <= int(r["frame"]) <= int(e["frame"])]
             ok = False
             for r in fs:
-                img = cv2.imread(os.path.join(T.D, r["file"]), 0)
+                img = leggi(r)
                 if img is not None and int((np.isin(predici(net, img), P) & zona).sum()) >= PX_PERICOLO:
                     ok = True; break
             if fs:
@@ -80,7 +90,7 @@ def valuta(run):
         normali = normali[::max(1, len(normali) // 400)]
         fa = 0
         for r in normali:
-            img = cv2.imread(os.path.join(T.D, r["file"]), 0)
+            img = leggi(r)
             fa += img is not None and int((np.isin(predici(net, img), P) & zona).sum()) >= PX_PERICOLO
         out["eventi_veri"] = {m: dict(n=len(v), visti=round(float(np.mean(v)), 3)) for m, v in vede.items()}
         out["normali_in_moto"] = dict(n=len(normali), allarme=round(fa / max(1, len(normali)), 3),
