@@ -20,7 +20,8 @@ MOD=$HOME/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_512x288_61cl_round2_int8
 FILES="pi/autonomous/avoid_collision/__init__.py pi/autonomous/avoid_collision/decisione.py pi/autonomous/avoid_collision/percezione.py
 pi/autonomous/avoid_collision/registro.py pi/autonomous/avoid_collision/servizio.py pi/autonomous/seg_ombra/__init__.py pi/autonomous/seg_ombra/servizio.py
 pi/autonomous/policy/__init__.py pi/autonomous/policy/parametri.py pi/autonomous/policy/regole.py pi/autonomous/policy/mondo.py
-pi/autonomous/policy/stati.py pi/autonomous/policy/ombra.py config/policy_001.json
+pi/autonomous/policy/stati.py pi/autonomous/policy/ombra.py config/policy_001.json config/soglie_attuazione_001.json
+pi/autonomous/corridoio.py pi/autonomous/soglie.py config/corridoio_001.json
 pi/camera/dual_cam_recorder.py pi/power/health_logger.py deploy/giro_001/ombra_giro.sh
 config/avoid_collision_001.json training/segmentation/modello_pi/macro_avoid.json
 logger/depth/stereo_common.py logger/depth/calib_asmile-001.json"
@@ -31,6 +32,8 @@ if [ $ROLL != 1 ]; then
 for f in $FILES; do [ -f "$f" ] || { echo "manca $f"; exit 1; }; done
 if grep -v '^\s*#' deploy/giro_001/ombra_giro.sh | grep -q -- '--comanda'; then echo "STOP: --comanda nel supervisore"; exit 1; fi
 if echo "$FILES" | grep -qE 'speed_limiter_v3|master_switch|soglie_speed_limiter'; then echo "STOP: file del freno in lista"; exit 1; fi
+# 02/12: soglie_attuazione_001.json mancava sul Pi (la notte avoid girava da /data/seg/av): ora va con il deploy; sul Pi la legge solo avoid/policy
+python3 -c "import json; assert 'profili_frenata' in json.load(open('config/soglie_attuazione_001.json'))" || { echo 'STOP: config/soglie_attuazione_001.json senza profili_frenata (serve ad avoid)'; exit 1; }
 ssh $H "
   set -e
   if systemctl is-enabled asmile-autoupdate 2>/dev/null | grep -q enabled; then echo 'STOP: asmile-autoupdate enabled (porterebbe limiter/master col git pull)'; exit 1; fi
@@ -39,7 +42,6 @@ ssh $H "
   /data/seg/venv/bin/python -c 'import onnxruntime, cv2, numpy' || { echo 'STOP: venv senza onnxruntime/cv2/numpy'; exit 1; }
   test -f /data/steering_limits_asmile-001.json || { echo 'STOP: manca /data/steering_limits_asmile-001.json'; exit 1; }
   lib=\$(df -Pm /data | awk 'NR==2{print \$4}'); [ \"\$lib\" -ge 2048 ] || { echo \"STOP: /data con meno di 2 GB liberi (\$lib MB): i registri crescono ~5 MB/h\"; exit 1; }
-  python3 -c \"import json; assert 'profili_frenata' in json.load(open('$R/config/soglie_attuazione_001.json'))\" || { echo 'STOP: config/soglie_attuazione_001.json sul Pi senza profili_frenata (serve ad avoid)'; exit 1; }
   grep -q avoid $R/pi/power/master_switch.py && echo 'nota: master_switch sul Pi cita avoid (riserva): resta senza riserva.py, come oggi' || true
   echo controlli-pi-ok
 "
