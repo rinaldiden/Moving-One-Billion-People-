@@ -25,6 +25,8 @@
 
 #define L02_CARICA_PASSO_S      120u     /* risveglio a tempo dormendo: ~0,4 s a ~50 mA = ~4 mAh al giorno */
 #define L02_CARICA_SALTO_V      0.030f
+#define L02_CARICA_ASSOLUTA_V      4.24f    /* 02/12: una cella senza caricatore non sta sopra ~4,20 (letti 4,17-4,19 a piena):
+                                         * sopra = cavo attaccato, anche senza salto (cavo gia' li' all'accensione) */
 #define L02_CARICA_SALITA_V     0.006f
 #define L02_CARICA_SALITE       3
 #define L02_CARICA_ASSESTA_S    600u
@@ -58,7 +60,7 @@ static inline bool l02_carica_sonno(l02_carica_sonno_t *s, float v, uint32_t pas
     if (s->v_prec < 0) { s->v_prec = v; return false; }
     float d = v - s->v_prec;
     s->v_prec = v;
-    if (d >= L02_CARICA_SALTO_V) return true;
+    if (d >= L02_CARICA_SALTO_V || v >= L02_CARICA_ASSOLUTA_V) return true;   /* sopra 4,24 a riposo = caricatore */
     if (s->dorme_s < L02_CARICA_ASSESTA_S) { s->salite = 0; return false; }
     s->salite = d >= L02_CARICA_SALITA_V ? s->salite + 1 : 0;
     return s->salite >= L02_CARICA_SALITE;
@@ -170,9 +172,9 @@ static inline bool l02_carica_desta(l02_carica_desta_t *d, float v, int carico)
     for (int k = 0; k < d->nm; k++) { if (d->m[k] < mn) mn = d->m[k]; if (d->m[k] > mx) mx = d->m[k]; }
     bool cambia = false;
     if (!d->in_carica) {
-        if (d->nm >= L02_CARICA_SV_STORIA && b >= mn + L02_CARICA_SV_SALTO_V) {
+        if ((d->nm >= L02_CARICA_SV_STORIA && b >= mn + L02_CARICA_SV_SALTO_V) || b >= L02_CARICA_ASSOLUTA_V) {
             if (++d->sopra >= L02_CARICA_SV_CONFERME) {
-                d->in_carica = true; d->v_prima = mn; d->piena = mn >= L02_CARICA_PIENA_SUBITO_V;
+                d->in_carica = true; d->v_prima = d->nm ? mn : -1; d->piena = d->nm && mn >= L02_CARICA_PIENA_SUBITO_V && mn < L02_CARICA_ASSOLUTA_V;
                 d->sopra = 0; cambia = true;
             }
         } else d->sopra = 0;

@@ -32,6 +32,7 @@ RTC_DATA_ATTR static int64_t s_ultimo_campione_us;   /* orologio RTC (sopravvive
 RTC_DATA_ATTR static uint32_t s_forza;          /* = CARICA_MAGIC: in carica vista da sveglio, al risveglio modo carica */
 RTC_DATA_ATTR static uint8_t s_forza_piena;
 RTC_DATA_ATTR static float s_forza_v;            /* ultimo blocco da sveglio col cavo (sotto carico: a riposo e' piu' alta) */
+RTC_DATA_ATTR static uint8_t s_piena_col_cavo;   /* finita piena e cavo ancora li' (sopra 4,24): il giro dopo verde fisso subito */
 RTC_DATA_ATTR static struct { uint32_t magic; float v_inizio, v_fine; uint32_t durata_s; uint8_t esito; } s_ultima;
 
 static l02_carica_sveglia_t s_c;
@@ -58,6 +59,7 @@ static void ridormi(void)
 
 static void registra_fine(int esito)
 {
+    s_piena_col_cavo = esito == L02_CARICA_DORMI_PIENA;
     s_ultima.magic = CARICA_MAGIC;
     s_ultima.v_fine = s_c.ultimo;
     s_ultima.durata_s = s_c.t_s;
@@ -109,12 +111,13 @@ void logger02_carica_risveglio(void)
         s_forza = 0;
         /* cavo ancora li': a riposo col caricatore la tensione non scende sotto quella vista sotto carico. Staccato proprio
          * nell'ultimo secondo = piu' bassa -> sonno normale (se no il modo carica non vedrebbe mai lo stacco) */
-        if (l02_carica_valida(v) && v >= s_forza_v - 0.010f) modo_carica(v, s_forza_piena);   /* non ritorna */
+        if (l02_carica_valida(v) && v >= s_forza_v - 0.010f) modo_carica(v, s_forza_piena || s_piena_col_cavo);   /* non ritorna */
         l02_carica_sonno_azzera(&s_sonno);
     }
+    if (!l02_carica_valida(v) || v < L02_CARICA_ASSOLUTA_V) s_piena_col_cavo = 0;   /* sotto 4,24 a riposo: cavo tolto */
     float prima = s_sonno.v_prec;
     if (l02_carica_sonno(&s_sonno, v, L02_CARICA_PASSO_S))
-        modo_carica(v, prima >= L02_CARICA_PIENA_SUBITO_V);                  /* non ritorna */
+        modo_carica(v, s_piena_col_cavo || (prima >= L02_CARICA_PIENA_SUBITO_V && prima < L02_CARICA_ASSOLUTA_V));   /* non ritorna */
     ridormi();
 }
 

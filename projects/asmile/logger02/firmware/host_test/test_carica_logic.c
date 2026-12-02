@@ -108,6 +108,17 @@ int main(void){
         l02_carica_desta_azzera(&d);
         for (int i = 0; i < 600; i++) l02_carica_desta(&d, 3.90f + ((i / 3) % 2 ? 0.015f : -0.015f), R | S);
         chk("rumore wifi +-15 mV: mai in carica", d.in_carica, false);
+        l02_carica_desta_azzera(&d);                    /* il caso delle 12:30: cavo gia' attaccato all'avvio, 4,27 V */
+        DESTA(4.27f, 60, R);
+        chk("cavo gia' attaccato all'accensione (4,27 V): in carica entro 40 s", d.in_carica && quando >= 0 && quando <= 40, true);
+        l02_carica_desta_azzera(&d);
+        DESTA(4.20f, 300, R);
+        chk("batteria piena senza cavo (4,20 V): NON in carica", d.in_carica, false);
+        {
+            l02_carica_sonno_t sn; l02_carica_sonno_azzera(&sn);
+            l02_carica_sonno(&sn, 4.26f, L02_CARICA_PASSO_S);
+            chk("dormendo, primo risveglio gia' a 4,26 V: in carica", l02_carica_sonno(&sn, 4.26f, L02_CARICA_PASSO_S), true);
+        }
         l02_carica_desta_azzera(&d);
         DESTA(NAN, 100, R);
         chk("batteria non leggibile: mai in carica", d.in_carica, false);
