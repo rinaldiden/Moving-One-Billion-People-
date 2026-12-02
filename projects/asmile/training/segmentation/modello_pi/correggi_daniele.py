@@ -10,6 +10,9 @@ Regole generali (tutte le immagini, dai rilevamenti salvati in sam3_index*.jsonl
   - CORDOLO sotto 0,60 = striscia o giunto a terra (186f9c449166, 52174b2444e8) -> 255.
   - PERSONA incerta dentro un camion sicuro = carico del camion (matasse di cavi, 6e73d5c506fd) -> camion.
   - LINEA DI STOP sopra strisce pedonali sicure = strisce (35a2b162df6d, 6dd6583a2dc4).
+  - PAVIMENTO PERCORRIBILE (Daniele 02/12: porfido e pave' delle piazze dove passa in bici = strada, il cordolo resta
+    cordolo): il pezzo di 'marciapiede' sotto la bici (basso al centro dell'immagine) e' il fondo su cui si pedala ->
+    strada, tutto il pezzo connesso. Il marciapiede solo ai lati resta marciapiede.
 Casi singoli (fotogramma del caso; per lo stop anche i fotogrammi vicini della stessa sessione, +-45, tutta l'immagine):
   - stop contromano o 'S' di STOP vista dall'altra parte -> segnaletica (6dc61b44faeb, 532119abce4f, 6a015e979dd1);
   - rampa in discesa a filo strada -> strada (6afc9bd0c8f0); bordo che non si passa -> gradino (9ddf85e7f7b8);
@@ -42,6 +45,22 @@ CASI = {
     "6dc61b44faeb": ("img/asmile-001/session_20261130_090751/f004267.png", [4, 457, 1145, 643], {STOP: SEGN}, True),
 }
 VICINI = 45
+SOTTO_Y, SOTTO_X, SOTTO_MIN = 0.85, (0.30, 0.70), 0.30   # zona sotto la bici (frazioni dell'immagine) e quota coperta
+
+
+def pavimento_percorribile(lab):
+    """marciapiede connesso alla zona sotto la bici -> strada; ritorna i pixel cambiati."""
+    h, w = lab.shape
+    m = (lab == ID["marciapiede"]).astype(np.uint8)
+    if not m.any():
+        return 0
+    n, cc = cv2.connectedComponents(m, connectivity=8)
+    zona = cc[int(SOTTO_Y * h):, int(SOTTO_X[0] * w):int(SOTTO_X[1] * w)]
+    tot = zona.size; cambiati = 0
+    for k in range(1, n):
+        if (zona == k).sum() >= SOTTO_MIN * tot:
+            sel = cc == k; cambiati += int(sel.sum()); lab[sel] = ID["strada"]
+    return cambiati
 
 
 def scala(box, sx, sy, lab):
@@ -110,6 +129,8 @@ def main():
         for d in dets:
             if d["id"] == STRISCE and d["conf"] >= 0.70:
                 conta("stop_su_strisce", cambia(lab, scala(d["box"], sx, sy, lab), {STOP: STRISCE}))
+        # pavimento percorribile (porfido, pave', piazze) sotto la bici
+        conta("pavimento_percorribile", pavimento_percorribile(lab))
         # casi singoli
         if r["file"] in per_file:
             k, (f, box, mappa, _) = per_file[r["file"]]

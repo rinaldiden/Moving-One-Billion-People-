@@ -5,7 +5,7 @@ split.json, mai viste in allenamento). Daniele 01/12: il modello si aggiorna coi
 Verdetto:
   MEGLIO / UGUALE -> si puo' esportare e provare sul Pi (la prova su strada la decide Daniele);
   PEGGIO          -> se la media delle 12 macro cala di piu' di 0,02, o una macro che conta per frenare
-                     (persona, linea_stop, ostacolo, strada, veicolo, marciapiede_cordolo) cala di piu' di 0,03,
+                     (persona, linea_stop, ostacolo, strada, veicolo, marciapiede_cordolo) cala di piu' di 0,03 (persona: 0,01),
                      o cala di piu' di 0,03 il richiamo del pericolo nel corridoio / degli stop di Daniele (metriche_sicurezza.py).
 Scrive <nuovo>/confronto.json. Codice di uscita 0 = MEGLIO/UGUALE, 1 = PEGGIO.
 Uso: confronta.py <run_in_uso> <run_nuovo>     (cartelle in ~/.asmile_seg_models/pi/runs/)
@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 CONTANO = ("persona", "linea_stop", "ostacolo", "strada", "veicolo", "marciapiede_cordolo")
 TOL_MEDIA, TOL_MACRO = 0.02, 0.03
+TOL_PERSONA = 0.01      # 02/12: ohem30 passava MEGLIO con persona 0,246 -> 0,218; e' la classe piu' debole e quella che conta di piu'
 
 
 def leggi(run):
@@ -34,7 +35,7 @@ def main():
         va, vb = a["macro"].get(m), b["macro"].get(m)
         d = None if va is None or vb is None else vb - va
         righe.append((m, va, vb, d))
-        if m in CONTANO and d is not None and d < -TOL_MACRO:
+        if m in CONTANO and d is not None and d < -(TOL_PERSONA if m == "persona" else TOL_MACRO):
             peggio.append(f"{m} {va:.3f} -> {vb:.3f}")
     # misure di sicurezza (metriche_sicurezza.py, 02/12): richiamo del pericolo nel corridoio sul test fisso e sugli eventi veri
     try:
