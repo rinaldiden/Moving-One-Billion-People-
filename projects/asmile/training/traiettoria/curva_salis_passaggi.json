@@ -1,0 +1,55 @@
+{
+ "riferimento": {
+  "sessione": "session_20261125_120812",
+  "fotogrammi": [
+   54,
+   70,
+   86,
+   102,
+   118
+  ]
+ },
+ "soglia": 40,
+ "passaggi": {
+  "session_20261125_091414": {
+   "fonte": "fotogrammi salvati",
+   "fotogramma": 150,
+   "punteggio": 70
+  },
+  "session_20261125_093152": {
+   "fonte": "fotogrammi salvati",
+   "fotogramma": 1548,
+   "punteggio": 53
+  },
+  "session_20261125_095037": {
+   "fonte": "fotogrammi salvati",
+   "fotogramma": 2666,
+   "punteggio": 62
+  },
+  "session_20261125_102332": {
+   "fonte": "fotogrammi salvati",
+   "fotogramma": 150,
+   "punteggio": 65
+  },
+  "session_20261125_103622": {
+   "fonte": "fotogrammi salvati",
+   "fotogramma": 126,
+   "punteggio": 77
+  },
+  "session_20261125_104101": {
+   "fonte": "fotogrammi salvati",
+   "fotogramma": 2275,
+   "punteggio": 91
+  },
+  "session_20261125_105430": {
+   "fonte": "fotogrammi salvati",
+   "fotogramma": 330,
+   "punteggio": 80
+  },
+  "session_20261130_090751": {
+   "fonte": "fotogrammi salvati",
+   "fotogramma": 587,
+   "punteggio": 43
+  }
+ }
+}
