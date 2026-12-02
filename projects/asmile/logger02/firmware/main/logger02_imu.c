@@ -175,6 +175,7 @@ static void forza_sonno(void *arg)
         rtc_gpio_pulldown_en(L02_PIN_WAKE);
         esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_WAKE, ESP_EXT1_WAKEUP_ANY_HIGH);
     }
+    logger02_cane_dormi();
     esp_deep_sleep_start();
 }
 
@@ -510,6 +511,7 @@ uint32_t g_dormi_prova_s;   /* >0: sveglia anche a tempo (solo per le prove dal 
 
 void logger02_dormi(const char *motivo)
 {
+    logger02_cane_verso_sonno();                     /* 02/12: anche l'attesa qui sotto, se non finisce, riparte */
     if (__atomic_exchange_n(&s_chiusura, 1, __ATOMIC_SEQ_CST)) {   /* riavvio pulito già in corso */
         vTaskDelay(portMAX_DELAY);
     }
@@ -572,5 +574,6 @@ void logger02_dormi(const char *motivo)
         }
     }
     PASSO(14);
+    logger02_cane_dormi();
     esp_deep_sleep_start();
 }
