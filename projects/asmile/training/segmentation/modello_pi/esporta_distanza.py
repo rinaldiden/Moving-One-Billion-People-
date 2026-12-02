@@ -71,8 +71,10 @@ def main():
     uso = os.path.join(OUTD, "asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx")
     su = ort.InferenceSession(uso, so, providers=["CPUExecutionProvider"]) if os.path.exists(uso) else None
     acc_uso, e32, e8 = [], [], []
-    for r in te[:150]:
-        x = leggi(r); z = gt(r); mk = z > 0
+    pe = os.path.join(OUTD, "maschera_ego_256x144.npy")
+    ego = np.load(pe) if os.path.exists(pe) else None          # sagoma fissa della bici: esclusa come in allenamento
+    for r in te[::max(1, len(te) // 150)]:              # sparsi su tutte le sessioni di prova (non solo la prima, in garage)
+        x = leggi(r); z = gt(r); mk = (z > 0) if ego is None else ((z > 0) & ~ego)
         c8, d8 = s8.run(None, {"gray": x}); c32, d32 = s32.run(None, {"gray": x})
         if su is not None:
             acc_uso.append(float((c8[0] == su.run(None, {"gray": x})[0][0]).mean()))
