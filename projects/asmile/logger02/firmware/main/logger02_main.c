@@ -94,6 +94,7 @@ void app_main(void)
         ESP_ERROR_CHECK(nvs_flash_erase());
         ESP_ERROR_CHECK(nvs_flash_init());
     }
+    logger02_carica_risveglio();           /* 02/12: risveglio a tempo dormendo = controllo carica e ridorme (o modo carica) */
     logger02_salute_presto();
     logger02_riavvio_init();               /* 25/11: stato salvato da un riavvio pulito della rete di sicurezza */
     /* al risveglio dal deep sleep: sblocca i pin tenuti fermi (la C6 poi la gestisce esp_hosted, come prima) */
@@ -126,6 +127,7 @@ void app_main(void)
     if (logger02_sd_monta() == ESP_OK) {
         logger02_rec_start();
         logger02_salute_start();
+        logger02_carica_registro();        /* 02/12: ultima carica vista dormendo -> registro errori */
     }
     if (ru->is_a) {
         logger02_imu_start();

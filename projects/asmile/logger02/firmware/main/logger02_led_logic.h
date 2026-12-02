@@ -52,6 +52,10 @@ static inline float l02_led_respiro(uint32_t t_ms)
     return (expf(-cosf(x)) - ie) / (e - ie);
 }
 
+/* in carica (Daniele 02/12, logger02_carica_logic.h): lampeggio di 1 s, mezzo acceso e mezzo spento */
+#define L02_LED_LAMPEGGIO_MS 1000u
+static inline float l02_led_lampeggio(uint32_t t_ms) { return (t_ms % L02_LED_LAMPEGGIO_MS) < L02_LED_LAMPEGGIO_MS / 2 ? 1.0f : 0.0f; }
+
 /* quanto di rosso / verde / blu (0-1) per il colore, gia' moltiplicato per respiro e massimo */
 static inline void l02_led_rgb(l02_led_colore_t c, float respiro, float rgb[3])
 {
