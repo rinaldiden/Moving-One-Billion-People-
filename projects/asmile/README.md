@@ -1,6 +1,12 @@
-# 🚲 Asmile — Autonomous Bicycle Guidance
+# 🚲 Asmile — la guida autonoma che democratizza la libertà di movimento
 
 An autonomous guidance system for bicycles designed to enable people with disabilities to move independently.
+
+**Nomi (Daniele, 02/12/2026):**
+- **Asmile** = il modello che guida a bordo (Raspberry Pi 5): vede con le DUE camere, sa cosa sono le cose e a che distanza,
+  decide freno e sterzo. Nei file vecchi lo trovi come "piccolino" o "modello Pi": è lo stesso, si chiama Asmile.
+- **Il maestro** = i modelli grandi sul Mac (SAM 3, stereo esatta, perché delle frenate di Daniele) che **allenano Asmile**.
+- Dove siamo: [ROADMAP.md](ROADMAP.md#dove-siamo).
 
 ## Hardware
 
