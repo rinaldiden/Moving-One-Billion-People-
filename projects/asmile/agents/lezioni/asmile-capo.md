@@ -109,3 +109,7 @@ Cosa ho previsto male. Le legge il capo-critico.
   nella build (partizione mai flashata col cavo) = riga ignota. Ora traccia del passo del sonno in RTC. Da fare col cavo: la
   partizione coredump.
 - test_led_logic falliva dal 01/12 (respiro 8->5 s senza aggiornare il test): lanciare TUTTI i test host prima di ogni build.
+- 2026-12-02 13:50 Daniele: LED spento dormendo CONFERMATO con hw3-def-20261202-ledsonno. REGOLA ESP32-P4: ogni pin che pilota
+  qualcosa (LED compresi) va messo a GPIO a massa + gpio_hold_en prima del deep sleep; "liberi" non vuol dire spenti.
+- 2026-12-02 GIUSTO: carica vista da sveglio + soglia assoluta + traccia passo sonno, trovati con una lettura sola dopo ogni OTA; A=B sempre, bin da copia separata con sha
+- 2026-12-02 SBAGLIATO: firmware carica del mattino provato solo sui casi "dormendo"; LED lasciato coi pin liberi nel sonno; test LED rotto dal 01/12 non visto
