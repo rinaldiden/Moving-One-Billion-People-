@@ -27,3 +27,21 @@ Spunti (post X non leggibili senza login; cercato): NightRun, modelli che parton
 3. Banco di prova: piccolino + policy compilati per NPU (ST Edge AI / ExecuTorch) su una scheda di sviluppo STM32N6,
    ms/fotogramma e mIoU INT8 contro il Pi sullo stesso test fisso.
 4. Scheda Asmile: MCU+NPU + guardiano freno, progettata da asmile-hw-pcb (Stagno) col suo contro-agente.
+
+## Spunti presi dai due progetti di Daniele (letti 02/12)
+- **llm.asm** (github.com/alesha-pro/llm.asm, MIT): Qwen3-0.6B in assembly x86-64, sistema avviabile da 22-27 KB, parte in
+  74-94 ms. Il dato che conta: anche la sua versione **sotto Linux** (ELF da 15 KB, kernel INT8 AVX2 scritti a mano) va
+  +18% su llama.cpp a 16 thread (121,9 contro 103,0 token/s). Il guadagno viene soprattutto dai **kernel specializzati**,
+  non dal togliere Linux. Verifica numerica seria: uscita identica fra numeri di thread, coseno 0,99965 contro PyTorch FP32.
+  Solo x86 (porta ARM esterna solo per la parte sotto Linux); driver minimi (VGA, tastiera, seriale): niente camere.
+- **I-Deleted-Linux-ZeroApp-2B** (Hugging Face, Apache-2.0): kernel da 113 KB, un modello da 2B scrive giochi x86 a runtime
+  e il kernel ripara il codice quando va in errore. Per Asmile e' un ANTIPATTERN sul freno: un modello che riscrive codice
+  in marcia non si certifica. Va bene solo fuori dal ciclo di sicurezza.
+
+## Cosa cambia nei passi
+- **2b (nuovo, si puo' fare gia' sul Pi, con Linux):** kernel INT8 specializzati per il piccolino sul Cortex-A76 del Pi 5
+  (istruzioni dot-product NEON): prima strade pronte (XNNPACK, ARM Compute Library, TVM che compila per l'A76), misurate
+  contro onnxruntime di oggi (90 ms da solo, 150 ms con avoid) sullo stesso test fisso; assembly a mano solo se resta
+  margine. Stessa verifica di llm.asm: uscita identica a ogni esecuzione e accordo con FP32 misurato.
+- **Avvio:** il loro 74-94 ms conferma l'obiettivo per la scheda MCU; sul Pi il passo realistico resta Linux minimo (2-3 s).
+- **Regola invariata:** qualunque sistema, ogni decisione e azione registrata con timestamp e ispezionabile.
