@@ -44,7 +44,9 @@ MOTO_VIDEO_MIN = 3.0          # differenza media (0-255) fra fotogrammi a ~0,5 s
 HZ = 2.0                       # 2 immagini al secondo (piano del 01/12)
 V_MIN = 0.8                    # m/s: sotto = bici ferma o a spinta
 LUM_MIN, LUM_MAX = 40, 215     # media del ritaglio: sotto = buio, sopra = bruciato
-H_CAM, PITCH = 0.828, math.radians(7.4)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "pi", "autonomous"))
+from montaggio import montaggio   # noqa: E402  (02/12: era 0,828 / 7,4, pitch sbagliato)
+H_CAM, _p, _ = montaggio("asmile-001"); PITCH = math.radians(_p)
 HW_CORR, MARGINE = 0.65, 0.50  # 1,30 m (Daniele 30/11) + margine per cio' che entra
 CROP_001 = (1152, 648, 152)    # w, h, y0 sul rettificato 1280x800
 Z_CENTRO = 10.0

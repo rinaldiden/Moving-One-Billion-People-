@@ -63,7 +63,8 @@
   "riga_min_ostacolo_h": 100,
   "_riga_min": "blob con il fondo sopra la riga 100 (mezza ris., quarto alto dell'immagine) = sopra i 2 m da terra alle distanze utili: scartato (fantasmi negli angoli alti, 30/11)",
   "altezza_m": 0.828,
-  "pitch_deg": 7.4,
+  "pitch_deg": -0.99,
+  "_pitch_deg": "02/12: era 7,4 (sbagliato). Vale config/montaggio_camera_001.json (stima_montaggio.py dai video), questo e' solo la riserva",
   "_piano_fisso": "REGOLA FERREA (30/11, muro che riempie l'immagine: piano non trovato = 'cieco' = niente frenata): se il piano strada non si trova si usa il piano FISSO dalla geometria (camera 82,8 cm misurata col metro, pitch 7,4 gradi selfcalib #001), mai cieco"
  },
  "ostacoli": {

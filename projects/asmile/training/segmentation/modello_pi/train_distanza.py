@@ -34,7 +34,10 @@ MACRO = json.load(open(os.path.join(HERE, "macro_avoid.json")))
 PERICOLO_IDS = sorted({c for k in ("ostacolo", "veicolo", "persona", "bici", "animale") for c in MACRO["mappa"][k]})
 Q_MIN, Q_MAX = 1.0 / Z_MAX, 1.0 / Z_MIN
 # zona corridoio nel ritaglio 512x288 (stessa geometria di pi/autonomous/seg_ombra): calib VALIDATA #001
-H_CAM, PITCH_DEG, Y0, CW = 0.828, 7.4, 152, 1152
+Y0, CW = 152, 1152
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "pi", "autonomous"))
+from montaggio import montaggio   # noqa: E402  (02/12: era 0,828 / 7,4 scritti qui, pitch sbagliato)
+H_CAM, PITCH_DEG, _ = montaggio("asmile-001")
 
 
 class DDRNetDistanza(nn.Module):
