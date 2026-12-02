@@ -20,7 +20,7 @@ def main():
         assert s == atteso, (v, s, atteso)
         print("ok", v, s)
     open(p, "w").write(riga(4.70, eta_s=30))            # riga vecchia: tensione ignota, stato invariato
-    s, letto = sal.passo(); assert letto is None and s == "normale", (s, letto); print("ok riga vecchia -> ignota, resta", s)
+    s, letto = sal.passo(); assert letto is None and s == "lento", (s, letto); print("ok riga vecchia -> ignota -> lento")
     os.remove(p); print("test 5V verdi")
 
 

@@ -12,7 +12,7 @@ mappa classi PNG 512x288 ogni `salva_ogni_s` in /data/logging/seg_ombra/mappe/<s
 
 5V (asmile-sicurezza 01/12): legge l'ultima riga di /data/asmile_health.csv (mai un secondo SMBus). Sotto
 `v_lento` (4,80 V) passa a 1 Hz, sotto `v_ferma` (4,75 V) si ferma; riparte sopra soglia + isteresi (0,03 V).
-Riga vecchia (> 10 s) = tensione ignota: va avanti alla frequenza normale e lo scrive nel registro.
+Riga vecchia (> 10 s) = tensione ignota: 1 Hz (prudente, rollback-guardian 02/12) e lo scrive nel registro.
 Mai GPIO, mai freno, mai /run/asmile/avoid_collision.json.
 
 Uso (sul Pi, venv /data/seg/venv con onnxruntime+opencv):
@@ -89,7 +89,8 @@ class Salute:
 
     def passo(self):
         v, _ = self.leggi()
-        if v is None:
+        if v is None:                                   # tensione ignota (registro salute fermo): prudente, 1 Hz
+            self.stato = "lento" if self.stato != "ferma" else "ferma"
             return self.stato, None
         s = self.stato
         if v < self.v_ferma:
