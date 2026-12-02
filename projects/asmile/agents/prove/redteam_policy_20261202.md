@@ -43,3 +43,11 @@ servono memoria dell'ostacolo (d_ingresso) e ripartenza solo se lo si rivede spa
 2. Aggiungere test unitario: fermo in EMERGENZA davanti a ostacolo a 0,8 m, un fotogramma vuoto -> deve restare STOP/EMERGENZA.
 3. Portare i semi del banco a >=40 e urto() soglia v>0,01 m/s (0,036 km/h).
 4. Rapporto del rigioco con CAUTO incluso; guardare i fotogrammi 7647-7650 e 7720-7722 prima di chiamarli fantasmi.
+
+---
+# SECONDO GIRO (commit d5ac9e93) — PASSA PARZIALE
+Rifatto da me: test 20 verdi; sim_chiuso 40 semi: 0 urti su tutti gli scenari tranne cane_corre_incontro (16/40 urti, bici a ~0,12 m/s al contatto, chiusura 5 m/s da 16 m: limite fisico accettato, ma resta da dire a Daniele).
+Miei scenari a 40 semi: rilascio da fermi RISOLTO (ostacolo_h04 40/40, muro_5kmh_rumore3 40/40, muro 0,1-1 km/h 40/40, buio 40/40). Resta 1 urto su 40 in muro_12kmh_buchi60 (60% di buchi, estremo; non riprodotto con buchi 10%). Persona che appare a 2,7-9 m a 2-4 m/s: urto 40/40, inevitabile col freno attuale (NORMALE ora senza v massima: aggiungere v max legata alla portata stereo nella speed policy, gia' nel TODO).
+Fotogrammi 7647 (arco con svolta) e 7721 (vicolo libero, muri ai lati): accetto, non erano ostacoli sul percorso. Il mio dubbio del primo giro cade per questi due.
+MA: le emergenze di avoid non coperte dalla policy sono ora 5 (prima 2): oltre a 7647 e 7721, restano da guardare nei fotogrammi 7533,9 (fermo, ostacolo a 1,21 m: regola ferrea!), 7734,5 (10,8 km/h, 2,26 m) e 7738,2 (12,3 km/h, 3,48 m). Finche' non si vedono, il gate "nessuna frenata vera mancata" NON e' dimostrato -> PASSA PARZIALE.
+Per chiudere: estrarre i fotogrammi come per 7647/7721 (aggiungi_difficili.py o lo script del jpg) e, se c'e' un ostacolo vero nel corridoio, correggere; se e' muro in curva, scriverlo qui.

@@ -39,3 +39,12 @@ stati della policy (campioni): {"NORMALE": 2939, "STOP": 46, "EMERGENZA": 4067}
 
 ## Solo policy
 - t 7729.6-7730.7 s (1.0 s), v max 10.9 km/h, ostacolo min 3.49 m, EMERGENZA/STOP
+
+## Emergenze di avoid non coperte, guardate nei fotogrammi (02/12, chiusura nota asmile-policy-redteam)
+Fotogrammi: agents/prove/redteam_policy_20261202/emergenze_avoid_7647_7721_fotogrammi.jpg e emergenze_avoid_7533_7734_7738_fotogrammi.jpg
+- 7533,9: bici FERMA (v 0) davanti a un muro, una persona passa davanti a 1,2 m. Nessun moto = nessuna collisione da evitare; da 0,1 km/h la regola ferrea scatta (test_regola_ferrea_a_passo_lentissimo).
+- 7647,3: ingresso sotto un arco con svolta a destra, il pilastro in curva: muro in curva. Daniele rallenta per la curva.
+- 7720,9: vicolo libero davanti, muro a destra a 1,5-1,8 m di lato: muro di lato.
+- 7734,5: curva a destra attorno allo spigolo di una casa: muro in curva.
+- 7738,2: curva a destra, blocchi tutti di lato (-2,2/-1,2 m e +1,8/+2,0 m), strada libera: muro in curva.
+Esito: nessuna frenata vera mancata dalla policy su questo giro.
