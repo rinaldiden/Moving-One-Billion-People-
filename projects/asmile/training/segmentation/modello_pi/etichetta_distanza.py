@@ -55,6 +55,22 @@ def fotogrammi(path):
         p.kill()
 
 
+def mediana_celle(z, wo, ho, min_validi=0.25):
+    """(v2, 02/12) riduce z (0 = niente) a wo x ho con la MEDIANA dei valori validi di ogni cella (almeno min_validi della
+    cella con dato, se no 0). Il minimo spingeva B4 a stimare corto sulle superfici grandi (muro a 3,95 m dato a 2,96): il
+    'piu' vicino' per la sicurezza si prende a bordo (5 percentile nel corridoio), non nelle etichette."""
+    h, w = z.shape
+    ys = (np.arange(ho + 1) * h / ho).astype(int); xs = (np.arange(wo + 1) * w / wo).astype(int)
+    out = np.zeros((ho, wo), np.float32)
+    for i in range(ho):
+        for j in range(wo):
+            c = z[ys[i]:max(ys[i + 1], ys[i] + 1), xs[j]:max(xs[j + 1], xs[j] + 1)]
+            v = c[c > 0]
+            if v.size >= min_validi * c.size:
+                out[i, j] = np.median(v)
+    return out
+
+
 def minimo_celle(z, wo, ho):
     """riduce z (0 = niente) a wo x ho col minimo dei valori validi di ogni cella."""
     h, w = z.shape

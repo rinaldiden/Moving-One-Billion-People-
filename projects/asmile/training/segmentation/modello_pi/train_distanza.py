@@ -195,6 +195,7 @@ def main():
     ap.add_argument("--lr", type=float, default=0.01); ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--da", default=None, help="pesi del modello in uso (default ~/.asmile_seg_models/pi/IN_USO/migliore.pt)")
     ap.add_argument("--tag", default="distanza_A")
+    ap.add_argument("--dati", default=None, help="(v2 02/12) cartella del dataset distanza (default dataset_distanza)")
     ap.add_argument("--fase", default="A", choices=["A", "B"],
                     help="A = base congelata (seg identica); B = base sbloccata a lr bassa, seg tenuta uguale al modello in uso per "
                          "distillazione (KL verso le classi del round2 congelato, niente etichette nuove) + controllo sul test fisso")
@@ -206,6 +207,9 @@ def main():
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
     da = a.da or os.path.join(open(os.path.expanduser("~/.asmile_seg_models/pi/IN_USO")).read().strip(), "migliore.pt")
+    global DS_DIST
+    if a.dati:
+        DS_DIST = os.path.expanduser(a.dati)
     sp = json.load(open(os.path.join(HERE, "split_distanza.json")))
     rows = []
     for l in open(os.path.join(DS_DIST, "indice.jsonl")):

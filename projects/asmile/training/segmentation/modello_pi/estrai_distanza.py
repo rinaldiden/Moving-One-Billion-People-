@@ -25,6 +25,7 @@ X0, Y0, CW, CH = 64, 152, 1152, 648
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--ogni", type=int, default=7); ap.add_argument("--max-sessione", type=int, default=160)
+    ap.add_argument("--uscita", default=OUT, help="(v2) cartella del dataset"); ap.add_argument("--riduzione", default="minimo", choices=["minimo", "mediana"])
     a = ap.parse_args()
     cfg = ED.carica_config("asmile-001")
     cal = ED.Calib.load(os.path.join(ED.ASM, cfg["camera"]["calib"])); R = cal.rectify()
@@ -36,19 +37,20 @@ def main():
         n = os.path.basename(r)[:-len("_right.h264")]; l = r.replace("_right.h264", "_left.h264")
         if os.path.exists(l) and min(os.path.getsize(r), os.path.getsize(l)) > 20e6:
             sess.append(n)
-    split = {"prova": [n for n in sess if n.startswith("session_20261201") or n in sp_seg["prova"]],
+    # 02/12: prova anche session_20261202_154400 (epoca dopo il rimontaggio, mai vista) per misurare B4 sulla calib nuova
+    split = {"prova": [n for n in sess if n.startswith("session_20261201") or n in sp_seg["prova"] or n == "session_20261202_154400"],
              "val": [n for n in sess if n.startswith("session_20261129")]}
     split["train"] = [n for n in sess if n not in split["prova"] and n not in split["val"]]
     split["regola"] = "sessioni intere; prova = 01/12 + prova della segmentazione; val = 29/11"
     json.dump(split, open(os.path.join(HERE, "split_distanza.json"), "w"), indent=1)
-    os.makedirs(OUT, exist_ok=True); ind = open(os.path.join(OUT, "indice.jsonl"), "a")
-    fatti = set(json.loads(x)["file"] for x in open(os.path.join(OUT, "indice.jsonl"))) if os.path.getsize(os.path.join(OUT, "indice.jsonl")) else set()
+    os.makedirs(a.uscita, exist_ok=True); ind = open(os.path.join(a.uscita, "indice.jsonl"), "a")
+    fatti = set(json.loads(x)["file"] for x in open(os.path.join(a.uscita, "indice.jsonl"))) if os.path.getsize(os.path.join(a.uscita, "indice.jsonl")) else set()
     t0 = time.time(); tot = 0
     sys.path.insert(0, os.path.join(ED.ASM, "training", "depth")); sys.path.insert(0, os.path.join(ED.ASM, "pi", "autonomous"))
     from allineamento_stereo import DY_MAX
     from montaggio import epoca_sessione
     for n in sess:
-        di, dd = os.path.join(OUT, "img", n), os.path.join(OUT, "dist", n)
+        di, dd = os.path.join(a.uscita, "img", n), os.path.join(a.uscita, "dist", n)
         if os.path.isdir(di) and len(os.listdir(di)) >= a.max_sessione:
             continue
         # 02/12: ogni rimontaggio = un'epoca con la sua calib (config/epoche_camera_001.json); si usa quella con cui la sessione e'
@@ -79,7 +81,7 @@ def main():
             hh, ww = dL.shape; xs = np.clip((np.arange(ww)[None, :] - np.round(dL)).astype(int), 0, ww - 1)
             lr = np.abs(dL - dR[np.arange(hh)[:, None], xs]) <= 1.5
             z = np.where(val & lr, per.fh * B / np.maximum(dL, 1e-3), 0.0).astype(np.float32); z[(z < ED.Z_MIN) | (z > ED.Z_MAX)] = 0
-            zo = ED.minimo_celle(z[Y0 // 2:(Y0 + CH) // 2, X0 // 2:(X0 + CW) // 2], ED.WO, ED.HO)
+            zo = (ED.mediana_celle if a.riduzione == "mediana" else ED.minimo_celle)(z[Y0 // 2:(Y0 + CH) // 2, X0 // 2:(X0 + CW) // 2], ED.WO, ED.HO)
             if (zo > 0).mean() < 0.05:
                 continue
             cv2.imwrite(os.path.join(di, f), cv2.resize(crop, (512, 288), interpolation=cv2.INTER_AREA))
