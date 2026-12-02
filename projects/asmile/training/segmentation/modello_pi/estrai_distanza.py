@@ -44,10 +44,17 @@ def main():
     os.makedirs(OUT, exist_ok=True); ind = open(os.path.join(OUT, "indice.jsonl"), "a")
     fatti = set(json.loads(x)["file"] for x in open(os.path.join(OUT, "indice.jsonl"))) if os.path.getsize(os.path.join(OUT, "indice.jsonl")) else set()
     t0 = time.time(); tot = 0
+    sys.path.insert(0, os.path.join(ED.ASM, "training", "depth"))
+    from allineamento_stereo import dy_sessione, DY_MAX
     for n in sess:
-        di, dd = os.path.join(OUT, "img", n), os.path.join(OUT, "dist", n); os.makedirs(di, exist_ok=True); os.makedirs(dd, exist_ok=True)
-        if len(os.listdir(di)) >= a.max_sessione:
+        di, dd = os.path.join(OUT, "img", n), os.path.join(OUT, "dist", n)
+        if os.path.isdir(di) and len(os.listdir(di)) >= a.max_sessione:
             continue
+        # 02/12: camere disallineate (dy > DY_MAX, es. dopo un rimontaggio) = stereo spazzatura -> niente etichette di distanza
+        dy, ndy = dy_sessione(os.path.join(ED.LOG, n), R, n=8)
+        if dy is None or abs(dy) > DY_MAX:
+            print(f"{n}: salto, dy {dy} px su {ndy} fotogrammi (rettifica da rifare)", flush=True); continue
+        os.makedirs(di, exist_ok=True); os.makedirs(dd, exist_ok=True)
         gia = len(os.listdir(di)); storia = []; k = 0
         for i, (gR, gL) in enumerate(zip(ED.fotogrammi(os.path.join(ED.LOG, n + "_right.h264")), ED.fotogrammi(os.path.join(ED.LOG, n + "_left.h264")))):
             small = cv2.resize(gR, (160, 100), interpolation=cv2.INTER_AREA).astype(np.int16)
