@@ -3,6 +3,7 @@
 # con nuovi dati e regole che arriveranno dalle guide"). Un comando, in fila, un solo SAM 3 alla volta (lucchetto coda_maestro):
 #   1. costruisci.py --solo-nuove   fotogrammi delle sessioni nuove sul Mac, in coda al manifest (le vecchie restano)
 #   2. aggiungi_stop.py             fotogrammi in piu' attorno alle linee di stop (salta quelli che ci sono gia')
+#   2b. aggiungi_difficili.py       ESEMPI DIFFICILI: 5 s attorno a scatti di avoid e stop/frenate/sterzate di Daniele (peso x3)
 #   3. etichetta_sam3.py            etichette SAM 3 solo dei fotogrammi nuovi (riprende dall'indice), poi --solo-extra
 #   4. correggi_daniele.py          le risposte di Daniele ai casi dubbi / regole nuove su TUTTE le etichette
 #   5. train.py --da <in uso>       riparte dai pesi del modello in uso, piu' peso alle classi che vede meno
@@ -26,6 +27,7 @@ echo "== aggiorno da $IN_USO -> $NUOVO (log $LOG)"
 {
   $P -u training/segmentation/dataset_corridoio/costruisci.py --solo-nuove
   $P -u training/segmentation/dataset_corridoio/aggiungi_stop.py
+  $P -u training/segmentation/dataset_corridoio/aggiungi_difficili.py --max-fotogrammi 1500
   $P -u $M/etichetta_sam3.py
   $P -u $M/etichetta_sam3.py --solo-extra
   $P -u $M/correggi_daniele.py
