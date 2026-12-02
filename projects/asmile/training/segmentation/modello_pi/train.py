@@ -13,6 +13,7 @@ luminosita'/contrasto/gamma forti, rumore, sfocatura da moto, rotazione +-5 grad
 Metriche (metriche.py): IoU per classe su tutte le classi e sulle 12 macro di avoid, ritaglio intero e solo corridoio+margine.
 Allungare le classi: rilancia classi_pi.py, poi train.py --da <pesi vecchi>.pt (copia le classi vecchie, fine-tuning).
 Uso: ~/.asmile_depth_venv/bin/python training/segmentation/modello_pi/train.py --rete ddrnet23slim [--w 384 --h 224] [--epoche 80]
+     internet: --solo-internet (pre-allenamento sulle immagini internet convertite) poi --da <pre>/migliore.pt [--mix-internet 0.1]
 """
 import argparse, csv, json, math, os, random, sys, time
 import numpy as np, cv2, torch
@@ -148,6 +149,12 @@ def main():
                     help="cartella del reale aumentato (v1: aumentato, v2: aumentato_v2)")
     ap.add_argument("--mix-aumentato", type=float, default=0.0,
                     help="frazione in piu' del train presa dal REALE AUMENTATO (training/virtuale/reale_aumentato.py): solo train, mai val/prova")
+    ap.add_argument("--dir-internet", default=os.path.expanduser("~/.asmile_seg_models/pi/internet"),
+                    help="immagini da internet portate nella nostra visuale (training/segmentation/internet/scarica_converti.py)")
+    ap.add_argument("--mix-internet", type=float, default=0.0,
+                    help="frazione in piu' del train presa dalle immagini INTERNET convertite: solo train, mai val/prova")
+    ap.add_argument("--solo-internet", action="store_true",
+                    help="PRE-ALLENAMENTO: il train sono SOLO le immagini internet (val e prova restano le nostre sessioni)")
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
     metriche.PILA = a.pila3
@@ -175,6 +182,21 @@ def main():
         tr = tr + [dict(file=os.path.join("img", nome_ln, r["file"]), unita="aumentato", sessione="aumentato", pixel=r["pixel"], det=[])
                    for r in aum]
         print(f"reale aumentato nel train: {len(aum)}", flush=True)
+    if a.mix_internet > 0 or a.solo_internet:
+        # come il reale aumentato: collegate dentro il dataset (img/internet, lab/internet), indice in <dir>/indice.jsonl
+        INT = a.dir_internet
+        for k in ("img", "lab"):
+            ln = os.path.join(D, k, "internet")
+            if not os.path.islink(ln):
+                os.symlink(os.path.join(INT, k), ln)
+        inet = [json.loads(l) for l in open(os.path.join(INT, "indice.jsonl"))]
+        random.Random(2).shuffle(inet)
+        if not a.solo_internet:
+            inet = inet[:int(a.mix_internet * len(tr))]
+        inet = [dict(file=os.path.join("img", "internet", r["file"]), unita="internet", sessione="internet", pixel=r["pixel"], det=[])
+                for r in inet]
+        tr = inet if a.solo_internet else tr + inet
+        print(f"internet nel train: {len(inet)}{' (SOLO internet: pre-allenamento)' if a.solo_internet else ''}", flush=True)
     nome = f"{a.rete}_{a.w}x{a.h}{('_' + a.tag) if a.tag else ''}"
     od = os.path.join(a.out, nome); os.makedirs(od, exist_ok=True)
     print(f"{nome}: etichettate {len(idx)}, con strada {len(rows)}; train {len(tr)} val {len(va)} prova {len(te)}", flush=True)
@@ -285,7 +307,7 @@ def main():
     if not os.path.exists(os.path.join(od, "migliore.pt")):
         torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": a.epoche}, os.path.join(od, "migliore.pt"))
     sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
-    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, pila3=a.pila3, mix_aumentato=a.mix_aumentato, ohem=a.ohem, dice=a.dice, curriculum=a.curriculum, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
+    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, pila3=a.pila3, mix_aumentato=a.mix_aumentato, mix_internet=a.mix_internet, solo_internet=a.solo_internet, ohem=a.ohem, dice=a.dice, curriculum=a.curriculum, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
                n_prova=len(te), split=sp, storia=storia, minuti=round((time.time() - t0) / 60, 1),
                pesi_classi=[round(float(v), 3) for v in wcl], fattori_deboli_finali=[round(float(v), 3) for v in fd], forza_deboli=a.forza_deboli,
                esempi_train={int(i): dict(px=int(px[i]), immagini=sum(1 for r in tr if str(i) in r["pixel"])) for i in range(NC)})
