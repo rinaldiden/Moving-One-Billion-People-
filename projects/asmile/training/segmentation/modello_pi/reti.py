@@ -134,7 +134,9 @@ class GrayIn(nn.Module):
         self.register_buffer("std", torch.tensor(STD).view(1, 3, 1, 1) * 255)
 
     def forward(self, x):
-        return (x.repeat(1, 3, 1, 1) - self.mean) / self.std
+        if x.shape[1] == 1:                       # grigio: ripetuto sui 3 canali; pila (t, t-2, t-4): un fotogramma per canale
+            x = x.repeat(1, 3, 1, 1)
+        return (x - self.mean) / self.std
 
 
 class DDRNet23Slim(nn.Module):

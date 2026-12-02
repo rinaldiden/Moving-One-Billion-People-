@@ -14,6 +14,19 @@ _ID = {v["chiave"].split(":", 1)[1]: v["id"] for v in _CLJ}
 # inferriata, gradino alla base dei muri; porte giganti sui muri): sotto 0,70 i loro pixel diventano 'ignora'.
 ALTA_SOGLIA = {_ID[k] for k in ("dog", "cat", "bird", "horse", "animal", "door", "metal grille", "step")}
 SOGLIA_ALTA = 0.70
+PILA = False      # 02/12 punto 7: True = ingresso a 3 canali (t, t-2, t-4); lo accende train.py --pila3
+
+
+def leggi_img(D, r, pila=None):
+    """grigio (H, W) o, con PILA, pila (H, W, 3) = (t, t-2, t-4) da img_prec/ (vicini.py); senza precedenti (logger02,
+    reale aumentato) il fotogramma ripetuto, cioe' "scena ferma"."""
+    img = cv2.imread(os.path.join(D, r["file"]), 0)
+    if not (PILA if pila is None else pila) or img is None:
+        return img
+    base = os.path.join(D, "img_prec", r["file"].split(os.sep, 1)[1][:-4])
+    pr = [cv2.imread(base + f"_p{p}.png", 0) for p in (2, 4)]
+    pr = [x if x is not None and x.shape == img.shape else img for x in pr]
+    return np.dstack([img] + pr)
 
 
 def leggi_lab(D, r):
@@ -61,11 +74,12 @@ def valuta(net, rows, w, h, dev, D, CL, corridoio=False):
     for k in range(0, len(rows), 16):
         b = rows[k:k + 16]; xs, ys = [], []
         for r in b:
-            img = cv2.imread(os.path.join(D, r["file"]), 0); lab = leggi_lab(D, r)
+            img = leggi_img(D, r); lab = leggi_lab(D, r)
             if img.shape[1] != w or img.shape[0] != h:
                 img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
             xs.append(img); ys.append(lab)
-        x = torch.from_numpy(np.stack(xs).astype(np.float32))[:, None].to(dev)
+        X = np.stack(xs).astype(np.float32)
+        x = torch.from_numpy(X.transpose(0, 3, 1, 2) if X.ndim == 4 else X[:, None]).to(dev)
         o = net(x)
         o = F.interpolate(o, size=ys[0].shape, mode="bilinear", align_corners=False).argmax(1).cpu().numpy()
         for r, p, y in zip(b, o, ys):
