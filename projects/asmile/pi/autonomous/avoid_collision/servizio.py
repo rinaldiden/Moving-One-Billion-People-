@@ -268,7 +268,10 @@ def main():
             reg.scrivi(x["livello"] or "campione", **{k: msg[k] for k in ("seq", "t_ms", "f", "v", "d", "motivo", "cieco",
                                                                             "ritardo_s", "eta_img_s", "calcolo_s", "a_voluta", "comanda")},
                        blob=[(b["d"], b["xr0"], b["xr1"], b["h"]) for b in blobs[:4]])
-            pol.passo(seq, t_ms, v, blobs, piano is None)
+            try:                                   # asmile-sicurezza 02/12: la policy in ombra non puo' fermare avoid
+                pol.passo(seq, t_ms, v, blobs, piano is None)
+            except Exception:
+                pass
         return
     while True:
         sd = a.sessione or sessione_attiva()
@@ -315,7 +318,10 @@ def main():
                 reg.scrivi(x["livello"] or "campione", **{k: msg[k] for k in ("seq", "t_ms", "f", "v", "d", "motivo", "cieco",
                                                                                 "ritardo_s", "calcolo_s", "a_voluta", "comanda")},
                            blob=[(b["d"], b["xr0"], b["xr1"], b["h"]) for b in blobs[:4]])
-                pol.passo(seq, t_ms, v, blobs, piano is None)
+                try:                                   # asmile-sicurezza 02/12: la policy in ombra non puo' fermare avoid
+                    pol.passo(seq, t_ms, v, blobs, piano is None)
+                except Exception:
+                    pass
         finally:
             qL.chiudi(); qR.chiudi()
         if a.sessione:
