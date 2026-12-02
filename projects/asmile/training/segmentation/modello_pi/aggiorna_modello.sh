@@ -35,6 +35,8 @@ if $P $M/confronta.py $IN_USO $NUOVO | tee -a $LOG; then
   $P -u $M/esporta.py $NUOVO/migliore.pt >> $LOG 2>&1
   echo "== esportato: ~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_512x288_61cl_${TAG}_int8.onnx"
   echo "== per metterlo in uso dopo la prova sul Pi:  echo $NUOVO > ~/.asmile_seg_models/pi/IN_USO"
+  echo "== poi ritara il cancello SAM 3 del maestro col modello nuovo (si accende da solo se salta senza perdere pericoli):"
+  echo "   $P $M/cancello_sam3.py --tara"
 else
   echo "== PEGGIO del modello in uso: resta $IN_USO (dettagli in $NUOVO/confronto.json)"
   exit 1
