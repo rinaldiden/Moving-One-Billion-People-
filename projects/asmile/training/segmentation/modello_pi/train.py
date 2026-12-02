@@ -144,6 +144,8 @@ def main():
     ap.add_argument("--dice", type=float, default=0.0, help="peso della perdita Dice sulle classi critiche (pericolo, strada, linea di stop)")
     ap.add_argument("--curriculum", type=int, default=0, help="prime N epoche solo le classi critiche (le altre ignorate), poi tutte")
     ap.add_argument("--pila3", action="store_true", help="ingresso a 3 fotogrammi (t, t-2, t-4) da img_prec/ (vicini.py)")
+    ap.add_argument("--dir-aumentato", default=os.path.expanduser("~/.asmile_seg_models/pi/aumentato"),
+                    help="cartella del reale aumentato (v1: aumentato, v2: aumentato_v2)")
     ap.add_argument("--mix-aumentato", type=float, default=0.0,
                     help="frazione in piu' del train presa dal REALE AUMENTATO (training/virtuale/reale_aumentato.py): solo train, mai val/prova")
     a = ap.parse_args()
@@ -162,15 +164,15 @@ def main():
     if a.mix_aumentato > 0:
         # i fotogrammi aumentati vivono in ~/.asmile_seg_models/pi/aumentato: collegati dentro il dataset (img/aumentato,
         # lab/aumentato) cosi' DS e leggi_lab li leggono come gli altri
-        AUM = os.path.expanduser("~/.asmile_seg_models/pi/aumentato")
+        AUM = a.dir_aumentato; nome_ln = os.path.basename(AUM.rstrip("/"))
         for k in ("img", "lab"):
-            ln = os.path.join(D, k, "aumentato")
+            ln = os.path.join(D, k, nome_ln)
             if not os.path.islink(ln):
                 os.symlink(os.path.join(AUM, k), ln)
         aum = [json.loads(l) for l in open(os.path.join(AUM, "indice.jsonl"))]
         random.Random(1).shuffle(aum)
         aum = aum[:int(a.mix_aumentato * len(tr))]
-        tr = tr + [dict(file=os.path.join("img", "aumentato", r["file"]), unita="aumentato", sessione="aumentato", pixel=r["pixel"], det=[])
+        tr = tr + [dict(file=os.path.join("img", nome_ln, r["file"]), unita="aumentato", sessione="aumentato", pixel=r["pixel"], det=[])
                    for r in aum]
         print(f"reale aumentato nel train: {len(aum)}", flush=True)
     nome = f"{a.rete}_{a.w}x{a.h}{('_' + a.tag) if a.tag else ''}"
