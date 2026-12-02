@@ -140,6 +140,9 @@ def main():
                     help="risultati.json di un giro vecchio: le classi con IoU basso pesano di piu' (Daniele 01/12: 'allena il piccolo su quello che vede meno'); '' = no")
     ap.add_argument("--forza-deboli", type=float, default=2.0, help="peso classe x (1 + forza*(1-IoU)); immagini: + forza*somma(1-IoU) delle classi presenti")
     ap.add_argument("--no-adatta", action="store_true", help="non riaggiornare i pesi dalle IoU di val durante l'allenamento")
+    ap.add_argument("--ohem", type=float, default=0.0, help="OHEM: frazione di pixel piu' difficili tenuti nella perdita (0 = no, es. 0.3)")
+    ap.add_argument("--dice", type=float, default=0.0, help="peso della perdita Dice sulle classi critiche (pericolo, strada, linea di stop)")
+    ap.add_argument("--curriculum", type=int, default=0, help="prime N epoche solo le classi critiche (le altre ignorate), poi tutte")
     ap.add_argument("--pila3", action="store_true", help="ingresso a 3 fotogrammi (t, t-2, t-4) da img_prec/ (vicini.py)")
     ap.add_argument("--mix-aumentato", type=float, default=0.0,
                     help="frazione in piu' del train presa dal REALE AUMENTATO (training/virtuale/reale_aumentato.py): solo train, mai val/prova")
@@ -223,6 +226,9 @@ def main():
                     persistent_workers=True)
     it_tot = a.epoche * len(dl); it = 0; best = (-1, -1); storia = []
     t0 = time.time()
+    import cancello_sam3 as _CS                                 # classi critiche = pericolo (cose) + strada + linea di stop
+    CRIT = sorted(set(_CS.PERICOLO_IDS) | {v["id"] for v in CL if v["chiave"] in ("sfondo:strada", "sfondo:marciapiede", "sfondo:cordolo", "cose:stop line")})
+    crit_t = torch.tensor(CRIT, device=dev)
     for ep in range(1, a.epoche + 1):
         net.train(); tl = 0
         for x, y in dl:
@@ -234,7 +240,23 @@ def main():
             loss = 0
             for j, o in enumerate(outs[:2]):
                 o = F.interpolate(o, size=y.shape[-2:], mode="bilinear", align_corners=False)
-                loss = loss + (1.0 if j == 0 else 0.4) * F.cross_entropy(o, y, weight=wt, ignore_index=255)
+                yy = y
+                if a.curriculum and ep <= a.curriculum:          # curriculum: prima solo le classi critiche
+                    yy = torch.where(torch.isin(y, crit_t) , y, torch.full_like(y, 255))
+                if a.ohem > 0 and j == 0:                         # OHEM: solo i pixel piu' difficili (almeno 1/8 dei validi)
+                    lp = F.cross_entropy(o, yy, weight=wt, ignore_index=255, reduction="none")[yy != 255]
+                    k = max(int(a.ohem * lp.numel()), lp.numel() // 8, 1)
+                    loss = loss + (torch.topk(lp, min(k, lp.numel()))[0].mean() if lp.numel() else o.sum() * 0)
+                else:
+                    loss = loss + (1.0 if j == 0 else 0.4) * F.cross_entropy(o, yy, weight=wt, ignore_index=255)
+                if a.dice > 0 and j == 0:                         # Dice sulle classi critiche (per classe presente nel batch)
+                    pr = F.softmax(o, 1); val = (y != 255).float()[:, None]
+                    oh = F.one_hot(torch.where(y == 255, torch.zeros_like(y), y), NC).permute(0, 3, 1, 2).float()
+                    pc, gc = (pr * val)[:, crit_t], (oh * val)[:, crit_t]
+                    inter, den = (pc * gc).sum((0, 2, 3)), (pc + gc).sum((0, 2, 3))
+                    pres = gc.sum((0, 2, 3)) > 0
+                    if pres.any():
+                        loss = loss + a.dice * (1 - (2 * inter[pres] + 1) / (den[pres] + 1)).mean()
             if len(outs) == 3:
                 e = bordi(y); o = F.interpolate(outs[2], size=y.shape[-2:], mode="bilinear", align_corners=False)[:, 0]
                 valid = (y != 255).float()
@@ -261,7 +283,7 @@ def main():
     if not os.path.exists(os.path.join(od, "migliore.pt")):
         torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": a.epoche}, os.path.join(od, "migliore.pt"))
     sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
-    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, pila3=a.pila3, mix_aumentato=a.mix_aumentato, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
+    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, pila3=a.pila3, mix_aumentato=a.mix_aumentato, ohem=a.ohem, dice=a.dice, curriculum=a.curriculum, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
                n_prova=len(te), split=sp, storia=storia, minuti=round((time.time() - t0) / 60, 1),
                pesi_classi=[round(float(v), 3) for v in wcl], fattori_deboli_finali=[round(float(v), 3) for v in fd], forza_deboli=a.forza_deboli,
                esempi_train={int(i): dict(px=int(px[i]), immagini=sum(1 for r in tr if str(i) in r["pixel"])) for i in range(NC)})
