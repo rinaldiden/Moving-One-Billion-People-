@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-02 16:34 dopo: calib col metro (rotazione orizzontale -0,448), montaggio -1,03/0,821
+# 001 — stato fotografato 2026-12-02 16:56 dopo: calib 5 punti col metro (yaw -0,390, rms 1,6%), montaggio 0,821/-0,79
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si
