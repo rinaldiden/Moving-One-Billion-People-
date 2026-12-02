@@ -17,4 +17,5 @@ for base in "" /media/root-ro; do
   rm -f $base/etc/systemd/system/ombra_giro.service $base/etc/systemd/system/multi-user.target.wants/ombra_giro.service
 done
 systemctl daemon-reload
+systemctl restart asmile_health 2>/dev/null   # health_logger di prima subito (rollback-guardian 02/12)
 echo "rollback fatto: registratore e health_logger di prima (al prossimo ciclo dell'interruttore / riavvio del servizio), ombra_giro tolto"
