@@ -2,10 +2,10 @@
 """pubblica_hf.py — tutto il training di ASMILE su Hugging Face (Daniele 02/12: "mettiamo su HF tutto quello che stiamo facendo
 sul training di Asmile, dalla depth a tutto il resto"). Asmile = il modello che guida a bordo; il maestro (Mac) allena Asmile.
 
-Due repository PRIVATI dell'account rinaldiden (dentro ci sono strade di Tirano con persone riconoscibili e immagini da
-internet con licenza non commerciale: pubblici solo se Daniele lo decide):
-  - modello  rinaldiden/asmile        : ONNX in uso e candidati, configurazioni, codice di allenamento, risultati ed esami
-  - dataset  rinaldiden/asmile-dati   : esame del metro, coppie stereo con le distanze, (con --tutto) segmentazione e internet
+UN SOLO repository PRIVATO rinaldiden/asmile con tutti gli stack (Daniele 02/12: "un repo singolo asmile con tutti i vari
+stack"): modelli/ (ONNX), codice/ (allenamento, esami, bordo, config, calib), dati/ (esame del metro, coppie stereo con le
+distanze, con --tutto la segmentazione), risultati/. MAI le immagini da internet con licenza non commerciale (Daniele 02/12:
+"lascia fuori immagini non commerciali da HF"). Privato: strade di Tirano con persone riconoscibili.
 I file si caricano dai loro posti (niente copie su disco). Si rilancia dopo ogni allenamento: carica solo cio' che cambia.
 Uso: ~/.asmile_depth_venv/bin/python training/hf/pubblica_hf.py [--tutto] [--solo-modello]
 """
@@ -14,7 +14,7 @@ from huggingface_hub import HfApi
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
 PI = os.path.expanduser("~/.asmile_seg_models/pi")
-REPO_M, REPO_D = "rinaldiden/asmile", "rinaldiden/asmile-dati"
+REPO_M = REPO_D = "rinaldiden/asmile"   # repository unico
 
 MODELLI = ["asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "asmile_seg_ddrnet23slim_512x288_61cl_round2_fp32.onnx",
            "asmile_seg_ddrnet23slim_512x288_61cl_distanza_B4_int8.onnx", "asmile_piccolino_stereo_leggero.onnx",
@@ -57,6 +57,7 @@ Cinque distanze misurate col metro da Daniele (1,69-11,85 m) su fotogrammi mai v
 ## File
 - `modelli/` — ONNX: segmentazione in uso (round2, INT8 ~150 ms sul Pi 5), candidati depth (Asmile stereo leggero).
 - `codice/` — allenamento, esami, modulo degli oggetti nel corridoio, configurazioni e calibrazione di #001.
+- `dati/` — esame del metro, coppie stereo con le distanze, segmentazione (SAM 3 + regole di Daniele). Niente immagini con licenza non commerciale.
 - `risultati/` — risultati e confronti di ogni allenamento.
 Aggiornato: {time.strftime("%Y-%m-%d %H:%M")} (training/hf/pubblica_hf.py).
 """
@@ -67,7 +68,6 @@ def main():
     a = ap.parse_args()
     api = HfApi()
     api.create_repo(REPO_M, private=True, exist_ok=True)
-    api.create_repo(REPO_D, repo_type="dataset", private=True, exist_ok=True)
     ops = []
     from huggingface_hub import CommitOperationAdd
     for m in MODELLI:
@@ -84,27 +84,16 @@ def main():
     print(f"{REPO_M}: {len(ops)} file", flush=True)
     if a.solo_modello:
         return
-    api.upload_folder(repo_id=REPO_D, repo_type="dataset", folder_path=os.path.join(ASM, "logger", "depth", "esame_metro_001_20261202"),
-                      path_in_repo="esame_metro_001_20261202", commit_message="esame fisso del metro (5 punti, Daniele 02/12)")
-    readme = ("# asmile-dati — i dati con cui il maestro allena Asmile\n\n"
-              "- `esame_metro_001_20261202/`: fotogrammi grezzi delle due camere di #001 + 5 distanze misurate col metro (esame della depth).\n"
-              "- `distanza_stereo_v2/`: coppie rettificate 512x288 (img = riferimento, imgB = altra camera) + distanze della stereo tarata col "
-              "metro (dist, uint16 mm, 256x144, mediana per cella), calib dell'epoca di ogni sessione. indice.jsonl.\n"
-              "- `segmentazione/` (se presente): dataset corridoio con etichette SAM 3 + regole di Daniele.\n"
-              "- `internet/` (se presente): immagini da Mapillary/sidewalk-semantic/COCO convertite nella visuale di #001 — "
-              "LICENZE NON COMMERCIALI (CC BY-NC-SA / CC BY-NC): solo ricerca.\n\nPRIVATO: strade con persone riconoscibili.\n")
-    api.upload_file(path_or_fileobj=readme.encode(), path_in_repo="README.md", repo_id=REPO_D, repo_type="dataset", commit_message="scheda")
-    # coppie stereo: cartella grande di file piccoli -> upload_folder in un commit (resumibile rilanciando)
-    api.upload_folder(repo_id=REPO_D, repo_type="dataset", folder_path=os.path.join(PI, "dataset_distanza_v2"),
-                      path_in_repo="distanza_stereo_v2", commit_message="coppie stereo + distanze della stereo tarata col metro")
-    print(f"{REPO_D}: esame + distanza_stereo_v2", flush=True)
-    if a.tutto:
-        api.upload_folder(repo_id=REPO_D, repo_type="dataset", folder_path=os.path.join(PI, "internet"), path_in_repo="internet",
-                          ignore_patterns=["_scaricati/*"], commit_message="immagini da internet nella visuale di #001 (licenze NC)")
+    api.upload_folder(repo_id=REPO_M, folder_path=os.path.join(ASM, "logger", "depth", "esame_metro_001_20261202"),
+                      path_in_repo="dati/esame_metro_001_20261202", commit_message="dati: esame fisso del metro (5 punti, Daniele 02/12)")
+    api.upload_folder(repo_id=REPO_M, folder_path=os.path.join(PI, "dataset_distanza_v2"), path_in_repo="dati/distanza_stereo_v2",
+                      commit_message="dati: coppie stereo + distanze della stereo tarata col metro")
+    print(f"{REPO_M}: dati/esame + dati/distanza_stereo_v2", flush=True)
+    if a.tutto:                       # segmentazione (SAM 3 + regole di Daniele); le immagini da internet NC restano fuori
         d = os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")
-        api.upload_folder(repo_id=REPO_D, repo_type="dataset", folder_path=d, path_in_repo="segmentazione",
-                          allow_patterns=["img/**", "lab/**", "*.jsonl", "*.csv", "*.json"], commit_message="dataset segmentazione (SAM 3 + regole di Daniele)")
-        print(f"{REPO_D}: internet + segmentazione", flush=True)
+        api.upload_folder(repo_id=REPO_M, folder_path=d, path_in_repo="dati/segmentazione",
+                          allow_patterns=["img/**", "lab/**", "*.jsonl", "*.csv", "*.json"], commit_message="dati: segmentazione (SAM 3 + regole di Daniele)")
+        print(f"{REPO_M}: dati/segmentazione", flush=True)
 
 
 if __name__ == "__main__":
