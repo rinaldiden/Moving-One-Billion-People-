@@ -57,7 +57,9 @@ class Tracce:
             while len(s) > 2 and s[0][0] < t - self.w:
                 s.popleft()
             b["traccia"] = self.tr[best]["id"]; b["vc"] = None; b["vx"] = 0.0
-            if len(s) >= 3 and s[-1][0] - s[0][0] >= 0.3:
+            if "vc_fissa" in b:            # 02/12: chi misura gia' il moto (piccolino: fermi = nostra v, mobili = filtro suo) lo da' fatto
+                b["vc"], b["vx"] = b["vc_fissa"], b.get("vx_fissa", 0.0)
+            elif len(s) >= 3 and s[-1][0] - s[0][0] >= 0.3:
                 tt = np.array([q[0] for q in s]) - s[0][0]
                 b["vc"] = float(-np.polyfit(tt, [q[1] for q in s], 1)[0])
                 b["vx"] = float(np.polyfit(tt, [q[2] for q in s], 1)[0])

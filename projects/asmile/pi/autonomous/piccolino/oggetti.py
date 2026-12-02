@@ -191,7 +191,10 @@ class Oggetti:
                     mk = lab == j
                     if mk.sum() < MIN_CELLE:
                         continue
-                    zz, xx, hh = Z[mk], X[mk], h[mk]
+                    # UNA fonte per oggetto (02/12: piede e B4 mescolati facevano saltare la distanza di ~1 m/s fra fotogrammi
+                    # e le tracce davano velocita' assurde): piede se almeno meta' delle celle lo hanno, altrimenti B4
+                    pk = usa_piede[mk]; sel = pk if pk.mean() >= 0.5 else ~pk
+                    zz, xx, hh = Z[mk][sel], X[mk][sel], h[mk]
                     z20, z50 = np.percentile(zz, [20, 50])
                     xr = xx - cor.x_percorso(np.clip(zz, cor.muso, Z_MAX))
                     out.append(dict(z=round(float(z20), 2), z50=round(float(z50), 2), d=round(float(z20 - cor.muso), 2),
@@ -199,9 +202,60 @@ class Oggetti:
                                     xs0=round(float(np.percentile(xx, 5)), 2), xs1=round(float(np.percentile(xx, 95)), 2),
                                     h=round(float(hh.max()), 2), celle=int(mk.sum()), classe=self.nomi[k], zona=zona,
                                     piede=round(float(usa_piede[mk].mean()), 2), z_b4=round(float(np.percentile(Zb4[mk], 20)), 2),
-                                    fonte="piccolino"))
+                                    # muri/edifici/alberi = SFONDO come la policy li aspetta (mondo.py: lo sfondo non fa angolo
+                                    # cieco; nei vicoli i muri ai lati facevano rallentare sempre, 02/12)
+                                    fonte="sfondo" if strut[mk].mean() >= 0.5 else "piccolino"))
         out.sort(key=lambda b: b["d"])
         return out
+
+
+MOBILI = ("persona", "veicolo", "bici", "animale")
+
+
+class Moto:
+    """02/12: il moto degli oggetti. FERMI (muri, edifici, pali, vetrine, cancelli...): si avvicinano alla nostra velocita'
+    (ruota) -> vc = v, niente stima rumorosa (tracce di 5 campioni che saltavano fra i pezzi dei muri: vc fino a +-5 m/s).
+    MOBILI (persona, veicolo, bici, animale): traccia per classe con filtro alfa-beta su distanza e posizione laterale;
+    finche' la traccia e' giovane vc = v (come se fosse ferma: la decisione usa comunque max(v, vc))."""
+
+    def __init__(self, alfa=0.35, beta=0.06, eta_min=3, perdi_s=0.8):
+        self.a, self.b, self.eta_min, self.perdi = alfa, beta, eta_min, perdi_s
+        self.tr, self.nid = [], 0
+
+    def aggiorna(self, t, v, blobs):
+        liberi = set(range(len(self.tr)))
+        for bb in blobs:
+            if bb["classe"] not in MOBILI:
+                bb["vc_fissa"], bb["vx_fissa"] = float(v), 0.0
+                continue
+            xc = 0.5 * (bb["xs0"] + bb["xs1"])
+            best, bd = None, 1e9
+            for i in liberi:
+                tr = self.tr[i]
+                if tr["classe"] != bb["classe"]:
+                    continue
+                dt = t - tr["t"]
+                zp, xp = tr["z"] - tr["vc"] * dt, tr["x"] + tr["vx"] * dt
+                dd = abs(bb["z"] - zp) / (0.8 + 0.15 * bb["z"]) + abs(xc - xp) / 0.8
+                if dd < 1.5 and dd < bd:
+                    best, bd = i, dd
+            if best is None:
+                self.tr.append(dict(id=self.nid, classe=bb["classe"], t=t, z=bb["z"], x=xc, vc=float(v), vx=0.0, eta=1))
+                self.nid += 1; tr = self.tr[-1]
+            else:
+                liberi.discard(best); tr = self.tr[best]
+                dt = max(t - tr["t"], 1e-3)
+                zp, xp = tr["z"] - tr["vc"] * dt, tr["x"] + tr["vx"] * dt
+                rz, rx = bb["z"] - zp, xc - xp
+                tr["z"], tr["x"] = zp + self.a * rz, xp + self.a * rx
+                tr["vc"] -= self.b * rz / dt; tr["vx"] += self.b * rx / dt
+                tr["t"] = t; tr["eta"] += 1
+            bb["traccia_moto"] = tr["id"]
+            ok = tr["eta"] >= self.eta_min
+            bb["vc_fissa"] = float(tr["vc"]) if ok else float(v)
+            bb["vx_fissa"] = float(tr["vx"]) if ok else 0.0
+        self.tr = [tr for tr in self.tr if t - tr["t"] <= self.perdi]
+        return blobs
 
 
 def stato_moto(b, v, soglia=0.5):

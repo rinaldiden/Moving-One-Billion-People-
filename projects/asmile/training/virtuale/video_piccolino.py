@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 AUT = os.path.join(ROOT, "pi", "autonomous")
 sys.path.insert(0, AUT); sys.path.insert(0, os.path.join(ROOT, "logger", "depth"))
 sys.path.insert(0, os.path.join(ROOT, "training", "segmentation", "dataset_corridoio"))
-from piccolino.oggetti import Oggetti, stato_moto, CROP, W_IN, H_IN, Z_MAX, MEZZA_LARGHEZZA_M   # noqa: E402
+from piccolino.oggetti import Oggetti, Moto, stato_moto, CROP, W_IN, H_IN, Z_MAX, MEZZA_LARGHEZZA_M   # noqa: E402
 from avoid_collision.decisione import Decisore, profili   # noqa: E402
 from avoid_collision.percezione import carica_config      # noqa: E402
 from corridoio import Corridoio, VelRuota                  # noqa: E402
@@ -44,7 +44,7 @@ def main():
     s = ort.InferenceSession(a.modello, providers=["CPUExecutionProvider"]); nin = s.get_inputs()[0].name
     cal = Calib.load(os.path.join(ROOT, "logger", "depth", "calib_asmile-001.json")); R = cal.rectify()
     f, cx, cy = R["focal_px"], R["P1"][0, 2], R["P1"][1, 2]
-    ogg = Oggetti(f, cx, cy)
+    ogg = Oggetti(f, cx, cy); moto = Moto()
     cfg = carica_config("asmile-001")
     lim = json.load(open(os.path.join(ROOT, "fleet", "001", "data", "steering_limits_asmile-001.json")))
     cor = Corridoio("asmile-001", calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
@@ -79,7 +79,7 @@ def main():
         tm = time.time()
         cls, dist = s.run(None, {nin: img[None, None].astype(np.float32)})
         ms = (time.time() - tm) * 1000
-        blobs = ogg.misura(cls[0], dist[0], cor)
+        blobs = moto.aggiorna(ti, v, ogg.misura(cls[0], dist[0], cor))
         x = dec.passo(ti, v, blobs, False)
         po = pol.passo(ti, mondo.aggiorna(ti, v, [dict(bb) for bb in blobs]))
         for bb in blobs:
