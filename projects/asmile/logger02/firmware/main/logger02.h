@@ -39,6 +39,7 @@ const logger02_ruolo_t *logger02_ruolo(void);
 /* LED batteria (solo A): respira verde 3,6-4,2 V, arancione 3,3-3,6, rosso sotto (logger02_led_logic.h) */
 void logger02_led_start(void);
 void logger02_led_spegni(void);               /* prima del deep sleep */
+void logger02_led_tieni_spento(void);         /* 02/12: prima del deep sleep, pin del LED a massa e tenuti (niente rosso dormendo) */
 const char *logger02_led_stato(void);         /* "verde" / "arancione" / "rosso" / "spento" */
 float logger02_batteria_media_v(void);         /* A: tensione vera media (ultime 5 letture), -1 = non leggibile */
 /* carica vista dalla tensione (solo A, Daniele 02/12, logger02_carica.c): risveglio a tempo dormendo, modo carica = solo LED */

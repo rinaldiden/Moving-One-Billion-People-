@@ -50,6 +50,7 @@ static const char *esito_nome(int e)
 static void ridormi(void)
 {
     s_magic = CARICA_MAGIC;
+    logger02_led_tieni_spento();                       /* dopo il modo carica: LED a massa anche dormendo */
     esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
     rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
     esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_IMU_INT, ESP_EXT1_WAKEUP_ANY_HIGH);   /* IMU ancora armata dal sonno */

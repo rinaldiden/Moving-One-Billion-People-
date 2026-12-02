@@ -153,6 +153,7 @@ static void forza_sonno(void *arg)
 {
     s_guardia_magic = 0x6A5D1E77;
     PASSO(15);
+    logger02_led_tieni_spento();
     const int giu[] = {L02_PIN_C6_EN, L02_PIN_SD_PWR};
     const int liv[] = {0, 1};
     for (int i = 0; i < 2; i++) {
@@ -533,7 +534,8 @@ void logger02_dormi(const char *motivo)
     PASSO(8);
     logger02_rec_standby();                          /* camera in standby */
     PASSO(9);
-    logger02_led_spegni();                           /* LED batteria: uscite basse, in sonno pin liberi */
+    logger02_led_spegni();                           /* LED batteria: uscite basse */
+    logger02_led_tieni_spento();                     /* 02/12: e tenute a massa nel sonno (liberi = rosso acceso) */
     /* tutto quello che non serve per svegliarsi: spento e tenuto spento durante il deep sleep */
     const struct { int pin, livello; } off[] = {
         {L02_PIN_C6_EN, 0},      /* wifi C6 in reset */
