@@ -94,6 +94,7 @@ void app_main(void)
         ESP_ERROR_CHECK(nvs_flash_erase());
         ESP_ERROR_CHECK(nvs_flash_init());
     }
+    logger02_cane_avvio();                 /* 02/12: da qui in poi se si pianta qualcosa riparte da solo */
     logger02_carica_risveglio();           /* 02/12: risveglio a tempo dormendo = controllo carica e ridorme (o modo carica) */
     logger02_salute_presto();
     logger02_riavvio_init();               /* 25/11: stato salvato da un riavvio pulito della rete di sicurezza */
@@ -134,5 +135,6 @@ void app_main(void)
         logger02_ruota_start();             /* 26/11: sensore ruota BLE, accoppiamento automatico */
     }
     logger02_web_start();
+    logger02_cane_pronto();
     ESP_LOGI(TAG, "pronto");
 }

@@ -331,6 +331,18 @@ static esp_err_t h_calib(httpd_req_t *req)
     return httpd_resp_sendstr(req, r);
 }
 
+static esp_err_t h_cane_prova(httpd_req_t *req)   /* 02/12: prova che il cane da guardia riavvia davvero */
+{
+    char q[32], v[12] = "";
+    if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK) httpd_query_key_value(q, "modo", v, sizeof(v));
+    int sonno = strcmp(v, "sonno") == 0;
+    if (!sonno && strcmp(v, "blocco") != 0) return httpd_resp_sendstr(req, "modo=sonno oppure modo=blocco");
+    httpd_resp_sendstr(req, sonno ? "prova cane: dormo senza sveglie, riparto da solo in 30 s" :
+                                    "prova cane: smetto di nutrirlo, riparto da solo in 30 s");
+    logger02_cane_prova(sonno);
+    return ESP_OK;
+}
+
 static esp_err_t h_dormi(httpd_req_t *req)
 {
     extern uint32_t g_dormi_prova_s;
@@ -522,6 +534,7 @@ esp_err_t logger02_web_start(void)
         {"/api/storia", HTTP_GET, h_storia}, {"/rollback", HTTP_POST, h_rollback}, {"/tskey", HTTP_POST, h_tskey},
         {"/rete_prova", HTTP_POST, h_rete_prova}, {"/c6_ota", HTTP_POST, h_c6_ota},
         {"/ruota/dimentica", HTTP_POST, h_ruota_dimentica}, {"/calib", HTTP_POST, h_calib},
+        {"/cane_prova", HTTP_POST, h_cane_prova},
     };
     for (size_t i = 0; i < sizeof(u) / sizeof(u[0]); i++) httpd_register_uri_handler(s, &u[i]);
     if (logger02_ruolo()->is_a) {

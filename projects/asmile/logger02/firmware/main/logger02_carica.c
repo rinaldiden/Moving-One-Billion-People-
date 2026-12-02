@@ -55,6 +55,7 @@ static void ridormi(void)
     rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
     esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_IMU_INT, ESP_EXT1_WAKEUP_ANY_HIGH);   /* IMU ancora armata dal sonno */
     esp_sleep_enable_timer_wakeup((uint64_t)L02_CARICA_PASSO_S * 1000000ULL);
+    logger02_cane_dormi();
     esp_deep_sleep_start();
 }
 
@@ -77,10 +78,12 @@ static void modo_carica(float v0, bool piena)
     rtc_gpio_set_direction(L02_PIN_IMU_INT, RTC_GPIO_MODE_INPUT_ONLY);
     rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
     s_in_carica = true;
+    logger02_cane_carica();
     logger02_led_start();
     ESP_LOGI(TAG, "in carica (%.3f V a riposo%s): solo LED", v0, piena ? ", gia' piena" : "");
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(1000));
+        logger02_cane_nutri();
         if (rtc_gpio_get_level(L02_PIN_IMU_INT)) {          /* la bici si muove: avvio normale (cavo staccato e via) */
             registra_fine(0xFE);
             s_in_carica = false;
@@ -103,6 +106,7 @@ void logger02_carica_risveglio(void)
 {
     if (esp_sleep_get_wakeup_cause() != ESP_SLEEP_WAKEUP_TIMER || s_magic != CARICA_MAGIC) { s_magic = 0; return; }
     s_magic = 0;
+    logger02_cane_sveglia_a_tempo();
     esp_ota_img_states_t st;                           /* immagine OTA da confermare: avvio normale, mai interferire */
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY) return;
     if (!logger02_ruolo()->is_a) return;
