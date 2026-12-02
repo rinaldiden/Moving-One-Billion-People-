@@ -2,6 +2,8 @@
 # dopo_il_giro.sh — dopo ogni giro di #001 (notte 01/12, mandato Daniele: "automatizzare ancora meglio i giri"):
 #  1. scarica dal Pi (sola lettura, rsync) i registri nuovi di avoid_collision, seg_ombra, ombra_giro e limiter
 #  2. rigioca la policy deterministica su ogni registro avoid nuovo (training/virtuale/rigioca_policy.py)
+#  2b. CONFRONTO CON DANIELE (confronto_con_daniele.py): le sue frenate vere (sensori -> estrai_manovre_001.py) contro
+#      policy e avoid in ombra; i disaccordi diventano esempi difficili (aggiungi_difficili.py, priorita' massima)
 #  3. riassume ogni registro seg_ombra (riassunto_seg_ombra.py)
 #  4. scrive agents/rapporti/dopo_il_giro_<data>.md
 # Non tocca il Pi (solo lettura). Uso: HOST=192.168.1.108 bash training/virtuale/dopo_il_giro.sh
@@ -15,6 +17,11 @@ rsync -a --ignore-existing -e "ssh -o ConnectTimeout=8" "$H:/data/logging/avoid_
 rsync -a --ignore-existing -e "ssh -o ConnectTimeout=8" "$H:/data/logging/seg_ombra/*.jsonl" $DST/seg_ombra/ 2>/dev/null
 rsync -a --ignore-existing -e "ssh -o ConnectTimeout=8" "$H:/data/logging/limiter_v3/*.jsonl" $DST/limiter_v3/ 2>/dev/null
 rsync -a -e "ssh -o ConnectTimeout=8" "$H:/data/logging/ombra_giro.log" $DST/ 2>/dev/null
+# 02/12: anche i sensori del giro, per estrarre le frenate VERE di Daniele e confrontarle con l'ombra
+mkdir -p asmile-loggers/asmile-001/_sensors/sensors
+rsync -a --ignore-existing -e "ssh -o ConnectTimeout=8" "$H:/data/logging/sensors/" asmile-loggers/asmile-001/_sensors/sensors/ 2>/dev/null
+PYPD=$(for c in /opt/homebrew/bin/python3.14 /opt/homebrew/bin/python3 /opt/homebrew/bin/python3.13 $PY; do [ -x $c ] && $c -c "import numpy, pandas, scipy" 2>/dev/null && echo $c && break; done)
+nice -n 10 $PYPD training/set_manovre/estrai_manovre_001.py >/dev/null 2>&1 || echo "estrai_manovre fallito (frenate di Daniele non aggiornate)"
 R=agents/rapporti/dopo_il_giro_$(date +%Y%m%d_%H%M).md
 FATTI=$DST/.rigiocati
 touch $FATTI
@@ -25,6 +32,7 @@ touch $FATTI
     grep -qx "$(basename $f)" $FATTI && continue
     [ $(grep -c '"campione"' $f) -lt 50 ] && continue
     $PY training/virtuale/rigioca_policy.py "$f" | sed -n 1,20p; echo
+    $PY training/virtuale/confronto_con_daniele.py "$f"; echo
     basename $f >> $FATTI
   done
   for f in $(ls -t $DST/seg_ombra/*.jsonl 2>/dev/null); do
