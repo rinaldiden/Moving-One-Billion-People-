@@ -28,9 +28,17 @@ static void led_task(void *arg)
     TickType_t t0 = xTaskGetTickCount();
     while (s_acceso) {
         vTaskDelayUntil(&t0, pdMS_TO_TICKS(20));
-        s_colore = l02_led_colore(s_colore, logger02_batteria_media_v());
+        uint32_t ms = (uint32_t)(esp_timer_get_time() / 1000);
+        bool fisso = false;
+        int cc = logger02_carica_led(&fisso);       /* 02/12: in carica lampeggio col colore del livello, piena = verde fisso */
         float rgb[3];
-        l02_led_rgb(s_colore, l02_led_respiro((uint32_t)(esp_timer_get_time() / 1000)), rgb);
+        if (cc >= 0) {
+            s_colore = (l02_led_colore_t)cc;
+            l02_led_rgb(s_colore, fisso ? 1.0f : l02_led_lampeggio(ms), rgb);
+        } else {
+            s_colore = l02_led_colore(s_colore, logger02_batteria_media_v());
+            l02_led_rgb(s_colore, l02_led_respiro(ms), rgb);
+        }
         for (int k = 0; k < 3 && s_acceso; k++) {
             ledc_set_duty(LED_MODO, s_ch[k], (uint32_t)(rgb[k] * LED_PIENO));
             ledc_update_duty(LED_MODO, s_ch[k]);

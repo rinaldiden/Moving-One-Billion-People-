@@ -271,6 +271,19 @@ static void apri_csv(void)
 
 static float leggi_batteria_adc(void);
 
+static void batt_adc_init(void)                 /* idempotente: la chiama anche il controllo carica prima di imu_start */
+{
+    if (s_adc) return;
+    adc_oneshot_unit_init_cfg_t uc = {.unit_id = ADC_UNIT_1};
+    if (adc_oneshot_new_unit(&uc, &s_adc) == ESP_OK) {
+        adc_oneshot_chan_cfg_t cc = {.atten = ADC_ATTEN_DB_12, .bitwidth = ADC_BITWIDTH_DEFAULT};
+        adc_oneshot_config_channel(s_adc, ADC_CHANNEL_4, &cc);      /* GPIO20 = ADC1_CH4 */
+        adc_cali_curve_fitting_config_t cf = {.unit_id = ADC_UNIT_1, .chan = ADC_CHANNEL_4, .atten = ADC_ATTEN_DB_12,
+                                              .bitwidth = ADC_BITWIDTH_DEFAULT};
+        adc_cali_create_scheme_curve_fitting(&cf, &s_cali);
+    }
+}
+
 static float leggi_batteria(void)
 {
     if (logger02_analogico) xSemaphoreTake(logger02_analogico, portMAX_DELAY);
@@ -390,14 +403,7 @@ esp_err_t logger02_imu_start(void)
     w(0x38, 0x00);
     uint8_t s; r(0x3A, &s, 1);          /* pulisce il latch dell'INT */
 
-    adc_oneshot_unit_init_cfg_t uc = {.unit_id = ADC_UNIT_1};
-    if (adc_oneshot_new_unit(&uc, &s_adc) == ESP_OK) {
-        adc_oneshot_chan_cfg_t cc = {.atten = ADC_ATTEN_DB_12, .bitwidth = ADC_BITWIDTH_DEFAULT};
-        adc_oneshot_config_channel(s_adc, ADC_CHANNEL_4, &cc);      /* GPIO20 = ADC1_CH4 */
-        adc_cali_curve_fitting_config_t cf = {.unit_id = ADC_UNIT_1, .chan = ADC_CHANNEL_4, .atten = ADC_ATTEN_DB_12,
-                                              .bitwidth = ADC_BITWIDTH_DEFAULT};
-        adc_cali_create_scheme_curve_fitting(&cf, &s_cali);
-    }
+    batt_adc_init();
 
     s_csv_m = xSemaphoreCreateMutex();
     s_ultimo_moto = esp_timer_get_time();
@@ -422,6 +428,18 @@ float logger02_batteria_v(void)
     return s_batt;
 }
 
+float logger02_batteria_riposo_v(int n)
+{
+    batt_adc_init();
+    float s = 0;
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        float v = leggi_batteria();
+        if (v > 0) { s += v; k++; }
+    }
+    return k ? s / k : -1;
+}
+
 float logger02_batteria_media_v(void)
 {
     int n = s_batt_n;
@@ -439,9 +457,10 @@ void logger02_imu_stato(char *json, size_t n)
     else snprintf(bv, sizeof(bv), "\"non collegata\"");
     snprintf(json, n, "{\"campioni\":%lu,\"errori\":%lu,\"acc_g\":[%.3f,%.3f,%.3f],\"gyro_dps\":[%.2f,%.2f,%.2f],"
              "\"fermo_s\":%lld,\"spegne_dopo_s\":%d,\"batteria_v\":%s,\"batt_media_v\":%.2f,\"led\":\"%s\","
-             "\"protezione_3v\":\"spenta (fermata da Daniele)\",\"calib_resta_s\":%d}",
+             "\"protezione_3v\":\"spenta (fermata da Daniele)\",\"calib_resta_s\":%d,\"ultima_carica\":\"%s\"}",
              (unsigned long)s_campioni, (unsigned long)s_errori, s_ax, s_ay, s_az, s_gx, s_gy, s_gz,
-             (long long)fermo, FERMO_S, bv, logger02_batteria_media_v(), logger02_led_stato(), logger02_calib_resta_s());
+             (long long)fermo, FERMO_S, bv, logger02_batteria_media_v(), logger02_led_stato(), logger02_calib_resta_s(),
+             logger02_carica_json());
 }
 
 /* arma il motion interrupt come imu_wake.py "arma" (taratura di stamattina) */
@@ -507,6 +526,7 @@ void logger02_dormi(const char *motivo)
         rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
         esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_IMU_INT, ESP_EXT1_WAKEUP_ANY_HIGH);
         if (g_dormi_prova_s) esp_sleep_enable_timer_wakeup((uint64_t)g_dormi_prova_s * 1000000ULL);
+        logger02_carica_arma_sonno();                /* 02/12: risveglio a tempo per vedere la carica (logger02_carica.c) */
     } else {
         rtc_gpio_pulldown_en(L02_PIN_WAKE);
         esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_WAKE, ESP_EXT1_WAKEUP_ANY_HIGH);

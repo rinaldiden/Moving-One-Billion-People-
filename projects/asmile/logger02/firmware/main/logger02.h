@@ -41,6 +41,14 @@ void logger02_led_start(void);
 void logger02_led_spegni(void);               /* prima del deep sleep */
 const char *logger02_led_stato(void);         /* "verde" / "arancione" / "rosso" / "spento" */
 float logger02_batteria_media_v(void);         /* A: tensione vera media (ultime 5 letture), -1 = non leggibile */
+/* carica vista dalla tensione (solo A, Daniele 02/12, logger02_carica.c): risveglio a tempo dormendo, modo carica = solo LED */
+float logger02_batteria_riposo_v(int n);       /* media di n letture (anche prima di imu_start), -1 = non leggibile */
+void logger02_carica_risveglio(void);          /* inizio di app_main: risveglio a tempo -> controlla e ridorme, o modo carica */
+void logger02_carica_arma_sonno(void);         /* da logger02_dormi (A): aggiunge il risveglio a tempo */
+int logger02_carica_led(bool *fisso);          /* -1 = non in carica; se no colore (l02_led_colore_t), fisso = piena */
+void logger02_carica_registro(void);           /* avvio normale, SD montata: ultima carica nel registro */
+const char *logger02_carica_json(void);
+extern uint32_t g_dormi_prova_s;
 esp_err_t logger02_saluto(void);              /* "Narmade Har!" dall'altoparlante, una volta a ogni accensione */
 esp_err_t logger02_ip_fisso(void);            /* dopo example_connect(): passa da DHCP all'IP fisso del ruolo */
 void logger02_ora_init(void);                 /* SNTP + fuso Italia */
