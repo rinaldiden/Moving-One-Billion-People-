@@ -98,10 +98,22 @@ def percepisci(sc, t, s, x, rng, rumore):
                         conf=0.8, z=round(zc, 2)))
     for dd in (2.0, 3.5):                                     # muri / bordi della strada nella zona del corridoio
         sx, dx_ = muri_a(sc, s + MUSO + dd)
-        if sx > -2.5:
+        # bordo fisso solo dove il muro e' FUORI dal corridoio (dentro lo rappresenta il punto d'ingresso qui sotto, che si
+        # avvicina; 02/12: un bordo fisso dentro il corridoio e' un muro che "viaggia con noi", fisicamente impossibile)
+        if -2.5 < sx and sx - x <= -0.65:
             out.append(dict(d=dd, xr0=-3.0, xr1=round(sx - x, 2), h=1.5, classe="wall", fonte="sfondo", conf=0.8))
-        if dx_ < 2.5:
+        if dx_ < 2.5 and dx_ - x >= 0.65:
             out.append(dict(d=dd, xr0=round(dx_ - x, 2), xr1=3.0, h=1.5, classe="wall", fonte="sfondo", conf=0.8))
+    # 02/12: un muro che converge la stereo lo vede dove ENTRA nel corridoio da 1,30 m (e quel punto si avvicina mentre si
+    # va avanti); prima c'erano solo i bordi a 2 e 3,5 m, sempre alla stessa distanza: il muro non si avvicinava mai
+    for dd in [x_ / 4 for x_ in range(4, 61)]:              # 1-15 m, ogni 25 cm
+        sx, dx_ = muri_a(sc, s + MUSO + dd)
+        if sx - x > -0.65 or dx_ - x < 0.65:
+            out.append(dict(d=round(max(0.05, dd + rng.gauss(0, rumore * dd * dd / (F_PX * B_M) * SIM["sigma_disp_px"])), 2),
+                            xr0=round(max(-3.0, sx - x - 0.3), 2) if sx - x > -0.65 else round(dx_ - x, 2),
+                            xr1=round(sx - x, 2) if sx - x > -0.65 else round(min(3.0, dx_ - x + 0.3), 2),
+                            h=1.5, classe="wall", fonte="sfondo", conf=0.8))
+            break
     if rng.random() < sc.get("fantasmi", 0.0):
         xc = rng.uniform(-0.5, 0.5)
         out.append(dict(d=round(rng.uniform(2.0, 8.0), 2), xr0=xc - 0.2, xr1=xc + 0.2, h=0.8, classe=None, fonte="stereo", conf=0.5))
@@ -190,7 +202,7 @@ def corri(sc, tipo, P, seme, sterzo=False, traccia=False):
         ok = ok and v < 0.05
     elif atteso == "passa":
         ok = ok and (s > fine_ostacoli + 1.0 or not fine_ostacoli and s > 5.0)
-        if sc["nome"] == "stop_line":
+        if sc["nome"] == "stop_line" and tipo == "avoid":    # 02/12: nella policy la linea di stop e' solo registrata
             ok = ok and fermo_linea
     return dict(scenario=sc["nome"], cervello=tipo, seme=seme, ok=ok, atteso=atteso, urto=urtato, investito=investito, s_fine=round(s, 2), v_fine=round(v, 2),
                 d_min=None if math.isinf(d_min) else round(d_min, 2), cambi_stato=len(cambi), sfarfallii=sfarfallii, freno_inutile_s=round(inutile, 2),

@@ -1,49 +1,101 @@
 {
  "_cosa": "Parametri della POLICY DETERMINISTICA di asmile #001 (pi/autonomous/policy/). Voce di Daniele 01/12 notte: stati chiari, transizioni deterministiche, isteresi su tutte le soglie, rate limit, orizzonte di previsione, bassa confidenza, progresso minimo, alto vs basso, segnaletica. Nessun numero nel codice: tutto qui, scritto nel registro all'avvio. Spazi di frenata = profili_frenata di soglie_attuazione_001.json (dai log del servo).",
  "unita": "asmile-001",
- "versione": 1,
- "data": "2026-12-01",
- "stato": "BOZZA in OMBRA (D017 da firmare): calcola e registra, non comanda. Valori iniziali da tarare sui giri (rigioca_policy.py) e sul banco virtuale.",
+ "versione": 2,
+ "data": "2026-12-02",
+ "stato": "BOZZA in OMBRA (D017 da firmare), RIDOTTA AL FRENO (Daniele 02/12): 4 stati, regole 1-6; il resto in agents/piani/TODO_sterzo_speed_policy.md (v1 nel commit 35ceca2d).",
  "soglie_attuazione": "config/soglie_attuazione_001.json",
-
  "stati": {
-  "_cosa": "limiti per stato: v_max_ms (m/s), k_sterzo (guadagno del bias laterale, 0 = niente sterzo), permanenza_min_s (prima di poter scendere di stato)",
-  "NORMAL_CRUISE":   {"v_max_ms": 4.2, "k_sterzo": 0.6, "permanenza_min_s": 0.0},
-  "CAUTIOUS":        {"v_max_ms": 2.2, "k_sterzo": 0.8, "permanenza_min_s": 1.0},
-  "AVOIDING":        {"v_max_ms": 1.7, "k_sterzo": 1.0, "permanenza_min_s": 1.0},
-  "YIELDING":        {"v_max_ms": 0.0, "k_sterzo": 0.0, "permanenza_min_s": 1.0},
-  "EMERGENCY_BRAKE": {"v_max_ms": 0.0, "k_sterzo": 0.0, "permanenza_min_s": 1.0},
-  "RECOVERY":        {"v_max_ms": 1.4, "k_sterzo": 0.5, "permanenza_min_s": 2.0},
-  "BLOCKED":         {"v_max_ms": 0.0, "k_sterzo": 0.0, "permanenza_min_s": 2.0}
+  "_cosa": "limiti per stato: v_max_ms (soglia oltre cui si frena dolce: bici a pedali), permanenza_min_s (prima di poter scendere)",
+  "NORMALE": {
+   "v_max_ms": 4.2,
+   "permanenza_min_s": 0.0
+  },
+  "CAUTO": {
+   "v_max_ms": 2.2,
+   "permanenza_min_s": 1.0
+  },
+  "STOP": {
+   "v_max_ms": 0.0,
+   "permanenza_min_s": 1.0
+  },
+  "EMERGENZA": {
+   "v_max_ms": 0.0,
+   "permanenza_min_s": 1.0
+  }
  },
-
  "conferma": {
   "_cosa": "un oggetto conta per frenare se visto da almeno eta_min_s (contro i fantasmi della stereo; in SECONDI, mai in campioni: lezione urto 30/11). Per l'EMERGENZA basta eta_min_emergenza_s.",
   "eta_min_s": 0.25,
   "eta_min_emergenza_s": 0.15,
-  "rilascio_s": 1.0
+  "rilascio_s": 1.0,
+  "eta_min_fermo_s": 0.5,
+  "avvicina_min_ms": 0.01,
+  "v_fermo_ms": 0.1,
+  "tieni_fermo_entro_m": 4.0,
+  "_muro": "Daniele 02/12: muro (e ogni ostacolo FERMO) conta solo se resta nel corridoio almeno eta_min_fermo_s e la distanza cala (vc della traccia > avvicina_frazione_v * v, minimo avvicina_min_ms: relativo alla nostra velocita' per la regola ferrea da 0,1 km/h): non in curva o per un attimo",
+  "avvicina_frazione_v": 0.3,
+  "v_quasi_fermo_ms": 0.5
  },
-
  "corridoio": {
   "_cosa": "corridoio libero misurato fra 1,5 e 4 m davanti (voce 01/12). larghezza_asmile_m = sagoma; mezzo_corridoio_m = meta' del corridoio di avoid (1,30 m, Daniele 30/11).",
-  "larghezza_asmile_m": 1.10,
+  "larghezza_asmile_m": 1.1,
   "mezzo_corridoio_m": 0.65,
-  "zona_m": [1.5, 4.0],
+  "zona_m": [
+   1.5,
+   4.0
+  ],
   "larghezza_vista_max_m": 4.0,
-  "stretto_entra_m": 1.60,
+  "stretto_entra_m": 1.6,
   "stretto_esce_m": 1.85,
-  "margine_lato_min_m": 0.30,
+  "margine_lato_min_m": 0.3,
   "k_bias_margine": 0.8,
   "collasso_entra_ms": -0.5,
   "collasso_esce_ms": -0.2,
-  "v_max_per_larghezza": [[1.20, 0.8], [1.40, 1.4], [1.60, 2.0], [2.00, 2.8], [3.00, 4.2]],
-  "stop_libero_min_m": [[0.0, 1.8], [4.2, 2.2]],
+  "v_max_per_larghezza": [
+   [
+    1.2,
+    0.8
+   ],
+   [
+    1.4,
+    1.4
+   ],
+   [
+    1.6,
+    2.0
+   ],
+   [
+    2.0,
+    2.8
+   ],
+   [
+    3.0,
+    4.2
+   ]
+  ],
+  "stop_libero_min_m": [
+   [
+    0.0,
+    1.8
+   ],
+   [
+    4.2,
+    2.2
+   ]
+  ],
   "lato_preferito": "destra"
  },
-
  "rischio": {
   "_cosa": "rischio 0..1 per oggetto = peso_classe * max(fattore_ttc, fattore_distanza). Isteresi: CAUTIOUS entra a medio_entra, esce a medio_esce.",
-  "peso_classe": {"vulnerabile": 1.0, "veicolo": 0.85, "bici": 0.8, "statico_alto": 0.6, "statico_basso": 0.5, "segnaletica": 0.3},
+  "peso_classe": {
+   "vulnerabile": 1.0,
+   "veicolo": 0.85,
+   "bici": 0.8,
+   "statico_alto": 0.6,
+   "statico_basso": 0.5,
+   "segnaletica": 0.3
+  },
   "ttc_pieno_s": 1.5,
   "ttc_zero_s": 6.0,
   "dist_pieno_m": 1.5,
@@ -52,25 +104,114 @@
   "lontano_esce_x_sf": 3.0,
   "_lontano": "ostacolo nel corridoio entro 2x lo spazio di frenata -> CAUTIOUS; esce solo oltre 3x (banco 01/12: senza isteresi, rallentando lo spazio si accorciava e si tornava NORMAL, poi si riaccelerava verso il muro)",
   "medio_entra": 0.45,
-  "medio_esce": 0.30,
-  "v_max_per_rischio": [[0.0, 4.2], [0.45, 2.2], [0.7, 1.2], [0.9, 0.6]]
+  "medio_esce": 0.3,
+  "v_max_per_rischio": [
+   [
+    0.0,
+    4.2
+   ],
+   [
+    0.45,
+    2.2
+   ],
+   [
+    0.7,
+    1.2
+   ],
+   [
+    0.9,
+    0.6
+   ]
+  ]
  },
-
  "classi": {
   "_cosa": "categoria dalla classe del modello (parole chiave) e dall'altezza sopra il piano strada h. Alto vs basso (voce 01/12): muro/cancello/auto parcheggiata = ci si ferma prima; cordolo/buca/sasso = scanso se c'e' spazio, se no passo d'uomo/stop.",
-  "vulnerabile": ["person", "child", "persona", "bambino", "dog", "cat", "animal", "animale", "horse", "bird", "stroller", "wheelchair"],
-  "veicolo": ["car", "van", "truck", "bus", "tractor", "motorcycle", "vehicle", "veicolo", "camion"],
-  "bici": ["bicycle", "bici", "ciclista"],
-  "segnaletica": ["stop line", "crosswalk", "strisce"],
-  "alto_sempre": ["wall", "muri", "gate", "fence", "railing", "boom barrier", "metal grille", "glass door", "shop window", "glass storefront", "door", "barrier", "chain", "edifici"],
-  "basso_sempre": ["pothole", "buca", "curb", "cordolo", "step", "manhole cover", "tombino"],
-  "h_alto_m": 0.50,
-  "margine_lato_m": {"vulnerabile": 0.80, "veicolo": 0.60, "bici": 0.50, "statico_alto": 0.30, "statico_basso": 0.20, "segnaletica": 0.0},
-  "scanso_ammesso": {"vulnerabile": false, "veicolo": false, "bici": false, "statico_alto": false, "statico_basso": true, "segnaletica": false},
+  "vulnerabile": [
+   "person",
+   "child",
+   "persona",
+   "bambino",
+   "dog",
+   "cat",
+   "animal",
+   "animale",
+   "horse",
+   "bird",
+   "stroller",
+   "wheelchair"
+  ],
+  "veicolo": [
+   "car",
+   "van",
+   "truck",
+   "bus",
+   "tractor",
+   "motorcycle",
+   "vehicle",
+   "veicolo",
+   "camion"
+  ],
+  "bici": [
+   "bicycle",
+   "bici",
+   "ciclista"
+  ],
+  "segnaletica": [
+   "stop line",
+   "crosswalk",
+   "strisce"
+  ],
+  "alto_sempre": [
+   "wall",
+   "muri",
+   "gate",
+   "fence",
+   "railing",
+   "boom barrier",
+   "metal grille",
+   "glass door",
+   "shop window",
+   "glass storefront",
+   "door",
+   "barrier",
+   "chain",
+   "edifici"
+  ],
+  "basso_sempre": [
+   "pothole",
+   "buca",
+   "curb",
+   "cordolo",
+   "step",
+   "manhole cover",
+   "tombino"
+  ],
+  "h_alto_m": 0.5,
+  "margine_lato_m": {
+   "vulnerabile": 0.8,
+   "veicolo": 0.6,
+   "bici": 0.5,
+   "statico_alto": 0.3,
+   "statico_basso": 0.2,
+   "segnaletica": 0.0
+  },
+  "scanso_ammesso": {
+   "vulnerabile": false,
+   "veicolo": false,
+   "bici": false,
+   "statico_alto": false,
+   "statico_basso": true,
+   "segnaletica": false
+  },
   "scanso_alto_se_lato_libero_m": 1.8,
-  "_scanso_alto": "un ostacolo ALTO si scansa solo se dall'altro lato c'e' almeno questo spazio libero (auto parcheggiata in strada larga); altrimenti ci si ferma"
+  "_scanso_alto": "un ostacolo ALTO si scansa solo se dall'altro lato c'e' almeno questo spazio libero (auto parcheggiata in strada larga); altrimenti ci si ferma",
+  "margine_dentro_extra_m": {
+   "vulnerabile": 0.3,
+   "veicolo": 0.15,
+   "bici": 0.15
+  },
+  "_margine_dentro": "regola 3 (02/12): di quanto si allarga il mezzo corridoio (0,65 m) per decidere se un oggetto e' 'dentro'"
  },
-
  "previsione": {
   "_cosa": "proietta bici e oggetti avanti di orizzonte_s (1-2 s, voce 01/12) a passi di dt_s, moto rettilineo uniforme relativo; collisione = distanza <= cuscinetto e sovrapposizione laterale con la sagoma + margine della classe",
   "orizzonte_s": 2.0,
@@ -78,15 +219,13 @@
   "cuscinetto_m": 0.5,
   "v_lat_min_ms": 0.15
  },
-
  "confidenza": {
   "_cosa": "bassa confidenza (seg o depth) nella zona critica = piu' prudente, MAI cieco (lezione 30/11 piano fisso). Isteresi su entra/esce. Allunga gli spazi di frenata e abbassa la v ammessa; non toglie mai una frenata.",
   "bassa_entra": 0.45,
-  "bassa_esce": 0.60,
+  "bassa_esce": 0.6,
   "fattore_v": 0.6,
   "cuscinetto_extra_m": 0.5
  },
-
  "segnaletica": {
   "_cosa": "stop line: fermarsi prima della linea, fermi almeno fermo_s, poi la stessa linea si ignora per ignora_s (A7). Strisce: CAUTIOUS entro strisce_entro_m.",
   "stop_fermo_s": 2.0,
@@ -94,7 +233,6 @@
   "stop_davanti_m": 0.3,
   "strisce_entro_m": 8.0
  },
-
  "progresso": {
   "_cosa": "progresso minimo (voce 01/12): in uno stato non normale con una minaccia, se in finestra_s si avanza meno di avanzamento_min_m -> prova a scansare se ammesso, altrimenti BLOCKED (stop + segnalazione). Fermi con ostacolo che non si scansa per blocco_fermo_s -> BLOCKED.",
   "finestra_s": 8.0,
@@ -104,7 +242,6 @@
   "tieni_fermo_entro_m": 4.0,
   "_tieni": "banco virtuale 01/12: fermi davanti a un ostacolo nel corridoio entro tieni_fermo_entro_m si RESTA fermi (YIELDING, poi BLOCKED) finche' non esce dal corridoio; prima si rilasciava e il ciclista si riavvicinava a passo d'uomo"
  },
-
  "angolo_cieco": {
   "_cosa": "blind spot (voce 01/12) + banco virtuale 01/12 (bambino che sbuca da un'auto parcheggiata: a 10 km/h non e' fisicamente evitabile, 7 m di arresto). Un oggetto ALTO o un veicolo fermo accanto al corridoio (fuori sagoma, a meno di gap_lato_m) entro entro_m nasconde quello che c'e' dietro -> CAUTIOUS con v_max_ms.",
   "entro_m": 12.0,
@@ -112,7 +249,6 @@
   "h_min_m": 1.0,
   "v_max_ms": 1.4
  },
-
  "rate": {
   "_cosa": "rate limit (voce 01/12): non solo limiti assoluti. v_obiettivo sale al massimo di accel_ms2; la decel richiesta cambia al massimo di jerk_ms3 (salvo ENTRATA in EMERGENZA: chiude subito, come oggi avoid); sterzo bias a max sterzo_dps (15 gradi/s = sterzo approvato 09/11), mai oltre sterzo_max_deg.",
   "accel_ms2": 0.5,
@@ -121,12 +257,10 @@
   "sterzo_max_deg": 12.0,
   "deg_per_m": 8.0
  },
-
  "recovery": {
   "_cosa": "dopo EMERGENZA/STOP/SCANSO o dopo perdita di corridoio (cieco): durata minima a velocita' ridotta prima di tornare normale",
   "durata_s": 2.0
  },
-
  "v_min_ms": 0.03,
  "_v_min": "REGOLA FERREA 30/11: frena per evitare la collisione da 0,1 km/h (0,03 m/s)"
 }

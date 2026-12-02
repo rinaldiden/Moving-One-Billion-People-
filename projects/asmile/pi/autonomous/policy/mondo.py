@@ -36,7 +36,8 @@ class Mondo:
             self.visto.setdefault(tid, t)
             o["eta_s"] = t - self.visto[tid]
             o["cat"] = R.categoria(o["classe"], o["fonte"], o["h"], P)
-            o["dentro"] = o["d"] > 0 and o["xr0"] <= mezzo and o["xr1"] >= -mezzo
+            m_cl = mezzo + P["classi"]["margine_dentro_extra_m"].get(o["cat"], 0.0)   # regola 3: persona/animale entrano prima
+            o["dentro"] = o["d"] > 0 and o["xr0"] <= m_cl and o["xr1"] >= -m_cl
             o["ttc"] = R.ttc(o, v)
             o["collide"], o["t_coll"], o["dlat"] = R.collisione_prevista(o, v, mezzo, P)
             o["rischio"] = round(R.rischio(o, v, P), 3) if (o["dentro"] or o["collide"]) else round(0.5 * R.rischio(o, v, P), 3)
