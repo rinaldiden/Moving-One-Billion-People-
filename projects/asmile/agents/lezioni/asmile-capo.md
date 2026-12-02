@@ -97,3 +97,15 @@ Cosa ho previsto male. Le legge il capo-critico.
 - 2026-11-24 sera: due conclusioni sbagliate in fila sul giro di logger02 ("solo 1-2 min di stereo", "la B si è fermata alle 16:12 per lo scarico"): avevo filtrato le sessioni con un pattern (_16(04|25)) che saltava la A 162459, e ho dedotto dai soli conteggi. REGOLA: elencare TUTTE le sessioni A e B per orario di inizio e durata, e guardare l'ora del primo/ultimo fotogramma prima di dire cosa c'è.
 - 2026-11-24 sera: ho interrogato logger02 a ripetizione (batteria ogni 15 s, elenchi, cancellazioni) e poi ho dato la colpa al rilevatore di fermo. Daniele: "prima andava in sleep perfetto, lo tenevi sveglio tu". REGOLA: sui logger una lettura sola e solo se serve; prima di incolpare il dispositivo, chiedersi se lo sto disturbando io.
 - 2026-11-25 logger02: A senza wifi dopo il risveglio. Ho dato la colpa alle mie foto via /stream PRIMA di verificare: la B (una lettura) diceva sveglia da 278 s dal deep sleep, sync con la A valido (A viva e registra) => la A si è svegliata e il wifi C6 non è ripartito; le foto erano prima del sonno. REGOLA (di nuovo): verificare sui dati prima di dire la causa. Resta valido: per le foto di calibrazione meglio i fotogrammi dai video scaricati che /stream (B via proxy).
+
+## 2026-12-02 — logger02: carica vista dalla tensione, LED che non lampeggiava, crash al primo sonno
+- Il firmware "carica" del mattino vedeva la carica SOLO dormendo e solo come salto: cavo attaccato da sveglio, o gia' li'
+  all'accensione/OTA (4,27 V), o batteria gia' piena = mai visto. Nei test host c'erano solo i casi "dormendo". REGOLA: per
+  ogni rilevamento scrivere prima i casi di Daniele (come usa davvero l'oggetto: arriva a casa, scarica, attacca il cavo
+  toccando la scatola, batteria quasi piena) e poi la logica.
+- Dopo un OTA guardare subito se lo stato del firmware nuovo torna con la realta' (4,27 V ma in_carica no): cosi' ho trovato
+  il buco della soglia assoluta in una lettura sola.
+- Crash 11:54 al PRIMO sonno col firmware nuovo (wake "non da sonno", reset crash, 3 s dopo "deep sleep"): core dump spento
+  nella build (partizione mai flashata col cavo) = riga ignota. Ora traccia del passo del sonno in RTC. Da fare col cavo: la
+  partizione coredump.
+- test_led_logic falliva dal 01/12 (respiro 8->5 s senza aggiornare il test): lanciare TUTTI i test host prima di ogni build.
