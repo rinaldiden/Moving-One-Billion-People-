@@ -44,16 +44,20 @@ def main():
     os.makedirs(OUT, exist_ok=True); ind = open(os.path.join(OUT, "indice.jsonl"), "a")
     fatti = set(json.loads(x)["file"] for x in open(os.path.join(OUT, "indice.jsonl"))) if os.path.getsize(os.path.join(OUT, "indice.jsonl")) else set()
     t0 = time.time(); tot = 0
-    sys.path.insert(0, os.path.join(ED.ASM, "training", "depth"))
-    from allineamento_stereo import dy_sessione, DY_MAX
+    sys.path.insert(0, os.path.join(ED.ASM, "training", "depth")); sys.path.insert(0, os.path.join(ED.ASM, "pi", "autonomous"))
+    from allineamento_stereo import DY_MAX
+    from montaggio import epoca_sessione
     for n in sess:
         di, dd = os.path.join(OUT, "img", n), os.path.join(OUT, "dist", n)
         if os.path.isdir(di) and len(os.listdir(di)) >= a.max_sessione:
             continue
-        # 02/12: camere disallineate (dy > DY_MAX, es. dopo un rimontaggio) = stereo spazzatura -> niente etichette di distanza
-        dy, ndy = dy_sessione(os.path.join(ED.LOG, n), R, n=8)
-        if dy is None or abs(dy) > DY_MAX:
-            print(f"{n}: salto, dy {dy} px su {ndy} fotogrammi (rettifica da rifare)", flush=True); continue
+        # 02/12: ogni rimontaggio = un'epoca con la sua calib (config/epoche_camera_001.json); si usa quella con cui la sessione e'
+        # allineata. Nessuna epoca allineata (dy > DY_MAX) = stereo spazzatura -> niente etichette di distanza
+        ep = epoca_sessione(os.path.join(ED.LOG, n))
+        if ep is None or ep["dy"] is None or abs(ep["dy"]) > DY_MAX:
+            print(f"{n}: salto, nessuna epoca allineata ({ep and ep['dy']} px): rettifica da ritoccare", flush=True); continue
+        cal = ED.Calib.load(ep["calib"]); R = cal.rectify()
+        per = ED.Percezione(cfg, R["focal_px"], R["P1"][0, 2], B, fattore=0.5, cy_full=R["P1"][1, 2]); s = per.sgbm
         os.makedirs(di, exist_ok=True); os.makedirs(dd, exist_ok=True)
         gia = len(os.listdir(di)); storia = []; k = 0
         for i, (gR, gL) in enumerate(zip(ED.fotogrammi(os.path.join(ED.LOG, n + "_right.h264")), ED.fotogrammi(os.path.join(ED.LOG, n + "_left.h264")))):

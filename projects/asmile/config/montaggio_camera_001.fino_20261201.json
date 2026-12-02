@@ -1,0 +1,35 @@
+{
+ "unita": "asmile-001",
+ "altezza_m": 0.827,
+ "pitch_deg": -0.99,
+ "altezza_p10_p90": [
+  0.793,
+  0.876
+ ],
+ "pitch_p10_p90": [
+  -1.8,
+  -0.15
+ ],
+ "n_piani": 649,
+ "sessioni": {
+  "session_20261129_171956": [
+   70,
+   130
+  ],
+  "session_20261201_145249": [
+   283,
+   369
+  ],
+  "session_20261201_151327": [
+   245,
+   269
+  ],
+  "session_20261201_152609": [
+   51,
+   107
+  ]
+ },
+ "metodo": "piano strada RANSAC della stereo (percezione.py) sui video di guida",
+ "nota": "pitch nell'immagine RETTIFICATA, + = camere verso il basso; altezza dal piano, controllo col metro",
+ "fatto": "2026-12-02 14:39"
+}

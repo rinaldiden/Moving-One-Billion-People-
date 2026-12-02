@@ -56,7 +56,7 @@ RIGHE_SOTTO = 3                          # righe sotto il punto piu' basso che d
 
 
 class Oggetti:
-    def __init__(self, f, cx, cy, unita="asmile-001", macro_path=None):
+    def __init__(self, f, cx, cy, unita="asmile-001", macro_path=None, montaggio_path=None):
         macro = json.load(open(macro_path or os.path.join(ROOT, "training", "segmentation", "modello_pi", "macro_avoid.json")))
         self.nomi = list(macro["macro"])
         self.lut = np.full(256, 255, np.uint8)
@@ -73,7 +73,7 @@ class Oggetti:
                 self.is_strut[c["id"]] = True
             if c["it"] in SUOLO:
                 self.is_suolo[c["id"]] = True
-        self.h_cam, self.pitch_deg, self.montaggio = montaggio(unita)
+        self.h_cam, self.pitch_deg, self.montaggio = montaggio(unita, montaggio_path)
         cw, ch, y0 = CROP; x0 = (1280 - cw) // 2; sc = W_IN / cw
         hc, wc = H_IN // CELLA, W_IN // CELLA
         self.u = x0 + (np.arange(wc) + 0.5) * CELLA / sc                 # colonna del centro cella nel rettificato
