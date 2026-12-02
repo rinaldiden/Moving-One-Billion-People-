@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-02 10:55 dopo: giro 02/12 in ombra: avoid+piccolino+policy ombra, registratore inline; 4.4 Hz
+# 001 — stato fotografato 2026-12-02 12:15 dopo: sensor_hub: nome file unico (no sovrascrittura con orologio finto)
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si

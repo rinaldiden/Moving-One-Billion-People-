@@ -42,3 +42,4 @@
 - 2026-12-01 14:35 001: usb_encoder_bridge meno CPU (15%->6%): lettura seriale a blocchi + scrive sterzo/ruota/posizione solo se cambiano o ogni 20 ms; wheel_cum a ogni riga; A/B su pty identico pi/steering/usb_encoder_bridge.py deploy/deploy_bridge_cpu_20261201.sh
 - 2026-12-01 21:27 001: freno: PWM del GPIO12 cercato per indirizzo (pwm@98000). Con la ventola montata pwmchip0 = PWM ventola (pwm@9c000): impulsi del freno finivano li', servo fermo. Sul Pi solo la patch sul suo hw.py del 25/11 (live + root-ro, .bak_20261201); stesso fix nel repo e negli script officina pi/autonomous/speed_limiter_v3/hw.py
 - 2026-12-02 10:55 001: giro 02/12 in ombra: avoid+piccolino+policy ombra, registratore inline; 4.4 Hz 
+- 2026-12-02 12:15 001: sensor_hub: nome file unico (no sovrascrittura con orologio finto) 
