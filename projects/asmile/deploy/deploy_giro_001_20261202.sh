@@ -38,6 +38,7 @@ ssh $H "
   test -x /data/seg/venv/bin/python || { echo 'STOP: manca /data/seg/venv'; exit 1; }
   /data/seg/venv/bin/python -c 'import onnxruntime, cv2, numpy' || { echo 'STOP: venv senza onnxruntime/cv2/numpy'; exit 1; }
   test -f /data/steering_limits_asmile-001.json || { echo 'STOP: manca /data/steering_limits_asmile-001.json'; exit 1; }
+  lib=\$(df -Pm /data | awk 'NR==2{print \$4}'); [ \"\$lib\" -ge 2048 ] || { echo \"STOP: /data con meno di 2 GB liberi (\$lib MB): i registri crescono ~5 MB/h\"; exit 1; }
   python3 -c \"import json; assert 'profili_frenata' in json.load(open('$R/config/soglie_attuazione_001.json'))\" || { echo 'STOP: config/soglie_attuazione_001.json sul Pi senza profili_frenata (serve ad avoid)'; exit 1; }
   grep -q avoid $R/pi/power/master_switch.py && echo 'nota: master_switch sul Pi cita avoid (riserva): resta senza riserva.py, come oggi' || true
   echo controlli-pi-ok
