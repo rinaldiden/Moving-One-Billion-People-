@@ -91,7 +91,7 @@ cfa009aa19f619bf75dd34d2a0edaf78190bdce7ff297151200071a204119fe7  ./pi/sensors/a
 a093411fc672b4d3ac0b77437f840515ccef94cf6644e23bbe80011deaaad6dd  ./pi/sensors/hub_client.py
 455d745197efdcdf6d7c58c99e5ef21c0ae1c29f09a59733208091cda694d196  ./pi/sensors/imu_mpu6050.py
 5bda72560f7e658818b713077c332f50c06e0bc685ea446e36fc811d679b0244  ./pi/sensors/ina219_servo.py
-6306ab9608c9c0fd5b20faef4f671210ffd7b7919615b7109f61ca685291640b  ./pi/sensors/sensor_hub.py
+db864574f0e5b7fadfd53240c8861a59f3fd43935add7147d6312f6a21a9edeb  ./pi/sensors/sensor_hub.py
 d408cc695e63fefde84a1c3f8c80e2b189d6d99e4fa7946c50cd2ab1d39621ac  ./pi/steering/amt22_bitbang_dual.py
 f53454f7e55992526e9576b797cb9cb3475b1748b31837324079deaf8e49103a  ./pi/steering/amt22_bitbang_scan.py
 4a562b3ed18dd4d2015d737a3bc459ae2defffb1e57de3a6a83b439ac6d93bc3  ./pi/steering/amt22_dual_daemon.py
