@@ -62,3 +62,7 @@
 | 2026-12-01 19:39 | logger02 B | hw3-def-20261201-uart38 Dec  1 2026 19:05:08 |  | TORNATO INDIETRO dopo 4 min (freno-001-valida-20261125-1500-90-g486c226e-dirty) |
 | 2026-12-02 11:27 | logger02 A | hw3-def-20261201-led5s Dec  1 2026 19:24:03 | hw3-def-20261202-carica Dec  2 2026 11:12:42 | ok (freno-001-valida-20261125-1500-147-g55345fb4-dirty) |
 | 2026-12-02 11:32 | logger02 B | hw3-def-20261201-led5s Dec  1 2026 19:24:03 | hw3-def-20261202-carica Dec  2 2026 11:12:42 | ok (freno-001-valida-20261125-1500-147-g55345fb4-dirty) |
+| 2026-12-02 12:28 | logger02 A | hw3-def-20261202-carica Dec  2 2026 11:12:42 | hw3-def-20261202-carica2 Dec  2 2026 12:20:50 | ok (freno-001-valida-20261125-1500-152-gff6be093-dirty) |
+| 2026-12-02 12:32 | logger02 B | hw3-def-20261202-carica Dec  2 2026 11:12:42 | hw3-def-20261202-carica2 Dec  2 2026 12:20:50 | ok (freno-001-valida-20261125-1500-152-gff6be093-dirty) |
+| 2026-12-02 12:40 | logger02 A | hw3-def-20261202-carica2 Dec  2 2026 12:20:50 | hw3-def-20261202-carica3 Dec  2 2026 12:35:01 | ok (freno-001-valida-20261125-1500-152-gff6be093-dirty) |
+| 2026-12-02 12:45 | logger02 B | hw3-def-20261202-carica2 Dec  2 2026 12:20:50 | hw3-def-20261202-carica3 Dec  2 2026 12:35:01 | ok (freno-001-valida-20261125-1500-152-gff6be093-dirty) |
