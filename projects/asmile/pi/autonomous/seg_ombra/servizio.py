@@ -35,12 +35,15 @@ AUT = os.path.abspath(os.path.join(HERE, ".."))
 ROOT = os.path.abspath(os.path.join(AUT, "..", ".."))
 sys.path.insert(0, AUT); sys.path.insert(0, os.path.join(ROOT, "logger", "depth"))
 from avoid_collision.servizio import CodaH264, TempiFotogrammi, SESSIONI   # noqa: E402
+from montaggio import montaggio                                             # noqa: E402
 
 W_IN, H_IN = 512, 288
 CROP = (1152, 648, 152)                     # w, h, y0 sul rettificato 1280x800 (dataset_corridoio/costruisci.py CROP_001)
-H_CAM, PITCH_DEG = 0.828, 7.4               # calib VALIDATA #001 (metro 26/11, selfcalib 07/11)
+# 02/12: altezza e pitch dal file di montaggio dell'unita' (stimati dai video; il 7,4 di prima era sbagliato: fondo immagine
+# dato a 1,9 m invece di ~3,1 m)
+H_CAM, PITCH_DEG, MONTAGGIO = montaggio("asmile-001")
 MEZZA_LARGHEZZA_M = 0.65                    # corridoio 1,30 m
-Z_MIN, Z_MAX = 1.5, 8.0
+Z_MIN, Z_MAX = 1.5, 15.0                     # 02/12 Daniele: corridoio 1,30 m proiettato 10-15 m avanti
 SALUTE = "/data/asmile_health.csv"
 
 
@@ -140,7 +143,8 @@ def main():
     reg = open(os.path.join(a.registro, time.strftime("seg_%Y%m%d_%H%M%S.jsonl")), "a", buffering=1)
     scrivi = lambda **d: reg.write(json.dumps(dict(t_wall=round(time.time(), 3), **d), separators=(",", ":")) + "\n")
     scrivi(cosa="avvio", modello=os.path.basename(mod), hz=a.hz, thread=a.thread, comanda=False,
-           corridoio_px=int(geo.maschera.sum()), v_lento=a.v_lento, v_ferma=a.v_ferma)
+           corridoio_px=int(geo.maschera.sum()), v_lento=a.v_lento, v_ferma=a.v_ferma,
+           h_cam=H_CAM, pitch_deg=PITCH_DEG, montaggio=MONTAGGIO)
     sal = Salute(a.v_lento, a.v_ferma)
     seq, t_salva = 0, 0.0
 

@@ -49,8 +49,15 @@ class Percezione:
         # piano FISSO dalla geometria (regola ferrea: mai 'cieco' per piano non trovato): d(v) = a (v - vh)
         self.g_fisso = None
         if cy_full is not None and "altezza_m" in self.c:
-            p_ = math.radians(self.c.get("pitch_deg", 0.0)); cyh = cy_full * self.fatt
-            a_ = self.B * math.cos(p_) / self.c["altezza_m"]
+            # 02/12: altezza e pitch dal file di montaggio dell'unita' se c'e' (il pitch_deg 7,4 della config era sbagliato)
+            h_, pd_ = self.c["altezza_m"], self.c.get("pitch_deg", 0.0)
+            try:
+                from montaggio import montaggio
+                h_, pd_, self.montaggio = montaggio(cfg.get("unita", "asmile-001"))
+            except ImportError:
+                pass
+            p_ = math.radians(pd_); cyh = cy_full * self.fatt
+            a_ = self.B * math.cos(p_) / h_
             self.g_fisso = (a_, cyh - self.fh * math.tan(p_), 0.0)
         self.piano_usato = None
         self.valida = None        # maschera (mezza ris.) dei pixel con dati veri: tessitura + dentro la rettifica

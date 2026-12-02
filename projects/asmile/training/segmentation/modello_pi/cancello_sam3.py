@@ -36,7 +36,10 @@ IN_USO = os.path.expanduser("~/.asmile_seg_models/pi/IN_USO")
 CALIB_001 = os.path.join(ASM, "logger", "depth", "calib_asmile-001.json")
 W_IN, H_IN = 512, 288
 CROP = (1152, 648, 152)                    # come dataset_corridoio/costruisci.py CROP_001 e seg_ombra
-H_CAM, PITCH_DEG, MEZZA_M, Z_MIN, Z_MAX = 0.828, 7.4, 0.65, 1.5, 8.0
+MEZZA_M, Z_MIN, Z_MAX = 0.65, 1.5, 8.0
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "pi", "autonomous"))
+from montaggio import montaggio   # noqa: E402  (02/12: era 0,828 / 7,4, pitch sbagliato)
+H_CAM, PITCH_DEG, _ = montaggio("asmile-001")
 P_BASSA = 0.5                              # probabilita' massima sotto = punto incerto
 OGNI_S = 2.0
 ACCORDO_MIN = 0.85
