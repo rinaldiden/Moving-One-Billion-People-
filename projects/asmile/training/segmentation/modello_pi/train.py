@@ -138,6 +138,8 @@ def main():
                     help="risultati.json di un giro vecchio: le classi con IoU basso pesano di piu' (Daniele 01/12: 'allena il piccolo su quello che vede meno'); '' = no")
     ap.add_argument("--forza-deboli", type=float, default=2.0, help="peso classe x (1 + forza*(1-IoU)); immagini: + forza*somma(1-IoU) delle classi presenti")
     ap.add_argument("--no-adatta", action="store_true", help="non riaggiornare i pesi dalle IoU di val durante l'allenamento")
+    ap.add_argument("--mix-aumentato", type=float, default=0.0,
+                    help="frazione in piu' del train presa dal REALE AUMENTATO (training/virtuale/reale_aumentato.py): solo train, mai val/prova")
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
     idx, rows = carica_indice(a.min_strada)
@@ -150,6 +152,20 @@ def main():
     tr = [r for r in rows if r["sessione"] not in sp["prova"] and r["sessione"] not in sp["val"]]
     va = [r for r in rows if r["sessione"] in sp["val"]]
     te = [r for r in rows if r["sessione"] in sp["prova"]]
+    if a.mix_aumentato > 0:
+        # i fotogrammi aumentati vivono in ~/.asmile_seg_models/pi/aumentato: collegati dentro il dataset (img/aumentato,
+        # lab/aumentato) cosi' DS e leggi_lab li leggono come gli altri
+        AUM = os.path.expanduser("~/.asmile_seg_models/pi/aumentato")
+        for k in ("img", "lab"):
+            ln = os.path.join(D, k, "aumentato")
+            if not os.path.islink(ln):
+                os.symlink(os.path.join(AUM, k), ln)
+        aum = [json.loads(l) for l in open(os.path.join(AUM, "indice.jsonl"))]
+        random.Random(1).shuffle(aum)
+        aum = aum[:int(a.mix_aumentato * len(tr))]
+        tr = tr + [dict(file=os.path.join("img", "aumentato", r["file"]), unita="aumentato", sessione="aumentato", pixel=r["pixel"], det=[])
+                   for r in aum]
+        print(f"reale aumentato nel train: {len(aum)}", flush=True)
     nome = f"{a.rete}_{a.w}x{a.h}{('_' + a.tag) if a.tag else ''}"
     od = os.path.join(a.out, nome); os.makedirs(od, exist_ok=True)
     print(f"{nome}: etichettate {len(idx)}, con strada {len(rows)}; train {len(tr)} val {len(va)} prova {len(te)}", flush=True)
