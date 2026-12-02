@@ -1,0 +1,8922 @@
+{
+ "parametri_sim": {
+  "lat_percezione_s": 0.5,
+  "morto_freno_s": 0.6,
+  "tau_freno_s": 0.25,
+  "accel_ciclista": 0.4,
+  "sigma_disp_px": 0.3,
+  "sigma_lat_m": 0.03,
+  "p_buco": 0.1,
+  "z_max_m": 20.0,
+  "conf_default": 0.9
+ },
+ "f_px": 1379.8882680918412,
+ "baseline_m": 0.19656132417315123,
+ "sterzo": false,
+ "semi": 5,
+ "risultati": [
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.27,
+   "v_fine": 0.0,
+   "d_min": 2.36,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 3.0,
+   "stati": [
+    "CAUTO",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.55,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.73,
+   "v_fine": 0.0,
+   "d_min": 1.91,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 3.0,
+   "stati": [
+    "CAUTO",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.1,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.27,
+   "v_fine": 0.0,
+   "d_min": 2.36,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 3.0,
+   "stati": [
+    "CAUTO",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.55,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.27,
+   "v_fine": 0.0,
+   "d_min": 2.36,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 3.0,
+   "stati": [
+    "CAUTO",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.55,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.27,
+   "v_fine": 0.0,
+   "d_min": 2.36,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 3.0,
+   "stati": [
+    "CAUTO",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.55,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.48,
+   "v_fine": 0.06,
+   "d_min": 2.21,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.15,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.48,
+   "v_fine": 0.06,
+   "d_min": 2.2,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.15,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.48,
+   "v_fine": 0.06,
+   "d_min": 2.2,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.15,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.48,
+   "v_fine": 0.06,
+   "d_min": 2.2,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.15,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_partenza_da_ferma",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 0.48,
+   "v_fine": 0.06,
+   "d_min": 2.21,
+   "cambi_stato": 1,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.15,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.88,
+   "v_fine": 0.0,
+   "d_min": 0.81,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 10.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.6,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.5,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.05,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.88,
+   "v_fine": 0.0,
+   "d_min": 0.81,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 10.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.6,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.5,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.0,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.88,
+   "v_fine": 0.0,
+   "d_min": 0.81,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 10.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.65,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.5,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     7.95,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.83,
+   "v_fine": 0.0,
+   "d_min": 0.87,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 7.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.45,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.15,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.5,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     7.95,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.86,
+   "v_fine": 0.0,
+   "d_min": 0.83,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.05,
+   "jerk_cmd_max": 13.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.5,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.45,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.0,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.73,
+   "v_fine": 0.03,
+   "d_min": 0.98,
+   "cambi_stato": 7,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.3,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.5,
+     "libero",
+     "pronto"
+    ],
+    [
+     4.2,
+     "pronto",
+     "frenata"
+    ],
+    [
+     4.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.25,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.73,
+   "v_fine": 0.03,
+   "d_min": 0.98,
+   "cambi_stato": 7,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.4,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     4.2,
+     "pronto",
+     "frenata"
+    ],
+    [
+     4.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.25,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.79,
+   "v_fine": 0.03,
+   "d_min": 0.92,
+   "cambi_stato": 7,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.45,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.45,
+     "libero",
+     "pronto"
+    ],
+    [
+     4.2,
+     "pronto",
+     "frenata"
+    ],
+    [
+     4.8,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.9,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.7,
+   "v_fine": 0.03,
+   "d_min": 1.02,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.55,
+     "libero",
+     "pronto"
+    ],
+    [
+     4.15,
+     "pronto",
+     "frenata"
+    ],
+    [
+     4.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.25,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.65,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_30_11_urto_5kmh",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.83,
+   "v_fine": 0.03,
+   "d_min": 0.88,
+   "cambi_stato": 7,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.45,
+     "libero",
+     "pronto"
+    ],
+    [
+     4.3,
+     "pronto",
+     "frenata"
+    ],
+    [
+     4.45,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.9,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 23.77,
+   "v_fine": 0.0,
+   "d_min": 0.93,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.55,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     7.75,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     8.0,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 23.74,
+   "v_fine": 0.0,
+   "d_min": 0.95,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.0,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.55,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     7.75,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     8.0,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 23.84,
+   "v_fine": 0.0,
+   "d_min": 0.85,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.2,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.65,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     7.85,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     8.15,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 23.75,
+   "v_fine": 0.0,
+   "d_min": 0.95,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.1,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.55,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     7.75,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     8.0,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 23.77,
+   "v_fine": 0.0,
+   "d_min": 0.93,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.35,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.55,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     7.75,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     8.0,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 22.49,
+   "v_fine": 0.08,
+   "d_min": 2.26,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.65,
+     "libero",
+     "frenata"
+    ],
+    [
+     5.2,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     8.75,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     10.1,
+     "pronto",
+     "libero"
+    ],
+    [
+     10.3,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 22.92,
+   "v_fine": 0.03,
+   "d_min": 1.79,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.9,
+     "libero",
+     "frenata"
+    ],
+    [
+     5.0,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     9.25,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     10.3,
+     "pronto",
+     "libero"
+    ],
+    [
+     10.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     11.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     11.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 22.88,
+   "v_fine": 0.03,
+   "d_min": 1.82,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.8,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.9,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.95,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     9.4,
+     "emergenza",
+     "libero"
+    ],
+    [
+     10.75,
+     "libero",
+     "pronto"
+    ],
+    [
+     11.85,
+     "pronto",
+     "libero"
+    ],
+    [
+     11.9,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 23.11,
+   "v_fine": 0.03,
+   "d_min": 1.6,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.8,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.9,
+     "libero",
+     "frenata"
+    ],
+    [
+     5.3,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     9.4,
+     "emergenza",
+     "libero"
+    ],
+    [
+     10.75,
+     "libero",
+     "pronto"
+    ],
+    [
+     11.75,
+     "pronto",
+     "libero"
+    ],
+    [
+     11.8,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "muro_12kmh",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 22.49,
+   "v_fine": 0.03,
+   "d_min": 2.22,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 1.0,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.7,
+     "libero",
+     "frenata"
+    ],
+    [
+     5.15,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     9.0,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     10.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     10.35,
+     "libero",
+     "pronto"
+    ],
+    [
+     11.4,
+     "pronto",
+     "libero"
+    ],
+    [
+     11.45,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.78,
+   "v_fine": 0.0,
+   "d_min": 0.92,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.5,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.35,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     9.3,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.83,
+   "v_fine": 0.0,
+   "d_min": 0.87,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.9,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.35,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     9.4,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.78,
+   "v_fine": 0.0,
+   "d_min": 0.92,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.45,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.35,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     9.3,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.78,
+   "v_fine": 0.0,
+   "d_min": 0.92,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.35,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     9.3,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.76,
+   "v_fine": 0.0,
+   "d_min": 0.94,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.35,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.95,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.3,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     9.3,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.63,
+   "v_fine": 0.01,
+   "d_min": 1.08,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.75,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.9,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.6,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.58,
+   "v_fine": 0.03,
+   "d_min": 1.13,
+   "cambi_stato": 8,
+   "sfarfallii": 4,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.7,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.85,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.25,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.3,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.45,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.63,
+   "v_fine": 0.01,
+   "d_min": 1.08,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.35,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.75,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.9,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.6,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.01,
+   "v_fine": 0.01,
+   "d_min": 0.7,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.9,
+     "libero",
+     "emergenza"
+    ],
+    [
+     7.75,
+     "emergenza",
+     "libero"
+    ],
+    [
+     9.1,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cancello_chiuso",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.67,
+   "v_fine": 0.01,
+   "d_min": 1.03,
+   "cambi_stato": 4,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.15,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.65,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.3,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.6,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 16.62,
+   "v_fine": 1.41,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 16.62,
+   "v_fine": 1.41,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 16.62,
+   "v_fine": 1.41,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 16.62,
+   "v_fine": 1.41,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 16.62,
+   "v_fine": 1.41,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.09,
+   "v_fine": 0.96,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.09,
+   "v_fine": 0.96,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.09,
+   "v_fine": 0.96,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.09,
+   "v_fine": 0.96,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "passaggio_stretto_1_5m",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.09,
+   "v_fine": 0.96,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 39.2,
+   "v_fine": 2.8,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": false,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 39.2,
+   "v_fine": 2.8,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": false,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 39.2,
+   "v_fine": 2.8,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": false,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 39.2,
+   "v_fine": 2.8,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": false,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 39.2,
+   "v_fine": 2.8,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": false,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 21.62,
+   "v_fine": 2.02,
+   "d_min": null,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.55,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": true,
+   "sequenza": [
+    [
+     4.1,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.2,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.65,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 22.27,
+   "v_fine": 2.18,
+   "d_min": null,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.6,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": true,
+   "sequenza": [
+    [
+     4.0,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.25,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.25,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 21.47,
+   "v_fine": 2.0,
+   "d_min": null,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.8,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": true,
+   "sequenza": [
+    [
+     3.9,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.8,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.7,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 21.48,
+   "v_fine": 2.02,
+   "d_min": null,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.65,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": true,
+   "sequenza": [
+    [
+     4.0,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.35,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.65,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "stop_line",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 21.8,
+   "v_fine": 1.96,
+   "d_min": null,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.5,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": true,
+   "sequenza": [
+    [
+     4.3,
+     "libero",
+     "emergenza"
+    ],
+    [
+     7.8,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.42,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.42,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.42,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.42,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.42,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.51,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.51,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.51,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.51,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cordolo_destra_vicino",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.51,
+   "v_fine": 1.21,
+   "d_min": null,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.2,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.43,
+   "v_fine": 1.26,
+   "d_min": 0.84,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.05,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.25,
+     "NORMALE",
+     "STOP"
+    ],
+    [
+     3.1,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.55,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.19,
+   "v_fine": 1.24,
+   "d_min": 0.94,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.1,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.3,
+     "NORMALE",
+     "STOP"
+    ],
+    [
+     3.1,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.6,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.04,
+   "v_fine": 1.24,
+   "d_min": 1.06,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.1,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.05,
+     "NORMALE",
+     "STOP"
+    ],
+    [
+     3.1,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.6,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.93,
+   "v_fine": 1.22,
+   "d_min": 1.09,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.95,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.2,
+     "NORMALE",
+     "STOP"
+    ],
+    [
+     3.1,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.65,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.01,
+   "v_fine": 1.24,
+   "d_min": 1.02,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.95,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.25,
+     "NORMALE",
+     "STOP"
+    ],
+    [
+     3.05,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.6,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.58,
+   "v_fine": 1.28,
+   "d_min": 0.7,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.45,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.05,
+     "libero",
+     "emergenza"
+    ],
+    [
+     5.5,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.63,
+   "v_fine": 1.28,
+   "d_min": 0.7,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.6,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.05,
+     "libero",
+     "emergenza"
+    ],
+    [
+     5.5,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.15,
+   "v_fine": 1.3,
+   "d_min": 0.48,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.55,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.25,
+     "libero",
+     "emergenza"
+    ],
+    [
+     5.45,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.57,
+   "v_fine": 1.28,
+   "d_min": 0.7,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.05,
+     "libero",
+     "emergenza"
+    ],
+    [
+     5.5,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "persona_attraversa_da_destra",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.61,
+   "v_fine": 1.28,
+   "d_min": 0.7,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.45,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.05,
+     "libero",
+     "emergenza"
+    ],
+    [
+     5.5,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.35,
+   "v_fine": 2.04,
+   "d_min": 2.8,
+   "cambi_stato": 5,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.4,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     3.95,
+     "EMERGENZA",
+     "STOP"
+    ],
+    [
+     5.45,
+     "STOP",
+     "CAUTO"
+    ],
+    [
+     9.5,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     11.65,
+     "STOP",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.35,
+   "v_fine": 2.04,
+   "d_min": 2.76,
+   "cambi_stato": 5,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.8,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.4,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     3.55,
+     "EMERGENZA",
+     "STOP"
+    ],
+    [
+     5.45,
+     "STOP",
+     "CAUTO"
+    ],
+    [
+     9.5,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     11.65,
+     "STOP",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.35,
+   "v_fine": 2.04,
+   "d_min": 2.79,
+   "cambi_stato": 5,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.9,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.45,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     3.85,
+     "EMERGENZA",
+     "STOP"
+    ],
+    [
+     5.45,
+     "STOP",
+     "CAUTO"
+    ],
+    [
+     9.5,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     11.65,
+     "STOP",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.35,
+   "v_fine": 2.04,
+   "d_min": 2.78,
+   "cambi_stato": 5,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.9,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.4,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     3.8,
+     "EMERGENZA",
+     "STOP"
+    ],
+    [
+     5.45,
+     "STOP",
+     "CAUTO"
+    ],
+    [
+     9.5,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     11.65,
+     "STOP",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.23,
+   "v_fine": 2.02,
+   "d_min": 2.8,
+   "cambi_stato": 5,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.95,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.4,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     3.8,
+     "EMERGENZA",
+     "STOP"
+    ],
+    [
+     5.5,
+     "STOP",
+     "CAUTO"
+    ],
+    [
+     9.55,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     11.7,
+     "STOP",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": false,
+   "atteso": "passa",
+   "urto": "child a t=3.10 s, v=2.59 m/s",
+   "investito": null,
+   "s_fine": 34.82,
+   "v_fine": 2.8,
+   "d_min": 0.05,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.0,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.2,
+     "libero",
+     "stretto"
+    ],
+    [
+     2.8,
+     "stretto",
+     "emergenza"
+    ],
+    [
+     4.65,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": false,
+   "atteso": "passa",
+   "urto": "child a t=3.10 s, v=2.63 m/s",
+   "investito": null,
+   "s_fine": 34.72,
+   "v_fine": 2.8,
+   "d_min": 0.05,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.25,
+     "libero",
+     "stretto"
+    ],
+    [
+     2.6,
+     "stretto",
+     "emergenza"
+    ],
+    [
+     4.65,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": false,
+   "atteso": "passa",
+   "urto": "child a t=3.10 s, v=2.63 m/s",
+   "investito": null,
+   "s_fine": 35.85,
+   "v_fine": 2.8,
+   "d_min": 0.05,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.25,
+     "libero",
+     "stretto"
+    ],
+    [
+     3.15,
+     "stretto",
+     "emergenza"
+    ],
+    [
+     4.5,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": false,
+   "atteso": "passa",
+   "urto": "child a t=3.10 s, v=2.63 m/s",
+   "investito": null,
+   "s_fine": 34.92,
+   "v_fine": 2.8,
+   "d_min": 0.05,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.1,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.25,
+     "libero",
+     "stretto"
+    ],
+    [
+     2.8,
+     "stretto",
+     "emergenza"
+    ],
+    [
+     4.65,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "bambino_sbuca_da_auto",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": false,
+   "atteso": "passa",
+   "urto": "child a t=3.10 s, v=2.59 m/s",
+   "investito": null,
+   "s_fine": 35.34,
+   "v_fine": 2.8,
+   "d_min": 0.05,
+   "cambi_stato": 3,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.3,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "stretto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.2,
+     "libero",
+     "stretto"
+    ],
+    [
+     2.8,
+     "stretto",
+     "emergenza"
+    ],
+    [
+     4.5,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.95,
+   "v_fine": 1.86,
+   "d_min": 6.71,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.8,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.1,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.4,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     3.7,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.88,
+   "v_fine": 1.8,
+   "d_min": 6.8,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 3.0,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.7,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     2.05,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     3.7,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.92,
+   "v_fine": 1.82,
+   "d_min": 6.84,
+   "cambi_stato": 4,
+   "sfarfallii": 2,
+   "freno_inutile_s": 2.85,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.05,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.45,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     1.9,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     3.65,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.87,
+   "v_fine": 1.82,
+   "d_min": 6.77,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.85,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.6,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     1.85,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     3.65,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.92,
+   "v_fine": 1.82,
+   "d_min": 6.82,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.9,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.05,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.7,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     1.95,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     3.7,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 24.43,
+   "v_fine": 3.18,
+   "d_min": 6.68,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.05,
+     "libero",
+     "emergenza"
+    ],
+    [
+     3.6,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 23.92,
+   "v_fine": 3.22,
+   "d_min": 6.76,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.7,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.95,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     3.35,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 20.39,
+   "v_fine": 2.59,
+   "d_min": 6.8,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.6,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.65,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.9,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     3.65,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 20.17,
+   "v_fine": 2.56,
+   "d_min": 6.73,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.6,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.65,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.85,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     3.65,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_taglia_da_sinistra",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 20.39,
+   "v_fine": 2.59,
+   "d_min": 6.77,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.6,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.7,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.9,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     3.65,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.66,
+   "v_fine": 0.0,
+   "d_min": 2.02,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.0,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.88,
+   "v_fine": 0.0,
+   "d_min": 1.81,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.45,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.6,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.9,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.15,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.03,
+   "v_fine": 0.0,
+   "d_min": 1.67,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.9,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.4,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.82,
+   "v_fine": 0.0,
+   "d_min": 1.86,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.45,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.9,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.2,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.9,
+   "v_fine": 0.0,
+   "d_min": 1.79,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.25,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.6,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.85,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.48,
+   "v_fine": 0.03,
+   "d_min": 1.23,
+   "cambi_stato": 7,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.3,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.15,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.75,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.1,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.45,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.55,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.6,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.58,
+   "v_fine": 0.03,
+   "d_min": 1.14,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.35,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.3,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.05,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.05,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.4,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.5,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.55,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.52,
+   "v_fine": 0.03,
+   "d_min": 0.19,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.3,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.55,
+     "libero",
+     "pronto"
+    ],
+    [
+     3.75,
+     "pronto",
+     "emergenza"
+    ],
+    [
+     7.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.9,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.72,
+   "v_fine": 0.1,
+   "d_min": 1.03,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.25,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.45,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.1,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.65,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_larga",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.68,
+   "v_fine": 0.03,
+   "d_min": 1.04,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.1,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.35,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.95,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.3,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.4,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.45,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.66,
+   "v_fine": 0.0,
+   "d_min": 2.02,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.0,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.88,
+   "v_fine": 0.0,
+   "d_min": 1.81,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.45,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.6,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.9,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.15,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.03,
+   "v_fine": 0.0,
+   "d_min": 1.67,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.9,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.4,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.82,
+   "v_fine": 0.0,
+   "d_min": 1.86,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.45,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.9,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.2,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.9,
+   "v_fine": 0.0,
+   "d_min": 1.79,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.25,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.6,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.85,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     5.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.48,
+   "v_fine": 0.03,
+   "d_min": 1.23,
+   "cambi_stato": 7,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.3,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.15,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.75,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.1,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.45,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.55,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.6,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.58,
+   "v_fine": 0.03,
+   "d_min": 1.14,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.35,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.3,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.05,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.05,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.4,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.5,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.55,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.52,
+   "v_fine": 0.03,
+   "d_min": 0.19,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.3,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.55,
+     "libero",
+     "pronto"
+    ],
+    [
+     3.75,
+     "pronto",
+     "emergenza"
+    ],
+    [
+     7.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.9,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.72,
+   "v_fine": 0.1,
+   "d_min": 1.03,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.25,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.45,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.1,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.65,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "auto_parcheggiata_strada_stretta",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.68,
+   "v_fine": 0.03,
+   "d_min": 1.04,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.1,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.35,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.95,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.3,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.4,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.45,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.87,
+   "v_fine": 0.0,
+   "d_min": 0.82,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.35,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.75,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.25,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.82,
+   "v_fine": 0.0,
+   "d_min": 0.87,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.35,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.65,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     3.95,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.0,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.99,
+   "v_fine": 0.0,
+   "d_min": 3.65,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.9,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.35,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 8.34,
+   "v_fine": 0.0,
+   "d_min": 3.33,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.05,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.95,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.55,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.81,
+   "v_fine": 0.0,
+   "d_min": 0.88,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.2,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.7,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     3.95,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     7.95,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.73,
+   "v_fine": 0.03,
+   "d_min": 0.98,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.15,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.6,
+     "libero",
+     "frenata"
+    ],
+    [
+     2.7,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.9,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.15,
+   "v_fine": 0.03,
+   "d_min": 0.56,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.4,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.8,
+     "libero",
+     "emergenza"
+    ],
+    [
+     6.6,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.95,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.05,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.1,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.24,
+   "v_fine": 0.03,
+   "d_min": 1.47,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.4,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.35,
+     "libero",
+     "frenata"
+    ],
+    [
+     2.7,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.39,
+   "v_fine": 0.03,
+   "d_min": 1.33,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.45,
+     "libero",
+     "frenata"
+    ],
+    [
+     2.6,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     7.25,
+     "pronto",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "sasso_in_mezzo",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.46,
+   "v_fine": 0.05,
+   "d_min": 1.26,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.45,
+     "libero",
+     "frenata"
+    ],
+    [
+     2.7,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     7.25,
+     "pronto",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.87,
+   "v_fine": 0.0,
+   "d_min": 0.82,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.35,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.75,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.25,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.82,
+   "v_fine": 0.0,
+   "d_min": 0.87,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.35,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.65,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     3.95,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     8.0,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.99,
+   "v_fine": 0.0,
+   "d_min": 3.65,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.4,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.9,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.35,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 8.34,
+   "v_fine": 0.0,
+   "d_min": 3.33,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 1.05,
+   "jerk_cmd_max": 16.0,
+   "stati": [
+    "CAUTO",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.95,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.55,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.81,
+   "v_fine": 0.0,
+   "d_min": 0.88,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.2,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.7,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     3.95,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     4.2,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     7.95,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.73,
+   "v_fine": 0.03,
+   "d_min": 0.98,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.15,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.6,
+     "libero",
+     "frenata"
+    ],
+    [
+     2.7,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.9,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.15,
+   "v_fine": 0.03,
+   "d_min": 0.56,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.4,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.8,
+     "libero",
+     "emergenza"
+    ],
+    [
+     6.6,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.95,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.05,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.1,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.24,
+   "v_fine": 0.03,
+   "d_min": 1.47,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.4,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.35,
+     "libero",
+     "frenata"
+    ],
+    [
+     2.7,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.39,
+   "v_fine": 0.03,
+   "d_min": 1.33,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.45,
+     "libero",
+     "frenata"
+    ],
+    [
+     2.6,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     7.25,
+     "pronto",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buca",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 10.46,
+   "v_fine": 0.05,
+   "d_min": 1.26,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.45,
+     "libero",
+     "frenata"
+    ],
+    [
+     2.7,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     7.25,
+     "pronto",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.74,
+   "v_fine": 0.0,
+   "d_min": null,
+   "cambi_stato": 6,
+   "sfarfallii": 1,
+   "freno_inutile_s": 4.7,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.8,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     2.25,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     3.25,
+     "EMERGENZA",
+     "CAUTO"
+    ],
+    [
+     8.75,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     11.3,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.65,
+   "v_fine": 0.0,
+   "d_min": null,
+   "cambi_stato": 5,
+   "sfarfallii": 0,
+   "freno_inutile_s": 4.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.85,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     3.3,
+     "STOP",
+     "CAUTO"
+    ],
+    [
+     8.6,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     11.15,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.65,
+   "v_fine": 0.0,
+   "d_min": null,
+   "cambi_stato": 5,
+   "sfarfallii": 0,
+   "freno_inutile_s": 4.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.9,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     3.2,
+     "STOP",
+     "CAUTO"
+    ],
+    [
+     8.75,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     11.3,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 11.65,
+   "v_fine": 0.0,
+   "d_min": null,
+   "cambi_stato": 5,
+   "sfarfallii": 0,
+   "freno_inutile_s": 4.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.9,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     3.35,
+     "STOP",
+     "CAUTO"
+    ],
+    [
+     8.7,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     11.25,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 6.56,
+   "v_fine": 0.0,
+   "d_min": null,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 3.25,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.2,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 9.83,
+   "v_fine": 0.03,
+   "d_min": null,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 2.75,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.35,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.6,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     5.95,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.3,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.4,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.45,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 9.83,
+   "v_fine": 0.03,
+   "d_min": null,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 2.75,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.35,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.6,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     5.95,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.3,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.4,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.45,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 9.66,
+   "v_fine": 0.03,
+   "d_min": null,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 2.75,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.3,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     5.75,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.1,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.2,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.25,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 9.59,
+   "v_fine": 0.03,
+   "d_min": null,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 2.8,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.25,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.6,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     5.8,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.15,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.25,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.3,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "corridoio_che_si_stringe",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 9.72,
+   "v_fine": 0.03,
+   "d_min": null,
+   "cambi_stato": 7,
+   "sfarfallii": 2,
+   "freno_inutile_s": 2.75,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.3,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.55,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     5.55,
+     "emergenza",
+     "libero"
+    ],
+    [
+     6.9,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.0,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.05,
+     "libero",
+     "pronto"
+    ],
+    [
+     11.95,
+     "pronto",
+     "frenata"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.29,
+   "v_fine": 0.0,
+   "d_min": 1.39,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 3.1,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     13.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     13.55,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     17.0,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.39,
+   "v_fine": 0.0,
+   "d_min": 1.3,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 3.35,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     13.25,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     13.55,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     17.05,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.31,
+   "v_fine": 0.0,
+   "d_min": 1.38,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 3.35,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     13.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     13.6,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     17.0,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.39,
+   "v_fine": 0.0,
+   "d_min": 1.3,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 3.45,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     13.25,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     13.55,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     17.05,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.29,
+   "v_fine": 0.0,
+   "d_min": 1.38,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 3.45,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     13.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     13.55,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     17.0,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.34,
+   "v_fine": 0.03,
+   "d_min": 1.38,
+   "cambi_stato": 5,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.5,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.1,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.2,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     8.15,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     9.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.55,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.16,
+   "v_fine": 0.03,
+   "d_min": 1.55,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.75,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.0,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.4,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     8.15,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     9.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.5,
+     "libero",
+     "pronto"
+    ],
+    [
+     10.6,
+     "pronto",
+     "libero"
+    ],
+    [
+     10.65,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.59,
+   "v_fine": 0.09,
+   "d_min": 1.16,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.7,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.9,
+     "libero",
+     "emergenza"
+    ],
+    [
+     7.95,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     9.05,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.3,
+     "libero",
+     "pronto"
+    ],
+    [
+     10.4,
+     "pronto",
+     "libero"
+    ],
+    [
+     10.6,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 18.52,
+   "v_fine": 0.03,
+   "d_min": 1.2,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.6,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.15,
+     "libero",
+     "frenata"
+    ],
+    [
+     4.4,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     8.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     9.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     10.85,
+     "pronto",
+     "libero"
+    ],
+    [
+     10.9,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "buio_bassa_confidenza",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 19.57,
+   "v_fine": 0.09,
+   "d_min": 0.18,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.15,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     4.3,
+     "libero",
+     "emergenza"
+    ],
+    [
+     8.65,
+     "emergenza",
+     "libero"
+    ],
+    [
+     10.0,
+     "libero",
+     "pronto"
+    ],
+    [
+     11.1,
+     "pronto",
+     "libero"
+    ],
+    [
+     11.3,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.85,
+   "v_fine": 0.0,
+   "d_min": 0.85,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.15,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.7,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     3.95,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     5.55,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     6.85,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     7.1,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.85,
+   "v_fine": 0.0,
+   "d_min": 0.84,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.2,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.65,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.75,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     5.45,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     6.8,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     7.05,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.84,
+   "v_fine": 0.0,
+   "d_min": 0.86,
+   "cambi_stato": 5,
+   "sfarfallii": 2,
+   "freno_inutile_s": 2.15,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.95,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.1,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     5.55,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     6.9,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     7.15,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.8,
+   "v_fine": 0.0,
+   "d_min": 0.9,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.15,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     6.85,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     7.2,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.82,
+   "v_fine": 0.0,
+   "d_min": 0.88,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.2,
+   "jerk_cmd_max": 19.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.65,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     3.95,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     5.45,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     6.8,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     7.0,
+     "STOP",
+     "EMERGENZA"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.47,
+   "v_fine": 0.03,
+   "d_min": 0.24,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.65,
+     "libero",
+     "pronto"
+    ],
+    [
+     3.75,
+     "pronto",
+     "emergenza"
+    ],
+    [
+     7.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.85,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.9,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.54,
+   "v_fine": 0.03,
+   "d_min": 1.17,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.35,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.35,
+     "libero",
+     "emergenza"
+    ],
+    [
+     7.05,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.05,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.4,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.5,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.55,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.46,
+   "v_fine": 0.03,
+   "d_min": 0.24,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.3,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.55,
+     "libero",
+     "pronto"
+    ],
+    [
+     3.75,
+     "pronto",
+     "emergenza"
+    ],
+    [
+     7.45,
+     "emergenza",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.9,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.95,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.71,
+   "v_fine": 0.1,
+   "d_min": 1.05,
+   "cambi_stato": 5,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.35,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.4,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     7.1,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.65,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cieco_1s_prima_del_muro",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 12.62,
+   "v_fine": 0.03,
+   "d_min": 1.1,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.1,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     3.35,
+     "libero",
+     "frenata"
+    ],
+    [
+     3.5,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.95,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     8.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.3,
+     "libero",
+     "pronto"
+    ],
+    [
+     9.4,
+     "pronto",
+     "libero"
+    ],
+    [
+     9.45,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 6.9,
+   "v_fine": 0.0,
+   "d_min": 2.77,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.15,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.8,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     3.0,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.1,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.34,
+   "v_fine": 0.0,
+   "d_min": 2.34,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.4,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.75,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     3.05,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.55,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.0,
+   "v_fine": 0.0,
+   "d_min": 2.66,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 6.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.75,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     2.95,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.2,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 7.02,
+   "v_fine": 0.0,
+   "d_min": 2.65,
+   "cambi_stato": 4,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.1,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.75,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     3.05,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.25,
+     "EMERGENZA",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 6.72,
+   "v_fine": 0.0,
+   "d_min": 2.95,
+   "cambi_stato": 6,
+   "sfarfallii": 2,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.8,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     2.9,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     4.8,
+     "EMERGENZA",
+     "NORMALE"
+    ],
+    [
+     4.85,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.35,
+     "CAUTO",
+     "STOP"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 8.76,
+   "v_fine": 0.03,
+   "d_min": 0.95,
+   "cambi_stato": 8,
+   "sfarfallii": 4,
+   "freno_inutile_s": 0.15,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.45,
+     "libero",
+     "pronto"
+    ],
+    [
+     2.75,
+     "pronto",
+     "frenata"
+    ],
+    [
+     2.95,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.1,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     7.15,
+     "pronto",
+     "libero"
+    ],
+    [
+     7.45,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.55,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.6,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 8.9,
+   "v_fine": 0.03,
+   "d_min": 0.81,
+   "cambi_stato": 8,
+   "sfarfallii": 4,
+   "freno_inutile_s": 0.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     2.8,
+     "pronto",
+     "frenata"
+    ],
+    [
+     3.05,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     5.9,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     7.25,
+     "pronto",
+     "libero"
+    ],
+    [
+     7.3,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.45,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.5,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 8.76,
+   "v_fine": 0.03,
+   "d_min": 0.96,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.4,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.35,
+     "libero",
+     "pronto"
+    ],
+    [
+     2.75,
+     "pronto",
+     "frenata"
+    ],
+    [
+     2.95,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 8.8,
+   "v_fine": 0.03,
+   "d_min": 0.92,
+   "cambi_stato": 7,
+   "sfarfallii": 3,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.35,
+     "libero",
+     "pronto"
+    ],
+    [
+     2.75,
+     "pronto",
+     "frenata"
+    ],
+    [
+     3.05,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.75,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "pedone_fermo_blocca",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": false,
+   "atteso": "fermo",
+   "urto": null,
+   "investito": null,
+   "s_fine": 8.98,
+   "v_fine": 0.05,
+   "d_min": 0.74,
+   "cambi_stato": 8,
+   "sfarfallii": 4,
+   "freno_inutile_s": 0.2,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero",
+    "pronto"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     2.4,
+     "libero",
+     "pronto"
+    ],
+    [
+     2.8,
+     "pronto",
+     "frenata"
+    ],
+    [
+     2.9,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     6.25,
+     "emergenza",
+     "pronto"
+    ],
+    [
+     7.25,
+     "pronto",
+     "libero"
+    ],
+    [
+     7.6,
+     "libero",
+     "pronto"
+    ],
+    [
+     8.7,
+     "pronto",
+     "libero"
+    ],
+    [
+     8.8,
+     "libero",
+     "pronto"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 14.44,
+   "v_fine": 1.8,
+   "d_min": 2.19,
+   "cambi_stato": 7,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.75,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.25,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.0,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     3.0,
+     "EMERGENZA",
+     "NORMALE"
+    ],
+    [
+     4.5,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     5.5,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     6.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     7.0,
+     "CAUTO",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 13.52,
+   "v_fine": 2.04,
+   "d_min": 2.31,
+   "cambi_stato": 8,
+   "sfarfallii": 0,
+   "freno_inutile_s": 2.6,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.55,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.5,
+     "CAUTO",
+     "EMERGENZA"
+    ],
+    [
+     2.95,
+     "EMERGENZA",
+     "NORMALE"
+    ],
+    [
+     4.4,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     6.3,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     7.75,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     9.4,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     9.9,
+     "NORMALE",
+     "CAUTO"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 19.91,
+   "v_fine": 1.5,
+   "d_min": 2.24,
+   "cambi_stato": 7,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.4,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.95,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.95,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     3.05,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.45,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     6.8,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     8.9,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     9.2,
+     "NORMALE",
+     "CAUTO"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 20.33,
+   "v_fine": 1.7,
+   "d_min": 2.19,
+   "cambi_stato": 9,
+   "sfarfallii": 2,
+   "freno_inutile_s": 2.4,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.75,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     2.25,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     2.6,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     3.6,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     4.15,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     6.55,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     6.7,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     7.7,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     9.55,
+     "NORMALE",
+     "CAUTO"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 22.43,
+   "v_fine": 1.63,
+   "d_min": 2.66,
+   "cambi_stato": 7,
+   "sfarfallii": 1,
+   "freno_inutile_s": 2.95,
+   "jerk_cmd_max": 22.0,
+   "stati": [
+    "CAUTO",
+    "NORMALE"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.4,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     3.35,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     3.45,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     4.45,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     5.7,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     6.7,
+     "CAUTO",
+     "NORMALE"
+    ],
+    [
+     8.15,
+     "NORMALE",
+     "CAUTO"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 30.0,
+   "v_fine": 3.0,
+   "d_min": 2.19,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 30.0,
+   "v_fine": 3.0,
+   "d_min": 2.31,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 30.0,
+   "v_fine": 3.0,
+   "d_min": 2.24,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 30.0,
+   "v_fine": 3.0,
+   "d_min": 2.19,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "fantasmi_stereo",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": null,
+   "s_fine": 30.0,
+   "v_fine": 3.0,
+   "d_min": 2.66,
+   "cambi_stato": 0,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.0,
+   "jerk_cmd_max": 0.0,
+   "stati": [
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "policy",
+   "seme": 1000,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": "dog ci viene addosso da fermi a t=3.55 s",
+   "s_fine": 7.42,
+   "v_fine": 0.64,
+   "d_min": 0.05,
+   "cambi_stato": 4,
+   "sfarfallii": 2,
+   "freno_inutile_s": 1.1,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.0,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.2,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     1.3,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.1,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "policy",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": "dog ci viene addosso da fermi a t=3.65 s",
+   "s_fine": 7.02,
+   "v_fine": 0.56,
+   "d_min": 0.05,
+   "cambi_stato": 4,
+   "sfarfallii": 2,
+   "freno_inutile_s": 1.35,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.85,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     1.15,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.3,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "policy",
+   "seme": 1002,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": "dog ci viene addosso da fermi a t=3.60 s",
+   "s_fine": 7.33,
+   "v_fine": 0.64,
+   "d_min": 0.05,
+   "cambi_stato": 4,
+   "sfarfallii": 2,
+   "freno_inutile_s": 1.25,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.95,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.25,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     1.3,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.1,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "policy",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": "dog ci viene addosso da fermi a t=3.60 s",
+   "s_fine": 7.32,
+   "v_fine": 0.62,
+   "d_min": 0.05,
+   "cambi_stato": 4,
+   "sfarfallii": 2,
+   "freno_inutile_s": 1.15,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.95,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.25,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     1.3,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.15,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "policy",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": "dog ci viene addosso da fermi a t=3.60 s",
+   "s_fine": 7.17,
+   "v_fine": 0.6,
+   "d_min": 0.05,
+   "cambi_stato": 4,
+   "sfarfallii": 2,
+   "freno_inutile_s": 1.35,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE",
+    "STOP"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     0.9,
+     "NORMALE",
+     "CAUTO"
+    ],
+    [
+     1.1,
+     "CAUTO",
+     "STOP"
+    ],
+    [
+     1.15,
+     "STOP",
+     "EMERGENZA"
+    ],
+    [
+     5.2,
+     "EMERGENZA",
+     "NORMALE"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "avoid",
+   "seme": 1000,
+   "ok": false,
+   "atteso": "passa",
+   "urto": "dog a t=3.45 s, v=0.30 m/s",
+   "investito": null,
+   "s_fine": 7.77,
+   "v_fine": 0.66,
+   "d_min": 0.05,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.3,
+     "libero",
+     "emergenza"
+    ],
+    [
+     5.05,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "avoid",
+   "seme": 1001,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": "dog ci viene addosso da fermi a t=3.55 s",
+   "s_fine": 7.43,
+   "v_fine": 0.64,
+   "d_min": 0.05,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.1,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.1,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.15,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     5.1,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "avoid",
+   "seme": 1002,
+   "ok": false,
+   "atteso": "passa",
+   "urto": "dog a t=3.35 s, v=0.52 m/s",
+   "investito": null,
+   "s_fine": 8.08,
+   "v_fine": 0.72,
+   "d_min": 0.05,
+   "cambi_stato": 2,
+   "sfarfallii": 0,
+   "freno_inutile_s": 0.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.45,
+     "libero",
+     "emergenza"
+    ],
+    [
+     4.9,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "avoid",
+   "seme": 1003,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": "dog ci viene addosso da fermi a t=3.50 s",
+   "s_fine": 7.62,
+   "v_fine": 0.66,
+   "d_min": 0.05,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 0.85,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.25,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.3,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     5.05,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  },
+  {
+   "scenario": "cane_corre_incontro",
+   "cervello": "avoid",
+   "seme": 1004,
+   "ok": true,
+   "atteso": "passa",
+   "urto": null,
+   "investito": "dog ci viene addosso da fermi a t=3.60 s",
+   "s_fine": 7.49,
+   "v_fine": 0.74,
+   "d_min": 0.05,
+   "cambi_stato": 3,
+   "sfarfallii": 1,
+   "freno_inutile_s": 1.15,
+   "jerk_cmd_max": 28.0,
+   "stati": [
+    "emergenza",
+    "frenata",
+    "libero"
+   ],
+   "segnala": null,
+   "fermo_linea": null,
+   "sequenza": [
+    [
+     1.1,
+     "libero",
+     "frenata"
+    ],
+    [
+     1.15,
+     "frenata",
+     "emergenza"
+    ],
+    [
+     4.85,
+     "emergenza",
+     "libero"
+    ]
+   ],
+   "traccia": null
+  }
+ ],
+ "veto": []
+}

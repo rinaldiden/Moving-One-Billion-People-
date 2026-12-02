@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_policy.py — regole pure + state machine (voce 01/12). Gira con pytest o da solo:
+"""test_policy.py — regole pure + state machine ridotta al freno (02/12). Gira con pytest o da solo:
    python3 pi/autonomous/policy/test_policy.py"""
 import os
 import sys
@@ -69,85 +69,91 @@ def test_scanso_basso_si_alto_no():
     assert R.scanso(persona, [persona], 0.65, P) is None
 
 
-# ---------- state machine
+# ---------- state machine (ridotta al freno, 02/12: NORMALE, CAUTO, STOP, EMERGENZA)
+def avvicina(d0, v):
+    """muro FERMO a d0 con la bici che va a v: la distanza cala davvero."""
+    return lambda t: [ob(max(0.3, d0 - v * t))]
+
+
 def test_strada_libera_normale():
     out = gira(lambda t: [], lambda t: 3.0)
-    assert all(o["stato"] == "NORMAL_CRUISE" for o in out)
+    assert all(o["stato"] == "NORMALE" for o in out)
 
 
 def test_muro_emergenza_e_mai_rilascio_finche_ce():
-    out = gira(lambda t: [ob(6.0 - 2.5 * t)] if 6.0 - 2.5 * t > 0.3 else [ob(0.3)], lambda t: 2.5, durata=3.0)
+    out = gira(avvicina(6.0, 2.5), lambda t: 2.5, durata=3.0)
     st = [o["stato"] for o in out]
-    assert "EMERGENCY_BRAKE" in st
-    i = st.index("EMERGENCY_BRAKE")
-    assert all(s == "EMERGENCY_BRAKE" for s in st[i:])
+    assert "EMERGENZA" in st
+    i = st.index("EMERGENZA")
+    assert all(s == "EMERGENZA" for s in st[i:])
 
 
 def test_regola_ferrea_a_passo_lentissimo():
-    # 0,05 m/s (0,18 km/h): ostacolo a 1,0 m -> si frena (YIELDING, v_obiettivo 0); a 0,5 m -> EMERGENZA
-    out = gira(lambda t: [ob(1.0)], lambda t: 0.05, durata=1.0)
-    assert out[-1]["stato"] in ("YIELDING", "EMERGENCY_BRAKE") and out[-1]["v_obiettivo"] == 0.0
-    out = gira(lambda t: [ob(0.5)], lambda t: 0.05, durata=1.0)
-    assert out[-1]["stato"] == "EMERGENCY_BRAKE"
+    # 0,05 m/s (0,18 km/h) verso un muro: a 1,0 m si frena (STOP o EMERGENZA, v_obiettivo 0); a 0,5 m EMERGENZA
+    out = gira(avvicina(1.0, 0.05), lambda t: 0.05, durata=1.5)
+    assert out[-1]["stato"] in ("STOP", "EMERGENZA") and out[-1]["v_obiettivo"] == 0.0
+    out = gira(avvicina(0.55, 0.05), lambda t: 0.05, durata=1.5)
+    assert out[-1]["stato"] == "EMERGENZA"
+
+
+def test_muro_in_curva_per_un_attimo_non_frena():
+    # Daniele 02/12: il muro entra nel corridoio per 0,3 s (curva) -> niente STOP/EMERGENZA
+    out = gira(lambda t: [ob(2.5 - 2.0 * (t - 1.0))] if 1.0 <= t < 1.3 else [], lambda t: 2.0, durata=3.0)
+    assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out)
+
+
+def test_muro_che_non_si_avvicina_non_frena():
+    # muro fermo a 2 m visto sempre ma la distanza non cala (bici ferma o che lo costeggia): niente frenata
+    out = gira(lambda t: [ob(2.0)], lambda t: 1.0, durata=3.0)
+    assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out)
+
+
+def test_persona_ferma_davanti_frena_anche_se_non_si_avvicina_lei():
+    # una persona (non un muro) conta appena confermata: la stereo la vede a 2 m, la bici va a 2 m/s
+    out = gira(lambda t: [ob(max(0.3, 3.0 - 2.0 * t), h=1.7, classe="person")], lambda t: 2.0, durata=1.5)
+    assert any(o["stato"] in ("STOP", "EMERGENZA") for o in out)
 
 
 def test_fantasma_un_fotogramma_non_frena():
-    out = gira(lambda t: [ob(3.0)] if abs(t - 1.0) < 0.05 else [], lambda t: 2.5, durata=2.0)
-    assert all(o["stato"] not in ("EMERGENCY_BRAKE", "YIELDING") for o in out)
+    out = gira(lambda t: [ob(3.0, classe="person", h=1.7)] if abs(t - 1.0) < 0.05 else [], lambda t: 2.5, durata=2.0)
+    assert all(o["stato"] not in ("EMERGENZA", "STOP") for o in out)
 
 
-def test_isteresi_niente_ping_pong():
-    # larghezza che oscilla 1.55/1.75 (fra entra 1.60 ed esce 1.85): dopo la prima entrata resta CAUTIOUS
-    out = gira(lambda t: [ob(3.0, -3.0, -w_ / 2) for w_ in [1.55 if int(t * 10) % 2 else 1.75]] +
-               [ob(3.0, w_ / 2, 3.0) for w_ in [1.55 if int(t * 10) % 2 else 1.75]], lambda t: 1.5, durata=4.0)
-    st = [o["stato"] for o in out[3:]]
-    cambi = sum(a != b for a, b in zip(st, st[1:]))
-    assert cambi <= 1, st
+def test_persona_a_lato_margine_piu_largo():
+    # regola 3: un palo a 0,80 m dal centro non e' "dentro" (mezzo corridoio 0,65), una persona si' (0,65 + 0,30)
+    palo = gira(lambda t: [ob(max(0.3, 6.0 - 2.0 * t), 0.80, 0.90, h=1.5, classe="pole")], lambda t: 2.0, durata=2.5)
+    pers = gira(lambda t: [ob(max(0.3, 6.0 - 2.0 * t), 0.80, 0.90, h=1.7, classe="person")], lambda t: 2.0, durata=2.5)
+    assert all(o["stato"] not in ("STOP", "EMERGENZA") for o in palo)
+    assert any(o["stato"] in ("STOP", "EMERGENZA") for o in pers)
 
 
-def test_sasso_si_scansa():
-    out = gira(lambda t: [ob(7.0 - 1.5 * t, -0.15, 0.15, h=0.15, classe=None)], lambda t: 1.5, durata=2.0)
-    assert "AVOIDING" in [o["stato"] for o in out]
-    assert any(abs(o["sterzo_bias_deg"]) > 0 for o in out)
-
-
-def test_auto_parcheggiata_strada_stretta_ci_si_ferma():
-    out = gira(lambda t: [ob(7.0 - 1.5 * t, -0.6, 0.6, h=1.4, classe="car"),
-                          ob(7.0 - 1.5 * t, 0.9, 2.0, h=1.5, classe="wall")], lambda t: 1.5, durata=3.0)
-    st = [o["stato"] for o in out]
-    assert "AVOIDING" not in st and ("YIELDING" in st or "EMERGENCY_BRAKE" in st)
-
-
-def test_persona_che_attraversa_yield():
+def test_persona_che_attraversa_stop():
     out = gira(lambda t: [ob(6.0 - 2.0 * t, 2.5 - 1.2 * t, 2.9 - 1.2 * t, h=1.7, classe="person")], lambda t: 2.0, durata=2.0)
-    assert any(o["stato"] in ("YIELDING", "EMERGENCY_BRAKE") for o in out)
+    assert any(o["stato"] in ("STOP", "EMERGENZA") for o in out)
 
 
-def test_stop_line_ferma_poi_riparte():
-    def v(t):
-        return 2.0 if t < 2.0 else (0.0 if t < 5.0 else 1.0)
-    out = gira(lambda t: [dict(d=max(0.5, 5.0 - 2.0 * min(t, 2.0)), xr0=-0.3, xr1=0.3, h=0.0, classe="stop line", fonte="stop")],
-               v, durata=9.0)
-    s = [o["stato"] for o in out]
-    assert "YIELDING" in s and "stop_rispettato" in sum((o["regole"] for o in out), [])
-    assert s[-1] in ("NORMAL_CRUISE", "RECOVERY", "CAUTIOUS")
-
-
-def test_bassa_confidenza_piu_prudente():
+def test_bassa_confidenza_rallenta_non_ferma():
     a = gira(lambda t: [], lambda t: 3.0, conf=1.0)[-1]
     b = gira(lambda t: [], lambda t: 3.0, conf=0.3)[-1]
-    assert b["v_max"] < a["v_max"] and b["stato"] == "CAUTIOUS"
+    assert b["v_max"] < a["v_max"] and b["stato"] == "CAUTO" and b["v_obiettivo"] > 0
 
 
-def test_bloccato_dopo_attesa():
-    out = gira(lambda t: [ob(1.2, -0.3, 0.3, h=1.7, classe="person")], lambda t: 0.0, durata=8.0)
-    assert out[-1]["stato"] == "BLOCKED" and out[-1]["segnala"]
+def test_fermo_davanti_tiene():
+    def v(t):
+        return max(0.0, 2.0 - 2.0 * t)
+    out = gira(lambda t: [ob(1.5, h=1.7, classe="person")], v, durata=4.0)
+    assert out[-1]["stato"] == "STOP"
 
 
-def test_rate_sterzo():
+def test_stop_line_solo_registrata():
+    out = gira(lambda t: [dict(d=max(0.5, 5.0 - 2.0 * t), xr0=-0.3, xr1=0.3, h=0.0, classe="stop line", fonte="stop")],
+               lambda t: 2.0, durata=2.0)
+    assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out) and any("stop_line" in o["ombra"] for o in out)
+
+
+def test_niente_sterzo():
     out = gira(lambda t: [ob(7.0 - 1.5 * t, -0.15, 0.15, h=0.15, classe=None)], lambda t: 1.5, durata=2.0)
-    s = [o["sterzo_bias_deg"] for o in out]
-    assert max(abs(b - a) for a, b in zip(s, s[1:])) <= P["rate"]["sterzo_dps"] * 0.1 + 1e-6
+    assert all(o["sterzo_bias_deg"] == 0.0 for o in out)
 
 
 if __name__ == "__main__":

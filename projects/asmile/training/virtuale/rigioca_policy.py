@@ -4,7 +4,7 @@
 confronto con quello che avoid ha deciso in quel giro (notte 01/12, critico: "il rigioco sui registri veri da' un numero
 reale"). Niente bici, niente Pi: stessi ostacoli, stessa velocita' misurata, decisione diversa.
 
-Episodio = tratto continuo in cui chi decide NON e' in crociera (policy: stato != NORMAL_CRUISE; avoid: livello
+Episodio = tratto continuo in cui chi decide NON e' in crociera (policy: stato != NORMALE; avoid: livello
 frenata/emergenza/stretto/pronto). Per ogni episodio: inizio, durata, velocita', ostacolo piu' vicino, e se l'altro
 decisore nello stesso tratto (+-1 s) ha fatto qualcosa. Il rapporto conta: episodi solo-avoid (frenate che la policy
 non avrebbe fatto), solo-policy, comuni; e le EMERGENZE di avoid non coperte dalla policy (da guardare una per una:
@@ -63,12 +63,12 @@ def main():
         s_pol.append((t, o["stato"], dict(ex, stato=o["stato"], v_ob=o.get("v_obiettivo"), a=o.get("a_voluta"))))
         s_av.append((t, r["cosa"], dict(ex, livello=r["cosa"], motivo=r.get("motivo"))))
         stati[o["stato"]] = stati.get(o["stato"], 0) + 1
-    ep_p = episodi(s_pol, lambda s: s != "NORMAL_CRUISE")
+    ep_p = episodi(s_pol, lambda s: s != "NORMALE")
     ep_a = episodi(s_av, lambda s: s in LIV_AVOID and s != "pronto")
     em_a = episodi(s_av, lambda s: s == "emergenza")
     solo_a = [e for e in ep_a if not sovrapposto(e, ep_p)]
     solo_p = [e for e in ep_p if not sovrapposto(e, ep_a)]
-    em_scop = [e for e in em_a if not sovrapposto(e, [p for p in ep_p if any(x["stato"] in ("EMERGENCY_BRAKE", "YIELDING", "STOPPING", "BLOCKED")
+    em_scop = [e for e in em_a if not sovrapposto(e, [p for p in ep_p if any(x["stato"] in ("EMERGENZA", "STOP")
                                                                            for x in p[2])])]
     def riga(e, chiave):
         xs = e[2]; vmax = max(x["v_kmh"] for x in xs); ds = [x["d"] for x in xs if x["d"] is not None]
@@ -76,7 +76,7 @@ def main():
         return f"t {e[0]:.1f}-{e[1]:.1f} s ({e[1] - e[0]:.1f} s), v max {vmax} km/h, ostacolo min {min(ds) if ds else '-'} m, {'/'.join(tipi)}"
     t0 = s_pol[0][0] if s_pol else 0
     # falsi allarmi probabili: la policy vuole fermarsi/frenare ma la bici (guidata da Daniele) andava davvero
-    FERMA = ("EMERGENCY_BRAKE", "YIELDING", "STOPPING", "BLOCKED")
+    FERMA = ("EMERGENZA", "STOP")
     sec = {"in_moto": 0.0, "policy_ferma_in_moto": 0.0, "avoid_frena_in_moto": 0.0}
     for k in range(1, len(s_pol)):
         dt = min(0.5, s_pol[k][0] - s_pol[k - 1][0])

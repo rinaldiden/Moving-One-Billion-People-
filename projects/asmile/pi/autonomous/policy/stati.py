@@ -1,152 +1,123 @@
-"""stati.py — la piccola STATE MACHINE della policy (voce di Daniele 01/12 notte). Stati e transizioni deterministiche:
+"""stati.py — la STATE MACHINE della policy, RIDOTTA AL FRENO (Daniele 02/12: "così va bene"). 4 stati:
 
-  NORMAL_CRUISE   strada libera
-  CAUTIOUS        corridoio stretto / rischio medio / bassa confidenza / corridoio che collassa / strisce vicine
-  AVOIDING        scanso laterale in corso (ostacolo BASSO, o alto con molto spazio dall'altra parte)
-  YIELDING        fermarsi: ostacolo entro lo spazio di frenata che non si scansa, persona/veicolo che taglia, stop line,
-                  corridoio libero davanti sotto il minimo (1,8-2,2 m)
-  EMERGENCY_BRAKE ostacolo confermato entro lo spazio di EMERGENZA (REGOLA FERREA: da 0,1 km/h)
-  RECOVERY        dopo un intervento (emergenza/stop/scanso/blocco) o con corridoio perso (cieco): lento per durata_s
-  BLOCKED         fermi davanti a qualcosa che non si scansa da blocco_fermo_s, o progresso minimo non raggiunto -> stop + segnala
+  NORMALE    strada libera
+  CAUTO      poca confidenza / corridoio perso / angolo cieco (auto o muro alto di lato: regola 5, si rallenta, non ci si
+             ferma; banco 02/12: senza, il bambino che sbuca dall'auto viene urtato), rischio medio (TTC + classe),
+             ostacolo confermato nel corridoio entro 2x lo spazio di frenata (decelerazione preventiva)
+  STOP       ostacolo confermato entro lo spazio di FRENATA (dolce), o persona/veicolo/bici che con la previsione a 2 s
+             taglia la traiettoria, o passaggio piu' stretto della bici confermato (corridoio che si stringe); da fermi
+             davanti all'ostacolo si tiene (per TENERE un ostacolo fermo non serve che si avvicini)
+  EMERGENZA  ostacolo confermato entro lo spazio di EMERGENZA (REGOLA FERREA: da 0,1 km/h)
 
-Regole di transizione: si SALE subito di priorita'; si SCENDE solo dopo permanenza_min_s nello stato E rilascio_s senza piu'
-la condizione che l'ha fatto entrare (isteresi nel tempo); i flag a soglia (stretto, rischio medio, bassa confidenza,
-collasso) hanno soglie di entrata e uscita diverse. Uscite rate-limited: v_obiettivo (accel), a_voluta (jerk, salvo
-l'emergenza che chiude subito), sterzo_bias (gradi/s). Le regole nuove possono solo aggiungere prudenza: la frenata di
-emergenza e' identica nella sostanza a avoid_collision (spazio dai profili_frenata del servo).
+Le 6 regole tenute: 1) distanza libera nel corridoio 1,30 m contro lo spazio d'arresto da velocita' e decel (profili_frenata);
+2) TTC e avvicinamento con previsione a 2 s; 3) margini per classe (persona/bambino/animale piu' larghi: entrano prima nel
+corridoio); 4) isteresi e conferma in SECONDI; 5) poca confidenza -> rallenta; 6) frenata dolce o d'emergenza.
+MURO (Daniele 02/12): un ostacolo FERMO (muro, cancello, cordolo...) conta solo se resta visto nel corridoio per
+eta_min_fermo_s e la distanza CALA davvero (vc della traccia > avvicina_frazione_v * v, minimo avvicina_min_ms), non in curva o per un attimo.
+Rimandate (agents/piani/TODO_sterzo_speed_policy.md, codice nel commit 35ceca2d): scanso/AVOIDING, RECOVERY, BLOCKED,
+progresso minimo, stop line, corridoio che collassa (calcolati e registrati in 'ombra', non agiscono).
 
-Uscita per il livello sotto: v_obiettivo, a_voluta (il servo lo comandano velocita' e decel, regola 25/11), sterzo_bias_deg
-(solo registrato finche' L3 non e' pronto). OMBRA di default: nessuno la esegue finche' Daniele non firma D017."""
+Transizioni: si SALE subito; si SCENDE solo dopo permanenza_min_s E rilascio_s senza la condizione (isteresi nel tempo).
+Uscita: v_obiettivo, a_voluta (il servo lo comandano velocita' e decel, regola 25/11), rate-limited; sterzo 0.
+OMBRA di default: nessuno la esegue finche' Daniele non firma D017."""
 import math
-from collections import deque
 
 from policy import regole as R
 
-RANGO = {"NORMAL_CRUISE": 0, "CAUTIOUS": 1, "RECOVERY": 1, "AVOIDING": 2, "YIELDING": 3, "BLOCKED": 4, "EMERGENCY_BRAKE": 5}
-INTERVENTI = ("AVOIDING", "YIELDING", "EMERGENCY_BRAKE", "BLOCKED")
+RANGO = {"NORMALE": 0, "CAUTO": 1, "STOP": 2, "EMERGENZA": 3}
+FERMI = ("STATICO_ALTO", "STATICO_BASSO")
 
 
 class Policy:
     def __init__(self, P):
         self.P = P
-        self.stato, self.t_entrata, self.t_cond = "NORMAL_CRUISE", None, None
-        self.f = dict(stretto=False, rischio=False, bassa_conf=False, collasso=False, lontano=False)
-        self.t_prec, self.s = None, 0.0
-        self.v_ob, self.a, self.sterzo = None, 0.0, 0.0
-        self.prog = deque()                        # (t, s) in stati non normali con minaccia
-        self.t_fermo, self.t_stop_fermo, self.t_stop_fatto = None, None, -1e9
-        self.scanso_m = None
-        self.segnala = None
+        self.stato, self.t_entrata, self.t_cond, self.motivo = "NORMALE", None, None, "libero"
+        self.f = dict(rischio=False, bassa_conf=False, lontano=False, stretto=False, collasso=False)
+        self.t_prec = None
+        self.v_ob, self.a = None, 0.0
+        self.t_troppo_stretto = None
+        self.d_ingresso = None                     # distanza dell'ostacolo quando si e' entrati in STOP/EMERGENZA
 
-    def parametri_per_registro(self):
-        return {k: v for k, v in self.P.items() if k not in ("profili",)} | {"profili": self.P["profili"]}
+    def conta(self, o, eta_min, v, tenere=False):
+        """regola 4 + muro: confermato da eta_min; se e' FERMO anche visto da eta_min_fermo_s e in avvicinamento vero: la
+        distanza cala almeno avvicina_frazione_v della nostra velocita' (relativo, cosi' vale anche a 0,1 km/h: regola ferrea)."""
+        K = self.P["conferma"]
+        if o["eta_s"] < eta_min:
+            return False
+        if o["cat"].upper() in FERMI and not tenere:    # l'avvicinamento serve per ENTRARE in frenata; per tenere basta che resti
+            soglia = max(K["avvicina_min_ms"], K["avvicina_frazione_v"] * v)
+            return o["eta_s"] >= K["eta_min_fermo_s"] and (o.get("vc") or 0.0) > soglia
+        return True
 
-    # ---- un passo: scena del World Model -> decisione
     def passo(self, t, sc):
         P, pr = self.P, self.P["profili"]
         dt = 0.0 if self.t_prec is None else max(0.0, t - self.t_prec)
         self.t_prec = t
-        v, mezzo = sc["v"], P["corridoio"]["mezzo_corridoio_m"]
-        self.s += v * dt
-        regole = []
-        C, K, Q = P["corridoio"], P["conferma"], P["confidenza"]
+        v, C, K, Q, Rk = sc["v"], P["corridoio"], P["conferma"], P["confidenza"], P["rischio"]
+        regole, ombra = [], []
 
-        # flag con isteresi (soglie entra/esce diverse)
-        self.f["stretto"] = R.isteresi(self.f["stretto"], sc["larghezza"], C["stretto_entra_m"], C["stretto_esce_m"])
-        self.f["rischio"] = R.isteresi(self.f["rischio"], sc["rischio_max"], P["rischio"]["medio_entra"], P["rischio"]["medio_esce"], sotto=False)
+        self.f["rischio"] = R.isteresi(self.f["rischio"], sc["rischio_max"], Rk["medio_entra"], Rk["medio_esce"], sotto=False)
         self.f["bassa_conf"] = R.isteresi(self.f["bassa_conf"], sc["conf"], Q["bassa_entra"], Q["bassa_esce"])
+        # solo registrati (TODO speed policy / sterzo): corridoio stretto e corridoio che collassa
+        self.f["stretto"] = R.isteresi(self.f["stretto"], sc["larghezza"], C["stretto_entra_m"], C["stretto_esce_m"])
         self.f["collasso"] = R.isteresi(self.f["collasso"], sc["collasso_ms"], C["collasso_entra_ms"], C["collasso_esce_ms"])
+        ombra += [k for k in ("stretto", "collasso") if self.f[k]]
+        if sc.get("stop"):
+            ombra.append("stop_line")
         extra = Q["cuscinetto_extra_m"] if self.f["bassa_conf"] else 0.0
 
         crit = sc["critico"]
         vr = R.v_rel(crit, v) if crit else v
         se, sf = R.spazio(vr, pr["emergenza"], extra), R.spazio(vr, pr["frenata"], extra)
-        Rk = P["rischio"]
-        self.f["lontano"] = R.isteresi(self.f["lontano"], (crit["d"] / sf) if crit else None,
-                                       Rk["lontano_entra_x_sf"], Rk["lontano_esce_x_sf"]) if crit else False
-        conf_e = crit is not None and crit["eta_s"] >= K["eta_min_emergenza_s"]
-        conf_f = crit is not None and crit["eta_s"] >= K["eta_min_s"]
-        sc_m = R.scanso(crit, sc["oggetti"], mezzo, P) if crit else None
+        tenere = self.stato in ("STOP", "EMERGENZA")
+        conf_e = crit is not None and self.conta(crit, K["eta_min_emergenza_s"], v, tenere)
+        conf_f = crit is not None and self.conta(crit, K["eta_min_s"], v, tenere)
+        # passaggio piu' stretto della bici (corridoio che si stringe), confermato per eta_min_fermo_s contro i fantasmi
+        stretto_vero = sc["larghezza"] < C["larghezza_asmile_m"] and not sc["cieco"]
+        self.t_troppo_stretto = (self.t_troppo_stretto or t) if stretto_vero else None
+        troppo_stretto = self.t_troppo_stretto is not None and t - self.t_troppo_stretto >= K["eta_min_fermo_s"]
+        self.f["lontano"] = R.isteresi(self.f["lontano"], (crit["d"] / sf) if (conf_f and crit["dentro"]) else None,
+                                       Rk["lontano_entra_x_sf"], Rk["lontano_esce_x_sf"]) if conf_f and crit["dentro"] else False
+        fermo = v < K["v_fermo_ms"]
+        entro = K["tieni_fermo_entro_m"]
+        if v < K["v_quasi_fermo_ms"]:          # quasi fermi: si tiene fin dove lo STOP era scattato (banco 02/12, sasso a 4,8 m)
+            entro = max(entro, (self.d_ingresso or 0.0) + 0.5)
+        vicini = sorted((o for o in sc["minacce"] if o["dentro"] and o["d"] < entro), key=lambda o: o["d"])
 
-        # stop line (A7): fermi davanti alla linea per stop_fermo_s -> rispettata, la si ignora per stop_ignora_s
-        S = P["segnaletica"]
-        stop = sc["stop"] if (sc["stop"] and t - self.t_stop_fatto > S["stop_ignora_s"]) else None
-        if stop and v < P["progresso"]["v_fermo_ms"] and stop["d"] < 3.0:
-            self.t_stop_fermo = self.t_stop_fermo or t
-            if t - self.t_stop_fermo >= S["stop_fermo_s"]:
-                self.t_stop_fatto, stop = t, None
-                regole.append("stop_rispettato")
-        else:
-            self.t_stop_fermo = None
-
-        # fermi davanti a qualcosa?
-        G = P["progresso"]
-        fermo = v < G["v_fermo_ms"]
-        vicino = conf_f and crit["dentro"] and crit["d"] < G["tieni_fermo_entro_m"]
-        if fermo and vicino and sc_m is None:
-            self.t_fermo = self.t_fermo or t
-        else:
-            self.t_fermo = None
-
-        # ---- stato proposto, per priorita'
-        prop, motivo = "NORMAL_CRUISE", "libero"
-        if conf_e and vr >= P["v_min_ms"] and crit["d"] < se:
-            prop, motivo = "EMERGENCY_BRAKE", f"{crit['cat']} nel corridoio a {crit['d']:.2f} m < spazio emergenza {se:.2f}"
-        elif self.t_fermo is not None and t - self.t_fermo >= P["progresso"]["blocco_fermo_s"]:
-            prop, motivo = "BLOCKED", f"fermo da {t - self.t_fermo:.1f} s davanti a {crit['cat']} che non si scansa"
-        elif self._progresso_fallito(t, crit) and sc_m is None:
-            prop, motivo = "BLOCKED", "progresso minimo non raggiunto"
-            regole.append("progresso_minimo")
-        elif conf_f and crit["d"] < sf and (sc_m is None or crit["d"] < se + 0.5):
-            prop, motivo = "YIELDING", f"{crit['cat']} entro lo spazio di frenata ({crit['d']:.2f} < {sf:.2f})"
-        elif conf_f and crit["cat"] in ("vulnerabile", "veicolo", "bici") and crit["collide"] and not crit["dentro"]:
-            prop, motivo = "YIELDING", f"{crit['cat']} taglia la traiettoria fra {crit['t_coll']:.1f} s"
+        prop, motivo = "NORMALE", "libero"
+        if conf_e and crit["dentro"] and vr >= P["v_min_ms"] and crit["d"] < se:
+            prop, motivo = "EMERGENZA", f"{crit['cat']} nel corridoio a {crit['d']:.2f} m < spazio emergenza {se:.2f}"
+        elif conf_f and crit["dentro"] and vr >= P["v_min_ms"] and crit["d"] < sf:
+            prop, motivo = "STOP", f"{crit['cat']} nel corridoio a {crit['d']:.2f} m < spazio frenata {sf:.2f}"
+        elif conf_f and crit["cat"] in ("vulnerabile", "veicolo", "bici") and crit["collide"] and not crit["dentro"] \
+                and crit["t_coll"] is not None and crit["t_coll"] * max(v, 0.3) < sf + P["previsione"]["cuscinetto_m"]:
+            prop, motivo = "STOP", f"{crit['cat']} taglia la traiettoria fra {crit['t_coll']:.1f} s"
             regole.append("previsione_collisione")
-        elif conf_f and crit["d"] < R.stop_libero_min(v, P):
-            prop, motivo = "YIELDING", f"corridoio libero {crit['d']:.2f} m sotto il minimo"
-            regole.append("stop_libero_min")
-        elif stop and stop["d"] < R.spazio(v, pr["frenata"]) + S["stop_davanti_m"] and v >= P["v_min_ms"]:
-            prop, motivo = "YIELDING", f"stop line a {stop['d']:.2f} m"
-            regole.append("stop_line")
-        elif sc["larghezza"] < C["larghezza_asmile_m"] and v >= P["v_min_ms"]:
-            prop, motivo = "YIELDING", f"corridoio {sc['larghezza']:.2f} m piu' stretto della bici"
-        elif self.stato in ("YIELDING", "EMERGENCY_BRAKE", "BLOCKED") and fermo and vicino:
-            prop, motivo = "YIELDING", f"fermo davanti a {crit['cat']} a {crit['d']:.2f} m: tengo"
+        elif troppo_stretto and vr >= P["v_min_ms"]:
+            prop, motivo = "STOP", f"passaggio {sc['larghezza']:.2f} m piu' stretto della bici"
+            regole.append("troppo_stretto")
+        elif tenere and (vicini or (fermo and stretto_vero)):    # anche mentre si rallenta: niente CAUTO a 0,4 m/s e ripartenza
+            # da fermi si TIENE finche' nel corridoio vicino c'e' qualcosa (qualunque traccia: la stereo da ferma le rifa' e
+            # la conferma ripartirebbe -> rilascio e urto piano, banco 02/12) o il passaggio resta piu' stretto della bici
+            prop, motivo = "STOP", ("fermo davanti a " + (f"{vicini[0]['cat']} a {vicini[0]['d']:.2f} m" if vicini else "passaggio stretto") + ": tengo")
             regole.append("tieni_fermo")
-        elif conf_f and sc_m is not None and crit["d"] < 1.5 * sf + 2.0:
-            prop, motivo = "AVOIDING", f"scanso {crit['cat']} di {sc_m:+.2f} m"
-            regole.append("scanso_" + ("alto" if crit["cat"] == "statico_alto" else "basso"))
-        elif self._progresso_fallito(t, crit) and sc_m is not None:
-            prop, motivo = "AVOIDING", "progresso minimo: cambio strategia, scanso"
-            regole.append("progresso_minimo")
         else:
-            cause = [k for k in ("stretto", "rischio", "bassa_conf", "collasso") if self.f[k]]
-            if sc["strisce"] and sc["strisce"]["d"] < S["strisce_entro_m"]:
-                cause.append("strisce")
-            if self.f["lontano"]:
-                cause.append("ostacolo_lontano")
-            if sc.get("angolo_cieco"):
+            cause = [k for k in ("rischio", "bassa_conf", "lontano") if self.f[k]]
+            if sc["cieco"]:
+                cause.append("cieco")
+            if sc.get("angolo_cieco"):              # regola 5: auto/muro alto di lato vicino = visibilita' scarsa -> rallenta
                 cause.append("angolo_cieco")
             if cause:
-                prop, motivo = "CAUTIOUS", "+".join(cause)
-        if sc["cieco"] and RANGO[prop] <= 1:
-            prop, motivo = "RECOVERY", "corridoio perso (cieco)"
-        regole += [k for k in ("stretto", "rischio", "bassa_conf", "collasso") if self.f[k]]
+                prop, motivo = "CAUTO", "+".join(cause)
+        regole += [k for k in ("rischio", "bassa_conf", "lontano") if self.f[k]]
 
         self._transizione(t, prop, motivo)
-        self.scanso_m = sc_m if self.stato == "AVOIDING" else None
-        return self._uscita(t, dt, sc, crit, vr, se, sf, stop, regole)
-
-    def _progresso_fallito(self, t, crit):
-        if self.stato in ("CAUTIOUS", "AVOIDING", "YIELDING") and crit is not None:
-            self.prog.append((t, self.s))
+        if self.stato in ("STOP", "EMERGENZA"):
+            if self.d_ingresso is None and crit is not None:
+                self.d_ingresso = crit["d"]
         else:
-            self.prog.clear()
-            return False
-        G = self.P["progresso"]
-        while len(self.prog) > 1 and self.prog[0][0] < t - G["finestra_s"]:
-            self.prog.popleft()
-        return (self.prog[-1][0] - self.prog[0][0] >= G["finestra_s"] - 0.2 and self.prog[-1][1] - self.prog[0][1] < G["avanzamento_min_m"])
+            self.d_ingresso = None
+        return self._uscita(t, dt, sc, crit, vr, se, sf, regole, ombra)
 
     def _transizione(self, t, prop, motivo):
         cur = self.stato
@@ -158,71 +129,39 @@ class Policy:
             return
         perm = t - self.t_entrata >= self.P["stati"][cur]["permanenza_min_s"]
         rilascio = self.t_cond is None or t - self.t_cond >= self.P["conferma"]["rilascio_s"]
-        if cur == "RECOVERY":
-            if RANGO[prop] >= 2 or (prop == "RECOVERY"):
-                self._entra(t, prop)
-            elif t - self.t_entrata >= self.P["recovery"]["durata_s"]:
-                self._entra(t, prop)
-            else:
-                self.motivo = f"recupero ({motivo})"
-            return
-        if RANGO[prop] > RANGO[cur] or (prop == "RECOVERY" and RANGO[cur] <= 1):
-            self._entra(t, prop)
-        elif perm and rilascio:
-            # da un intervento si passa per RECOVERY, salvo scendere a un altro intervento (EMERGENZA -> fermi e tengo)
-            self._entra(t, prop if (cur in INTERVENTI and prop in INTERVENTI) else ("RECOVERY" if cur in INTERVENTI else prop))
+        if RANGO[prop] > RANGO[cur] or (perm and rilascio):
+            self.stato, self.t_entrata = prop, t
+            self.t_cond = t
         else:
             self.motivo = f"tengo {cur} ({motivo})"
 
-    def _entra(self, t, s):
-        if s != self.stato:
-            self.stato, self.t_entrata = s, t
-            self.segnala = "BLOCKED: impossibile proseguire, fermo" if s == "BLOCKED" else None
-        self.t_cond = t
-
-    def _uscita(self, t, dt, sc, crit, vr, se, sf, stop, regole):
+    def _uscita(self, t, dt, sc, crit, vr, se, sf, regole, ombra):
         P, pr, Rt = self.P, self.P["profili"], self.P["rate"]
         st = self.stato
-        vmax = min(P["stati"][st]["v_max_ms"], R.interp(P["corridoio"]["v_max_per_larghezza"], sc["larghezza"]),
-                   R.interp(P["rischio"]["v_max_per_rischio"], sc["rischio_max"]))
-        if self.f["bassa_conf"]:
-            vmax *= P["confidenza"]["fattore_v"]
-        if sc.get("angolo_cieco") and st in ("NORMAL_CRUISE", "CAUTIOUS", "RECOVERY"):
+        vmax = min(P["stati"][st]["v_max_ms"], R.interp(P["rischio"]["v_max_per_rischio"], sc["rischio_max"]))
+        if self.f["bassa_conf"] or sc["cieco"]:
+            vmax = min(vmax, P["stati"]["CAUTO"]["v_max_ms"]) * P["confidenza"]["fattore_v"]
+        if sc.get("angolo_cieco"):
             vmax = min(vmax, P["angolo_cieco"]["v_max_ms"])
         v_ob, a = vmax, 0.0
-        if st == "EMERGENCY_BRAKE":
+        if st == "EMERGENZA":
             v_ob = 0.0
             a = R.decel_per_fermarsi(vr, crit["d"], pr["emergenza"]) if crit else pr["emergenza"]["a"]
-        elif st in ("YIELDING", "BLOCKED"):
+        elif st == "STOP":
             v_ob = 0.0
-            d_target = None
-            if crit is not None:
-                d_target = crit["d"]
-            if stop is not None and (d_target is None or stop["d"] - P["segnaletica"]["stop_davanti_m"] < d_target):
-                d_target = stop["d"] - P["segnaletica"]["stop_davanti_m"]
-            a = R.decel_per_fermarsi(vr, d_target, pr["frenata"]) if d_target is not None else pr["frenata"]["a"]
+            a = R.decel_per_fermarsi(vr, crit["d"], pr["frenata"]) if crit else pr["frenata"]["a"]
         elif sc["v"] > vmax + 0.1:
-            a = pr["frenata"]["a"]                         # rallenta dolce verso la v ammessa dello stato
-        # rate limit
+            a = pr["frenata"]["a"]                         # bici a pedali: oltre la v ammessa si frena dolce
         self.v_ob = R.limita_rate(self.v_ob, v_ob, Rt["accel_ms2"], math.inf, dt)
-        if st == "EMERGENCY_BRAKE" and a > self.a:
+        if st == "EMERGENZA" and a > self.a:
             self.a = a                                     # l'emergenza chiude subito
         else:
             self.a = R.limita_rate(self.a, a, Rt["jerk_ms3"], Rt["jerk_ms3"], dt)
-        if st == "AVOIDING" and self.scanso_m is not None:
-            b_m = self.scanso_m
-        elif st in ("NORMAL_CRUISE", "CAUTIOUS"):
-            b_m = R.bias_margini(sc["margine_sx"], sc["margine_dx"], P)
-        else:
-            b_m = 0.0
-        tgt = max(-Rt["sterzo_max_deg"], min(Rt["sterzo_max_deg"], b_m * Rt["deg_per_m"] * P["stati"][st]["k_sterzo"]))
-        self.sterzo = R.limita_rate(self.sterzo, tgt, Rt["sterzo_dps"], Rt["sterzo_dps"], dt)
-        return dict(t=round(t, 3), stato=st, motivo=self.motivo, regole=sorted(set(regole)), v=round(sc["v"], 3),
-                    v_max=round(vmax, 2), v_obiettivo=round(self.v_ob, 2), a_voluta=round(self.a, 2),
-                    sterzo_bias_deg=round(self.sterzo, 2), scanso_m=None if self.scanso_m is None else round(self.scanso_m, 2),
-                    spazio_emergenza=round(se, 2), spazio_frenata=round(sf, 2), larghezza=sc["larghezza"],
+        return dict(t=round(t, 3), stato=st, motivo=self.motivo, regole=sorted(set(regole)), ombra=sorted(set(ombra)),
+                    v=round(sc["v"], 3), v_max=round(vmax, 2), v_obiettivo=round(self.v_ob, 2), a_voluta=round(self.a, 2),
+                    sterzo_bias_deg=0.0, spazio_emergenza=round(se, 2), spazio_frenata=round(sf, 2), larghezza=sc["larghezza"],
                     rischio=sc["rischio_max"], conf=round(sc["conf"], 2), cieco=sc["cieco"],
                     critico=None if crit is None else dict(d=crit["d"], cat=crit["cat"], classe=crit["classe"],
                                                           ttc=None if math.isinf(crit["ttc"]) else round(crit["ttc"], 2),
-                                                          eta_s=round(crit["eta_s"], 2), collide=crit["collide"]),
-                    segnala=self.segnala)
+                                                          eta_s=round(crit["eta_s"], 2), vc=crit.get("vc"), collide=crit["collide"]),
+                    segnala=None)
