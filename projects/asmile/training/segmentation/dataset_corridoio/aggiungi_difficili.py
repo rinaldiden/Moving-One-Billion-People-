@@ -25,7 +25,7 @@ MANOVRE = os.path.join(C.ASM, "training", "set_manovre", "manovre_001.csv")
 ELENCO = os.path.join(HERE, "esempi_difficili.csv")
 PRIMA_S, DOPO_S, HZ, FPS = 4.0, 1.0, 3.0, 15
 DEC_FORTE, STERZO_RAPIDO = 1.0, 60.0          # m/s^2 di picco; gradi/s di picco
-PRIO = {"disaccordo_policy_mancata": 0, "disaccordo_policy_in_piu": 0, "avoid_emergenza": 1, "avoid_frenata": 2, "stop_daniele": 3,
+PRIO = {"intervento_daniele": 0, "disaccordo_policy_mancata": 0, "disaccordo_policy_in_piu": 0, "avoid_emergenza": 1, "avoid_frenata": 2, "stop_daniele": 3,
         "frenata_forte_daniele": 4, "sterzata_brusca_daniele": 5}
 
 
@@ -73,7 +73,8 @@ def eventi(ses):
     # policy frena e Daniele no. Priorita' massima (Daniele 02/12: "marca giu' i momenti in cui c'e' differenza")
     for p in glob.glob(os.path.join(C.ASM, "asmile-loggers", "asmile-001", "**", "*_confronto_daniele.json"), recursive=True):
         cd = json.load(open(p)); g = cd.get("giorni") or [None]
-        for m, lst in (("disaccordo_policy_mancata", cd.get("policy_mancate_t", [])), ("disaccordo_policy_in_piu", cd.get("policy_in_piu_t", []))):
+        for m, lst in (("disaccordo_policy_mancata", cd.get("policy_mancate_t", [])), ("disaccordo_policy_in_piu", cd.get("policy_in_piu_t", [])),
+                       ("intervento_daniele", [x["t"] for x in cd.get("interventi", [])])):
             for t in lst:
                 s, f = trova(ses, int(t * 1000), giorno=g[0] if len(g) == 1 else None)
                 if s:

@@ -228,6 +228,17 @@ def main():
     cor = Corridoio(a.unita, calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
     dec = Decisore(cfg, profili(a.unita), cor.hw + cfg["decisione"].get("margine_laterale_m", 0.0))   # 30/11: 1,10 + 2x0,10 = 1,30 m
     reg.scrivi("corridoio", larghezza_m=round(2 * dec.hw, 2))
+    # REGOLA Daniele 02/12: anche le decisioni della policy (in ombra, non comanda) sempre registrate, stesso orologio
+    try:
+        from policy.ombra import PolicyOmbra
+        pol = PolicyOmbra(reg, a.unita)
+    except Exception as e:                       # policy assente o rotta: avoid lavora come prima, e lo scrive
+        reg.scrivi("policy_spenta", motivo=f"import: {e!r}"[:300])
+
+        class _Niente:
+            def passo(self, *a_, **k_):
+                return None
+        pol = _Niente()
     hub = Hub(S["hub"], cor, vr); hub.start()
     seq = 0
     if a.diretta:
@@ -257,6 +268,7 @@ def main():
             reg.scrivi(x["livello"] or "campione", **{k: msg[k] for k in ("seq", "t_ms", "f", "v", "d", "motivo", "cieco",
                                                                             "ritardo_s", "eta_img_s", "calcolo_s", "a_voluta", "comanda")},
                        blob=[(b["d"], b["xr0"], b["xr1"], b["h"]) for b in blobs[:4]])
+            pol.passo(seq, t_ms, v, blobs, piano is None)
         return
     while True:
         sd = a.sessione or sessione_attiva()
@@ -303,6 +315,7 @@ def main():
                 reg.scrivi(x["livello"] or "campione", **{k: msg[k] for k in ("seq", "t_ms", "f", "v", "d", "motivo", "cieco",
                                                                                 "ritardo_s", "calcolo_s", "a_voluta", "comanda")},
                            blob=[(b["d"], b["xr0"], b["xr1"], b["h"]) for b in blobs[:4]])
+                pol.passo(seq, t_ms, v, blobs, piano is None)
         finally:
             qL.chiudi(); qR.chiudi()
         if a.sessione:

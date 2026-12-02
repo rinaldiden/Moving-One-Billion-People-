@@ -17,6 +17,8 @@ rsync -a --ignore-existing -e "ssh -o ConnectTimeout=8" "$H:/data/logging/avoid_
 rsync -a --ignore-existing -e "ssh -o ConnectTimeout=8" "$H:/data/logging/seg_ombra/*.jsonl" $DST/seg_ombra/ 2>/dev/null
 rsync -a --ignore-existing -e "ssh -o ConnectTimeout=8" "$H:/data/logging/limiter_v3/*.jsonl" $DST/limiter_v3/ 2>/dev/null
 rsync -a -e "ssh -o ConnectTimeout=8" "$H:/data/logging/ombra_giro.log" $DST/ 2>/dev/null
+mkdir -p $DST/switch
+rsync -a -e "ssh -o ConnectTimeout=8" "$H:/data/logging/switch/" $DST/switch/ 2>/dev/null     # interruttore (REGOLA 02/12)
 # 02/12: anche i sensori del giro, per estrarre le frenate VERE di Daniele e confrontarle con l'ombra
 mkdir -p asmile-loggers/asmile-001/_sensors/sensors
 rsync -a --ignore-existing -e "ssh -o ConnectTimeout=8" "$H:/data/logging/sensors/" asmile-loggers/asmile-001/_sensors/sensors/ 2>/dev/null
@@ -32,7 +34,7 @@ touch $FATTI
     grep -qx "$(basename $f)" $FATTI && continue
     [ $(grep -c '"campione"' $f) -lt 50 ] && continue
     $PY training/virtuale/rigioca_policy.py "$f" | sed -n 1,20p; echo
-    $PY training/virtuale/confronto_con_daniele.py "$f"; echo
+    ${PYPD:-$PY} training/virtuale/confronto_con_daniele.py "$f"; echo
     basename $f >> $FATTI
   done
   for f in $(ls -t $DST/seg_ombra/*.jsonl 2>/dev/null); do

@@ -6,6 +6,7 @@
 # e li chiude quando la registrazione si ferma (interruttore su 0). Sessione passata con --sessione: l'orologio del Pi
 # riparte dal 30/10 senza rete, quindi "la piu' recente per data" puo' essere quella sbagliata; vale chi CRESCE adesso.
 # Non tocca GPIO, freno, limiter, master. Venv: /data/seg/venv (onnxruntime, opencv-headless, numpy).
+# Dentro avoid gira anche la POLICY in ombra (policy/ombra.py): una riga 'policy' per ogni decisione, mai comanda.
 R=${R:-/home/asmile/wip/Moving-One-Billion-People-/projects/asmile}
 PY=${PY:-/data/seg/venv/bin/python}
 DL=${DL:-/data/logging}                      # (variabili solo per la prova sul Mac: sul Pi valgono i default)
@@ -25,6 +26,9 @@ ferma() {
 }
 trap 'ferma; exit 0' TERM INT
 log "avvio supervisore"
+# REGOLA Daniele 02/12 (decisioni e azioni sempre registrate e ispezionabili): il registro dell'interruttore del master sta in
+# /tmp (si perde al riavvio con l'overlay). Senza toccare il master, lo si copia in /data ogni 30 s, un file per avvio.
+mkdir -p $DL/switch; BOOT=$(cut -c1-8 /proc/sys/kernel/random/boot_id 2>/dev/null || echo boot); giri=0
 if [ -e /data/camere_dirette ]; then log "ATTENZIONE: /data/camere_dirette presente (camere dirette): avoid in modo h264 non legge niente"; fi
 while true; do
   ora=$(date +%s)
@@ -64,6 +68,10 @@ while true; do
       ferma; riavvii=$((riavvii + 1)); log "riavvio $riavvii, attendo ${attesa} s"; sleep $attesa
       attesa=$((attesa * 2)); [ $attesa -gt $AMAX ] && attesa=$AMAX
     fi
+  fi
+  giri=$((giri + 1))
+  if [ $((giri % 15)) -eq 0 ] && [ -f /tmp/asmile_switch.csv ]; then
+    cp /tmp/asmile_switch.csv $DL/switch/asmile_switch_${BOOT}.csv 2>/dev/null
   fi
   sleep 2
 done
