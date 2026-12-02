@@ -41,6 +41,10 @@ ssh $H "rm -rf $TMP; mkdir -p $TMP"
 tar cf - $FILES | ssh $H "tar xf - -C $TMP"
 scp -q deploy/giro_001/ombra_giro.service $H:$TMP/
 [ "${ROLLBACK:-0}" = 1 ] || scp -q "$MOD" $H:/data/seg/
+# candidato "avoid dentro il piccolino" (notte 01/12, fase B3: seg uguale al round2 sul test fisso, distanza err. rel. mediano
+# 16%): copiato ma NON in uso. Per provarlo in ombra: echo /data/seg/<B3>_int8.onnx > /data/seg/MODELLO_GIRO (dopo prova_pi.sh)
+B3=$HOME/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_512x288_61cl_distanza_B3_int8.onnx
+[ "${ROLLBACK:-0}" = 1 ] || [ ! -f "$B3" ] || scp -q "$B3" $H:/data/seg/
 ssh $H "echo asmile | sudo -S -p '' bash -c '
 set -e
 ROLL=${ROLLBACK:-0}
