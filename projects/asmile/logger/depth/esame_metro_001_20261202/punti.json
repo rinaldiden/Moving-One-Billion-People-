@@ -1,0 +1,10 @@
+{
+ "_cosa": "ESAME FISSO DEL METRO di #001 (Daniele 02/12/2026 16:30-16:55, dopo il rimontaggio del Pi con ventola, epoca 'dal 02/12'). Fotogrammi grezzi 1280x800 delle due camere (cam1 = file video_right = riferimento m1 della rettifica; cam0 = video_left = m2). Distanze misurate da Daniele col metro da terra sotto le camere. Nessuno di questi fotogrammi e' in un dataset di allenamento: e' l'esame di stereo e piccolino (B4). Finestre in pixel del fotogramma RETTIFICATO di riferimento (calib in uso), u0 v0 u1 v1.",
+ "punti": [
+  {"nome": "muro vicino", "immagine": "muro169", "finestra": [200, 200, 660, 540], "metro_m": 1.69, "tipo": "avanti", "nota": "muro di pietra davanti, riempie l'immagine"},
+  {"nome": "muro", "immagine": "muro395", "finestra": [200, 200, 660, 540], "metro_m": 3.95, "tipo": "avanti", "nota": "stesso muro, piu' lontano"},
+  {"nome": "B spigolo dx", "immagine": "vicolo", "finestra": [1094, 464, 1106, 476], "metro_m": 4.80, "tipo": "retta", "nota": "spigolo del muro a destra, pietra sotto l'intonaco bianco"},
+  {"nome": "A tubo dx", "immagine": "vicolo", "finestra": [899, 554, 911, 566], "metro_m": 8.60, "tipo": "retta", "nota": "base del tubo della grondaia a destra"},
+  {"nome": "C muro sx", "immagine": "vicolo", "finestra": [404, 394, 416, 406], "metro_m": 11.85, "tipo": "retta", "nota": "punto sul muro di sinistra"}
+ ]
+}
