@@ -66,3 +66,5 @@
 | 2026-12-02 12:32 | logger02 B | hw3-def-20261202-carica Dec  2 2026 11:12:42 | hw3-def-20261202-carica2 Dec  2 2026 12:20:50 | ok (freno-001-valida-20261125-1500-152-gff6be093-dirty) |
 | 2026-12-02 12:40 | logger02 A | hw3-def-20261202-carica2 Dec  2 2026 12:20:50 | hw3-def-20261202-carica3 Dec  2 2026 12:35:01 | ok (freno-001-valida-20261125-1500-152-gff6be093-dirty) |
 | 2026-12-02 12:45 | logger02 B | hw3-def-20261202-carica2 Dec  2 2026 12:20:50 | hw3-def-20261202-carica3 Dec  2 2026 12:35:01 | ok (freno-001-valida-20261125-1500-152-gff6be093-dirty) |
+| 2026-12-02 13:35 | logger02 A | hw3-def-20261202-carica3 Dec  2 2026 12:35:01 | hw3-def-20261202-ledsonno Dec  2 2026 13:30:27 | ok (freno-001-valida-20261125-1500-153-gd2db2b3b-dirty) |
+| 2026-12-02 13:41 | logger02 B | hw3-def-20261202-carica3 Dec  2 2026 12:35:01 | hw3-def-20261202-ledsonno Dec  2 2026 13:30:27 | ok (freno-001-valida-20261125-1500-153-gd2db2b3b-dirty) |
