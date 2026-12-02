@@ -1,0 +1,217 @@
+[
+ {
+  "file": "sensors_20261030_180023.csv",
+  "distanza_da_partenza_m": 169.7,
+  "imbardata_deg": 60.7,
+  "durata_s": 8.6,
+  "v_media_kmh": 10.4,
+  "v_min_kmh": 8.6,
+  "sterzo_max_sx_deg": 15.7,
+  "sterzo_vel_max_dps": 35.2,
+  "sterzo_vel_p90_dps": 15.4,
+  "gps": null,
+  "partenza_gps": [
+   46.217249,
+   10.175116
+  ]
+ },
+ {
+  "file": "sensors_20261030_180025_9880045e.csv",
+  "distanza_da_partenza_m": 225.5,
+  "imbardata_deg": 60.3,
+  "durata_s": 7.9,
+  "v_media_kmh": 11.4,
+  "v_min_kmh": 7.2,
+  "sterzo_max_sx_deg": 10.1,
+  "sterzo_vel_max_dps": 33.0,
+  "sterzo_vel_p90_dps": 15.4,
+  "gps": null,
+  "partenza_gps": [
+   46.217227,
+   10.175182
+  ]
+ },
+ {
+  "file": "sensors_20261030_180027.csv",
+  "distanza_da_partenza_m": 171.2,
+  "imbardata_deg": 60.3,
+  "durata_s": 7.9,
+  "v_media_kmh": 11.4,
+  "v_min_kmh": 9.1,
+  "sterzo_max_sx_deg": 15.6,
+  "sterzo_vel_max_dps": 41.2,
+  "sterzo_vel_p90_dps": 17.6,
+  "gps": null,
+  "partenza_gps": null
+ },
+ {
+  "file": "sensors_20261030_180028.csv",
+  "distanza_da_partenza_m": 1.1,
+  "imbardata_deg": 130.0,
+  "durata_s": 28.2,
+  "v_media_kmh": 3.2,
+  "v_min_kmh": -0.4,
+  "sterzo_max_sx_deg": 42.6,
+  "sterzo_vel_max_dps": 76.9,
+  "sterzo_vel_p90_dps": 19.8,
+  "gps": null,
+  "partenza_gps": null
+ },
+ {
+  "file": "sensors_20261108_160150.csv",
+  "distanza_da_partenza_m": 26.5,
+  "imbardata_deg": 60.1,
+  "durata_s": 56.9,
+  "v_media_kmh": 1.6,
+  "v_min_kmh": -0.2,
+  "sterzo_max_sx_deg": -18.5,
+  "sterzo_vel_max_dps": 96.7,
+  "sterzo_vel_p90_dps": 17.6,
+  "gps": null,
+  "partenza_gps": null
+ },
+ {
+  "file": "sensors_20261109_085334.csv",
+  "distanza_da_partenza_m": 2.8,
+  "imbardata_deg": 83.5,
+  "durata_s": 1852.0,
+  "v_media_kmh": 0.0,
+  "v_min_kmh": -3.1,
+  "sterzo_max_sx_deg": -18.8,
+  "sterzo_vel_max_dps": 199.9,
+  "sterzo_vel_p90_dps": 0.0,
+  "gps": null,
+  "partenza_gps": [
+   46.217194,
+   10.175181
+  ]
+ },
+ {
+  "file": "sensors_20261113_145727.csv",
+  "distanza_da_partenza_m": 25.3,
+  "imbardata_deg": 60.5,
+  "durata_s": 7.5,
+  "v_media_kmh": 12.0,
+  "v_min_kmh": 11.0,
+  "sterzo_max_sx_deg": 21.0,
+  "sterzo_vel_max_dps": 50.5,
+  "sterzo_vel_p90_dps": 24.2,
+  "gps": null,
+  "partenza_gps": null
+ },
+ {
+  "file": "sensors_20261124_151844.csv",
+  "distanza_da_partenza_m": 0.0,
+  "imbardata_deg": 127.9,
+  "durata_s": 21.1,
+  "v_media_kmh": 4.3,
+  "v_min_kmh": 0.7,
+  "sterzo_max_sx_deg": 36.0,
+  "sterzo_vel_max_dps": 250.5,
+  "sterzo_vel_p90_dps": 43.9,
+  "gps": null,
+  "partenza_gps": [
+   46.217499,
+   10.176478
+  ]
+ },
+ {
+  "file": "sensors_20261125_095548.csv",
+  "distanza_da_partenza_m": 0.5,
+  "imbardata_deg": 60.3,
+  "durata_s": 15.5,
+  "v_media_kmh": 5.8,
+  "v_min_kmh": -2.6,
+  "sterzo_max_sx_deg": 10.6,
+  "sterzo_vel_max_dps": 59.3,
+  "sterzo_vel_p90_dps": 26.4,
+  "gps": null,
+  "partenza_gps": [
+   46.216396,
+   10.17502
+  ]
+ },
+ {
+  "file": "sensors_20261125_115548.csv",
+  "distanza_da_partenza_m": 25.9,
+  "imbardata_deg": 60.5,
+  "durata_s": 6.7,
+  "v_media_kmh": 13.4,
+  "v_min_kmh": 12.0,
+  "sterzo_max_sx_deg": 17.9,
+  "sterzo_vel_max_dps": 59.3,
+  "sterzo_vel_p90_dps": 26.4,
+  "gps": null,
+  "partenza_gps": [
+   46.217263,
+   10.175107
+  ]
+ },
+ {
+  "file": "sensors_20261125_145936.csv",
+  "distanza_da_partenza_m": 28.2,
+  "imbardata_deg": 60.2,
+  "durata_s": 8.2,
+  "v_media_kmh": 11.0,
+  "v_min_kmh": 7.5,
+  "sterzo_max_sx_deg": 17.1,
+  "sterzo_vel_max_dps": 54.9,
+  "sterzo_vel_p90_dps": 28.7,
+  "gps": [
+   46.217103,
+   10.174731
+  ],
+  "partenza_gps": [
+   46.217289,
+   10.175158
+  ]
+ },
+ {
+  "file": "sensors_20261130_161937.csv",
+  "distanza_da_partenza_m": 0.0,
+  "imbardata_deg": 76.0,
+  "durata_s": 67.8,
+  "v_media_kmh": 1.3,
+  "v_min_kmh": -4.6,
+  "sterzo_max_sx_deg": 36.0,
+  "sterzo_vel_max_dps": 119.5,
+  "sterzo_vel_p90_dps": 28.7,
+  "gps": null,
+  "partenza_gps": [
+   46.217262,
+   10.175162
+  ]
+ },
+ {
+  "file": "sensors_20261202_113300_boot8d265dfb.csv",
+  "distanza_da_partenza_m": 169.7,
+  "imbardata_deg": 60.7,
+  "durata_s": 8.6,
+  "v_media_kmh": 10.4,
+  "v_min_kmh": 8.6,
+  "sterzo_max_sx_deg": 15.7,
+  "sterzo_vel_max_dps": 35.2,
+  "sterzo_vel_p90_dps": 15.4,
+  "gps": null,
+  "partenza_gps": [
+   46.217249,
+   10.175116
+  ]
+ },
+ {
+  "file": "sensors_20261202_152524.csv",
+  "distanza_da_partenza_m": 16.3,
+  "imbardata_deg": 129.3,
+  "durata_s": 27.3,
+  "v_media_kmh": 3.3,
+  "v_min_kmh": -0.1,
+  "sterzo_max_sx_deg": 33.4,
+  "sterzo_vel_max_dps": 46.1,
+  "sterzo_vel_p90_dps": 17.6,
+  "gps": null,
+  "partenza_gps": [
+   46.217172,
+   10.157612
+  ]
+ }
+]
