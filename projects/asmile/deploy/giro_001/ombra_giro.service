@@ -2,7 +2,9 @@
 # che cresce, li chiude a registrazione ferma. Non tocca GPIO12/freno/limiter/master. Rollback: systemctl disable --now ombra_giro.
 [Unit]
 Description=Asmile ombra del giro (avoid_collision + modello piccolino, solo registro)
-After=sensor_hub.service master_switch.service
+# 02/12: era After=sensor_hub master_switch, che hanno After=multi-user.target -> ciclo, systemd scartava ombra_giro all'avvio.
+# Non serve ordine: lo script aspetta da solo una sessione che cresce.
+After=local-fs.target data.mount
 
 [Service]
 Type=simple
