@@ -11,7 +11,7 @@
    "nome": "dal 02/12 (rimontaggio Pi con ventola)",
    "calib": "logger/depth/calib_asmile-001.json",
    "montaggio": "config/montaggio_camera_001.json",
-   "nota": "ritocco della rotazione relativa R: verticale dai video (dy -7,2 -> 0 su 144304/154400 mai visti) + ORIZZONTALE -0,448 gradi tarata col METRO (muro a 3,95 m misurato da Daniele 02/12 16:30; senza, la stereo dava 3,42 e il piano un pitch finto di +0,85). Prova indipendente: piano strada dei giri del pomeriggio -> pitch -0,94 (prima -0,99), altezza 0,824 (metro 0,828): il blocco non si e' inclinato."
+   "nota": "ritocco della rotazione relativa R: verticale dai video (dy -7,2 -> 0 su 144304/154400 mai visti) + ORIZZONTALE -0,448 gradi tarata col METRO (muro a 3,95 m misurato da Daniele 02/12 16:30; senza, la stereo dava 3,42 e il piano un pitch finto di +0,85). Prova indipendente: piano strada dei giri del pomeriggio -> pitch -0,94 (prima -0,99), altezza 0,824 (metro 0,828): il blocco non si e' inclinato. VERIFICA col metro a un secondo punto mai usato (02/12 16:40): muro a 1,69 m, stereo 1,71 (+1,2%); B4 2,05 (+21%)."
   }
  ]
 }
