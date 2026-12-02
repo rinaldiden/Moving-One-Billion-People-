@@ -92,7 +92,14 @@ def main():
         for _ in range(30):
             t0 = time.time(); s.run(None, {"gray": x}); t.append((time.time() - t0) * 1000)
         return round(float(np.percentile(t, 50)), 1)
-    rep = dict(checkpoint=ck, fp32=fp32, int8=int8, testa_float=testa_float,
+    # regressione 02/12: la segmentazione INT8 (quella che va sul Pi) contro le ETICHETTE del test fisso, accanto al round2 INT8
+    import esporta as E, train as T
+    _, rs = T.carica_indice(0.05); sps = json.load(open(T.SPLIT))
+    te_seg = [r for r in rs if r["sessione"] in sps["prova"] and r["unita"] == "asmile-001"]
+    m8 = E.miou_onnx(s8, te_seg, 512, 288, T.CL); mu = E.miou_onnx(su, te_seg, 512, 288, T.CL) if su is not None else None
+    seg_int8 = dict(miou_nuovo_int8=round(m8["miou_presenti"], 4), miou_round2_int8=round(mu["miou_presenti"], 4) if mu else None,
+                    n_prova=len(te_seg))
+    rep = dict(checkpoint=ck, fp32=fp32, int8=int8, testa_float=testa_float, segmentazione_int8_vs_etichette=seg_int8,
                classi_int8_uguali_al_modello_in_uso=round(float(np.mean(acc_uso)), 5) if acc_uso else None,
                errore_rel_mediano_distanza_fp32=round(float(np.median(e32)), 4), errore_rel_mediano_distanza_int8=round(float(np.median(e8)), 4),
                ms_mac_2thread_int8_nuovo=tempo(s8), ms_mac_2thread_int8_in_uso=tempo(su) if su else None,
