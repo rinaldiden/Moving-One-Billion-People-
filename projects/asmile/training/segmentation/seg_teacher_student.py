@@ -266,6 +266,8 @@ def main():
     ap.add_argument("--teacher-every", type=int, help="(solo prove) maestro ogni N frame; default da --hz e --fps")
     ap.add_argument("--stuff-every", type=int, help="(solo prove) sfondo ogni N frame; default da --hz e --fps")
     ap.add_argument("--device", default="mps")
+    ap.add_argument("--senza-cancello", action="store_true",
+                    help="SAM 3 su tutti i fotogrammi a 3 Hz (default: cancello, vedi modello_pi/cancello_sam3.py)")
     a = ap.parse_args()
 
     sess = os.path.basename(a.session.rstrip("/"))
@@ -300,6 +302,25 @@ def main():
     a.stuff_every = a.stuff_every or passo_hz
     import gc, torch
     r = None
+    # CANCELLO (02/12): SAM 3 + sfondo saltati solo a scena FERMA (camera immobile e nessun pezzo d'immagine che cambia
+    # rispetto all'ultimo fotogramma etichettato), comunque almeno 1 volta al secondo; sui saltati si ricopiano oggetti e
+    # sfondo dell'ultimo etichettato (scena uguale per costruzione), cosi' chi legge i CSV vede sempre 3 Hz.
+    # Misurato: bici ferma -66..81% di SAM 3; in moto 3-7% (in moto SAM 3 serve tutto). Il cancello sull'incertezza del
+    # piccolino (cancello_sam3.Cancello) si accende solo se cancello_sam3.json ha soglie valide (round2: no, 02/12).
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "modello_pi"))
+    canc_inc = None
+    if not a.senza_cancello and "asmile-001" in os.path.abspath(a.session):
+        try:
+            import cancello_sam3
+            sj = json.load(open(cancello_sam3.SOGLIE))
+            if "saltati_frazione" in sj:
+                canc_inc = cancello_sam3.Cancello(cam=a.cam, soglie=sj["soglie"])
+        except Exception as e:
+            print("cancello incertezza spento:", e, flush=True)
+    fc = csv.writer(open(os.path.join(out_dir, f"cancello_{a.cam}.csv"), "w", newline=""))
+    fc.writerow(["frame", "t_ms", "maestro", "motivo", "diff_globale", "diff_blocco", "incerto_corr", "incerto_img", "pericolo_px"])
+    rif, t_rif, righe_obj, riga_stuff, n_salt = None, -1e18, [], None, 0
+    FERMA_GLOB, FERMA_BLOCCO, PAVIMENTO_S = 1.5, 4.0, 1.0
     for i, img in enumerate(video_frames(video, None if a.max_frames is None else start + a.max_frames)):
         if i < start:
             continue
@@ -309,32 +330,55 @@ def main():
             if torch.backends.mps.is_available():
                 torch.mps.empty_cache()
         fresh = (i - start) % every == 0
-        if fresh:
+        saltato = False
+        if fresh and not a.senza_cancello:
+            g = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (160, 100), interpolation=cv2.INTER_AREA).astype(np.int16)
+            dg = db = None; motivo, mi = "primo", {}
+            if rif is not None:
+                d = np.abs(g - rif); dg = float(d.mean()); db = float(d.reshape(10, 10, 16, 10).mean((1, 3)).max())
+                motivo = "scena_cambiata" if (dg >= FERMA_GLOB or db >= FERMA_BLOCCO) else None
+                if motivo is None and t_ms / 1000 - t_rif >= PAVIMENTO_S:
+                    motivo = "pavimento"
+                if motivo == "scena_cambiata" and canc_inc is not None:
+                    m_inc, mi = canc_inc.decidi(img, t_ms / 1000)
+                    motivo = m_inc
+            saltato = motivo is None
+            fc.writerow([i, t_ms, int(not saltato), motivo or "", "" if dg is None else round(dg, 2), "" if db is None else round(db, 2),
+                         round(mi.get("incerto_corr", -1), 3), round(mi.get("incerto_img", -1), 3), mi.get("pericolo_px", "")])
+            if saltato:
+                n_salt += 1
+                for row in righe_obj:
+                    fo.writerow([i, t_ms] + row[2:])
+                if riga_stuff is not None:
+                    fs.writerow([i, t_ms] + riga_stuff[2:])
+            else:
+                rif, t_rif, righe_obj = g, t_ms / 1000, []
+        if fresh and not saltato:
             t0 = time.time()
             r = teacher(img)
             t_teach.append(time.time() - t0)
-        if i % a.stuff_every == 0 or lab is None:
+        if (i % a.stuff_every == 0 and not saltato) or lab is None:
             t0 = time.time()
             lab = stuff(img)
             stop = linee_stop(stuff.raw)
             t_stuff.append(time.time() - t0)
             tot = lab.size
-            fs.writerow([i, t_ms] + [round(100 * np.count_nonzero(lab == k) / tot, 1) for k in range(len(STUFF))]
-                        + [int(bool(stop))])
+            riga_stuff = [i, t_ms] + [round(100 * np.count_nonzero(lab == k) / tot, 1) for k in range(len(STUFF))] + [int(bool(stop))]
+            fs.writerow(riga_stuff)
             counts["linea_stop"] += bool(stop)
         small = cv2.resize(img, (w // 2, h // 2))
         t0 = time.time()
         rs = student.predict(small, imgsz=320, conf=0.25, device="cpu", verbose=False)[0]
         t_stud.append(time.time() - t0)
 
-        if fresh and r is not None and r.boxes is not None and len(r.boxes):
+        if fresh and not saltato and r is not None and r.boxes is not None and len(r.boxes):
             ids = r.boxes.id.int().tolist() if r.boxes.id is not None else [None] * len(r.boxes)
             areas = [int(cv2.contourArea(m.astype(np.float32))) if len(m) else 0 for m in r.masks.xy] \
                 if r.masks is not None else [0] * len(r.boxes)
             for b, c, cf, tid, ar in zip(r.boxes.xyxy.tolist(), r.boxes.cls.int().tolist(),
                                          r.boxes.conf.tolist(), ids, areas):
-                fo.writerow([i, t_ms, "" if tid is None else tid, names[c], round(cf, 3)] +
-                            [int(v) for v in b] + [ar])
+                riga = [i, t_ms, "" if tid is None else tid, names[c], round(cf, 3)] + [int(v) for v in b] + [ar]
+                fo.writerow(riga); righe_obj.append(riga)
                 counts[names[c]] += 1
                 if tid is not None:
                     tracks[names[c]].add(tid)
@@ -371,7 +415,8 @@ def main():
     summary = dict(session=sess, cam=a.cam, frames=len(t_teach), teacher_things=teacher.kind,
                    teacher_stuff=StuffTeacher.NAME, student="yoloe-26n-seg @320 (non affinato)",
                    ms_teacher_things=ms(t_teach), ms_teacher_stuff=ms(t_stuff), ms_student_cpu_mac=ms(t_stud),
-                   frames_with_bike_part=n_ego, conf_min=CONF_MIN, conf_sure=CONF_SURE,
+                   frames_with_bike_part=n_ego, sam3_saltati_scena_ferma=n_salt,
+                   cancello="spento" if a.senza_cancello else ("scena ferma + incertezza piccolino" if canc_inc else "scena ferma"), conf_min=CONF_MIN, conf_sure=CONF_SURE,
                    detections=dict(counts.most_common()), tracks={k: len(v) for k, v in tracks.items()},
                    things=THINGS, stuff=list(STUFF))
     json.dump(summary, open(os.path.join(out_dir, f"summary_{a.cam}.json"), "w"), indent=1)

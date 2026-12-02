@@ -1,0 +1,15 @@
+{
+ "run": "/Users/danielerinaldi/.asmile_seg_models/pi/runs/ddrnet23slim_512x288_round2",
+ "n_prova": 1000,
+ "accordo_min": 0.85,
+ "pericolo_vero_px": 200,
+ "ogni_s": 2.0,
+ "accordo_medio_tutti": 0.7112,
+ "soglie": {
+  "pericolo_px": 1,
+  "stop_px": 1,
+  "incerto_corr": 0.0,
+  "incerto_img": 0.0
+ },
+ "esito": "nessuna soglia rispetta i vincoli: il cancello manda tutto a SAM 3"
+}
