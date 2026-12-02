@@ -130,6 +130,8 @@ def main():
     ap.add_argument("--no-imagenet", action="store_true"); ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--out", default=os.path.expanduser("~/.asmile_seg_models/pi/runs")); ap.add_argument("--tag", default="")
     ap.add_argument("--sovra", type=float, default=2.0, help="sovracampionamento immagini con classi rare (0 = no)")
+    ap.add_argument("--peso-difficili", type=float, default=3.0,
+                    help="peso in piu' per gli ESEMPI DIFFICILI (aggiungi_difficili.py: scatti di avoid, stop/frenate/sterzate di Daniele)")
     ap.add_argument("--sovra-stop", type=float, default=6.0, help="peso in piu' per le immagini con la linea di stop (priorita' Daniele)")
     ap.add_argument("--val-ogni", type=int, default=4); ap.add_argument("--solo-unita", default=None)
     ap.add_argument("--deboli", default=os.path.expanduser("~/.asmile_seg_models/pi/runs/ddrnet23slim_512x288_round1/risultati.json"),
@@ -189,9 +191,12 @@ def main():
     # peso = 1 + sovra * (numero di classi rare presenti), cosi' una linea di stop vista 8 volte pesa come 40
     rare = {v["id"] for v in CL if v["chiave"].split(":", 1)[1] in RARE}
     stop_id = [v["id"] for v in CL if v["chiave"] == "cose:stop line"][0]
+    MAN = os.path.join(HERE, "..", "dataset_corridoio", "manifest.csv")
+    difficili = {r["file"] for r in csv.DictReader(open(MAN)) if r["sorgente_corridoio"].startswith("difficile_")} if os.path.exists(MAN) else set()
+    print(f"esempi difficili nel train: {sum(1 for r in tr if r['file'] in difficili)} (peso +{a.peso_difficili})", flush=True)
     def pesi_immagini(fd):
         return [1.0 + a.sovra * sum(1 for k in r["pixel"] if int(k) in rare) + (a.sovra_stop if str(stop_id) in r["pixel"] else 0)
-                + sum(fd[int(k)] - 1.0 for k in r["pixel"]) for r in tr]
+                + (a.peso_difficili if r["file"] in difficili else 0) + sum(fd[int(k)] - 1.0 for k in r["pixel"]) for r in tr]
     pesi_img = pesi_immagini(fd)
     smp = torch.utils.data.WeightedRandomSampler(pesi_img, num_samples=len(tr), replacement=True) if a.sovra > 0 else None
     dl = DataLoader(DS(tr, a.w, a.h, True), batch_size=a.batch, shuffle=smp is None, sampler=smp, num_workers=a.workers, drop_last=True,

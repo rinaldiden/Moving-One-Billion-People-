@@ -175,11 +175,11 @@ def dipingi(dets, h, w, img=None, orizzonte=None):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--max", type=int, default=10 ** 9); ap.add_argument("--logger-ogni", type=int, default=2)
     ap.add_argument("--device", default="mps")
-    ap.add_argument("--solo-extra", action="store_true", help="solo le righe 'extra_stop' del manifest (aggiungi_stop.py), con la frase in piu' per la linea di stop")
+    ap.add_argument("--solo-extra", action="store_true", help="solo le righe 'extra_stop' (aggiungi_stop.py) e 'difficile_*' (aggiungi_difficili.py) del manifest, con la frase in piu' per la linea di stop")
     a = ap.parse_args()
     rows = list(csv.DictReader(open(MANIFEST)))
     if a.solo_extra:
-        rows = [r for r in rows if r["sorgente_corridoio"].startswith("extra_stop")]
+        rows = [r for r in rows if r["sorgente_corridoio"].startswith(("extra_stop", "difficile_"))]
         PROMPTS.append("white stop line painted across the road"); P2ID.append(ID["stop line"])
     sel = [r for r in rows if r["unita"] == "asmile-001"]
     lg = [r for r in rows if r["unita"] != "asmile-001"]
