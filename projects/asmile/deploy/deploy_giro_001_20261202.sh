@@ -1,5 +1,7 @@
 #!/bin/bash
 # deploy_giro_001_20261202.sh — #001 pronto per il giro del 02/12 col modello piccolino, TUTTO IN OMBRA (notte 01/12).
+# 02/12 mattina (REGOLA Daniele: decisioni sempre registrate): + policy deterministica in ombra dentro avoid (policy/ombra.py,
+# non comanda, non puo' fermare avoid) + copia persistente del registro dell'interruttore in /data/logging/switch.
 # Installa in modo PERSISTENTE (vista viva + /media/root-ro, .bak_20261202, md5 confrontati):
 #   avoid_collision (senza muro_veloce), seg_ombra (modello piccolino), supervisore ombra_giro (+ unit), registratore
 #   --inline --flush, health_logger col bus chiuso, config avoid, macro classi; modello del giro in /data/seg.
@@ -17,6 +19,8 @@ MOD=$HOME/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_512x288_61cl_round2_int8
 # com'e' oggi (import fallito -> except -> rilascio normale)
 FILES="pi/autonomous/avoid_collision/__init__.py pi/autonomous/avoid_collision/decisione.py pi/autonomous/avoid_collision/percezione.py
 pi/autonomous/avoid_collision/registro.py pi/autonomous/avoid_collision/servizio.py pi/autonomous/seg_ombra/__init__.py pi/autonomous/seg_ombra/servizio.py
+pi/autonomous/policy/__init__.py pi/autonomous/policy/parametri.py pi/autonomous/policy/regole.py pi/autonomous/policy/mondo.py
+pi/autonomous/policy/stati.py pi/autonomous/policy/ombra.py config/policy_001.json
 pi/camera/dual_cam_recorder.py pi/power/health_logger.py deploy/giro_001/ombra_giro.sh
 config/avoid_collision_001.json training/segmentation/modello_pi/macro_avoid.json
 logger/depth/stereo_common.py logger/depth/calib_asmile-001.json"
