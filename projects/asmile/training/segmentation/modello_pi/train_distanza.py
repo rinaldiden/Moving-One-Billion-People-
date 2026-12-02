@@ -29,6 +29,9 @@ DS_DIST = os.path.expanduser("~/.asmile_seg_models/pi/dataset_distanza")   # est
 CL = json.load(open(os.path.join(HERE, "classi_pi.json")))["classi"]
 NC = len(CL)
 Z_MIN, Z_MAX = 0.5, 15.0
+EGO_Z = 1.5            # regressione 02/12: nella sagoma della bici si esclude solo cio' che sta sotto 1,5 m (il pezzo di bici)
+MACRO = json.load(open(os.path.join(HERE, "macro_avoid.json")))
+PERICOLO_IDS = sorted({c for k in ("ostacolo", "veicolo", "persona", "bici", "animale") for c in MACRO["mappa"][k]})
 Q_MIN, Q_MAX = 1.0 / Z_MAX, 1.0 / Z_MIN
 # zona corridoio nel ritaglio 512x288 (stessa geometria di pi/autonomous/seg_ombra): calib VALIDATA #001
 H_CAM, PITCH_DEG, Y0, CW = 0.828, 7.4, 152, 1152
@@ -114,14 +117,17 @@ def zona_corridoio(f, cx, cy, wo=256, ho=144):
 @torch.no_grad()
 def valuta(net, rows, dev, zona, ego=None):
     net.eval(); ar, fasce, corr = [], {k: [] for k in ("0.5-2", "2-5", "5-10", "10-15")}, []
-    pericolosi = 0
+    pericolosi = 0; ost = []; ost_peric = 0
+    pid = torch.tensor(PERICOLO_IDS)
     dl = DataLoader(DS(rows, False), batch_size=8, num_workers=2)
     for x, z in dl:
-        _, q = net(x.to(dev))
+        sg, q = net(x.to(dev))
         zp = (1.0 / F.interpolate(q, size=z.shape[-2:], mode="bilinear", align_corners=False)[:, 0]).cpu().numpy()
+        cls = F.interpolate(sg.argmax(1, keepdim=True).float(), size=z.shape[-2:], mode="nearest")[:, 0].long().cpu()
+        cls = torch.isin(cls, pid).numpy()
         z = z.numpy()
-        for zi, pi in zip(z, zp):
-            m = (zi > 0) if ego is None else ((zi > 0) & ~ego)
+        for zi, pi, ci in zip(z, zp, cls):
+            m = (zi > 0) if ego is None else ((zi > 0) & ~(ego & (zi < EGO_Z)))
             if not m.any():
                 continue
             e = np.abs(pi[m] - zi[m]) / zi[m]; ar.append(float(e.mean()))
@@ -129,6 +135,11 @@ def valuta(net, rows, dev, zona, ego=None):
                 s = m & (zi >= lo) & (zi < hi)
                 if s.any():
                     fasce[k].append(float(np.median(np.abs(pi[s] - zi[s]))))
+            mo = m & zona & ci                                  # pixel di ostacolo/veicolo/persona/bici/animale nel corridoio
+            if mo.sum() >= 20:
+                zt = float(np.percentile(zi[mo], 5)); zq = float(np.percentile(pi[mo], 5)); ost.append((zt, zq))
+                if zt < 5.0 and zq > zt + 0.5 + 0.1 * zt:
+                    ost_peric += 1
             mc = m & zona
             if mc.sum() >= 20:
                 zs = float(np.percentile(zi[mc], 5)); zm = float(np.percentile(pi[mc], 5))   # "il piu' vicino" robusto
@@ -139,7 +150,10 @@ def valuta(net, rows, dev, zona, ego=None):
     return dict(absrel=round(float(np.mean(ar)), 4) if ar else None,
                 errore_mediano_m={k: (round(float(np.median(v)), 3) if v else None) for k, v in fasce.items()},
                 corridoio=dict(n=len(c), errore_mediano_m=round(float(np.median(np.abs(c[:, 1] - c[:, 0]))), 3) if len(c) else None,
-                               pericolosi=pericolosi, pericolosi_frazione=round(pericolosi / max(1, len(c)), 4)))
+                               pericolosi=pericolosi, pericolosi_frazione=round(pericolosi / max(1, len(c)), 4)),
+                ostacoli_nel_corridoio=dict(n=len(ost), errore_mediano_m=round(float(np.median([abs(b - a) for a, b in ost])), 3) if ost else None,
+                                            pericolosi=ost_peric, pericolosi_frazione=round(ost_peric / max(1, len(ost)), 4),
+                                            regola="ostacolo vero (5 perc. SGBM sui pixel ostacolo/veicolo/persona/bici/animale) < 5 m dato piu' lontano di 0,5 m + 10%"))
 
 
 def TD_feature(base, x):
@@ -251,8 +265,8 @@ def main():
             q = Q_MIN + (Q_MAX - Q_MIN) * torch.sigmoid(net.testa_dist(f))
             q = F.interpolate(q, size=z.shape[-2:], mode="bilinear", align_corners=False)[:, 0]
             m = z > 0
-            if ego_t is not None:
-                m = m & ~ego_t
+            if ego_t is not None:                               # solo il pezzo di bici (< 1,5 m) dentro la sagoma
+                m = m & ~(ego_t & (z < EGO_Z))
             if a.perdita == "log":
                 loss = (torch.log(q[m]) + torch.log(z[m].clamp(min=Z_MIN))).abs().mean() if m.any() else q.sum() * 0
             else:

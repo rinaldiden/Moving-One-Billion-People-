@@ -1,0 +1,43 @@
+2026-12-02 01:50:56 avvio supervisore
+2026-12-02 01:50:57 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:50:59 avoid morto, riparto
+2026-12-02 01:50:59 seg_ombra morto, riparto
+2026-12-02 01:51:00 riavvio 1, attendo 1 s
+2026-12-02 01:51:04 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:51:06 avoid morto, riparto
+2026-12-02 01:51:06 seg_ombra morto, riparto
+2026-12-02 01:51:07 riavvio 2, attendo 1 s
+2026-12-02 01:51:11 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:51:13 avoid morto, riparto
+2026-12-02 01:51:13 seg_ombra morto, riparto
+2026-12-02 01:51:14 riavvio 3, attendo 1 s
+2026-12-02 01:51:19 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:51:21 avoid morto, riparto
+2026-12-02 01:51:21 seg_ombra morto, riparto
+2026-12-02 01:51:22 riavvio 4, attendo 1 s
+2026-12-02 01:51:26 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:51:28 avoid morto, riparto
+2026-12-02 01:51:28 seg_ombra morto, riparto
+2026-12-02 01:51:29 riavvio 5, attendo 1 s
+2026-12-02 01:51:33 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:51:35 avoid morto, riparto
+2026-12-02 01:51:35 seg_ombra morto, riparto
+2026-12-02 01:51:36 riavvio 6, attendo 1 s
+2026-12-02 01:51:40 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:51:42 avoid morto, riparto
+2026-12-02 01:51:42 seg_ombra morto, riparto
+2026-12-02 01:51:43 riavvio 7, attendo 1 s
+2026-12-02 01:51:47 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:51:49 avoid morto, riparto
+2026-12-02 01:51:49 seg_ombra morto, riparto
+2026-12-02 01:51:50 riavvio 8, attendo 1 s
+2026-12-02 01:51:54 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:51:56 avoid morto, riparto
+2026-12-02 01:51:56 seg_ombra morto, riparto
+2026-12-02 01:51:57 riavvio 9, attendo 1 s
+2026-12-02 01:52:01 sessione session_x: parto avoid + seg_ombra (ombra)
+2026-12-02 01:52:03 avoid morto, riparto
+2026-12-02 01:52:03 seg_ombra morto, riparto
+2026-12-02 01:52:04 riavvio 10, attendo 1 s
+2026-12-02 01:52:09 STOP: 10 riavvii su session_x, non rilancio piu' su questa sessione
+2026-12-02 01:52:14 registrazione ferma: chiusi avoid e seg_ombra
