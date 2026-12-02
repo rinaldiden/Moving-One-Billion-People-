@@ -52,7 +52,9 @@ def rendi(scena, cam, x_cam=0.0, rng=None):
     u, v = np.meshgrid(np.arange(W) + 0.5, np.arange(H) + 0.5)
     dc = np.stack([(u - cx) / f, -(v - cy) / f, np.ones_like(u)], -1)            # camera: x dx, y su, z avanti
     p = math.radians(PITCH_DEG)                                                   # beccheggio verso il basso
-    Rm = np.array([[1, 0, 0], [0, math.cos(p), math.sin(p)], [0, -math.sin(p), math.cos(p)]])
+    # 02/12: segno corretto (prima la camera guardava in SU di 7,4 gradi: orizzonte a riga 194/288 invece di 34; la stereo
+    # non se ne accorgeva perche' la distanza non dipende dal beccheggio). Asse ottico nel mondo = (0, -sin p, cos p).
+    Rm = np.array([[1, 0, 0], [0, math.cos(p), -math.sin(p)], [0, math.sin(p), math.cos(p)]])
     d = dc @ Rm.T
     o = np.array([x_cam, H_CAM, 0.0])
     t_best = np.full((H, W), np.inf); cls = np.full((H, W), ID["cielo"], np.uint8); tex = np.zeros((H, W))
