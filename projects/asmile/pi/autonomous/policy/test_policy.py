@@ -142,13 +142,25 @@ def test_fermo_davanti_tiene():
     def v(t):
         return max(0.0, 2.0 - 2.0 * t)
     out = gira(lambda t: [ob(1.5, h=1.7, classe="person")], v, durata=4.0)
-    assert out[-1]["stato"] == "STOP"
+    assert out[-1]["stato"] in ("STOP", "EMERGENZA") and out[-1]["v_obiettivo"] == 0.0
 
 
 def test_stop_line_solo_registrata():
     out = gira(lambda t: [dict(d=max(0.5, 5.0 - 2.0 * t), xr0=-0.3, xr1=0.3, h=0.0, classe="stop line", fonte="stop")],
                lambda t: 2.0, durata=2.0)
     assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out) and any("stop_line" in o["ombra"] for o in out)
+
+
+def test_fermo_in_emergenza_un_fotogramma_vuoto_non_riparte():
+    # redteam 02/12: fermi in EMERGENZA davanti al muro, la stereo perde l'ostacolo per un fotogramma -> si resta fermi
+    def scena(t):
+        if t < 2.2:
+            return [ob(max(0.6, 2.0 - 1.0 * t))]
+        return [] if abs(t - 3.0) < 0.05 else [ob(0.6)]
+    out = gira(scena, lambda t: max(0.0, 1.0 - 1.0 * t), durata=5.0)
+    st = [o["stato"] for o in out]
+    i = next(k for k, s_ in enumerate(st) if s_ in ("STOP", "EMERGENZA"))
+    assert all(s_ in ("STOP", "EMERGENZA") for s_ in st[i:]), st[i:]
 
 
 def test_niente_sterzo():

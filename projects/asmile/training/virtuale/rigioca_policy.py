@@ -77,19 +77,25 @@ def main():
     t0 = s_pol[0][0] if s_pol else 0
     # falsi allarmi probabili: la policy vuole fermarsi/frenare ma la bici (guidata da Daniele) andava davvero
     FERMA = ("EMERGENZA", "STOP")
-    sec = {"in_moto": 0.0, "policy_ferma_in_moto": 0.0, "avoid_frena_in_moto": 0.0}
+    sec = {"in_moto": 0.0, "policy_ferma_in_moto": 0.0, "avoid_frena_in_moto": 0.0, "policy_decel_in_moto": 0.0, "policy_fuori_normale_in_moto": 0.0}
     for k in range(1, len(s_pol)):
         dt = min(0.5, s_pol[k][0] - s_pol[k - 1][0])
         if s_pol[k][2]["v_kmh"] >= 5.0:
             sec["in_moto"] += dt
             sec["policy_ferma_in_moto"] += dt if s_pol[k][1] in FERMA else 0.0
             sec["avoid_frena_in_moto"] += dt if s_av[k][1] in ("frenata", "emergenza") else 0.0
+            # redteam 02/12: conta anche CAUTO e ogni decelerazione chiesta, non solo STOP/EMERGENZA
+            sec["policy_decel_in_moto"] += dt if (s_pol[k][2]["a"] or 0) > 0.05 else 0.0
+            sec["policy_fuori_normale_in_moto"] += dt if s_pol[k][1] != "NORMALE" else 0.0
     out = [f"# Rigioco policy deterministica su {os.path.basename(a.registro)}", "",
            f"campioni {len(s_pol)}, durata {(s_pol[-1][0] - t0) if s_pol else 0:.0f} s; parametri config/policy_001.json",
            f"stati della policy (campioni): {json.dumps(stati)}", "",
            f"**in moto (>= 5 km/h, guidava Daniele): {sec['in_moto']:.0f} s; la policy avrebbe voluto fermarsi/frenare per "
            f"{sec['policy_ferma_in_moto']:.0f} s ({100 * sec['policy_ferma_in_moto'] / max(1, sec['in_moto']):.0f}%), avoid per "
            f"{sec['avoid_frena_in_moto']:.0f} s ({100 * sec['avoid_frena_in_moto'] / max(1, sec['in_moto']):.0f}%)**", "",
+           f"**la policy CHIEDE DECELERAZIONE (qualsiasi stato, anche CAUTO) per {sec['policy_decel_in_moto']:.0f} s "
+           f"({100 * sec['policy_decel_in_moto'] / max(1, sec['in_moto']):.0f}%); fuori da NORMALE per {sec['policy_fuori_normale_in_moto']:.0f} s "
+           f"({100 * sec['policy_fuori_normale_in_moto'] / max(1, sec['in_moto']):.0f}%)**", "",
            "| | episodi |", "|---|---|",
            f"| avoid (frenata/emergenza/stretto) | {len(ep_a)} |", f"| policy (fuori crociera) | {len(ep_p)} |",
            f"| comuni (+-1 s) | {len(ep_a) - len(solo_a)} |", f"| solo avoid | {len(solo_a)} |", f"| solo policy | {len(solo_p)} |",

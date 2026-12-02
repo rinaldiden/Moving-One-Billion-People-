@@ -8,7 +8,7 @@
  "stati": {
   "_cosa": "limiti per stato: v_max_ms (soglia oltre cui si frena dolce: bici a pedali), permanenza_min_s (prima di poter scendere)",
   "NORMALE": {
-   "v_max_ms": 4.2,
+   "v_max_ms": 99.0,
    "permanenza_min_s": 0.0
   },
   "CAUTO": {
@@ -22,7 +22,8 @@
   "EMERGENZA": {
    "v_max_ms": 0.0,
    "permanenza_min_s": 1.0
-  }
+  },
+  "_normale": "02/12: in NORMALE nessuna soglia (bici a pedali, speed policy rimandata: TODO legare la v alla portata stereo affidabile, redteam punto 4)"
  },
  "conferma": {
   "_cosa": "un oggetto conta per frenare se visto da almeno eta_min_s (contro i fantasmi della stereo; in SECONDI, mai in campioni: lezione urto 30/11). Per l'EMERGENZA basta eta_min_emergenza_s.",
