@@ -418,6 +418,18 @@ class Writer:
     def _open(self):
         self.close()
         name = f"sensors_{datetime.now():%Y%m%d_%H%M%S}"
+        # 02/12: senza rete l'orologio riparte sempre dal 30/10 18:00:2x -> stesso nome a ogni avvio = file del giorno prima
+        # SOVRASCRITTO (e il Mac non scaricava il nuovo). Nome gia' usato -> + identificativo dell'avvio (e un contatore).
+        if os.path.exists(os.path.join(OUT_DIR, name + ".csv")):
+            try:
+                boot = open("/proc/sys/kernel/random/boot_id").read()[:8]
+            except OSError:
+                boot = "boot"
+            base, k = f"{name}_{boot}", 0
+            name = base
+            while os.path.exists(os.path.join(OUT_DIR, name + ".csv")):
+                k += 1
+                name = f"{base}_{k}"
         self.path = os.path.join(OUT_DIR, name + ".csv")
         self.f = open(self.path, "w")
         self.f.write(",".join(COLUMNS) + "\n")
