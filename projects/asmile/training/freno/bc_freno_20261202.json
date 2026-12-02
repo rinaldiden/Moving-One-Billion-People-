@@ -1,0 +1,34 @@
+{
+ "fotogrammi": 2860,
+ "positivi": 549,
+ "train": 1711,
+ "prova": 1149,
+ "positivi_prova": 140,
+ "sessioni_con_frenate": 17,
+ "frenate": 187,
+ "percezione": "/Users/danielerinaldi/.asmile_seg_models/pi/runs/ddrnet23slim_512x288_round2",
+ "risultati": {
+  "logistica_solo_v": {
+   "auc": 0.715
+  },
+  "solo_percezione_a_parita_di_v": {
+   "auc": 0.542,
+   "nota": "AUC dentro 4 fasce di velocita' (quartili), media pesata"
+  },
+  "logistica": {
+   "auc": 0.629,
+   "falsi_allarmi_a_richiamo_80": 0.66402378592666
+  },
+  "mlp": {
+   "auc": 0.648,
+   "falsi_allarmi_a_richiamo_80": 0.5470763131813677
+  },
+  "regola_pericolo_sotto_5m": {
+   "auc": 0.569,
+   "falsi_allarmi_a_richiamo_80": 0.6689791873141725
+  },
+  "solo_velocita": {
+   "auc": 0.87
+  }
+ }
+}
