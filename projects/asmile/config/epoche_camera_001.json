@@ -1,9 +1,17 @@
 {
  "_cosa": "EPOCHE delle camere di #001: ogni smontaggio/rimontaggio cambia di poco l'orientamento fra le camere (calib: solo la rotazione relativa R, ottiche e baseline restano) e l'inclinazione del blocco sulla strada (montaggio). Per una sessione vale l'epoca con cui le camere risultano ALLINEATE (dy < 2 px, training/depth/allineamento_stereo.py): i nomi delle sessioni possono avere la data finta del Pi. Sul Pi vale sempre l'ultima (calib_asmile-001.json + montaggio_camera_001.json). pi/autonomous/montaggio.py epoca_sessione().",
  "epoche": [
-  {"nome": "fino al 01/12", "calib": "logger/depth/calib_asmile-001.fino_20261201.json", "montaggio": "config/montaggio_camera_001.fino_20261201.json",
-   "nota": "calib validata col metro 26/11; montaggio da 649 piani strada 29/11-01/12: h 0,827, pitch -0,99"},
-  {"nome": "dal 02/12 (rimontaggio Pi con ventola)", "calib": "logger/depth/calib_asmile-001.json", "montaggio": "config/montaggio_camera_001.json",
-   "nota": "ritocco della sola R (ritocca_rettifica.py su 113802+115849, dy -6,7 -> 0), provato sui giri 144304 e 154400 mai visti: dy 0,0; montaggio dai giri del 02/12"}
+  {
+   "nome": "fino al 01/12",
+   "calib": "logger/depth/calib_asmile-001.fino_20261201.json",
+   "montaggio": "config/montaggio_camera_001.fino_20261201.json",
+   "nota": "calib validata col metro 26/11; montaggio da 649 piani strada 29/11-01/12: h 0,827, pitch -0,99"
+  },
+  {
+   "nome": "dal 02/12 (rimontaggio Pi con ventola)",
+   "calib": "logger/depth/calib_asmile-001.json",
+   "montaggio": "config/montaggio_camera_001.json",
+   "nota": "ritocco della rotazione relativa R: verticale dai video (dy -7,2 -> 0 su 144304/154400 mai visti) + ORIZZONTALE -0,448 gradi tarata col METRO (muro a 3,95 m misurato da Daniele 02/12 16:30; senza, la stereo dava 3,42 e il piano un pitch finto di +0,85). Prova indipendente: piano strada dei giri del pomeriggio -> pitch -0,94 (prima -0,99), altezza 0,824 (metro 0,828): il blocco non si e' inclinato."
+  }
  ]
 }
