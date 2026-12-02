@@ -74,24 +74,26 @@ def fai_split(rows):
 class DS(Dataset):
     def __init__(self, rows, w, h, aug):
         self.rows, self.w, self.h, self.aug = rows, w, h, aug
+        self.pila = metriche.PILA                  # portato nei processi del DataLoader (macOS: spawn, il modulo riparte)
 
     def __len__(self):
         return len(self.rows)
 
     def __getitem__(self, i):
         r = self.rows[i]
-        img = cv2.imread(os.path.join(D, r["file"]), 0)
+        img = metriche.leggi_img(D, r, self.pila)
         lab = metriche.leggi_lab(D, r)
         if self.aug:
             img, lab = augment(img, lab)
         if img.shape[1] != self.w or img.shape[0] != self.h:
             img = cv2.resize(img, (self.w, self.h), interpolation=cv2.INTER_AREA)
             lab = cv2.resize(lab, (self.w, self.h), interpolation=cv2.INTER_NEAREST)
-        return torch.from_numpy(img.astype(np.float32))[None], torch.from_numpy(lab.astype(np.int64))
+        x = torch.from_numpy(img.astype(np.float32))
+        return (x.permute(2, 0, 1) if x.ndim == 3 else x[None]), torch.from_numpy(lab.astype(np.int64))
 
 
 def augment(img, lab):
-    h, w = img.shape
+    h, w = img.shape[:2]                      # grigio o pila (t, t-2, t-4): stessa trasformazione a tutti i fotogrammi
     s = random.uniform(0.75, 1.5); a = random.uniform(-5, 5)
     M = cv2.getRotationMatrix2D((w / 2, h / 2), a, s)
     M[0, 2] += random.uniform(-0.1, 0.1) * w; M[1, 2] += random.uniform(-0.08, 0.08) * h
@@ -138,10 +140,12 @@ def main():
                     help="risultati.json di un giro vecchio: le classi con IoU basso pesano di piu' (Daniele 01/12: 'allena il piccolo su quello che vede meno'); '' = no")
     ap.add_argument("--forza-deboli", type=float, default=2.0, help="peso classe x (1 + forza*(1-IoU)); immagini: + forza*somma(1-IoU) delle classi presenti")
     ap.add_argument("--no-adatta", action="store_true", help="non riaggiornare i pesi dalle IoU di val durante l'allenamento")
+    ap.add_argument("--pila3", action="store_true", help="ingresso a 3 fotogrammi (t, t-2, t-4) da img_prec/ (vicini.py)")
     ap.add_argument("--mix-aumentato", type=float, default=0.0,
                     help="frazione in piu' del train presa dal REALE AUMENTATO (training/virtuale/reale_aumentato.py): solo train, mai val/prova")
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
+    metriche.PILA = a.pila3
     idx, rows = carica_indice(a.min_strada)
     if a.solo_unita:
         rows = [r for r in rows if r["unita"] == a.solo_unita]
