@@ -1,103 +1,77 @@
 {
- "K_left": [
-  [
-   1123.5266816247774,
-   0.0,
-   691.9655266951887
+  "K_left": [
+    [
+      1123.5266816247774,
+      0.0,
+      691.9655266951887
+    ],
+    [
+      0.0,
+      1117.7614117085075,
+      375.5591517173007
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
   ],
-  [
-   0.0,
-   1117.7614117085075,
-   375.5591517173007
+  "dist_left": [
+    -0.45382320080820804,
+    0.23766205733292423,
+    0.0,
+    0.0,
+    -0.04231947597368443
   ],
-  [
-   0.0,
-   0.0,
-   1.0
-  ]
- ],
- "dist_left": [
-  -0.45382320080820804,
-  0.23766205733292423,
-  0.0,
-  0.0,
-  -0.04231947597368443
- ],
- "K_right": [
-  [
-   1117.507752009158,
-   0.0,
-   644.7602071560799
+  "K_right": [
+    [
+      1117.507752009158,
+      0.0,
+      644.7602071560799
+    ],
+    [
+      0.0,
+      1112.4471604637356,
+      496.31812452328427
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
   ],
-  [
-   0.0,
-   1112.4471604637356,
-   496.31812452328427
+  "dist_right": [
+    -0.47522854600400394,
+    0.39270513247907,
+    0.0,
+    0.0,
+    -0.29629980189893307
   ],
-  [
-   0.0,
-   0.0,
-   1.0
-  ]
- ],
- "dist_right": [
-  -0.47522854600400394,
-  0.39270513247907,
-  0.0,
-  0.0,
-  -0.29629980189893307
- ],
- "R": [
-  [
-   0.9999899040932433,
-   -0.0012826458239685908,
-   -0.004306568387518904
+  "R": [
+    [
+      0.9999979003694872,
+      0.0006597531023181554,
+      0.001940098569949136
+    ],
+    [
+      -0.0006638622681954835,
+      0.9999975363851504,
+      0.0021181384560030455
+    ],
+    [
+      -0.0019386963418760183,
+      -0.0021194219669320585,
+      0.9999958747450012
+    ]
   ],
-  [
-   0.0012713953188223713,
-   0.9999957749349803,
-   -0.0026141281781241307
+  "T": [
+    -0.1965173817516508,
+    -0.0014949374778262948,
+    -0.003877885005513336
   ],
-  [
-   0.004309903192578436,
-   0.002608626435241727,
-   0.9999873098207757
-  ]
- ],
- "T": [
-  -0.1965173817516508,
-  -0.0014949374778262948,
-  -0.003877885005513336
- ],
- "size": [
-  1280,
-  800
- ],
- "baseline_mm": 196.56132417315123,
- "order": "RL",
- "flip180": false,
- "d0_px": 0.0,
- "modello": "k1k2k3",
- "holdout_blocks": 30,
- "stato": "VALIDATA (Daniele 2026-11-25: \"calibrazione 001 validata e ok\"; distanze verificate fino a 20 m). Era: PROVVISORIA (Daniele 2026-11-11): B30 3a ripresa; offset vicino ~11 cm ACCETTATO per questa calib; muro 5.1 m misurato = 5.11 m stereo, manubrio 1.80 m = 1.69 m. Da rifare su set definitivo con schema a terra fisso.",
- "cam_height_m": 0.828,
- "camera_hw": {
-  "model": "Inno-Maker CAM-MIPIOV9281V2, 2 moduli separati",
-  "sensor": "OV9281 mono global shutter 1280x800"
- },
- "valid_for": "SOLO asmile #001 (asmile-tirano, hostname asmile / Tailscale asmile-001) con QUESTO set di 2 camere OV9281 come montate il 2026-11-09 (order=RL: cam0=file *_left=fisicamente DESTRA). NON vale per asmile2, asmile-logger o altre unità; se si smonta/sposta una camera va rifatta.",
- "baseline_tape_mm": 198.0,
- "method": "ChArUco 50 mm, calib_charuco_dual.py (3a ripresa 2026-11-11, 5 sessioni, holdout 30 blocchi)",
- "source": "calib_asmile-001.CANDIDATO_v2_B30.json",
- "focal_rect_px": 1379.8882680918412,
- "focal_fit_px": 1379.8882680918412,
- "z_correction": {
-  "a": 0.9899,
-  "b_m": 0.0461,
-  "attiva": false,
-  "formula": "Z_vera = a*Z_stereo + b",
-  "provvisoria": true,
-  "fonte": "Daniele 2026-11-11, scena session_20261111_112806 fr.120: borsa 0.90 (stereo 0.88), manubrio 1.80 (stereo mediana pixel manubrio 1.75), muro 5.10 (stereo 5.11)",
-  "nota": "Daniele 2026-11-11: \"perfetti cosi\" = B30 SENZA correzione (borsa 0.88, muro 5.11, manubrio pixel 1.75). Correzione tenuta solo come riferimento."
- }
+  "size": [
+    1280,
+    800
+  ],
+  "baseline_mm": 196.56132417315123
 }

@@ -42,9 +42,12 @@ def main():
     a = ap.parse_args()
     import onnxruntime as ort
     s = ort.InferenceSession(a.modello, providers=["CPUExecutionProvider"]); nin = s.get_inputs()[0].name
-    cal = Calib.load(os.path.join(ROOT, "logger", "depth", "calib_asmile-001.json")); R = cal.rectify()
+    from montaggio import epoca_sessione                     # 02/12: calib e montaggio dell'epoca (rimontaggi) della sessione
+    ep = epoca_sessione(a.sessione)
+    cal = Calib.load(ep["calib"] if ep else os.path.join(ROOT, "logger", "depth", "calib_asmile-001.json")); R = cal.rectify()
     f, cx, cy = R["focal_px"], R["P1"][0, 2], R["P1"][1, 2]
-    ogg = Oggetti(f, cx, cy); moto = Moto()
+    ogg = Oggetti(f, cx, cy, montaggio_path=ep["montaggio"] if ep else None); moto = Moto()
+    print(f"epoca camere: {ep['nome'] if ep else 'config'} (dy {ep['dy'] if ep else '?'} px), montaggio {ogg.montaggio}", flush=True)
     cfg = carica_config("asmile-001")
     lim = json.load(open(os.path.join(ROOT, "fleet", "001", "data", "steering_limits_asmile-001.json")))
     cor = Corridoio("asmile-001", calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
