@@ -40,8 +40,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sessioni", nargs="+"); ap.add_argument("--unita", default="asmile-001")
     ap.add_argument("--ogni", type=int, default=30); ap.add_argument("--scrivi", action="store_true")
+    ap.add_argument("--calib", default=None, help="calib da provare (default: quella della config)")
     a = ap.parse_args()
-    cfg = carica_config(a.unita); cal = Calib.load(os.path.join(ROOT, cfg["camera"]["calib"])); R = cal.rectify()
+    cfg = carica_config(a.unita); cal = Calib.load(a.calib or os.path.join(ROOT, cfg["camera"]["calib"])); R = cal.rectify()
     B = float(np.linalg.norm(cal.T)) / (1000.0 if np.linalg.norm(cal.T) > 10 else 1.0)
     f, cy = R["focal_px"], R["P1"][1, 2]
     per = Percezione(cfg, f, R["P1"][0, 2], B, fattore=FATT, cy_full=cy)
