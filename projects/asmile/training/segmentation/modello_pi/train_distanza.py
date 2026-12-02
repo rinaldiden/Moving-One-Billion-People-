@@ -261,8 +261,14 @@ def main():
                 with torch.no_grad():
                     t_seg = maestro.final_layer(TD_feature(maestro, x))
                 s_seg = net.base.final_layer(f)
-                loss = loss + a.peso_seg * F.kl_div(F.log_softmax(s_seg, 1), F.softmax(t_seg, 1), reduction="batchmean") / (s_seg.shape[-1] * s_seg.shape[-2])
-            opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); tl += float(loss.detach()); it += 1
+                # KL sui logaritmi (log_target): stabile anche con probabilita' del maestro a zero (B2 01/12: NaN dalla 1a epoca)
+                kl = F.kl_div(F.log_softmax(s_seg.float(), 1), F.log_softmax(t_seg.float(), 1), reduction="none", log_target=True)
+                loss = loss + a.peso_seg * kl.sum(1).mean()
+            if not torch.isfinite(loss):
+                print("perdita non finita: salto il passo", flush=True); opt.zero_grad(set_to_none=True); it += 1; continue
+            opt.zero_grad(set_to_none=True); loss.backward()
+            torch.nn.utils.clip_grad_norm_([p for g in opt.param_groups for p in g["params"]], 5.0)
+            opt.step(); tl += float(loss.detach()); it += 1
         v = valuta(net, va, dev, zona, ego) if va else {}
         storia.append(dict(ep=ep, loss=tl / len(dl), **v))
         print(f"ep {ep}/{a.epoche} loss {tl / len(dl):.4f} val {json.dumps(v)} {(time.time() - t0) / 60:.1f} min", flush=True)
