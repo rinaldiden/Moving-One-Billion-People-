@@ -1,0 +1,17 @@
+{
+ "base": "calib_asmile-001.json",
+ "sessioni": [
+  "session_20261202_113802",
+  "session_20261202_115849"
+ ],
+ "punti": 12920,
+ "dy_prima": -6.682573318481445,
+ "dy_dopo": 0.04745439148695141,
+ "dy_abs_p90_dopo": 1.5285525776479292,
+ "rotazione_deg": [
+  -0.2710081319511605,
+  0.3579362963607439,
+  -0.1112034761160777
+ ],
+ "nota": "solo R ritoccata; K, distorsione e T della calib validata. Da provare prima di usarla."
+}
