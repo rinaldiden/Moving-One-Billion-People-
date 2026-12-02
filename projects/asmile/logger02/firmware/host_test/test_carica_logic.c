@@ -68,6 +68,51 @@ int main(void){
     l02_carica_sveglia_azzera(&c);
     chk("tetto 10 h", corri(&c, 3.90f, 0.2f, 40000, &q) == L02_CARICA_DORMI_TETTO, true);
 
+
+    /* --- da sveglio (02/12 pomeriggio) --- */
+    {
+        l02_carica_desta_t d; int quando;
+#define DESTA(v0, sec, car) do { quando = -1; for (int i = 0; i < (sec); i++) if (l02_carica_desta(&d, (v0), (car)) && quando < 0) quando = i; } while (0)
+        const int R = L02_CARICO_REC, S = L02_CARICO_SCARICO;
+        l02_carica_desta_azzera(&d);
+        DESTA(3.90f, 120, R);
+        chk("sveglia ferma senza cavo: non in carica", d.in_carica, false);
+        DESTA(3.98f, 60, R);
+        chk("cavo attaccato da sveglio (+80 mV): in carica entro 40 s", d.in_carica && quando >= 0 && quando <= 40, true);
+        bool fisso = true;
+        chk("3,98 V in carica: arancione che lampeggia", l02_carica_desta_colore(&d, &fisso) == 2 && !fisso, true);
+        DESTA(3.90f, 30, R);
+        chk("cavo staccato: torna normale entro 20 s", !d.in_carica && quando >= 0 && quando < 20, true);
+
+        l02_carica_desta_azzera(&d);                    /* il caso di oggi: batteria piena, cavo attaccato */
+        DESTA(4.16f, 120, R | S);
+        DESTA(4.22f, 60, R | S);
+        chk("batteria piena (4,16) + cavo: verde FISSO", d.in_carica && l02_carica_desta_colore(&d, &fisso) == 1 && fisso, true);
+
+        l02_carica_desta_azzera(&d);                    /* camere in pausa: il carico scende, la tensione sale da sola */
+        DESTA(3.90f, 120, R | S);
+        DESTA(3.95f, 300, S);
+        chk("camere in pausa (+50 mV da sole): NON in carica", d.in_carica, false);
+        DESTA(3.99f, 300, 0);
+        chk("scarico finito (+40 mV da solo): NON in carica", d.in_carica, false);
+
+        l02_carica_desta_azzera(&d);                    /* attacco il cavo toccando la scatola: le camere ripartono */
+        DESTA(3.90f, 120, S);
+        DESTA(3.96f, 60, R | S);
+        chk("cavo + camere che ripartono (carico che sale): in carica lo stesso", d.in_carica, true);
+        DESTA(3.94f, 60, R);
+        chk("in carica, scarico finito (carico scende): resta in carica", d.in_carica, true);
+        DESTA(3.94f, 60, R | S);
+        chk("in carica, parte uno scarico (-20 mV): non scambiato per stacco", d.in_carica, true);
+
+        l02_carica_desta_azzera(&d);
+        for (int i = 0; i < 600; i++) l02_carica_desta(&d, 3.90f + ((i / 3) % 2 ? 0.015f : -0.015f), R | S);
+        chk("rumore wifi +-15 mV: mai in carica", d.in_carica, false);
+        l02_carica_desta_azzera(&d);
+        DESTA(NAN, 100, R);
+        chk("batteria non leggibile: mai in carica", d.in_carica, false);
+    }
+
     printf(bad ? "\nQUALCOSA NON VA\n" : "\ntutto ok\n");
     return bad;
 }

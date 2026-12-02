@@ -45,6 +45,8 @@ float logger02_batteria_media_v(void);         /* A: tensione vera media (ultime
 float logger02_batteria_riposo_v(int n);       /* media di n letture (anche prima di imu_start), -1 = non leggibile */
 void logger02_carica_risveglio(void);          /* inizio di app_main: risveglio a tempo -> controlla e ridorme, o modo carica */
 void logger02_carica_arma_sonno(void);         /* da logger02_dormi (A): aggiunge il risveglio a tempo */
+void logger02_carica_desta(float v, int carico);  /* 02/12: da sveglio, 1 al secondo (IMU): carico = bit L02_CARICO_* */
+const char *logger02_carica_desta_nome(void);
 int logger02_carica_led(bool *fisso);          /* -1 = non in carica; se no colore (l02_led_colore_t), fisso = piena */
 void logger02_carica_registro(void);           /* avvio normale, SD montata: ultima carica nel registro */
 const char *logger02_carica_json(void);

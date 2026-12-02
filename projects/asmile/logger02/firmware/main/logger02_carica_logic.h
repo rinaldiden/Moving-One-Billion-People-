@@ -117,3 +117,80 @@ static inline int l02_carica_colore(const l02_carica_sveglia_t *c)
     if (c->ultimo < 0) return 0;
     return c->ultimo >= L02_CARICA_ARANCIO_V ? 1 : c->ultimo >= L02_CARICA_ROSSO_V ? 2 : 3;
 }
+
+/* ---- da SVEGLIO, avvio normale (Daniele 02/12 pomeriggio: «non vedo il led si ricarica lampeggiare») ----
+ * Prima la carica si vedeva solo dormendo: col cavo attaccato da sveglio (scarico in corso, bici appena posata) il LED
+ * restava il respiro normale, e al primo sonno la tensione era gia' quella del caricatore = salto mai visto.
+ * Da sveglio il carico cambia (camere in pausa, wifi dello scarico): blocchi di 10 s (media di 10 letture), in carica se
+ * L02_CARICA_SV_CONFERME blocchi di fila stanno L02_CARICA_SV_SALTO_V sopra il minimo degli ultimi 60 s.
+ * Solo un carico che SCENDE (camere in pausa, scarico finito) puo' far salire la tensione da solo -> lì si riparte a
+ * contare. Un carico che SALE (registra di nuovo, scarico che parte: anche toccando la scatola per attaccare il cavo) puo'
+ * solo nascondere la carica, mai inventarla -> la finestra resta; da in carica invece si riparte, se no sembrerebbe uno
+ * stacco. Staccato = un blocco L02_CARICA_STACCO_V sotto il massimo degli ultimi 60 s.
+ * Piena subito (punto 2): se la tensione PRIMA del caricatore era gia' >= L02_CARICA_PIENA_SUBITO_V = verde fisso.
+ * Non cambia quando dorme: il LED dice solo che il cavo e' preso; al sonno si passa al modo carica (logger02_carica.c). */
+#define L02_CARICA_SV_SALTO_V      0.040f   /* da sveglio il carico fa rumore: piu' dei 30 mV del sonno */
+#define L02_CARICA_SV_CONFERME     3        /* 3 blocchi = 30 s */
+#define L02_CARICA_SV_STORIA       3        /* blocchi di storia (30 s) prima di giudicare */
+#define L02_CARICA_PIENA_SUBITO_V  4.15f    /* a riposo ~95%: attaccare il cavo qui = gia' piena */
+#define L02_CARICO_REC             1        /* bit del carico: camere che registrano */
+#define L02_CARICO_SCARICO         2        /* bit del carico: il Mac sta scaricando */
+
+typedef struct {
+    float somma; int n;
+    float m[L02_CARICA_FINESTRA]; int nm, im;
+    int carico, sopra;
+    bool in_carica, piena;
+    float v_prima, ultimo;
+} l02_carica_desta_t;
+
+static inline void l02_carica_desta_azzera(l02_carica_desta_t *d)
+{
+    d->somma = 0; d->n = 0; d->nm = 0; d->im = 0; d->carico = -1; d->sopra = 0;
+    d->in_carica = false; d->piena = false; d->v_prima = -1; d->ultimo = -1;
+}
+
+static inline void l02_carica_desta_finestra_via(l02_carica_desta_t *d) { d->somma = 0; d->n = 0; d->nm = 0; d->im = 0; d->sopra = 0; }
+
+/* una lettura al secondo; carico = bit L02_CARICO_*. Ritorna true quando cambia lo stato (in carica / staccata) */
+static inline bool l02_carica_desta(l02_carica_desta_t *d, float v, int carico)
+{
+    if (d->carico >= 0 && carico != d->carico) {
+        bool sceso = (d->carico & ~carico) != 0;     /* un bit acceso si e' spento */
+        if (sceso || d->in_carica) l02_carica_desta_finestra_via(d);
+    }
+    d->carico = carico;
+    if (!l02_carica_valida(v)) return false;
+    d->somma += v;
+    if (++d->n < L02_CARICA_BLOCCO) return false;
+    float b = d->somma / d->n;
+    d->somma = 0; d->n = 0;
+    d->ultimo = b;
+    float mn = 1e9f, mx = 0;
+    for (int k = 0; k < d->nm; k++) { if (d->m[k] < mn) mn = d->m[k]; if (d->m[k] > mx) mx = d->m[k]; }
+    bool cambia = false;
+    if (!d->in_carica) {
+        if (d->nm >= L02_CARICA_SV_STORIA && b >= mn + L02_CARICA_SV_SALTO_V) {
+            if (++d->sopra >= L02_CARICA_SV_CONFERME) {
+                d->in_carica = true; d->v_prima = mn; d->piena = mn >= L02_CARICA_PIENA_SUBITO_V;
+                d->sopra = 0; cambia = true;
+            }
+        } else d->sopra = 0;
+    } else if (d->nm > 0 && b <= mx - L02_CARICA_STACCO_V) {
+        d->in_carica = false; d->piena = false;
+        l02_carica_desta_finestra_via(d);
+        return true;                                   /* il blocco di prima del distacco non entra nella finestra nuova */
+    }
+    d->m[d->im] = b; d->im = (d->im + 1) % L02_CARICA_FINESTRA;
+    if (d->nm < L02_CARICA_FINESTRA) d->nm++;
+    return cambia;
+}
+
+/* colore da sveglio in carica (1 verde, 2 arancione, 3 rosso), -1 = non in carica; fisso = piena */
+static inline int l02_carica_desta_colore(const l02_carica_desta_t *d, bool *fisso)
+{
+    if (!d->in_carica) return -1;
+    *fisso = d->piena;
+    if (d->piena) return 1;
+    return d->ultimo >= L02_CARICA_ARANCIO_V ? 1 : d->ultimo >= L02_CARICA_ROSSO_V ? 2 : 3;
+}

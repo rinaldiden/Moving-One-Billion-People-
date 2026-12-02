@@ -24,6 +24,7 @@
 #include "esp_netif.h"
 #include "protocol_examples_common.h"
 #include "logger02.h"
+#include "logger02_carica_logic.h"   /* L02_CARICO_*: carico per la carica vista da sveglio */
 #include "logger02_sleep_logic.h"
 
 static const char *TAG = "imu";
@@ -136,11 +137,22 @@ static void chiudi_csv_imu(void)
 #define GUARDIA_SONNO_S 20
 static volatile bool s_imu_armata;
 static RTC_NOINIT_ATTR uint32_t s_guardia_magic;
+/* 02/12: crash 11:54 entrando nel sonno (primo sonno col firmware carica) senza core dump (partizione mai flashata col
+ * cavo) = riga ignota. Ogni passo di logger02_dormi() scrive il suo numero in RTC non inizializzata (sopravvive al crash);
+ * al riavvio che NON viene dal deep sleep imu_start lo scrive nel registro errori. */
+#define PASSO_MAGIC 0x50A55Eu
+RTC_NOINIT_ATTR static uint32_t s_passo_sonno;
+#define PASSO(n) (s_passo_sonno = (PASSO_MAGIC << 8) | (uint32_t)(n))
+static const char *const s_passi[] = {"", "Z alla B", "guardia", "rec_stop", "csv imu", "ruota", "salute", "scarichi",
+                                      "camera standby", "LED", "pin tenuti", "IMU armata", "ext1", "carica_arma_sonno",
+                                      "esp_deep_sleep_start", "guardia scattata"};
+
 static esp_timer_handle_t s_guardia_t;
 
 static void forza_sonno(void *arg)
 {
     s_guardia_magic = 0x6A5D1E77;
+    PASSO(15);
     const int giu[] = {L02_PIN_C6_EN, L02_PIN_SD_PWR};
     const int liv[] = {0, 1};
     for (int i = 0; i < 2; i++) {
@@ -353,6 +365,9 @@ static void imu_task(void *arg)
             if (s_batt > 0) { s_batt_buf[s_batt_i] = s_batt; s_batt_i = (s_batt_i + 1) % 5; if (s_batt_n < 5) s_batt_n++; }
             else s_batt_n = 0;                   /* non leggibile: il LED si spegne, non invento un colore */
             if (rete_ok()) s_rete_vista = t;
+            int64_t us = s_ultimo_scarico > s_ultimo_inizio ? s_ultimo_scarico : s_ultimo_inizio;   /* 02/12: carica da sveglio */
+            logger02_carica_desta(s_batt, (s_in_pausa ? 0 : L02_CARICO_REC) |
+                                          (us && t - us < 20000000LL ? L02_CARICO_SCARICO : 0));
         }
         if (s_csv_m && xSemaphoreTake(s_csv_m, pdMS_TO_TICKS(100)) == pdTRUE) {
           if (s_csv && !s_chiusura) {
@@ -396,6 +411,13 @@ esp_err_t logger02_imu_start(void)
                  causa, causa == ESP_SLEEP_WAKEUP_EXT1 ? "pin" : causa == ESP_SLEEP_WAKEUP_TIMER ? "timer" :
                  causa == ESP_SLEEP_WAKEUP_UNDEFINED ? "non da sonno" : "altro", ext1, gpio_get_level(L02_PIN_IMU_INT),
                  st, (st & 0x40) ? 1 : 0, pwr, thr, logger02_guardia_sonno_scattata() ? ", GUARDIA SONNO scattata" : "");
+    }
+    if ((s_passo_sonno >> 8) == PASSO_MAGIC) {         /* 02/12: dov'era il sonno se non ci siamo arrivati */
+        uint32_t n = s_passo_sonno & 0xFF;
+        if (esp_reset_reason() != ESP_RST_DEEPSLEEP)
+            ESP_LOGE(TAG, "SONNO INTERROTTO (riavvio %d) al passo %lu: %s", (int)esp_reset_reason(), (unsigned long)n,
+                     n < sizeof(s_passi) / sizeof(s_passi[0]) ? s_passi[n] : "?");
+        s_passo_sonno = 0;
     }
     w(0x6B, 0x00); w(0x6C, 0x00);      /* sveglia, tutti gli assi */
     w(0x1A, 0x03);                      /* DLPF 44 Hz */
@@ -457,10 +479,10 @@ void logger02_imu_stato(char *json, size_t n)
     else snprintf(bv, sizeof(bv), "\"non collegata\"");
     snprintf(json, n, "{\"campioni\":%lu,\"errori\":%lu,\"acc_g\":[%.3f,%.3f,%.3f],\"gyro_dps\":[%.2f,%.2f,%.2f],"
              "\"fermo_s\":%lld,\"spegne_dopo_s\":%d,\"batteria_v\":%s,\"batt_media_v\":%.2f,\"led\":\"%s\","
-             "\"protezione_3v\":\"spenta (fermata da Daniele)\",\"calib_resta_s\":%d,\"ultima_carica\":\"%s\"}",
+             "\"protezione_3v\":\"spenta (fermata da Daniele)\",\"calib_resta_s\":%d,\"ultima_carica\":\"%s\",\"in_carica\":\"%s\"}",
              (unsigned long)s_campioni, (unsigned long)s_errori, s_ax, s_ay, s_az, s_gx, s_gy, s_gz,
              (long long)fermo, FERMO_S, bv, logger02_batteria_media_v(), logger02_led_stato(), logger02_calib_resta_s(),
-             logger02_carica_json());
+             logger02_carica_json(), logger02_carica_desta_nome());
 }
 
 /* arma il motion interrupt come imu_wake.py "arma" (taratura di stamattina) */
@@ -493,15 +515,24 @@ void logger02_dormi(const char *motivo)
     for (int i = 0; i < 600 && logger02_sd_formatto(); i++) vTaskDelay(pdMS_TO_TICKS(100));   /* 26/11: mai a meta' formato */
     ESP_LOGW(TAG, "deep sleep: %s", motivo);
     bool a = logger02_ruolo()->is_a;
+    PASSO(1);
     if (a) logger02_link_invia("Z");                 /* prima la B */
+    PASSO(2);
     guardia_sonno_arma();                            /* 27/11: se qualcosa qui sotto si appende, fra 20 s si dorme lo stesso */
+    PASSO(3);
     logger02_rec_stop();
+    PASSO(4);
     chiudi_csv_imu();
+    PASSO(5);
     logger02_ruota_chiudi();                         /* il BLE muore col C6 in reset: basta chiudere il file */
+    PASSO(6);
     logger02_salute_chiudi();
+    PASSO(7);
     aspetta_scarichi();
 
+    PASSO(8);
     logger02_rec_standby();                          /* camera in standby */
+    PASSO(9);
     logger02_led_spegni();                           /* LED batteria: uscite basse, in sonno pin liberi */
     /* tutto quello che non serve per svegliarsi: spento e tenuto spento durante il deep sleep */
     const struct { int pin, livello; } off[] = {
@@ -510,6 +541,7 @@ void logger02_dormi(const char *motivo)
         {L02_PIN_ETH_RST, 0},    /* PHY Ethernet in reset */
         {L02_PIN_PA, 0},         /* amplificatore audio spento */
     };
+    PASSO(10);
     for (size_t i = 0; i < sizeof(off) / sizeof(off[0]); i++) {
         gpio_set_direction(off[i].pin, GPIO_MODE_OUTPUT);
         gpio_set_level(off[i].pin, off[i].livello);
@@ -517,15 +549,18 @@ void logger02_dormi(const char *motivo)
     }
 
     if (a) {
+        PASSO(11);
         if (!arma_imu()) {
             ESP_LOGW(TAG, "la bici si muove allo spegnimento: resto acceso");
             esp_restart();
         }
         s_imu_armata = true;
+        PASSO(12);
         gpio_set_level(L02_PIN_WAKE, 0);
         rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
         esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_IMU_INT, ESP_EXT1_WAKEUP_ANY_HIGH);
         if (g_dormi_prova_s) esp_sleep_enable_timer_wakeup((uint64_t)g_dormi_prova_s * 1000000ULL);
+        PASSO(13);
         logger02_carica_arma_sonno();                /* 02/12: risveglio a tempo per vedere la carica (logger02_carica.c) */
     } else {
         rtc_gpio_pulldown_en(L02_PIN_WAKE);
@@ -534,5 +569,6 @@ void logger02_dormi(const char *motivo)
             vTaskDelay(pdMS_TO_TICKS(50));           /* aspetta che la A abbassi WAKE (max 10 s) */
         }
     }
+    PASSO(14);
     esp_deep_sleep_start();
 }

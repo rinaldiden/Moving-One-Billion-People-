@@ -35,12 +35,12 @@ int main(void){
       chk("3,29/3,31 alternati: nessun cambio", cambi==0, true); }
     /* respiro */
     chk("respiro: buio a inizio", l02_led_respiro(0) < 0.001f, true);
-    chk("respiro: pieno a meta' (4 s)", fabsf(l02_led_respiro(L02_LED_RESPIRO_MS/2)-1.0f) < 0.001f, true);
-    chk("respiro: buio a fine (8 s = 0)", l02_led_respiro(L02_LED_RESPIRO_MS) < 0.001f, true);
-    chk("respiro: simmetrico (2 s = 6 s)", fabsf(l02_led_respiro(2000)-l02_led_respiro(6000)) < 0.001f, true);
+    chk("respiro: pieno a meta'", fabsf(l02_led_respiro(L02_LED_RESPIRO_MS/2)-1.0f) < 0.001f, true);
+    chk("respiro: buio a fine (un respiro intero = 0)", l02_led_respiro(L02_LED_RESPIRO_MS) < 0.001f, true);
+    chk("respiro: simmetrico (1/4 = 3/4)", fabsf(l02_led_respiro(L02_LED_RESPIRO_MS/4)-l02_led_respiro(L02_LED_RESPIRO_MS*3/4)) < 0.001f, true);
     { int sale = 1; float p = -1; for (uint32_t t = 0; t <= L02_LED_RESPIRO_MS/2; t += 20) { float b = l02_led_respiro(t); if (b < p - 1e-6f) sale = 0; p = b; }
       chk("respiro: sale senza scatti fino a meta'", sale, true); }
-    chk("respiro: piano all'inizio (a 1 s sotto il 15%)", l02_led_respiro(1000) < 0.15f, true);
+    chk("respiro: piano all'inizio (a 1/8 sotto il 15%)", l02_led_respiro(L02_LED_RESPIRO_MS/8) < 0.15f, true);   /* 01/12: 5 s, prima 8 */
     /* colori */
     { float c[3]; l02_led_rgb(V, 1.0f, c); chk("verde: solo G, al massimo", c[0]==0 && c[2]==0 && fabsf(c[1]-L02_LED_MAX)<1e-6f, true); }
     { float c[3]; l02_led_rgb(A, 1.0f, c); chk("arancione: R pieno + un quarto di G", c[0]>c[1] && c[1]>0 && c[2]==0, true); }
