@@ -2,10 +2,13 @@
  * Tre canali LEDC (timer 3, canali 5-7: lontani da quelli che userebbe l'XCLK di una camera SPI, qui non usata),
  * 4 kHz 13 bit, aggiornati a 50 Hz. Pin in logger02.h (L02_PIN_LED_*), cablaggio in ../../logger/hw3/PIN_logger002.md.
  * Tensione: logger02_batteria_media_v() (vera, tarata 1,025*lettura+0,01, media mobile delle ultime 5 letture, 1 al secondo).
- * Sonno: logger02_led_spegni() da spegni_periferiche(); in deep sleep i pin tornano liberi = LED spento, zero consumo. */
+ * Sonno: logger02_led_spegni() da spegni_periferiche(); poi logger02_led_tieni_spento(): pin a massa e TENUTI (02/12, Daniele:
+ * «il rosso che vedo dal led quando e' in sleep perche'? deve essere spento»: lasciati liberi in deep sleep il GPIO33 del
+ * rosso non stava a zero e il LED restava rosso). Si liberano solo in logger02_led_start(). */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/ledc.h"
+#include "driver/gpio.h"
 #include "esp_timer.h"
 #include "esp_log.h"
 #include "logger02.h"
@@ -50,6 +53,7 @@ static void led_task(void *arg)
 void logger02_led_start(void)
 {
     if (!logger02_ruolo()->is_a || s_acceso) return;
+    for (int k = 0; k < 3; k++) gpio_hold_dis(s_pin[k]);   /* tenuti a massa dal sonno */
     ledc_timer_config_t tc = {.speed_mode = LED_MODO, .duty_resolution = LED_BIT, .timer_num = LED_TIMER,
                               .freq_hz = 4000, .clk_cfg = LEDC_AUTO_CLK};
     if (ledc_timer_config(&tc) != ESP_OK) { ESP_LOGW(TAG, "timer LEDC non configurato: LED spento"); return; }
@@ -70,6 +74,19 @@ void logger02_led_spegni(void)
     s_acceso = false;
     for (int k = 0; k < 3; k++) ledc_stop(LED_MODO, s_ch[k], 0);   /* uscita bassa = LED spento */
     s_colore = L02_LED_SPENTO;
+}
+
+void logger02_led_tieni_spento(void)
+{
+    if (!logger02_ruolo()->is_a) return;
+    for (int k = 0; k < 3; k++) {
+        gpio_hold_dis(s_pin[k]);
+        gpio_config_t c = {.pin_bit_mask = 1ULL << s_pin[k], .mode = GPIO_MODE_OUTPUT, .pull_up_en = 0, .pull_down_en = 1,
+                           .intr_type = GPIO_INTR_DISABLE};   /* GPIO normale (stacca il segnale LEDC), a massa */
+        gpio_config(&c);
+        gpio_set_level(s_pin[k], 0);
+        gpio_hold_en(s_pin[k]);
+    }
 }
 
 const char *logger02_led_stato(void)
