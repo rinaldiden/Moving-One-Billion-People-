@@ -1,9 +1,9 @@
 """stati.py — la STATE MACHINE della policy, RIDOTTA AL FRENO (Daniele 02/12: "così va bene"). 4 stati:
 
   NORMALE    strada libera
-  CAUTO      poca confidenza / corridoio perso / angolo cieco (auto o muro alto di lato: regola 5, si rallenta, non ci si
-             ferma; banco 02/12: senza, il bambino che sbuca dall'auto viene urtato), rischio medio (TTC + classe),
-             ostacolo confermato nel corridoio entro 2x lo spazio di frenata (decelerazione preventiva)
+  CAUTO      solo regola 5: poca confidenza / corridoio perso / angolo cieco (auto o muro alto di lato: si rallenta, non ci
+             si ferma; banco 02/12: senza, il bambino che sbuca dall'auto viene urtato). Rischio medio e ostacolo lontano
+             (decelerazione preventiva) = speed policy rimandata: solo registrati in 'ombra' (redteam 02/12)
   STOP       ostacolo confermato entro lo spazio di FRENATA (dolce), o persona/veicolo/bici che con la previsione a 2 s
              taglia la traiettoria, o passaggio piu' stretto della bici confermato (corridoio che si stringe); da fermi
              davanti all'ostacolo si tiene (per TENERE un ostacolo fermo non serve che si avvicini)
@@ -67,7 +67,9 @@ class Policy:
         extra = Q["cuscinetto_extra_m"] if self.f["bassa_conf"] else 0.0
 
         crit = sc["critico"]
-        vr = R.v_rel(crit, v) if crit else v
+        # un ostacolo FERMO si avvicina alla nostra velocita' (ruota): la vc della stereo a 16 m e' rumorosa (4,8 m/s a 3,3 m/s,
+        # banco 40 semi 02/12) e gonfiava lo spazio di frenata -> STOP troppo presto, rilascio, ripartenza
+        vr = v if (crit is None or crit["cat"].upper() in FERMI) else R.v_rel(crit, v)
         se, sf = R.spazio(vr, pr["emergenza"], extra), R.spazio(vr, pr["frenata"], extra)
         tenere = self.stato in ("STOP", "EMERGENZA")
         conf_e = crit is not None and self.conta(crit, K["eta_min_emergenza_s"], v, tenere)
@@ -89,9 +91,13 @@ class Policy:
             prop, motivo = "EMERGENZA", f"{crit['cat']} nel corridoio a {crit['d']:.2f} m < spazio emergenza {se:.2f}"
         elif conf_f and crit["dentro"] and vr >= P["v_min_ms"] and crit["d"] < sf:
             prop, motivo = "STOP", f"{crit['cat']} nel corridoio a {crit['d']:.2f} m < spazio frenata {sf:.2f}"
-        elif conf_f and crit["cat"] in ("vulnerabile", "veicolo", "bici") and crit["collide"] and not crit["dentro"] \
-                and crit["t_coll"] is not None and crit["t_coll"] * max(v, 0.3) < sf + P["previsione"]["cuscinetto_m"]:
-            prop, motivo = "STOP", f"{crit['cat']} taglia la traiettoria fra {crit['t_coll']:.1f} s"
+        elif conf_f and crit["cat"] in ("vulnerabile", "veicolo", "bici") and crit["collide"] and not crit["dentro"]:
+            # regola 2: collisione prevista entro l'orizzonte (2 s) con chi si muove -> ci si ferma subito (banco 40 semi 02/12:
+            # aspettando che il punto d'incontro entrasse nello spazio di frenata la persona da destra veniva urtata 6/40)
+            # persona/bambino/animale: frenata d'EMERGENZA (Daniele 01/12: decelerazione piu' aggressiva; banco 40 semi: con la
+            # dolce, fra tempo morto del freno e 3 m/s, la persona da destra veniva urtata)
+            prop = "EMERGENZA" if crit["cat"] == "vulnerabile" else "STOP"
+            motivo = f"{crit['cat']} taglia la traiettoria fra {crit['t_coll']:.1f} s"
             regole.append("previsione_collisione")
         elif troppo_stretto and vr >= P["v_min_ms"]:
             prop, motivo = "STOP", f"passaggio {sc['larghezza']:.2f} m piu' stretto della bici"
@@ -102,14 +108,17 @@ class Policy:
             prop, motivo = "STOP", ("fermo davanti a " + (f"{vicini[0]['cat']} a {vicini[0]['d']:.2f} m" if vicini else "passaggio stretto") + ": tengo")
             regole.append("tieni_fermo")
         else:
-            cause = [k for k in ("rischio", "bassa_conf", "lontano") if self.f[k]]
+            # CAUTO solo regola 5 (redteam 02/12: "rischio medio" e "ostacolo lontano" = speed policy rimandata, frenavano
+            # dolce sopra 7,9 km/h quasi sempre in citta'); restano calcolati e registrati in 'ombra'
+            cause = [k for k in ("bassa_conf",) if self.f[k]]
             if sc["cieco"]:
                 cause.append("cieco")
             if sc.get("angolo_cieco"):              # regola 5: auto/muro alto di lato vicino = visibilita' scarsa -> rallenta
                 cause.append("angolo_cieco")
             if cause:
                 prop, motivo = "CAUTO", "+".join(cause)
-        regole += [k for k in ("rischio", "bassa_conf", "lontano") if self.f[k]]
+        regole += [k for k in ("bassa_conf",) if self.f[k]]
+        ombra += [k for k in ("rischio", "lontano") if self.f[k]]
 
         self._transizione(t, prop, motivo)
         if self.stato in ("STOP", "EMERGENZA"):
@@ -124,9 +133,14 @@ class Policy:
         self.motivo = motivo
         if self.t_entrata is None:
             self.t_entrata = t
-        if prop == cur:
+        if prop == cur or (RANGO[prop] >= 2 and RANGO[cur] >= 2):
+            # STOP proposto mentre si e' in EMERGENZA (o viceversa) = la condizione d'intervento c'e' ancora: rinfresca il
+            # rilascio (redteam 02/12: senza, un fotogramma vuoto da fermi in EMERGENZA faceva ripartire e urtare)
             self.t_cond = t
-            return
+            if prop == cur or RANGO[prop] < RANGO[cur]:
+                if prop != cur:
+                    self.motivo = f"tengo {cur} ({motivo})"
+                return
         perm = t - self.t_entrata >= self.P["stati"][cur]["permanenza_min_s"]
         rilascio = self.t_cond is None or t - self.t_cond >= self.P["conferma"]["rilascio_s"]
         if RANGO[prop] > RANGO[cur] or (perm and rilascio):
@@ -138,7 +152,7 @@ class Policy:
     def _uscita(self, t, dt, sc, crit, vr, se, sf, regole, ombra):
         P, pr, Rt = self.P, self.P["profili"], self.P["rate"]
         st = self.stato
-        vmax = min(P["stati"][st]["v_max_ms"], R.interp(P["rischio"]["v_max_per_rischio"], sc["rischio_max"]))
+        vmax = P["stati"][st]["v_max_ms"]                  # niente v massima dal rischio: speed policy rimandata (TODO)
         if self.f["bassa_conf"] or sc["cieco"]:
             vmax = min(vmax, P["stati"]["CAUTO"]["v_max_ms"]) * P["confidenza"]["fattore_v"]
         if sc.get("angolo_cieco"):
@@ -147,6 +161,8 @@ class Policy:
         if st == "EMERGENZA":
             v_ob = 0.0
             a = R.decel_per_fermarsi(vr, crit["d"], pr["emergenza"]) if crit else pr["emergenza"]["a"]
+            if crit is not None and crit["collide"] and not crit["dentro"]:
+                a = pr["emergenza"]["amax"]                # chi taglia la strada: il punto d'incontro e' piu' vicino di d
         elif st == "STOP":
             v_ob = 0.0
             a = R.decel_per_fermarsi(vr, crit["d"], pr["frenata"]) if crit else pr["frenata"]["a"]

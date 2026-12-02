@@ -186,7 +186,7 @@ def corri(sc, tipo, P, seme, sterzo=False, traccia=False):
                 fermo_linea = True
         if urtato is None and investito is None:
             u = urto(sc, t, s, x)
-            if u and v > 0.1:
+            if u and v > 0.01:                           # redteam 02/12: anche l'urto lentissimo e' un urto (prima 0,1 m/s)
                 urtato = f"{u} a t={t:.2f} s, v={v:.2f} m/s"
             elif u:
                 investito = f"{u} ci viene addosso da fermi a t={t:.2f} s"     # la bici era ferma: non e' un nostro urto
@@ -213,7 +213,7 @@ def corri(sc, tipo, P, seme, sterzo=False, traccia=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", action="append")
-    ap.add_argument("--semi", type=int, default=5)
+    ap.add_argument("--semi", type=int, default=40)       # redteam 02/12: con 5 semi le ripartenze non si vedevano
     ap.add_argument("--sterzo", action="store_true", help="applica lo sterzo_bias della policy (in strada NON si comanda)")
     ap.add_argument("--solo", choices=["policy", "avoid"])
     ap.add_argument("--traccia", action="store_true")
