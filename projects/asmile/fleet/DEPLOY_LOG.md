@@ -44,3 +44,4 @@
 - 2026-12-02 10:55 001: giro 02/12 in ombra: avoid+piccolino+policy ombra, registratore inline; 4.4 Hz 
 - 2026-12-02 12:15 001: sensor_hub: nome file unico (no sovrascrittura con orologio finto) 
 - 2026-12-02 16:11 001: rimontaggio 02/12: calib = ritocco R (dy 0), montaggio h 0,821 pitch +0,85, pitch dal file di montaggio in seg_ombra e piano fisso avoid, corridoio seg_ombra 15 m; .bak_20261202m; solo servizi in ombra pi/autonomous/montaggio.py pi/autonomous/seg_ombra/servizio.py pi/autonomous/avoid_collision/percezione.py pi/autonomous/avoid_collision/decisione.py config/avoid_collision_001.json config/montaggio_camera_001.json logger/depth/calib_asmile-001.json
+- 2026-12-02 16:34 001: calib col metro (rotazione orizzontale -0,448), montaggio -1,03/0,821 logger/depth/calib_asmile-001.json config/montaggio_camera_001.json
