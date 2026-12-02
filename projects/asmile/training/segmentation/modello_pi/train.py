@@ -35,8 +35,10 @@ RARE = {"stop line", "arrow road marking", "road marking", "strisce", "cordolo",
 PESI_IMAGENET = os.path.expanduser("~/.asmile_seg_models/pretrained_imagenet/DDRNet23s_imagenet.pth")
 
 
-def carica_indice(min_strada):
+def carica_indice(min_strada, righe=0):
     idx = [json.loads(l) for l in open(os.path.join(D, "sam3_index.jsonl"))]
+    if righe:                                   # indice CONGELATO: solo le prime N righe (confronti fra allenamenti mentre
+        idx = idx[:righe]                       # etichetta_sam3 aggiunge fotogrammi nuovi in coda)
     if os.path.exists(os.path.join(D, "sam3_index_extra.jsonl")):      # fotogrammi stop in piu' (aggiungi_stop.py)
         idx += [json.loads(l) for l in open(os.path.join(D, "sam3_index_extra.jsonl"))]
     seen, out = set(), []
@@ -155,10 +157,12 @@ def main():
                     help="frazione in piu' del train presa dalle immagini INTERNET convertite: solo train, mai val/prova")
     ap.add_argument("--solo-internet", action="store_true",
                     help="PRE-ALLENAMENTO: il train sono SOLO le immagini internet (val e prova restano le nostre sessioni)")
+    ap.add_argument("--indice-righe", type=int, default=0,
+                    help="usa solo le prime N righe di sam3_index.jsonl (0 = tutte): stesso dato per allenamenti da confrontare")
     a = ap.parse_args()
     torch.manual_seed(0); random.seed(0); np.random.seed(0)
     metriche.PILA = a.pila3
-    idx, rows = carica_indice(a.min_strada)
+    idx, rows = carica_indice(a.min_strada, a.indice_righe)
     if a.solo_unita:
         rows = [r for r in rows if r["unita"] == a.solo_unita]
     if os.path.exists(SPLIT):
