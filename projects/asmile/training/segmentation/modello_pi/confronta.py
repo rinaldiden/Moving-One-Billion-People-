@@ -5,11 +5,13 @@ split.json, mai viste in allenamento). Daniele 01/12: il modello si aggiorna coi
 Verdetto:
   MEGLIO / UGUALE -> si puo' esportare e provare sul Pi (la prova su strada la decide Daniele);
   PEGGIO          -> se la media delle 12 macro cala di piu' di 0,02, o una macro che conta per frenare
-                     (persona, linea_stop, ostacolo, strada, veicolo, marciapiede_cordolo) cala di piu' di 0,03.
+                     (persona, linea_stop, ostacolo, strada, veicolo, marciapiede_cordolo) cala di piu' di 0,03,
+                     o cala di piu' di 0,03 il richiamo del pericolo nel corridoio / degli stop di Daniele (metriche_sicurezza.py).
 Scrive <nuovo>/confronto.json. Codice di uscita 0 = MEGLIO/UGUALE, 1 = PEGGIO.
 Uso: confronta.py <run_in_uso> <run_nuovo>     (cartelle in ~/.asmile_seg_models/pi/runs/)
 """
 import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 CONTANO = ("persona", "linea_stop", "ostacolo", "strada", "veicolo", "marciapiede_cordolo")
 TOL_MEDIA, TOL_MACRO = 0.02, 0.03
@@ -34,6 +36,20 @@ def main():
         righe.append((m, va, vb, d))
         if m in CONTANO and d is not None and d < -TOL_MACRO:
             peggio.append(f"{m} {va:.3f} -> {vb:.3f}")
+    # misure di sicurezza (metriche_sicurezza.py, 02/12): richiamo del pericolo nel corridoio sul test fisso e sugli eventi veri
+    try:
+        import metriche_sicurezza as MS
+        sa = json.load(open(os.path.join(vecchio, "sicurezza.json"))) if os.path.exists(os.path.join(vecchio, "sicurezza.json")) else MS.valuta(vecchio)
+        sb = MS.valuta(nuovo)
+        for nome, ka, kb in (("richiamo pericolo nel corridoio (test fisso)", sa["fotogramma_pericolo_corridoio"]["richiamo"], sb["fotogramma_pericolo_corridoio"]["richiamo"]),
+                             ("stop di Daniele visti", sa.get("eventi_veri", {}).get("stop_daniele", {}).get("visti"), sb.get("eventi_veri", {}).get("stop_daniele", {}).get("visti"))):
+            print(f"{nome:44s} {ka}  ->  {kb}")
+            if ka is not None and kb is not None and kb < ka - TOL_MACRO:
+                peggio.append(f"{nome} {ka} -> {kb}")
+        fa, fb = sa["fotogramma_pericolo_corridoio"]["falsi_allarmi"], sb["fotogramma_pericolo_corridoio"]["falsi_allarmi"]
+        print(f"{'falsi allarmi nel corridoio (test fisso)':44s} {fa}  ->  {fb}")
+    except Exception as e:
+        print("misure di sicurezza non calcolate:", e)
     verdetto = "PEGGIO" if peggio else ("MEGLIO" if b["media"] > a["media"] + 0.005 else "UGUALE")
     f = lambda v: "  -  " if v is None else f"{v:.3f}"
     print(f"{'macro':22s} {'in uso':>7s} {'nuovo':>7s}  diff")
