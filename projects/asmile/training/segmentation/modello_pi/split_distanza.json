@@ -5,7 +5,9 @@
   "session_20261201_145249",
   "session_20261201_151327",
   "session_20261201_152609",
-  "session_20261201_211547"
+  "session_20261201_211547",
+  "session_20261201_215258_fe73ac28",
+  "session_20261202_154400"
  ],
  "val": [
   "session_20261129_171222",
@@ -14,9 +16,11 @@
  "train": [
   "session_20261030_180022",
   "session_20261030_180023",
+  "session_20261030_180024_c6c92fb4",
   "session_20261030_180024_eb45c3fe",
   "session_20261030_180024",
   "session_20261030_180025_f8f72c22",
+  "session_20261030_180026",
   "session_20261030_180029_c8e175c6",
   "session_20261030_180041",
   "session_20261030_180042",
@@ -27,6 +31,13 @@
   "session_20261130_113232",
   "session_20261130_143413",
   "session_20261130_143711",
+  "session_20261202_105459",
+  "session_20261202_113802",
+  "session_20261202_115849",
+  "session_20261202_144304"
+ ],
+ "regola": "sessioni intere; prova = 01/12 + prova della segmentazione; val = 29/11",
+ "scartate_sfasate": [
   "session_20261130_155957_39ae9434",
   "session_20261130_155957_39cced83",
   "session_20261130_155957_9e785f35",
@@ -34,5 +45,5 @@
   "session_20261130_155957",
   "session_20261130_163106"
  ],
- "regola": "sessioni intere; prova = 01/12 + prova della segmentazione; val = 29/11"
+ "regola_scartate": "03/12: nei file registrati la camera destra e' partita 1 fotogramma prima (sensor_ts L-R = 66 ms): accoppiate per indice danno stereo sbagliata in moto. Fuori finche' le coppie non si fanno per sensor_ts."
 }
