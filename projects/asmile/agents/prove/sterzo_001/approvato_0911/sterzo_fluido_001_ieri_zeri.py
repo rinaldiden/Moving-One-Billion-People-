@@ -23,7 +23,7 @@ Modi:
                                    <= imax (max 30). Soft-start 1 s. Si sgancia se spostato > 10 deg o dopo --durata.
 STOP immediato (corrente 0): verso sbagliato >= 10 count (vai), velocita' > 30 deg/s (media 0.3 s), limiti software
 a 190 count dai finecorsa della calib nuova (2026-11-12, encoder rimontato) - oltre si puo' solo rientrare -, mai entro
-60 count dai finecorsa veri, |i_motor| > imax + 2 A, encoder vecchio > 100 ms, VESC muto, bici in movimento, stallo, timeout,
+60 count dai finecorsa veri, |i_motor| o comando > 60 A (STACCO_A, subito), encoder vecchio > 100 ms, VESC muto, bici in movimento, timeout,
 surriscaldamento (tieni: > 8 s cumulati sopra 20 A), Ctrl-C, SIGTERM, SIGHUP (SSH caduto).
 Il VESC ha anche il suo timeout UART (app_conf timeout_msec, default 1000 ms): se il Pi muore, corrente 0.
 
@@ -58,7 +58,8 @@ TEL = {"t_fet": 0.0, "t_mot": 0.0, "i_batt": 0.0, "v_batt": 0.0, "id": 0.0, "iq"
 HZ = 400                        # comandi al secondo (2.5 ms) — Daniele 2026-11-09: "così è perfetto" a 400 Hz, 15 deg/s
 VEL_MAX_DEG_S = 45.0          # stop DURO di sicurezza (era 30: scattava al rilascio dopo uno strappo, ora c'e' l'anti-strappo)
 STRAPPO_DEG_S = 8.0           # deg/s oltre il riferimento = manubrio che si e' sbloccato -> spinta accumulata a zero
-TETTO_S = 0.5                 # s al tetto di corrente -> stop (Daniele 13/11: stacca se arriva ai 60 A, niente stallo che scalda)
+STACCO_A = 60.0               # A (Daniele 03/12): SOPRA 60 A di fase si stacca SUBITO; SOTTO 60 A la corrente non stacca MAI
+                              # (prima: 0,5 s al tetto, stallo 1,5 s al tetto, imax+2 A). Ripresa/frenata allo stacco: da decidere
 WRONG_COUNTS = 10
 
 # --- guadagni (in unita' di MANUBRIO: deg, deg/s; corrente in A che spinge l'encoder in SU) ---
@@ -307,7 +308,7 @@ def main(argv=None):
             if abs(rate_safe) > vel_stop: reason = f"troppo veloce {rate_safe:+.0f} deg/s"; break
             if not hard_lo <= p <= hard_hi: reason = f"vicino al finecorsa vero: {p}"; break
             if (p < lo and i_cmd < 0) or (p > hi and i_cmd > 0): reason = f"limite software {p} (spinta verso l'esterno)"; break
-            if abs(i_mot) > imax + 2.0: reason = f"corrente {i_mot:.1f} A"; break
+            if abs(i_mot) > STACCO_A: reason = f"corrente {i_mot:.1f} A > {STACCO_A:.0f} A: stacco subito (Daniele 03/12)"; break
             # temperature (aggiunto 2026-11-11, solo arresto: il controllo resta quello di ieri). NTC 10k motore dal connettore hall
             if TEL["t_mot"] > T_MOT_STOP or TEL["t_fet"] > T_FET_STOP: reason = f"CALDO: motore {TEL['t_mot']:.1f} C, VESC {TEL['t_fet']:.1f} C"; break
             if TEL["t_fet"] > 0 and TEL["t_mot"] < -20: reason = f"sonda motore scollegata? ({TEL['t_mot']:.1f} C)"; break
@@ -319,12 +320,10 @@ def main(argv=None):
                 if t_arr and ((abs(tgt - p) < 46 and abs(v) < V_FERMO) or tc - t_arr > 0.8):
                     print(f"ARRIVATO pos={p} err={(tgt - p) * DEG:+.2f} deg in {tc - t0:.1f} s: corrente rilasciata"); break
                 if (tgt - p) * d < -20: print(f"superato di {(p - tgt) * d * DEG:.2f} deg: mollo"); break
-                if abs(i_cmd) >= 0.98 * cap: t_tetto = t_tetto or tc
-                else: t_tetto = None
-                if t_tetto and tc - t_tetto > TETTO_S: reason = f"AL TETTO di corrente {i_cmd:.1f} A per {TETTO_S} s: mollo (Daniele 13/11)"; break
+                if abs(i_cmd) >= STACCO_A: reason = f"comando {i_cmd:.1f} A al tetto di {STACCO_A:.0f} A: stacco subito (Daniele 03/12)"; break
                 stuck = abs(v) < V_FERMO and abs(i_cmd) >= 0.95 * cap          # stallo solo AL TETTO di corrente
                 t_stallo = (t_stallo or tc) if stuck else None
-                if t_stallo and tc - t_stallo > 1.5: reason = f"STALLO a {i_cmd:.1f} A"; break
+                # 03/12 (Daniele: "sotto i 60 A non stacchi mai"): niente stop di stallo sotto 60 A; restano temperatura e timeout
             else:
                 if tc - t0 > a.durata: print(f"tieni: fine durata {a.durata:.0f} s"); break
                 if abs(lag) > SGANCIO_H: reason = f"spostato di {lag:+.1f} deg (> {SGANCIO_H}): mollo"; break
