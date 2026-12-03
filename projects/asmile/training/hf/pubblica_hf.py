@@ -17,7 +17,7 @@ PI = os.path.expanduser("~/.asmile_seg_models/pi")
 REPO_M = REPO_D = "rinaldiden/asmile"   # repository unico
 
 MODELLI = ["asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "asmile_seg_ddrnet23slim_512x288_61cl_round2_fp32.onnx",
-           "asmile_seg_ddrnet23slim_512x288_61cl_distanza_B4_int8.onnx", "asmile_piccolino_stereo_leggero.onnx",
+           "asmile_seg_ddrnet23slim_512x288_61cl_distanza_B4_int8.onnx", "asmile_piccolino_stereo_leggero.onnx", "asmile_piccolino_stereo_fine4.onnx",
            "asmile_piccolino_stereo_A.onnx"]
 CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modello_pi/*.json", "training/segmentation/modello_pi/*.sh",
           "training/segmentation/internet/*.py", "training/segmentation/internet/*.json", "training/segmentation/dataset_corridoio/*.py",
