@@ -24,6 +24,7 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
           "training/depth/esame_metro.py", "training/depth/stima_montaggio.py", "training/depth/allineamento_stereo.py",
           "training/depth/ritocca_rettifica.py", "training/depth/taratura_metro_001_20261202.py",
           "training/virtuale/video_piccolino.py", "training/virtuale/confronto_piccolino.py",
+          "pi/autonomous/asmile/*.py", "config/asmile_001.json", "deploy/deploy_asmile_001_20261203.sh",
           "pi/autonomous/piccolino/*.py", "pi/autonomous/montaggio.py", "pi/autonomous/seg_ombra/servizio.py",
           "config/montaggio_camera_001.json", "config/epoche_camera_001.json", "config/avoid_collision_001.json",
           "config/soglie_attuazione_001.json", "config/policy_001.json", "logger/depth/calib_asmile-001.json",

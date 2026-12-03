@@ -47,6 +47,10 @@ while true; do
     corrente="$s"
     if [ -n "$s" ] && [ $riavvii -ge 10 ]; then
       [ -z "$avvisato" ] && log "STOP: 10 riavvii su $(basename $s), non rilancio piu' su questa sessione"; avvisato=1
+    elif [ -n "$s" ] && [ -e /data/asmile_bordo ]; then
+      # 03/12 (Daniele): con /data/asmile_bordo la sessione la registra e la guarda ASMILE stesso (pi/autonomous/asmile, camere
+      # dirette, depth stereo + segmentazione + guida in un processo): avoid e seg_ombra a parte NON partono (doppio carico)
+      log "sessione $(basename $s): la guarda Asmile (/data/asmile_bordo), niente avoid/seg_ombra"
     elif [ -n "$s" ]; then
       avvisato=""
       log "sessione $(basename $s): parto avoid + seg_ombra (ombra)"

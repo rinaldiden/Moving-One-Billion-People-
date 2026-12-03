@@ -1,0 +1,17 @@
+{
+ "_cosa": "MANIFESTO di Asmile su #001 (03/12): quali pacchetti, quali modelli e versioni, che ritmi. Si aggiorna un pacchetto (o il suo modello) cambiando qui: e' l'unita' degli aggiornamenti, anche OTA. Il software: pi/autonomous/asmile/.",
+ "unita": "asmile-001",
+ "calib": "logger/depth/calib_asmile-001.json",
+ "montaggio": "config/montaggio_camera_001.json",
+ "limiti_sterzo": "fleet/001/data/steering_limits_asmile-001.json",
+ "cartella_modelli": "/data/asmile/modelli",
+ "registro": "/data/logging/asmile",
+ "pacchetti": {
+  "camere": {"fps": 15, "bitrate": 5000000, "esposizione": "corta"},
+  "depth": {"modello": "asmile_piccolino_stereo_fine4.onnx", "versione_modello": "fine4-20261203", "esame_metro_rms_pct": 1.9,
+            "hz": 15, "thread": 2},
+  "segmentazione": {"modello": "asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "versione_modello": "round2-20261201",
+                    "hz": 3, "thread": 2},
+  "guida": {"corridoio_m": 1.3, "z_max_m": 15, "comanda": false}
+ }
+}
