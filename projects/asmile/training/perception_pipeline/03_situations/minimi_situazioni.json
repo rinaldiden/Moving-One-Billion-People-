@@ -1,0 +1,37 @@
+{
+  "_nota": "MINIMI DICHIARATI PRIMA DI CONTARE (03/12/2026, asmile-seg-situation). Sono un giudizio di mestiere, non una curva di apprendimento misurata: Daniele puo' alzarli o abbassarli e il registro si ricalcola. Un episodio conta SOLO se solido (confidenza >= 0.6) e di un'unita' che alimenta Asmile (#001 e logger; asmile2 e' storico, non conta). Perche' questi numeri: (1) episodi: l'allievo del Pi impara situazione->risposta, con meno di ~3 esempi per sessione si memorizza il posto, non la situazione; (2) sessioni: >=5 posti/giri diversi per non imparare un luogo; (3) giorni: >=3 giorni per variare luce, meteo, traffico; (4) condizioni: per le situazioni di sicurezza serve anche poca luce (sera/alba) e due fasce di velocita', perche' lo spazio di arresto cambia col quadrato della velocita'.",
+  "soglia_solido": 0.6,
+  "velocita_lenta_kmh_sotto": 8,
+  "luce": "giorno se luminosita' media del video >= 45 (soglia del maestro) oppure ora fra 07:30 e 16:50; altrimenti poca_luce; sconosciuta se manca entrambi",
+  "situazioni": {
+    "pedone_vicino":      {"priorita": 1, "episodi": 15, "sessioni": 5, "giorni": 3, "condizioni": {"luce_giorno": 3, "luce_poca": 3, "v_lenta": 3, "v_veloce": 3}, "criterio": "persona nel corridoio/verso il corridoio, vicina, bici in moto", "perche": "e' la situazione che costa di piu' se sbagliata: serve in tutte le luci e velocita'"},
+    "bici_pedone_gruppo": {"priorita": 1, "episodi": 10, "sessioni": 4, "giorni": 3, "condizioni": {"luce_giorno": 3, "luce_poca": 2}, "criterio": "tre o piu' persone/bici ravvicinate davanti", "perche": "centro e passeggio: velocita' bassa, tanti soggetti insieme"},
+    "stop_richiesto":     {"priorita": 1, "episodi": 15, "sessioni": 5, "giorni": 3, "condizioni": {"luce_giorno": 3, "luce_poca": 3, "v_lenta": 3, "v_veloce": 3}, "criterio": "linea o segnale di stop visto + bici ferma", "perche": "regola che Asmile deve rispettare sempre; la linea dipinta cambia con la luce e col consumo"},
+    "ostacolo_fermo":     {"priorita": 1, "episodi": 15, "sessioni": 5, "giorni": 3, "condizioni": {"luce_giorno": 3, "luce_poca": 3, "v_lenta": 3, "v_veloce": 3}, "criterio": "oggetto/muro/auto ferma nella traiettoria", "perche": "frenare o sterzare in tempo dipende dalla velocita'; gli ostacoli bassi si vedono poco con poca luce"},
+    "passaggio_stretto":  {"priorita": 1, "episodi": 12, "sessioni": 4, "giorni": 3, "condizioni": {"luce_giorno": 3, "luce_poca": 2}, "criterio": "spazio libero poco piu' largo della bici fra due ostacoli", "perche": "e' dove si sbaglia di centimetri; serve vario (paletti, auto, muro, persone)"},
+    "veicolo_in_arrivo":  {"priorita": 1, "episodi": 15, "sessioni": 5, "giorni": 3, "condizioni": {"luce_giorno": 3, "luce_poca": 3, "v_lenta": 3, "v_veloce": 3}, "criterio": "veicolo che si avvicina (da davanti o da incrocio)", "perche": "il margine e' il tempo: due velocita' diverse e anche i fari di sera"},
+    "incrocio":           {"priorita": 1, "episodi": 12, "sessioni": 5, "giorni": 3, "condizioni": {"luce_giorno": 3, "luce_poca": 2}, "criterio": "immissione/incrocio con traffico possibile (anche cieco)", "perche": "visibilita' ridotta: l'errore e' l'incidente peggiore"},
+    "precedenza":         {"priorita": 1, "episodi": 10, "sessioni": 4, "giorni": 3, "condizioni": {"luce_giorno": 3, "luce_poca": 2}, "criterio": "cedere il passo senza stop (segnale o regola)", "perche": "oggi quasi sempre unknown: serve vedere il segnale/la regola e cosa fa Daniele"},
+    "semaforo":           {"priorita": 2, "episodi": 10, "sessioni": 3, "giorni": 2, "condizioni": {"luce_giorno": 3, "luce_poca": 3}, "criterio": "semaforo visto (rosso e verde) e comportamento", "perche": "rosso/verde si distinguono diversamente di giorno e di notte"},
+    "animale":            {"priorita": 2, "episodi": 5, "sessioni": 3, "giorni": 2, "condizioni": {}, "criterio": "cane/gatto/altro animale vicino al corridoio", "perche": "raro per natura: 5 esempi su 3 posti basta per riconoscerlo, non per perfezionare la risposta"},
+    "cordolo_marciapiede":{"priorita": 2, "episodi": 10, "sessioni": 4, "giorni": 2, "condizioni": {"luce_giorno": 3}, "criterio": "bordo/cordolo vicino o nel corridoio, bici vicina al bordo", "perche": "regola di Daniele: sotto il margine dal bordo si frena o si sterza"},
+    "curva":              {"priorita": 3, "episodi": 30, "sessioni": 8, "giorni": 4, "condizioni": {"luce_giorno": 10, "v_lenta": 8, "v_veloce": 8}, "criterio": "sterzata vera: |gyro_z|>22 gradi/s e manubrio >=5 gradi", "perche": "la sterzata e' non lineare e dipende dalla velocita': serve molto e vario"},
+    "veicolo_sorpasso":   {"priorita": 3, "episodi": 10, "sessioni": 4, "giorni": 3, "condizioni": {"luce_giorno": 3}, "criterio": "veicolo che passa vicino di lato", "perche": "serve stabilita', non sterzare verso"},
+    "strada_aperta":      {"priorita": 4, "episodi": 50, "sessioni": 8, "giorni": 4, "condizioni": {"luce_giorno": 10, "luce_poca": 5}, "criterio": "strada libera, bici in moto >=5 km/h per >=5 s", "perche": "e' il caso piu' comune: Asmile deve sapere anche quando NON fare nulla (niente falsi allarmi)"}
+  },
+  "proposte_da_confermare": {
+    "curva_cieca":              {"priorita": 1, "episodi": 8, "sessioni": 3, "giorni": 2, "condizioni": {}, "criterio": "curva senza visuale: si frena per essere certi che non arrivi nessuno", "perche": "parole di Daniele 25/11 (#7, #28): non e' la curva normale, la risposta e' diversa"},
+    "arrivo_destinazione":      {"priorita": 3, "episodi": 8, "sessioni": 3, "giorni": 2, "condizioni": {}, "criterio": "frenata fino a fermarsi perche' si e' arrivati", "perche": "4+ risposte di Daniele 'arrivo a destinazione': NON e' un ostacolo e non va confusa con uno stop"},
+    "veicolo_in_manovra":       {"priorita": 1, "episodi": 8, "sessioni": 3, "giorni": 2, "condizioni": {}, "criterio": "furgone/auto che fa manovra: si lascia spazio", "perche": "Daniele 25/11 #24 e 26/11: ne' 'in arrivo' ne' 'sorpasso'"},
+    "auto_ferma_laterale":      {"priorita": 2, "episodi": 8, "sessioni": 3, "giorni": 2, "condizioni": {}, "criterio": "auto parcheggiata di lato: rallenta e allarga", "perche": "Daniele 25/11 #25: margine laterale, non e' un ostacolo nella traiettoria"},
+    "inversione_marcia":        {"priorita": 3, "episodi": 3, "sessioni": 2, "giorni": 2, "condizioni": {}, "criterio": "strada chiusa/stretta: ci si ferma, si fa manovra e si riparte", "perche": "Daniele 30/11 #13; rara ma la policy non deve restare bloccata"},
+    "persona_al_lavoro_su_strada": {"priorita": 1, "episodi": 5, "sessioni": 3, "giorni": 2, "condizioni": {}, "criterio": "cantiere/persona che lavora in mezzo alla strada con cartello", "perche": "Daniele 30/11: ci si ferma; non e' un pedone qualunque"}
+  },
+  "non_applicabili": {
+    "ferma": "bici immobile: non e' guida (si separa dal training)",
+    "gps_perso": "e' del router, non una situazione di guida",
+    "low_light": "e' una CONDIZIONE, non una situazione: conta come requisito 'luce_poca' sulle altre situazioni e come riga a parte 'condizione_poca_luce'",
+    "unknown": "risposta onesta: si conta e si propone a Daniele, non ha un minimo"
+  },
+  "condizione_poca_luce": {"priorita": 1, "sessioni": 4, "giorni": 2, "secondi_in_moto": 600, "criterio": "sessioni con poca luce con bici in moto", "perche": "OV9281 di sera/alba: l'allievo deve vedere le stesse cose con meno luce"}
+}

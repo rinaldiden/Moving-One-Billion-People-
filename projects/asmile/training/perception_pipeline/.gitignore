@@ -11,3 +11,9 @@ casi_dubbi/resolved/*
 # ...ma tieni i marcatori di cartella e gli eventuali README per-cartella
 !*/.gitkeep
 !*/README.md
+
+# 03/12 registro delle situazioni di guida: piccoli, riassunti, ricostruibili ma utili a Daniele -> su git
+!03_situations/minimi_situazioni.json
+!03_situations/registro_situazioni.jsonl
+!03_situations/episodi_situazioni.jsonl
+!03_situations/VIDEO_DA_FARE.md
