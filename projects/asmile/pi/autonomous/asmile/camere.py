@@ -106,7 +106,10 @@ class Camere:
 
 
 class Replay:
-    """verifica sul Mac: le coppie di una sessione registrata (video + frames_left.csv), una dopo l'altra."""
+    """verifica sul Mac: le coppie di una sessione registrata (video + frames_left/right.csv), una dopo l'altra.
+    03/12: coppie per ORARIO DI SCATTO (sensor_ts_ns), mai per indice: nei file del giro 03/12 la destra e' partita 1
+    fotogramma prima (il fotogramma N sinistro = N+1 destro), il sync degli scatti invece e' a posto (0,03 ms). Come
+    training/virtuale/video_asmile_vede.py. Coppia scartata se i due scatti distano piu' di SYNC_MAX_NS."""
     def __init__(self, sessione, da=0):
         s = sessione.rstrip("/")
         vr, vl = ((s + "_right.h264", s + "_left.h264") if os.path.exists(s + "_right.h264")
@@ -114,17 +117,48 @@ class Replay:
         cmd = lambda v: ["ffmpeg", "-nostdin", "-loglevel", "quiet", "-f", "h264", "-i", v, "-fps_mode", "passthrough",
                          "-pix_fmt", "gray", "-f", "rawvideo", "-"]
         self.p = [subprocess.Popen(cmd(v), stdout=subprocess.PIPE, stdin=subprocess.DEVNULL) for v in (vr, vl)]
-        self.t = [int(l.split(",")[1]) for l in open(os.path.join(s, "frames_left.csv")).read().split("\n")[1:] if l.strip()]
+        leggi = lambda n: [l.split(",") for l in open(os.path.join(s, f"frames_{n}.csv")).read().split("\n")[1:] if l.strip()]
+        FL, FR = leggi("left"), leggi("right")
+        self.t = [int(x[1]) for x in FL]                       # t_ms della sinistra (come prima)
+        tsL = np.array([int(x[2]) for x in FL], np.int64)
+        tsR = np.array([int(x[2]) for x in FR], np.int64)
+        # per ogni fotogramma sinistro k: il destro con lo scatto piu' vicino (cerco in k-3..k+3) e lo scarto in ns
+        self.jR, self.dts = [], []
+        for k in range(len(tsL)):
+            a = max(0, k - 3); w = tsR[a:k + 4]
+            if len(w) == 0:
+                self.jR.append(-1); self.dts.append(1 << 62); continue
+            j = int(np.argmin(np.abs(w - tsL[k]))) + a
+            self.jR.append(j); self.dts.append(int(abs(tsR[j] - tsL[k])))
+        self.corretti = sum(1 for k, j in enumerate(self.jR) if j != k)
+        self.scartati = 0
         self.i, self.da = -1, da
+        self.jr, self.br = -1, None                            # ultimo destro letto (il flusso destro avanza soltanto)
+
+    def _destra(self, j):
+        while self.jr < j:
+            b = self.p[0].stdout.read(W * H)
+            if len(b) < W * H:
+                return None
+            self.jr += 1; self.br = b
+        return self.br if self.jr == j else None               # j gia' passato: coppia persa (non si torna indietro)
 
     def coppia(self, attesa_s=None):
         while True:
-            b = [p.stdout.read(W * H) for p in self.p]
+            bl = self.p[1].stdout.read(W * H)
             self.i += 1
-            if min(len(x) for x in b) < W * H or self.i >= len(self.t):
+            if len(bl) < W * H or self.i >= len(self.t):
                 return None
+            j = self.jR[self.i]
+            if j < 0 or self.dts[self.i] > SYNC_MAX_NS:
+                self.scartati += 1; continue
+            br = self._destra(j)
+            if br is None:
+                if self.jr < j:                                # video destro finito
+                    return None
+                self.scartati += 1; continue
             if self.i >= self.da:
-                r, l = (np.frombuffer(x, np.uint8).reshape(H, W) for x in b)
+                r, l = (np.frombuffer(x, np.uint8).reshape(H, W) for x in (br, bl))
                 return r, l, self.t[self.i], self.i
 
     def salute(self):
