@@ -4,7 +4,7 @@
 # throttling e accordo col Mac. Non tocca freno, sterzo, servizi (venv a parte in /data/seg/venv).
 # Uso: training/segmentation/modello_pi/prova_pi.sh <modello_int8.onnx> [secondi=180]
 set -e
-MOD=$1; SEC=${2:-180}; H=${H:-asmile@100.75.198.118}
+MOD=$1; SEC=${2:-180}; H=${H:-asmile}                                  # alias ssh del Mac: nessun indirizzo nel repo (Daniele 03/12)
 P=/Users/danielerinaldi/.asmile_depth_venv/bin/python
 D=~/.asmile_seg_models/pi/prova_pi; Q=$(basename $MOD .onnx)
 cd "$(dirname "$0")"

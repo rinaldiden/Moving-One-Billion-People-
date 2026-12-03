@@ -9,6 +9,7 @@ class Segmentazione:
     def __init__(self, modello, thread=2):
         import onnxruntime as ort
         so = ort.SessionOptions(); so.intra_op_num_threads = thread; so.inter_op_num_threads = 1
+        so.add_session_config_entry("session.intra_op.allow_spinning", "0")   # niente attesa attiva: CPU libera per camere e limiter
         self.s = ort.InferenceSession(modello, so, providers=["CPUExecutionProvider"])
         self.nome = self.s.get_inputs()[0].name
 

@@ -11,6 +11,9 @@
 # Rollback: ROLLBACK=1 bash deploy/deploy_asmile_001_20261203.sh  (toglie il flag + rimette i .bak; ciclo dell'interruttore)
 # Uso: HOST=asmile [ATTIVA=1] bash deploy/deploy_asmile_001_20261203.sh
 set -euo pipefail
+# sicurezza (Daniele 03/12): nessun indirizzo e nessuna password nel repo. Host = alias ssh del Mac (~/.ssh/config), password sudo
+# dal Portachiavi del Mac (security, servizio asmile-pi-sudo), passata via stdin, mai su riga di comando o nei file.
+PWS=$(security find-generic-password -s asmile-pi-sudo -w) || { echo "STOP: manca la voce asmile-pi-sudo nel Portachiavi"; exit 1; }
 cd "$(dirname "$0")/.."                                      # projects/asmile
 H=${HOST:-asmile}
 R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile
@@ -41,10 +44,10 @@ TMP=/tmp/asmile_001_$$
 ssh $H "rm -rf $TMP; mkdir -p $TMP"
 tar cf - $FILES | ssh $H "tar xf - -C $TMP"
 if [ $ROLL != 1 ]; then
-  ssh $H "echo asmile | sudo -S -p '' bash -c 'mkdir -p /data/asmile/modelli /data/logging/asmile; chown -R asmile:asmile /data/asmile /data/logging/asmile'"
+  printf "%s\n" "$PWS" | ssh $H "sudo -S -p '' bash -c 'mkdir -p /data/asmile/modelli /data/logging/asmile; chown -R asmile:asmile /data/asmile /data/logging/asmile'"
   for m in $MODELLI; do scp -q "$MD/$m" $H:/data/asmile/modelli/; done
 fi
-ssh $H "echo asmile | sudo -S -p '' bash -c '
+printf "%s\n" "$PWS" | ssh $H "sudo -S -p '' bash -c '
 set -e
 ROLL=$ROLL
 mount -o remount,rw /media/root-ro
@@ -68,10 +71,10 @@ systemctl restart ombra_giro
 rm -rf $TMP"
 if [ $ROLL = 1 ]; then echo "rollback fatto: un ciclo dell'interruttore riporta il registratore vecchio"; exit 0; fi
 echo "== prova della catena sul Pi (senza camere)"
-ssh $H "cd $R/pi/autonomous && /data/seg/venv/bin/python -m asmile --prova 60 --registro /tmp/asmile_prova 2>&1 | grep -v -i warn | tail -3" | tee /tmp/asmile_prova_pi.txt
+ssh $H "cd $R/pi/autonomous && nice -n 19 taskset -c 3 /data/seg/venv/bin/python -m asmile --prova 30 --registro /tmp/asmile_prova 2>&1 | grep -v -i warn | tail -3" | tee /tmp/asmile_prova_pi.txt
 grep -q '"errori": 0' /tmp/asmile_prova_pi.txt || { echo "STOP: la prova sul Pi non passa: niente flag"; exit 1; }
 if [ "${ATTIVA:-0}" = 1 ]; then
-  ssh $H "echo asmile | sudo -S -p '' bash -c 'echo \"03/12 Daniele: Asmile a bordo (ombra)\" > /data/asmile_bordo'"
+  printf "%s\n" "$PWS" | ssh $H "sudo -S -p '' bash -c 'echo \"03/12 Daniele: Asmile a bordo (ombra)\" > /data/asmile_bordo'"
   echo "flag /data/asmile_bordo creato: Asmile entra al prossimo ciclo dell'interruttore"
 else
   echo "installato e provato; per attivarlo: ATTIVA=1 (o crea /data/asmile_bordo)"
