@@ -73,3 +73,8 @@
 | 2026-12-03 08:01 | logger02 A | hw3-def-20261202-cane Dec  2 2026 18:51:25 | hw3-def-20261203-cane2 Dec  3 2026 07:55:48 | ok (freno-001-valida-20261125-1500-177-g5cf8deed-dirty) |
 | 2026-12-03 08:10 | logger02 A | hw3-def-20261203-cane2 Dec  3 2026 07:55:48 | hw3-def-20261203-traccia Dec  3 2026 08:04:19 | ok (freno-001-valida-20261125-1500-177-g5cf8deed-dirty) |
 | 2026-12-03 08:17 | logger02 B (diretta 192.168.1.124: il proxy /b della A non la vedeva) | hw3-def-20261202-cane Dec  2 2026 18:51:25 | hw3-def-20261203-traccia Dec  3 2026 08:04:19 | ok (freno-001-valida-20261125-1500-177-g5cf8deed-dirty) |
+| 2026-12-03 08:33 | logger02 A | hw3-def-20261203-traccia Dec  3 2026 08:04:19 | hw3-def-20261203-traccia2 Dec  3 2026 08:27:26 | ok (freno-001-valida-20261125-1500-179-g4c0a3241-dirty) |
+| 2026-12-03 08:42 | logger02 B (diretta 192.168.1.124) | hw3-def-20261203-traccia Dec  3 2026 08:04:19 | - | FALLITO (freno-001-valida-20261125-1500-179-g4c0a3241-dirty) |
+| 2026-12-03 09:23 | logger02 A | hw3-def-20261203-traccia2 Dec  3 2026 08:27:26 | hw3-def-20261203-traccia3 Dec  3 2026 09:17:59 | ok (freno-001-valida-20261125-1500-180-g99fbfb3e-dirty) |
+| 2026-12-03 09:40 | logger02 A | hw3-def-20261203-traccia3 Dec  3 2026 09:17:59 | hw3-def-20261203-traccia4 Dec  3 2026 09:33:58 | ok (freno-001-valida-20261125-1500-180-g99fbfb3e-dirty) |
+| 2026-12-03 10:33 | logger02 B | hw3-def-20261203-traccia Dec  3 2026 08:04:19 | hw3-def-20261203-traccia4 Dec  3 2026 09:33:58 | ok (freno-001-valida-20261125-1500-180-g99fbfb3e-dirty) |
