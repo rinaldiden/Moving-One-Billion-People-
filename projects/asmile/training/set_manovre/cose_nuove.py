@@ -12,6 +12,12 @@ quasi tutte asfalto/muri e 1 gruppo unico: SCARTATO. Giro 2: max(3 px, 30%), sol
 a mezza risoluzione e altezza >=15 px; copertura classi nota <20% della regione; persistenza >=2 fotogrammi consecutivi
 (stessa zona: |dX|<=0.8 m, Z coerente +-30% col moto); gruppi = coseno CLIP >=0.86 fra le medie delle tracce.
 Uso: ~/.asmile_depth_venv/bin/python training/set_manovre/cose_nuove.py --sess session_20261125_095037 --seg DIR_JSON --out DIR
+03/12 (Daniele: i segmenti NON conosciuti si cercano su TUTTA la sessione a 1 Hz, per #001 e per i logger): modo --cn DIR, dove DIR e'
+asmile-loggers/_seg_auto/<sess>/cn_left/ con f*.npz scritti da seg_teacher_student.py (maschere cose + mappa sfondo, nessun SAM 3
+rifatto). A 1 Hz i fotogrammi sono ~15 apart: tracce con salto fino a 2 passi, Z coerente largo (la bici fa ~4 m fra due fotogrammi),
+persistenza >= 2 fotogrammi (sono ~2 s; a 3 Hz erano 3). Con --registra i gruppi vanno (idempotente, per id) in classi_nuove.jsonl.
+UNITA': solo con calib per unita' VALIDATA (logger/depth/calib_<unita>.json) E rettificatore/piano nel codice: oggi solo asmile-001.
+Le altre unita' vengono SALTATE e il motivo e' scritto in <out>/cose_nuove_saltato.json (niente fallback su calib di altre unita').
 """
 import argparse, glob, hashlib, json, os, sys
 import numpy as np, cv2
@@ -29,6 +35,68 @@ VOCAB = ["flower pot", "planter", "wooden pallet", "cardboard box", "door", "sta
 REGISTRO = os.path.join(ROOT, "training", "segmentation", "classi_nuove.jsonl")
 
 
+def unita_ok(unita):
+    """(ok, motivo). Mai fallback: calib per unita', e il passo stereo di questo file e' tarato su #001."""
+    cal = os.path.join(ROOT, "logger", "depth", f"calib_{unita}.json")
+    if not os.path.exists(cal):
+        return False, f"nessuna calib validata per {unita} (manca logger/depth/calib_{unita}.json; i CANDIDATO non valgono)"
+    if unita != "asmile-001":
+        return False, f"calib_{unita}.json esiste ma questo passo ha rettificatore e piano strada solo di asmile-001 (nessun codice stereo validato per {unita})"
+    return True, ""
+
+
+class FonteCN:
+    """fotogrammi da cn_<cam>/f*.npz (seg_teacher_student.py): niente SAM 3 da rifare"""
+    NOTE = {"edifici", "muri", "alberi", "cielo", "ringhiera"}
+    def __init__(self, d):
+        self.f = {int(os.path.basename(x)[1:7]): x for x in glob.glob(os.path.join(d, "f*.npz"))}
+    def frames(self): return sorted(self.f)
+    def carica(self, i, ww, hh):
+        z = np.load(self.f[i]); h0, w0 = [int(v) for v in z["shape"]]
+        cose = np.unpackbits(z["cose"])[:h0 * w0].reshape(h0, w0)
+        lab = z["lab"]; nomi = json.loads(str(z["stuff"]))
+        cose = cv2.resize(cose, (ww, hh), interpolation=cv2.INTER_NEAREST) > 0
+        lab = cv2.resize(lab, (ww, hh), interpolation=cv2.INTER_NEAREST)
+        nota = np.zeros((hh, ww), bool)
+        for j, nm in enumerate(nomi):
+            if nm in self.NOTE: nota |= lab == j
+        return dict(t_ms=int(z["t_ms"])), cose, nota, lab == 255
+
+
+class FonteJson:
+    """fotogrammi attorno alle manovre: f*.json + stuff_f*.npy (come prima del 03/12)"""
+    def __init__(self, d):
+        self.d = d; self.r = {json.load(open(f))["frame"]: f for f in glob.glob(os.path.join(d, "f*.json"))}
+    def frames(self): return sorted(self.r)
+    def carica(self, i, ww, hh):
+        rec = json.load(open(self.r[i]))
+        cose = cv2.resize(maschera_cose(rec, 2 * ww, 2 * hh), (ww, hh), interpolation=cv2.INTER_NEAREST) > 0
+        sf = os.path.join(self.d, f"stuff_f{i:06d}.npy")
+        nota = np.zeros((hh, ww), bool); ignoto = np.zeros((hh, ww), bool)
+        if os.path.exists(sf):
+            lab = cv2.resize(np.load(sf), (ww, hh), interpolation=cv2.INTER_NEAREST)
+            for j, nm in enumerate(STUFF_OLD):
+                if nm in NOTE_SFONDO_OLD: nota |= lab == j
+            # giro 2 (visto il giro 1: 952 regioni quasi tutte asfalto e muri, il piano fisso non regge col beccheggio):
+            # candidata SOLO dove lo sfondo non ha nessuna classe nostra (lab==255: oggetti Mapillary non mappati o niente)
+            ignoto = lab == 255
+        return dict(t_wall=rec["t_wall"]), cose, nota, ignoto
+
+
+def registra(righe, path):
+    """aggiunge al registro unico i gruppi nuovi (per id), da_confermare; non tocca le righe gia' presenti (nomi di Daniele inclusi)"""
+    ids = set()
+    if os.path.exists(path):
+        for l in open(path):
+            try: ids.add(json.loads(l).get("id"))
+            except Exception: pass
+    nuovi = [r for r in righe if r["id"] not in ids]
+    if nuovi:
+        with open(path, "a") as fo:
+            for r in nuovi: fo.write(json.dumps(r, ensure_ascii=False) + "\n")
+    return len(nuovi)
+
+
 def maschera_cose(rec, w, h):
     m = np.zeros((h, w), np.uint8)
     for d in rec["dets"]:
@@ -40,10 +108,24 @@ def maschera_cose(rec, w, h):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--sess", required=True); ap.add_argument("--seg", required=True); ap.add_argument("--out", required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--sess", required=True); ap.add_argument("--seg"); ap.add_argument("--cn"); ap.add_argument("--out", required=True)
+    ap.add_argument("--unita", default="asmile-001"); ap.add_argument("--registra", action="store_true")
+    ap.add_argument("--registro", default=REGISTRO); ap.add_argument("--max-frames", type=int, help="(solo prove) primi N fotogrammi della lista")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    recs = {json.load(open(f))["frame"]: f for f in glob.glob(os.path.join(a.seg, "f*.json"))}
-    want = sorted(recs)
+    if bool(a.seg) == bool(a.cn): sys.exit("serve uno solo fra --seg (finestre manovre) e --cn (tutta la sessione a 1 Hz)")
+    ok, motivo = unita_ok(a.unita)
+    if not ok:
+        json.dump(dict(unita=a.unita, sessione=a.sess, saltato=True, motivo=motivo), open(os.path.join(a.out, "cose_nuove_saltato.json"), "w"), ensure_ascii=False, indent=1)
+        print("SALTATA:", motivo, flush=True); return
+    fonte = FonteCN(a.cn) if a.cn else FonteJson(a.seg)
+    want = fonte.frames()
+    if a.max_frames: want = want[:a.max_frames]
+    if not want:
+        print("nessun fotogramma salvato (cn vuota): niente da fare", flush=True); return
+    passo = int(np.median(np.diff(want))) if len(want) > 2 else 5
+    rado = passo >= 10                                     # 1 Hz (15 fotogrammi) invece del 3 Hz (5) delle finestre
+    salto_max = 2 * passo if rado else 10; min_tr = 2 if rado else 3
+    print(f"fotogrammi {len(want)} passo {passo} modo {'1 Hz' if rado else 'finestre'}", flush=True)
     rc = FE.setup()
     vL = os.path.join(D.LOGS, f"{a.sess}_right.h264"); vR = os.path.join(D.LOGS, f"{a.sess}_left.h264")
     a_pl, vh = FE.PLANE_FISSO[0], FE.PLANE_FISSO[1]
@@ -53,7 +135,6 @@ def main():
         if k >= len(want): break
         if i != want[k]: continue
         k += 1
-        rec = json.load(open(recs[i]))
         L, R = rc(Lr, Rr)
         d = FE.disp_right(rc, L, R)                                  # mezza risoluzione, riferimento destra
         hh, ww = d.shape
@@ -63,16 +144,7 @@ def main():
         Z = np.where(valid, rc.fh * rc.B / np.maximum(d, 1e-3), 0)
         X = (np.arange(ww, dtype=np.float32)[None, :] - rc.cxh) * Z / rc.fh + FE.XOFF_R
         sporge = valid & (d >= droad + np.maximum(3.0, 0.30 * np.maximum(droad, 0))) & (Z >= 1.5) & (Z <= 12) & (np.abs(X) <= 3.0)
-        cose = cv2.resize(maschera_cose(rec, R.shape[1], R.shape[0]), (ww, hh), interpolation=cv2.INTER_NEAREST) > 0
-        sf = os.path.join(a.seg, f"stuff_f{i:06d}.npy")
-        nota = np.zeros_like(sporge)
-        if os.path.exists(sf):
-            lab = cv2.resize(np.load(sf), (ww, hh), interpolation=cv2.INTER_NEAREST)
-            for j, nm in enumerate(STUFF_OLD):
-                if nm in NOTE_SFONDO_OLD: nota |= lab == j
-        # giro 2 (visto il giro 1: 952 regioni quasi tutte asfalto e muri, il piano fisso non regge col beccheggio):
-        # candidata SOLO dove lo sfondo non ha nessuna classe nostra (lab==255: oggetti Mapillary non mappati o niente)
-        ignoto = (lab == 255) if os.path.exists(sf) else np.zeros_like(sporge)
+        tempo, cose, nota, ignoto = fonte.carica(i, ww, hh)
         cand = sporge & ~cose & ~nota & ignoto
         cand = cv2.morphologyEx(cand.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         n, cc, st, _ = cv2.connectedComponentsWithStats(cand, 8)
@@ -85,7 +157,7 @@ def main():
             if cov >= 0.20: continue
             zc = float(np.median(Z[comp])); xc = float(np.median(X[comp]))
             box = [int(2 * x), int(2 * y), int(2 * (x + bw)), int(2 * (y + bh))]
-            regioni.append(dict(frame=i, t_wall=rec["t_wall"], box=box, Z=round(zc, 2), X=round(xc, 2), area_px=int(area)))
+            regioni.append(dict(frame=i, box=box, **tempo, Z=round(zc, 2), X=round(xc, 2), area_px=int(area)))
             crop = R[max(0, box[1] - 10):box[3] + 10, max(0, box[0] - 10):box[2] + 10]
             cv2.imwrite(os.path.join(a.out, f"r_f{i:06d}_{c}.jpg"), crop)
             regioni[-1]["crop"] = os.path.join(a.out, f"r_f{i:06d}_{c}.jpg")
@@ -97,11 +169,13 @@ def main():
         best = None
         for tr in tracce:
             q = tr[-1]
-            if 0 < r["frame"] - q["frame"] <= 10 and abs(r["X"] - q["X"]) <= 0.8 and abs(r["Z"] - q["Z"]) <= 0.3 * q["Z"] + 0.5:
+            if 0 < r["frame"] - q["frame"] <= salto_max and (
+                    (abs(r["X"] - q["X"]) <= 0.8 and abs(r["Z"] - q["Z"]) <= 0.3 * q["Z"] + 0.5) if not rado else
+                    (abs(r["X"] - q["X"]) <= 1.2 and 0.35 * q["Z"] <= r["Z"] <= 1.15 * q["Z"] + 0.5)):
                 best = tr; break
         if best is not None: best.append(r)
         else: tracce.append([r])
-    tracce = [t for t in tracce if len(t) >= 3]
+    tracce = [t for t in tracce if len(t) >= min_tr]
     print("tracce persistenti", len(tracce), flush=True)
     if not tracce:
         return
@@ -132,17 +206,19 @@ def main():
         es = []
         for tr in g["tracce"]:
             r = max(tr, key=lambda r: r["area_px"])
-            es.append(dict(unita="asmile-001", sessione=a.sess, video=f"asmile-loggers/asmile-001/{a.sess}_left.h264 (camera destra fisica, rettificata)",
-                           frame=r["frame"], t_wall=r["t_wall"], box=r["box"], Z_m=r["Z"], X_m=r["X"], ritaglio=os.path.relpath(r["crop"], ROOT),
+            es.append(dict(unita=a.unita, sessione=a.sess, video=f"asmile-loggers/asmile-001/{a.sess}_left.h264 (camera destra fisica, rettificata)",
+                           frame=r["frame"], box=r["box"], **{k: r[k] for k in ("t_wall", "t_ms") if k in r}, Z_m=r["Z"], X_m=r["X"], ritaglio=os.path.relpath(r["crop"], ROOT),
                            fotogrammi_traccia=[q["frame"] for q in tr]))
         nomi = [tr[0]["nome_clip"] for tr in g["tracce"]]
         nome = max(set(nomi), key=nomi.count)
         gid = hashlib.sha1(("|".join(f"{a.sess}:{e['frame']}" for e in es)).encode()).hexdigest()[:12]
-        righe.append(dict(id=gid, stato="da_confermare", nome_proposto=nome, fonte_nome="CLIP ViT-B/32 su vocabolario fisso (proposta, NON verificata)",
+        righe.append(dict(id=gid, origine="auto_1hz" if rado else "auto_finestre", stato="da_confermare", nome_proposto=nome, fonte_nome="CLIP ViT-B/32 su vocabolario fisso (proposta, NON verificata)",
                           volte_viste=sum(len(t) for t in g["tracce"]), tracce=len(g["tracce"]), esempi=es[:6], esempi_totali=len(es)))
     righe.sort(key=lambda r: -r["volte_viste"])
     with open(os.path.join(a.out, "gruppi.jsonl"), "w") as fo:
         for r in righe: fo.write(json.dumps(r, ensure_ascii=False) + "\n")
+    if a.registra:
+        print("registro", a.registro, "gruppi nuovi aggiunti:", registra(righe, a.registro), flush=True)
     print("gruppi", len(righe), [(r["nome_proposto"], r["volte_viste"]) for r in righe[:15]])
 
 

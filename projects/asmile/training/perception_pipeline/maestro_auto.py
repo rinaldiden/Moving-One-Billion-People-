@@ -225,6 +225,11 @@ def lavora(m, prova):
     # non dopo ore. Densita' invariata: e' gia' rada, e per l'allievo servono anche i tratti senza manovre.
     stato["passi"]["segmentazione"] = passo("segmentazione", [VENV, "training/segmentation/seg_teacher_student.py",
                                             seg_dir, "--cam", "left", "--out", SEG_OUT], prova)
+    if not buio:
+        # 03/12 Daniele: cose NON conosciute su TUTTA la sessione a 1 Hz (maschere e sfondo salvati da seg_teacher_student in cn_left, niente SAM 3 in piu')
+        stato["passi"]["cose_nuove_1hz"] = passo("cose_nuove_1hz", [VENV, "training/set_manovre/cose_nuove.py", "--sess", sess, "--unita", unita,
+                                                 "--cn", os.path.join(SEG_OUT, sess, "cn_left"), "--registra",
+                                                 "--out", os.path.join(ROOT, "asmile-loggers", "_cose_nuove", sess + "_1hz")], prova)
     nuovi = len(glob.glob(os.path.join(QUEUE_CASI, "*.json"))) - casi_prima
     stato["casi_nuovi"] = nuovi
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]

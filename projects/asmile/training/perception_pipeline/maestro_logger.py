@@ -56,6 +56,13 @@ def segmenta(unita, v):
                        capture_output=True, text=True, cwd=ROOT)
     segno = os.path.join(out, n + (".fatto" if r.returncode == 0 else ".fallito"))
     open(segno, "w").write(r.stdout[-1500:] + "\n" + r.stderr[-1500:])
+    if r.returncode == 0:
+        # 03/12 Daniele: segmenti NON conosciuti su tutta la clip a 1 Hz. cose_nuove salta da sola le unita' senza calib validata
+        # e lo scrive in cose_nuove_saltato.json (logger02: solo CANDIDATO). Un suo errore non rende fallita la segmentazione.
+        cn = subprocess.run([VENV, os.path.join(ROOT, "training", "set_manovre", "cose_nuove.py"), "--sess", sess, "--unita", unita,
+                             "--cn", os.path.join(out, sess, f"cn_{cam}"), "--registra", "--out", os.path.join(LOGS, "_cose_nuove", unita, n)],
+                            capture_output=True, text=True, cwd=ROOT)
+        open(segno, "a").write("\ncose_nuove rc=%d: %s" % (cn.returncode, (cn.stdout or cn.stderr)[-300:].strip()))
     return r.returncode == 0
 
 
