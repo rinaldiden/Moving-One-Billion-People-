@@ -230,13 +230,16 @@ def lavora(m, prova):
         stato["passi"]["cose_nuove_1hz"] = passo("cose_nuove_1hz", [VENV, "training/set_manovre/cose_nuove.py", "--sess", sess, "--unita", unita,
                                                  "--cn", os.path.join(SEG_OUT, sess, "cn_left"), "--registra",
                                                  "--out", os.path.join(ROOT, "asmile-loggers", "_cose_nuove", sess + "_1hz")], prova)
+    # 03/12 Daniele: registro delle situazioni di guida (cosa c'e', cosa manca) -> 03_situations/VIDEO_DA_FARE.md; solo CPU leggera,
+    # deterministico; a mano: python3 training/perception_pipeline/registro_situazioni.py. Se fallisce NON rende 'parziale' la sessione.
+    stato["passi"]["registro_situazioni"] = passo("registro_situazioni", [PY, "training/perception_pipeline/registro_situazioni.py"], prova)
     # solo i casi di QUESTA sessione (03/12: contava anche i casi messi da altri nella coda mentre girava -> "51 dubbi" falsi)
     nuovi = sum(1 for f in set(glob.glob(os.path.join(QUEUE_CASI, "*.json"))) - casi_prima
                 if json.load(open(f)).get("session") == sess)
     stato["casi_nuovi"] = nuovi
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
     # le cose nuove sono un extra: se falliscono la sessione NON diventa 'parziale' (TeraBox aspetterebbe per sempre, disco pieno)
-    ko_veri = [k for k in ko if not k.startswith("cose_nuove")]
+    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "registro_situazioni"))]
     stato["esito"] = "buio" if buio else ("ok" if not ko_veri else "parziale")
     log(f"{unita}/{sess}: fatto ({', '.join(ok) or '-'}), falliti: {', '.join(ko) or 'nessuno'}, casi dubbi nuovi {nuovi}")
     if nuovi > 0 and not prova:
