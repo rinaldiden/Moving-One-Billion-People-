@@ -6,10 +6,10 @@
 #      policy e avoid in ombra; i disaccordi diventano esempi difficili (aggiungi_difficili.py, priorita' massima)
 #  3. riassume ogni registro seg_ombra (riassunto_seg_ombra.py)
 #  4. scrive agents/rapporti/dopo_il_giro_<data>.md
-# Non tocca il Pi (solo lettura). Uso: HOST=192.168.1.108 bash training/virtuale/dopo_il_giro.sh
+# Non tocca il Pi (solo lettura). Uso: HOST=asmile bash training/virtuale/dopo_il_giro.sh
 set -u
 cd "$(dirname "$0")/../.."                                   # projects/asmile
-H=asmile@${HOST:-100.75.198.118}
+H=asmile@${HOST:-asmile-001}   # alias ssh del Mac (~/.ssh/config)
 PY=$HOME/.asmile_depth_venv/bin/python
 DST=asmile-loggers/asmile-001/registri_ombra
 mkdir -p $DST/avoid_collision $DST/seg_ombra $DST/limiter_v3

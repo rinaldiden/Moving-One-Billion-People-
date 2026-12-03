@@ -5,6 +5,7 @@ Shows live feed with FPS counter. Press 'q' to quit.
 """
 
 import cv2
+import os
 import sys
 import time
 import argparse
@@ -12,7 +13,7 @@ import argparse
 
 def main():
     p = argparse.ArgumentParser(description="Test camera stream")
-    p.add_argument("--source", default="rtsp://192.168.1.112:8554/stream",
+    p.add_argument("--source", default=os.environ.get("ASMILE_RTSP"), required=not os.environ.get("ASMILE_RTSP"),  # niente IP nel repo: --source rtsp://<host>:8554/stream o env ASMILE_RTSP
                    help="RTSP URL or camera index (0, 1, ...)")
     p.add_argument("--timeout", type=int, default=10,
                    help="Connection timeout in seconds")

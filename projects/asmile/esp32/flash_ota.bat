@@ -1,12 +1,13 @@
 @echo off
 REM Flash ESP32 via WiFi (OTA) da Windows - nessun cavo USB.
-REM Requisiti: arduino-cli + core esp32 + Python, stessa rete WiFi (SpadaBike).
-REM Uso:  flash_ota.bat [IP]     (default: 192.168.1.134)
+REM Requisiti: arduino-cli + core esp32 + Python, stessa rete WiFi dell'ESP32, esp32_wifi\secrets.h (locale, fuori da git).
+REM Uso:  set OTA_PASS=...  poi  flash_ota.bat [IP]     (default: esp32.local, come flash_ota.sh)
+REM Sicurezza (repo pubblico): nessun IP e nessuna password qui; la password OTA e' nel Portachiavi del Mac (asmile-esp32-ota).
 
 setlocal
 set IP=%1
-if "%IP%"=="" set IP=192.168.1.134
-set OTA_PASS=otabike
+if "%IP%"=="" set IP=esp32.local
+if "%OTA_PASS%"=="" ( echo manca OTA_PASS: set OTA_PASS=... prima di lanciare & exit /b 1 )
 set FQBN=esp32:esp32:esp32
 set SKETCH=%~dp0esp32_wifi
 

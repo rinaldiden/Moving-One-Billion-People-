@@ -7,9 +7,10 @@ Shows both cameras side-by-side in a single page.
 
 Usage:
   python3 stream_server.py
-  Open http://192.168.1.108:8080 in browser
+  Open http://<indirizzo del Pi>:8080 in browser
 """
 
+import socket
 import subprocess
 import threading
 import time
@@ -130,7 +131,7 @@ def main():
     time.sleep(1)  # let cameras warm up
 
     server = HTTPServer(('0.0.0.0', PORT), StreamHandler)
-    print(f"Streaming on http://192.168.1.108:{PORT}")
+    print(f"Streaming on http://{socket.gethostname()}.local:{PORT}")
     print("Open in browser to see both cameras side-by-side")
 
     try:

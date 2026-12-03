@@ -10,24 +10,24 @@ set -u
 MODE="${1:-}"   # --dry-run | --rollback | --force-moving (solo se Daniele lo dice)
 A="$(cd "$(dirname "$0")/.." && pwd)"
 STAMP=$(date +%Y%m%d)
-HOST="${HOST:-100.83.200.55}"; U=asmile-logger; R=/home/asmile-logger/logger
+HOST="${HOST:-asmile-logger001}"; U=asmile-logger; R=/home/asmile-logger/logger   # HOST = alias ssh del Mac (~/.ssh/config)
 CIRC=1.576
 CIRC_SRC="Daniele 2026-11-09: stessa ruota di #001, metro 10 giri = 15.760 m (agents/rapporti/L0.encoder_ruota_metro_20261109.md)"
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=8 $U@$HOST"
-PI_PW="${PI_PW:-asmile}"
+PI_PW="${PI_PW:-$(security find-generic-password -s asmile-pi-sudo -w)}"   # Portachiavi del Mac, via stdin
 run() {
   echo "+ $*"
   [ "$MODE" = "--dry-run" ] && return 0
   local cmd="${*//sudo /}"
-  $SSH "echo '$PI_PW' | sudo -S -p '' bash -c $(printf %q "$cmd")" </dev/null || { echo "!! fallito: $*"; exit 3; }
+  printf '%s\n' "$PI_PW" | $SSH "sudo -S -p '' bash -c $(printf %q "$cmd")" || { echo "!! fallito: $*"; exit 3; }
 }
 $SSH true || { echo "$HOST non raggiungibile"; exit 1; }
 [ "$($SSH hostname)" = asmile-logger ] || { echo "!! hostname diverso da asmile-logger: mi fermo"; exit 1; }
-$SSH "echo '$PI_PW' | sudo -S -p '' true" </dev/null || { echo "!! sudo: password sbagliata"; exit 3; }
+printf '%s\n' "$PI_PW" | $SSH "sudo -S -p '' true" || { echo "!! sudo: password sbagliata"; exit 3; }
 OVL=$($SSH 'mountpoint -q /media/root-ro && echo 1 || echo 0')
 ROOTS=("" $([ "$OVL" = 1 ] && echo /media/root-ro))
 # su QUALSIASI uscita (anche errore) la root vera torna read-only
-restore_ro() { [ "$MODE" = "--dry-run" ] || [ "$OVL" != 1 ] || $SSH "echo '$PI_PW' | sudo -S -p '' bash -c 'sync; mount -o remount,ro /media/root-ro'" </dev/null >/dev/null 2>&1; }
+restore_ro() { [ "$MODE" = "--dry-run" ] || [ "$OVL" != 1 ] || printf '%s\n' "$PI_PW" | $SSH "sudo -S -p '' bash -c 'sync; mount -o remount,ro /media/root-ro'" >/dev/null 2>&1; }
 trap restore_ro EXIT
 echo "== logger @ $HOST (overlay=$OVL)"
 # bici FERMA? (restart del hub solo a bici ferma): ~10 s di IMU dal CSV vivo, gyro/accel quasi costanti

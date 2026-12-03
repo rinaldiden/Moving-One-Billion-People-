@@ -58,7 +58,7 @@ Tutto scritto ANCHE nella root reale (`/media/root-ro`), quindi sopravvive al re
   /data/var_lib_tailscale       /var/lib/tailscale                                                 none bind,nofail 0 0
   ```
 - **Tailscale** installato nella root reale (pacchetto `tailscale`, repo pkgs.tailscale.com trixie, `/etc/default/tailscaled`),
-  stato su `/data/var_lib_tailscale` → nodo **asmile-001 = 100.75.198.118**. Pull automatico dal Mac:
+  stato su `/data/var_lib_tailscale` → nodo **asmile-001** (alias ssh `asmile-001`, indirizzo in ~/.ssh/config sul Mac). Pull automatico dal Mac:
   `loggers/pull_from_loggers.py` (FLEET) via launchd ogni 5 min.
 - **Chiave SSH del Mac** in `/media/root-ro/home/asmile/.ssh/authorized_keys` (sull'overlay si perdeva a ogni reboot
   → il pull automatico falliva in silenzio).

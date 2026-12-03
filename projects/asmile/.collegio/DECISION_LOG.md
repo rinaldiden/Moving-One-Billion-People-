@@ -123,7 +123,7 @@ oggi (`find -newermt "oggi 00:00"`). Destinazione fuori dal repo
 
 **Evidenza.** "Logging CAN" = ciò che gli script sterzo scrivono oggi: `LOG_DIR =
 ~/wip/logging/vesc` in `pi/steering/vesc_return_to_center_{duty,rpm}.py` (file
-`return_duty_*.csv`, `return_rpm_*.csv`). SSH del Pi da `CLAUDE.md` (`asmile@192.168.1.119`,
+`return_duty_*.csv`, `return_rpm_*.csv`). SSH del Pi da `CLAUDE.md` (alias ssh `asmile2`, indirizzo in ~/.ssh/config sul Mac,
 "IP may change on hotspot" → autodiscovery su alias+IP). Coerente con il TODO in memoria
 (Speed PID + `vesc_return_to_center_rpm.py` deployato su asmile2). Logica verificata a secco
 sul Mac: `find -print0` → `rsync --files-from --from0` ricrea la struttura, esclude i file
@@ -455,7 +455,7 @@ dalla storia, la chiave non deve più essere compilata nel firmware.
 Prova a secco OK: cambia solo 02e5b2a3 (hash precedenti intatti fino a 38fd492f), nessuna `tskey-` in nessun oggetto.
 Costo: chi ha `main` dopo 02e5b2a3 (Mac, eventuali Pi) deve riallinearsi (`git rebase --onto origin/main 02e5b2a3 main`);
 fermare gli agenti che fanno push durante. Alternativa: non riscrivere (la chiave è morta) e chiudere l'avviso come «Revoked».
-Dopo: chiudere l'avviso su GitHub come «Revoked»; primo OTA del firmware nuovo sulla A guardando che torni su 100.117.207.99.
+Dopo: chiudere l'avviso su GitHub come «Revoked»; primo OTA del firmware nuovo sulla A guardando che torni sul suo IP Tailscale (in logger02/flotta.csv, locale).
 
 **Firma:**
 

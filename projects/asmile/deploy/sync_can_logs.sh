@@ -41,8 +41,8 @@ set -uo pipefail
 # ---- Configurazione (override via env o flag) -------------------------------
 
 # Candidati Pi provati in ordine finché uno risponde. L'IP su hotspot cambia,
-# quindi teniamo sia gli alias ~/.ssh/config sia gli IP statici noti.
-DEFAULT_CANDIDATES=(asmile asmile2 asmile@192.168.1.108 asmile2@192.168.1.119)
+# quindi si usano gli alias ~/.ssh/config del Mac (gli indirizzi stanno solo li', mai nel repo).
+DEFAULT_CANDIDATES=(asmile asmile2 asmile-001)
 
 DEST="${ASMILE_CAN_DEST:-$HOME/asmile-data/can-logs}"
 INTERVAL="${ASMILE_SYNC_INTERVAL:-5}"     # secondi tra un giro e l'altro

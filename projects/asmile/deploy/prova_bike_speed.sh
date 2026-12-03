@@ -7,9 +7,9 @@
 #   riavvio  : DOPO un riavvio vero (lo fa Daniele): bike_speed enabled+attivo, sensor_hub/IMU ok, 52 colonne, MAC in /data, ble_* (serve la ruota)
 set -u
 A="$(cd "$(dirname "$0")/.." && pwd)"
-U=asmile-logger; HOST="${HOST:-100.83.200.55}"; R=/home/$U/logger; PW="${PI_PW:-asmile}"
+U=asmile-logger; HOST="${HOST:-asmile-logger001}"; R=/home/$U/logger; PW="${PI_PW:-$(security find-generic-password -s asmile-pi-sudo -w)}"   # alias ssh + Portachiavi del Mac
 ssh_() { ssh -o BatchMode=yes -o ConnectTimeout=8 $U@$HOST "$@"; }
-sudo_() { ssh_ "echo '$PW' | sudo -S -p '' bash -c $(printf %q "$*")"; }
+sudo_() { printf '%s\n' "$PW" | ssh_ "sudo -S -p '' bash -c $(printf %q "$*")"; }
 cols() { ssh_ 'f=$(ls -t /data/logging/sensors/sensors_*.csv|head -1); echo "$f: $(head -1 $f | awk -F, "{print NF}") colonne"; tail -1 $f | awk -F, "{print \"ble:\", \$(NF-3), \$(NF-2), \$(NF-1), \$NF}"'; }
 rec() { ssh_ 'echo "recorder pid: $(pgrep -f recorder.sh | head -1) · rpicam-vid: $(pgrep -c rpicam-vid)"; systemctl is-active logger-recorder'; }
 ssh_ true || { echo "logger non raggiungibile"; exit 1; }

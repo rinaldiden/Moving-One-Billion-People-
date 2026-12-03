@@ -26,7 +26,7 @@ from datetime import datetime
 
 def parse_args():
     p = argparse.ArgumentParser(description="Camera calibration with chessboard")
-    p.add_argument("--source", default="rtsp://192.168.1.112:8554/stream",
+    p.add_argument("--source", default=os.environ.get("ASMILE_RTSP"), required=not os.environ.get("ASMILE_RTSP"),  # niente IP nel repo: --source rtsp://<host>:8554/stream o env ASMILE_RTSP
                    help="Video source: RTSP URL, device index (0,1..), or video file")
     p.add_argument("--cols", type=int, default=9,
                    help="Number of inner corners per row (default: 9)")

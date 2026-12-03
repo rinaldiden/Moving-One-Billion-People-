@@ -8,8 +8,8 @@
 
 ## Raspi "asmile"
 
-- **SSH**: `asmile@192.168.1.119` (DHCP, IP may change on hotspot)
-- **Password**: `asmile`
+- **SSH**: alias ssh del Mac: `asmile` (#001 in casa), `asmile-001` (#001 via Tailscale), `asmile2`, `asmile-logger` / `asmile-logger001` (logger001 casa / Tailscale). Gli indirizzi stanno solo in `~/.ssh/config` sul Mac: il repo è PUBBLICO, mai IP qui (Daniele 03/12).
+- **Password sudo**: nel Portachiavi del Mac, voce `asmile-pi-sudo` (`security find-generic-password -s asmile-pi-sudo -w`). Negli script: `printf "%s\n" "$PWS" | ssh $H "sudo -S -p '' ..."` (via stdin, mai su riga di comando né nei file).
 - **Repo**: `/home/asmile/wip/Moving-One-Billion-People-/`
 - **OS**: Debian Trixie, Raspberry Pi 5, kernel 6.12
 

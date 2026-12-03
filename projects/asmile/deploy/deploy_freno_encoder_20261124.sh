@@ -4,7 +4,8 @@
 # Live + /media/root-ro, backup .bak_20261124c. Riavvia sensor_hub e master_switch (NON il Pi). Ordine di Daniele 24/11 sera.
 # Uso: bash deploy/deploy_freno_encoder_20261124.sh [rollback]
 set -euo pipefail
-H=asmile@100.75.198.118; R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile; PW=asmile
+H=asmile@${HOST:-asmile-001}; R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile
+PWS=$(security find-generic-password -s asmile-pi-sudo -w) || { echo "STOP: manca la voce asmile-pi-sudo nel Portachiavi del Mac"; exit 1; }   # password sudo dei Pi: solo nel Portachiavi, passata via stdin
 cd "$(dirname "$0")/.."
 L="pi/autonomous/speed_limiter_v3/controllo.py pi/autonomous/speed_limiter_v3/fonti.py pi/autonomous/speed_limiter_v3/freno.py pi/autonomous/speed_limiter_v3/scenari.py pi/autonomous/speed_limiter_v3/sim.py pi/autonomous/speed_limiter_v3/validazione.py pi/autonomous/speed_limiter_v3/test_fascia_contatto.py config/soglie_speed_limiter_v3.json"
 if [ "${1:-}" != rollback ]; then
@@ -33,4 +34,4 @@ systemctl restart sensor_hub; sleep 3; systemctl restart master_switch
 sleep 6; systemctl is-active sensor_hub master_switch; pinctrl get 12
 EOS
 scp -q "$TMP" $H:/tmp/dep_fe_run.sh; rm -f "$TMP"
-ssh $H "echo $PW | sudo -S -p '' bash /tmp/dep_fe_run.sh"
+printf '%s\n' "$PWS" | ssh $H "sudo -S -p '' bash /tmp/dep_fe_run.sh"

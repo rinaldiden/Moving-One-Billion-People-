@@ -12,7 +12,9 @@ if 'B' in sys.argv[1:2] or ('nitidezza' in __file__):
 
 BOUND = b'--123456789000000000000987654321'
 SEC = float(sys.argv[1]) if len(sys.argv) > 1 else 20
-HOST = sys.argv[2] if len(sys.argv) > 2 else '192.168.1.122'
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from flotta import ip_a, serve
+HOST = sys.argv[2] if len(sys.argv) > 2 else serve(ip_a())   # default: IP della A da flotta.csv (locale)
 ultimo = {}
 
 

@@ -65,7 +65,7 @@ Passata dal Doppio al capo, da aggiungere all'irrobustimento. **Proposta da firm
 3. **Arresto autonomo sul battito mancante**: se dal Pi non arriva il battito per N cicli (o arriva con hash diverso), l'ESP32 da solo porta il freno alla posizione sicura **≤60°** rispettando l'anti-impuntata (serve IMU propria, §4) **e taglia il motore** (alimentazione/EN del VESC; Bafang se montato). Non chiede conferma al Pi.
 
 **Cosa abbiamo oggi (verificato nel repo il 15/11):**
-- `esp32/esp32_wifi/esp32_wifi.ino` ha **ArduinoOTA via wifi**, password **in chiaro** in `esp32/flash_ota.sh` / `.bat` ("otabike", rete SpadaBike): riflashabile da chiunque sia sulla rete, senza nemmeno passare dal Pi. **Così com'è non può essere il guardiano.**
+- `esp32/esp32_wifi/esp32_wifi.ino` ha **ArduinoOTA via wifi**, password **in chiaro** in `esp32/flash_ota.sh` / `.bat` (03/12: tolta dal repo, ora nel Portachiavi del Mac `asmile-esp32-ota` e in `esp32_wifi/secrets.h` locale; era pubblica, va cambiata sulla scheda): riflashabile da chiunque sia sulla rete, senza nemmeno passare dal Pi. **Così com'è non può essere il guardiano.**
 - L'Arduino Uno del ponte encoder si flasha dal Pi (`pi/steering/flash_encoder_arduino.sh`, /dev/ttyACM0). Accettabile finché è solo sensore; regola proposta: **nessun micro con autorità su freno o motore è flashabile dal Pi.**
 
 **Domande per Daniele:**

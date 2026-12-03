@@ -8,7 +8,7 @@ Raccoglie video stereo a segmenti per il training, **senza safe-shutdown hardwar
 
 ## Stato reale (2026-10-29) — FUNZIONANTE
 
-- **Unità:** hostname `asmile-logger`, utente `asmile-logger` (pw `asmile`), WiFi `EOLO_378899`.
+- **Unità:** hostname `asmile-logger`, utente `asmile-logger` (password nel Portachiavi del Mac, voce `asmile-pi-sudo`), WiFi `<SSID di casa>`.
 - **OS:** RPi OS **Desktop** Trixie (kernel 6.18), arm64.
 - **Camera:** Arducam **Camarray** = sensore Pivariety a i2c 0x0c, compare come
   **ov9281 2560×800 side-by-side** grazie allo shim `arducam_fix.so`.

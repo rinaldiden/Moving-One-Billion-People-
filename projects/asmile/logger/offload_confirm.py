@@ -13,7 +13,7 @@ e non viene modificata da >SETTLE secondi.
 
 Config (env):
   SRC        /data/recordings
-  MAC_HOST   100.87.2.77        (IP Tailscale del Mac macbook-pro-di-daniele)
+  MAC_HOST   macbook-pro-di-daniele   (nome MagicDNS del Mac sul tailnet; niente IP nel repo)
   MAC_USER   rinaldiden
   MAC_DEST   ~/asmile-data/video
   SETTLE     40    (sec di quiete prima di considerare completa una clip)
@@ -26,7 +26,7 @@ del Mac. Senza, lo script logga "Mac non raggiungibile" e ritenta.
 import os, sys, time, hashlib, subprocess, glob
 
 SRC      = os.environ.get("SRC", "/data/recordings")
-MAC_HOST = os.environ.get("MAC_HOST", "100.87.2.77")
+MAC_HOST = os.environ.get("MAC_HOST", "macbook-pro-di-daniele")
 MAC_USER = os.environ.get("MAC_USER", "rinaldiden")
 MAC_DEST = os.environ.get("MAC_DEST", "~/asmile-data/video")
 SETTLE   = int(os.environ.get("SETTLE", "40"))

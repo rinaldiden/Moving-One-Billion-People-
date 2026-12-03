@@ -3,12 +3,12 @@
 # Live (overlay) + /media/root-ro, con backup .bak_20261124b per il rollback. Riavvia SOLO master_switch (non il Pi).
 # Uso: bash deploy/deploy_encoder_fix_20261124.sh [rollback]
 set -euo pipefail
-H=asmile@100.75.198.118
+H=asmile@${HOST:-asmile-001}   # alias ssh del Mac (~/.ssh/config): #001 via Tailscale
 R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile
 F="pi/autonomous/speed_limiter_v3/fonti.py pi/autonomous/speed_limiter_v3/validazione.py
 pi/autonomous/speed_limiter_v3/test_rilascio_v3.py config/soglie_speed_limiter_v3.json"
 cd "$(dirname "$0")/.."
-PW=asmile
+PWS=$(security find-generic-password -s asmile-pi-sudo -w) || { echo "STOP: manca la voce asmile-pi-sudo nel Portachiavi del Mac"; exit 1; }   # password sudo dei Pi: solo nel Portachiavi, passata via stdin
 if [ "${1:-}" != rollback ]; then
   ssh $H "rm -rf /tmp/deploy_freno && mkdir -p /tmp/deploy_freno"
   for f in $F; do ssh $H "mkdir -p /tmp/deploy_freno/$(dirname $f)"; scp -q "$f" "$H:/tmp/deploy_freno/$f"; done
@@ -34,4 +34,4 @@ systemctl restart master_switch
 sleep 4; systemctl is-active master_switch; pinctrl get 12
 EOF
 scp -q "$TMP" $H:/tmp/deploy_freno_run.sh; rm -f "$TMP"
-ssh $H "echo $PW | sudo -S -p '' bash /tmp/deploy_freno_run.sh"
+printf '%s\n' "$PWS" | ssh $H "sudo -S -p '' bash /tmp/deploy_freno_run.sh"

@@ -76,7 +76,7 @@ Il logger starà "chissà dove", NON sulla stessa rete del Mac. Servono tre pezz
    interrotti (vitale su 4G ballerino).
 
 **Baseline consigliata = Tailscale** (già in uso: Mac `macbook-pro-di-daniele`
-`100.87.2.77` nel tailnet). Connessione outbound dal Pi, WireGuard E2E, spesso P2P
+nel tailnet, raggiungibile per nome MagicDNS). Connessione outbound dal Pi, WireGuard E2E, spesso P2P
 diretta, `rsync`-over-SSH liscio. Gotcha overlay FS: lo stato `/var/lib/tailscale`
 deve persistere (bind-mount su partizione dati scrivibile, o auth key riusabile).
 

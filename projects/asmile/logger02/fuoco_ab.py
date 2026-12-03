@@ -2,11 +2,13 @@
 Un fotogramma da A (:81/stream) e uno da B (:82/b/stream, UNA lettura breve: lo streaming lungo dalla B via proxy della A
 la fa cadere), SIFT fra le due, gradiente normalizzato al contrasto su pezzetti 31x31 attorno a ogni corrispondenza.
 Stampa A/B (1.00 = uguale; <0.9 A piu' morbida) totale, vicino/medio/lontano (dalla disparita') e per zona 3x3.
-Uso: python3 logger02/fuoco_ab.py [host]   (24/11: A da 0.75 a 1.01 dopo la messa a fuoco)"""
+Uso: python3 logger02/fuoco_ab.py [host]   (default: IP della A da logger02/flotta.csv, file locale)   (24/11: A da 0.75 a 1.01 dopo la messa a fuoco)"""
 import sys, time
 import numpy as np, cv2
 sys.path.insert(0, __file__.rsplit('/', 2)[0] + '/logger/depth/calib_rock/logger02_v2')
 import foto_metro as F
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from flotta import ip_a, serve
 
 H = 15
 
@@ -19,7 +21,8 @@ def energia(im, x, y):
     return float(np.sqrt((gx * gx + gy * gy).mean()) / p.std())
 
 
-def main(host='192.168.1.122'):
+def main(host=None):
+    host = host or serve(ip_a())
     a = F.grab(f'http://{host}:81/stream', 1.5); time.sleep(0.5)
     b = F.grab(f'http://{host}:82/b/stream', 1.0)
     s = cv2.SIFT_create(4000)

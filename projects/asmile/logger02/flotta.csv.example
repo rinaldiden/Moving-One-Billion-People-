@@ -1,0 +1,2 @@
+nome,ip_a,ip_b,mac_a,mac_b,primo_flash,firmware,tailscale
+logger02,<IP casa scheda A>,<IP casa scheda B>,<MAC A>,<MAC B>,2026-11-17,<versione firmware>,<IP Tailscale scheda A>

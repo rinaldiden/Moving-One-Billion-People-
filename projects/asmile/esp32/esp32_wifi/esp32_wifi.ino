@@ -3,16 +3,12 @@
 #include <ESPmDNS.h>
 #include <ArduinoOTA.h>
 
-const char* SSID = "SpadaBike";
-const char* PASS = "sp@d@bike2020";
+// Sicurezza (Daniele 03/12, repo pubblico): wifi, password OTA e IP statico stanno in secrets.h, file LOCALE fuori da git.
+// Modello: secrets.h.example (copialo in secrets.h e riempilo; le password sono nel Portachiavi del Mac:
+// voci asmile-esp32-wifi e asmile-esp32-ota). Senza secrets.h flash_ota.sh si ferma.
+#include "secrets.h"   // SSID, PASS, OTA_PASS, IP_STATICO, GATEWAY, DNS1
 const char* HOSTNAME = "esp32";
-const char* OTA_PASS = "otabike";   // password per il flash remoto
-
-// --- IP statico ---
-IPAddress IP_STATICO(192, 168, 1, 134);
-IPAddress GATEWAY   (192, 168, 1, 1);
 IPAddress SUBNET    (255, 255, 255, 0);
-IPAddress DNS1      (192, 168, 1, 1);
 IPAddress DNS2      (8, 8, 8, 8);
 
 WebServer server(80);
@@ -64,7 +60,7 @@ void setup() {
     });
     ArduinoOTA.onError([](ota_error_t e) { Serial.printf("OTA errore [%u]\n", e); });
     ArduinoOTA.begin();
-    Serial.println("OTA pronto (host=esp32, pass=otabike)");
+    Serial.println("OTA pronto (host=esp32)");
 
     if (MDNS.begin(HOSTNAME)) Serial.println("mDNS: http://esp32.local");
     server.on("/", []() { server.send(200, "text/html", page()); });

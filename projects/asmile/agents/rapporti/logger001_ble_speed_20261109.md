@@ -1,6 +1,6 @@
 # asmile-logger001 — velocità ruota BLE (CooSpo BK467) — 2026-11-09 — STATO: PRONTO, NON DEPLOYATO (manca ALLOW asmile-sicurezza)
 
-Unità: asmile-logger001 (hostname asmile-logger, 100.83.200.55). Non vale per #001/asmile2 (nessun file toccato lì).
+Unità: asmile-logger001 (hostname asmile-logger, alias ssh `asmile-logger001`). Non vale per #001/asmile2 (nessun file toccato lì).
 
 ## Fatto sul Mac (provato)
 - `pi/sensors/bike_speed_ble.py` (nuovo; `bike_speed_reader.py` di asmile2 intatto): bleak, CSC 0x2A5B, scrive
