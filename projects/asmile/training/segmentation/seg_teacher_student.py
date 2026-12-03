@@ -145,6 +145,7 @@ class ThingsTeacher:
           maestro aveva la stessa classe nello stesso punto (IoU > 0.3) → via i «gatti» sui muri.
         Solo classi da «palo» (EGO_LIKE) e strette: una persona vicinissima NON viene mai tolta."""
         self.ego = []
+        self.copertura = []     # 03/12: TUTTE le maschere viste (anche scartate/ego), per il registro cose nuove: gia' "conosciute"
         if r is None or r.boxes is None or not len(r.boxes):
             self.prev = []
             return r
@@ -154,6 +155,7 @@ class ThingsTeacher:
         sharp_all = float(lap.var()) + 1e-6
         keep, raw = [], []
         for k, (b, c, cf, m) in enumerate(zip(boxes, cls, conf, polys)):
+            self.copertura.append((m, b))
             if THINGS[c] in EGO_LIKE and b[3] >= h - 4 and (b[3] - b[1]) > 0.55 * h \
                     and (b[2] - b[0]) < 0.35 * w and self.blurry(r, k, lap, sharp_all):
                 self.ego.append(m)
@@ -242,6 +244,22 @@ def linee_stop(raw):
     return out
 
 
+def salva_cose_nuove(path, i, t_ms, lab, copertura, w, h):
+    """03/12 (Daniele: i segmenti NON conosciuti su tutta la sessione a 1 Hz). Per ogni fotogramma etichettato salva, a mezza
+    risoluzione e compresso (~qualche KB): mappa sfondo (indice in STUFF, 255 = nessuna classe) + maschera di tutte le cose
+    viste da SAM 3 (anche sotto soglia o scartate: sono cose conosciute). training/set_manovre/cose_nuove.py --cn la legge
+    senza rifare SAM 3."""
+    hh, ww = h // 2, w // 2
+    cose = np.zeros((hh, ww), np.uint8)
+    for m, b in copertura:
+        if m is not None and len(m) >= 3:
+            cv2.fillPoly(cose, [(np.asarray(m, np.float32) / 2).astype(np.int32)], 1)
+        else:
+            cose[int(b[1] / 2):int(b[3] / 2) + 1, int(b[0] / 2):int(b[2] / 2) + 1] = 1
+    np.savez_compressed(path, frame=i, t_ms=t_ms, shape=np.array([hh, ww]), lab=cv2.resize(lab, (ww, hh), interpolation=cv2.INTER_NEAREST),
+                        cose=np.packbits(cose), stuff=json.dumps(list(STUFF)), classi_versione=CLASSI_VERSIONE)
+
+
 def draw_stuff(img, lab):
     over = img.copy()
     for i, (_, col) in enumerate(STUFF.values()):
@@ -289,6 +307,8 @@ def main():
     ap.add_argument("--teacher-every", type=int, help="(solo prove) maestro ogni N frame; default da --hz e --fps")
     ap.add_argument("--stuff-every", type=int, help="(solo prove) sfondo ogni N frame; default da --hz e --fps")
     ap.add_argument("--device", default="mps")
+    ap.add_argument("--senza-cn", action="store_true",
+                    help="non salvare cn_<cam>/f*.npz (maschere cose + mappa sfondo compresse per il registro cose nuove)")
     ap.add_argument("--senza-cancello", action="store_true",
                     help="SAM 3 su tutti i fotogrammi a 3 Hz (default: cancello, vedi modello_pi/cancello_sam3.py)")
     a = ap.parse_args()
@@ -340,6 +360,9 @@ def main():
                 canc_inc = cancello_sam3.Cancello(cam=a.cam, soglie=sj["soglie"])
         except Exception as e:
             print("cancello incertezza spento:", e, flush=True)
+    cn_dir = os.path.join(out_dir, f"cn_{a.cam}")
+    if not a.senza_cn:
+        os.makedirs(cn_dir, exist_ok=True)
     fc = csv.writer(open(os.path.join(out_dir, f"cancello_{a.cam}.csv"), "w", newline=""))
     fc.writerow(["frame", "t_ms", "maestro", "motivo", "diff_globale", "diff_blocco", "incerto_corr", "incerto_img", "pericolo_px"])
     rif, t_rif, righe_obj, riga_stuff, n_salt = None, -1e18, [], None, 0
@@ -354,6 +377,7 @@ def main():
                 torch.mps.empty_cache()
         fresh = (i - start) % every == 0
         saltato = False
+        stuff_nuovo = False
         if fresh and not a.senza_cancello:
             g = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (160, 100), interpolation=cv2.INTER_AREA).astype(np.int16)
             dg = db = None; motivo, mi = "primo", {}
@@ -382,6 +406,7 @@ def main():
             t_teach.append(time.time() - t0)
         if (i % a.stuff_every == 0 and not saltato) or lab is None:
             t0 = time.time()
+            stuff_nuovo = True
             lab = stuff(img)
             stop = linee_stop(stuff.raw)
             t_stuff.append(time.time() - t0)
@@ -389,6 +414,8 @@ def main():
             riga_stuff = [i, t_ms] + [round(100 * np.count_nonzero(lab == k) / tot, 1) for k in range(len(STUFF))] + [int(bool(stop))]
             fs.writerow(riga_stuff)
             counts["linea_stop"] += bool(stop)
+        if fresh and not saltato and stuff_nuovo and not a.senza_cn:
+            salva_cose_nuove(os.path.join(cn_dir, f"f{i:06d}.npz"), i, t_ms, lab, teacher.copertura, w, h)
         small = cv2.resize(img, (w // 2, h // 2))
         t0 = time.time()
         rs = student.predict(small, imgsz=320, conf=0.25, device="cpu", verbose=False)[0]
