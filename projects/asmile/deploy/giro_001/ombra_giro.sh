@@ -22,6 +22,9 @@ FERMA_DOPO_S=15                              # registrazione considerata ferma d
 ferma() {
   for p in $pid_av $pid_seg; do kill -- -$p 2>/dev/null; done
   sleep 1; for p in $pid_av $pid_seg; do kill -9 -- -$p 2>/dev/null; done
+  # 03/12: i lettori dei video (bash + tail -f + ffmpeg) di avoid/seg_ombra restavano vivi dopo la chiusura (tail -f non
+  # finisce mai da solo) e mangiavano CPU ad Asmile: si chiudono per nome, solo quelli sulle sessioni del registratore
+  pkill -f "tail -c [+0-9]* -f.*$SESS/session_" 2>/dev/null || true
   pid_av=""; pid_seg=""
 }
 trap 'ferma; exit 0' TERM INT

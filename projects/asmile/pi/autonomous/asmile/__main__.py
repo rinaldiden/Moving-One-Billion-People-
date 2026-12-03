@@ -125,6 +125,9 @@ def main():
     M = manifesto(a.unita, a.manifesto); P = M["pacchetti"]; mod_dir = os.path.expanduser(a.modelli or M["cartella_modelli"])
     # 1) PRIMA le camere: la registrazione per il maestro non deve mai dipendere dalla visione
     if vero:
+        # 03/12 sul Pi: depth a 128 ms invece di 76 perche' gli encoder video finivano sui core della depth. I thread delle camere
+        # (callback ed encoder di picamera2) nascono adesso ed ereditano i core 0-1; poi la visione si sposta su 2-3 (e 1)
+        limita_thread(P["camere"].get("core", [0, 1]), 0)
         sd = a.sessione or str(SESSIONI / f"session_{datetime.now():%Y%m%d_%H%M%S}")
         Pc = P["camere"]
         sorg = camere.Camere(sd, fps=Pc["fps"], bitrate=Pc["bitrate"], esposizione=Pc["esposizione"])
