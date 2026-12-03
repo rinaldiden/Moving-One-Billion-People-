@@ -9,7 +9,8 @@
  "registro": "/data/logging/asmile",
  "pacchetti": {
   "camere": {"fps": 15, "bitrate": 5000000, "esposizione": "corta", "core": [0, 1]},
-  "depth": {"modello": "asmile_piccolino_stereo_fine4.onnx", "versione_modello": "fine4-20261203", "esame_metro_rms_pct": 1.9,
+  "depth": {"modello": "asmile_piccolino_stereo_fine4_v3d.onnx", "versione_modello": "fine4-v3d-20261203", "esame_metro_rms_pct": 1.7,
+            "_v3d": "03/12: impara anche il lontano (celle >25 m viste <10 m: 36% -> 7,8%), coppie per orario; PASSA parziale asmile-occhio (ombra si, attivo dopo metro a 12-14 m)",
             "hz": 15, "thread": 2, "core": [2, 3], "nice": 5},
   "segmentazione": {"modello": "asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "versione_modello": "round2-20261201",
                     "hz": 3, "thread": 1, "core": [1], "nice": 10},
