@@ -203,6 +203,10 @@ def lavora(m, prova):
             stato["passi"]["distanze"] = passo("distanze", [VENV, "training/perception_pipeline/frenate_estrai_001.py", "--sess", sess,
                                                "--frames", ",".join(map(str, fz)) or "0", "--out",
                                                os.path.join(ROOT, "asmile-loggers", "_seg_sam3", "set_manovre_001", sess)], prova)
+            # 03/12 Daniele: i segmenti gia' conosciuti non interessano, quelli NON conosciuti si' -> registro cose nuove
+            stato["passi"]["cose_nuove"] = passo("cose_nuove", [VENV, "training/set_manovre/cose_nuove.py", "--sess", sess,
+                                                 "--seg", os.path.join(ROOT, "asmile-loggers", "_seg_sam3", "set_manovre_001", sess),
+                                                 "--out", os.path.join(ROOT, "asmile-loggers", "_cose_nuove", sess)], prova)
         stato["passi"]["set"] = passo("set", [PY, "training/set_manovre/build_set.py"], prova)
         pn = prove_numeri(sess)
         stato["passi"]["vlm"] = passo("vlm", [VLM, "training/vlm/descrivi.py", "sessione", "--sessione", sess,

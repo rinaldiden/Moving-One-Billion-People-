@@ -14,7 +14,7 @@ LOGS = os.path.join(ROOT, "asmile-loggers")
 OUT = os.path.join(LOGS, "_seg_auto", "loggers")
 VENV = os.path.expanduser("~/.asmile_depth_venv/bin/python")
 UNITA = ["logger02", "asmile-logger"]
-HZ = "3"                         # Daniele 30/11: SEMPRE 3 fotogrammi al secondo (cose e sfondo)
+HZ = "1"                         # Daniele 03/12: 1 fotogramma al secondo (era 3 dal 30/11), anche per i logger nuovi
 
 
 def fps_clip(v):

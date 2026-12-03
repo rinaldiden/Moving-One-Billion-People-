@@ -282,9 +282,9 @@ def main():
     ap.add_argument("--out", default="asmile-loggers/_seg")
     ap.add_argument("--max-frames", type=int)
     ap.add_argument("--start", type=float, default=0, help="secondo da cui partire")
-    ap.add_argument("--hz", type=float, default=3.0,
-                    help="Daniele 30/11: SEMPRE 3 fotogrammi al secondo per imparare le etichette (a 15-17 fps non si perde "
-                         "nessun oggetto; di piu' appesantisce e rallenta per niente)")
+    ap.add_argument("--hz", type=float, default=1.0,
+                    help="Daniele 03/12: 1 fotogramma al secondo (i segmenti in 1 s non cambiano; era 3 Hz dal 30/11). "
+                         "Vale per #001 e per tutti i logger")
     ap.add_argument("--fps", type=float, default=15.0, help="fps del video (#001 15, logger02 16.8)")
     ap.add_argument("--teacher-every", type=int, help="(solo prove) maestro ogni N frame; default da --hz e --fps")
     ap.add_argument("--stuff-every", type=int, help="(solo prove) sfondo ogni N frame; default da --hz e --fps")
@@ -320,7 +320,7 @@ def main():
     counts, tracks = Counter(), defaultdict(set)
     lab, stop, lg, n_ego = None, [], legend(h), 0
     start = int(a.start * 15)
-    passo_hz = max(1, round(a.fps / a.hz))                              # 3 Hz: 1 su 5 a 15 fps, 1 su 6 a 16.8 fps
+    passo_hz = max(1, round(a.fps / a.hz))                              # 1 Hz: 1 su 15 a 15 fps, 1 su 17 a 16.8 fps
     every = a.teacher_every or passo_hz
     a.stuff_every = a.stuff_every or passo_hz
     import gc, torch
