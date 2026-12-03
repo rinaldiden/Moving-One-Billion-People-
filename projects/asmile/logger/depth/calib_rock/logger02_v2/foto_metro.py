@@ -1,13 +1,13 @@
 """Foto da logger02 fermo + distanze stimate su 6-8 punti, da far misurare a Daniele col metro.
 
-Uso: python3 foto_metro.py <calib.json> <cartella_uscita> [--host 192.168.1.122] [--a a.jpg --b b.jpg]
+Uso: python3 foto_metro.py <calib.json> <cartella_uscita> [--host <IP della A>]   (default da logger02/flotta.csv, file locale) [--a a.jpg --b b.jpg]
 Prende un fotogramma da A (:81/stream) e da B (:82/b/stream), rettifica con la calib, SGBM con controllo
 sinistra-destra, sceglie punti ben definiti sparsi per distanza e zona, e scrive:
   foto_metro.jpg (punti numerati + distanza), punti.json (pixel, disparita', Z, distanza diretta).
 Distanza diretta = dal punto a META' fra le due lenti (quella che si misura col metro); Z = lungo l'asse ottico.
 Convenzione calib: d_misurata = f*B/Z + d0_px  ->  Z = f*B/(d - d0).
 """
-import argparse, json, os, time, urllib.request
+import argparse, json, os, pathlib, sys, time, urllib.request
 import numpy as np, cv2
 
 BOUND = b'--123456789000000000000987654321'
@@ -108,7 +108,9 @@ def scegli(L, d, S, n=8):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('calib'); ap.add_argument('out')
-    ap.add_argument('--host', default='192.168.1.122')
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[4] / 'logger02'))
+    from flotta import ip_a
+    ap.add_argument('--host', default=ip_a())
     ap.add_argument('--a'); ap.add_argument('--b')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)

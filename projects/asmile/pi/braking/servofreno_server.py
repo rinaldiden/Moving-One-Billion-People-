@@ -17,6 +17,7 @@ import serial
 import time
 import threading
 import os
+import socket
 import sys
 from datetime import datetime, date
 from flask import Flask, jsonify, request
@@ -643,7 +644,7 @@ def main():
 
     # Flask
     print()
-    print(f"[SERVER] http://192.168.1.119:5000")
+    print(f"[SERVER] http://{socket.gethostname()}.local:5000")
     print(f"[SERVER] Apri nel browser per il tasto FRENA")
     print()
 

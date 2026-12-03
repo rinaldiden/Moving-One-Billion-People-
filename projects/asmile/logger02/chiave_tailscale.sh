@@ -5,7 +5,7 @@
 #  1. pannello https://console.tailscale.com/admin/settings/keys → Generate auth key: monouso (non reusable),
 #     non ephemeral, scadenza breve (1 giorno)
 #  2. security add-generic-password -U -s claude-tailscale-logger02 -a logger02 -w   (incolla la chiave)
-#  3. bash logger02/chiave_tailscale.sh   (in casa: LOGGER02_HOST=192.168.1.122) → riavvia la A
+#  3. bash logger02/chiave_tailscale.sh   (in casa: LOGGER02_HOST=<IP di casa della A, da flotta.csv>) → riavvia la A
 #  4. dal pannello: logger02 → Disable key expiry
 # Uso: bash logger02/chiave_tailscale.sh [loggerNN]   (default logger02; nome = quello di flotta.csv)
 set -u

@@ -9,10 +9,11 @@
 # Condizioni di asmile-sicurezza (PASSA CON CONDIZIONI, 01/12 notte) controllate PRIMA di copiare: se una manca, si ferma.
 # Nessun riavvio. Riavvia solo asmile_health e avvia ombra_giro. Il registratore nuovo entra al prossimo ciclo
 # dell'interruttore (lo fa Daniele). Rollback: ROLLBACK=1 bash deploy/deploy_giro_001_20261202.sh
-# Uso (dal Mac): HOST=192.168.1.108 bash deploy/deploy_giro_001_20261202.sh
+# Uso (dal Mac): HOST=asmile bash deploy/deploy_giro_001_20261202.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."                                      # projects/asmile
-H=asmile@${HOST:-100.75.198.118}
+H=asmile@${HOST:-asmile-001}   # alias ssh del Mac (~/.ssh/config): asmile-001 = Tailscale, asmile = casa
+PWS=$(security find-generic-password -s asmile-pi-sudo -w) || { echo "STOP: manca la voce asmile-pi-sudo nel Portachiavi del Mac"; exit 1; }   # password sudo dei Pi: solo nel Portachiavi, passata via stdin
 R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile
 MOD=$HOME/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx
 # riserva.py e attuazione.py NO (rollback-guardian 02/12): li importano master e limiter, non avoid; senza, il master resta
@@ -57,7 +58,7 @@ sed "s|@@FILES@@|$(echo $FILES)|" deploy/giro_001/rollback_giro_locale.sh | ssh 
 # 16%): copiato ma NON in uso. Per provarlo in ombra: echo /data/seg/asmile_seg_ddrnet23slim_512x288_61cl_distanza_B4_int8.onnx > /data/seg/MODELLO_GIRO (dopo prova_pi.sh)
 CAND=$HOME/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_512x288_61cl_distanza_B4_int8.onnx
 [ "${ROLLBACK:-0}" = 1 ] || [ ! -f "$CAND" ] || scp -q "$CAND" $H:/data/seg/
-ssh $H "echo asmile | sudo -S -p '' bash -c '
+printf '%s\n' "$PWS" | ssh $H "sudo -S -p '' bash -c '
 set -e
 ROLL=${ROLLBACK:-0}
 mount -o remount,rw /media/root-ro

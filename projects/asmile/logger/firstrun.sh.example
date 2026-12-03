@@ -6,7 +6,7 @@
 # Genera la versione reale sostituendo i placeholder:
 #   - <SSH_PUBKEY>  = contenuto di ~/.ssh/id_ed25519.pub del Mac
 #   - <USER_CRYPT>  = openssl passwd -6 '<password_utente>'
-#   - <WIFI_SSID> / <WIFI_PSK> = rete WiFi (es. EOLO_378899)  [PSK fuori dal repo]
+#   - <WIFI_SSID> / <WIFI_PSK> = rete WiFi (`<SSID di casa>`, nome nel Portachiavi: asmile-wifi-ssid)  [PSK fuori dal repo]
 set +e
 /usr/lib/raspberrypi-sys-mods/imager_custom set_hostname asmile-logger
 /usr/lib/raspberrypi-sys-mods/imager_custom enable_ssh -k '<SSH_PUBKEY>'

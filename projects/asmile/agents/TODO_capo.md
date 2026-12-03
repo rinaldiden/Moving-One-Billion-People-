@@ -119,7 +119,7 @@ Se l'ESP32 è collegato al Pi via USB o UART con EN e IO0 cablati, chi entra dal
 - [ ] **3a. Fra Pi ed ESP32 solo un filo dati** (UART TX/RX + massa), **senza linee di reset (EN) e boot (IO0)** e nessun USB del Pi sull'ESP32. Nessun piedino di strapping dell'ESP32 (IO0, IO2, IO12, IO15, EN) arriva al Pi. Il connettore di flash resta sull'ESP32, raggiungibile solo a mano da Daniele.
 - [ ] **3b. Secure Boot v2 sull'ESP32, con la chiave sul Mac** (mai sul Pi). Serve un chip che lo supporti (ESP32 rev ≥ v3.0, oppure S3/C3): da verificare quale c'è a bordo. Insieme: download mode via UART disattivato o "secure download mode" (eFuse), JTAG spento, OTA via wifi tolta dal firmware di sicurezza.
 - [ ] **3c. L'ESP32 ferma la bici da solo** — freno (posizione sicura ≤60°, regola anti-impuntata) **e taglio del motore** (alimentazione/EN VESC) — **se dal Pi non gli arriva più il battito**, senza chiedere niente al Pi.
-**Buco già trovato nel repo (15/11):** l'ESP32 che abbiamo (`esp32/esp32_wifi/esp32_wifi.ino`) ha **ArduinoOTA via wifi con password in chiaro nel repo** (`esp32/flash_ota.sh`: "otabike", rete SpadaBike) → chiunque sulla stessa rete lo riflasha, peggio del cavo. Così com'è **non può fare da guardiano**: firmware di sicurezza nuovo, senza wifi/OTA, oppure micro dedicato (Q-B). Anche l'Arduino ponte encoder si flasha DAL Pi (`pi/steering/flash_encoder_arduino.sh`, /dev/ttyACM0): va bene finché è solo un sensore; regola generale proposta → **nessun micro con autorità su freno/motore deve essere flashabile dal Pi.**
+**Buco già trovato nel repo (15/11):** l'ESP32 che abbiamo (`esp32/esp32_wifi/esp32_wifi.ino`) ha **ArduinoOTA via wifi con password in chiaro nel repo** (`esp32/flash_ota.sh`, 03/12 spostata nel Portachiavi del Mac `asmile-esp32-ota` + `esp32_wifi/secrets.h` locale: resta da cambiarla sulla scheda, era pubblica) → chiunque sulla stessa rete lo riflasha, peggio del cavo. Così com'è **non può fare da guardiano**: firmware di sicurezza nuovo, senza wifi/OTA, oppure micro dedicato (Q-B). Anche l'Arduino ponte encoder si flasha DAL Pi (`pi/steering/flash_encoder_arduino.sh`, /dev/ttyACM0): va bene finché è solo un sensore; regola generale proposta → **nessun micro con autorità su freno/motore deve essere flashabile dal Pi.**
 Dettaglio e domande in `agents/sicurezza/ARCHITETTURA_SICUREZZA.md` §8. Ordine: passa da asmile-sicurezza → asmile-sicurezza-redteam; niente sul Pi né eFuse bruciati senza il vai di Daniele (gli eFuse sono IRREVERSIBILI).
 
 ## 2026-11-16 — LOGGER HW v2: prima accensione a banco (RIPRENDERE QUANDO DANIELE LO RIMONTA SULLA BICI, con calma)
@@ -143,7 +143,7 @@ Dettaglio e domande in `agents/sicurezza/ARCHITETTURA_SICUREZZA.md` §8. Ordine:
 ## 2026-11-17 sera — logger02: chiave Tailscale nel .bin (avviso GitHub) → D015
 - Chiave esposta già morta (monouso, consumata; pannello: nessuna auth key valida, solo le 5 macchine note).
 - Firmware nuovo (chiave in NVS, `/tskey`) compilato, NON caricato. Primo OTA: farlo IN CASA (se Tailscale non
-  torna a chiave vuota, la A resta su 192.168.1.122 → `LOGGER02_HOST=192.168.1.122 bash logger02/ota.sh rollback`).
+  torna a chiave vuota, la A resta sul suo IP di casa (flotta.csv, locale) → `LOGGER02_HOST=<IP di casa della A> bash logger02/ota.sh rollback`).
 - Da firmare: `FIRMA=D015 bash logger02/purga_storia_bin.sh` (force push, solo commit 02e5b2a3) → poi rebase locale,
   avviso GitHub chiuso come «Revoked».
 

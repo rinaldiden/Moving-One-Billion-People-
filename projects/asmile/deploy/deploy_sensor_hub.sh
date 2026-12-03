@@ -7,7 +7,7 @@
 # Uso (dal Mac):  bash deploy/deploy_sensor_hub.sh 001     [--dry-run]
 #                 bash deploy/deploy_sensor_hub.sh asmile2 [--dry-run]
 #                 bash deploy/deploy_sensor_hub.sh logger  [--dry-run]
-# Host sovrascrivibile:  HOST=192.168.1.108 bash deploy/deploy_sensor_hub.sh 001
+# Host sovrascrivibile (alias ssh del Mac, ~/.ssh/config):  HOST=asmile bash deploy/deploy_sensor_hub.sh 001
 #
 # NON riavvia speed_limiter né recorder (li lancia master_switch con l'interruttore ON):
 # il codice nuovo entra al prossimo ON. Se l'interruttore è ON lo dice e si ferma lì.
@@ -18,7 +18,7 @@ ROLE="${1:?ruolo: 001 | asmile2 | logger}"; DRY="${2:-}"
 A="$(cd "$(dirname "$0")/.." && pwd)"                    # projects/asmile
 STAMP=$(date +%Y%m%d)
 case "$ROLE" in
-  001)     HOST="${HOST:-100.75.198.118}"; U=asmile
+  001)     HOST="${HOST:-asmile-001}"; U=asmile
            R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile; HUB_DIR=$R/pi/sensors
            # master_switch NO: su #001 gira la versione del 2026-05-10 (freno a 40°, senza pulse-and-free);
            # quella del repo cambierebbe il freno al boot (60°, buzzer GPIO4) → decisione a parte di Daniele
@@ -29,7 +29,7 @@ case "$ROLE" in
                   pi/braking/servofreno_server.py pi/camera/dual_cam_recorder.py pi/camera/frame_times.py
                   firmware/steering/hex/amt22_dual_uno_v2_20261107.hex firmware/steering/FLASH_LOG.md"
            CONF_EXTRA="" ;;
-  asmile2) HOST="${HOST:-192.168.1.119}"; U=asmile
+  asmile2) HOST="${HOST:-asmile2}"; U=asmile
            R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile; HUB_DIR=$R/pi/sensors
            FILES="pi/sensors/sensor_hub.py pi/sensors/hub_client.py pi/sensors/actuator_log.py
                   pi/autonomous/speed_limiter.py pi/power/master_switch.py
@@ -37,23 +37,23 @@ case "$ROLE" in
                   pi/steering/usb_encoder_bridge.py pi/braking/servofreno_server.py
                   pi/logging/training_recorder.py pi/camera/frame_times.py"
            CONF_EXTRA="HUB_VESC=1" ;;                    # il training_recorder leggeva il VESC: ora lo fa il hub
-  logger)  HOST="${HOST:-100.83.200.55}"; U=asmile-logger
+  logger)  HOST="${HOST:-asmile-logger001}"; U=asmile-logger
            R=/home/asmile-logger/logger; HUB_DIR=$R
            FILES="pi/sensors/sensor_hub.py=sensor_hub.py pi/sensors/hub_client.py=hub_client.py pi/sensors/actuator_log.py=actuator_log.py logger/recorder.sh=recorder.sh"
            CONF_EXTRA="" ;;
   *) echo "ruolo sconosciuto: $ROLE"; exit 1 ;;
 esac
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=8 $U@$HOST"
-# sudo sul Pi chiede la password (PI_PW, default quella di CLAUDE.md): ogni comando gira come root
+# sudo sul Pi chiede la password (PI_PW, default dal Portachiavi del Mac, voce asmile-pi-sudo; passata via stdin): ogni comando gira come root
 # in UN solo sudo -S; al primo comando che fallisce lo script si FERMA (prima andava avanti alla cieca).
-PI_PW="${PI_PW:-asmile}"
+PI_PW="${PI_PW:-$(security find-generic-password -s asmile-pi-sudo -w)}"
 run() {
   echo "+ $*"
   [ "$DRY" = "--dry-run" ] && return 0
   local cmd="${*//sudo /}"
-  $SSH "echo '$PI_PW' | sudo -S -p '' bash -c $(printf %q "$cmd")" </dev/null || { echo "!! fallito: $*"; exit 3; }
+  printf '%s\n' "$PI_PW" | $SSH "sudo -S -p '' bash -c $(printf %q "$cmd")" || { echo "!! fallito: $*"; exit 3; }
 }
-$SSH "echo '$PI_PW' | sudo -S -p '' true" </dev/null || { echo "!! sudo: password sbagliata (PI_PW)"; exit 3; }
+printf '%s\n' "$PI_PW" | $SSH "sudo -S -p '' true" || { echo "!! sudo: password sbagliata (PI_PW)"; exit 3; }
 
 $SSH true || { echo "$HOST non raggiungibile"; exit 1; }
 OVL=$($SSH 'mountpoint -q /media/root-ro && echo 1 || echo 0')

@@ -3,7 +3,8 @@
 # Deciso da Daniele 18/11/2026: il prossimo è automaticamente logger03, poi 04...; si flashano sempre A e B;
 # un solo IP fisso crescente (quello della A: da fuori il logger è un apparecchio solo, la B sta dietro la A).
 #
-#  1. nome = primo loggerNN libero in flotta.csv; IP = il più alto già usato + 1 (192.168.1.x)
+#  1. nome = primo loggerNN libero in flotta.csv; IP = il più alto già usato + 1 (stessa sottorete di casa di flotta.csv)
+#     flotta.csv è LOCALE (fuori da git, repo pubblico: Daniele 03/12); modello in flotta.csv.example
 #  2. compila il firmware (lo stesso per tutti i logger: l'identità sta nella NVS "ident", non nel .bin)
 #  3. "attacca la A": aspetta la prima scheda che compare in USB → cancella, flasha, scrive NVS ident (A, nome, IP)
 #     e la chiave Tailscale se c'è nel Portachiavi (claude-tailscale-<nome>; mai su git, mai nel .bin)
@@ -33,8 +34,10 @@ if [ -n "$riga" ]; then
     IP=$(echo "$riga" | cut -d, -f2)
     [ -n "${SOLO:-}" ] || { echo "$NOME c'è già in flotta.csv ($IP). Per rifare una scheda: SOLO=A o SOLO=B"; exit 1; }
 else
-    ultimo=$(cut -d, -f2,3 "$FLOTTA" | tr ',' '\n' | sed -n 's/^192\.168\.1\.\([0-9]*\)$/\1/p' | sort -n | tail -1)
-    IP="192.168.1.$((ultimo + 1))"
+    RETE=$(tail -n +2 "$FLOTTA" | cut -d, -f2 | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -1 | cut -d. -f1-3)   # sottorete di casa
+    [ -n "$RETE" ] || { echo "STOP: nessun IP di casa in $FLOTTA (file locale): scrivi a mano l'IP della A"; exit 1; }
+    ultimo=$(cut -d, -f2,3 "$FLOTTA" | tr ',' '\n' | sed -n "s/^${RETE//./\\.}\.\([0-9]*\)\$/\1/p" | sort -n | tail -1)
+    IP="$RETE.$((ultimo + 1))"
     ping -c 2 -t 2 "$IP" >/dev/null 2>&1 && { echo "STOP: $IP risponde già in rete, scegline un altro in flotta.csv"; exit 1; }
 fi
 echo "== $NOME · IP fisso della A: $IP · la B prende il DHCP"
@@ -48,8 +51,9 @@ DEF="${DEF:-$QUI/rilasci/HW3_DEF_20261118}"
 if [ -n "${REBUILD:-}" ]; then
     cd "$FW"
     if [ ! -f sdkconfig.defaults.local ]; then
-        PW=$(security find-generic-password -D 'AirPort network password' -a EOLO_378899 -w)
-        printf 'CONFIG_EXAMPLE_WIFI_SSID="EOLO_378899"\nCONFIG_EXAMPLE_WIFI_PASSWORD="%s"\n' "$PW" > sdkconfig.defaults.local
+        SSID=$(security find-generic-password -s asmile-wifi-ssid -w)     # nome della rete di casa: Portachiavi, non nel repo
+        PW=$(security find-generic-password -D 'AirPort network password' -a "$SSID" -w)
+        printf 'CONFIG_EXAMPLE_WIFI_SSID="%s"\nCONFIG_EXAMPLE_WIFI_PASSWORD="%s"\n' "$SSID" "$PW" > sdkconfig.defaults.local
         chmod 600 sdkconfig.defaults.local
     fi
     [ -f sdkconfig ] || idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32p4;sdkconfig.defaults.local" set-target esp32p4 >/dev/null
@@ -121,7 +125,7 @@ for x in r:
 csv.writer(open(f,'w'),lineterminator='\n').writerows(r)
 EOF
 fi
-echo "| $(date '+%Y-%m-%d %H:%M') | $NOME ${SOLO:-A+B} | primo flash (cavo) | $GIT | A $MAC_A B $MAC_B |" >> "$QUI/DEPLOY_LOG.md"
+echo "| $(date '+%Y-%m-%d %H:%M') | $NOME ${SOLO:-A+B} | primo flash (cavo) | $GIT | MAC in flotta.csv (locale) |" >> "$QUI/DEPLOY_LOG.md"
 grep -q "claude-tailscale-$NOME" <(security find-generic-password -s "claude-tailscale-$NOME" 2>/dev/null) \
     || echo "NB: nessuna chiave Tailscale per $NOME nel Portachiavi: la A va in rete solo in casa ($IP) finché non la metti (bash logger02/chiave_tailscale.sh $NOME), poi scrivi il suo IP Tailscale nella colonna tailscale di flotta.csv."
 echo; echo "== $NOME pronto. Prova: curl http://$IP/api/stato ; curl http://$IP/b/api/stato ; pagina http://$IP/"

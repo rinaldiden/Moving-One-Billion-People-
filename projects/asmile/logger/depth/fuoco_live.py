@@ -4,13 +4,13 @@ Legge lo streaming MJPEG (stream_logger.py a risoluzione piena: W=2560 H=800) e 
 (varianza del Laplaciano) di sinistra e destra nella stessa zona centrale, il rapporto e un consiglio,
 più quanti marker del tabellone riesce a leggere per lato (per sapere dal vivo se a quella distanza la posa è buona).
 Il tabellone deve stare fermo al centro, intero in tutte e due le camere: si confronta la stessa scena.
-Uso: fuoco_live.py [http://100.83.200.55:8080/stream] [--roi 0.5]
+Uso: fuoco_live.py http://<logger>:8080/stream [--roi 0.5]   (fuoco_logger001.sh passa l'indirizzo dall'alias ssh)
 """
 import sys, time, urllib.request, argparse
 import numpy as np, cv2
 
 ap = argparse.ArgumentParser()
-ap.add_argument("url", nargs="?", default="http://100.83.200.55:8080/stream")
+ap.add_argument("url")   # niente indirizzo di default nel repo (pubblico)
 ap.add_argument("--roi", type=float, default=0.5, help="lato della zona centrale (frazione della mezza immagine)")
 a = ap.parse_args()
 

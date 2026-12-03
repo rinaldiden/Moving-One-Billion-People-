@@ -3,7 +3,8 @@
 # Live + /media/root-ro, backup .bak_20261125d. Nessun riavvio di servizi: il limiter legge il file al prossimo
 # interruttore OFF->ON (lo avvia il master). Uso: bash deploy/deploy_soglie_8_10_20261125.sh [rollback]
 set -euo pipefail
-H=asmile@100.75.198.118; R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile; PW=asmile
+H=asmile@${HOST:-asmile-001}; R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile
+PWS=$(security find-generic-password -s asmile-pi-sudo -w) || { echo "STOP: manca la voce asmile-pi-sudo nel Portachiavi del Mac"; exit 1; }   # password sudo dei Pi: solo nel Portachiavi, passata via stdin
 cd "$(dirname "$0")/.."
 F=config/soglie_speed_limiter_v3.json; V=pi/autonomous/speed_limiter_v3/validazione.py; P=pi/autonomous/speed_limiter_v3/freno.py
 [ "${1:-}" != rollback ] && scp -q "$F" "$H:/tmp/soglie_8_10.json" && scp -q "$V" "$H:/tmp/validazione_25b.py" && scp -q "$P" "$H:/tmp/freno_25c.py"
@@ -29,4 +30,4 @@ python3 -c "import json; c=json.load(open('$R/$F')); print('v_max', c['velocita'
 pgrep -af speed_limiter_v3 || echo "limiter non in corsa: parte all'interruttore OFF->ON"
 EOS
 scp -q "$TMP" $H:/tmp/dep_soglie_run.sh; rm -f "$TMP"
-ssh $H "echo $PW | sudo -S -p '' bash /tmp/dep_soglie_run.sh"
+printf '%s\n' "$PWS" | ssh $H "sudo -S -p '' bash /tmp/dep_soglie_run.sh"

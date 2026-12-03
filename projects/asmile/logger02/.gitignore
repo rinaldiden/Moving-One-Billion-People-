@@ -1,2 +1,5 @@
 # firmware compilati: SOLO in locale (17/11/2026 un .bin su git aveva dentro la chiave Tailscale)
 rilasci/
+
+# indirizzi e MAC della flotta: SOLO in locale (repo pubblico, Daniele 03/12). Modello: flotta.csv.example
+flotta.csv

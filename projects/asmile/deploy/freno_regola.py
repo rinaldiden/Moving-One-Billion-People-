@@ -30,7 +30,7 @@ import json, os, subprocess, sys, time
 QUI = os.path.dirname(os.path.abspath(__file__))
 CFG = os.path.join(QUI, "..", "config", "soglie_speed_limiter_v3.json")
 LOG = os.path.join(QUI, "freno_regola.log")
-H = "asmile@100.75.198.118"
+H = "asmile@" + os.environ.get("HOST", "asmile-001")   # alias ssh del Mac (~/.ssh/config)
 R = "/home/asmile/wip/Moving-One-Billion-People-/projects/asmile"
 F = "config/soglie_speed_limiter_v3.json"
 
@@ -103,7 +103,8 @@ def main():
     tmp = "/tmp/freno_regola_run.sh"
     open(tmp, "w").write(sh + "\n")
     subprocess.run(["scp", "-q", tmp, f"{H}:/tmp/freno_regola_run.sh"], check=True, timeout=30)
-    subprocess.run(["ssh", "-o", "BatchMode=yes", H, "echo asmile | sudo -S -p '' bash /tmp/freno_regola_run.sh"], check=True, timeout=40)
+    pws = subprocess.run(["security", "find-generic-password", "-s", "asmile-pi-sudo", "-w"], capture_output=True, text=True, check=True).stdout.strip()   # Portachiavi del Mac
+    subprocess.run(["ssh", "-o", "BatchMode=yes", H, "sudo -S -p '' bash /tmp/freno_regola_run.sh"], input=pws + "\n", text=True, check=True, timeout=40)
     riga = time.strftime("%Y-%m-%d %H:%M:%S ") + "; ".join(cambi)
     open(LOG, "a").write(riga + "\n")
     print(riga)

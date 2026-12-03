@@ -93,8 +93,10 @@ def fotogrammi(h264):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("--a", default="192.168.1.122", help="IP della scheda A")
-    ap.add_argument("--b", default="192.168.1.124", help="IP della scheda B (diretto, non /b)")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from flotta import ip_a, ip_b                        # indirizzi da logger02/flotta.csv (locale, fuori da git)
+    ap.add_argument("--a", default=ip_a(), help="IP della scheda A (default da flotta.csv)")
+    ap.add_argument("--b", default=ip_b(), help="IP della scheda B, diretto, non /b (default da flotta.csv)")
     ap.add_argument("--pezzi", type=int, default=2, help="ultimi N pezzi completi da 60 s")
     ap.add_argument("--max-us", type=float, default=1000, help="scarto massimo A-B per tenere la coppia")
     ap.add_argument("--dir", default=os.path.expanduser("~/progetti/Moving-One-Billion-People-/projects/asmile/asmile-loggers/logger02_stereo"))

@@ -12,7 +12,7 @@
 set -uo pipefail
 
 MODE="${1:-push}"
-MAC_HOST="${MAC_HOST:-100.87.2.77}"        # macbook-pro-di-daniele (Tailscale)
+MAC_HOST="${MAC_HOST:-macbook-pro-di-daniele}"   # nome MagicDNS del Mac sul tailnet (niente IP nel repo)
 MAC_USER="${MAC_USER:-rinaldiden}"
 MAC_DEST="${MAC_DEST:-~/asmile-data/video}"
 PI_HOST="${PI_HOST:-asmile-logger.local}"

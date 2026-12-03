@@ -29,7 +29,7 @@ USER_MAP = {}                    # override utente per-host se serve: {"nomehost
 # video_left.h264 + video_right.h264 + metadata.json). Su #001 /data è la partizione
 # persistente fuori dall'overlay. I CSV sensori si COPIANO (restano anche sul Pi).
 FLEET = {
-    "asmile-001": {"host": "100.75.198.118",          # IP Tailscale (fisso per nodo)
+    "asmile-001": {"host": "asmile-001",              # alias ssh del Mac (~/.ssh/config) -> Tailscale
                    "user": "asmile", "layout": "sessions", "src": "/data/training_sessions",
                    "sensors": ["/data/logging/sensors",          # CSV unico sensor_hub 50 Hz (2026-11-07)
                                "/data/logging/speed_limiter", "/data/logging/training_data_pi",   # formato vecchio
@@ -38,7 +38,7 @@ FLEET = {
 
 # Fallback statico se Tailscale non è disponibile (host = alias ssh o IP).
 LOGGERS = [
-    {"name": "asmile-logger", "host": "100.83.200.55",      # IP Tailscale
+    {"name": "asmile-logger", "host": "asmile-logger001",   # alias ssh del Mac (~/.ssh/config) -> Tailscale
      "user": "asmile-logger", "src": SRC,
      "sensors": ["/data/logging/sensors"],               # sensor_hub (stesso formato della flotta)
      "frames_glob": "clip_*_frames.csv"},                # istanti dei frame (recorder.sh)
@@ -285,8 +285,24 @@ def check_batteria(lg):
 
 
 # --- logger ESP32 (HW3: logger02 e successivi, 2 × ESP32-P4): niente ssh, API HTTP sulla A (la B dietro /b/).
-# Indirizzi di riserva per nome (LAN di casa): Tailscale non sempre c'è.
-HTTP_HOSTS_EXTRA = {"logger02": ["100.117.207.99", "192.168.1.122"]}
+# Indirizzi di riserva per nome (Tailscale + LAN di casa della A): Tailscale non sempre c'è. Vengono da logger02/flotta.csv,
+# file LOCALE fuori da git (repo pubblico, Daniele 03/12: nessun indirizzo nel repo).
+def _http_hosts_da_flotta():
+    import csv
+    out = {}
+    try:
+        with open(os.path.join(HERE, "..", "logger02", "flotta.csv")) as f:
+            for r in csv.DictReader(f):
+                hs = [(r.get(c) or "").strip() for c in ("tailscale", "ip_a")]
+                hs = [h for h in hs if h]
+                if r.get("nome") and hs:
+                    out[r["nome"]] = hs
+    except OSError:
+        pass
+    return out
+
+
+HTTP_HOSTS_EXTRA = _http_hosts_da_flotta()
 
 
 def http_risponde(host, t=4):
@@ -474,7 +490,7 @@ def pull_logger02(name="logger02", hosts=None):
 
 
 # 24/11 (Daniele: "da tutti gli asmile che si collegano a Tailscale, in automatico"): da launchd la CLI di Tailscale.app
-# fallisce SEMPRE (CLIError 3), quindi la scoperta non trovava le unita' nuove. MagicDNS (100.100.100.100) invece risponde
+# fallisce SEMPRE (CLIError 3), quindi la scoperta non trovava le unita' nuove. MagicDNS (il DNS di Tailscale) invece risponde
 # anche da launchd e solo per i nodi che esistono: provo i nomi della flotta per convenzione.
 NOMI_FLOTTA = (["asmile-%03d" % i for i in range(1, 21)] + ["logger%02d" % i for i in range(1, 21)]
                + ["asmile-logger"] + ["asmile-logger%03d" % i for i in range(1, 21)])
@@ -551,7 +567,7 @@ def main():
         print(f"[{lg['name']}] scaricati+cancellati {n} segmenti")
         tot += n
     if not any(n == "logger02" for n, _ in esp32):
-        esp32.append(("logger02", HTTP_HOSTS_EXTRA["logger02"]))     # LAN di casa anche senza Tailscale
+        esp32.append(("logger02", HTTP_HOSTS_EXTRA.get("logger02", [])))     # LAN di casa anche senza Tailscale
     for nome, hosts in esp32:
         n02 = pull_logger02(nome, hosts)
         if n02:

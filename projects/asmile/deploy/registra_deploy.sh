@@ -6,7 +6,7 @@
 # Uso (dal Mac):  bash deploy/registra_deploy.sh 001 "sensor_hub v2 + encoder fw 20261107" [file deployati...]
 #                 bash deploy/registra_deploy.sh logger "recorder a segmenti" logger/recorder.sh
 #   --no-push     come ultimo argomento: commit locale senza push
-# Host sovrascrivibile: HOST=192.168.1.108 bash deploy/registra_deploy.sh 001 "..."
+# Host sovrascrivibile (alias ssh del Mac, ~/.ssh/config): HOST=asmile bash deploy/registra_deploy.sh 001 "..."
 #
 # Cosa prende dal Pi (sola lettura, niente riavvii): /var/lib/asmile/*.json (calibrazioni, es. encoder),
 # ~/asmile_id.conf, i file .service di asmile, servizi attivi/abilitati, sha256 del codice in pi/ e logger/,
@@ -18,9 +18,9 @@ PUSH=1; EXTRA=()
 for f in "$@"; do [ "$f" = --no-push ] && PUSH=0 || EXTRA+=("$f"); done
 A="$(cd "$(dirname "$0")/.." && pwd)"                    # projects/asmile
 case "$ROLE" in
-  001)     HOST="${HOST:-100.75.198.118}"; U=asmile;        R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile ;;
-  asmile2) HOST="${HOST:-192.168.1.119}";  U=asmile;        R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile ;;
-  logger)  HOST="${HOST:-100.83.200.55}";  U=asmile-logger; R=/home/asmile-logger/logger ;;
+  001)     HOST="${HOST:-asmile-001}"; U=asmile;        R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile ;;
+  asmile2) HOST="${HOST:-asmile2}";         U=asmile;        R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile ;;
+  logger)  HOST="${HOST:-asmile-logger001}";  U=asmile-logger; R=/home/asmile-logger/logger ;;
   *) echo "ruolo sconosciuto: $ROLE"; exit 1 ;;
 esac
 OUT="$A/fleet/$ROLE"; mkdir -p "$OUT/var_lib_asmile" "$OUT/systemd"

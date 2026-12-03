@@ -29,7 +29,7 @@ Soglie 1 (mediana <1), 3 (ferme), 4 (stabilita'), 5 (remap): OK. Soglia 2 (ogni 
 - Scala: da esaminare con la foto ferma col metro (comando sotto). Non ho ricalibrato la baseline (200 mm resta).
 
 ## Comando per la foto col metro (logger02 acceso e fermo, camere raggiungibili)
-python3 projects/asmile/logger/depth/calib_rock/logger02_v2/foto_metro.py projects/asmile/logger/depth/calib_logger02.CANDIDATO_v5_20261124.json projects/asmile/asmile-loggers/logger02/foto_metro_v5_20261124 --host <IP del logger02, il default 192.168.1.122 NON verificato>
+python3 projects/asmile/logger/depth/calib_rock/logger02_v2/foto_metro.py projects/asmile/logger/depth/calib_logger02.CANDIDATO_v5_20261124.json projects/asmile/asmile-loggers/logger02/foto_metro_v5_20261124 --host <IP del logger02, il default da flotta.csv NON verificato>
 Poi Daniele misura col metro dal centro fra le due lenti i punti numerati; si confronta l'errore % per distanza. Da quei punti si fissano d0 e focale (esame, non fit).
 
 ## File

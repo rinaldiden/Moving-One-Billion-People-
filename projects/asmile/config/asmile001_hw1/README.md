@@ -26,7 +26,7 @@ Snapshot creato il **2026-10-28** per avere su GitHub il ripristino completo di 
   - **safe_shutdown allineato**: `pi/power/safe_shutdown.py` con `DEBOUNCE_MS=0` + commit-to-shutdown al primo LOW (fix brownout cycling).
 
 ## Procedura di ripristino (SD nuova su asmile #001)
-1. Flash Raspberry Pi OS (Debian Trixie, Pi5), utente **`asmile`** (password `asmile`), hostname `asmile`.
+1. Flash Raspberry Pi OS (Debian Trixie, Pi5), utente **`asmile`** (password nel Portachiavi del Mac, voce `asmile-pi-sudo`), hostname `asmile`.
 2. `git clone https://github.com/rinaldiden/Moving-One-Billion-People-.git ~/wip/Moving-One-Billion-People-`
 3. Copia la config di boot di #001:
    - `sudo cp ~/wip/.../config/asmile001_hw1/boot/config.txt  /boot/firmware/config.txt`

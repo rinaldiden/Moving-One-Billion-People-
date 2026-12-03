@@ -3,7 +3,8 @@
 # inutili in bici (packagekit, rpcbind, nfs-blkmap, cups). Fermati ora (root viva) e spenti al riavvio (/media/root-ro, overlay).
 # NON tocca: master_switch (sempre enabled), sensor_hub, usb_encoder_bridge, safe_shutdown, health, camera_sync_lo, tailscale, ssh.
 # Niente reboot. Rollback: stesso script con ROLLBACK=1.
-H=asmile@100.75.198.118
+H=asmile@${HOST:-asmile-001}   # alias ssh del Mac (~/.ssh/config): #001 via Tailscale
+PWS=$(security find-generic-password -s asmile-pi-sudo -w) || { echo "STOP: manca la voce asmile-pi-sudo nel Portachiavi del Mac"; exit 1; }   # password sudo dei Pi: solo nel Portachiavi, passata via stdin
 cat > /tmp/allegg.sh <<CMD
 set -e
 SV="lightdm packagekit rpcbind rpcbind.socket nfs-blkmap cups cups.socket cups.path cups-browsed"
@@ -24,4 +25,4 @@ echo "default al riavvio: \$(readlink /media/root-ro/etc/systemd/system/default.
 for s in lightdm packagekit rpcbind nfs-blkmap cups; do echo "\$s: ora \$(systemctl is-active \$s) / al riavvio \$(systemctl --root=/media/root-ro is-enabled \$s 2>&1)"; done
 systemctl is-enabled master_switch; systemctl --root=/media/root-ro is-enabled master_switch
 CMD
-scp -q /tmp/allegg.sh $H:/tmp/allegg.sh && ssh $H "echo asmile | sudo -S -p '' bash /tmp/allegg.sh; rm -f /tmp/allegg.sh"
+scp -q /tmp/allegg.sh $H:/tmp/allegg.sh && printf '%s\n' "$PWS" | ssh $H "sudo -S -p '' bash /tmp/allegg.sh; rm -f /tmp/allegg.sh"

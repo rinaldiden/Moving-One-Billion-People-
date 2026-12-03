@@ -7,9 +7,9 @@ e [logger_video_logging.md](logger_video_logging.md).
 ## Identità unità
 
 - **Hostname:** `asmile-logger`
-- **Utente:** `asmile` (password = default flotta `asmile`, come le altre unità)
-- **WiFi:** `EOLO_378899` — ⚠️ **password NON in repo** (repo pubblico): sta nel
-  Keychain del Mac (`security find-generic-password -ga "EOLO_378899" -w`).
+- **Utente:** `asmile` (password nel Portachiavi del Mac, voce `asmile-pi-sudo`, come le altre unità)
+- **WiFi:** `<SSID di casa>` — ⚠️ **nome e password NON in repo** (repo pubblico): stanno nel
+  Portachiavi del Mac (nome: `security find-generic-password -s asmile-wifi-ssid -w`; password: `security find-generic-password -ga "<SSID di casa>" -w`).
 - **SSH:** abilitato, con **chiave pubblica del Mac** (`~/.ssh/id_ed25519.pub`,
   `danielerinaldi@mac`) iniettata → login passwordless, + password come fallback.
 
@@ -32,7 +32,7 @@ Tutto preparato sul Mac (2026-10-29):
 - **Immagine:** `2026-10-06-raspios-trixie-arm64-lite` (64-bit, headless)
   `https://downloads.raspberrypi.com/raspios_lite_arm64_latest`
 - **`/tmp/firstrun.sh`** (iniettato con `--first-run-script`): imposta hostname,
-  utente `asmile`, `enable_ssh -k <pubkey Mac>`, WiFi `EOLO_378899`, keymap/timezone IT.
+  utente `asmile`, `enable_ssh -k <pubkey Mac>`, WiFi `<SSID di casa>`, keymap/timezone IT.
 - **`/tmp/flash_pi.sh`**: auto-rileva la SD esterna, rifiuta il disco interno e
   drive >300GB, smonta e scrive con `rpi-imager --cli`.
 
@@ -71,5 +71,5 @@ Poi: SD nel Pi 5 → accendi → si connette a EOLO da solo → `ssh asmile@asmi
 
 Immagine personalizzata **già pronta** in `/tmp/custom.img` (RPi OS Lite arm64 +
 firstrun: hostname asmile-logger, user asmile, SSH key del Mac + password, WiFi
-EOLO_378899). Manca solo lo `sudo dd` del passo 2, da un Terminal con Full Disk
+`<SSID di casa>`). Manca solo lo `sudo dd` del passo 2, da un Terminal con Full Disk
 Access — bloccato dal TCC se lanciato dall'agente.

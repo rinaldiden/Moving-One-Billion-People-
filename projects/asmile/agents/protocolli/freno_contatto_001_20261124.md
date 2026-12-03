@@ -18,7 +18,7 @@ Stato: v2 dopo VETO 1/3 del banco-critico. NON eseguito sul Pi. Script `pi/braki
 
 ## Pre-test (a Pi acceso, letture libere)
 1. Bici su cavalletto, ruota posteriore sollevata e libera, nessuno vicino alla ruota; batteria carica; freno meccanico/idraulico ok.
-2. `ssh asmile@100.75.198.118`; `cat /tmp/encoder_wheel_cum` due volte (il 2o numero cambia); `i2cdetect -y 1` vede 0x40 e 0x68.
+2. `ssh asmile-001` (alias ssh, indirizzo in ~/.ssh/config sul Mac); `cat /tmp/encoder_wheel_cum` due volte (il 2o numero cambia); `i2cdetect -y 1` vede 0x40 e 0x68.
 3. Posizione attesa del freno: il servo NON ha feedback. Se il master e' in OFF e' a 50 gradi (parcheggio); se limiter attivo, ~0.
 
 ## Sequenza esatta per fermare il limiter (letta in `pi/power/master_switch.py` e `config/master_switch.service`; richiede l'ok di Daniele)

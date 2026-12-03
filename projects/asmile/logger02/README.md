@@ -6,7 +6,7 @@ Pin: `../logger/hw3/PIN_logger002.md`. Prove: `../logger/hw3/PROVA_20261117.md`.
 | | A (master) | B (slave) |
 |---|---|---|
 | hostname | logger02a | logger02b |
-| IP fisso EOLO | 192.168.1.122 | 192.168.1.124 |
+| IP fisso (rete di casa) | in `flotta.csv` (locale, fuori da git) | in `flotta.csv` |
 | camera | sinistra | destra |
 
 ## Fatto (17/11/2026, verificato su A)
@@ -54,9 +54,10 @@ batteria ADC + avviso Telegram · deep sleep + risveglio da INT IMU + autospegni
 ```
 . ~/esp/esp-idf-556/export.sh        # ESP-IDF v5.5.6 (serve per P4 rev v3.x)
 cd firmware
-# password wifi dal Portachiavi, file NON su git:
-PW=$(security find-generic-password -D 'AirPort network password' -a EOLO_378899 -w)
-printf 'CONFIG_EXAMPLE_WIFI_SSID="EOLO_378899"\nCONFIG_EXAMPLE_WIFI_PASSWORD="%s"\n' "$PW" > sdkconfig.defaults.local
+# nome e password della rete di casa dal Portachiavi, file NON su git:
+SSID=$(security find-generic-password -s asmile-wifi-ssid -w)
+PW=$(security find-generic-password -D 'AirPort network password' -a "$SSID" -w)
+printf 'CONFIG_EXAMPLE_WIFI_SSID="%s"\nCONFIG_EXAMPLE_WIFI_PASSWORD="%s"\n' "$SSID" "$PW" > sdkconfig.defaults.local
 idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32p4;sdkconfig.defaults.local" set-target esp32p4
 idf.py build && idf.py -p /dev/cu.usbmodemXXXX flash
 ```

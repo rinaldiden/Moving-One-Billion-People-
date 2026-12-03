@@ -9,7 +9,7 @@ Regola Daniele: mentre si scarica, l'apparecchio resta sveglio (in lezioni/danie
 - d) B: non dorme mai da sola. Dorme solo (1) col comando "Z" dalla A in `logger02_dormi`, (2) se WAKE resta basso 3 s (lo abbassa solo la A che sta dormendo/resetta). Nessun timer proprio sulla B (imu_task e' solo A). Quindi la B segue la A: coperta dal fix a/b. Rischio residuo: reset/crash della A durante lo scarico = B dorme dopo 3 s (accettabile).
 - Rischio da guardare: resto_sveglio e' chiamato 1 volta/s solo dal task IMU; se quel task si blocca non dorme ne' registra (stato di oggi).
 - OTA (Daniele, una scheda alla volta; aggiunto `SOLO=A|B` a logger02/ota.sh, di default invariato = A poi B):
-  `cd /Users/danielerinaldi/progetti/Moving-One-Billion-People- && SOLO=A bash projects/asmile/logger02/ota.sh` -> verifica rete (curl http://100.117.207.99/api/stato) -> `SOLO=B bash projects/asmile/logger02/ota.sh`. Il build e' in logger02/firmware/build/logger02.bin. Rollback: `bash projects/asmile/logger02/ota.sh rollback`.
+  `cd /Users/danielerinaldi/progetti/Moving-One-Billion-People- && SOLO=A bash projects/asmile/logger02/ota.sh` -> verifica rete (curl http://<IP Tailscale della A, da flotta.csv>/api/stato) -> `SOLO=B bash projects/asmile/logger02/ota.sh`. Il build e' in logger02/firmware/build/logger02.bin. Rollback: `bash projects/asmile/logger02/ota.sh rollback`.
 - Provato solo: compilazione. NON VERIFICATO sul logger (logica sleep non simulabile qui): prova a casa = scarico lungo, spegnere il router 1 minuto, deve restare sveglio.
 
 ## 2. logger001 (Pi): pi/sensors/logger_autospegni.py + test_logger_autospegni.py (12 test verdi, a secco sul Mac)
@@ -20,7 +20,7 @@ Regola Daniele: mentre si scarica, l'apparecchio resta sveglio (in lezioni/danie
 
 ## 3. #001 e asmile2: solo lettura
 - #001 (ssh lettura, 24/11): timer attivi = solo di sistema (zram, apt, logrotate, fstrim...: nessuno spegne); servizi su: safe_shutdown + asmile_health; logger_autospegni e imu_wake NON installati (not-found). Nel repo l'unico `poweroff` e' safe_shutdown.py (GPIO, manca batteria) e l'alias manuale `off` di flash_asmile.sh. logind.conf: nessuna riga Idle/Lid attiva.
-- asmile2: NON VERIFICATO live (192.168.1.119 timeout, offline). Dal repo: stessi script/provisioning (flash_asmile.sh, setup_new_raspi.sh), nessun autospegnimento oltre safe_shutdown.
+- asmile2: NON VERIFICATO live (alias ssh `asmile2` timeout, offline). Dal repo: stessi script/provisioning (flash_asmile.sh, setup_new_raspi.sh), nessun autospegnimento oltre safe_shutdown.
 
 ## CORREZIONI dopo VETO 1/3 (asmile-rollback-guardian)
 1. logger02: "scarico visto" ora SOLO da blocchi di file davvero inviati (h_dl e proxy B solo se URI contiene /dl); tolto da /api/files, /del, /b generico, inizio di h_dl e inizio/fine contatore. Logica estratta in `logger02/firmware/main/logger02_sleep_logic.h` (pura, usata dal firmware); tetto MAX_DAL_FERMO_S 3 h per tutto tranne trasferimento attivo (contatore>0 e blocchi/inizio negli ultimi 180 s). Prova a secco col codice vero: `cd logger02/firmware/host_test && cc -I../main test_sleep_logic.c && ./a.out` -> 11/11 ok (solo /api/files per 4 h: dorme entro 3 h; download vero 5 h: resta sveglio; contatore appeso: dorme; wifi giu'). Ricompilato ok. Batteria logger02 ancora senza protezione (segnalato).

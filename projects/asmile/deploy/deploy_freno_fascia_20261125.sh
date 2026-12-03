@@ -3,7 +3,8 @@
 # comandato da velocita' e decel; vieta spostamenti bruschi"). freno.py + validazione.py + soglie, live + /media/root-ro,
 # backup .bak_20261125f. Nessun riavvio: vale al prossimo interruttore OFF->ON. Uso: bash deploy/deploy_freno_fascia_20261125.sh [rollback]
 set -euo pipefail
-H=asmile@100.75.198.118; R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile; PW=asmile
+H=asmile@${HOST:-asmile-001}; R=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile
+PWS=$(security find-generic-password -s asmile-pi-sudo -w) || { echo "STOP: manca la voce asmile-pi-sudo nel Portachiavi del Mac"; exit 1; }   # password sudo dei Pi: solo nel Portachiavi, passata via stdin
 cd "$(dirname "$0")/.."
 FILES="config/soglie_speed_limiter_v3.json pi/autonomous/speed_limiter_v3/freno.py pi/autonomous/speed_limiter_v3/validazione.py pi/autonomous/speed_limiter_v3/hw.py pi/autonomous/speed_limiter_v3/controllo.py pi/autonomous/speed_limiter_v3/servizio.py pi/power/master_switch.py"
 if [ "${1:-}" != rollback ]; then for f in $FILES; do scp -q "$f" "$H:/tmp/dep_$(basename $f)"; done; fi
@@ -23,4 +24,4 @@ cd $R/pi/autonomous && python3 -c "import sys; sys.path.insert(0,'.'); from spee
 pgrep -af speed_limiter_v3 || echo "limiter non in corsa: parte all'interruttore OFF->ON"
 EOS
 scp -q "$TMP" $H:/tmp/dep_fascia_run.sh; rm -f "$TMP"
-ssh $H "echo $PW | sudo -S -p '' bash /tmp/dep_fascia_run.sh"
+printf '%s\n' "$PWS" | ssh $H "sudo -S -p '' bash /tmp/dep_fascia_run.sh"

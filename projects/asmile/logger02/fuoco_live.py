@@ -14,7 +14,8 @@ from larghezza_bordi import larghezze
 
 CAM = sys.argv[1] if len(sys.argv) > 1 else 'A'
 SEC = float(sys.argv[2]) if len(sys.argv) > 2 else 300
-HOST = sys.argv[3] if len(sys.argv) > 3 else '192.168.1.122'
+from flotta import ip_a, serve
+HOST = sys.argv[3] if len(sys.argv) > 3 else serve(ip_a())   # default: IP della A da flotta.csv (locale)
 url = f'http://{HOST}:81/stream' if CAM == 'A' else f'http://{HOST}:82/b/stream'
 best, t0, buf = 99.0, time.time(), b''
 print(f'FUOCO camera {CAM}: numero piu BASSO = piu NITIDO (a fuoco ~2,0-2,5). Gira piano, fermati al minimo.\n')
