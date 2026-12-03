@@ -1,5 +1,6 @@
 /* A: batteria in carica vista dalla tensione (Daniele 02/12/2026, logica in logger02_carica_logic.h).
- * Dormendo la A si sveglia a tempo ogni L02_CARICA_PASSO_S: logger02_carica_risveglio(), PRIMA di tutto in app_main, legge la
+ * 03/12: il risveglio a tempo nel sonno e' tolto (resta solo quello di 1 s col cavo visto da sveglio). Prima:
+ * dormendo la A si svegliava a tempo ogni L02_CARICA_PASSO_S: logger02_carica_risveglio(), PRIMA di tutto in app_main, legge la
  * tensione a riposo e, se non e' in carica, torna a dormire subito (pin ancora tenuti dal sonno: C6, SD, PHY, audio spenti;
  * niente camere, wifi, saluto, B). In carica: modo carica = solo LED (lampeggio 1 s col colore del livello, verde fisso a
  * piena) finche' il cavo si stacca o la carica finisce, poi di nuovo a dormire. Movimento (INT dell'IMU) = avvio normale.
@@ -54,7 +55,6 @@ static void ridormi(void)
     esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
     rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
     esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_IMU_INT, ESP_EXT1_WAKEUP_ANY_HIGH);   /* IMU ancora armata dal sonno */
-    esp_sleep_enable_timer_wakeup((uint64_t)L02_CARICA_PASSO_S * 1000000ULL);
     logger02_cane_dormi();
     esp_deep_sleep_start();
 }
@@ -142,7 +142,9 @@ void logger02_carica_arma_sonno(void)
         return;
     }
     s_forza = 0;
-    esp_sleep_enable_timer_wakeup((uint64_t)L02_CARICA_PASSO_S * 1000000ULL);
+    /* 03/12, Daniele: «semplice semplice»: niente risveglio a tempo ogni 120 s nel sonno. E' il pezzo nuovo del 02/12 che
+     * girava dormendo (crash 11:54, blocco 18:12). Il cavo si attacca toccando la scatola: l'IMU la sveglia e la carica la
+     * vede da sveglia (logger02_carica_desta). Dorme e si sveglia solo con l'IMU, come prima del 02/12 */
 }
 
 void logger02_carica_desta(float v, int carico)
