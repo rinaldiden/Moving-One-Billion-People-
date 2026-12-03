@@ -302,7 +302,15 @@ CAMERE_DIRETTE_FLAG = "/data/camere_dirette"      # 30/11: se c'e', le camere le
                                                   # per avoid_collision + stessi video). Contenuto opzionale: fps. Rollback: rm.
 
 
+ASMILE_FLAG = "/data/asmile_bordo"               # 03/12 (Daniele): se c'e', le camere le apre ASMILE stesso (pi/autonomous/asmile):
+ASMILE_PY = "/data/seg/venv/bin/python"          # un processo che registra gli stessi video, vede e decide. Rollback: rm.
+
+
 def main():
+    if os.path.exists(ASMILE_FLAG) and os.path.exists(ASMILE_PY) and not os.path.exists(CALIB_FLAG) and "--calib" not in sys.argv:
+        aut = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "autonomous")
+        os.chdir(aut)
+        os.execv(ASMILE_PY, [ASMILE_PY, "-u", "-m", "asmile"])               # stesso PID: il master non se ne accorge
     if os.path.exists(CAMERE_DIRETTE_FLAG) and not os.path.exists(CALIB_FLAG) and "--calib" not in sys.argv:
         fps = (open(CAMERE_DIRETTE_FLAG).read().strip() or str(FPS))
         cd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "camere_dirette.py")
