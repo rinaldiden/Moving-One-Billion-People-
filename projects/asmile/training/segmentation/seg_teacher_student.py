@@ -78,7 +78,8 @@ def read_pts(path):
     cam = "left" if "_left" in path else "right"
     fcsv = os.path.join(d, f"frames_{cam}.csv")
     if os.path.exists(fcsv):
-        return [int(r["t_ms"]) for r in csv.DictReader(open(fcsv))]
+        # 03/12: se #001 si spegne mentre scrive, l'ultima riga resta tronca (spazi/NUL, t_ms vuoto) -> si salta
+        return [int(r["t_ms"]) for r in csv.DictReader(open(fcsv, errors="ignore")) if (r.get("t_ms") or "").strip().isdigit()]
     ptxt = os.path.join(d, f"pts_{cam}.txt")
     if os.path.exists(ptxt):
         return [int(round(float(x))) for x in open(ptxt) if x.strip() and not x.startswith("#")]
