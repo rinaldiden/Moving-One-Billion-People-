@@ -14,6 +14,9 @@ sim2real per migliorare il modello) la fa l'agente / lo skill asmile-sim2real-pi
 Uso:  python3 pull_from_loggers.py          # un giro su tutti i logger
 """
 import os, subprocess, hashlib, shlex, json, shutil, time
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ora_vera  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))              # .../projects/asmile/loggers
 DEST_BASE = os.path.abspath(os.path.join(HERE, "..", "asmile-loggers"))
@@ -148,6 +151,18 @@ def pull_sessions(lg):
     nuove = []                                         # sessioni scaricate complete in questo giro -> coda del maestro
     for remote in complete_sessions(lg):
         sess = os.path.basename(remote)
+        # 03/12 (Daniele): nome finto 20261030_1800xx (avvio prima dell'ora da internet) -> sul Mac col nome VERO,
+        # dall'orologio salvato a fine sessione (metadata.json) e dal primo t_ms dei frame; se manca resta il finto
+        if ora_vera.FINTO in sess:
+            try:
+                meta = json.loads(ssh(lg, f"cat {shlex.quote(remote)}/metadata.json").stdout or "{}")
+                t0 = int(ssh(lg, f"sed -n 2p {shlex.quote(remote)}/frames_left.csv").stdout.split(",")[1])
+                e = ora_vera.inizio_sessione(meta, t0)
+            except (ValueError, IndexError):
+                e = None
+            if e:
+                print(f"  {sess}: ora finta -> {ora_vera.nome_vero(sess, e)}")
+                sess = ora_vera.nome_vero(sess, e)
         # Con l'overlay l'orologio riparte da un'ora finta a ogni boot (prima di NTP): lo
         # stesso nome può tornare in boot diversi -> se esiste già con contenuto diverso,
         # suffisso col checksum del video, mai sovrascrivere.
@@ -155,7 +170,6 @@ def pull_sessions(lg):
         if os.path.exists(loc) and sha256_local(loc) != sha256_remote(lg, f"{remote}/video_left.h264"):
             sess = f"{sess}_{sha256_remote(lg, remote + '/video_left.h264')[:8]}"
         side = os.path.join(dest, sess)
-        os.makedirs(side, exist_ok=True)
         files = [f.strip() for f in ssh(lg, f"ls {shlex.quote(remote)}").stdout.splitlines() if f.strip()]
         # 27/11: disco del Mac pieno a meta' di una sessione da 12 GB -> niente scarico se dopo restano meno di 15 GB liberi
         try:
@@ -165,6 +179,7 @@ def pull_sessions(lg):
         if shutil.disk_usage(dest).free - byte < float(os.environ.get("MARGINE_GB", "15")) * 1e9:   # 01/12: margine regolabile (una tantum)
             print(f"  {sess}: {byte/1e9:.1f} GB ma il Mac ha {shutil.disk_usage(dest).free/1e9:.1f} GB liberi: salto (resta sul Pi)")
             continue
+        os.makedirs(side, exist_ok=True)               # 03/12: dopo il controllo del disco (prima restavano cartelle vuote)
         ok = True
         for name in files:
             rem = f"{remote}/{name}"
