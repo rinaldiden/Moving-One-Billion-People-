@@ -76,3 +76,12 @@
 soffermarti; se vedi segmenti non conosciuti sono interessanti per Asmile. Le situazioni invece il maestro le guarda
 nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi logger con video e situazioni nuove.
 -> seg_teacher_student --hz 1 (default), maestro_logger HZ=1, maestro_auto passo cose_nuove (commit 354844e0).
+
+## 2026-12-03 sera — round5 e cose buone
+- Internet: tenere SOLO le immagini delle classi dove migliorano (marciapiede, camion, moto, bici, tombino), togliere quelle che
+  peggiorano (paletti, linea di stop, persona); generarne altre nello stesso modo per i segmenti che mancano.
+- "Non dobbiamo perdere niente delle cose buone ogni giro": tienile da parte (set fisso per classe) o fissale in Asmile, un
+  modello nuovo non passa se una classe buona scende davvero.
+- Round5 SOLO alla fine di tutto: tutta la segmentazione di tutti i video, tutti i casi del maestro diventati regole, le
+  correzioni dell'ombra di oggi (17:13, 17:34).
+- Registro delle SITUAZIONI di guida nuove / mancanti -> lista "video da fare" per Daniele.
