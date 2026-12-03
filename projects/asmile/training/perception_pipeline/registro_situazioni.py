@@ -288,9 +288,18 @@ def episodi_dal_set(prove, risp, inv):
             non_mappate += 1
             continue
         risposte_usate.add((sess, n))
+        # 03/12 VETO scettico: un evento = una situazione, salvo prova distinta. 'curva cieca' include la curva; dalle sole PAROLE
+        # della nota (parole chiave) si tiene una situazione sola (la prima della lista, ordinata per specificita'); dal MOTIVO scelto
+        # da Daniele restano i token che ha scritto lui (es. curva_cieca+incrocio_cieco), perche' sono prove distinte dette da lui.
+        if "curva_cieca" in sits and "curva" in sits:
+            sits = [x for x in sits if x != "curva"]
+        if via == "nota" and len(sits) > 1:
+            sits = sits[:1]
         for s in sits:
-            ep.append(base(r, s, CONF["daniele"] if via == "motivo" else CONF["daniele_nota"], "daniele" if via == "motivo" else "daniele_nota",
-                           (d.get("nota") or "")[:90]))
+            cf = CONF["daniele"] if via == "motivo" else CONF["daniele_nota"]
+            if s == "bici_pedone_gruppo":
+                cf = min(cf, 0.55)          # 'persone' al plurale non vuol dire >=3: mai solida da sola
+            ep.append(base(r, s, cf, "daniele" if via == "motivo" else "daniele_nota", (d.get("nota") or "")[:90]))
     # frenate di Daniele (non prove) senza risposta: regola (candidata) o unknown
     giusti = {id(r): k for k, r in num.items()}
     for (sess, n), r in sorted(num.items()):
@@ -360,18 +369,27 @@ def episodi_scena(sess, sens_rel, escl_t, fatti, inv, ev_t=()):
     cx = (obj.x1 + obj.x2) / 2 / W; hh = (obj.y2 - obj.y1) / H; ww = (obj.x2 - obj.x1) / W; yb = obj.y2 / H
     obj["cx"], obj["h"], obj["w"], obj["yb"] = cx, hh, ww, yb
 
-    def flag(mask):
+    HP = {}
+
+    def flag(mask, nome=None):
         a = np.zeros(ns, bool)
         s = obj.loc[mask, "sec"].unique()
         a[s[s < ns]] = True
+        if nome:                                              # altezza max del box (px) per secondo: per il controllo a campione
+            hp = np.zeros(ns)
+            m = (obj.loc[mask].groupby("sec").h.max() * H)
+            hp[m.index.values[m.index.values < ns]] = m.values[m.index.values < ns]
+            HP[nome] = hp
         return a
 
     c = obj["classe"]
-    p_near = flag(c.isin(CLASSI_PERSONA) & obj.cx.between(0.15, 0.85) & ((obj.yb >= 0.65) | (obj.h >= 0.35)))
+    # 03/12 VETO scettico: 'piedi in basso' (yb) da solo scambia lontano per vicino nei vicoli stretti -> serve anche un'altezza minima del box
+    # persona: altezza >=0.20 H (160 px, ~10 m) insieme ai piedi in basso, oppure >=0.35 H (280 px)
+    p_near = flag(c.isin(CLASSI_PERSONA) & obj.cx.between(0.15, 0.85) & (((obj.yb >= 0.65) & (obj.h >= 0.20)) | (obj.h >= 0.35)), "pedone_vicino")
     veh_near_mask = c.isin(CLASSI_VEICOLO) & obj.cx.between(0.10, 0.90) & ((obj.w >= 0.30) | (obj.h >= 0.30))
     v_near = flag(veh_near_mask)
-    o_near = flag(c.isin(CLASSI_OSTACOLO) & obj.cx.between(0.30, 0.70) & (obj.yb >= 0.65))
-    an_near = flag(c.isin(CLASSI_ANIMALE) & obj.cx.between(0.15, 0.85) & ((obj.h >= 0.12) | (obj.yb >= 0.60)))
+    o_near = flag(c.isin(CLASSI_OSTACOLO) & obj.cx.between(0.30, 0.70) & (obj.yb >= 0.65) & (obj.h >= 0.10), "ostacolo_fermo")   # >=80 px
+    an_near = flag(c.isin(CLASSI_ANIMALE) & obj.cx.between(0.15, 0.85) & (obj.h >= 0.12), "animale")   # >=96 px; niente piu' 'yb>=0.60' da solo (cagnolino lontano, ombra sotto un'auto)
     tl = flag((c == "traffic light") & (obj.h >= 0.08))
     ss = flag((c == "stop sign") & (obj.h >= 0.08))
     # gruppo: >=3 persone/bici con h>=0.15 nello stesso fotogramma
@@ -437,7 +455,8 @@ def episodi_scena(sess, sens_rel, escl_t, fatti, inv, ev_t=()):
             ep.append(dict(situazione=sit, unita="asmile-001", sessione=sess, giorno=giorno, luce=luce,
                            t_ms=int(t0 + s0 * 1000), t_video_s=float(s0), frame=int(fr_sec[s0]), durata_s=float(s1 - s0 + 1),
                            v_kmh=round(float(v[s0:s1 + 1].mean() * 3.6), 1) if v is not None else None,
-                           conf=round(cf, 2), fonte=fonte, nota=nota))
+                           conf=round(cf, 2), fonte=fonte, nota=nota,
+                           box_h_px=int(HP[sit][s0:s1 + 1].max()) if sit in HP else None))
 
     def cf_reaz(s0, s1, base_reaz=CONF["scena_sensori_reazione"], base_no=CONF["scena_sensori_senza"]):
         if sens is None:
@@ -454,7 +473,7 @@ def episodi_scena(sess, sens_rel, escl_t, fatti, inv, ev_t=()):
     add("pedone_vicino", p_near & ~grp, 2, cf_reaz, "persona vicina nel corridoio (distanza grezza da posizione nel fotogramma)")
     add("bici_pedone_gruppo", grp, 2, cf_reaz, ">=3 persone/bici ravvicinate")
     add("ostacolo_fermo", o_near & ~p_near, 2, cf_reaz, "oggetto basso fermo al centro e vicino")
-    add("animale", an_near, 2, cf_reaz, "animale vicino al corridoio")
+    add("animale", an_near, 3, cf_reaz, "animale vicino al corridoio")
     # veicolo: cresce di larghezza >=1.35 in 2 s con bici lenta (<4 km/h) -> in arrivo; altrimenti vicino ma non so se fermo o in arrivo -> unknown
     crescita = np.zeros(ns, bool)
     for i in range(2, ns):
@@ -517,6 +536,44 @@ def unisci(ep):
         if not merged:
             out.append(e)
     return out
+
+
+PRIORITA_SCENA = ["stop_richiesto", "semaforo", "pedone_vicino", "bici_pedone_gruppo", "veicolo_in_arrivo", "animale", "ostacolo_fermo",
+                  "cordolo_marciapiede", "strada_aperta"]
+
+
+def un_evento(ep):
+    """03/12 VETO scettico: lo stesso arresto contava come stop, semaforo e ostacolo con solo 'bici ferma' come prova.
+    Un evento = una situazione: gli episodi dello stesso istante (+-3 s, stessa sessione) di situazioni diverse si contendono lo stesso
+    evento; vince la risposta di Daniele, poi la confidenza, poi la priorita' sopra; gli altri scendono a candidati (conf 0.45).
+    'curva' dai sensori (giroscopio+manubrio) e 'unknown' sono prove distinte e non si contendono."""
+    def intervallo(e):
+        if e["t_ms"] is None:
+            return None
+        return e["t_ms"] - 3000, e["t_ms"] + e["durata_s"] * 1000 + 3000
+
+    def rango(e):
+        umano = e["fonte"].startswith("daniele")
+        pr = PRIORITA_SCENA.index(e["situazione"]) if e["situazione"] in PRIORITA_SCENA else -1
+        return (0 if umano else 1, -e["conf"], pr)
+
+    cand = [e for e in ep if e["unita"] in CORPUS and e["situazione"] not in ("unknown", "curva") and e["conf"] >= SOLIDO and intervallo(e)]
+    cand.sort(key=lambda e: (e["sessione"], rango(e)))
+    vincitori, n = [], 0
+    for e in cand:
+        a0, a1 = intervallo(e)
+        for w_ in vincitori:
+            if w_["sessione"] != e["sessione"] or w_["situazione"] == e["situazione"]:
+                continue
+            b0, b1 = intervallo(w_)
+            if a0 <= b1 and b0 <= a1:
+                e["conf"] = min(e["conf"], 0.45)
+                e["fonte"] += "|stesso_evento_di:" + w_["situazione"]
+                n += 1
+                break
+        else:
+            vincitori.append(e)
+    return ep, n
 
 
 def esempio(e):
@@ -609,6 +666,7 @@ def main():
         ep += e
         print(f"  scena {d}: {len(e)} episodi ({info['sensori'][:30] if info else 'vuota'})", flush=True)
     ep = unisci(ep)
+    ep, n_dup = un_evento(ep)
     per_sit = collections.defaultdict(list)
     for e in ep:
         per_sit[e["situazione"]].append(e)
@@ -648,7 +706,7 @@ def main():
     # condizione poca luce
     pc = minimi["condizione_poca_luce"]
     ok_pl = poca["sessioni"] >= pc["sessioni"] and len(poca["giorni"]) >= pc["giorni"] and poca["secondi_in_moto"] >= pc["secondi_in_moto"]
-    sp_stato = "coperta" if ok_pl else ("scarsa" if poca["sessioni"] > 0 else "mancante")
+    sp_stato = "coperta" if ok_pl else ("scarsa" if poca["secondi_in_moto"] > 0 else "mancante")   # nessun secondo IN MOTO misurato = mancante
     poca_uno = poca["per_unita"].get("asmile-001", 0)
     righe.append(dict(tipo="condizione", situazione="condizione_poca_luce", priorita=pc["priorita"], minimo={k: pc[k] for k in ("sessioni", "giorni", "secondi_in_moto")},
                       criterio_minimo=pc["criterio"], perche_minimo=pc["perche"], rilevabile="si: luminosita' del video (soglia 45) o ora",
@@ -725,10 +783,14 @@ def scrivi_video_da_fare(righe, meta):
         n += 1
         nome = r["situazione"]
         if nome == "condizione_poca_luce":
-            L += [f"## {n}. [sicurezza] POCA LUCE: giri all'alba o dopo le 17 (stato: {r['stato']})",
-                  f"- Oggi: {r['sessioni']} sessioni con poca luce, {r['secondi_in_moto']} s in moto. Servono {r['minimo']['sessioni']} sessioni, "
-                  f"{r['minimo']['giorni']} giorni, {r['minimo']['secondi_in_moto']} s in moto.",
-                  "- Dove/quando: gli stessi posti dove hai gia' filmato di giorno, appena fa buio (dopo le 17 a dicembre) o prima delle 7:30, "
+            nm = r.get("sessioni_moto_non_misurato", 0)
+            mov = "moto NON MISURATO" if nm >= r["sessioni"] or r["secondi_in_moto"] == 0 else f"{r['secondi_in_moto']} s in moto misurati ({nm} sessioni non misurate)"
+            L += [f"## {n}. [sicurezza] POCA LUCE: giri al tramonto (circa 16:30-17:15) (stato: {r['stato']})",
+                  f"- Oggi: {r['sessioni']} sessioni con video scuro (quasi tutte logger, forse ferme): {mov}. Servono {r['minimo']['sessioni']} sessioni "
+                  f"con la bici in moto, {r['minimo']['giorni']} giorni, {r['minimo']['secondi_in_moto']} s in moto.",
+                  "- Avviso: le OV9281 (mono) con poca luce sono al limite. Meglio il TRAMONTO (circa 16:30-17:15, ancora un po' di luce) che il buio pieno: "
+                  "al buio pieno il video e' quasi nero e non insegna niente ad Asmile.",
+                  "- Dove/quando: gli stessi posti dove hai gia' filmato di giorno, al calare della luce (16:30-17:15 a dicembre), non al buio pieno, "
                   "con persone, stop e ostacoli bassi nei passaggi: cosi' ogni situazione di sicurezza ha anche la sua versione con poca luce.", ""]
             continue
         m = r["minimo"]
