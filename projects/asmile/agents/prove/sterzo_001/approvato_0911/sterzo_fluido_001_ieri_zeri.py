@@ -69,7 +69,7 @@ KD = 0.2             # A/(deg/s). 03/12: 0.6 -> 0.2 con filtro velocita' piu' le
                      # 0 inversioni del comando, osc velocita' vera 23-28%; con 0.6 una corsa su 5 vibrava (15 inversioni/s)
 KI = 4.0             # A/(deg*s), integrale piccolo
 I_INT_MAX = 3.0      # A
-SPINTA_A_S = 40.0    # A/s: trattenuto, la spinta sale fino al tetto (03/12 Daniele; era 25)
+SPINTA_A_S = 800.0   # A/s: trattenuto, la spinta va SUBITO al tetto (~0,1 s). Daniele 03/12: "gli 80 A li ho disponibili dall inizio alla fine, comanda con 80 A se devi" (era 25, poi 40)
 TOLL_ARRIVO = 46     # count (~1 deg): arrivato solo entro questa distanza dal punto
 LAG_MAX = 2.5        # deg: il riferimento non scappa mai piu' di cosi' dal manubrio (anti-strappo)
 A_MAX = 40.0         # deg/s^2 rampa del riferimento
