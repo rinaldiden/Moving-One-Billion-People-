@@ -64,8 +64,9 @@ WRONG_COUNTS = 10
 
 # --- guadagni (in unita' di MANUBRIO: deg, deg/s; corrente in A che spinge l'encoder in SU) ---
 I_COUL0 = 6.5        # A, attrito in moto misurato 2026-11-09 (6-7 A), poi appreso in linea
-KP = 3.0             # A/deg molla sul ritardo dal riferimento (vai)
-KD = 0.6             # A/(deg/s) — sweep 2026-11-09: 0.5->16-18%, 0.6->12-15%, 0.75 verso SX martella e vibra. Non oltre 0.6 senza filtro velocita migliore
+KP = 2.0             # A/deg molla (vai). 03/12 Daniele "togli precisione ai valori che lo fanno oscillare": 3 -> 2 (era 3 dal 09/11)
+KD = 0.2             # A/(deg/s). 03/12: 0.6 -> 0.2 con filtro velocita' piu' lento (0.2, 0.02): 8 corse +-37 gradi a 25 e 60 A,
+                     # 0 inversioni del comando, osc velocita' vera 23-28%; con 0.6 una corsa su 5 vibrava (15 inversioni/s)
 KI = 4.0             # A/(deg*s), integrale piccolo
 I_INT_MAX = 3.0      # A
 LAG_MAX = 2.5        # deg: il riferimento non scappa mai piu' di cosi' dal manubrio (anti-strappo)
@@ -180,7 +181,7 @@ def main(argv=None):
     ap.add_argument("--tag", default="", help="etichetta nel nome del log")
     ap.add_argument("--prova-veloce", action="store_true", help="SOLO PROVE (Daniele 2026-11-09): vel fino a 35, stop oltre 45 deg/s")
     ap.add_argument("--hz", type=float, default=HZ, help="comandi al secondo (max 500)")
-    ap.add_argument("--ab", type=float, nargs=2, default=(0.35, 0.05), help="filtro velocita' alfa beta")
+    ap.add_argument("--ab", type=float, nargs=2, default=(0.2, 0.02), help="filtro velocita' alfa beta")
     ap.add_argument("--sign", type=int, default=-1, choices=(-1, 1), help="segno corrente VESC per far SALIRE l'encoder")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
