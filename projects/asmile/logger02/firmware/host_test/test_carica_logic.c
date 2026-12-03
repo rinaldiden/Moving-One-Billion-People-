@@ -75,18 +75,18 @@ int main(void){
 #define DESTA(v0, sec, car) do { quando = -1; for (int i = 0; i < (sec); i++) if (l02_carica_desta(&d, (v0), (car)) && quando < 0) quando = i; } while (0)
         const int R = L02_CARICO_REC, S = L02_CARICO_SCARICO;
         l02_carica_desta_azzera(&d);
-        DESTA(3.90f, 120, R);
+        DESTA(3.90f, 120, 0);
         chk("sveglia ferma senza cavo: non in carica", d.in_carica, false);
-        DESTA(3.98f, 60, R);
-        chk("cavo attaccato da sveglio (+80 mV): in carica entro 40 s", d.in_carica && quando >= 0 && quando <= 40, true);
+        DESTA(3.98f, 60, 0);
+        chk("cavo attaccato da ferma (+80 mV): in carica entro 40 s", d.in_carica && quando >= 0 && quando <= 40, true);
         bool fisso = true;
         chk("3,98 V in carica: arancione che lampeggia", l02_carica_desta_colore(&d, &fisso) == 2 && !fisso, true);
-        DESTA(3.90f, 30, R);
+        DESTA(3.90f, 30, 0);
         chk("cavo staccato: torna normale entro 20 s", !d.in_carica && quando >= 0 && quando < 20, true);
 
         l02_carica_desta_azzera(&d);                    /* il caso di oggi: batteria piena, cavo attaccato */
-        DESTA(4.16f, 120, R | S);
-        DESTA(4.22f, 60, R | S);
+        DESTA(4.16f, 120, 0);
+        DESTA(4.22f, 60, 0);
         chk("batteria piena (4,16) + cavo: verde FISSO", d.in_carica && l02_carica_desta_colore(&d, &fisso) == 1 && fisso, true);
 
         l02_carica_desta_azzera(&d);                    /* camere in pausa: il carico scende, la tensione sale da sola */
@@ -96,10 +96,29 @@ int main(void){
         DESTA(3.99f, 300, 0);
         chk("scarico finito (+40 mV da solo): NON in carica", d.in_carica, false);
 
-        l02_carica_desta_azzera(&d);                    /* attacco il cavo toccando la scatola: le camere ripartono */
-        DESTA(3.90f, 120, S);
+        l02_carica_desta_azzera(&d);                    /* 03/12: registrando il salto non conta (08:24 LED rosso senza cavo) */
+        DESTA(3.90f, 120, R);
+        DESTA(3.98f, 60, R);
+        chk("registrando, +80 mV: NON in carica (solo da ferma)", d.in_carica, false);
+        l02_carica_desta_azzera(&d);                    /* le medie vere di 10 s delle 08:22:50-08:24:40, registrando */
+        {
+            const float m[] = {3.740f, 3.744f, 3.737f, 3.746f, 3.731f, 3.732f, 3.744f, 3.719f, 3.769f, 3.766f, 3.782f, 3.737f};
+            bool mai = true, prima = true;              /* prima: la regola vecchia (salto anche registrando) ci cadeva */
+            l02_carica_desta_t v; l02_carica_desta_azzera(&v);
+            for (size_t k = 0; k < sizeof(m) / sizeof(m[0]); k++)
+                for (int i = 0; i < L02_CARICA_BLOCCO; i++) {
+                    l02_carica_desta(&d, m[k], R | S); if (d.in_carica) mai = false;
+                    l02_carica_desta(&v, m[k], 0); if (v.in_carica) prima = false;
+                }
+            chk("03/12 08:24, stesse medie da ferma: scatta (il caso e' riprodotto)", prima, false);
+            chk("03/12 08:24 registrando (3,719 -> 3,782): MAI in carica", mai, true);
+        }
+
+        l02_carica_desta_azzera(&d);                    /* cavo da ferma, poi le camere ripartono */
+        DESTA(3.90f, 120, 0);
+        DESTA(3.96f, 60, 0);
         DESTA(3.96f, 60, R | S);
-        chk("cavo + camere che ripartono (carico che sale): in carica lo stesso", d.in_carica, true);
+        chk("in carica, camere che ripartono (carico che sale): resta in carica", d.in_carica, true);
         DESTA(3.94f, 60, R);
         chk("in carica, scarico finito (carico scende): resta in carica", d.in_carica, true);
         DESTA(3.94f, 60, R | S);

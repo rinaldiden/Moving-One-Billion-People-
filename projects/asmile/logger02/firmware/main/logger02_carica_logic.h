@@ -172,7 +172,9 @@ static inline bool l02_carica_desta(l02_carica_desta_t *d, float v, int carico)
     for (int k = 0; k < d->nm; k++) { if (d->m[k] < mn) mn = d->m[k]; if (d->m[k] > mx) mx = d->m[k]; }
     bool cambia = false;
     if (!d->in_carica) {
-        if ((d->nm >= L02_CARICA_SV_STORIA && b >= mn + L02_CARICA_SV_SALTO_V) || b >= L02_CARICA_ASSOLUTA_V) {
+        /* 03/12: il salto relativo solo da ferma (carico 0). Registrando la media di 10 s balla fino a 0,06 V (08:24:
+         * 3,719 -> 3,769/3,766/3,782 = LED rosso lampeggiante senza cavo). Registrando vale solo la soglia assoluta */
+        if ((carico == 0 && d->nm >= L02_CARICA_SV_STORIA && b >= mn + L02_CARICA_SV_SALTO_V) || b >= L02_CARICA_ASSOLUTA_V) {
             if (++d->sopra >= L02_CARICA_SV_CONFERME) {
                 d->in_carica = true; d->v_prima = d->nm ? mn : -1; d->piena = d->nm && mn >= L02_CARICA_PIENA_SUBITO_V && mn < L02_CARICA_ASSOLUTA_V;
                 d->sopra = 0; cambia = true;
