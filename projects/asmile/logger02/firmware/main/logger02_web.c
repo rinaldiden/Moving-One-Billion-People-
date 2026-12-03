@@ -333,13 +333,8 @@ static esp_err_t h_calib(httpd_req_t *req)
 
 static esp_err_t h_cane_prova(httpd_req_t *req)   /* 02/12: prova che il cane da guardia riavvia davvero */
 {
-    char q[32], v[12] = "";
-    if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK) httpd_query_key_value(q, "modo", v, sizeof(v));
-    int sonno = strcmp(v, "sonno") == 0;
-    if (!sonno && strcmp(v, "blocco") != 0) return httpd_resp_sendstr(req, "modo=sonno oppure modo=blocco");
-    httpd_resp_sendstr(req, sonno ? "prova cane: dormo, il cane mi riavvia in 30 s (sveglia di scorta a 120 s)" :
-                                    "prova cane: smetto di nutrirlo, riparto da solo in 30 s");
-    logger02_cane_prova(sonno);
+    httpd_resp_sendstr(req, "prova cane: smetto di nutrirlo, riparto da solo in 30 s");
+    logger02_cane_prova();
     return ESP_OK;
 }
 
