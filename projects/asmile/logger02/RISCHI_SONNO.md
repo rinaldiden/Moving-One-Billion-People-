@@ -1,0 +1,64 @@
+# logger02: cosa può lasciarlo morto o scarico, e cosa lo copre
+
+Aperto il 02/12/2026 dopo il caso delle 18:12. Ogni voce dice: cosa succede, cosa lo copre oggi, cosa manca.
+
+## Il caso del 02/12
+- La A va a dormire pulita alle 18:12:42 (riga «deep sleep: bici ferma da 2 minuti» nel registro).
+- Alle 18:42 Daniele la scuote forte e non parte. Non era in carica, e l'IMU di solito la sveglia con uno sfioro.
+- Solo il bottone di reset la riprende: `ultimo_riavvio: accensione`, nessuna riga «SONNO INTERROTTO».
+- Causa esatta non nota: nessun registro copre il sonno e i risvegli a tempo. Il chip era bloccato, oppure era in sonno e non si svegliava più.
+- Nessuno lo riprendeva: il task WDT avvisa soltanto (`CONFIG_ESP_TASK_WDT_PANIC` spento) e il RWDT del bootloader viene spento all'avvio.
+- **Fix hw3-def-20261202-cane** (`main/logger02_cane.c`): cane da guardia hardware RWDT, nel dominio LP, che conta anche nel deep sleep.
+
+| Fase | Tempo | Cosa succede se si pianta |
+|---|---|---|
+| avvio fino a "pronto" (dentro c'è il risveglio a tempo) | 90 s | riavvio |
+| sveglia, un task a priorità 1 lo nutre ogni 5 s | 60 s | riavvio se il sistema è piantato |
+| logger02_dormi fino al deep sleep | 120 s | riavvio |
+| deep sleep A (i risvegli a tempo da 120 s lo riarmano) | 300 s | riavvio entro 5 minuti se non si sveglia più |
+| deep sleep B | spento | la sveglia la A col filo WAKE |
+| modo carica (nutrito a ogni giro) | 60 s | riavvio |
+
+- Stadio 0: reset di sistema, la RTC resta. Stadio 1, dopo 10 s: reset completo.
+- Al riavvio scrive nel registro una riga `cane:` (`RIAVVIO DAL CANE DA GUARDIA` in rosso se è stato lui) con dove era e quanti risvegli a tempo ha fatto nel sonno. La prossima volta sapremo se dormiva e da quanto.
+- Prova sulla scheda: `POST /cane_prova?modo=blocco` e `POST /cane_prova?modo=sonno`. Tutte e due devono ripartire da sole in circa 30 s.
+- Consumo: zero in più. Gira sull'orologio lento, già acceso nel sonno per i risvegli a tempo.
+
+## Altre cose che possono succedere (da guardare)
+1. **IMU morta o bloccata sull'I2C.** Il chip è sano, i risvegli a tempo vanno, ma il movimento non lo sveglia più. Stesso sintomo di stasera, e il cane non aiuta perché nessuno è piantato.
+   - Proposta: al risveglio a tempo, se il pin INT è alto (moto latched che ext1 ha perso), avvio normale. Una volta ogni N risvegli, avvio normale breve per ricontrollare l'IMU (costa batteria: da pesare).
+2. **Pin INT alto entrando nel sonno.** Ext1 lo risveglia subito e si crea un giro sveglia-dormi che scarica la batteria.
+   - Coperto in parte: arma_imu legge INT_STATUS e resta acceso se si muove.
+   - Manca un tetto sui riavvii di fila.
+3. **Crash a ogni avvio** (SD rotta, camera che non risponde, memoria). La scheda si riavvia per sempre e scarica la batteria.
+   - Proposta: contatore in RTC dei riavvii non puliti di fila. Dopo 5, deep sleep con solo l'IMU e una riga nel registro.
+4. **Brownout a batteria bassa.** `protezione_3v` è "spenta (fermata da Daniele)". Sotto i 3,3 V la LiPo si scarica troppo e il brownout può fare un giro di riavvii.
+   - Oggi brownout = 0.
+   - Da decidere con Daniele se riaccendere la protezione con soglia 3,4 V a riposo.
+5. **B bloccata nel sonno.** La A registra da sola e la B non c'è.
+   - Il cane B è spento nel sonno, apposta per non svegliarla ogni 5 minuti.
+   - Proposta: la A segnala nel registro se la B non risponde entro 30 s dalla sveglia (forse già visibile in `sync.uart.rx_righe`).
+6. **Cane che scatta per sbaglio da sveglia.** Il task a priorità 1 resta senza CPU per 60 s (scritture SD lunghe, OTA).
+   - Mai visti avvisi task_wdt nei 45 registri di oggi, quindi improbabile.
+   - Da guardare: righe `RIAVVIO DAL CANE` senza un blocco vero.
+7. **OTA cattiva.** La guardia OTA di 4 minuti fa rollback; un riavvio del cane durante la verifica riporta alla versione prima (voluto).
+8. **Reset da bottone: la RTC sopravvive?** Non lo sappiamo. Stasera non c'era la riga del passo del sonno, quindi forse no. Con la riga `cane:` lo vediamo al prossimo reset.
+9. **Nessun avviso a Daniele.** Oggi crash e riavvii stanno solo nel registro errori scaricato sul Mac.
+   - Proposta: pull_from_loggers.py cerca `RIAVVIO DAL CANE`, `SONNO INTERROTTO` e `crash` nei file nuovi e avvisa con avvisa.py.
+
+## Registro
+- 02/12 18:57-19:02: hw3-def-20261202-cane su A e B (sha bin 4a2f7b40…).
+- 02/12 19:03 prova «blocco» da sveglia: **ok**. La A è ripartita da sola in circa 35 s, `RIAVVIO DAL CANE DA GUARDIA (riavvio 7): era in "sveglio"`.
+- 02/12 19:04 prova «sonno» senza sveglie: **fallita**. Dopo 3 minuti non era ripartita, ed è rimasta morta (LED rosso) fino al reset di Daniele.
+  - Motivo: il PMU del P4 mette in pausa i WDT nel sonno (`dig_pause_wdt = 1`, pmu_param.c).
+  - Errore mio: la prova non aveva sveglie di scorta e non teneva il LED a massa.
+- 03/12 07:48: reset da bottone. La riga `cane:` dice «prima era in "?"», quindi **il reset da bottone cancella la RTC**. Per questo il 02/12 non c'era la riga del passo del sonno.
+- 03/12 07:52-07:54, cane su A: dorme, fa 1 risveglio a tempo, al tocco si sveglia dall'IMU (causa 3, pin). Ok.
+- 03/12: B mai sveglia fra le 18:13 e le 18:42 del 02/12 (la sua sessione dopo è delle 18:42, dopo il reset). Quindi la A non era arrivata nemmeno a logger02_link_init. Restano due ipotesi:
+  - (a) dormiva e il tocco non l'ha svegliata;
+  - (b) svegliata dal tocco, piantata all'avvio prima del LED (carica_risveglio, salute, camera).
+- 03/12 Daniele: «semplice semplice», «devi sapere il motivo». **hw3-def-20261203-traccia** (sha bin 7014b0ef…):
+  - Tolto il risveglio a tempo ogni 120 s nel sonno: dorme e si sveglia solo con l'IMU, come prima del 02/12.
+  - Watchdog solo da sveglio; nel sonno spento.
+  - **Traccia in flash** (namespace NVS `traccia`, chiave `fase`): dorme / svegliata / camera ok / rete ok / pronta. Al primo avvio dopo, riga `TRACCIA:` nel registro errori. Se ricapita e serve il bottone, la riga dice se dormiva (= il tocco non l'ha svegliata) o dove si è piantata.
+  - La prova cane «sonno» è tolta; resta solo «blocco».
