@@ -36,6 +36,22 @@ import numpy as np
 
 MODELS = os.path.expanduser("~/.asmile_seg_models")
 
+# 03/12 MEMORIA (Mac 48 GB, kernel panic con questo script a 31 GB): vedi ThingsTeacher.__call__.
+SAM3_FRASI_INSIEME = 2                   # frasi fuse insieme da SAM 3: 16 (ultralytics) = 25 GB di picco, 4 = 8,4 GB, 2 = 7,3 GB
+# Tetto di sicurezza: oltre questa frazione della memoria GPU consigliata dal Mac (~36 GB su 48) PyTorch da' errore
+# invece di mandare il Mac in swap. 0,45 = ~16 GB: piu' del doppio del picco misurato. Va messo prima che torch parta.
+os.environ.setdefault("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "0.45")
+os.environ.setdefault("PYTORCH_MPS_LOW_WATERMARK_RATIO", "0.4")
+
+
+def libera_mps():
+    """Rende al Mac la memoria MPS tenuta in cache dall'allocatore di PyTorch."""
+    import gc
+    import torch
+    gc.collect()
+    if torch.backends.mps.is_available():
+        torch.mps.empty_cache()
+
 # Classi: UN SOLO elenco in classi.json (lista di Daniele 25/11, si allunga in fondo; non riordinare).
 # Cose = prompt testuali identici per SAM 3, YOLOE maestro e allievo; sfondo = Mapillary -> nostre superfici.
 CLASSI_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "classi.json")
@@ -105,9 +121,15 @@ class ThingsTeacher:
     def __call__(self, img):
         if self.kind == "sam3":
             self.pred.set_image(img)
+            # 03/12 MEMORIA: SAM 3 fonde immagine e frasi a gruppi di frasi; ultralytics di serie ne fa 16 insieme e con le
+            # nostre 44 frasi ogni fotogramma tocca 25 GB di memoria MPS (misurato), che l'allocatore poi tiene. Era quella la
+            # "perdita" (31 GB in top). A gruppi di SAM3_FRASI_INSIEME (2) il picco scende a 7,3 GB, stessi oggetti al 4o
+            # decimale (le frasi sono indipendenti: ultralytics concatena i gruppi), e va anche un po' piu' veloce (3,3 s contro 3,9).
+            self.pred.model.max_text_batch = SAM3_FRASI_INSIEME
             r = self.pred(text=THINGS)[0]
             r = r.cpu() if r is not None else r
             self.pred.reset_image()      # 30/11: senza reset le feature restavano in memoria (40 GB dopo 14 h su 180042)
+            libera_mps()                 # 03/12: restituisce subito la memoria del picco, non ogni 50 fotogrammi
         else:
             r = self.model.track(img, persist=True, conf=0.25, imgsz=960, device=self.device,
                                  tracker="bytetrack.yaml", verbose=False, retina_masks=False)[0]
