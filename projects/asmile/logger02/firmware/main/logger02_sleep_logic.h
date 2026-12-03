@@ -5,8 +5,9 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-#define ATTESA_SCARICO_S  600    /* pezzi da scaricare ma il Mac non e' ancora passato */
-#define SENZA_RICHIESTE_S 600    /* 03/12: i pezzi in moto non CALANO da 10 minuti: dormo */
+#define ATTESA_SCARICO_S  300    /* pezzi da scaricare, nessuno ancora sceso (03/12: 600 -> 300: il Mac passa ogni 120 s; B senza
+                                  * wifi = il Mac non ci arriva mai, e la A restava sveglia 10 min per niente) */
+#define SENZA_RICHIESTE_S 300    /* 03/12: i pezzi in moto non CALANO da 5 minuti: dormo */
 #define DOPO_SCARICO_S    60
 #define RETE_GIU_S        180
 #define TRASF_STALLO_S    180    /* trasferimento aperto ma senza blocchi inviati da 3 min = appeso: non conta */

@@ -12,8 +12,8 @@ int main(void){
     chk("solo /api/files per 4 h: alla fine dorme", !sveglio_a_4h, true);
     chk("... e dorme entro 3 h dal fermo", dorme_prima_di_3h, true);
     /* attesa Mac mai passato: 10 min poi dorme */
-    chk("Mac mai passato: sveglio a 5 min", l02_resto_sveglio(120*S+300*S,&in), true);
-    chk("Mac mai passato: dorme dopo 10 min", l02_resto_sveglio(120*S+650*S,&in), false);
+    chk("Mac mai passato: sveglio a 4 min", l02_resto_sveglio(120*S+240*S,&in), true);
+    chk("Mac mai passato: dorme dopo 5 min", l02_resto_sveglio(120*S+310*S,&in), false);
     /* 2) download vero lungo: 5 h di blocchi ogni 5 s, trasferimento aperto */
     in.trasf=1; in.ultimo_inizio=200*S; bool ok=true;
     for (int64_t t=200*S; t<=5*3600*S; t+=S){ if(t%5==0) in.ultimo_blocco=t; if(!l02_resto_sveglio(t,&in)){ok=false;break;} }
@@ -54,10 +54,10 @@ int main(void){
     { int64_t dorme=-1; for (int64_t t=130*S; t<=3*3600*S; t+=S){ if((t/S)%120==0){in.trasf=1;in.ultimo_inizio=t;in.ultimo_blocco=t;}
           else if((t/S)%120==5) in.trasf=0;
           if(!l02_resto_sveglio(t,&in)){dorme=t;break;} }
-      printf("dorme a %lld s\n",(long long)(dorme/S)); chk("03/12 B senza wifi + Mac che passa dalla A: dorme entro 11 min dal fermo", dorme>0 && dorme<=120*S+660*S, true); }
+      printf("dorme a %lld s\n",(long long)(dorme/S)); chk("03/12 B senza wifi + Mac che passa dalla A: dorme entro 6 min dal fermo", dorme>0 && dorme<=120*S+360*S, true); }
     /* 9) i pezzi calano (il Mac li scarica uno alla volta): resta sveglio finche' calano */
     in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=true,.pezzi_moto=5,.ultimo_calo=1000*S};
-    chk("un pezzo in moto scaricato 5 min fa: sveglio", l02_resto_sveglio(1300*S,&in), true);
-    chk("nessun pezzo in moto scaricato da 11 min: dorme", l02_resto_sveglio(1660*S,&in), false);
+    chk("un pezzo in moto scaricato 4 min fa: sveglio", l02_resto_sveglio(1240*S,&in), true);
+    chk("nessun pezzo in moto scaricato da 6 min: dorme", l02_resto_sveglio(1360*S,&in), false);
     puts(bad?"FALLITI":"TUTTO OK"); return bad;
 }
