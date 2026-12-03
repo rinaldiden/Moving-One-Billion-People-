@@ -72,3 +72,8 @@ Aperto il 02/12/2026 dopo il caso delle 18:12. Ogni voce dice: cosa succede, cos
   - Fix **traccia3**: resta sveglia per lo scarico solo se i pezzi in moto CALANO. Dopo 10 min senza calo dorme, e i pezzi restano sulla SD.
   - Test: con la regola vecchia non dorme in 3 h, con la nuova dorme a 725 s dal fermo.
 - 03/12 10:36: **A e B su hw3-def-20261203-traccia4.** Giro verificato: si addormenta da sola (09:45:33), si sveglia dall'IMU al tocco (10:26:18, causa 3 pin), traccia «dorme», 0 risvegli a tempo.
+- 03/12 SD piena (verificato dal firmware):
+  - ~500 MB/h per scheda e 59,5 GB liberi, quindi ~118 h di registrazione.
+  - Piena: niente pezzi nuovi, un solo riavvio pulito, poi tutto il resto funziona e la registrazione riprende quando il Mac scarica. Nessuna cancellazione automatica e nessun avviso.
+  - Senza Mac: dorme dopo 3 min (wifi giù) o 5 min (niente scarico) e i file restano.
+  - **Daniele: va bene così.**
