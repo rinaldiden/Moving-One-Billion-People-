@@ -141,7 +141,9 @@ def main():
 
     os.makedirs(a.registro, exist_ok=True)
     reg = open(os.path.join(a.registro, time.strftime("seg_%Y%m%d_%H%M%S.jsonl")), "a", buffering=1)
-    scrivi = lambda **d: reg.write(json.dumps(dict(t_wall=round(time.time(), 3), **d), separators=(",", ":")) + "\n")
+    # 03/12: t_ms_reg = CLOCK_BOOTTIME ms (stesso orologio di sensor_hub e camere; "t_ms" dei campioni = istante del FOTOGRAMMA, non della riga)
+    scrivi = lambda **d: reg.write(json.dumps(dict(t_ms_reg=int(time.clock_gettime(time.CLOCK_BOOTTIME) * 1000), t_wall=round(time.time(), 3), **d),
+                                              separators=(",", ":")) + "\n")
     scrivi(cosa="avvio", modello=os.path.basename(mod), hz=a.hz, thread=a.thread, comanda=False,
            corridoio_px=int(geo.maschera.sum()), v_lento=a.v_lento, v_ferma=a.v_ferma,
            h_cam=H_CAM, pitch_deg=PITCH_DEG, montaggio=MONTAGGIO)

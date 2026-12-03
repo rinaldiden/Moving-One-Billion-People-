@@ -37,7 +37,18 @@ DEBOUNCE_MS = 0         # 0 = trigger sul PRIMO edge LOW. Era 200ms, ma con
                         # debounce non si completa mai. Meglio fidarsi del
                         # primo LOW (rare false positives da rumore).
 POLL_INTERVAL = 0.05    # backup poll cadence (edge callback is primary)
-HEALTH_LOG = "/tmp/asmile_health.csv"
+# 03/12 (Daniele: "tutti allo stesso livello di logging"): registri PERSISTENTI in /data/logging/safe_shutdown (prima /tmp, perso
+# proprio al riavvio dopo il distacco) con t_ms_reg = CLOCK_BOOTTIME ms (stesso orologio di sensor_hub e camere); se /data non c'e'
+# si torna ai percorsi di prima.
+DATA_LOG_DIR = "/data/logging/safe_shutdown"
+_BOOT = getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC)
+try:
+    os.makedirs(DATA_LOG_DIR, exist_ok=True)
+    _BOOT_ID = open("/proc/sys/kernel/random/boot_id").read()[:8]
+    HEALTH_LOG = f"{DATA_LOG_DIR}/health_{_BOOT_ID}.csv"
+except OSError:
+    DATA_LOG_DIR = None
+    HEALTH_LOG = "/tmp/asmile_health.csv"
 HEALTH_INTERVAL = 5     # log Pi health to CSV every Ns
 LOG_FILE = "/var/log/safe_shutdown.log"
 TOMBSTONE = "/var/lib/asmile/last_shutdown.txt"
@@ -62,6 +73,12 @@ def log(msg):
             f.write(line + "\n")
     except Exception:
         pass
+    if DATA_LOG_DIR:                     # copia persistente con t_ms_reg in testa (la riga di /var/log resta com'era)
+        try:
+            with open(f"{DATA_LOG_DIR}/safe_shutdown_{_BOOT_ID}.log", "a") as f:
+                f.write(f"t_ms_reg={int(time.clock_gettime(_BOOT) * 1000)} {line}\n")
+        except Exception:
+            pass
 
 
 def write_tombstone(event, extra=""):
@@ -196,7 +213,7 @@ def health_logger(h, stop_event):
         log("INA219 not found")
 
     with open(HEALTH_LOG, "w") as f:
-        f.write("timestamp,temp_c,throttled,voltage_ok,current_mA,gpio26,glitches\n")
+        f.write("t_ms_reg,timestamp,temp_c,throttled,voltage_ok,current_mA,gpio26,glitches\n")
 
     while not stop_event.is_set():
         try:
@@ -220,7 +237,7 @@ def health_logger(h, stop_event):
                     current_mA = -1
             ts = time.strftime("%Y-%m-%dT%H:%M:%S")
             with open(HEALTH_LOG, "a") as f:
-                f.write(f"{ts},{temp_c},{throt_val},{volt_ok},{current_mA:.1f},{level},{_glitch_count}\n")
+                f.write(f"{int(time.clock_gettime(_BOOT) * 1000)},{ts},{temp_c},{throt_val},{volt_ok},{current_mA:.1f},{level},{_glitch_count}\n")
         except Exception:
             pass
         stop_event.wait(HEALTH_INTERVAL)

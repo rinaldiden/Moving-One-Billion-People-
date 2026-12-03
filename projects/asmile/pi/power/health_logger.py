@@ -28,7 +28,10 @@ INTERVAL = 1.0                      # s — risoluzione fine per catturare i cal
 ROTATE_BYTES = 100 * 1024 * 1024
 HEADER = ("timestamp,uptime_s,temp_c,throttled_hex,uv_now,freq_capped,"
           "throttled_now,soft_temp,uv_since_boot,throttled_since_boot,"
-          "ext5v_v,core_v,current_mA,power_w\n")
+          "ext5v_v,core_v,current_mA,power_w,t_ms_reg\n")
+# 03/12 (Daniele: "tutti allo stesso livello di logging"): t_ms_reg = CLOCK_BOOTTIME ms, lo stesso orologio di sensor_hub e camere.
+# In CODA (non in testa) perche' seg_ombra e asmile/ritmo leggono timestamp = colonna 0 e ext5v = colonna 10 per posizione.
+_BOOT = getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC)
 
 
 def vc(args):
@@ -128,6 +131,11 @@ def rotate():
 
 
 def main():
+    try:                                     # file col vecchio header (senza t_ms_reg): lo metto da parte, mai righe di larghezza mista
+        if os.path.exists(LOG) and open(LOG).readline() != HEADER:
+            os.replace(LOG, LOG + ".pre_t_ms_%d" % int(time.time()))
+    except Exception:
+        pass
     if not os.path.exists(LOG):
         try:
             with open(LOG, "w") as f:
@@ -146,7 +154,7 @@ def main():
         t = read_throttled()
         line = (f"{ts},{uptime_s()},{read_temp()},{t[0]},{t[1]},{t[2]},"
                 f"{t[3]},{t[4]},{t[5]},{t[6]},{read_ext5v()},{read_core_v()},"
-                f"{read_ina219()},{read_power_w()}\n")
+                f"{read_ina219()},{read_power_w()},{int(time.clock_gettime(_BOOT) * 1000)}\n")
         try:
             with open(LOG, "a") as f:
                 f.write(line)

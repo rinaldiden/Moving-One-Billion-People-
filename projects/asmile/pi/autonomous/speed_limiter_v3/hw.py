@@ -216,7 +216,7 @@ class ServoOmbra:
 
 class RegistroOmbra:
     """Una riga per ciclo con quello che il limiter avrebbe fatto, per confrontarlo con le frenate di Daniele (persistente in /data)."""
-    CAMPI = ["t_wall", "t", "fonte", "v", "a", "dec", "v_enc", "a_enc", "enc_fresco", "v_fus", "dec_imu", "d03", "imu_ok",
+    CAMPI = ["t_ms_reg", "t_wall", "t", "fonte", "v", "a", "dec", "v_enc", "a_enc", "enc_fresco", "v_fus", "dec_imu", "d03", "imu_ok",
              "frena", "livello", "a_des", "target", "angolo", "tetto", "rilascia_ora", "bloccato", "motivi", "emergenza", "ina_ma",
              "av_vivo", "av_comanda", "av_livello", "av_d", "av_req", "av_fase", "av_target", "av_applicato"]
 
@@ -230,11 +230,15 @@ class RegistroOmbra:
         self.n = 0
 
     def scrivi(self, r):
-        self.w.writerow([round(time.time(), 3)] + [r.get(k) if not isinstance(r.get(k), float) else round(r.get(k), 4)
-                                                     for k in self.CAMPI[1:]])
-        self.n += 1
-        if self.n % 50 == 0:
+        # 03/12: t_ms_reg = CLOCK_BOOTTIME ms (stesso orologio di sensor_hub e camere), colonna in testa; flush a riga.
+        # Disco pieno/errore di scrittura: il registro salta la riga, mai un'eccezione nel ciclo del freno.
+        try:
+            self.w.writerow([int(time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC)) * 1000), round(time.time(), 3)]
+                            + [r.get(k) if not isinstance(r.get(k), float) else round(r.get(k), 4) for k in self.CAMPI[2:]])
             self.f.flush()
+        except OSError:
+            pass
+        self.n += 1
 
 
 class LettoreSensori:
@@ -359,7 +363,27 @@ def main():
             registro.scrivi("avvio", ombra=ombra)
         except Exception as e:                           # il registro non deve mai fermare il freno
             print(f"[LIMITER] registro avoid_collision non disponibile: {e!r}", flush=True)
-    ctl = Controllo(cfg, servo, log_eventi=lambda t, da, a, m: print(f"[FONTE] {da} -> {a}: {m}", flush=True),
+    ev = None                                        # 03/12: registro EVENTI persistente con t_ms_reg (avvio, fonte, avvisi, errori, stop)
+    try:
+        from avoid_collision.registro import Registro as _Reg
+        ev = _Reg("/data/logging/limiter_v3", "speed_limiter_v3")
+    except Exception as e:                           # il registro non deve mai fermare il freno
+        print(f"[LIMITER] registro eventi non disponibile: {e!r}", flush=True)
+
+    def reg_ev(cosa, **dati):
+        try:
+            if ev is not None:
+                ev.scrivi(cosa, **dati)
+        except Exception:
+            pass
+
+    def log_ciclo(msg):
+        print(msg)
+        reg_ev("errore" if "ERRORE" in msg or "troppi errori" in msg else "avviso", msg=msg[:600])
+    import hashlib
+    reg_ev("avvio", ombra=ombra, pid=os.getpid(), soglie_md5=hashlib.md5(json.dumps(cfg, sort_keys=True, default=str).encode()).hexdigest())
+    ctl = Controllo(cfg, servo, log_eventi=lambda t, da, a, m: (print(f"[FONTE] {da} -> {a}: {m}", flush=True),
+                                                                reg_ev("fonte", da=da, a_fonte=a, motivo=m)),
                     registro=registro)
     reg = RegistroOmbra()                           # registro di ogni ciclo, in ombra e da attivo (confronto con Daniele)
     battito = [time.monotonic()]
@@ -397,8 +421,9 @@ def main():
     signal.signal(signal.SIGINT, lambda *_: run.__setitem__(0, False))
     codice = 1
     try:
-        codice = esegui(ctl, sens, servo, run)
+        codice = esegui(ctl, sens, servo, run, log=log_ciclo)
     finally:
+        reg_ev("stop", codice=codice, fermato_dal_master=fermato[0])
         if fermato[0] and not ombra:
             # 25/11 Daniele: fermato dal master (interruttore su 0): il freno resta dov'e' e si libera il pin; lo
             # stazionamento lo fa il master a rampa partendo da qui (/run/freno_angolo). Niente passaggio da 0.
