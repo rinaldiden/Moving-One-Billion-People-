@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-02 16:56 dopo: calib 5 punti col metro (yaw -0,390, rms 1,6%), montaggio 0,821/-0,79
+# 001 — stato fotografato 2026-12-03 14:22 dopo: VESC sterzo: l_current 80 -> 60 A (decisione Daniele 03/12), backup della config prima della scrittura; script approvato con tetto max 60 A
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si
