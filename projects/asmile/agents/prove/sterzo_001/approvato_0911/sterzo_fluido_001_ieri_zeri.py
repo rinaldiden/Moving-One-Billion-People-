@@ -71,10 +71,6 @@ KI = 4.0             # A/(deg*s), integrale piccolo
 I_INT_MAX = 3.0      # A
 LAG_PI = 8.0         # deg: (03/12) il riferimento non scappa oltre 8 gradi dal manubrio (recupero limitato quando lasci)
 KI_PI = 20.0         # A/(deg*s): integrale del ritardo: trattenuto 4 gradi indietro -> +80 A/s, sale liscio fino al tetto
-I_COUL_MAX = 70.0    # A: (03/12) l'attrito imparato puo' arrivare a 70 (seduto ~35-40); era 12
-ATTR_SU_A_S = 60.0   # A/s: resta indietro -> attrito su
-ATTR_GIU_A_S = 30.0  # A/s: corre avanti -> attrito giu'
-ATTRITO_FILE = "/tmp/sterzo_attrito_001.json"   # attrito imparato per verso, riletto alla corsa dopo
 LAG_LIBERO = 2.0     # deg: (03/12) sotto, il manubrio e' libero -> integrale piccolo e fluido; sopra, trattenuto -> sale fino al tetto
 STACCO_MIS_A = 78.0  # A di fase MISURATI dal VESC (tetto 80): stacco (03/12)
 CALO_A_S = 400.0     # A/s: sbloccato, l'integrale scende dolce (prima: azzerato di colpo = martello)
@@ -248,10 +244,6 @@ def main(argv=None):
     ab = AlfaBeta(p0, mt0, a.ab[0], a.ab[1]); last_mt = mt0
     hist = [(time.monotonic(), p0)]
     sp = p0 * DEG; v_ref = 0.0; acc = 0.0; i_int = 0.0; i_coul = I_COUL0; i_cmd = 0.0; i_mot = 0.0
-    try:                                     # 03/12: riparto dall'attrito imparato nella corsa prima, per verso (seduto ~35 A)
-        mem = json.load(open(ATTRITO_FILE)); i_coul = min(max(float(mem.get("dx" if (tgt - p0) > 0 else "sx", I_COUL0)), 3.0), I_COUL_MAX)
-    except (OSError, ValueError):
-        pass
     k = 0; t0 = t_prev = time.monotonic(); reason = None; t_stallo = None; t_caldo = 0.0; q_fail = 0
     tgt_deg = tgt * DEG
     try: rip = json.load(open(RIP_FILE))
@@ -287,13 +279,8 @@ def main(argv=None):
                 sp = x + max(min(sp - x, LAG_PI), -LAG_PI)
                 lag = sp - x
                 moving = abs(v) > V_FERMO
-                # 03/12 Daniele seduto: "deve avere tutta la coppia per non andare a scatti fino a 80 A": l'ATTRITO si impara
-                # in fretta e fino a I_COUL_MAX: se va piu' piano del riferimento sale (SU_A_S), se va piu' veloce scende (GIU_A_S).
-                # Cosi' la corrente giusta (seduto 30-40 A) c'e' SUBITO invece di aspettare che il manubrio resti indietro.
-                if abs(v_ref) > 0.5:
-                    if v * d < abs(v_ref) - 3.0 or (lag * d > 0.5 and not moving): i_coul += ATTR_SU_A_S * dt
-                    elif v * d > abs(v_ref) + 3.0: i_coul -= ATTR_GIU_A_S * dt
-                    i_coul = min(max(i_coul, 3.0), I_COUL_MAX)
+                if moving and abs(v - v_ref) < 3 and v * d > 0 and abs(lag) < 1.0:   # apprendo l'attrito in moto libero
+                    i_coul = min(max(0.99 * i_coul + 0.01 * abs(i_cmd - kp * lag - i_int), 3.0), 12.0)
                 ff = d * i_coul * min(1.0, abs(v_ref) / V_FF) if abs(v_ref) > 0.1 else 0.0
                 fermo_corto = t_arr is not None and abs(tgt - p) >= TOLL_ARRIVO and not moving
                 # 03/12 piu' fluido da libero: l'integrale forte lavora solo oltre LAG_LIBERO (trattenuto); sotto e' piccolo
@@ -374,11 +361,6 @@ def main(argv=None):
         log.close()
         if reason: print("[STOP]", reason)
         print(f"temperature: motore {TEL['t_mot']:.1f} C  VESC {TEL['t_fet']:.1f} C")
-        try:
-            mem = json.load(open(ATTRITO_FILE)) if os.path.exists(ATTRITO_FILE) else {}
-            mem["dx" if d > 0 else "sx"] = round(i_coul, 1); json.dump(mem, open(ATTRITO_FILE, "w"))
-        except (OSError, ValueError, NameError):
-            pass
         print(f"fine: pos={rd_enc()[0]} i_cmd_finale={i_cmd:.2f} A i_coul_appreso={i_coul:.2f} A cicli={k} "
               f"({k / max(time.monotonic() - t0, 1e-3):.0f} Hz)")
 
