@@ -69,6 +69,11 @@ KD = 0.2             # A/(deg/s). 03/12: 0.6 -> 0.2 con filtro velocita' piu' le
                      # 0 inversioni del comando, osc velocita' vera 23-28%; con 0.6 una corsa su 5 vibrava (15 inversioni/s)
 KI = 4.0             # A/(deg*s), integrale piccolo
 I_INT_MAX = 3.0      # A
+LAG_PI = 8.0         # deg: (03/12) il riferimento non scappa oltre 8 gradi dal manubrio (recupero limitato quando lasci)
+KI_PI = 20.0         # A/(deg*s): integrale del ritardo: trattenuto 4 gradi indietro -> +80 A/s, sale liscio fino al tetto
+LAG_LIBERO = 1.0     # deg: (03/12) sotto, il manubrio e' libero -> integrale piccolo e fluido; sopra, trattenuto -> sale fino al tetto
+STACCO_MIS_A = 78.0  # A di fase MISURATI dal VESC (tetto 80): stacco (03/12)
+CALO_A_S = 150.0     # A/s: sbloccato, l'integrale scende dolce (prima: azzerato di colpo = martello)
 SPINTA_A_S = 800.0   # A/s: trattenuto, la spinta va SUBITO al tetto (~0,1 s). Daniele 03/12: "gli 80 A li ho disponibili dall inizio alla fine, comanda con 80 A se devi" (era 25, poi 40)
 TOLL_ARRIVO = 46     # count (~1 deg): arrivato solo entro questa distanza dal punto
 LAG_MAX = 2.5        # deg: il riferimento non scappa mai piu' di cosi' dal manubrio (anti-strappo)
@@ -266,32 +271,32 @@ def main(argv=None):
                 v_ref = d * min(abs(v_ref) + acc * dt, v_lim)
                 sp += v_ref * dt
                 if (tgt_deg - sp) * d < 0: sp = tgt_deg; v_ref = 0.0
-                sp = x + max(min(sp - x, LAG_MAX), -LAG_MAX)              # mai piu' di LAG_MAX dal manubrio
+                # 03/12 (Daniele: "visto come martella? c'e' qualcosa di sbagliato nel pilotaggio"): il martello era
+                # spinta che sale di colpo + anti-strappo che la AZZERAVA allo sblocco -> acceso/spento a 4 Hz, mai a 80 A.
+                # Ora REGOLATORE CONTINUO: riferimento fino a LAG_PI dal manubrio; corrente = attrito + kp*ritardo
+                # + kd*(v_rif - v) + integrale del ritardo (KI_PI) che CRESCE finche' resta indietro, fino al tetto.
+                # Mai azzerato: se corre oltre il riferimento l'integrale scende dolce (CALO_A_S). Al tetto -> stacco netto.
+                sp = x + max(min(sp - x, LAG_PI), -LAG_PI)
                 lag = sp - x
                 moving = abs(v) > V_FERMO
-                if moving and abs(v - v_ref) < 3 and v * d > 0:           # apprendo l'attrito in moto
+                if moving and abs(v - v_ref) < 3 and v * d > 0 and abs(lag) < 1.0:   # apprendo l'attrito in moto libero
                     i_coul = min(max(0.99 * i_coul + 0.01 * abs(i_cmd - kp * lag - i_int), 3.0), 12.0)
                 ff = d * i_coul * min(1.0, abs(v_ref) / V_FF) if abs(v_ref) > 0.1 else 0.0
-                # manubrio trattenuto (ritardo al massimo): la spinta sale fino al tetto imax a 25 A/s, cosi' si usano
-                # davvero i 45 A (prova 17:52: si fermava a ~29 A = somma dei termini, mai al tetto). Libero: integrale piccolo.
-                # 03/12 Daniele: "non tagliare quando c'e' resistenza: dritti fino a 80 A sulle fasi, poi taglio netto":
-                # trattenuto (ritardo al massimo) O riferimento arrivato ma manubrio non ancora al punto e fermo -> spinta
-                # che sale a SPINTA_A_S fino al tetto; al tetto (STACCO_A) si stacca. Niente piu' "mollo dopo 0,8 s".
                 fermo_corto = t_arr is not None and abs(tgt - p) >= TOLL_ARRIVO and not moving
-                if abs(lag) >= 0.9 * LAG_MAX or fermo_corto:
-                    verso = (1 if lag > 0 else -1) if abs(lag) >= 0.9 * LAG_MAX else d
-                    i_int = max(min(i_int + SPINTA_A_S * dt * verso, imax), -imax)
+                # 03/12 piu' fluido da libero: l'integrale forte lavora solo oltre LAG_LIBERO (trattenuto); sotto e' piccolo
+                # come nei guadagni morbidi e rientra verso +-I_INT_MAX (da libero oscillava 59-90% invece di 23-33%)
+                oltre = max(abs(lag) - LAG_LIBERO, 0.0)
+                if fermo_corto: i_int += KI_PI * d * max(oltre, 1.0) * dt
+                elif oltre > 0: i_int += KI_PI * math.copysign(oltre, lag) * dt
                 else:
-                    i_int = max(min(i_int + KI * lag * dt, max(I_INT_MAX, abs(i_int) - 50.0 * dt)), -max(I_INT_MAX, abs(i_int) - 50.0 * dt))
-                # ANTI-STRAPPO (Daniele 13/11): trattenuto la spinta sale; appena si sblocca e corre oltre il riferimento
-                # la spinta accumulata va subito a zero, cosi' non scatta (prima: stop "troppo veloce" a 30 deg/s)
-                if v * d > abs(v_ref) + STRAPPO_DEG_S: i_int = 0.0
-                dith = (a.dither if k % 2 else -a.dither) if (not moving and abs(v_ref) > 0.1) else 0.0
+                    i_int += KI * lag * dt
+                    if abs(i_int) > I_INT_MAX: i_int -= math.copysign(min(abs(i_int) - I_INT_MAX, CALO_A_S * dt), i_int)
+                if v * d > abs(v_ref) + STRAPPO_DEG_S:                     # sbloccato e corre: l'integrale scende DOLCE
+                    i_int -= math.copysign(min(abs(i_int), CALO_A_S * dt), i_int)
+                i_int = max(min(i_int, imax), -imax)
+                dith = 0.0
                 b = int((p % EREV) / EREV * NB) % NB
-                if moving and abs(v_ref) > 0.1 and v * d > 0:         # imparo il ripple della fase elettrica
-                    rt[b] = rt[b] if not a.rip else max(min(rt[b] + K_RIP * (v_ref - v) * d, RIP_MAX), -RIP_MAX)
-                i_cmd = ff + kp * lag + a.kd * (v_ref - v) + i_int + dith + (d * rt[b] if (abs(v_ref) > 0.1 and a.rip) else 0.0)
-                if v * d > abs(v_ref) + STRAPPO_DEG_S: i_cmd = min(i_cmd, ff) if d > 0 else max(i_cmd, ff)   # spinta nel verso del moto al massimo = attrito
+                i_cmd = ff + kp * lag + a.kd * (v_ref - v) + i_int
                 cap = imax
             else:
                 lag = tgt_deg - x
@@ -329,7 +334,14 @@ def main(argv=None):
                 if t_arr and abs(tgt - p) < TOLL_ARRIVO and abs(v) < V_FERMO:          # 03/12: solo se ARRIVATO davvero
                     print(f"ARRIVATO pos={p} err={(tgt - p) * DEG:+.2f} deg in {tc - t0:.1f} s: corrente rilasciata"); break
                 if (tgt - p) * d < -20: print(f"superato di {(p - tgt) * d * DEG:.2f} deg: mollo"); break
-                if abs(i_cmd) >= STACCO_A: reason = f"comando {i_cmd:.1f} A al tetto di {STACCO_A:.0f} A: stacco subito (Daniele 03/12)"; break
+                # 03/12 Daniele "la forza degli 80 A non era quella": si stacca sulla corrente VERA del VESC (fase), non sul
+                # comando: il comando toccava 80 quando il VESC ne dava 72-77 -> stacco troppo presto
+                if abs(i_mot) >= STACCO_MIS_A: reason = f"VESC a {i_mot:.1f} A di fase (tetto {STACCO_A:.0f}): stacco subito (Daniele 03/12)"; break
+                # sicurezza: comando fermo al tetto ma il VESC non arriva a STACCO_MIS_A -> dopo 1 s si stacca comunque
+                # (regola Daniele 11/11: 80 A al massimo per 5 s)
+                if abs(i_cmd) >= 0.99 * imax: t_tetto = t_tetto or tc
+                else: t_tetto = None
+                if t_tetto and tc - t_tetto > 1.0: reason = f"comando al tetto {imax:.0f} A da 1 s, VESC a {i_mot:.1f} A: stacco"; break
                 stuck = abs(v) < V_FERMO and abs(i_cmd) >= 0.95 * cap          # stallo solo AL TETTO di corrente
                 t_stallo = (t_stallo or tc) if stuck else None
                 # 03/12 (Daniele: "sotto i 60 A non stacchi mai"): niente stop di stallo sotto 60 A; restano temperatura e timeout
