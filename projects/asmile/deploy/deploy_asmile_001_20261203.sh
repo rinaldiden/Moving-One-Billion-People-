@@ -21,7 +21,7 @@ MD=$HOME/.asmile_seg_models/pi
 FILES="pi/autonomous/asmile/__init__.py pi/autonomous/asmile/__main__.py pi/autonomous/asmile/camere.py pi/autonomous/asmile/ingresso.py
 pi/autonomous/asmile/depth.py pi/autonomous/asmile/segmentazione.py pi/autonomous/asmile/guida.py pi/autonomous/asmile/ritmo.py
 pi/autonomous/piccolino/__init__.py pi/autonomous/piccolino/oggetti.py config/asmile_001.json
-training/segmentation/modello_pi/classi_pi.json pi/camera/dual_cam_recorder.py deploy/giro_001/ombra_giro.sh"
+training/segmentation/modello_pi/classi_pi.json pi/camera/dual_cam_recorder.py deploy/giro_001/ombra_giro.sh pi/autonomous/avoid_collision/registro.py"
 MODELLI="asmile_piccolino_stereo_fine4.onnx asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx"
 ROLL=${ROLLBACK:-0}
 if [ $ROLL != 1 ]; then
@@ -36,7 +36,7 @@ if [ $ROLL != 1 ]; then
     /data/seg/venv/bin/python -c 'import sys; sys.path.append(\"/usr/lib/python3/dist-packages\"); import picamera2, libcamera' || { echo 'STOP: picamera2 non importabile dal venv'; exit 1; }
     test -f /data/steering_limits_asmile-001.json || { echo 'STOP: manca /data/steering_limits_asmile-001.json'; exit 1; }
     lib=\$(df -Pm /data | awk 'NR==2{print \$4}'); [ \"\$lib\" -ge 2048 ] || { echo \"STOP: /data con meno di 2 GB liberi\"; exit 1; }
-    t=\$(vcgencmd measure_temp | tr -dc 0-9.); awk -v t=\$t 'BEGIN{exit !(t < 70)}' || { echo \"STOP: Pi a \$t gradi\"; exit 1; }
+    t=\$(vcgencmd measure_temp | tr -dc 0-9.); awk -v t=\$t 'BEGIN{exit !(t < 78)}' || { echo \"STOP: Pi a \$t gradi (ventola?)\"; exit 1; }   # 78 = soglia del ritmo di Asmile, sotto gli 80 del throttling
     echo controlli-pi-ok
   "
 fi

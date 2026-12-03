@@ -7,6 +7,7 @@ import json
 import os
 import time
 
+_BOOT = getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC)     # sul Mac (prove) non c'e' BOOTTIME
 IMPORTANTI = {"frenata", "emergenza", "stretto", "visione_persa", "livello_morto", "avvio", "stop", "errore"}
 
 
@@ -18,7 +19,10 @@ class Registro:
         self.n = 0
 
     def scrivi(self, cosa, **dati):
-        r = dict(t_mono=round(time.monotonic(), 4), t_wall=round(time.time(), 3), chi=self.chi, cosa=cosa, **dati)
+        # 03/12 (Daniele: "tutti allo stesso livello di logging in timestamp"): t_ms_reg = CLOCK_BOOTTIME in ms, lo STESSO orologio
+        # di t_ms del sensor_hub e dei frames_*.csv delle camere (l'ora del Pi senza rete riparte dal 30/10: non fa fede)
+        r = dict(t_ms_reg=int(time.clock_gettime(_BOOT) * 1000), t_mono=round(time.monotonic(), 4), t_wall=round(time.time(), 3),
+                 chi=self.chi, cosa=cosa, **dati)
         self.f.write(json.dumps(r, separators=(",", ":"), default=str) + "\n")
         self.n += 1
         self.f.flush()                                   # ogni riga nel file (se il processo muore non si perde nulla)
