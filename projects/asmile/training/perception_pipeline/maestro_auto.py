@@ -233,7 +233,9 @@ def lavora(m, prova):
     nuovi = len(glob.glob(os.path.join(QUEUE_CASI, "*.json"))) - casi_prima
     stato["casi_nuovi"] = nuovi
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
-    stato["esito"] = "buio" if buio else ("ok" if not ko else "parziale")
+    # le cose nuove sono un extra: se falliscono la sessione NON diventa 'parziale' (TeraBox aspetterebbe per sempre, disco pieno)
+    ko_veri = [k for k in ko if not k.startswith("cose_nuove")]
+    stato["esito"] = "buio" if buio else ("ok" if not ko_veri else "parziale")
     log(f"{unita}/{sess}: fatto ({', '.join(ok) or '-'}), falliti: {', '.join(ko) or 'nessuno'}, casi dubbi nuovi {nuovi}")
     if nuovi > 0 and not prova:
         subprocess.run([PY, os.path.join(ROOT, "agents", "avvisa.py"), "info",
