@@ -35,6 +35,27 @@ except Exception:                        # master_switch non deve MAI fermarsi p
 
 # --- Config ---
 GPIO_CHIP = 4          # Pi 5 = gpiochip4
+# 03/12 (Daniele: "tutti allo stesso livello di logging"): registro dell'interruttore PERSISTENTE in /data/logging/switch/switch_reg_<boot>.csv (nome diverso dalla copia di ombra_giro), una riga
+# per evento/decisione/comando, con t_ms_reg = CLOCK_BOOTTIME ms (lo stesso orologio di sensor_hub e camere). Mai un'eccezione.
+def _reg(event, state=""):
+    try:
+        ms = int(time.clock_gettime(time.CLOCK_BOOTTIME) * 1000)
+        try:
+            boot = open("/proc/sys/kernel/random/boot_id").read()[:8]
+            path = f"/data/logging/switch/switch_reg_{boot}.csv"
+            os.makedirs("/data/logging/switch", exist_ok=True)
+        except OSError:
+            path = "/tmp/asmile_switch.csv"
+        nuovo = not os.path.exists(path)
+        with open(path, "a") as f:
+            if nuovo:
+                f.write("t_ms_reg,timestamp,event,state\n")
+            st = str(state).replace(",", ";").replace("\n", " ")
+            f.write(f"{ms},{datetime.now().isoformat(timespec='milliseconds')},{event},{st}\n")
+    except Exception:
+        pass
+
+
 SWITCH_PIN = 17        # GPIO 17, Pin 11
 DEBOUNCE_MS = 300      # debounce time
 CHECK_INTERVAL = 0.1   # 100ms poll
@@ -134,6 +155,7 @@ def _porta_freno(a, motivo, attesa_lock_s=3.0):
         lock = acquisisci_lock_attendi(timeout_s=attesa_lock_s)
     except LockError:
         print(f"[SWITCH] GPIO12 ha un altro padrone: freno non mosso ({motivo})", flush=True)
+        _reg("freno_non_mosso", f"altro padrone GPIO12; {motivo}")
         return None
     servo = None
     try:
@@ -154,10 +176,12 @@ def _porta_freno(a, motivo, attesa_lock_s=3.0):
         servo.pwm(a)
         log_cmd("brake", "pwm", a, f"master_switch: {motivo} (rampa da {da:.1f})")
         print(f"[SWITCH] freno {da:.1f} -> {a:.1f} gradi a rampa ({motivo}), poi pin libero", flush=True)
+        _reg("freno_comando", f"{da:.1f}->{a:.1f} gradi; {motivo}")
         time.sleep(0.5)
         return a
     except Exception as e:
         print(f"[SWITCH] freno: errore {e!r} ({motivo})", flush=True)
+        _reg("freno_errore", f"{e!r}; {motivo}")
         return None
     finally:
         if servo is not None:
@@ -244,9 +268,11 @@ class MasterSwitch:
         self.recorder_retries += 1
         if self.recorder_retries > RECORDER_MAX_RETRIES:
             print(f"[WATCHDOG] recorder failed {RECORDER_MAX_RETRIES} times, giving up until next switch cycle")
+            _reg("watchdog_recorder_rinuncia", f"{RECORDER_MAX_RETRIES} tentativi")
             return
 
         print(f"[WATCHDOG] recorder died! Restarting (attempt {self.recorder_retries}/{RECORDER_MAX_RETRIES})")
+        _reg("watchdog_recorder_morto", f"riavvio {self.recorder_retries}/{RECORDER_MAX_RETRIES}")
         self._kill_camera_zombies()
         self.recorder_proc = self._start_recorder()
         time.sleep(RECORDER_STARTUP_WAIT)
@@ -285,6 +311,7 @@ class MasterSwitch:
         except Exception as e:                            # la riserva non deve mai impedire il rilascio sotto
             print(f"[WATCHDOG] riserva avoid_collision non riuscita: {e!r}", flush=True)
         _porta_freno(RELEASE_ANGLE, "watchdog: speed_limiter morto, rilascio", attesa_lock_s=1.0)
+        _reg("watchdog_limiter_morto", f"codice {p.returncode}; rilascio eseguito")
         try:
             with open("/run/speed_limiter_v3.state", "w") as f:
                 f.write('{"stato": "CADUTO", "avvisi": ["LIMITER MORTO: freno rilasciato dal master, nessun limite dei 15 km/h"]}')
@@ -327,6 +354,7 @@ class MasterSwitch:
               stderr=subprocess.STDOUT,
           )
           print(f"[SWITCH] speed_limiter v3 {'OMBRA' if '--ombra' in sl_args else 'ATTIVO'} started PID={self.speed_limiter_proc.pid}")
+          _reg("limiter_avviato", f"{'OMBRA' if '--ombra' in sl_args else 'ATTIVO'} PID={self.speed_limiter_proc.pid}")
 
         # Clean up any zombie camera processes
         self._kill_camera_zombies()
@@ -336,8 +364,10 @@ class MasterSwitch:
         time.sleep(RECORDER_STARTUP_WAIT)
         if self._recorder_is_alive():
             print("[SWITCH] training recorder started OK")
+            _reg("recorder_avviato", "ok")
         else:
             print("[SWITCH] training recorder failed on first try, watchdog will retry")
+            _reg("recorder_non_partito", "il watchdog riprova")
 
         self.last_watchdog = time.monotonic()
 
@@ -376,6 +406,7 @@ class MasterSwitch:
                     pass
             self.speed_limiter_proc = None
             print("[SWITCH] speed_limiter stopped")
+            _reg("limiter_fermato", "terminate dal master")
 
         # Switch OFF (25/11 Daniele): dal punto in cui il limiter l'ha lasciato (niente passaggio da 0) allo stazionamento
         # OFF_ANGLE a rampa col PWM hardware, poi pin libero. A pin libero il SER0062 tiene da solo; se spinge contro l'olio
@@ -389,6 +420,7 @@ class MasterSwitch:
             if i_a is None or i_a < PARK_MAX_HOLD_A or ang - 2 < PARK_MIN_ANGLE:
                 break
             print(f"[SWITCH] stazionamento: corrente {i_a:.2f} A a pin libero -> arretro a {ang - 2}°")
+            _reg("stazionamento_arretro", f"corrente {i_a:.2f} A -> {ang - 2} gradi")
             ang = _porta_freno(ang - 2, "OFF: arretro (corrente %.2f A)" % i_a)
         self.servo_handle = None
         print("[SWITCH] pin libero — servo fermo, niente segnale")
@@ -397,6 +429,7 @@ class MasterSwitch:
         subprocess.run(["pkill", "-f", "follow_me/main.py"], capture_output=True)
         self._kill_camera_zombies()
         print("[SWITCH] services stopped")
+        _reg("servizi_fermati", "OFF completato")
 
     def cleanup(self):
         if hasattr(self, 'servo_handle') and self.servo_handle:
@@ -418,17 +451,10 @@ def main():
     print(f"ON-OFF-ON  = follow-me mode (within 1s)")
     print(f"OFF        = freno a {OFF_ANGLE}° (stazionamento) e pin libero, all stopped")
 
-    # Switch state log
-    SWITCH_LOG = "/tmp/asmile_switch.csv"
-    with open(SWITCH_LOG, "a") as f:
-        if os.path.getsize(SWITCH_LOG) == 0:
-            f.write("timestamp,event,state\n")
-
+    # Switch state log (03/12: persistente in /data/logging/switch con t_ms_reg, vedi _reg)
     def log_switch(event, state):
-        ts = datetime.now().isoformat(timespec="milliseconds")
-        with open(SWITCH_LOG, "a") as f:
-            f.write(f"{ts},{event},{state}\n")
-        print(f"[SWITCH] {ts} {event} → {state}")
+        _reg(event, state)
+        print(f"[SWITCH] {datetime.now().isoformat(timespec='milliseconds')} {event} → {state}")
 
     # Read initial state and act
     initial = sw.read_switch()

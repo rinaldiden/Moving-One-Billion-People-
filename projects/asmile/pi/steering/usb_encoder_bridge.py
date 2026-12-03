@@ -32,6 +32,7 @@ Uso:
 import serial
 import glob
 from collections import deque
+import json
 import os
 import sys
 import time
@@ -47,6 +48,26 @@ BAUD_BYTE_S = 10.0 / BAUD               # 1 byte seriale = 10 bit: la riga finis
 CLOCK_WIN_S = 5.0                       # finestra del fit micros()->Pi
 CLOCK_REFIT_S = 0.5
 HEARTBEAT_S = 0.02                      # sterzo/ruota/posizione invariati: riscritti comunque ogni 20 ms
+
+
+# 03/12 (Daniele: "ogni processo registro di decisioni e output"): registro EVENTI persistente (connessione, firmware, watchdog/reset
+# Arduino, riconnessione, riepilogo ogni 10 s) in /data/logging/usb_encoder_bridge, JSON a riga con t_ms_reg = CLOCK_BOOTTIME ms
+# (stesso orologio di sensor_hub e camere). I campioni a ~880 Hz NON si registrano qui (stanno nel CSV del sensor_hub): solo contatori.
+_BOOT = getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC)
+REG_DIR = "/data/logging/usb_encoder_bridge"
+_reg_f = None
+
+
+def reg(cosa, **dati):
+    global _reg_f
+    try:
+        if _reg_f is None:
+            os.makedirs(REG_DIR, exist_ok=True)
+            _reg_f = open(os.path.join(REG_DIR, time.strftime("bridge_%Y%m%d_%H%M%S.jsonl")), "a", buffering=1)
+        r = dict(t_ms_reg=int(time.clock_gettime(_BOOT) * 1000), t_wall=round(time.time(), 3), chi="usb_encoder_bridge", cosa=cosa, **dati)
+        _reg_f.write(json.dumps(r, separators=(",", ":"), default=str) + "\n")
+    except Exception:
+        pass                             # il registro non deve mai fermare il bridge
 
 
 class ArduinoClock:
@@ -146,13 +167,20 @@ def lines_of(s, buf):
 
 def main():
     show = "--print" in sys.argv
+    _nt = False
+    reg("avvio", pid=os.getpid())
     while True:
         s, port = find_port()
         if s is None:
             sys.stderr.write("[bridge] Arduino non trovato (/dev/ttyACM*). Riprovo...\n")
+            if not _nt:
+                reg("arduino_non_trovato")             # una riga per episodio, non una ogni 2 s
+                _nt = True
             time.sleep(2)
             continue
         print("[bridge] connesso su %s @%d" % (port, BAUD), flush=True)
+        _nt = False
+        reg("connesso", porta=port, baud=BAUD)
         # l'apertura della porta resetta l'Uno: niente flush dopo l'attesa, altrimenti si perde
         # il banner di versione che lo sketch stampa in setup(); righe spezzate = ValueError, scartate
         last_good = time.time() + 2.5        # margine per bootloader + setup
@@ -160,6 +188,7 @@ def main():
         last_wheel, cum = None, 0
         f_steer, f_wheel, f_compat = IntFile(STEER_FILE), IntFile(WHEEL_FILE), IntFile(COMPAT_FILE)
         buf = b""
+        n_ok, n_scartate, t_riep = 0, 0, time.monotonic()
         clock = ArduinoClock()           # nuova connessione = Arduino resettato = micros() da 0
         write_atomic(FW_VERSION_FILE, "sconosciuta (sketch senza banner, <= v1)\n")
         try:
@@ -173,6 +202,7 @@ def main():
                 if line.startswith("#"):
                     write_atomic(FW_VERSION_FILE, line.lstrip("# ") + "\n")
                     print("[bridge] firmware: %s" % line, flush=True)
+                    reg("firmware", riga=line)
                     continue
                 if line and "," in line:
                     try:
@@ -191,13 +221,18 @@ def main():
                             last_wheel = wheel
                             write_atomic(WHEEL_CUM_FILE, "%d %.6f %d %d" % (cum, t_meas, steer, wheel))
                         last_good = now
+                        n_ok += 1
                         if show:
                             print("steer=%d  wheel=%d" % (steer, wheel), flush=True)
                     except ValueError:
-                        pass
+                        n_scartate += 1
+                if time.monotonic() - t_riep >= 10.0:           # riepilogo: 1 riga ogni 10 s (nessun costo per riga)
+                    reg("riepilogo", righe_ok=n_ok, righe_scartate=n_scartate, ruota_cum=cum, fit_orologio=clock.ab is not None)
+                    n_ok, n_scartate, t_riep = 0, 0, time.monotonic()
                 # WATCHDOG: niente dati validi -> reset Arduino (toggle DTR = riavvio Uno)
                 if now - last_good > WATCHDOG_S:
                     sys.stderr.write("[bridge] watchdog: nessun dato valido da %.1fs -> RESET Arduino (DTR)\n" % WATCHDOG_S)
+                    reg("watchdog_reset_arduino", senza_dati_s=WATCHDOG_S, ruota_cum=cum)
                     try:
                         s.dtr = False
                         time.sleep(0.25)
@@ -207,6 +242,7 @@ def main():
                     raise serial.SerialException("watchdog reset")
         except (serial.SerialException, OSError) as e:
             sys.stderr.write("[bridge] riconnetto (%s)...\n" % e)
+            reg("riconnetto", motivo=repr(e))
             try:
                 s.close()
             except Exception:
