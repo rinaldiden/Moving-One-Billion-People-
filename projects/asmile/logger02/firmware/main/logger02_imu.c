@@ -247,9 +247,14 @@ static bool resto_sveglio_per_scarico(int64_t t)
 {
     if (t < s_sveglio_fino) return true;          /* prova in corso (rete di sicurezza, OTA del C6) */
     int b = logger02_b_da_scaricare();
+    int pezzi = logger02_rec_da_scaricare_moto() + (b > 0 ? b : 0);
+    static int prec = -1;
+    static int64_t calo;
+    if (prec >= 0 && pezzi < prec) calo = t;           /* 03/12: un pezzo in moto e' andato sul Mac */
+    prec = pezzi;
     l02_sveglio_in_t in = {.ultimo_moto = s_ultimo_moto, .ultimo_blocco = s_ultimo_scarico, .ultimo_inizio = s_ultimo_inizio,
-                           .rete_vista = s_rete_vista, .trasf = __atomic_load_n(&s_trasf, __ATOMIC_SEQ_CST),
-                           .pezzi_moto = logger02_rec_da_scaricare_moto() + (b > 0 ? b : 0), .rete = rete_ok()};
+                           .rete_vista = s_rete_vista, .ultimo_calo = calo, .trasf = __atomic_load_n(&s_trasf, __ATOMIC_SEQ_CST),
+                           .pezzi_moto = pezzi, .rete = rete_ok()};
     return l02_resto_sveglio(t, &in);
 }
 

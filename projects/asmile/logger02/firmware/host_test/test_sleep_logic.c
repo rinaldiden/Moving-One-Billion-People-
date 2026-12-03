@@ -49,5 +49,15 @@ int main(void){
     chk("ultimo pezzo in moto cancellato (fermo da 13 min): dorme subito", l02_resto_sveglio(900*S+5*S,&in), false);
     in = (l02_sveglio_in_t){.ultimo_moto=0,.pezzi_moto=0,.rete=false,.rete_vista=1000*S};
     chk("wifi giu' con solo pezzi da fermo: dorme", l02_resto_sveglio(1060*S,&in), false);
+    /* 8) 03/12: B senza wifi coi suoi 2 pezzi in moto, il Mac scarica i file piccoli della A ogni 120 s: dorme dopo 10 min */
+    in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=true,.pezzi_moto=2};
+    { int64_t dorme=-1; for (int64_t t=130*S; t<=3*3600*S; t+=S){ if((t/S)%120==0){in.trasf=1;in.ultimo_inizio=t;in.ultimo_blocco=t;}
+          else if((t/S)%120==5) in.trasf=0;
+          if(!l02_resto_sveglio(t,&in)){dorme=t;break;} }
+      printf("dorme a %lld s\n",(long long)(dorme/S)); chk("03/12 B senza wifi + Mac che passa dalla A: dorme entro 11 min dal fermo", dorme>0 && dorme<=120*S+660*S, true); }
+    /* 9) i pezzi calano (il Mac li scarica uno alla volta): resta sveglio finche' calano */
+    in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=true,.pezzi_moto=5,.ultimo_calo=1000*S};
+    chk("un pezzo in moto scaricato 5 min fa: sveglio", l02_resto_sveglio(1300*S,&in), true);
+    chk("nessun pezzo in moto scaricato da 11 min: dorme", l02_resto_sveglio(1660*S,&in), false);
     puts(bad?"FALLITI":"TUTTO OK"); return bad;
 }
