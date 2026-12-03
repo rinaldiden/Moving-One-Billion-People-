@@ -69,6 +69,8 @@ KD = 0.2             # A/(deg/s). 03/12: 0.6 -> 0.2 con filtro velocita' piu' le
                      # 0 inversioni del comando, osc velocita' vera 23-28%; con 0.6 una corsa su 5 vibrava (15 inversioni/s)
 KI = 4.0             # A/(deg*s), integrale piccolo
 I_INT_MAX = 3.0      # A
+SPINTA_A_S = 40.0    # A/s: trattenuto, la spinta sale fino al tetto (03/12 Daniele; era 25)
+TOLL_ARRIVO = 46     # count (~1 deg): arrivato solo entro questa distanza dal punto
 LAG_MAX = 2.5        # deg: il riferimento non scappa mai piu' di cosi' dal manubrio (anti-strappo)
 A_MAX = 40.0         # deg/s^2 rampa del riferimento
 JERK = 250.0         # deg/s^3: micro-rampa d'accelerazione in partenza (Daniele: "picchia un po' in partenza")
@@ -222,7 +224,7 @@ def main(argv=None):
     if a.dry_run: print("dry-run: nessun comando"); return
 
     os.makedirs("/data/logging/vesc", exist_ok=True)
-    log = open(time.strftime(f"/data/logging/vesc/sterzo_fluido_{a.modo}_%Y%m%d_%H%M%S{a.tag}.csv"), "w")
+    log = open(time.strftime(f"/data/logging/vesc/sterzo_fluido_{a.modo}_%Y%m%d_%H%M%S{a.tag}.csv"), "w", buffering=1)   # 03/12: riga per riga, non si perde se si spegne
     log.write("t_ms,t,pos,lag_deg,v_est,v_ref,sp_deg,i_cmd,i_motor,i_coul,i_int,i_batt,v_batt,t_fet,t_mot,id,iq,duty,erpm,tach\n")
     ser = serial.Serial(UART, BAUD, timeout=0.01)
 
@@ -272,8 +274,13 @@ def main(argv=None):
                 ff = d * i_coul * min(1.0, abs(v_ref) / V_FF) if abs(v_ref) > 0.1 else 0.0
                 # manubrio trattenuto (ritardo al massimo): la spinta sale fino al tetto imax a 25 A/s, cosi' si usano
                 # davvero i 45 A (prova 17:52: si fermava a ~29 A = somma dei termini, mai al tetto). Libero: integrale piccolo.
-                if abs(lag) >= 0.9 * LAG_MAX:
-                    i_int = max(min(i_int + 25.0 * dt * (1 if lag > 0 else -1), imax), -imax)
+                # 03/12 Daniele: "non tagliare quando c'e' resistenza: dritti fino a 80 A sulle fasi, poi taglio netto":
+                # trattenuto (ritardo al massimo) O riferimento arrivato ma manubrio non ancora al punto e fermo -> spinta
+                # che sale a SPINTA_A_S fino al tetto; al tetto (STACCO_A) si stacca. Niente piu' "mollo dopo 0,8 s".
+                fermo_corto = t_arr is not None and abs(tgt - p) >= TOLL_ARRIVO and not moving
+                if abs(lag) >= 0.9 * LAG_MAX or fermo_corto:
+                    verso = (1 if lag > 0 else -1) if abs(lag) >= 0.9 * LAG_MAX else d
+                    i_int = max(min(i_int + SPINTA_A_S * dt * verso, imax), -imax)
                 else:
                     i_int = max(min(i_int + KI * lag * dt, max(I_INT_MAX, abs(i_int) - 50.0 * dt)), -max(I_INT_MAX, abs(i_int) - 50.0 * dt))
                 # ANTI-STRAPPO (Daniele 13/11): trattenuto la spinta sale; appena si sblocca e corre oltre il riferimento
@@ -297,6 +304,7 @@ def main(argv=None):
 
             if k % max(5, int(a.hz / 40)) == 1:                                                # telemetria 40 Hz
                 im = q_imotor(ser)
+                if im is not None and abs(im) > 150.0: im = None   # 03/12: letto 2639,8 A = pacchetto rovinato, non corrente
                 if im is None:
                     q_fail += 1
                     if q_fail >= 3: reason = "VESC muto"; break
@@ -318,7 +326,7 @@ def main(argv=None):
                 if tc - t0 > 25: reason = "timeout 25 s"; break
                 # ARRIVO: riferimento al centro -> entro 1 deg e fermo, oppure 0.8 s dopo: corrente a ZERO (Daniele)
                 if abs(v_ref) < 0.1 and sp == tgt_deg: t_arr = t_arr or tc
-                if t_arr and ((abs(tgt - p) < 46 and abs(v) < V_FERMO) or tc - t_arr > 0.8):
+                if t_arr and abs(tgt - p) < TOLL_ARRIVO and abs(v) < V_FERMO:          # 03/12: solo se ARRIVATO davvero
                     print(f"ARRIVATO pos={p} err={(tgt - p) * DEG:+.2f} deg in {tc - t0:.1f} s: corrente rilasciata"); break
                 if (tgt - p) * d < -20: print(f"superato di {(p - tgt) * d * DEG:.2f} deg: mollo"); break
                 if abs(i_cmd) >= STACCO_A: reason = f"comando {i_cmd:.1f} A al tetto di {STACCO_A:.0f} A: stacco subito (Daniele 03/12)"; break
