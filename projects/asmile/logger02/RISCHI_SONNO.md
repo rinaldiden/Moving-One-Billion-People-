@@ -62,3 +62,13 @@ Aperto il 02/12/2026 dopo il caso delle 18:12. Ogni voce dice: cosa succede, cos
   - Watchdog solo da sveglio; nel sonno spento.
   - **Traccia in flash** (namespace NVS `traccia`, chiave `fase`): dorme / svegliata / camera ok / rete ok / pronta. Al primo avvio dopo, riga `TRACCIA:` nel registro errori. Se ricapita e serve il bottone, la riga dice se dormiva (= il tocco non l'ha svegliata) o dove si è piantata.
   - La prova cane «sonno» è tolta; resta solo «blocco».
+- 03/12 08:24, LED rosso lampeggiante senza cavo: la carica «vista da sveglio» era falsa.
+  - Registrando, la media di 10 s balla fino a 0,06 V (3,719 → 3,782) e la soglia era 0,04 V.
+  - Fix **traccia2**: il salto relativo vale solo da ferma; registrando vale solo la soglia assoluta 4,24 V.
+  - Test con le medie vere: la regola vecchia ci cade, la nuova no.
+- 03/12 08:42: la B ha perso il wifi (risponde sul filo UART, non in rete), quindi niente OTA della B. Rischio nuovo, **voce 10**: la B non ha una rete di sicurezza per il wifi (ce l'ha solo la A). Oggi la riprende il prossimo sonno e risveglio.
+- 03/12 09:15: **la A non andava a dormire**, sveglia da 48 min e ferma da 15.
+  - I pezzi in moto della B (irraggiungibile) la tenevano sveglia: il Mac ogni 2 min scaricava i file piccoli della A e questo contava come «il Mac sta scaricando», fino al tetto di 3 h.
+  - Fix **traccia3**: resta sveglia per lo scarico solo se i pezzi in moto CALANO. Dopo 10 min senza calo dorme, e i pezzi restano sulla SD.
+  - Test: con la regola vecchia non dorme in 3 h, con la nuova dorme a 725 s dal fermo.
+- 03/12 10:36: **A e B su hw3-def-20261203-traccia4.** Giro verificato: si addormenta da sola (09:45:33), si sveglia dall'IMU al tocco (10:26:18, causa 3 pin), traccia «dorme», 0 risvegli a tempo.
