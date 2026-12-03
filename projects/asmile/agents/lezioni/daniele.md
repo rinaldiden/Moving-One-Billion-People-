@@ -64,3 +64,9 @@
 - 2026-11-30 **Freno contro ostacoli: due frenate** — FRENATA (dolce, va bene ovunque, soglie lunghe) ed EMERGENZA (morde di più, ferma in meno spazio per evitare la collisione). Valgono per QUALSIASI ostacolo (pianta, muro, stop, ...): decel max e spazio di arresto minimo in funzione della velocità; il modello stima la distanza e frena in tempo con quelle decel.
 - 2026-11-30 **avoid_collision**: servizio a bordo che prende SEMPRE il comando del freno anche se c'è speed_limiter (con le sicurezze del messaggio "zero sconti", da valutare meglio).
 - 2026-11-30 Ogni video nuovo che arriva: il maestro lo lavora (conflitti, frenate, sterzate per evitare ostacoli). Lo sterzo viene dopo, ma il set di apprendimento si prepara già.
+
+## 2026-12-03 pomeriggio (giro in ombra 11:42)
+- "Le regole del maestro dalle mie sessioni devono entrare in Asmile": allo STOP (linea vista dalla segmentazione) si frena e ci si ferma. Oggi la linea non arriva alla policy e la regola stop e' solo in 'ombra'.
+- "I tombini non sono ostacoli se sono bassi e a livello della strada": piatto a filo strada = strada (buca/griglia/tombino/sfondo), ostacolo solo se sporge o affonda.
+- "Se abbiamo allenato corretto Asmile deve segmentare come il maestro qui sul Mac, senza mancare nulla" -> confronto Asmile/SAM 3 sugli stessi fotogrammi (training/virtuale/confronta_seg_maestro.py).
+- Video standard dopo ogni giro in ombra: decisioni di Daniele e di Asmile in parallelo, corridoio stimato + percorso vero, segmentazione di bordo e depth colorata nel formato del 09/11.
