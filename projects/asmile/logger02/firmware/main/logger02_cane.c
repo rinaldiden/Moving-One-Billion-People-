@@ -25,6 +25,8 @@
 #include "esp_system.h"
 #include "hal/wdt_hal.h"
 #include "hal/rwdt_ll.h"
+#include "hal/pmu_ll.h"
+#include "driver/rtc_io.h"
 #include "soc/rtc.h"
 #include "logger02.h"
 
@@ -51,6 +53,9 @@ static void arma(uint32_t s, uint32_t dove)
     wdt_hal_config_stage(&c, WDT_STAGE0, s * hz, WDT_STAGE_ACTION_RESET_SYSTEM);
     wdt_hal_config_stage(&c, WDT_STAGE1, 10 * hz, WDT_STAGE_ACTION_RESET_RTC);
     rwdt_ll_set_pause_in_sleep_en(c.rwdt_dev, false);   /* wdt_hal_init lo mette in pausa nel sonno: qui deve contare */
+    /* 03/12: e anche il PMU lo mette in pausa nel sonno (dig_pause_wdt = 1 di default, pmu_param.c). Prova del 02/12 senza
+     * questo: 3 minuti in deep sleep e nessun riavvio */
+    pmu_ll_hp_set_pause_watchdog(&PMU, PMU_MODE_HP_SLEEP, false);
     wdt_hal_enable(&c);
     wdt_hal_write_protect_enable(&c);
     s_dove = (CANE_MAGIC << 16) | dove;
@@ -132,13 +137,17 @@ void logger02_cane_dormi(void)
 
 void logger02_cane_prova(int sonno)
 {
-    ESP_LOGW(TAG, "prova del cane: %s", sonno ? "deep sleep senza sveglie, deve ripartire da solo in 30 s" :
+    ESP_LOGW(TAG, "prova del cane: %s", sonno ? "deep sleep, il cane deve riavviarlo in 30 s (sveglia di scorta a 120 s)" :
                                                "nessuno lo nutre piu', deve ripartire da solo in 30 s");
     vTaskDelay(pdMS_TO_TICKS(500));
     s_nutri = false;
     arma(30, sonno ? 3 : 5);
-    if (sonno) {
+    if (sonno) {                         /* 03/12: mai piu' senza sveglie (02/12 restato morto fino al reset) */
+        logger02_led_tieni_spento();
         esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+        rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
+        esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_IMU_INT, ESP_EXT1_WAKEUP_ANY_HIGH);
+        esp_sleep_enable_timer_wakeup(120ULL * 1000000ULL);
         esp_deep_sleep_start();
     }
     while (1) vTaskDelay(portMAX_DELAY);     /* come un blocco: il resto gira, ma il cane non e' piu' nutrito */
