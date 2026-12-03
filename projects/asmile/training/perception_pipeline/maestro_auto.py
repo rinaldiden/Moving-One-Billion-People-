@@ -176,7 +176,7 @@ def lavora(m, prova):
     buio = lu is not None and lu < LUMA_BUIO
     stato["buio"] = buio
     log(f"  luminosita' {lu if lu is None else round(lu)} -> {'BUIO: solo segmentazione' if buio else 'giorno'}")
-    casi_prima = len(glob.glob(os.path.join(QUEUE_CASI, "*.json")))
+    casi_prima = set(glob.glob(os.path.join(QUEUE_CASI, "*.json")))
     seg_dir = os.path.join(os.path.dirname(left), sess)
     # 30/11: prima di unire video e sensori, l'aggancio deve essere CERTO (orologio finto '30/10 18:00' uguale fra le
     # accensioni: la 180025 era la bici in garage con le frenate di un altro giro -> 5 casi dubbi sbagliati a Daniele)
@@ -230,7 +230,9 @@ def lavora(m, prova):
         stato["passi"]["cose_nuove_1hz"] = passo("cose_nuove_1hz", [VENV, "training/set_manovre/cose_nuove.py", "--sess", sess, "--unita", unita,
                                                  "--cn", os.path.join(SEG_OUT, sess, "cn_left"), "--registra",
                                                  "--out", os.path.join(ROOT, "asmile-loggers", "_cose_nuove", sess + "_1hz")], prova)
-    nuovi = len(glob.glob(os.path.join(QUEUE_CASI, "*.json"))) - casi_prima
+    # solo i casi di QUESTA sessione (03/12: contava anche i casi messi da altri nella coda mentre girava -> "51 dubbi" falsi)
+    nuovi = sum(1 for f in set(glob.glob(os.path.join(QUEUE_CASI, "*.json"))) - casi_prima
+                if json.load(open(f)).get("session") == sess)
     stato["casi_nuovi"] = nuovi
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
     # le cose nuove sono un extra: se falliscono la sessione NON diventa 'parziale' (TeraBox aspetterebbe per sempre, disco pieno)
