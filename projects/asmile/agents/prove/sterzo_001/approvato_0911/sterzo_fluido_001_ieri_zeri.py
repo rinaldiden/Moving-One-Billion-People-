@@ -23,7 +23,7 @@ Modi:
                                    <= imax (max 30). Soft-start 1 s. Si sgancia se spostato > 10 deg o dopo --durata.
 STOP immediato (corrente 0): verso sbagliato >= 10 count (vai), velocita' > 30 deg/s (media 0.3 s), limiti software
 a 190 count dai finecorsa della calib nuova (2026-11-12, encoder rimontato) - oltre si puo' solo rientrare -, mai entro
-60 count dai finecorsa veri, |i_motor| o comando > 60 A (STACCO_A, subito), encoder vecchio > 100 ms, VESC muto, bici in movimento, timeout,
+60 count dai finecorsa veri, |i_motor| o comando > 80 A (STACCO_A, subito), encoder vecchio > 100 ms, VESC muto, bici in movimento, timeout,
 surriscaldamento (tieni: > 8 s cumulati sopra 20 A), Ctrl-C, SIGTERM, SIGHUP (SSH caduto).
 Il VESC ha anche il suo timeout UART (app_conf timeout_msec, default 1000 ms): se il Pi muore, corrente 0.
 
@@ -58,7 +58,7 @@ TEL = {"t_fet": 0.0, "t_mot": 0.0, "i_batt": 0.0, "v_batt": 0.0, "id": 0.0, "iq"
 HZ = 400                        # comandi al secondo (2.5 ms) — Daniele 2026-11-09: "così è perfetto" a 400 Hz, 15 deg/s
 VEL_MAX_DEG_S = 45.0          # stop DURO di sicurezza (era 30: scattava al rilascio dopo uno strappo, ora c'e' l'anti-strappo)
 STRAPPO_DEG_S = 8.0           # deg/s oltre il riferimento = manubrio che si e' sbloccato -> spinta accumulata a zero
-STACCO_A = 60.0               # A (Daniele 03/12): SOPRA 60 A di fase si stacca SUBITO; SOTTO 60 A la corrente non stacca MAI
+STACCO_A = 80.0               # A (Daniele 03/12, VESC a 80 A alle 15:19; prima 60): SOPRA il tetto di fase si stacca SUBITO; SOTTO il tetto la corrente non stacca MAI
                               # (prima: 0,5 s al tetto, stallo 1,5 s al tetto, imax+2 A). Ripresa/frenata allo stacco: da decidere
 WRONG_COUNTS = 10
 
@@ -188,7 +188,7 @@ def main(argv=None):
     imax = a.imax if a.imax is not None else (30.0 if a.modo == "vai" else 15.0)
     vmax_ok, vel_stop = (35, 45.0) if a.prova_veloce else (20, VEL_MAX_DEG_S)
     if not 0 < a.vel <= vmax_ok: sys.exit(f"--vel in (0, {vmax_ok}] deg/s")
-    if not 0 < imax <= 60: sys.exit("--imax in (0, 60] A")  # 60 A: Daniele 2026-12-03 (era 45 dal 09/11), = limite scritto nel VESC
+    if not 0 < imax <= 80: sys.exit("--imax in (0, 80] A")  # 60 A: Daniele 2026-12-03 (era 45 dal 09/11), = limite scritto nel VESC
     if not 0 < a.durata <= 60: sys.exit("--durata in (0, 60] s")
     if not 0 <= a.dither <= 3: sys.exit("--dither in [0, 3] A")
     c, lo, hi, hard_lo, hard_hi = limiti()
