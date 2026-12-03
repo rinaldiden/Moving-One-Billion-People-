@@ -1,5 +1,6 @@
 ≠ ./config/setup_new_raspi.sh
 ≠ ./pi/autonomous/object_depth.py
+≠ ./pi/autonomous/seg_ombra/servizio.py
 ≠ ./pi/autonomous/shadow_mode.py
 ≠ ./pi/autonomous/speed_limiter_v3/controllo.py
 ≠ ./pi/autonomous/speed_limiter_v3/fonti.py
@@ -7,8 +8,15 @@
 ≠ ./pi/autonomous/speed_limiter_v3/test_rilascio_v3.py
 ≠ ./pi/autonomous/speed_limiter_v3/test_speed_limiter_v3.py
 ≠ ./pi/autonomous/speed_limiter_v3/validazione.py
+≠ ./pi/braking/servofreno_server.py
 solo-Pi ./pi/braking/speed_limiter.py
+≠ ./pi/camera/calibrate_camera.py
+≠ ./pi/camera/stream_server.py
+≠ ./pi/camera/test_camera_stream.py
 ≠ ./pi/logging/training_recorder.py
+≠ ./pi/power/health_logger.py
 ≠ ./pi/power/master_switch.py
+≠ ./pi/power/safe_shutdown.py
 ≠ ./pi/sensors/sensor_hub.py
+≠ ./pi/steering/usb_encoder_bridge.py
 ≠ ./training/shadow_analyzer.py

@@ -186,7 +186,7 @@ def main(argv=None):
     imax = a.imax if a.imax is not None else (30.0 if a.modo == "vai" else 15.0)
     vmax_ok, vel_stop = (35, 45.0) if a.prova_veloce else (20, VEL_MAX_DEG_S)
     if not 0 < a.vel <= vmax_ok: sys.exit(f"--vel in (0, {vmax_ok}] deg/s")
-    if not 0 < imax <= 45: sys.exit("--imax in (0, 45] A")  # 45 A: Daniele 2026-11-09
+    if not 0 < imax <= 60: sys.exit("--imax in (0, 60] A")  # 60 A: Daniele 2026-12-03 (era 45 dal 09/11), = limite scritto nel VESC
     if not 0 < a.durata <= 60: sys.exit("--durata in (0, 60] s")
     if not 0 <= a.dither <= 3: sys.exit("--dither in [0, 3] A")
     c, lo, hi, hard_lo, hard_hi = limiti()
