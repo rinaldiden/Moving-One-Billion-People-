@@ -70,3 +70,9 @@
 - "I tombini non sono ostacoli se sono bassi e a livello della strada": piatto a filo strada = strada (buca/griglia/tombino/sfondo), ostacolo solo se sporge o affonda.
 - "Se abbiamo allenato corretto Asmile deve segmentare come il maestro qui sul Mac, senza mancare nulla" -> confronto Asmile/SAM 3 sugli stessi fotogrammi (training/virtuale/confronta_seg_maestro.py).
 - Video standard dopo ogni giro in ombra: decisioni di Daniele e di Asmile in parallelo, corridoio stimato + percorso vero, segmentazione di bordo e depth colorata nel formato del 09/11.
+
+## 2026-12-03 sera — segmentazione 1 Hz, cose nuove, situazioni coi sensori
+"Le segmentazioni dei video guarda solo 1 fps, tanto non cambiano i segmenti in 1 sec. Se ci sono quelli gia' conosciuti non
+soffermarti; se vedi segmenti non conosciuti sono interessanti per Asmile. Le situazioni invece il maestro le guarda
+nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi logger con video e situazioni nuove.
+-> seg_teacher_student --hz 1 (default), maestro_logger HZ=1, maestro_auto passo cose_nuove (commit 354844e0).
