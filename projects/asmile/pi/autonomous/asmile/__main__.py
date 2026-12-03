@@ -18,16 +18,57 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import numpy as np
-
 AUT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ROOT = os.path.abspath(os.path.join(AUT, "..", ".."))
 sys.path.insert(0, AUT); sys.path.insert(0, os.path.join(ROOT, "logger", "depth"))
 
-from asmile import VERSIONE                                              # noqa: E402
-from asmile import camere, ingresso, depth, segmentazione, guida, ritmo  # noqa: E402
-
 SESSIONI = Path.home() / "training_sessions"
+REGISTRATORE = os.path.join(ROOT, "pi", "camera", "dual_cam_recorder.py")
+COMANDA_OK = "/data/asmile_comanda_ok"           # C5: --comanda solo se Daniele ha creato questo file e il limiter non e' in ombra
+LIMITER_OMBRA = "/data/limiter_ombra"
+STATO = {"camere_aperte": False, "vero": False}
+
+
+def carica_pacchetti():
+    global np, VERSIONE, camere, ingresso, depth, segmentazione, guida, ritmo
+    import numpy as np
+    from asmile import VERSIONE
+    from asmile import camere, ingresso, depth, segmentazione, guida, ritmo
+
+
+class RegistroSicuro:
+    """C2: il registro non puo' mai far cadere Asmile (disco pieno, permessi): un errore di scrittura si conta e basta."""
+    def __init__(self, cartella, chi):
+        self.persi = 0
+        try:
+            from avoid_collision.registro import Registro
+            self.r = Registro(cartella, chi)
+        except Exception as e:
+            self.r = None; print(f"[asmile] registro non aperto: {e!r}", flush=True)
+
+    def scrivi(self, cosa, **d):
+        try:
+            if self.r is not None:
+                self.r.scrivi(cosa, **d)
+        except Exception:
+            self.persi += 1
+
+    def chiudi(self):
+        try:
+            if self.r is not None:
+                self.r.chiudi()
+        except Exception:
+            pass
+
+
+def limita_thread(core, nice):
+    """C4: la visione su core suoi e con priorita' piu' bassa: camere/encoder, sensor_hub e limiter hanno la precedenza.
+    Solo Linux (il thread chiamante; i thread di onnxruntime creati dopo ereditano il core)."""
+    try:
+        os.sched_setaffinity(0, set(core))
+        os.setpriority(os.PRIO_PROCESS, threading.get_native_id(), nice)
+    except (AttributeError, OSError):
+        pass
 
 
 def manifesto(unita, path=None):
@@ -36,9 +77,9 @@ def manifesto(unita, path=None):
 
 class SegParallela(threading.Thread):
     """sul Pi la segmentazione gira su core suoi mentre la depth prende le coppie: ultima immagine -> classi."""
-    def __init__(self, seg, rit):
+    def __init__(self, seg, rit, core=None, nice=10):
         super().__init__(daemon=True)
-        self.seg, self.rit = seg, rit
+        self.seg, self.rit, self.core, self.nice = seg, rit, core, nice
         self.c = threading.Condition(); self.img = None; self.out = None; self.ms = None
 
     def dai(self, img, t_s):
@@ -46,6 +87,8 @@ class SegParallela(threading.Thread):
             self.img = (img, t_s); self.c.notify()
 
     def run(self):
+        if self.core:
+            limita_thread(self.core, self.nice)
         while True:
             with self.c:
                 while self.img is None:
@@ -68,63 +111,74 @@ def main():
     ap.add_argument("--comanda", action="store_true", help="la richiesta al limiter comanda (SOLO col vai di Daniele)")
     ap.add_argument("--prova", type=int, default=0, help="N coppie finte senza camere (controllo della catena e dei ms sul Pi)")
     a = ap.parse_args()
-    M = manifesto(a.unita, a.manifesto); P = M["pacchetti"]; mod_dir = os.path.expanduser(a.modelli or M["cartella_modelli"])
-    from avoid_collision.registro import Registro
-    reg = Registro(a.registro or M["registro"], "asmile")
-    vero = not (a.replay or a.prova)                     # True = sul Pi con le camere vere
+    vero = not (a.replay or a.prova); STATO["vero"] = vero      # True = sul Pi con le camere vere
     fine = {"ora": False}
     signal.signal(signal.SIGTERM, lambda *_: fine.update(ora=True)); signal.signal(signal.SIGINT, lambda *_: fine.update(ora=True))
     padre = os.getppid()
-    # 1) PRIMA le camere: la registrazione per il maestro non deve mai dipendere dalla visione
     if vero:
         try:                                             # 30/11: all'OFF il master fa 'killall -9 rpicam-vid': con questo nome
             import ctypes                                # Asmile si chiude come il vecchio registratore
             ctypes.CDLL(None).prctl(15, b"rpicam-vid", 0, 0, 0)
         except Exception:
             pass
+    carica_pacchetti()
+    M = manifesto(a.unita, a.manifesto); P = M["pacchetti"]; mod_dir = os.path.expanduser(a.modelli or M["cartella_modelli"])
+    # 1) PRIMA le camere: la registrazione per il maestro non deve mai dipendere dalla visione
+    if vero:
         sd = a.sessione or str(SESSIONI / f"session_{datetime.now():%Y%m%d_%H%M%S}")
         Pc = P["camere"]
         sorg = camere.Camere(sd, fps=Pc["fps"], bitrate=Pc["bitrate"], esposizione=Pc["esposizione"])
-        reg.scrivi("sessione", sessione=os.path.basename(sd))
+        STATO["camere_aperte"] = True
     elif a.replay:
         sorg = camere.Replay(a.replay, da=a.da)
     else:
         sorg = camere.Prova(a.prova)
+    reg = RegistroSicuro(a.registro or M["registro"], "asmile")
+    if vero:
+        reg.scrivi("sessione", sessione=os.path.basename(sd))
+    if a.comanda and (not os.path.exists(COMANDA_OK) or os.path.exists(LIMITER_OMBRA)):     # C5
+        reg.scrivi("comanda_rifiutata", motivo=f"serve {COMANDA_OK} (lo crea Daniele) e niente {LIMITER_OMBRA}")
+        a.comanda = False
     # 2) la visione: se un pacchetto o un modello non parte, Asmile lo scrive e continua a REGISTRARE
     try:
+        if vero:
+            limita_thread(P["depth"].get("core", [2, 3]), P["depth"].get("nice", 5))
         vis = Visione(a, M, P, mod_dir, reg, vero)
     except Exception as e:
         vis = None; reg.scrivi("errore", motivo=f"visione non partita: {e!r}"[:500])
         print(f"[asmile] visione non partita: {e!r}", flush=True)
-    nd = 0; t_avvio = time.monotonic(); err = 0
+    nd = 0; t_avvio = time.monotonic(); err = 0; t_stat = time.monotonic()
     try:
         while not fine["ora"]:
-            if vero and os.getppid() != padre:          # il master l'ha chiuso all'OFF: niente camere lasciate aperte
-                reg.scrivi("fine", motivo="padre morto"); break
-            if vis is None:                              # solo registrazione
-                if not vero:
-                    break
-                time.sleep(0.2); continue
-            c = sorg.coppia(1.0)
-            if c is None:
-                if not vero:
-                    break
-                reg.scrivi("errore", motivo="camere: nessuna coppia sincronizzata in 1 s"); continue
             try:
+                if vero and os.getppid() != padre:      # il master l'ha chiuso all'OFF: niente camere lasciate aperte
+                    reg.scrivi("fine", motivo="padre morto"); break
+                if vero and time.monotonic() - t_stat >= 10:          # C4: salute delle camere nel registro ogni 10 s
+                    t_stat = time.monotonic(); reg.scrivi("camere", **sorg.salute())
+                if vis is None:                          # solo registrazione
+                    if not vero:
+                        break
+                    time.sleep(0.2); continue
+                c = sorg.coppia(1.0)
+                if c is None:
+                    if not vero:
+                        break
+                    reg.scrivi("errore", motivo="camere: nessuna coppia sincronizzata in 1 s"); continue
                 nd += vis.passo(*c)
-            except Exception as e:                       # un passo sbagliato non ferma ne' Asmile ne' i video
+                if a.max and nd >= a.max:
+                    break
+            except Exception as e:                       # C2: niente esce dal ciclo: ne' Asmile ne' i video si fermano
                 err += 1
                 if err <= 20 or err % 100 == 0:
                     reg.scrivi("errore", motivo=f"passo: {e!r}"[:500], n=err)
-            if a.max and nd >= a.max:
-                break
+                time.sleep(0.01)
     finally:
         sorg.chiudi()
-        reg.scrivi("fine", decisioni=nd, errori=err, minuti=round((time.monotonic() - t_avvio) / 60, 2),
-                   ms_mediani=vis.riassunto() if vis else None); reg.chiudi()
+        reg.scrivi("fine", decisioni=nd, errori=err, righe_registro_perse=reg.persi,
+                   minuti=round((time.monotonic() - t_avvio) / 60, 2), ms_mediani=vis.riassunto() if vis else None)
+        reg.chiudi()
         if vis is not None and not vero:
             print(json.dumps(dict(decisioni=nd, errori=err, ms_mediani=vis.riassunto())), flush=True)
-
 
 class Visione:
     """ingresso -> depth (+ segmentazione) -> guida, col ritmo. passo(coppia) rende 1 se ha preso una decisione."""
@@ -157,7 +211,7 @@ class Visione:
             self.sens = _leggi_uno(a.sensori)
         self.par = None
         if vero:
-            self.veic.start(); self.par = SegParallela(self.seg, self.rit); self.par.start()
+            self.veic.start(); self.par = SegParallela(self.seg, self.rit, P["segmentazione"].get("core"), P["segmentazione"].get("nice", 10)); self.par.start()
         self.cls = self.t_cls = self.ms_seg = None
         self.storia = {"depth": [], "seg": [], "totale": []}
 
@@ -197,5 +251,18 @@ class Visione:
                 self.storia[k].append(ms[k])
         return 1
 
+def ripiego(e):
+    """C1: Asmile non e' riuscito ad aprire le camere (import rotto, manifesto, picamera2...): si torna al registratore vecchio
+    (stesso PID, ASMILE_SKIP=1 = non rilancia Asmile) cosi' i video del giro ci sono comunque."""
+    print(f"[asmile] non parto ({e!r}): ripiego sul registratore vecchio", flush=True)
+    os.environ["ASMILE_SKIP"] = "1"
+    os.execv(sys.executable, [sys.executable, "-u", REGISTRATORE])
+
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        if STATO["vero"] and not STATO["camere_aperte"]:
+            ripiego(e)
+        raise

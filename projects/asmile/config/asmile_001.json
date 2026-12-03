@@ -1,4 +1,5 @@
 {
+ "_core": "core 0-1: camere/encoder, sensor_hub, limiter (priorita' normale); depth su 2-3 (nice 5), segmentazione su 1 (nice 10). Solo sul Pi.",
  "_cosa": "MANIFESTO di Asmile su #001 (03/12): quali pacchetti, quali modelli e versioni, che ritmi. Si aggiorna un pacchetto (o il suo modello) cambiando qui: e' l'unita' degli aggiornamenti, anche OTA. Il software: pi/autonomous/asmile/.",
  "unita": "asmile-001",
  "calib": "logger/depth/calib_asmile-001.json",
@@ -9,9 +10,9 @@
  "pacchetti": {
   "camere": {"fps": 15, "bitrate": 5000000, "esposizione": "corta"},
   "depth": {"modello": "asmile_piccolino_stereo_fine4.onnx", "versione_modello": "fine4-20261203", "esame_metro_rms_pct": 1.9,
-            "hz": 15, "thread": 2},
+            "hz": 15, "thread": 2, "core": [2, 3], "nice": 5},
   "segmentazione": {"modello": "asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "versione_modello": "round2-20261201",
-                    "hz": 3, "thread": 2},
+                    "hz": 3, "thread": 1, "core": [1], "nice": 10},
   "guida": {"corridoio_m": 1.3, "z_max_m": 15, "comanda": false}
  }
 }

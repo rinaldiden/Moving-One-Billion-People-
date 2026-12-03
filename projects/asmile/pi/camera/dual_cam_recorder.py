@@ -307,10 +307,14 @@ ASMILE_PY = "/data/seg/venv/bin/python"          # un processo che registra gli 
 
 
 def main():
-    if os.path.exists(ASMILE_FLAG) and os.path.exists(ASMILE_PY) and not os.path.exists(CALIB_FLAG) and "--calib" not in sys.argv:
-        aut = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "autonomous")
-        os.chdir(aut)
-        os.execv(ASMILE_PY, [ASMILE_PY, "-u", "-m", "asmile"])               # stesso PID: il master non se ne accorge
+    if (os.path.exists(ASMILE_FLAG) and os.path.exists(ASMILE_PY) and not os.path.exists(CALIB_FLAG) and "--calib" not in sys.argv
+            and not os.environ.get("ASMILE_SKIP")):                  # ASMILE_SKIP: Asmile non e' partito e ripiega qui (C1)
+        try:
+            aut = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "autonomous")
+            os.chdir(aut)
+            os.execv(ASMILE_PY, [ASMILE_PY, "-u", "-m", "asmile"])           # stesso PID: il master non se ne accorge
+        except OSError as e:
+            print(f"[recorder] Asmile non lanciato ({e!r}): registro come prima", flush=True)
     if os.path.exists(CAMERE_DIRETTE_FLAG) and not os.path.exists(CALIB_FLAG) and "--calib" not in sys.argv:
         fps = (open(CAMERE_DIRETTE_FLAG).read().strip() or str(FPS))
         cd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "camere_dirette.py")

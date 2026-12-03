@@ -9,7 +9,7 @@ distanze, con --tutto la segmentazione), risultati/. MAI le immagini da internet
 I file si caricano dai loro posti (niente copie su disco). Si rilancia dopo ogni allenamento: carica solo cio' che cambia.
 Uso: ~/.asmile_depth_venv/bin/python training/hf/pubblica_hf.py [--tutto] [--solo-modello]
 """
-import argparse, glob, json, os, time
+import argparse, glob, json, os, re, time
 from huggingface_hub import HfApi
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -29,6 +29,21 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
           "config/montaggio_camera_001.json", "config/epoche_camera_001.json", "config/avoid_collision_001.json",
           "config/soglie_attuazione_001.json", "config/policy_001.json", "logger/depth/calib_asmile-001.json",
           "ROADMAP.md", "agents/piani/prova_sterzo_curva_sx_20261203.md", "agents/rapporti/internet_classi_deboli_20261202.md"]
+
+# SICUREZZA FIRST (Daniele 03/12: "sui repo nessun indirizzo deve comparire"): un file di codice con indirizzi IP privati o
+# Tailscale, password o sudo con password, chiavi o token NON si carica (il caricamento si ferma e dice dove).
+SEGRETI = re.compile(r"((?<![\d.])(192\.168|10\.\d{1,3}|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?![\d.]))"
+                     r"|echo \S+ *\| *sudo|tskey-|hf_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|PRIVATE KEY", re.I)
+
+
+def controlla_segreti(path):
+    try:
+        for i, l in enumerate(open(path, errors="ignore"), 1):
+            if SEGRETI.search(l):
+                return f"{os.path.relpath(path, ASM)}:{i}"
+    except (OSError, UnicodeDecodeError):
+        pass
+    return None
 
 
 def scheda():
@@ -75,9 +90,14 @@ def main():
         p = os.path.join(PI, m)
         if os.path.exists(p):
             ops.append(CommitOperationAdd(f"modelli/{m}", p))
+    sporchi = []
     for pat in CODICE:
         for p in glob.glob(os.path.join(ASM, pat)):
+            if (dove := controlla_segreti(p)):
+                sporchi.append(dove); continue
             ops.append(CommitOperationAdd(f"codice/{os.path.relpath(p, ASM)}", p))
+    if sporchi:
+        raise SystemExit("STOP sicurezza: indirizzi/password/chiavi in " + ", ".join(sporchi) + " -> togliere prima di pubblicare")
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     ops.append(CommitOperationAdd("README.md", scheda().encode()))

@@ -31,6 +31,8 @@ class Camere:
         self.sd = Path(sessione); self.sd.mkdir(parents=True, exist_ok=True)
         self.lock, self.nuova = threading.Lock(), threading.Condition(threading.Lock())
         self.ult = {}; self.cams, self.enc, self.csv = {}, {}, {}; self.preso = -1
+        self.conta = {"right": [0, 0, 0.0], "left": [0, 0, 0.0]}     # fotogrammi, buchi > 100 ms, buco massimo (ms)
+        self.ts_prec = {}
         for idx, nome, ruolo in ((1, "right", "Client"), (0, "left", "Server")):      # client prima, poi server
             c = Picamera2(idx)
             ctr = {"FrameRate": fps}
@@ -52,6 +54,13 @@ class Camere:
                     y = m.array[:H, :W].copy()
                 with self.lock:
                     self.ult[nome] = (y, ts, stato["n"])
+                    c = self.conta[nome]; c[0] += 1
+                    if nome in self.ts_prec:
+                        dt = (ts - self.ts_prec[nome]) / 1e6
+                        if dt > 100:
+                            c[1] += 1
+                        c[2] = max(c[2], dt)
+                    self.ts_prec[nome] = ts
                 with self.nuova:
                     self.nuova.notify_all()
                 f.write(f"{stato['n']},{ts // 1_000_000},{ts},{md.get('ExposureTime', '')},{time.monotonic_ns() / 1e6 - ts / 1e6:.1f}\n")
@@ -79,6 +88,13 @@ class Camere:
             with self.nuova:
                 self.nuova.wait(0.05)
         return None
+
+    def salute(self):
+        """per il registro (C4 asmile-sicurezza): fotogrammi, buchi > 100 ms e buco massimo per camera dall'ultima chiamata."""
+        with self.lock:
+            out = {n: dict(fotogrammi=c[0], buchi_100ms=c[1], buco_max_ms=round(c[2], 1)) for n, c in self.conta.items()}
+            self.conta = {n: [0, 0, 0.0] for n in self.conta}
+        return out
 
     def chiudi(self):
         for nome, c in self.cams.items():
@@ -111,6 +127,9 @@ class Replay:
                 r, l = (np.frombuffer(x, np.uint8).reshape(H, W) for x in b)
                 return r, l, self.t[self.i], self.i
 
+    def salute(self):
+        return {}
+
     def chiudi(self):
         for p in self.p:
             p.kill()
@@ -127,6 +146,9 @@ class Prova:
     def coppia(self, attesa_s=None):
         self.i += 1
         return None if self.i >= self.n else (self.r, self.l, int(self.i * self.dt), self.i)
+
+    def salute(self):
+        return {}
 
     def chiudi(self):
         pass
