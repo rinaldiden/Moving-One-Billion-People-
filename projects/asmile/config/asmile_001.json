@@ -8,7 +8,7 @@
  "cartella_modelli": "/data/asmile/modelli",
  "registro": "/data/logging/asmile",
  "pacchetti": {
-  "camere": {"fps": 15, "bitrate": 5000000, "esposizione": "corta"},
+  "camere": {"fps": 15, "bitrate": 5000000, "esposizione": "corta", "core": [0, 1]},
   "depth": {"modello": "asmile_piccolino_stereo_fine4.onnx", "versione_modello": "fine4-20261203", "esame_metro_rms_pct": 1.9,
             "hz": 15, "thread": 2, "core": [2, 3], "nice": 5},
   "segmentazione": {"modello": "asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "versione_modello": "round2-20261201",
