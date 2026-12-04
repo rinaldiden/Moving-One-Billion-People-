@@ -115,3 +115,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
   stessa nostra velocita' o si allontana -> allerta senza azionare niente. Esempio: il ciclista sul ponte e poi nella piazzetta.
   Oggi la policy di Asmile usa max(v, vc) ("mai meno della nostra velocita'"): un ciclista davanti alla nostra velocita' e'
   trattato come fermo -> frenata inutile. Da cambiare (con redteam e rigioco).
+- 04/12 COME AGIRE (provvisorio, da ricontrollare): priorita' a una FRENATA DRITTA (niente sterzo mentre si frena), DOLCE o
+  EMERGENZA in base a quanto decelera l'oggetto in esame davanti nel corridoio. Lo sterzo di evitamento viene dopo. L'ordine
+  vero (frena/sterza prima) lo vediamo dalle sessioni #001 di Daniele e si decide a tavolino.
