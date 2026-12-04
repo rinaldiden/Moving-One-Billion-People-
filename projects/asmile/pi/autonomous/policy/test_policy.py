@@ -379,6 +379,75 @@ def test_varco_140_normale():
     assert out[-1]["sterzo_offset_m"] is None
 
 
+def passa_varco(larg, v0, durata=30.0):
+    """redteam 04/12 (varco3): pareti lunghe 6 m (da 8 a 14 m) che lasciano un varco largo larg; la bici va a v0 (al massimo
+    v_max della policy), frena a 1,1 m/s2 se STOP/EMERGENZA. -> (passata, stati visti)."""
+    m, p = Mondo(P), Policy(P); v, x, stati = v0, 0.0, set()
+    for i in range(int(durata * 15)):
+        t = i / 15.0; bl = []
+        if x < 14.0 and 14.0 - x > 0.5:
+            dn = max(8.0 - x, 0.5)
+            bl = [ob(dn, -3.0, -larg / 2, h=1.8), ob(dn, larg / 2, 3.0, h=1.8)]
+        o = p.passo(t, m.aggiorna(t, v, bl)); stati.add(o["stato"])
+        v = max(0.0, v - 1.1 / 15) if o["stato"] in ("STOP", "EMERGENZA") else min(v0, v + 0.5 / 15, o["v_max"])
+        x += v / 15
+        if x > 14.0:
+            return True, stati
+    return False, stati
+
+
+def test_varco_lungo_si_passa_rallentando_105_stop():
+    # Daniele 04/12 "rallenta e si centra. se non ci sta si ferma": pareti viste anche oltre 4 m e dentro il varco
+    for larg in (1.15, 1.20, 1.28):
+        for v0 in (1.0, 1.5, 2.0, 2.5):
+            ok, st = passa_varco(larg, v0)
+            assert ok and not st & {"STOP", "EMERGENZA"}, (larg, v0, st)
+    ok, st = passa_varco(1.05, 2.0)
+    assert not ok and "STOP" in st
+
+
+def test_fermata_dietro_chi_si_ferma_almeno_3_m_con_rumore():
+    # FIRMATO Daniele 04/12: min 3 m dalla punta quando ci fermiamo dietro chi si muove (rumore 0,1 m, latenza dei profili)
+    peggio = 99.0
+    for v, cl in ((1.5, "person"), (3.0, "bicycle"), (5.0, "bicycle")):
+        for aL in (0.3, 1.0, 4.0):
+            for seme in range(3):
+                random.seed(seme)
+                m, p = Mondo(P), Policy(P)
+                xn, xl, vv, vl, t, a_app, tc = 0.0, v * 1.5 + 3.0, v, v, 0.0, 0.0, None
+                while t < 30.0:
+                    if t >= 4.0:
+                        vl = max(0.0, vl - aL / 15)
+                    xl += vl / 15
+                    o = p.passo(t, m.aggiorna(t, vv, [dict(d=xl - xn - 0.3 + random.gauss(0, 0.1), xr0=-0.3, xr1=0.3, h=1.6, classe=cl)]))
+                    if o["stato"] in ("STOP", "EMERGENZA"):
+                        pr = P["profili"]["emergenza" if o["stato"] == "EMERGENZA" else "frenata"]
+                        tc = t if tc is None else tc
+                        if t - tc >= pr["t"]:
+                            a_app = max(a_app, o["a_voluta"])
+                        if 0.05 < vv <= o["v_obiettivo"] + 0.05 and o["v_obiettivo"] > 0.1:
+                            a_app = 0.0
+                    else:
+                        tc, a_app = None, 0.0
+                    vv = max(0.0, vv - a_app / 15); xn += vv / 15
+                    peggio = min(peggio, xl - xn - 0.3); t += 1 / 15
+    assert peggio >= 3.0, peggio
+
+
+def test_persona_come_noi_al_bordo_dei_3_m_niente_sfarfallio():
+    # redteam 04/12: persona a 1,5 m/s a 6,25 m, rumore 0,3 m: dopo l'avvio al massimo 1 ingresso in STOP/EMERGENZA per giro
+    for seme in range(10):
+        random.seed(seme)
+        m, p, prima, entrate = Mondo(P), Policy(P), "NORMALE", 0
+        for i in range(300):
+            t = i / 15.0
+            o = p.passo(t, m.aggiorna(t, 1.5, [dict(d=6.25 + random.gauss(0, 0.3), xr0=-0.3, xr1=0.3, h=1.6, classe="person")]))
+            if t > 1.0 and o["stato"] in ("STOP", "EMERGENZA") and prima not in ("STOP", "EMERGENZA"):
+                entrate += 1
+            prima = o["stato"]
+        assert entrate <= 1, (seme, entrate)
+
+
 def test_niente_sterzo():
     out = gira(lambda t: [ob(7.0 - 1.5 * t, -0.15, 0.15, h=0.15, classe=None)], lambda t: 1.5, durata=2.0)
     assert all(o["sterzo_bias_deg"] == 0.0 for o in out)

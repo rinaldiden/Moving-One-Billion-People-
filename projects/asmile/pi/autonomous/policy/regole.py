@@ -122,11 +122,12 @@ def rischio(o, v, P):
     return R["peso_classe"].get(o["cat"], 0.6) * max(ft, fd)
 
 
-def corridoio_libero(ogg, P):
-    """larghezza libera nella zona 1,5-4 m (voce 01/12): lo spazio fra l'oggetto piu' vicino a sinistra e a destra del
-    percorso. -> (larghezza, margine_sx, margine_dx) in m, margini = spazio fra sagoma e bordo (negativo = dentro)."""
+def corridoio_libero(ogg, P, zona=None):
+    """larghezza libera nella zona 1,5-4 m (voce 01/12; 'zona' per il varco 0-8 m, redteam 04/12): lo spazio fra l'oggetto
+    piu' vicino a sinistra e a destra del percorso. -> (larghezza, margine_sx, margine_dx) in m, margini = spazio fra sagoma e
+    bordo (negativo = dentro)."""
     C = P["corridoio"]
-    z0, z1 = C["zona_m"]
+    z0, z1 = zona or C["zona_m"]
     half_v = C["larghezza_vista_max_m"] / 2
     sx, dx = -half_v, half_v
     for o in ogg:

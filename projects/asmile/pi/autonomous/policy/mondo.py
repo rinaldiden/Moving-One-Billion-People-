@@ -48,6 +48,7 @@ class Mondo:
             esistenti = {tr["id"] for tr in self.tracce.tr}
             self.visto = {k: tv for k, tv in self.visto.items() if k in esistenti}
         larg, msx, mdx = R.corridoio_libero(ogg, P)
+        lv, msv, mdv = R.corridoio_libero(ogg, P, P["corridoio"]["varco_zona_m"])     # varco 0-8 m (redteam 04/12)
         self.storia_l.append((t, larg))
         while len(self.storia_l) > 2 and self.storia_l[0][0] < t - 1.0:
             self.storia_l.popleft()
@@ -65,5 +66,6 @@ class Mondo:
                         for o in ogg)
         return dict(t=t, v=v, angolo_cieco=cieco_lat, cieco=cieco, conf=0.0 if cieco else float(conf_zona), oggetti=ogg, minacce=minacce,
                     critico=crit, larghezza=round(larg, 2), margine_sx=round(msx, 2), margine_dx=round(mdx, 2),
+                    larghezza_varco=round(lv, 2), margine_sx_varco=round(msv, 2), margine_dx_varco=round(mdv, 2),
                     collasso_ms=round(collasso, 2), rischio_max=max((o["rischio"] for o in ogg), default=0.0),
                     stop=stop, strisce=strisce)
