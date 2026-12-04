@@ -105,3 +105,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
   margini) oppure freno necessario (perche'). Le risposte gia' date da Daniele a casi simili valgono per i simili.
 - 04/12 REGOLA: la bici e' larga 1,10 m, ma il CORRIDOIO per avere margine e' 1,30 m, sul Mac e su Asmile, in ogni modulo.
   Un solo valore: larghezza_corridoio_m in config/soglie_attuazione_001.json (policy: mezzo_corridoio_m 0,65).
+- 04/12 CONTROLLO "mi sta trascinando?": nella pagina dei casi, 1 caso su 5 (fisso per caso) nasconde la proposta del maestro
+  finche' Daniele non risponde. Si confronta l'accordo con proposta vista vs nascosta: se cala da nascosta, il maestro lo
+  sta trascinando e le sue proposte non vanno prese come verita' (accordo_proposte.py, riga in testa alla pagina).
