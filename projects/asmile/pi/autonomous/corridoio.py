@@ -92,7 +92,8 @@ class Corridoio:
         self.hw_sagoma = self.geo["larghezza_max_cm"] / 200.0                # meta' larghezza esterna mozzi ruote anteriori (1,10 m)
         if abs(2 * self.hw_sagoma - self.sog.p["larghezza_asmile_m"]) > 0.005:
             raise ValueError("larghezza della geometria diversa da larghezza_asmile_m della tabella soglie: una sola verita'")
-        self.hw = self.sog.p["larghezza_corridoio_m"] / 2.0                  # 04/12 REGOLA Daniele: corridoio 1,30 m (non la sagoma)
+        self.hw = self.sog.p.get("larghezza_corridoio_m", 1.30) / 2.0        # 04/12 REGOLA Daniele: corridoio 1,30 m (non la sagoma);
+        # default = la regola stessa: un soglie_attuazione vecchio sul Pi non deve far morire avoid (BLOCK sicurezza 04/12)
         self.muso = self.geo["sporgenza_muso_cm"] / 100.0                    # camera -> punta del muso: il corridoio parte da qui
         self.passo = self.geo["passo_mm"] / 1000.0
         self.h_cam = self.geo["altezza_cam_da_terra_cm"] / 100.0

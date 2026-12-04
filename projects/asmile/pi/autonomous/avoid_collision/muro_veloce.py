@@ -42,7 +42,7 @@ class Muro:
     def __init__(self, cfg, geo):
         self.h_cam, self.muso = geo["altezza_cam_da_terra_cm"] / 100.0, geo["sporgenza_muso_cm"] / 100.0
         from soglie import Soglie                        # 04/12 REGOLA Daniele: corridoio 1,30 m (era la sagoma 1,10)
-        self.hw = Soglie("asmile-001").p["larghezza_corridoio_m"] / 2.0
+        self.hw = Soglie("asmile-001").p.get("larghezza_corridoio_m", 1.30) / 2.0
         try:                                             # 02/12: pitch del montaggio dell'unita' (il 7,4 era sbagliato)
             import sys; sys.path.insert(0, os.path.join(ROOT, "pi", "autonomous"))
             from montaggio import montaggio
