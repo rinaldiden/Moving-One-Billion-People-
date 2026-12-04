@@ -16,11 +16,11 @@ PRIMA, DOPO = 6.0, 6.0
 TIPI = {"Asmile frena/emergenza in moto SENZA frenata di Daniele": "asmile_frena_daniele_no",
         "Daniele frena e Asmile NO": "daniele_frena_asmile_no"}
 DOMANDE = {
-    "asmile_frena_daniele_no": ("Giro {ora} (min {mm}): Asmile v3 in ombra frena per {dur:.1f} s, tu NON freni. Doveva frenare?",
+    "asmile_frena_daniele_no": ("Giro {ora} (min {mm}): Asmile {ver} in ombra frena per {dur:.1f} s, tu NON freni. Doveva frenare?",
                                 ["si', doveva frenare", "no: ostacolo vero ma fuori dalla mia traiettoria",
                                  "no, bastava rallentare un po'", "no, l'ostacolo non c'era (errore di Asmile)",
                                  "no, era la guaina/il manubrio davanti alla camera", "non so"]),
-    "daniele_frena_asmile_no": ("Giro {ora} (min {mm}): TU freni per {dur:.1f} s, Asmile v3 no. Perche' hai frenato?",
+    "daniele_frena_asmile_no": ("Giro {ora} (min {mm}): TU freni per {dur:.1f} s, Asmile {ver} no. Perche' hai frenato?",
                                 ["ostacolo/Persona davanti: Asmile doveva vederlo", "curva/svolta: rallento per girare",
                                  "incrocio/precedenza/stop", "frenata di prova o senza motivo (non insegnare)", "non so"]),
 }
@@ -46,9 +46,10 @@ def leggi_md(p):
 def main():
     md = os.path.abspath(sys.argv[1]); vid = os.path.splitext(md)[0] + ".mp4"
     sess = "session_" + re.search(r"confronto_(\d{8}_\d{6})", md).group(1)
+    m_ver = re.search(r"_(v\w+)\.md$", md); ver = m_ver.group(1) if m_ver else "v?"   # 04/12: versione dal nome (era v3 fissa)
     ora = f"{sess[17:19]}:{sess[19:21]} del {sess[14:16]}/{sess[12:14]}"
     dur_v = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", vid]))
-    cdir = os.path.join(ASM, "asmile-loggers", "_clip_casi_001", sess + "_ombra_v3"); os.makedirs(cdir, exist_ok=True)
+    cdir = os.path.join(ASM, "asmile-loggers", "_clip_casi_001", sess + "_ombra_" + ver); os.makedirs(cdir, exist_ok=True)
     cap = cv2.VideoCapture(vid); n_ok = n_salt = 0
     for i, (tipo, mm, t0, t1, dur) in enumerate(leggi_md(md), 1):
         if t0 < 0 or t1 > dur_v:
@@ -61,12 +62,12 @@ def main():
         cap.set(cv2.CAP_PROP_POS_MSEC, (t0 + t1) / 2 * 1000); ok, img = cap.read()
         q, opts = DOMANDE[tipo]
         cid, st = scrivi(sess, (f"{t0:.1f}s", f"{t1:.1f}s"), "ombra_freno",
-                         q.format(ora=ora, mm=mm, dur=dur), opts, {"sensors": {"durata_s": dur}},
-                         [{"reading": f"video_confronto v3, {tipo}, {mm}", "confidence": 0.5}],
-                         img=img if ok else None, tag="v3_" + tipo, created="2026-12-03",
-                         extra=dict(unita="asmile-001", tipo=tipo, t_video_s=[t0, t1], modello="asmile_v3_bordo",
+                         q.format(ora=ora, mm=mm, dur=dur, ver=ver), opts, {"sensors": {"durata_s": dur}},
+                         [{"reading": f"video_confronto {ver}, {tipo}, {mm}", "confidence": 0.5}],
+                         img=img if ok else None, tag=ver + "_" + tipo, created=__import__("datetime").date.today().isoformat(),
+                         extra=dict(unita="asmile-001", tipo=tipo, t_video_s=[t0, t1], modello=f"asmile_{ver}_bordo",
                                     clip=os.path.relpath(clip, ASM), video=os.path.relpath(vid, ASM),
-                                    uso="ombra_v3_freno+maestro_perche"))
+                                    uso=f"ombra_{ver}_freno+maestro_perche"))
         n_ok += st == "scritto"
     print(f"{sess}: {n_ok} casi scritti, {n_salt} fuori dal video saltati")
     # 04/12 Daniele: ogni caso con la spiegazione proposta dal maestro (registro di bordo + sensori), lui puo' correggerla
