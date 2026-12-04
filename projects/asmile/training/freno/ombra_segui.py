@@ -31,11 +31,21 @@ def pronte(tm):
             if os.path.exists(os.path.join(OUT, s + ".jsonl")) or os.path.exists(os.path.join(OUT, s + ".salto")):
                 continue
             vids = [os.path.join(cart, f"{s}_{lato}.h264") for lato in ("left", "right")]
-            need = [os.path.join(sd, f) for f in ("frames_left.csv", "metadata.json")] + vids
-            if not all(os.path.exists(p) for p in need):
+            if not all(os.path.exists(p) for p in vids + [os.path.join(sd, "frames_left.csv")]):
                 continue
+            ferme = lambda ore: all(time.time() - os.path.getmtime(v) > ore * 3600 for v in vids)
+            if not os.path.exists(os.path.join(sd, "metadata.json")):
+                # 04/12: senza metadata.json (registrazione interrotta o non copiata) l'ombra non parte mai e TeraBox
+                # aspettava per sempre: dopo 6 h ferme scrivo il motivo; se si ricostruisce, cancellare il .salto
+                if cart == LOGS and ferme(6):
+                    open(os.path.join(OUT, s + ".salto"), "w").write(
+                        "manca metadata.json: orologio video-sensori non agganciabile. Ricostruiscilo (stesso avvio di "
+                        "un'altra sessione o registro di Asmile) e cancella questo .salto\n")
+                    print("ombra:", s, "SALTO manca metadata.json", flush=True)
+                continue
+            # manifest TeraBox vecchio (caricamento parziale) != file intero: in LOGS bastano 1 h ferme (04/12, 29/11)
             ok = all(os.path.getsize(v) == tm[os.path.basename(v)] if os.path.basename(v) in tm
-                     else time.time() - os.path.getmtime(v) > 60 for v in vids)
+                     else time.time() - os.path.getmtime(v) > 60 for v in vids) or (cart == LOGS and ferme(1))
             if ok:
                 yield s, cart
 
