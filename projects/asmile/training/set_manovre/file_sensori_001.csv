@@ -1,4 +1,5 @@
 file,esito,inizio,metri_moto,segmenti,frenate,sterzate,centro
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021.csv,ok,2026-11-30T11:17:01.481000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_49ec3dab.csv,ok,2026-12-03T15:56:33.316000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022.csv,ok,2026-12-01T21:15:17.098000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023.csv,ok,2026-12-02T11:33:06.756000,1744,4,40,11,4112 (calib 13/11)
@@ -56,4 +57,7 @@ asmile-loggers/asmile-001/_sensors/sensors/sensors_20261202_113300_boot8d265dfb.
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261202_121519.csv,ok,2026-12-02T12:15:19.194000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261202_131519.csv,ok,2026-12-02T13:15:19.199000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261202_152524.csv,ok,2026-12-02T15:25:24.355000,1534,2,21,9,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261203_115451.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261203_151346.csv,ok,2026-12-03T15:13:46.758000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261203_165633.csv,ok,2026-12-03T16:56:33.584000,1318,4,24,11,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261203_175633.csv,ok,2026-12-03T17:56:33.591000,0,0,0,0,4112 (calib 13/11)
