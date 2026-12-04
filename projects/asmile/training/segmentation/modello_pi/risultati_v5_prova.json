@@ -1,0 +1,689 @@
+{
+ "_nota": "v5 primo risultato 04/12: teste corridoio lungo + frenata vera su base congelata round4 c1 (ddrnet23slim_r4). Prova = 03/12 pomeriggio (171330, 173452), mai vista in train/val. Un solo seme, 25 epoche, ~0,5 min ad allenamento (feature in cache). Errori laterali in cm, posizioni in m: [mediana, p90].",
+ "variante_i": {
+  "variante": "i",
+  "base": "~/.asmile_seg_models/pi/runs/ddrnet23slim_r4_512x288_c1_guaina/migliore.pt",
+  "n": {
+   "train": 7481,
+   "val": 1443,
+   "prova": 896
+  },
+  "corridoio": {
+   "v5": {
+    "laterale_5m_cm": {
+     "mediana": 13.7,
+     "p90": 123.2,
+     "n": 867
+    },
+    "laterale_10m_cm": {
+     "mediana": 35.8,
+     "p90": 389.5,
+     "n": 816
+    },
+    "posizione_2s_m": {
+     "mediana": 0.44,
+     "p90": 1.46,
+     "solo_laterale_mediana": 0.17,
+     "n": 896
+    },
+    "posizione_3s_m": {
+     "mediana": 0.85,
+     "p90": 2.96,
+     "solo_laterale_mediana": 0.29,
+     "n": 896
+    }
+   },
+   "dritto": {
+    "laterale_5m_cm": {
+     "mediana": 14.1,
+     "p90": 136.2,
+     "n": 867
+    },
+    "laterale_10m_cm": {
+     "mediana": 41.8,
+     "p90": 426.8,
+     "n": 816
+    },
+    "posizione_2s_m": {
+     "mediana": 0.45,
+     "p90": 1.53,
+     "solo_laterale_mediana": 0.16,
+     "n": 896
+    },
+    "posizione_3s_m": {
+     "mediana": 0.89,
+     "p90": 3.06,
+     "solo_laterale_mediana": 0.3,
+     "n": 896
+    }
+   },
+   "curvatura_costante_attuale": {
+    "laterale_5m_cm": {
+     "mediana": 17.1,
+     "p90": 126.4,
+     "n": 867
+    },
+    "laterale_10m_cm": {
+     "mediana": 78.4,
+     "p90": 528.3,
+     "n": 816
+    },
+    "posizione_2s_m": {
+     "mediana": 0.44,
+     "p90": 1.17,
+     "solo_laterale_mediana": 0.2,
+     "n": 896
+    },
+    "posizione_3s_m": {
+     "mediana": 0.97,
+     "p90": 2.55,
+     "solo_laterale_mediana": 0.48,
+     "n": 896
+    }
+   },
+   "attuale_di_bordo_L2.5": {
+    "laterale_5m_cm": {
+     "mediana": 13.1,
+     "p90": 95.6,
+     "n": 867
+    },
+    "laterale_10m_cm": {
+     "mediana": 43.1,
+     "p90": 345.6,
+     "n": 816
+    },
+    "posizione_2s_m": {
+     "mediana": 0.41,
+     "p90": 1.19,
+     "solo_laterale_mediana": 0.15,
+     "n": 896
+    },
+    "posizione_3s_m": {
+     "mediana": 0.85,
+     "p90": 2.49,
+     "solo_laterale_mediana": 0.31,
+     "n": 896
+    }
+   }
+  },
+  "frenata": {
+   "v5_soglia_da_val": {
+    "frenate_daniele": 23,
+    "con_fotogrammi_nei_2s_prima": 23,
+    "previste": 1,
+    "frazione_prevista": 0.043,
+    "falsi_allarmi": 2,
+    "minuti_in_moto": 7.8,
+    "falsi_allarmi_al_minuto": 0.26,
+    "soglia": 0.759
+   },
+   "curva": [
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 23,
+     "frazione_prevista": 1.0,
+     "falsi_allarmi": 61,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 7.82,
+     "soglia": 0.2
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 21,
+     "frazione_prevista": 0.913,
+     "falsi_allarmi": 74,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 9.48,
+     "soglia": 0.3
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 20,
+     "frazione_prevista": 0.87,
+     "falsi_allarmi": 81,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 10.38,
+     "soglia": 0.4
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 16,
+     "frazione_prevista": 0.696,
+     "falsi_allarmi": 65,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 8.33,
+     "soglia": 0.5
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 10,
+     "frazione_prevista": 0.435,
+     "falsi_allarmi": 33,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 4.23,
+     "soglia": 0.6
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 5,
+     "frazione_prevista": 0.217,
+     "falsi_allarmi": 6,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 0.77,
+     "soglia": 0.7
+    }
+   ],
+   "frenate_prova": [
+    {
+     "inizio_s": 4981.55,
+     "v0_kmh": 3.11,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5040.07,
+     "v0_kmh": 16.26,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5061.71,
+     "v0_kmh": 15.16,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5077.77,
+     "v0_kmh": 11.97,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5106.57,
+     "v0_kmh": 12.32,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5156.35,
+     "v0_kmh": 13.08,
+     "classe": "umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 5189.3,
+     "v0_kmh": 10.29,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5205.18,
+     "v0_kmh": 7.52,
+     "classe": "umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 5220.08,
+     "v0_kmh": 9.52,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5225.48,
+     "v0_kmh": 4.71,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5228.62,
+     "v0_kmh": 3.75,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5931.95,
+     "v0_kmh": 12.5,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5993.63,
+     "v0_kmh": 11.81,
+     "classe": "umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 5998.83,
+     "v0_kmh": 8.45,
+     "classe": "stop_umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 6014.95,
+     "v0_kmh": 7.29,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6026.15,
+     "v0_kmh": 9.22,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6032.19,
+     "v0_kmh": 6.63,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6107.52,
+     "v0_kmh": 7.77,
+     "classe": "umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 6128.74,
+     "v0_kmh": 9.63,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6197.03,
+     "v0_kmh": 9.32,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6211.91,
+     "v0_kmh": 10.1,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6224.35,
+     "v0_kmh": 9.11,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6229.99,
+     "v0_kmh": 4.07,
+     "classe": "stop_umano",
+     "presa": false
+    }
+   ],
+   "decelerazione_mae_ms2": {
+    "picco_v5": 0.243,
+    "picco_costante_train": 0.282,
+    "media_v5": 0.099,
+    "media_costante_train": 0.129
+   }
+  },
+  "val": {
+   "epoca_corridoio": 4,
+   "epoca_freno": 4,
+   "soglia": 0.7586,
+   "freno": {
+    "frenate_daniele": 40,
+    "con_fotogrammi_nei_2s_prima": 40,
+    "previste": 7,
+    "frazione_prevista": 0.175,
+    "falsi_allarmi": 8,
+    "minuti_in_moto": 10.3,
+    "falsi_allarmi_al_minuto": 0.78,
+    "soglia": 0.759
+   },
+   "minuti": 0.5
+  }
+ },
+ "variante_ik": {
+  "variante": "ik",
+  "base": "~/.asmile_seg_models/pi/runs/ddrnet23slim_r4_512x288_c1_guaina/migliore.pt",
+  "n": {
+   "train": 7481,
+   "val": 1443,
+   "prova": 896
+  },
+  "corridoio": {
+   "v5": {
+    "laterale_5m_cm": {
+     "mediana": 11.7,
+     "p90": 98.6,
+     "n": 867
+    },
+    "laterale_10m_cm": {
+     "mediana": 36.1,
+     "p90": 327.9,
+     "n": 816
+    },
+    "posizione_2s_m": {
+     "mediana": 0.39,
+     "p90": 1.19,
+     "solo_laterale_mediana": 0.14,
+     "n": 896
+    },
+    "posizione_3s_m": {
+     "mediana": 0.83,
+     "p90": 2.47,
+     "solo_laterale_mediana": 0.29,
+     "n": 896
+    }
+   },
+   "dritto": {
+    "laterale_5m_cm": {
+     "mediana": 14.1,
+     "p90": 136.2,
+     "n": 867
+    },
+    "laterale_10m_cm": {
+     "mediana": 41.8,
+     "p90": 426.8,
+     "n": 816
+    },
+    "posizione_2s_m": {
+     "mediana": 0.45,
+     "p90": 1.53,
+     "solo_laterale_mediana": 0.16,
+     "n": 896
+    },
+    "posizione_3s_m": {
+     "mediana": 0.89,
+     "p90": 3.06,
+     "solo_laterale_mediana": 0.3,
+     "n": 896
+    }
+   },
+   "curvatura_costante_attuale": {
+    "laterale_5m_cm": {
+     "mediana": 17.1,
+     "p90": 126.4,
+     "n": 867
+    },
+    "laterale_10m_cm": {
+     "mediana": 78.4,
+     "p90": 528.3,
+     "n": 816
+    },
+    "posizione_2s_m": {
+     "mediana": 0.44,
+     "p90": 1.17,
+     "solo_laterale_mediana": 0.2,
+     "n": 896
+    },
+    "posizione_3s_m": {
+     "mediana": 0.97,
+     "p90": 2.55,
+     "solo_laterale_mediana": 0.48,
+     "n": 896
+    }
+   },
+   "attuale_di_bordo_L2.5": {
+    "laterale_5m_cm": {
+     "mediana": 13.1,
+     "p90": 95.6,
+     "n": 867
+    },
+    "laterale_10m_cm": {
+     "mediana": 43.1,
+     "p90": 345.6,
+     "n": 816
+    },
+    "posizione_2s_m": {
+     "mediana": 0.41,
+     "p90": 1.19,
+     "solo_laterale_mediana": 0.15,
+     "n": 896
+    },
+    "posizione_3s_m": {
+     "mediana": 0.85,
+     "p90": 2.49,
+     "solo_laterale_mediana": 0.31,
+     "n": 896
+    }
+   }
+  },
+  "frenata": {
+   "v5_soglia_da_val": {
+    "frenate_daniele": 23,
+    "con_fotogrammi_nei_2s_prima": 23,
+    "previste": 0,
+    "frazione_prevista": 0.0,
+    "falsi_allarmi": 0,
+    "minuti_in_moto": 7.8,
+    "falsi_allarmi_al_minuto": 0.0,
+    "soglia": 0.913
+   },
+   "curva": [
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 10,
+     "frazione_prevista": 0.435,
+     "falsi_allarmi": 73,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 9.35,
+     "soglia": 0.2
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 9,
+     "frazione_prevista": 0.391,
+     "falsi_allarmi": 58,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 7.43,
+     "soglia": 0.3
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 9,
+     "frazione_prevista": 0.391,
+     "falsi_allarmi": 40,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 5.13,
+     "soglia": 0.4
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 7,
+     "frazione_prevista": 0.304,
+     "falsi_allarmi": 32,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 4.1,
+     "soglia": 0.5
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 6,
+     "frazione_prevista": 0.261,
+     "falsi_allarmi": 16,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 2.05,
+     "soglia": 0.6
+    },
+    {
+     "frenate_daniele": 23,
+     "con_fotogrammi_nei_2s_prima": 23,
+     "previste": 5,
+     "frazione_prevista": 0.217,
+     "falsi_allarmi": 12,
+     "minuti_in_moto": 7.8,
+     "falsi_allarmi_al_minuto": 1.54,
+     "soglia": 0.7
+    }
+   ],
+   "frenate_prova": [
+    {
+     "inizio_s": 4981.55,
+     "v0_kmh": 3.11,
+     "classe": "stop_umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 5040.07,
+     "v0_kmh": 16.26,
+     "classe": "stop_umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 5061.71,
+     "v0_kmh": 15.16,
+     "classe": "umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 5077.77,
+     "v0_kmh": 11.97,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5106.57,
+     "v0_kmh": 12.32,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5156.35,
+     "v0_kmh": 13.08,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5189.3,
+     "v0_kmh": 10.29,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5205.18,
+     "v0_kmh": 7.52,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5220.08,
+     "v0_kmh": 9.52,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5225.48,
+     "v0_kmh": 4.71,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5228.62,
+     "v0_kmh": 3.75,
+     "classe": "stop_umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 5931.95,
+     "v0_kmh": 12.5,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5993.63,
+     "v0_kmh": 11.81,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 5998.83,
+     "v0_kmh": 8.45,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6014.95,
+     "v0_kmh": 7.29,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6026.15,
+     "v0_kmh": 9.22,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6032.19,
+     "v0_kmh": 6.63,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6107.52,
+     "v0_kmh": 7.77,
+     "classe": "umano",
+     "presa": true
+    },
+    {
+     "inizio_s": 6128.74,
+     "v0_kmh": 9.63,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6197.03,
+     "v0_kmh": 9.32,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6211.91,
+     "v0_kmh": 10.1,
+     "classe": "stop_umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6224.35,
+     "v0_kmh": 9.11,
+     "classe": "umano",
+     "presa": false
+    },
+    {
+     "inizio_s": 6229.99,
+     "v0_kmh": 4.07,
+     "classe": "stop_umano",
+     "presa": false
+    }
+   ],
+   "decelerazione_mae_ms2": {
+    "picco_v5": 0.25,
+    "picco_costante_train": 0.282,
+    "media_v5": 0.102,
+    "media_costante_train": 0.129
+   }
+  },
+  "val": {
+   "epoca_corridoio": 21,
+   "epoca_freno": 17,
+   "soglia": 0.9131,
+   "freno": {
+    "frenate_daniele": 40,
+    "con_fotogrammi_nei_2s_prima": 40,
+    "previste": 5,
+    "frazione_prevista": 0.125,
+    "falsi_allarmi": 3,
+    "minuti_in_moto": 10.3,
+    "falsi_allarmi_al_minuto": 0.29,
+    "soglia": 0.913
+   },
+   "minuti": 0.5
+  }
+ }
+}
