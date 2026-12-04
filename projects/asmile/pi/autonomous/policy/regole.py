@@ -61,23 +61,26 @@ def v_rel(o, v):
     return max(v, o.get("vc") or 0.0)
 
 
-def v_chiusura(o, v, P):
+def v_chiusura(o, v, P, coerente=True):
     """REGOLA Daniele 04/12 (R3 generalizzata): velocita' con cui la distanza cala da usare per lo spazio d'arresto, e se
     l'oggetto e' da tenere solo in ALLERTA. -> (vr, allerta).
-    Chi si muove (categorie di moto_relativo) con traccia matura e vc misurato fra 0 e la nostra v (va nel nostro verso):
+    Chi si muove (categorie di moto_relativo) con traccia matura, COERENTE (lo decide stati.py) e vc misurato fra 0 e la nostra
+    v (va nel nostro verso), con velocita' propria v - vc credibile per la categoria:
       vc <= soglia_allontana -> va come noi o si allontana: ALLERTA, vr = vc (nessuna azione dalle regole di distanza);
       soglia < vc < v        -> lo raggiungiamo piano: vr = vc misurato.
-    RETE: sotto max(gap_min_m, v*gap_min_s) di distanza -> vr = v e niente allerta (come se si fermasse).
-    Fermi, tracce giovani, vc mancante o vc >= v (ci viene contro): come prima, vr = max(v, vc)."""
+    RETI (vince la piu' prudente): d < max(gap_min_m, v*gap_min_s), oppure d < spazio(v, emergenza) - vL^2/(2*decel_leader)
+    con vL = v - vc (se lui inchioda, noi con la nostra latenza ci fermiamo prima) -> vr = v e niente allerta.
+    Fermi, tracce giovani o incoerenti, vc mancante o vc >= v (ci viene contro): come prima, vr = max(v, vc)."""
     M = P["moto_relativo"]
     vc = o.get("vc")
-    if o.get("cat") not in M["categorie"] or vc is None or o.get("eta_s", 0.0) < M["eta_min_s"] or vc >= v:
+    if not coerente or o.get("cat") not in M["categorie"] or vc is None or o.get("eta_s", 0.0) < M["eta_min_s"] or vc >= v:
         return v_rel(o, v), False
     if v - vc > M["v_propria_max_ms"].get(o["cat"], 0.0):     # velocita' propria non credibile = traccia rumorosa
         return v_rel(o, v), False
-    if o["d"] < max(M["gap_min_m"], v * M["gap_min_s"]):
+    vc = max(vc, 0.0); vL = v - vc
+    rete = max(M["gap_min_m"], v * M["gap_min_s"], spazio(v, P["profili"]["emergenza"]) - vL * vL / (2 * M["decel_leader_ms2"]))
+    if o["d"] < rete:
         return v, False
-    vc = max(vc, 0.0)
     return vc, vc <= M["soglia_allontana_ms"]
 
 

@@ -38,20 +38,38 @@ class Policy:
         self.v_ob, self.a = None, 0.0
         self.t_troppo_stretto = None
         self.d_ingresso = None                     # distanza dell'ostacolo quando si e' entrati in STOP/EMERGENZA
-        self.vp_storia = {}                        # traccia -> deque[(t, velocita' propria v - vc)] (decelerazione di chi ci precede)
+        self.storia = {}                           # traccia -> deque[(t, vc, classe, v)]: coerenza e decelerazione di chi precede
+
+    def registra_traccia(self, o, t, v):
+        tid, vc = o.get("traccia"), o.get("vc")
+        if tid is None or vc is None:
+            return
+        M = self.P["moto_relativo"]
+        h = self.storia.setdefault(tid, deque())
+        h.append((t, vc, o.get("classe"), v))
+        while h and h[0][0] < t - max(M["dec_finestra_s"], M["coerenza_s"], M["coerenza_tenere_s"]):
+            h.popleft()
+
+    def coerente(self, o, t, tenere):
+        """redteam 04/12: R3 solo da una traccia coerente: negli ultimi coerenza_s (coerenza_tenere_s se c'e' una frenata in corso)
+        almeno coerenza_n campioni con vc, stessa classe, deviazione standard di vc <= coerenza_vc_std_ms."""
+        M = self.P["moto_relativo"]
+        w = M["coerenza_tenere_s"] if tenere else M["coerenza_s"]
+        h = [q for q in self.storia.get(o.get("traccia"), ()) if q[0] >= t - w]
+        if len(h) < M["coerenza_n"] or h[-1][0] - h[0][0] < 0.8 * w or len({q[2] for q in h}) > 1:
+            return False
+        mv = sum(q[1] for q in h) / len(h)
+        return math.sqrt(sum((q[1] - mv) ** 2 for q in h) / len(h)) <= M["coerenza_vc_std_ms"]
 
     def decel_oggetto(self, o, t, v):
         """04/12 Daniele: decelerazione (m/s2, + = rallenta) di un oggetto IN MOTO davanti, dalla sua velocita' propria lungo il
         percorso vp = v - vc (traccia matura, vc misurato) su dec_finestra_s. None se non stimabile o se non va nel nostro verso."""
         M = self.P["moto_relativo"]
-        tid, vc = o.get("traccia"), o.get("vc")
-        if tid is None or vc is None or o["cat"] not in M["categorie"] or o["eta_s"] < M["eta_min_s"] \
+        vc = o.get("vc")
+        if vc is None or o["cat"] not in M["categorie"] or o["eta_s"] < M["eta_min_s"] \
                 or v - vc > M["v_propria_max_ms"].get(o["cat"], 0.0):
             return None                            # non stimabile o traccia non credibile (velocita' propria troppo alta)
-        h = self.vp_storia.setdefault(tid, deque())
-        h.append((t, v - vc))
-        while h and h[0][0] < t - M["dec_finestra_s"]:
-            h.popleft()
+        h = [(q[0], q[3] - q[1]) for q in self.storia.get(o.get("traccia"), ()) if q[0] >= t - M["dec_finestra_s"]]
         if len(h) < 4 or h[-1][0] - h[0][0] < 0.5 * M["dec_finestra_s"] or max(q[1] for q in h) < 0.5:
             return None                            # troppo pochi campioni, o fermo / ci viene contro: logica di sempre
         t0 = h[0][0]; n = len(h)
@@ -96,7 +114,7 @@ class Policy:
             # Chi si muove: REGOLA Daniele 04/12 (R3) -> R.v_chiusura (va come noi o si allontana = ALLERTA, rete gap_min)
             if o is None or o["cat"].upper() in FERMI:
                 return v, False
-            return R.v_chiusura(o, v, P)
+            return R.v_chiusura(o, v, P, coerente=self.coerente(o, t, tenere))
 
         # 04/12: le regole di DISTANZA guardano ogni minaccia nel corridoio con la sua velocita' di chiusura, vince la piu'
         # grave (prima solo il 'critico' = minimo d/max(v,vc): un ciclista davanti a vc~0 avrebbe nascosto un muro dietro)
@@ -104,6 +122,7 @@ class Policy:
         for o in sc["minacce"]:
             if not o["dentro"]:
                 continue
+            self.registra_traccia(o, t, v)
             vr_o, all_o = chiusura(o)
             se_o, sf_o = R.spazio(vr_o, pr["emergenza"], extra), R.spazio(vr_o, pr["frenata"], extra)
             p_o = None
@@ -127,7 +146,7 @@ class Policy:
             if p_o and (azione is None or RANGO[p_o] > RANGO[azione[0]] or (p_o == azione[0] and o["d"] < azione[2]["d"])):
                 azione = (p_o, m_o, o, vr_o, se_o, sf_o)
         vivi = {o.get("traccia") for o in sc["minacce"]}
-        self.vp_storia = {k: h for k, h in self.vp_storia.items() if k in vivi}
+        self.storia = {k: h for k, h in self.storia.items() if k in vivi}
         if azione is not None:
             crit_d, vr, se, sf = azione[2], azione[3], azione[4], azione[5]
         else:

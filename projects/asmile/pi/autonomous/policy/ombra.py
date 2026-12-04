@@ -28,12 +28,15 @@ class PolicyOmbra:
         if not self.attiva:
             return None
         try:
-            bl = [dict(d=b["d"], xr0=b["xr0"], xr1=b["xr1"], h=b.get("h"), classe=b.get("classe"), fonte=b.get("fonte", "stereo"))
+            # 04/12 (redteam): vc_fissa/vx_fissa del piccolino (tracciamento a 15 fps) passano alla policy, cosi' il moto relativo
+            # usa il vc di bordo e non quello rifatto da Tracce sui campioni
+            bl = [dict(d=b["d"], xr0=b["xr0"], xr1=b["xr1"], h=b.get("h"), classe=b.get("classe"), fonte=b.get("fonte", "stereo"),
+                       **{k: b[k] for k in ("vc_fissa", "vx_fissa") if b.get(k) is not None})
                   for b in blobs]
             o = self.pol.passo(t_ms / 1000.0, self.mondo.aggiorna(t_ms / 1000.0, v, bl, cieco=cieco))
             self.reg.scrivi("policy", seq=seq, t_ms=t_ms, stato=o["stato"], motivo=o["motivo"], regole=o["regole"], ombra=o["ombra"],
                             v=o["v"], v_obiettivo=o["v_obiettivo"], a_voluta=o["a_voluta"], spazio_frenata=o["spazio_frenata"],
-                            spazio_emergenza=o["spazio_emergenza"], critico=o["critico"], comanda=False)
+                            spazio_emergenza=o["spazio_emergenza"], critico=o["critico"], allerta=o.get("allerta", False), comanda=False)
             return o
         except Exception as e:
             self.errori += 1

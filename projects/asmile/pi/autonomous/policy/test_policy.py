@@ -169,28 +169,29 @@ def ciclista(d_di_t, x0=-0.3, x1=0.3):
 
 
 def test_ciclista_davanti_alla_nostra_velocita_allerta():
-    # lo raggiungiamo da 12 m (vc 1,5 m/s) e poi resta a 6 m (vc ~0): prima con max(v, vc) era STOP (spazio frenata 8,7 m)
-    out = gira(ciclista(lambda t: max(6.0, 12.0 - 1.5 * t)), lambda t: 3.0, durata=8.0)
+    # lo raggiungiamo da 14 m (vc 1,5 m/s) e poi resta a 8 m (vc ~0): prima con max(v, vc) era STOP (spazio frenata 8,7 m).
+    # 8 m > rete del leader a 3 m/s (spazio emergenza 7,9 - 3^2/(2*3) = 6,4 m)
+    out = gira(ciclista(lambda t: max(8.0, 14.0 - 1.5 * t)), lambda t: 3.0, durata=8.0)
     assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out), [o["motivo"] for o in out if o["stato"] in ("STOP", "EMERGENZA")]
     assert out[-1]["allerta"] and "allerta_moto_concorde" in out[-1]["ombra"]
 
 
 def test_ciclista_che_si_allontana_allerta():
-    out = gira(ciclista(lambda t: 6.0 + 0.5 * t), lambda t: 3.0, durata=5.0)
+    out = gira(ciclista(lambda t: 8.0 + 0.5 * t), lambda t: 3.0, durata=5.0)
     assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out[25:])    # dopo traccia giovane (0,5 s) + rilascio (1 s)
     assert out[-1]["allerta"]
 
 
 def test_ciclista_che_frena_si_agisce():
-    # raggiunto da 12 m, a 6 m come noi fino a 4 s, poi si ferma di colpo: la distanza cala alla nostra velocita' -> si agisce
-    out = gira(ciclista(lambda t: max(6.0, 12.0 - 1.5 * t) if t < 4.0 else max(0.3, 6.0 - 3.0 * (t - 4.0))), lambda t: 3.0, durata=6.0)
+    # raggiunto da 14 m, a 8 m come noi fino a 4 s, poi si ferma di colpo: la distanza cala alla nostra velocita' -> si agisce
+    out = gira(ciclista(lambda t: max(8.0, 14.0 - 1.5 * t) if t < 4.0 else max(0.3, 8.0 - 3.0 * (t - 4.0))), lambda t: 3.0, durata=6.0)
     assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out[:40])
     assert any(o["stato"] in ("STOP", "EMERGENZA") for o in out[40:])
 
 
 def test_ciclista_troppo_vicino_rete():
-    # va come noi ma a 1,5 m (< gap minimo 2 m, regola del secondo 3 m a 3 m/s): rete di sicurezza -> si agisce
-    out = gira(ciclista(lambda t: 1.5), lambda t: 3.0, durata=3.0)
+    # va come noi ma a 5 m (< rete del leader 6,4 m a 3 m/s: se inchioda non ci fermiamo in tempo) -> si agisce
+    out = gira(ciclista(lambda t: max(5.0, 11.0 - 1.5 * t)), lambda t: 3.0, durata=6.0)
     assert any(o["stato"] in ("STOP", "EMERGENZA") for o in out)
 
 
@@ -200,19 +201,20 @@ def test_ciclista_che_viene_contro_si_agisce():
 
 
 def test_muro_fermo_come_prima_anche_dietro_un_ciclista():
-    # muro FERMO a 8 m che si avvicina dietro un ciclista che va come noi a 4 m: il muro non viene nascosto dal ciclista
-    out = gira(lambda t: [ob(4.0, -0.3, 0.3, h=1.6, classe="bicycle"), ob(max(0.3, 9.0 - 3.0 * t), -1.0, 1.0)],
+    # muro FERMO che si avvicina dietro un ciclista che va come noi a 8 m: il muro non viene nascosto dal ciclista
+    out = gira(lambda t: [ob(8.0, -0.3, 0.3, h=1.6, classe="bicycle"), ob(max(0.3, 9.0 - 3.0 * t), -1.0, 1.0)],
                lambda t: 3.0, durata=3.0)
     assert any(o["stato"] in ("STOP", "EMERGENZA") and "statico" in o["motivo"] for o in out)
 
 
 def _ciclista_che_rallenta(a_ob):
-    # raggiunto da 12 m, a 6 m come noi (3 m/s) fino a 4 s, poi rallenta a a_ob (m/s2) fino a fermarsi
+    # raggiunto da 16 m, a 10 m come noi (3 m/s) fino a 4 s, poi rallenta a a_ob (m/s2) fino a fermarsi. A 10 m c'e' margine
+    # (rete del leader 6,4 m, spazio di frenata 8,7 m): se rallenta piano la frenata dolce arriva prima della rete
     def d(t):
         if t < 4.0:
-            return max(6.0, 12.0 - 1.5 * t)
+            return max(10.0, 16.0 - 1.5 * t)
         tau = min(t - 4.0, 3.0 / a_ob)                    # lui rallenta finche' si ferma, noi restiamo a 3 m/s
-        return max(0.3, 6.0 - 0.5 * a_ob * tau * tau - 3.0 * max(0.0, t - 4.0 - 3.0 / a_ob))
+        return max(0.3, 10.0 - 0.5 * a_ob * tau * tau - 3.0 * max(0.0, t - 4.0 - 3.0 / a_ob))
     return gira(ciclista(d), lambda t: 3.0, durata=7.0)
 
 
@@ -232,15 +234,82 @@ def test_ciclista_inchioda_emergenza():
     assert primo_intervento(out[40:]) == "EMERGENZA", [o["motivo"] for o in out[40:55]]
 
 
+def test_giovane_maturo_niente_rilascio_di_colpo():
+    # redteam 04/12: ciclista visto la prima volta a 8 m alla nostra velocita': da giovane si frena come prima; quando la traccia
+    # matura la frenata in corso NON si rilascia subito (coerenza_tenere_s 1,5 s + rilascio 1 s), poi allerta
+    out = gira(ciclista(lambda t: 8.0), lambda t: 3.0, durata=7.0)
+    assert out[5]["stato"] in ("STOP", "EMERGENZA")
+    assert all(o["stato"] in ("STOP", "EMERGENZA") for o in out[5:20]), [(o["t"], o["stato"]) for o in out[5:20]]
+    assert out[-1]["stato"] in ("NORMALE", "CAUTO") and out[-1]["allerta"]
+
+
 def test_traccia_giovane_come_prima():
     # v_chiusura: traccia di 0,3 s (< eta_min_s 0,5) o senza vc -> v_rel = max(v, vc), nessuna allerta
-    o = dict(d=6.0, cat="bici", vc=0.0, eta_s=0.3)
+    o = dict(d=8.0, cat="bici", vc=0.0, eta_s=0.3)
     assert R.v_chiusura(o, 3.0, P) == (3.0, False)
     assert R.v_chiusura(dict(o, eta_s=1.0, vc=None), 3.0, P) == (3.0, False)
     assert R.v_chiusura(dict(o, eta_s=1.0), 3.0, P) == (0.0, True)
     assert R.v_chiusura(dict(o, eta_s=1.0, cat="statico_alto"), 3.0, P) == (3.0, False)   # fermi: come prima
     # traccia non credibile: "persona che si allontana" a 3 + 2,7 = 5,7 m/s -> logica di sempre (rigioco 04/12, 07:57 giro 17:13)
     assert R.v_chiusura(dict(o, eta_s=1.0, cat="vulnerabile", vc=-2.7), 3.0, P) == (3.0, False)
+
+
+# ---------- redteam 04/12: inseguimento con LATENZA di attuazione e rumore a 3 Hz (da scratchpad/sim.py del redteam)
+import copy, random   # noqa: E402
+
+
+def politica_vecchia():
+    """la policy senza moto relativo ne' frenata dosata (come prima del 04/12) per il confronto 'non peggio della vecchia'."""
+    Q = copy.deepcopy(P); M = Q["moto_relativo"]
+    M["categorie"] = []; M["dec_dolce_ms2"] = M["dec_emergenza_ms2"] = 99.0
+    return Q
+
+
+def insegui(PP, v0, gap0, vL, aL, t_br, classe="person", hz=15, rumore=0.0, durata=16.0, seme=1):
+    """bici a v0 dietro un oggetto a gap0 che va a vL e da t_br rallenta a aL. La frenata arriva dopo la latenza del profilo
+    (t_latenza_s 1,2-1,4 s) con la decelerazione voluta. -> True se urta (distanza <= 0,3 m)."""
+    random.seed(seme)
+    m, p = Mondo(PP), Policy(PP)
+    x_noi, x_lui, v, vl, dt, t, a_app, t_cmd = 0.0, gap0, v0, vL, 1.0 / hz, 0.0, 0.0, None
+    while t < durata:
+        if t >= t_br:
+            vl = max(0.0, vl - aL * dt)
+        x_lui += vl * dt; gap = x_lui - x_noi
+        bl = [dict(d=gap - 0.3 + random.gauss(0, rumore), xr0=-0.3, xr1=0.3, h=1.7 if classe == "person" else 1.5, classe=classe)]
+        out = p.passo(t, m.aggiorna(t, v, bl))
+        prof = PP["profili"]["emergenza" if out["stato"] == "EMERGENZA" else "frenata"]
+        if out["stato"] in ("STOP", "EMERGENZA"):
+            t_cmd = t if t_cmd is None else t_cmd
+            if t - t_cmd >= prof["t"]:
+                a_app = max(a_app, out["a_voluta"])
+        else:
+            t_cmd, a_app = None, 0.0
+        v = max(0.0, v - a_app * dt); x_noi += v * dt
+        if x_lui - x_noi <= 0.3:
+            return True
+        t += dt
+    return False
+
+
+def test_inseguimento_leader_che_frena_zero_urti():
+    # griglia del redteam: persona 1-2,5 m/s, bici 3-7, auto 5-8; distanza 1-2,5 s (+1 m); il leader frena a 1, 3, 6 m/s2
+    urti = []
+    for classe, vs in (("person", (1.0, 1.5, 2.5)), ("bicycle", (3.0, 5.0, 7.0)), ("car", (5.0, 8.0))):
+        for v in vs:
+            for gf in (1.0, 1.5, 2.5):
+                for aL in (1.0, 3.0, 6.0):
+                    if insegui(P, v, max(2.5, v * gf + 1), v, aL, 5.0, classe):
+                        urti.append((classe, v, gf, aL))
+    assert not urti, urti
+
+
+def test_persona_ferma_rumore_3hz_non_peggio_della_vecchia():
+    # oggetto FERMO, distanza rumorosa 1-1,5 m a 3 Hz: il vc falso non deve dare 'va come noi' (redteam: 6/40 e 12/40 urti)
+    vecchia = politica_vecchia()
+    for sigma in (1.0, 1.5):
+        n = sum(insegui(P, 3.0, 16.0, 0.0, 0.0, 99.0, "person", hz=3, rumore=sigma, seme=s) for s in range(40))
+        o = sum(insegui(vecchia, 3.0, 16.0, 0.0, 0.0, 99.0, "person", hz=3, rumore=sigma, seme=s) for s in range(40))
+        assert n <= o, (sigma, n, o)
 
 
 def test_niente_sterzo():
