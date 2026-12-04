@@ -118,3 +118,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12 COME AGIRE (provvisorio, da ricontrollare): priorita' a una FRENATA DRITTA (niente sterzo mentre si frena), DOLCE o
   EMERGENZA in base a quanto decelera l'oggetto in esame davanti nel corridoio. Lo sterzo di evitamento viene dopo. L'ordine
   vero (frena/sterza prima) lo vediamo dalle sessioni #001 di Daniele e si decide a tavolino.
+- 04/12 "fermo. il maestro faceva le prime proposte e io le guardavo. nessun controagente. elimina tutto e aprimi la pagina
+  delle prime proposte del maestro". Nel giro proposte del maestro -> Daniele il controllo e' DANIELE: niente contro-agente,
+  niente rifacimenti a catena senza che lui lo chieda. Tornati alla prima versione (8d926431) di spiega_casi_ombra + pagina.
