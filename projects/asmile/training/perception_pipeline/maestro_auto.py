@@ -14,8 +14,9 @@ sessione alla volta (lock: mai due maestri insieme) e fa girare i passi GIA' ESI
                                     (griglia 3 Hz da -4 a +1 s attorno alle manovre di Daniele) -> _seg_sam3/set_manovre_001/<sessione>
   6. indice del set + perche' della regola: training/set_manovre/build_set.py (usa le distanze del passo 5)
   7. perche' del VLM:               training/vlm/descrivi.py sessione --sessione <sessione> --escludi <frenate di prova>
-  8. casi dubbi (regola e VLM non d'accordo, regola senza motivo, VLM poco sicuro; mai frenate di prova, mai casi gia'
-     decisi): training/set_manovre/casi_sessione_001.py -> clip + coda + pagina http://localhost:8765/casi/<sessione>/
+  8. casi dubbi = OMBRA DI ASMILE valutata dal maestro (Daniele 04/12; prima casi_sessione_001.py, tolto dalla catena):
+     registro di bordo _asmile_bordo/ + sensori -> training/virtuale/video_confronto.py -> casi_confronto.py (spiegazione del
+     maestro) -> pagina http://localhost:8766/. Senza registro di bordo: niente casi, motivo nel log, sessione non 'parziale'.
   9. traiettoria:                   training/traiettoria/traiettoria_vera.py run --sessione <sessione> (CSV; i suoi casi NON
                                     vanno in coda: la regola della traiettoria e' ancora da pulire)
  10. casi dubbi nuovi in coda -> avviso a Daniele (agents/avvisa.py info)
@@ -54,6 +55,9 @@ LUMA_BUIO = 45            # media 0-255 sul video della camera destra fisica; di
 OFFS_S = (-4, -2, -1, 0, 1)                                                   # fotogrammi attorno a ogni manovra
 FPS = 15
 SEG_OUT = os.path.join(ROOT, "asmile-loggers", "_seg_auto")
+BORDO = os.path.join(ROOT, "asmile-loggers", "asmile-001", "_asmile_bordo")       # registro di bordo di Asmile (pull_from_loggers)
+CONFRONTI = os.path.join(ROOT, "asmile-loggers", "asmile-001", "_confronti")
+SENS_001 = os.path.join(ROOT, "asmile-loggers", "asmile-001", "_sensors", "sensors")
 
 
 def log(msg):
@@ -161,6 +165,107 @@ def lista_manovre(sess, video, out_csv, escludi):
     return n
 
 
+def _righe(f, n=None):
+    for i, l in enumerate(open(f, errors="ignore")):
+        if n is not None and i >= n:
+            return
+        try:
+            yield json.loads(l)
+        except ValueError:
+            continue
+
+
+def _copre(f, sess, left):
+    """ripiego per i nomi con ora finta (sul Mac la sessione ha il nome VERO, nel registro quello del Pi): stesso avvio
+    (t_wall - t_ms_reg entro 2 s dallo scarto del metadata.json) e t_ms del registro che coprono i fotogrammi del video."""
+    sd = os.path.join(os.path.dirname(left), sess)
+    try:
+        off = json.load(open(os.path.join(sd, "metadata.json")))["clock_map_start"]["wall_minus_boottime_s"]
+        fr = open(os.path.join(sd, "frames_left.csv")).read().strip().splitlines()
+        t0, t1 = int(fr[1].split(",")[1]), int(fr[-1].split(",")[1])
+    except (OSError, ValueError, IndexError, KeyError):
+        return False
+    lo = hi = None
+    for r in _righe(f):
+        t = r.get("t_ms_reg", r.get("t_ms"))
+        if t is None:
+            continue
+        if lo is None and "t_wall" in r and abs(r["t_wall"] - t / 1000 - off) > 2.0:
+            return False
+        lo = t if lo is None else min(lo, t); hi = t if hi is None else max(hi, t)
+    return lo is not None and lo <= t0 + 5000 and hi >= t0 + 0.5 * (t1 - t0)
+
+
+def registro_bordo(sess, left):
+    """04/12: il registro di bordo di Asmile di QUESTA sessione: la riga {"cosa":"sessione","sessione":sess} che Asmile scrive
+    all'avvio (prime righe del file), o in ripiego lo stesso avvio e gli stessi t_ms (_copre). Ritorna (file, tag versione
+    del modello stereo da 'avvio', es. 'v3d') o (None, motivo)."""
+    for f in sorted(glob.glob(os.path.join(BORDO, "asmile_*.jsonl"))):
+        righe = list(_righe(f, 200))
+        if not any(r.get("cosa") == "sessione" and r.get("sessione") == sess for r in righe) and not _copre(f, sess, left):
+            continue
+        tag = "v"
+        for r in righe:
+            if r.get("cosa") == "avvio":                 # pacchetti.depth = modello stereo di Asmile (es. fine4-v3d-20261203)
+                m = re.search(r"(v\d+[a-z]?)", str(((r.get("pacchetti") or {}).get("depth") or {}).get("versione_modello", "")))
+                tag = m.group(1) if m else tag
+                break
+        return f, tag
+    return None, "nessun registro di bordo per questa sessione"
+
+
+def sensori_sessione(sess, left):
+    """file sensor_hub dello stesso avvio che copre il video (t_ms di frames_left.csv; scarto wall - t_ms entro 2 s dal
+    metadata.json), come spiega_casi_ombra.sensori_per. None se non c'e'."""
+    sd = os.path.join(os.path.dirname(left), sess)
+    try:
+        off = json.load(open(os.path.join(sd, "metadata.json")))["clock_map_start"]["wall_minus_boottime_s"]
+        fr = open(os.path.join(sd, "frames_left.csv")).read().strip().splitlines()
+        t0, t1 = int(fr[1].split(",")[1]), int(fr[-1].split(",")[1])
+    except (OSError, ValueError, IndexError, KeyError):
+        return None
+    for f in sorted(glob.glob(os.path.join(SENS_001, "sensors_*.csv"))):
+        with open(f, "rb") as fh:
+            head = fh.readline().decode().strip().split(","); first = fh.readline().decode().strip().split(",")
+            fh.seek(0, 2); n = fh.tell(); fh.seek(max(0, n - 4000))
+            last = fh.read().decode(errors="ignore").strip().splitlines()[-1].split(",")
+        try:
+            it, iw = head.index("t_ms"), head.index("wall")
+            a0, a1 = int(first[it]), int(last[it])
+            o = datetime.datetime.fromisoformat(last[iw]).timestamp() - a1 / 1000
+        except (ValueError, IndexError):
+            continue
+        if a0 <= t0 and a1 >= t1 and abs(o - off) < 2.0:
+            return f
+    return None
+
+
+def ombra_asmile(stato, sess, left, prova):
+    """REGOLA Daniele 04/12: "i prossimi dubbi devono arrivare cosi', da ombra di Asmile valutata dal maestro".
+    Registro di bordo (decisioni di Asmile in ombra) + sensori -> video_confronto.py (video + .md dei disaccordi) ->
+    casi_confronto.py (casi dubbi uno per uno con la spiegazione del maestro, spiega_casi_ombra.py). Senza registro di bordo
+    il passo non c'e' (motivo nel log) e la sessione NON diventa 'parziale'."""
+    reg, tag = registro_bordo(sess, left)
+    if reg is None:
+        log(f"  passo ombra_asmile: saltato, {tag}"); stato["ombra_asmile"] = tag
+        return
+    fatti = glob.glob(os.path.join(CONFRONTI, f"confronto_{sess[8:]}_*.md"))
+    if fatti and not prova:
+        log(f"  passo ombra_asmile: confronto gia' fatto ({os.path.basename(fatti[0])}), niente doppioni"); stato["ombra_asmile"] = "gia_fatto"
+        return
+    sens = sensori_sessione(sess, left)
+    if sens is None and not prova:
+        log("  passo ombra_asmile: saltato, nessun file sensori dello stesso avvio che copre il video"); stato["ombra_asmile"] = "senza_sensori"
+        return
+    mp4 = os.path.join(CONFRONTI, f"confronto_{sess[8:]}_{tag}.mp4")
+    os.makedirs(CONFRONTI, exist_ok=True)
+    stato["passi"]["ombra_asmile"] = ok = passo("ombra_asmile", [VENV, "training/virtuale/video_confronto.py", sess,
+                                                 sens or "<sensori>", reg, mp4], prova)
+    if ok:
+        stato["passi"]["ombra_asmile_casi"] = passo("ombra_asmile_casi", [VENV, "training/virtuale/casi_confronto.py",
+                                                     os.path.splitext(mp4)[0] + ".md"], prova)
+
+
 def lavora(m, prova):
     unita, sess, left = m["unita"], m["sessione"], m["left"]
     stato = dict(m, inizio=datetime.datetime.now().isoformat(timespec="seconds"), passi={})
@@ -211,7 +316,9 @@ def lavora(m, prova):
         pn = prove_numeri(sess)
         stato["passi"]["vlm"] = passo("vlm", [VLM, "training/vlm/descrivi.py", "sessione", "--sessione", sess,
                                       "--escludi", ",".join(map(str, sorted(pn)))], prova)
-        stato["passi"]["casi"] = passo("casi", [PY, "training/set_manovre/casi_sessione_001.py", "--sessione", sess], prova)
+        # 04/12 Daniele: "da oggi i dubbi arrivano dall'ombra di Asmile valutata dal maestro". Il vecchio passo "casi"
+        # (casi_sessione_001.py: frenate di Daniele, regola contro VLM) produceva SOLO clip + coda dei casi: il perche' resta
+        # calcolato da build_set (set_manovre.jsonl) e descrivi.py (vlm_<sess>.csv), quindi lo tolgo dalla catena (a mano resta).
         stato["passi"]["traiettoria"] = passo("traiettoria", [PY, "training/traiettoria/traiettoria_vera.py", "run",
                                               "--sessione", sess], prova)
         # 30/11 Daniele: freno contro ostacoli (avoid_collision) in OMBRA + sterzate di evitamento + che cosa c'era davanti
@@ -219,6 +326,7 @@ def lavora(m, prova):
                                               "--dir", os.path.dirname(left)], prova)
         stato["passi"]["ombra_analisi"] = passo("ombra_analisi", [VENV, "training/freno/ombra_analisi_001.py"], prova)
         stato["passi"]["ombra_classi"] = passo("ombra_classi", [VENV, "training/freno/ombra_classi_001.py", sess], prova)
+        ombra_asmile(stato, sess, left, prova)
     # 26/11 decisione del maestro: la segmentazione della sessione INTERA (SAM 3 ogni 3 fotogrammi, sfondo ogni 5) non serve
     # a nessun passo qui sopra (manovre, distanze, perche', casi lavorano da soli sulle finestre attorno alle manovre): e'
     # il materiale per l'allievo e per le classi nuove. Va per ULTIMA, cosi' i casi dubbi arrivano a Daniele in minuti,
@@ -239,7 +347,7 @@ def lavora(m, prova):
     stato["casi_nuovi"] = nuovi
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
     # le cose nuove sono un extra: se falliscono la sessione NON diventa 'parziale' (TeraBox aspetterebbe per sempre, disco pieno)
-    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "registro_situazioni"))]
+    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "registro_situazioni", "ombra_asmile"))]
     stato["esito"] = "buio" if buio else ("ok" if not ko_veri else "parziale")
     log(f"{unita}/{sess}: fatto ({', '.join(ok) or '-'}), falliti: {', '.join(ko) or 'nessuno'}, casi dubbi nuovi {nuovi}")
     if nuovi > 0 and not prova:

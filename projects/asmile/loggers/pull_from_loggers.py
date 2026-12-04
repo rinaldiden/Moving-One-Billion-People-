@@ -36,7 +36,10 @@ FLEET = {
                    "user": "asmile", "layout": "sessions", "src": "/data/training_sessions",
                    "sensors": ["/data/logging/sensors",          # CSV unico sensor_hub 50 Hz (2026-11-07)
                                "/data/logging/speed_limiter", "/data/logging/training_data_pi",   # formato vecchio
-                               "/data/logging/limiter_v3"]},   # registro del limiter v3 (ombra/attivo, 24/11)
+                               "/data/logging/limiter_v3"],    # registro del limiter v3 (ombra/attivo, 24/11)
+                   # 04/12 Daniele: "i dubbi arrivano dall'ombra di Asmile valutata dal maestro" -> registro di bordo di
+                   # Asmile (decisioni in ombra, asmile_<data>_<ora>.jsonl) in asmile-001/_asmile_bordo/ per maestro_auto
+                   "bordo": {"/data/logging/asmile": "_asmile_bordo"}},
 }
 
 # Fallback statico se Tailscale non è disponibile (host = alias ssh o IP).
@@ -233,6 +236,22 @@ def sync_sensors(lg, dest):
         subprocess.run(["rsync", "-a", "-e", "ssh " + " ".join(SSH_OPTS),
                         f"{lg['user']}@{lg['host']}:{src}/", os.path.join(sens, os.path.basename(src)) + "/"],
                        stderr=subprocess.DEVNULL)
+    for src, cart in lg.get("bordo", {}).items():
+        # 04/12: si COPIA come i sensori (resta sul Pi, mai --delete, mai rm). Solo i registri FERMI da 3 minuti: il file del
+        # giro in corso non si tocca (arriva al giro di scarico dopo, intero). Se un file locale con lo stesso nome cambia (ora
+        # finta riusata a un altro avvio, o copia a mano vecchia) la versione di prima NON si perde: --backup in
+        # <cart>/_sostituiti/<istante>/. rsync verifica ogni file trasferito col suo checksum.
+        loc = os.path.join(dest, cart)
+        os.makedirs(loc, exist_ok=True)
+        fermi = ssh(lg, f"cd {shlex.quote(src)} 2>/dev/null && find . -maxdepth 1 -name 'asmile_*.jsonl' -mmin +3 -printf '%f\\n'")
+        nomi = [x for x in fermi.stdout.split() if x.endswith(".jsonl")]
+        if not nomi:
+            continue
+        lista = os.path.join(loc, ".da_copiare.txt")
+        open(lista, "w").write("\n".join(nomi) + "\n")
+        subprocess.run(["rsync", "-a", "--backup", "--backup-dir", os.path.join(loc, "_sostituiti", time.strftime("%Y%m%d_%H%M%S")),
+                        "--files-from", lista, "-e", "ssh " + " ".join(SSH_OPTS),
+                        f"{lg['user']}@{lg['host']}:{src}/", loc + "/"], stderr=subprocess.DEVNULL)
     if lg.get("frames_glob"):
         os.makedirs(os.path.join(sens, "frames"), exist_ok=True)
         subprocess.run(["rsync", "-a", "-e", "ssh " + " ".join(SSH_OPTS),
