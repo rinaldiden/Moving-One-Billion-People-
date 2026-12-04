@@ -108,3 +108,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12 CONTROLLO "mi sta trascinando?": nella pagina dei casi, 1 caso su 5 (fisso per caso) nasconde la proposta del maestro
   finche' Daniele non risponde. Si confronta l'accordo con proposta vista vs nascosta: se cala da nascosta, il maestro lo
   sta trascinando e le sue proposte non vanno prese come verita' (accordo_proposte.py, riga in testa alla pagina).
+- 04/12 REGOLA: da oggi i dubbi a Daniele arrivano SOLO cosi': ombra di Asmile (registro di bordo /data/logging/asmile) confrontata
+  con la sua guida e VALUTATA DAL MAESTRO (proposta corridoio+sterzo/freno, regole dalle sue risposte, 1 su 5 a proposta nascosta).
+  Niente piu' casi "perche'" del vecchio tipo per le sessioni nuove. Tutto in automatico a ogni giro scaricato.
