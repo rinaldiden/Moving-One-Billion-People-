@@ -118,7 +118,7 @@ def corridoio_libero(ogg, P):
                 sx = max(sx, o["xr1"])
             else:
                 dx = min(dx, o["xr0"])
-    h = C["larghezza_asmile_m"] / 2
+    h = C["mezzo_corridoio_m"]                            # 04/12 REGOLA Daniele: corridoio 1,30 m (era la sagoma 1,10)
     return dx - sx, -h - sx, dx - h
 
 

@@ -95,3 +95,13 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12: "clip di logger02, eliminali tutti, niente di buono da prendere, sono video fermi". Cancellati dal Mac 707 file
   clip_* (27/11-02/12) + la loro segmentazione; 444 fotogrammi fuori dall'allenamento (dataset_corridoio/esclusi.json).
   Restano i giri veri di logger02 del 23/11 e i csv sensori/salute.
+
+## 04/12 — corridoio + sterzo prima del freno (casi dell'ombra)
+- "Se migliora il corridoio di Asmile molte emergenze spariscono." Il maestro conosce la traiettoria di Daniele: deve
+  proporre ad Asmile di TENERE UN CORRIDOIO a distanze dai muri come nelle guide di esempio e di sterzare leggermente per
+  evitare un ostacolo SOLO quando serve (passaggio stretto, ostacolo), se c'e' spazio di manovra; frenare solo quando davvero
+  necessario: stop, persone, cani, fioriere, muri e tutto cio' che non si evita sterzando leggermente.
+- Ogni caso dell'ombra "Asmile frena, Daniele no" va riproposto con: sterzata+corridoio possibile (quanto, da che parte,
+  margini) oppure freno necessario (perche'). Le risposte gia' date da Daniele a casi simili valgono per i simili.
+- 04/12 REGOLA: la bici e' larga 1,10 m, ma il CORRIDOIO per avere margine e' 1,30 m, sul Mac e su Asmile, in ogni modulo.
+  Un solo valore: larghezza_corridoio_m in config/soglie_attuazione_001.json (policy: mezzo_corridoio_m 0,65).

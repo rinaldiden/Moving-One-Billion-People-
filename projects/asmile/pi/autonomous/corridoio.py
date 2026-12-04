@@ -15,7 +15,7 @@ FUSIONE curvatura k [1/m, + = destra]:  k = w*k_imu + (1-w)*k_sterzo, poi con vi
   k_sterzo = tan(rapporto_ruota_colonna * angolo_colonna)/passo (cinematica Ackermann, passo 1.15 m; vale anche da fermo); k_imu = imbardata/v, peso w crescente fra v_imu_lo e v_imu_hi.
 LATENZA dichiarata: stato["latenza_s"] = ritardo di gruppo dei filtri (w*tau_yaw + (1-w)*tau_sterzo).
 PROIEZIONE: curvatura decrescente k(s)=k0 exp(-s/L) fino all'orizzonte = rallenta_entro della tabella soglie alla velocita' attuale.
-LARGHEZZA = 1.10 m (geometria #001 = larghezza_asmile_m della tabella, controllo di coerenza) (config/soglie_attuazione_<unita>.json), centrata sul percorso. L'incertezza della previsione e'
+LARGHEZZA = 1.30 m = larghezza_corridoio_m della tabella soglie (REGOLA di Daniele 30/11 e 04/12; la sagoma 1.10 m = larghezza_asmile_m resta solo come controllo di coerenza con la geometria), centrata sul percorso. L'incertezza della previsione e'
 restituita A PARTE (incertezza(Z), fascia per Z), mai sommata alla larghezza.
 Il corridoio parte dalla PUNTA DEL MUSO (0.30 m davanti alla camera): orizzonte e Z sono dalla camera, distanza_da_punta(Z) = Z - muso.
 Tutti i numeri: tabella soglie + config/corridoio_<unita>.json + calib sterzo. Nessuna soglia nel codice.
@@ -89,9 +89,10 @@ class Corridoio:
         self.sig_z = np.asarray(params["incertezza_laterale"]["z_m"], float); self.sig_m = np.asarray(params["incertezza_laterale"]["sigma_m"], float)
         self.sog = soglie or Soglie(unita)
         self.geo = params["geometria"]       # misure di #001 copiate da follow_me/asmile_config.yaml (sezione asmile) + docs/ackermann_calc.py; test_corridoio verifica che coincidano
-        self.hw = self.geo["larghezza_max_cm"] / 200.0                       # semi-larghezza = larghezza esterna mozzi ruote anteriori / 2
-        if abs(2 * self.hw - self.sog.p["larghezza_asmile_m"]) > 0.005:
+        self.hw_sagoma = self.geo["larghezza_max_cm"] / 200.0                # meta' larghezza esterna mozzi ruote anteriori (1,10 m)
+        if abs(2 * self.hw_sagoma - self.sog.p["larghezza_asmile_m"]) > 0.005:
             raise ValueError("larghezza della geometria diversa da larghezza_asmile_m della tabella soglie: una sola verita'")
+        self.hw = self.sog.p["larghezza_corridoio_m"] / 2.0                  # 04/12 REGOLA Daniele: corridoio 1,30 m (non la sagoma)
         self.muso = self.geo["sporgenza_muso_cm"] / 100.0                    # camera -> punta del muso: il corridoio parte da qui
         self.passo = self.geo["passo_mm"] / 1000.0
         self.h_cam = self.geo["altezza_cam_da_terra_cm"] / 100.0
