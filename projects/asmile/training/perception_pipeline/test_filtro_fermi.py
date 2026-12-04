@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""test di filtro_fermi.py: logica dei tratti su dati finti + due sessioni vere se i video sono sul Mac (04/12).
+Uso: ~/.asmile_depth_venv/bin/python training/perception_pipeline/test_filtro_fermi.py"""
+import os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import filtro_fermi as F
+
+T = [i * 1000 for i in range(600)]          # 10 minuti, un fotogramma chiave al secondo
+
+
+class Tratti(unittest.TestCase):
+    def test_tutto_fermo(self):
+        self.assertEqual(F.tratti_da([False] * 600, T), [])
+
+    def test_scossone_in_officina(self):     # 5 s di "moto" (bici spostata sul banco): non e' un tratto
+        m = [False] * 600; m[100:105] = [True] * 5
+        self.assertEqual(F.tratti_da(m, T), [])
+
+    def test_giro_con_contesto(self):        # 60 s in moto -> tratto allargato di 6 s per parte
+        m = [False] * 600; m[200:260] = [True] * 60
+        self.assertEqual(F.tratti_da(m, T), [[194000, 265000]])
+
+    def test_semaforo_si_tiene(self):        # fermata di 40 s fra due tratti: e' una situazione, un tratto solo
+        m = [False] * 600; m[100:160] = [True] * 60; m[200:260] = [True] * 60
+        self.assertEqual(len(F.tratti_da(m, T)), 1)
+
+    def test_parcheggio_lungo_divide(self):  # fermata di 3 minuti: due tratti
+        m = [False] * 600; m[100:160] = [True] * 60; m[340:400] = [True] * 60
+        self.assertEqual(len(F.tratti_da(m, T)), 2)
+
+    def test_rallentamento_breve_non_spezza(self):   # 2 s sotto soglia dentro 30 s di moto non spezzano il tratto
+        m = [False] * 600; m[100:130] = [True] * 30; m[112:114] = [False, False]
+        self.assertEqual(F.tratti_da(m, T), [[94000, 135000]])
+
+
+DIR = os.path.join(F.LOGS, "asmile-001")
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(DIR, "session_20261203_114254_left.h264")), "video non sul Mac")
+class Vere(unittest.TestCase):
+    def test_giro_vero_non_e_fermo(self):    # 03/12 11:42: 4 min davanti al muro, poi giro
+        r = F.analizza("asmile-001", "session_20261203_114254", scrivi=False)
+        self.assertIn(r["decisione"], ("mista", "buona")); self.assertGreater(r["secondi_buoni"], 180)
+
+    @unittest.skipUnless(os.path.exists(os.path.join(DIR, "session_20261201_215258_fe73ac28_left.h264")), "video non sul Mac")
+    def test_garage_e_officina_e_fermo(self):   # 01/12 sera: 108 min in garage al buio, poi sul banco in officina
+        r = F.analizza("asmile-001", "session_20261201_215258_fe73ac28", scrivi=False)
+        self.assertEqual(r["decisione"], "ferma")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

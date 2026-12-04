@@ -276,6 +276,25 @@ def lavora(m, prova):
         log(f"{unita}: per ora il maestro automatico lavora solo #001 (calib e sensori per unita')")
         stato["esito"] = "unita_non_gestita"
         return stato
+    # 04/12 Daniele: "i pezzi di video fermi in officina o fermi dove non estraiamo niente non li devi passare in segmentazione
+    # ma eliminare direttamente. ed elaborare solo quelli buoni" -> filtro_fermi.py PRIMA di tutto (fotogrammi chiave, ~20 s)
+    tratti_json = None
+    if not prova:
+        import filtro_fermi
+        fj = os.path.join(os.path.dirname(left), sess, f"{sess}.ferma.json")
+        try:
+            ff = json.load(open(fj)) if os.path.exists(fj) else filtro_fermi.analizza(unita, sess, os.path.dirname(left))
+        except Exception as e:                   # il filtro non deve mai bloccare il maestro: in dubbio si lavora tutto
+            ff = dict(decisione="buona", motivo=f"filtro non riuscito: {e}")
+        stato["filtro_fermi"] = {k: ff.get(k) for k in ("decisione", "secondi", "secondi_buoni", "forzata", "motivo", "mosaico")}
+        log(f"  filtro fermi: {ff['decisione']} ({ff.get('secondi_buoni', '?')} s buoni su {ff.get('secondi', '?')})"
+            f"{' - ' + ff['forzata'] if ff.get('forzata') else ''}")
+        if ff["decisione"] == "ferma":
+            stato["esito"] = filtro_fermi.sessione_ferma(unita, sess, os.path.dirname(left), ff)
+            log(f"  {stato['esito']}")
+            return stato
+        if ff["decisione"] == "mista":
+            tratti_json = os.path.join(filtro_fermi.OUT, f"{sess}.json")
     lu = None if prova else luma(left)
     stato["luma"] = lu
     buio = lu is not None and lu < LUMA_BUIO
@@ -332,7 +351,8 @@ def lavora(m, prova):
     # il materiale per l'allievo e per le classi nuove. Va per ULTIMA, cosi' i casi dubbi arrivano a Daniele in minuti,
     # non dopo ore. Densita' invariata: e' gia' rada, e per l'allievo servono anche i tratti senza manovre.
     stato["passi"]["segmentazione"] = passo("segmentazione", [VENV, "training/segmentation/seg_teacher_student.py",
-                                            seg_dir, "--cam", "left", "--out", SEG_OUT], prova)
+                                            seg_dir, "--cam", "left", "--out", SEG_OUT]
+                                            + (["--tratti", tratti_json] if tratti_json else []), prova)   # 04/12: solo i tratti buoni
     if not buio:
         # 03/12 Daniele: cose NON conosciute su TUTTA la sessione a 1 Hz (maschere e sfondo salvati da seg_teacher_student in cn_left, niente SAM 3 in piu')
         stato["passi"]["cose_nuove_1hz"] = passo("cose_nuove_1hz", [VENV, "training/set_manovre/cose_nuove.py", "--sess", sess, "--unita", unita,
