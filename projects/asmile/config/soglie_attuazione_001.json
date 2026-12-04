@@ -14,13 +14,15 @@
   "bordo_per_ms": 0.05,
   "altezza_max_ostacolo_m": 2.0,
   "larghezza_asmile_m": 1.1,
+  "larghezza_corridoio_m": 1.3,
   "_note": {
    "t_latenza_s": "percezione 15 fps + conferma 3 fotogrammi (0.2 s) + attuatore (~0.3 s): stima, da misurare",
    "decel_frenata_ms2": "PRUDENTE: frenate di Daniele sul giro 09/11 ~1 m/s2 medie; il massimo del freno idraulico #001 non è misurato (BAM). Più bassa = si frena prima",
    "cuscinetto_m": "distanza minima che resta davanti a bici ferma",
    "bordo": "margine laterale libero minimo da muro/cordolo/marciapiede = bordo_base_m + bordo_per_ms * v",
    "altezza_max_ostacolo_m": "Daniele: da terra a 2 m davanti = ostacolo anche sospeso; sopra 2 m ignorato",
-   "larghezza_asmile_m": "pi/autonomous/object_depth.py ASMILE_WIDTH_M"
+   "larghezza_asmile_m": "SAGOMA fisica della bici (mozzi ruote anteriori), solo misura e controllo di coerenza: pi/autonomous/object_depth.py ASMILE_WIDTH_M",
+   "larghezza_corridoio_m": "REGOLA di Daniele (30/11, ribadita 04/12): il CORRIDOIO e' 1,30 m, sul Mac e su Asmile, in ogni modulo (corridoio.py, muro_veloce, policy, maestro)"
   }
  },
  "formule": {

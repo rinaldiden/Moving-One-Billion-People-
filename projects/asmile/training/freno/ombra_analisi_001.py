@@ -22,7 +22,7 @@ from avoid_collision.decisione import Decisore, profili as profili_pi, spazio as
 from avoid_collision.percezione import carica_config   # noqa: E402
 OMBRA = os.path.join(ASM, "asmile-loggers", "asmile-001", "_ombra_freno")
 PROVE = os.path.join(ASM, "agents", "prove", "freno_ostacoli_20261130")
-HW = 0.55
+HW = 0.65    # 04/12: mezzo corridoio 1,30 m (REGOLA Daniele; la bici e' 1,10)
 
 
 def profili():

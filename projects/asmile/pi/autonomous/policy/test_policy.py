@@ -56,7 +56,7 @@ def test_previsione_taglio():
 def test_corridoio():
     ogg = [dict(d=2.5, xr0=-1.5, xr1=-0.8, cat="statico_alto"), dict(d=3.0, xr0=0.9, xr1=1.5, cat="statico_alto")]
     larg, msx, mdx = R.corridoio_libero(ogg, P)
-    assert abs(larg - 1.7) < 1e-6 and abs(msx - 0.25) < 1e-6 and abs(mdx - 0.35) < 1e-6
+    assert abs(larg - 1.7) < 1e-6 and abs(msx - 0.15) < 1e-6 and abs(mdx - 0.25) < 1e-6   # corridoio 1,30 (04/12)
     assert R.bias_margini(msx, mdx, P) > 0                              # muro piu' vicino a sinistra -> verso destra
 
 

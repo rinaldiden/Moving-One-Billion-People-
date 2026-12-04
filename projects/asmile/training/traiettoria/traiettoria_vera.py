@@ -74,7 +74,7 @@ STEER_OFF_DEG = 0.92    # FIT: lo zero vero dello sterzo e' +0.92 gradi dal cent
 LC_CAM = PASSO          # m, camera davanti alla ruota posteriore [presunto: sopra l'asse anteriore]; vedi `verifica`
 STEER_LAG_S = 0.04      # lo sterzo anticipa l'imbardata di 40 ms (picco di correlazione sterzo-gz)
 TAU_DERIVA_S = 1.0      # sotto questa scala comanda lo sterzo, sopra il giroscopio (correzione deriva/offset)
-MEZZA_LARG = _GEO.get("larghezza_max_cm", 110) / 200     # m, meta' larghezza esterna mozzi ruote anteriori (1.10 m)
+MEZZA_LARG = 0.65     # m, meta' CORRIDOIO 1,30 m (REGOLA Daniele 04/12; la sagoma dei mozzi e' 1,10 m)
 MUSO = _GEO.get("sporgenza_muso_cm", 30) / 100           # m davanti alla camera
 XOFF_R, XOFF_L = _GEO.get("cam_offset_laterale_cm", 10) / 100 * 0.98, -_GEO.get("cam_offset_laterale_cm", 10) / 100 * 0.98   # 0.098 = meta' baseline calib (196.6 mm)
 A_PL, VH_PL = 0.249, 227.5           # piano strada fisso (mezza risoluzione), lo stesso della pipeline freno

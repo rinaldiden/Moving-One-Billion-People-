@@ -36,7 +36,7 @@ from scenari import SCENARI                                # noqa: E402
 CALIB = json.load(open(os.path.join(ROOT, "logger", "depth", "calib_asmile-001.json")))
 F_PX, B_M = CALIB["focal_rect_px"], CALIB["baseline_mm"] / 1000.0
 FOV_TAN = (CALIB["size"][0] / 2) / CALIB["K_left"][0][0]   # meta' campo orizzontale della camera sinistra
-MUSO, MEZZA_SAGOMA = 0.30, 0.55
+MUSO, MEZZA_SAGOMA = 0.30, 0.65    # 04/12: mezzo corridoio 1,30 m (REGOLA Daniele)
 DT = 0.05
 # latenza percezione 0,5 s = caso reale peggiore misurato su #001 la sera del 01/12 (ritardo immagine h264 riletto, modello+avoid)
 SIM = dict(lat_percezione_s=0.50, morto_freno_s=0.60, tau_freno_s=0.25, accel_ciclista=0.4, sigma_disp_px=0.3,

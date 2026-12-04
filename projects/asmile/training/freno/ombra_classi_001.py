@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path
 sys.path.insert(0, os.path.join(ASM, "training", "segmentation")); sys.path.insert(0, os.path.join(ASM, "logger", "depth"))
 LOGS = os.path.join(ASM, "asmile-loggers", "asmile-001"); OMBRA = os.path.join(LOGS, "_ombra_freno")
 CARTELLE = [LOGS, os.path.join(ASM, "asmile-loggers", "_terabox", "streaming", "asmile-001")]
-HW = 0.55
+HW = 0.65    # 04/12: mezzo corridoio 1,30 m (REGOLA Daniele; la bici e' 1,10)
 
 
 def gray_frames(path, w=1280, h=800):

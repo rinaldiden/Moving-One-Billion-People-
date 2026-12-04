@@ -40,7 +40,9 @@ def mappe(calib_path):
 class Muro:
     """distanza dalla punta del muso del punto piu' vicino dentro la sagoma (dritta), 0.10-1.8 m da terra."""
     def __init__(self, cfg, geo):
-        self.h_cam, self.muso, self.hw = geo["altezza_cam_da_terra_cm"] / 100.0, geo["sporgenza_muso_cm"] / 100.0, geo["larghezza_max_cm"] / 200.0
+        self.h_cam, self.muso = geo["altezza_cam_da_terra_cm"] / 100.0, geo["sporgenza_muso_cm"] / 100.0
+        from soglie import Soglie                        # 04/12 REGOLA Daniele: corridoio 1,30 m (era la sagoma 1,10)
+        self.hw = Soglie("asmile-001").p["larghezza_corridoio_m"] / 2.0
         try:                                             # 02/12: pitch del montaggio dell'unita' (il 7,4 era sbagliato)
             import sys; sys.path.insert(0, os.path.join(ROOT, "pi", "autonomous"))
             from montaggio import montaggio

@@ -77,6 +77,7 @@ OBJECT_WIDTHS = {
 
 # Asmile bike dimensions
 ASMILE_WIDTH_M = 1.10
+CORRIDOIO_M = 1.30          # 04/12 REGOLA Daniele: margini dal corridoio 1,30 m (la bici e' 1,10)
 
 
 class ObjectDepthEstimator:
@@ -211,7 +212,7 @@ class ObjectDepthEstimator:
             # Lateral margin (how much space between object and bike)
             lateral_offset_px = abs(cx - w / 2)
             lateral_offset_m = (lateral_offset_px / self.focal) * (dist if dist else 5.0)
-            margin_m = lateral_offset_m - ASMILE_WIDTH_M / 2
+            margin_m = lateral_offset_m - CORRIDOIO_M / 2
 
             # S4: Uncertainty range
             uncertainty = None

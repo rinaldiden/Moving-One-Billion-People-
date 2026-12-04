@@ -75,7 +75,7 @@ class Policy:
         conf_e = crit is not None and self.conta(crit, K["eta_min_emergenza_s"], v, tenere)
         conf_f = crit is not None and self.conta(crit, K["eta_min_s"], v, tenere)
         # passaggio piu' stretto della bici (corridoio che si stringe), confermato per eta_min_fermo_s contro i fantasmi
-        stretto_vero = sc["larghezza"] < C["larghezza_asmile_m"] and not sc["cieco"]
+        stretto_vero = sc["larghezza"] < 2 * C["mezzo_corridoio_m"] and not sc["cieco"]   # 04/12: corridoio 1,30 m
         self.t_troppo_stretto = (self.t_troppo_stretto or t) if stretto_vero else None
         troppo_stretto = self.t_troppo_stretto is not None and t - self.t_troppo_stretto >= K["eta_min_fermo_s"]
         self.f["lontano"] = R.isteresi(self.f["lontano"], (crit["d"] / sf) if (conf_f and crit["dentro"]) else None,

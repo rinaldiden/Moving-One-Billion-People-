@@ -20,9 +20,9 @@ class T(unittest.TestCase):
         c = corri(nuovo(), 5, 0, 3.0, 1.75)
         self.assertAlmostEqual(c.k, 0, places=4); z, x = c.percorso(); self.assertLess(np.abs(x).max(), 1e-3)
     def test_larghezza_tabella(self):
-        c = nuovo(); self.assertAlmostEqual(2 * c.hw, 1.10); self.assertAlmostEqual(2 * c.hw, c.sog.p["larghezza_asmile_m"])
+        c = nuovo(); self.assertAlmostEqual(2 * c.hw, 1.30); self.assertAlmostEqual(2 * c.hw_sagoma, c.sog.p["larghezza_asmile_m"])   # corridoio 1,30 (04/12)
         corri(c, 2, 0, 3.0, 1.75)
-        self.assertTrue(c.dentro(0.5, 5.0)); self.assertFalse(c.dentro(0.6, 5.0)); self.assertFalse(c.dentro(0.0, c.muso - 0.05)); self.assertFalse(c.dentro(0.0, c.orizzonte + 0.1))
+        self.assertTrue(c.dentro(0.6, 5.0)); self.assertFalse(c.dentro(0.7, 5.0)); self.assertFalse(c.dentro(0.0, c.muso - 0.05)); self.assertFalse(c.dentro(0.0, c.orizzonte + 0.1))
     def test_segni_sterzo_destra(self):
         c = corri(nuovo(), 3, +20, 0.0, 1.75)    # fermo, sterzo a destra (encoder sale verso DX)
         self.assertGreater(c.k, 0.05); z, x = c.percorso(6.0); self.assertGreater(x[-1], 0.1)
@@ -45,10 +45,10 @@ class T(unittest.TestCase):
         with self.assertRaises(ValueError): Corridoio("asmile-001", calib=dict(CAL, unit="asmile-002"))
         with self.assertRaises(ValueError): _carica_calib("asmile-001", os.path.join(ROOT, "config", "soglie_attuazione_001.json"))
     def test_incertezza_a_parte(self):
-        c = corri(nuovo(), 2, 0, 3.0, 1.75); s1 = c.incertezza(np.array([3., 10.])); self.assertTrue(s1[1] > s1[0] > 0); self.assertAlmostEqual(2 * c.hw, 1.10)
+        c = corri(nuovo(), 2, 0, 3.0, 1.75); s1 = c.incertezza(np.array([3., 10.])); self.assertTrue(s1[1] > s1[0] > 0); self.assertAlmostEqual(2 * c.hw, 1.30)
     def test_spazio_laterale(self):
         c = corri(nuovo(), 2, 0, 3.0, 1.75)
-        sx, dx = c.spazio_laterale(-1.0, 1.3, 5.0); self.assertAlmostEqual(sx, 0.45); self.assertAlmostEqual(dx, 0.75)
+        sx, dx = c.spazio_laterale(-1.0, 1.3, 5.0); self.assertAlmostEqual(sx, 0.35); self.assertAlmostEqual(dx, 0.65)   # corridoio 1,30 (04/12)
         sx, dx = c.spazio_laterale(None, 0.2, 5.0); self.assertTrue(math.isinf(sx)); self.assertLess(dx, 0)
     def test_visione(self):
         c = nuovo(); corri(c, 2, 0, 3.0, 1.75, vis={"k": 0.1, "peso": 0.5}); self.assertAlmostEqual(c.k, 0.05, delta=0.003); self.assertAlmostEqual(c.stato()["pesi"]["visione"], 0.5)
