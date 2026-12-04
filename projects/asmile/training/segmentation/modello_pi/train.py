@@ -25,10 +25,10 @@ sys.path.insert(0, HERE)
 from reti import RETI, allunga_testa  # noqa: E402
 import metriche  # noqa: E402
 
-D = os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")
+D = os.environ.get("ASMILE_SEG_DATI") or os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")   # round3: copia con lab corrette
 CL = json.load(open(os.path.join(HERE, "classi_pi.json")))["classi"]
 NC = len(CL)
-SPLIT = os.path.join(HERE, "split.json")
+SPLIT = os.environ.get("ASMILE_SEG_SPLIT") or os.path.join(HERE, "split.json")
 STRADA_IDS = [v["id"] for v in CL if v["macro"] in ("strada", "marciapiede_cordolo", "linee", "linea_stop", "strisce")]
 RARE = {"stop line", "arrow road marking", "road marking", "strisce", "cordolo", "linee_stradali", "pothole", "step", "glass door",
         "shop window", "glass storefront", "gate", "chain", "barrier", "boom barrier", "traffic cone", "bicycle", "wheelchair", "stroller"}
@@ -161,6 +161,14 @@ def main():
                     help="frazione in piu' del train presa dalle immagini INTERNET convertite: solo train, mai val/prova")
     ap.add_argument("--solo-internet", action="store_true",
                     help="PRE-ALLENAMENTO: il train sono SOLO le immagini internet (val e prova restano le nostre sessioni)")
+    ap.add_argument("--manifest", default=os.path.join(HERE, "..", "dataset_corridoio", "manifest.csv"),
+                    help="manifest per gli esempi difficili (round3: quello vivo del checkout principale)")
+    ap.add_argument("--peso-bordi", type=float, default=0.0,
+                    help="round3 (Daniele 03/12, bordi definiti): pixel entro --banda-bordi px da un cambio di classe pesano 1+k nella perdita")
+    ap.add_argument("--banda-bordi", type=int, default=3)
+    ap.add_argument("--escludi", default="", help="sessioni fuori da TUTTO (virgola): es. il giro di prova di oggi")
+    ap.add_argument("--sovra-classi", default="",
+                    help="peso in piu' per le immagini che contengono queste classi, 'chiave=peso;...' (es. cose:person=4;cose:stop line=6)")
     ap.add_argument("--indice-righe", type=int, default=0,
                     help="usa solo le prime N righe di sam3_index.jsonl (0 = tutte): stesso dato per allenamenti da confrontare")
     a = ap.parse_args()
@@ -169,6 +177,10 @@ def main():
     idx, rows = carica_indice(a.min_strada, a.indice_righe)
     if a.solo_unita:
         rows = [r for r in rows if r["unita"] == a.solo_unita]
+    escl = {s for s in a.escludi.split(",") if s}
+    if escl:
+        n0 = len(rows); rows = [r for r in rows if r["sessione"] not in escl]
+        print(f"escluse {sorted(escl)}: {n0 - len(rows)} immagini tolte", flush=True)
     if os.path.exists(SPLIT):
         sp = json.load(open(SPLIT))
     else:   # dal manifest intero (tutte le immagini scelte), non solo da quelle gia' etichettate
@@ -246,12 +258,18 @@ def main():
     # peso = 1 + sovra * (numero di classi rare presenti), cosi' una linea di stop vista 8 volte pesa come 40
     rare = {v["id"] for v in CL if v["chiave"].split(":", 1)[1] in RARE}
     stop_id = [v["id"] for v in CL if v["chiave"] == "cose:stop line"][0]
-    MAN = os.path.join(HERE, "..", "dataset_corridoio", "manifest.csv")
+    MAN = a.manifest
+    extra_cl = {}
+    for kv in (x for x in a.sovra_classi.split(";") if x):
+        k, v = kv.rsplit("=", 1); extra_cl[[c["id"] for c in CL if c["chiave"] == k][0]] = float(v)
+    if extra_cl:
+        print("sovracampionamento per classe: " + ", ".join(f"{CL[i]['chiave']} +{v}" for i, v in extra_cl.items()), flush=True)
     difficili = {r["file"] for r in csv.DictReader(open(MAN)) if r["sorgente_corridoio"].startswith("difficile_")} if os.path.exists(MAN) else set()
     print(f"esempi difficili nel train: {sum(1 for r in tr if r['file'] in difficili)} (peso +{a.peso_difficili})", flush=True)
     def pesi_immagini(fd):
         return [1.0 + a.sovra * sum(1 for k in r["pixel"] if int(k) in rare) + (a.sovra_stop if str(stop_id) in r["pixel"] else 0)
-                + (a.peso_difficili if r["file"] in difficili else 0) + sum(fd[int(k)] - 1.0 for k in r["pixel"]) for r in tr]
+                + (a.peso_difficili if r["file"] in difficili else 0) + sum(fd[int(k)] - 1.0 for k in r["pixel"])
+                + sum(extra_cl.get(int(k), 0.0) for k in r["pixel"]) for r in tr]
     pesi_img = pesi_immagini(fd)
     smp = torch.utils.data.WeightedRandomSampler(pesi_img, num_samples=len(tr), replacement=True) if a.sovra > 0 else None
     dl = DataLoader(DS(tr, a.w, a.h, True), batch_size=a.batch, shuffle=smp is None, sampler=smp, num_workers=a.workers, drop_last=True,
@@ -279,6 +297,11 @@ def main():
                     lp = F.cross_entropy(o, yy, weight=wt, ignore_index=255, reduction="none")[yy != 255]
                     k = max(int(a.ohem * lp.numel()), lp.numel() // 8, 1)
                     loss = loss + (torch.topk(lp, min(k, lp.numel()))[0].mean() if lp.numel() else o.sum() * 0)
+                elif a.peso_bordi > 0 and j == 0:                 # bordi: piu' peso ai pixel vicini a un cambio di classe
+                    lp = F.cross_entropy(o, yy, weight=wt, ignore_index=255, reduction="none")
+                    e = F.max_pool2d(bordi(yy)[:, None], 2 * a.banda_bordi - 1, 1, a.banda_bordi - 1)[:, 0]
+                    pw = (1.0 + a.peso_bordi * e) * (yy != 255).float()
+                    loss = loss + (lp * pw).sum() / pw.sum().clamp(min=1)
                 else:
                     loss = loss + (1.0 if j == 0 else 0.4) * F.cross_entropy(o, yy, weight=wt, ignore_index=255)
                 if a.dice > 0 and j == 0:                         # Dice sulle classi critiche (per classe presente nel batch)
@@ -315,7 +338,7 @@ def main():
     if not os.path.exists(os.path.join(od, "migliore.pt")):
         torch.save({"modello": net.state_dict(), "rete": a.rete, "w": a.w, "h": a.h, "nc": NC, "ep": a.epoche}, os.path.join(od, "migliore.pt"))
     sd = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False); net.load_state_dict(sd["modello"])
-    ris = dict(rete=a.rete, w=a.w, h=a.h, nc=NC, pila3=a.pila3, mix_aumentato=a.mix_aumentato, mix_internet=a.mix_internet, solo_internet=a.solo_internet, ohem=a.ohem, dice=a.dice, curriculum=a.curriculum, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
+    ris = dict(dati=D, escluse=sorted(escl), sovra_classi=a.sovra_classi, peso_bordi=a.peso_bordi, banda_bordi=a.banda_bordi, da=a.da, lr=a.lr, rete=a.rete, w=a.w, h=a.h, nc=NC, pila3=a.pila3, mix_aumentato=a.mix_aumentato, mix_internet=a.mix_internet, solo_internet=a.solo_internet, ohem=a.ohem, dice=a.dice, curriculum=a.curriculum, sovra=a.sovra, sovra_stop=a.sovra_stop, epoche=a.epoche, epoca_migliore=best[1], val_miou=best[0], init=info["init"], n_train=len(tr), n_val=len(va),
                n_prova=len(te), split=sp, storia=storia, minuti=round((time.time() - t0) / 60, 1),
                pesi_classi=[round(float(v), 3) for v in wcl], fattori_deboli_finali=[round(float(v), 3) for v in fd], forza_deboli=a.forza_deboli,
                esempi_train={int(i): dict(px=int(px[i]), immagini=sum(1 for r in tr if str(i) in r["pixel"])) for i in range(NC)})

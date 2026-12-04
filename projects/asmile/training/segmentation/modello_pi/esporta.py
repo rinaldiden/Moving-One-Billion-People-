@@ -107,7 +107,8 @@ def main():
     import onnxruntime as ort
     from onnxruntime.quantization import quantize_static, CalibrationDataReader, QuantType, QuantFormat
     from onnxruntime.quantization.shape_inference import quant_pre_process
-    ck = sys.argv[1]; n_cal = int(sys.argv[2]) if len(sys.argv) > 2 else 300
+    ck = sys.argv[1]; n_cal = int(sys.argv[2]) if len(sys.argv) > 2 else 101   # 03/12: 300 senza lotti = RAM a rischio (vedi quantizza.py)
+    n_cal -= 1 - n_cal % 2                    # dispari: ORT 1.21 da errore se l ultimo lotto da 2 resta vuoto
     sd = torch.load(ck, map_location="cpu", weights_only=False)
     w, h, nc, rete = sd["w"], sd["h"], sd["nc"], sd["rete"]
     net = RETI[rete](nc); net.load_state_dict(sd["modello"]); net.eval()
@@ -144,7 +145,8 @@ def main():
     int8 = os.path.join(OUTD, nome + "_int8.onnx")
     # argmax/resize finali e l'ingresso grigio restano in float (sono poche operazioni)
     quantize_static(pre, int8, R(), quant_format=QuantFormat.QDQ, per_channel=True, activation_type=QuantType.QUInt8,
-                    weight_type=QuantType.QInt8, op_types_to_quantize=["Conv", "Add", "Mul", "AveragePool", "GlobalAveragePool", "Concat"])
+                    weight_type=QuantType.QInt8, op_types_to_quantize=["Conv", "Add", "Mul", "AveragePool", "GlobalAveragePool", "Concat"],
+                    extra_options={"CalibMaxIntermediateOutputs": 2})   # a lotti: RAM limitata (n_cal dispari)
     os.remove(pre)
     s8 = ort.InferenceSession(int8, so, providers=["CPUExecutionProvider"])
     agree = []
@@ -169,7 +171,8 @@ def main():
                mb_fp32=round(os.path.getsize(fp32) / 1e6, 1), mb_int8=round(os.path.getsize(int8) / 1e6, 1),
                ms_mac_cpu_2thread_fp32=tempo(s32), ms_mac_cpu_2thread_int8=tempo(s8), n_calib=n_cal,
                nota="tempi del Mac M4 Pro, NON del Pi: la misura vera e' sul Pi 5 (taskset 2 core, 3 min a regime caldo)")
-    rep.update(esporta_hailo(net, nome, w, h, tr))
+    if not os.environ.get("ASMILE_NO_HAILO"):       # round4: i candidati non riscrivono calib_hailo/ (200 MB, disco stretto)
+        rep.update(esporta_hailo(net, nome, w, h, tr))
     json.dump(rep, open(os.path.join(OUTD, nome + "_export.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in rep.items() if not k.startswith("per_classe")}, indent=1))
 

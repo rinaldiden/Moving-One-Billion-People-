@@ -1,0 +1,2517 @@
+{
+ "_nota": "Corridoio di Asmile v5 (video) + regole di oggi, rigiocati sulle sessioni di PROVA (mai viste in allenamento). Nessun parametro della policy toccato; la previsione v5 e' quella dell'ultimo passo gia' calcolato (solo passato). 'vero' = oracolo col percorso poi fatto da Daniele (non realizzabile, e' il massimo). Una frenata vera PERSA e' peggio di tante frenate in piu'.",
+ "fonti": {
+  "registro": {
+   "bordo": {
+    "session_20261203_171330": {
+     "frenate_daniele": 11,
+     "prese": 8,
+     "episodi_in_moto": 25,
+     "emergenze": 25,
+     "in_piu": 20,
+     "in_piu_al_minuto": 5.22,
+     "secondi_frena": 106.5,
+     "campioni": 5534,
+     "campioni_senza_v5_recente": 0,
+     "minuti_in_moto": 3.8,
+     "frenate_in_piu": [
+      {
+       "video": "06:27.2",
+       "t": 5015.87,
+       "durata_s": 1.0,
+       "motivo": "statico_basso nel corridoio a 2.66 m < spazio emergenza 8.02",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "06:32.7",
+       "t": 5021.34,
+       "durata_s": 8.1,
+       "motivo": "statico_alto nel corridoio a 6.98 m < spazio emergenza 9.39",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:43.3",
+       "t": 5031.94,
+       "durata_s": 10.1,
+       "motivo": "statico_alto nel corridoio a 5.25 m < spazio emergenza 11.64",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:58.7",
+       "t": 5047.41,
+       "durata_s": 1.5,
+       "motivo": "statico_basso nel corridoio a 2.73 m < spazio emergenza 4.02",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "07:06.5",
+       "t": 5055.21,
+       "durata_s": 12.7,
+       "motivo": "statico_alto nel corridoio a 8.96 m < spazio emergenza 11.23",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:20.1",
+       "t": 5068.81,
+       "durata_s": 17.5,
+       "motivo": "statico_alto nel corridoio a 2.68 m < spazio emergenza 3.11",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:39.3",
+       "t": 5087.94,
+       "durata_s": 5.5,
+       "motivo": "statico_alto nel corridoio a 3.70 m < spazio emergenza 10.29",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:45.3",
+       "t": 5094.01,
+       "durata_s": 1.3,
+       "motivo": "vulnerabile nel corridoio a 9.52 m < spazio emergenza 9.58",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:49.0",
+       "t": 5097.68,
+       "durata_s": 7.9,
+       "motivo": "veicolo nel corridoio a 11.32 m < spazio emergenza 12.29",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "08:21.3",
+       "t": 5130.01,
+       "durata_s": 1.5,
+       "motivo": "statico_alto nel corridoio a 9.39 m < spazio emergenza 9.77",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "08:29.6",
+       "t": 5138.28,
+       "durata_s": 2.1,
+       "motivo": "statico_basso nel corridoio a 3.50 m < spazio emergenza 11.18",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "08:37.3",
+       "t": 5145.94,
+       "durata_s": 1.3,
+       "motivo": "statico_basso nel corridoio a 3.75 m < spazio emergenza 10.17",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "08:56.5",
+       "t": 5165.15,
+       "durata_s": 3.1,
+       "motivo": "statico_alto nel corridoio a 7.57 m < spazio emergenza 7.63",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:01.1",
+       "t": 5169.74,
+       "durata_s": 2.6,
+       "motivo": "vulnerabile nel corridoio a 9.75 m < spazio frenata 13.93",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:05.1",
+       "t": 5173.81,
+       "durata_s": 2.5,
+       "motivo": "veicolo nel corridoio a 11.11 m < spazio frenata 14.41",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "09:12.3",
+       "t": 5180.94,
+       "durata_s": 2.3,
+       "motivo": "statico_alto nel corridoio a 9.21 m < spazio frenata 10.08",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:18.2",
+       "t": 5186.88,
+       "durata_s": 7.9,
+       "motivo": "vulnerabile nel corridoio a 11.00 m < spazio frenata 12.42",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:33.8",
+       "t": 5202.48,
+       "durata_s": 2.7,
+       "motivo": "veicolo nel corridoio a 7.34 m < spazio emergenza 22.34",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "09:39.8",
+       "t": 5208.48,
+       "durata_s": 1.5,
+       "motivo": "statico_basso nel corridoio a 3.18 m < spazio frenata 3.26",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "09:42.3",
+       "t": 5210.95,
+       "durata_s": 6.5,
+       "motivo": "veicolo nel corridoio a 4.17 m < spazio emergenza 4.87",
+       "categoria": "veicolo"
+      }
+     ]
+    },
+    "session_20261203_173452": {
+     "frenate_daniele": 12,
+     "prese": 8,
+     "episodi_in_moto": 36,
+     "emergenze": 30,
+     "in_piu": 28,
+     "in_piu_al_minuto": 5.19,
+     "secondi_frena": 126.3,
+     "campioni": 3267,
+     "campioni_senza_v5_recente": 0,
+     "minuti_in_moto": 5.4,
+     "frenate_in_piu": [
+      {
+       "video": "00:10.8",
+       "t": 5921.01,
+       "durata_s": 0.9,
+       "motivo": "statico_alto nel corridoio a 4.98 m < spazio emergenza 6.65",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "00:17.3",
+       "t": 5927.54,
+       "durata_s": 1.4,
+       "motivo": "veicolo nel corridoio a 4.09 m < spazio emergenza 11.23",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:27.6",
+       "t": 5937.88,
+       "durata_s": 6.0,
+       "motivo": "tengo EMERGENZA (veicolo taglia la traiettoria fra 2.0 s)",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:35.2",
+       "t": 5945.48,
+       "durata_s": 1.3,
+       "motivo": "statico_alto nel corridoio a 2.54 m < spazio emergenza 8.86",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "00:49.2",
+       "t": 5959.41,
+       "durata_s": 1.1,
+       "motivo": "statico_basso nel corridoio a 3.72 m < spazio emergenza 9.66",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "00:52.8",
+       "t": 5963.01,
+       "durata_s": 2.3,
+       "motivo": "veicolo nel corridoio a 11.50 m < spazio frenata 14.94",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:00.3",
+       "t": 5970.55,
+       "durata_s": 2.1,
+       "motivo": "veicolo nel corridoio a 9.14 m < spazio emergenza 10.37",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:04.4",
+       "t": 5974.61,
+       "durata_s": 2.5,
+       "motivo": "statico_basso nel corridoio a 4.25 m < spazio emergenza 10.41",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "01:17.3",
+       "t": 5987.55,
+       "durata_s": 0.9,
+       "motivo": "veicolo nel corridoio a 3.72 m < spazio emergenza 10.77",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:39.6",
+       "t": 6009.81,
+       "durata_s": 5.7,
+       "motivo": "veicolo taglia la traiettoria fra 1.9 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:46.7",
+       "t": 6016.95,
+       "durata_s": 1.3,
+       "motivo": "statico_alto nel corridoio a 3.38 m < spazio emergenza 3.71",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "01:49.4",
+       "t": 6019.61,
+       "durata_s": 15.8,
+       "motivo": "vulnerabile nel corridoio a 5.61 m < spazio emergenza 6.65",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "02:08.1",
+       "t": 6038.35,
+       "durata_s": 1.9,
+       "motivo": "tengo EMERGENZA (angolo_cieco)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:12.8",
+       "t": 6043.01,
+       "durata_s": 0.0,
+       "motivo": "vulnerabile nel corridoio a 5.26 m < spazio frenata 6.02",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "02:14.0",
+       "t": 6044.21,
+       "durata_s": 0.2,
+       "motivo": "veicolo nel corridoio a 3.59 m < spazio frenata 5.53",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:14.9",
+       "t": 6045.08,
+       "durata_s": 3.5,
+       "motivo": "veicolo nel corridoio a 2.87 m < spazio frenata 5.53",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:19.1",
+       "t": 6049.28,
+       "durata_s": 1.9,
+       "motivo": "statico_basso nel corridoio a 4.86 m < spazio emergenza 5.16",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "02:25.8",
+       "t": 6056.01,
+       "durata_s": 2.5,
+       "motivo": "veicolo nel corridoio a 8.97 m < spazio frenata 11.55",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:45.7",
+       "t": 6075.95,
+       "durata_s": 2.0,
+       "motivo": "veicolo taglia la traiettoria fra 1.9 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:59.8",
+       "t": 6090.01,
+       "durata_s": 7.9,
+       "motivo": "vulnerabile nel corridoio a 8.84 m < spazio frenata 10.23",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:11.5",
+       "t": 6101.75,
+       "durata_s": 0.9,
+       "motivo": "veicolo taglia la traiettoria fra 1.3 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "03:22.7",
+       "t": 6112.88,
+       "durata_s": 8.4,
+       "motivo": "statico_basso nel corridoio a 3.63 m < spazio emergenza 3.96",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "04:13.8",
+       "t": 6164.02,
+       "durata_s": 0.0,
+       "motivo": "tengo STOP (libero)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:15.5",
+       "t": 6165.68,
+       "durata_s": 8.0,
+       "motivo": "statico_alto nel corridoio a 4.60 m < spazio frenata 4.60",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:28.2",
+       "t": 6178.41,
+       "durata_s": 20.1,
+       "motivo": "statico_alto nel corridoio a 3.51 m < spazio emergenza 6.33",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:54.7",
+       "t": 6204.95,
+       "durata_s": 1.8,
+       "motivo": "tengo EMERGENZA (angolo_cieco)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:57.9",
+       "t": 6208.08,
+       "durata_s": 1.7,
+       "motivo": "statico_alto nel corridoio a 5.63 m < spazio emergenza 5.64",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "05:09.8",
+       "t": 6220.02,
+       "durata_s": 0.8,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": "statico_alto"
+      }
+     ]
+    }
+   },
+   "v5": {
+    "session_20261203_171330": {
+     "frenate_daniele": 11,
+     "prese": 8,
+     "episodi_in_moto": 24,
+     "emergenze": 23,
+     "in_piu": 20,
+     "in_piu_al_minuto": 5.22,
+     "secondi_frena": 102.3,
+     "campioni": 5534,
+     "campioni_senza_v5_recente": 3268,
+     "minuti_in_moto": 3.8,
+     "frenate_in_piu": [
+      {
+       "video": "06:26.9",
+       "t": 5015.61,
+       "durata_s": 2.1,
+       "motivo": "statico_alto nel corridoio a 4.06 m < spazio emergenza 8.13",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:32.5",
+       "t": 5021.21,
+       "durata_s": 4.2,
+       "motivo": "statico_alto nel corridoio a 9.11 m < spazio emergenza 9.20",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:37.9",
+       "t": 5026.54,
+       "durata_s": 2.9,
+       "motivo": "statico_alto nel corridoio a 7.06 m < spazio emergenza 8.42",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:43.3",
+       "t": 5031.94,
+       "durata_s": 9.8,
+       "motivo": "statico_alto nel corridoio a 5.25 m < spazio emergenza 11.64",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:58.7",
+       "t": 5047.41,
+       "durata_s": 1.5,
+       "motivo": "statico_basso nel corridoio a 2.73 m < spazio emergenza 4.02",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "07:06.7",
+       "t": 5055.41,
+       "durata_s": 12.4,
+       "motivo": "statico_alto nel corridoio a 8.89 m < spazio emergenza 11.14",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:20.6",
+       "t": 5069.28,
+       "durata_s": 17.3,
+       "motivo": "statico_alto nel corridoio a 0.94 m < spazio emergenza 3.58",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:38.5",
+       "t": 5087.14,
+       "durata_s": 5.3,
+       "motivo": "statico_alto nel corridoio a 5.99 m < spazio emergenza 9.89",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:45.3",
+       "t": 5094.01,
+       "durata_s": 1.3,
+       "motivo": "vulnerabile nel corridoio a 9.52 m < spazio emergenza 9.58",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:49.4",
+       "t": 5098.08,
+       "durata_s": 9.1,
+       "motivo": "veicolo nel corridoio a 11.40 m < spazio emergenza 12.46",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "08:29.6",
+       "t": 5138.28,
+       "durata_s": 2.1,
+       "motivo": "statico_basso nel corridoio a 3.50 m < spazio emergenza 11.18",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "08:37.3",
+       "t": 5145.94,
+       "durata_s": 1.3,
+       "motivo": "statico_basso nel corridoio a 3.75 m < spazio emergenza 10.17",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "08:57.0",
+       "t": 5165.68,
+       "durata_s": 2.6,
+       "motivo": "statico_alto nel corridoio a 4.96 m < spazio emergenza 7.70",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:00.7",
+       "t": 5169.35,
+       "durata_s": 3.0,
+       "motivo": "vulnerabile nel corridoio a 10.54 m < spazio emergenza 19.75",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:05.4",
+       "t": 5174.08,
+       "durata_s": 2.2,
+       "motivo": "statico_alto nel corridoio a 9.19 m < spazio frenata 10.08",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:13.6",
+       "t": 5182.28,
+       "durata_s": 0.9,
+       "motivo": "vulnerabile taglia la traiettoria fra 0.8 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:18.2",
+       "t": 5186.88,
+       "durata_s": 7.9,
+       "motivo": "vulnerabile nel corridoio a 11.00 m < spazio frenata 12.42",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:34.1",
+       "t": 5202.81,
+       "durata_s": 3.1,
+       "motivo": "veicolo nel corridoio a 6.84 m < spazio emergenza 7.68",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "09:40.0",
+       "t": 5208.68,
+       "durata_s": 0.9,
+       "motivo": "statico_alto nel corridoio a 3.17 m < spazio frenata 3.52",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:42.3",
+       "t": 5210.95,
+       "durata_s": 6.5,
+       "motivo": "veicolo nel corridoio a 4.17 m < spazio emergenza 4.87",
+       "categoria": "veicolo"
+      }
+     ]
+    },
+    "session_20261203_173452": {
+     "frenate_daniele": 12,
+     "prese": 8,
+     "episodi_in_moto": 36,
+     "emergenze": 29,
+     "in_piu": 27,
+     "in_piu_al_minuto": 5.0,
+     "secondi_frena": 119.9,
+     "campioni": 3267,
+     "campioni_senza_v5_recente": 70,
+     "minuti_in_moto": 5.4,
+     "frenate_in_piu": [
+      {
+       "video": "00:09.4",
+       "t": 5919.68,
+       "durata_s": 0.9,
+       "motivo": "veicolo nel corridoio a 10.04 m < spazio emergenza 14.31",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:17.3",
+       "t": 5927.54,
+       "durata_s": 1.4,
+       "motivo": "veicolo nel corridoio a 4.09 m < spazio emergenza 11.23",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:28.9",
+       "t": 5939.15,
+       "durata_s": 4.7,
+       "motivo": "veicolo nel corridoio a 3.88 m < spazio emergenza 4.34",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:35.2",
+       "t": 5945.48,
+       "durata_s": 1.3,
+       "motivo": "statico_alto nel corridoio a 2.54 m < spazio emergenza 8.86",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "00:49.2",
+       "t": 5959.41,
+       "durata_s": 1.1,
+       "motivo": "statico_basso nel corridoio a 3.72 m < spazio emergenza 9.66",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "00:60.0",
+       "t": 5970.21,
+       "durata_s": 2.5,
+       "motivo": "veicolo nel corridoio a 9.92 m < spazio emergenza 10.45",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:04.4",
+       "t": 5974.61,
+       "durata_s": 2.5,
+       "motivo": "statico_basso nel corridoio a 4.25 m < spazio emergenza 10.41",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "01:40.4",
+       "t": 6010.61,
+       "durata_s": 5.1,
+       "motivo": "veicolo taglia la traiettoria fra 0.7 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:46.7",
+       "t": 6016.95,
+       "durata_s": 1.3,
+       "motivo": "statico_alto nel corridoio a 3.38 m < spazio emergenza 3.71",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "01:49.4",
+       "t": 6019.61,
+       "durata_s": 2.5,
+       "motivo": "vulnerabile nel corridoio a 5.61 m < spazio emergenza 6.65",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "01:53.2",
+       "t": 6023.48,
+       "durata_s": 11.9,
+       "motivo": "veicolo nel corridoio a 6.62 m < spazio emergenza 10.71",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:08.1",
+       "t": 6038.35,
+       "durata_s": 1.9,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": null
+      },
+      {
+       "video": "02:12.8",
+       "t": 6043.01,
+       "durata_s": 0.0,
+       "motivo": "vulnerabile nel corridoio a 5.26 m < spazio frenata 5.56",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "02:14.0",
+       "t": 6044.21,
+       "durata_s": 0.2,
+       "motivo": "veicolo nel corridoio a 3.59 m < spazio frenata 5.53",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:14.9",
+       "t": 6045.08,
+       "durata_s": 3.5,
+       "motivo": "veicolo nel corridoio a 2.87 m < spazio emergenza 4.82",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:19.1",
+       "t": 6049.28,
+       "durata_s": 1.9,
+       "motivo": "statico_basso nel corridoio a 4.86 m < spazio emergenza 5.16",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "02:25.8",
+       "t": 6056.01,
+       "durata_s": 3.9,
+       "motivo": "veicolo nel corridoio a 8.97 m < spazio frenata 11.55",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:45.7",
+       "t": 6075.95,
+       "durata_s": 2.0,
+       "motivo": "veicolo taglia la traiettoria fra 1.9 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:58.5",
+       "t": 6088.75,
+       "durata_s": 9.2,
+       "motivo": "veicolo taglia la traiettoria fra 1.8 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "03:11.5",
+       "t": 6101.75,
+       "durata_s": 0.9,
+       "motivo": "veicolo taglia la traiettoria fra 1.3 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "03:21.2",
+       "t": 6111.41,
+       "durata_s": 0.9,
+       "motivo": "statico_alto nel corridoio a 3.24 m < spazio frenata 3.47",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "03:23.5",
+       "t": 6113.75,
+       "durata_s": 7.5,
+       "motivo": "statico_alto nel corridoio a 4.43 m < spazio emergenza 5.19",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:13.8",
+       "t": 6164.02,
+       "durata_s": 0.0,
+       "motivo": "tengo STOP (libero)",
+       "categoria": null
+      },
+      {
+       "video": "04:15.5",
+       "t": 6165.68,
+       "durata_s": 8.0,
+       "motivo": "statico_alto nel corridoio a 4.60 m < spazio frenata 4.60",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:28.2",
+       "t": 6178.41,
+       "durata_s": 17.6,
+       "motivo": "statico_alto nel corridoio a 3.51 m < spazio emergenza 6.33",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:54.7",
+       "t": 6204.95,
+       "durata_s": 1.8,
+       "motivo": "tengo EMERGENZA (angolo_cieco)",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "05:09.8",
+       "t": 6220.02,
+       "durata_s": 0.8,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": "statico_alto"
+      }
+     ]
+    }
+   },
+   "vero": {
+    "session_20261203_171330": {
+     "frenate_daniele": 11,
+     "prese": 8,
+     "episodi_in_moto": 23,
+     "emergenze": 22,
+     "in_piu": 19,
+     "in_piu_al_minuto": 4.96,
+     "secondi_frena": 99.3,
+     "campioni": 5534,
+     "campioni_senza_v5_recente": 3268,
+     "minuti_in_moto": 3.8,
+     "frenate_in_piu": [
+      {
+       "video": "06:26.9",
+       "t": 5015.61,
+       "durata_s": 2.1,
+       "motivo": "statico_alto nel corridoio a 4.06 m < spazio emergenza 8.13",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:32.7",
+       "t": 5021.34,
+       "durata_s": 8.1,
+       "motivo": "statico_alto nel corridoio a 6.98 m < spazio emergenza 9.39",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:42.4",
+       "t": 5031.07,
+       "durata_s": 11.7,
+       "motivo": "statico_alto nel corridoio a 6.28 m < spazio emergenza 10.77",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:58.7",
+       "t": 5047.41,
+       "durata_s": 1.5,
+       "motivo": "statico_basso nel corridoio a 2.73 m < spazio emergenza 4.02",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "07:07.9",
+       "t": 5056.54,
+       "durata_s": 11.4,
+       "motivo": "statico_alto nel corridoio a 9.07 m < spazio emergenza 11.60",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:21.0",
+       "t": 5069.68,
+       "durata_s": 16.9,
+       "motivo": "veicolo taglia la traiettoria fra 1.4 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "07:38.5",
+       "t": 5087.14,
+       "durata_s": 5.3,
+       "motivo": "statico_alto nel corridoio a 5.99 m < spazio emergenza 9.89",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:45.3",
+       "t": 5094.01,
+       "durata_s": 2.2,
+       "motivo": "veicolo nel corridoio a 9.52 m < spazio emergenza 9.58",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "07:48.3",
+       "t": 5096.94,
+       "durata_s": 8.7,
+       "motivo": "veicolo nel corridoio a 11.43 m < spazio emergenza 11.99",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "08:29.6",
+       "t": 5138.28,
+       "durata_s": 2.1,
+       "motivo": "statico_basso nel corridoio a 3.50 m < spazio emergenza 11.18",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "08:37.3",
+       "t": 5145.94,
+       "durata_s": 1.3,
+       "motivo": "statico_basso nel corridoio a 3.75 m < spazio emergenza 10.17",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "08:56.7",
+       "t": 5165.35,
+       "durata_s": 2.9,
+       "motivo": "statico_alto nel corridoio a 6.16 m < spazio emergenza 7.67",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:00.9",
+       "t": 5169.61,
+       "durata_s": 2.7,
+       "motivo": "vulnerabile nel corridoio a 10.49 m < spazio emergenza 12.04",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:05.9",
+       "t": 5174.61,
+       "durata_s": 1.7,
+       "motivo": "veicolo taglia la traiettoria fra 1.8 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "09:13.5",
+       "t": 5182.21,
+       "durata_s": 1.0,
+       "motivo": "vulnerabile taglia la traiettoria fra 0.8 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:18.2",
+       "t": 5186.88,
+       "durata_s": 3.0,
+       "motivo": "vulnerabile nel corridoio a 11.00 m < spazio frenata 12.42",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:33.8",
+       "t": 5202.48,
+       "durata_s": 0.9,
+       "motivo": "veicolo taglia la traiettoria fra 1.6 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "09:40.3",
+       "t": 5209.01,
+       "durata_s": 1.3,
+       "motivo": "statico_basso nel corridoio a 2.76 m < spazio emergenza 3.14",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "09:42.7",
+       "t": 5211.35,
+       "durata_s": 6.1,
+       "motivo": "veicolo nel corridoio a 3.03 m < spazio emergenza 5.52",
+       "categoria": "veicolo"
+      }
+     ]
+    },
+    "session_20261203_173452": {
+     "frenate_daniele": 12,
+     "prese": 8,
+     "episodi_in_moto": 34,
+     "emergenze": 26,
+     "in_piu": 27,
+     "in_piu_al_minuto": 5.0,
+     "secondi_frena": 124.2,
+     "campioni": 3267,
+     "campioni_senza_v5_recente": 132,
+     "minuti_in_moto": 5.4,
+     "frenate_in_piu": [
+      {
+       "video": "00:17.0",
+       "t": 5927.28,
+       "durata_s": 1.7,
+       "motivo": "veicolo nel corridoio a 4.87 m < spazio emergenza 10.98",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:29.2",
+       "t": 5939.48,
+       "durata_s": 4.5,
+       "motivo": "veicolo taglia la traiettoria fra 1.3 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:35.2",
+       "t": 5945.48,
+       "durata_s": 1.3,
+       "motivo": "statico_alto nel corridoio a 2.54 m < spazio emergenza 8.86",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "00:49.2",
+       "t": 5959.41,
+       "durata_s": 1.1,
+       "motivo": "statico_basso nel corridoio a 3.72 m < spazio emergenza 9.66",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "01:00.5",
+       "t": 5970.74,
+       "durata_s": 2.0,
+       "motivo": "veicolo taglia la traiettoria fra 1.9 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:04.4",
+       "t": 5974.61,
+       "durata_s": 2.5,
+       "motivo": "statico_basso nel corridoio a 4.25 m < spazio emergenza 10.41",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "01:11.2",
+       "t": 5981.48,
+       "durata_s": 1.1,
+       "motivo": "veicolo taglia la traiettoria fra 0.7 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:17.3",
+       "t": 5987.55,
+       "durata_s": 2.1,
+       "motivo": "veicolo taglia la traiettoria fra 0.9 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:41.8",
+       "t": 6012.01,
+       "durata_s": 5.9,
+       "motivo": "statico_alto nel corridoio a 5.93 m < spazio emergenza 6.30",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "01:49.4",
+       "t": 6019.61,
+       "durata_s": 2.5,
+       "motivo": "vulnerabile nel corridoio a 5.61 m < spazio emergenza 6.65",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "01:52.8",
+       "t": 6023.01,
+       "durata_s": 10.9,
+       "motivo": "veicolo nel corridoio a 9.80 m < spazio frenata 12.96",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:08.1",
+       "t": 6038.35,
+       "durata_s": 1.6,
+       "motivo": "tengo EMERGENZA (fermo davanti a veicolo a 2.81 m: tengo)",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:11.5",
+       "t": 6041.75,
+       "durata_s": 0.9,
+       "motivo": "vulnerabile taglia la traiettoria fra 1.4 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "02:16.1",
+       "t": 6046.35,
+       "durata_s": 4.9,
+       "motivo": "vulnerabile taglia la traiettoria fra 0.7 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "02:26.0",
+       "t": 6056.21,
+       "durata_s": 2.3,
+       "motivo": "statico_basso nel corridoio a 5.98 m < spazio emergenza 6.85",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "02:32.3",
+       "t": 6062.48,
+       "durata_s": 0.9,
+       "motivo": "veicolo taglia la traiettoria fra 2.0 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:37.3",
+       "t": 6067.55,
+       "durata_s": 1.3,
+       "motivo": "statico_alto nel corridoio a 6.13 m < spazio emergenza 7.99",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:44.2",
+       "t": 6074.41,
+       "durata_s": 0.9,
+       "motivo": "veicolo taglia la traiettoria fra 2.0 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:45.7",
+       "t": 6075.95,
+       "durata_s": 2.0,
+       "motivo": "veicolo taglia la traiettoria fra 1.9 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:58.4",
+       "t": 6088.61,
+       "durata_s": 9.9,
+       "motivo": "veicolo taglia la traiettoria fra 1.8 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "03:13.7",
+       "t": 6103.88,
+       "durata_s": 1.1,
+       "motivo": "vulnerabile nel corridoio a 9.12 m < spazio emergenza 12.69",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:24.9",
+       "t": 6115.15,
+       "durata_s": 7.2,
+       "motivo": "statico_alto nel corridoio a 2.63 m < spazio emergenza 6.07",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:15.5",
+       "t": 6165.68,
+       "durata_s": 8.0,
+       "motivo": "statico_alto nel corridoio a 4.60 m < spazio frenata 4.60",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:28.2",
+       "t": 6178.41,
+       "durata_s": 17.6,
+       "motivo": "statico_alto nel corridoio a 3.51 m < spazio emergenza 6.33",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:54.7",
+       "t": 6204.95,
+       "durata_s": 1.8,
+       "motivo": "tengo EMERGENZA (angolo_cieco)",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "05:09.8",
+       "t": 6220.02,
+       "durata_s": 0.8,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "05:16.8",
+       "t": 6227.02,
+       "durata_s": 3.5,
+       "motivo": "statico_alto nel corridoio a 2.91 m < spazio frenata 3.19",
+       "categoria": "statico_alto"
+      }
+     ]
+    }
+   }
+  },
+  "bordo_asmile": {
+   "bordo": {
+    "session_20261203_171330": {
+     "frenate_daniele": 11,
+     "prese": 7,
+     "episodi_in_moto": 25,
+     "emergenze": 25,
+     "in_piu": 19,
+     "in_piu_al_minuto": 4.96,
+     "secondi_frena": 88.2,
+     "campioni": 1150,
+     "campioni_senza_v5_recente": 0,
+     "minuti_in_moto": 3.8,
+     "frenate_in_piu": [
+      {
+       "video": "06:25.8",
+       "t": 5014.47,
+       "durata_s": 0.8,
+       "motivo": "statico_basso nel corridoio a 3.61 m < spazio emergenza 7.91",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "06:32.8",
+       "t": 5021.48,
+       "durata_s": 1.6,
+       "motivo": "vulnerabile taglia la traiettoria fra 2.0 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "06:36.2",
+       "t": 5024.88,
+       "durata_s": 3.6,
+       "motivo": "statico_alto nel corridoio a 8.36 m < spazio emergenza 8.86",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:43.4",
+       "t": 5032.07,
+       "durata_s": 2.4,
+       "motivo": "statico_alto nel corridoio a 5.65 m < spazio emergenza 11.69",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:46.8",
+       "t": 5035.48,
+       "durata_s": 2.6,
+       "motivo": "statico_alto nel corridoio a 7.58 m < spazio emergenza 13.95",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:08.8",
+       "t": 5057.48,
+       "durata_s": 3.8,
+       "motivo": "statico_alto nel corridoio a 11.87 m < spazio emergenza 12.25",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:19.8",
+       "t": 5068.48,
+       "durata_s": 1.4,
+       "motivo": "vulnerabile nel corridoio a 2.44 m < spazio emergenza 3.82",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:22.4",
+       "t": 5071.08,
+       "durata_s": 9.8,
+       "motivo": "vulnerabile nel corridoio a 6.95 m < spazio emergenza 7.05",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:34.4",
+       "t": 5083.08,
+       "durata_s": 2.4,
+       "motivo": "vulnerabile nel corridoio a 6.88 m < spazio frenata 10.47",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:37.8",
+       "t": 5086.48,
+       "durata_s": 6.2,
+       "motivo": "statico_alto nel corridoio a 10.14 m < spazio frenata 10.42",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:48.6",
+       "t": 5097.28,
+       "durata_s": 6.8,
+       "motivo": "vulnerabile nel corridoio a 12.08 m < spazio emergenza 12.43",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "08:05.8",
+       "t": 5114.48,
+       "durata_s": 1.0,
+       "motivo": "veicolo nel corridoio a 2.42 m < spazio emergenza 4.90",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "08:55.8",
+       "t": 5164.48,
+       "durata_s": 4.0,
+       "motivo": "statico_alto nel corridoio a 8.77 m < spazio emergenza 8.85",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:00.4",
+       "t": 5169.08,
+       "durata_s": 2.4,
+       "motivo": "vulnerabile nel corridoio a 12.23 m < spazio emergenza 14.97",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:05.0",
+       "t": 5173.68,
+       "durata_s": 5.4,
+       "motivo": "statico_alto nel corridoio a 5.87 m < spazio emergenza 8.93",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:11.2",
+       "t": 5179.88,
+       "durata_s": 3.8,
+       "motivo": "statico_alto nel corridoio a 9.66 m < spazio frenata 10.38",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:18.6",
+       "t": 5187.28,
+       "durata_s": 1.4,
+       "motivo": "vulnerabile nel corridoio a 9.18 m < spazio emergenza 38.29",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:32.6",
+       "t": 5201.28,
+       "durata_s": 6.2,
+       "motivo": "statico_alto nel corridoio a 1.43 m < spazio emergenza 2.77",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:40.0",
+       "t": 5208.68,
+       "durata_s": 7.0,
+       "motivo": "statico_alto nel corridoio a 1.48 m < spazio emergenza 3.08",
+       "categoria": "statico_alto"
+      }
+     ]
+    },
+    "session_20261203_173452": {
+     "frenate_daniele": 12,
+     "prese": 8,
+     "episodi_in_moto": 37,
+     "emergenze": 29,
+     "in_piu": 32,
+     "in_piu_al_minuto": 5.93,
+     "secondi_frena": 87.4,
+     "campioni": 1620,
+     "campioni_senza_v5_recente": 0,
+     "minuti_in_moto": 5.4,
+     "frenate_in_piu": [
+      {
+       "video": "00:10.8",
+       "t": 5921.01,
+       "durata_s": 1.2,
+       "motivo": "veicolo taglia la traiettoria fra 1.7 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:14.2",
+       "t": 5924.41,
+       "durata_s": 1.0,
+       "motivo": "veicolo nel corridoio a 7.11 m < spazio emergenza 8.92",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:17.6",
+       "t": 5927.81,
+       "durata_s": 2.6,
+       "motivo": "veicolo taglia la traiettoria fra 1.6 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:28.2",
+       "t": 5938.41,
+       "durata_s": 2.0,
+       "motivo": "veicolo nel corridoio a 3.10 m < spazio emergenza 3.62",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:30.8",
+       "t": 5941.01,
+       "durata_s": 3.4,
+       "motivo": "veicolo nel corridoio a 5.94 m < spazio emergenza 8.09",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:34.8",
+       "t": 5945.01,
+       "durata_s": 0.8,
+       "motivo": "statico_basso nel corridoio a 8.91 m < spazio emergenza 9.23",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "01:00.4",
+       "t": 5970.61,
+       "durata_s": 1.2,
+       "motivo": "veicolo taglia la traiettoria fra 1.8 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:42.0",
+       "t": 6012.21,
+       "durata_s": 3.2,
+       "motivo": "statico_alto nel corridoio a 5.71 m < spazio frenata 6.13",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "01:47.8",
+       "t": 6018.01,
+       "durata_s": 1.6,
+       "motivo": "statico_alto nel corridoio a 0.65 m < spazio emergenza 4.30",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "01:50.0",
+       "t": 6020.21,
+       "durata_s": 10.4,
+       "motivo": "vulnerabile nel corridoio a 7.25 m < spazio emergenza 7.52",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "02:07.4",
+       "t": 6037.61,
+       "durata_s": 0.0,
+       "motivo": "veicolo nel corridoio a 0.59 m < spazio emergenza 2.34",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:08.2",
+       "t": 6038.41,
+       "durata_s": 0.2,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:12.2",
+       "t": 6042.41,
+       "durata_s": 0.6,
+       "motivo": "veicolo nel corridoio a 5.43 m < spazio frenata 6.68",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:14.0",
+       "t": 6044.21,
+       "durata_s": 0.2,
+       "motivo": "veicolo nel corridoio a 3.83 m < spazio emergenza 4.39",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:15.0",
+       "t": 6045.21,
+       "durata_s": 2.6,
+       "motivo": "tengo EMERGENZA (veicolo nel corridoio a 2.81 m < spazio frenata 5.62)",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:27.2",
+       "t": 6057.41,
+       "durata_s": 1.4,
+       "motivo": "statico_alto nel corridoio a 0.84 m < spazio emergenza 7.25",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:32.8",
+       "t": 6063.01,
+       "durata_s": 1.8,
+       "motivo": "veicolo taglia la traiettoria fra 1.4 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:41.6",
+       "t": 6071.81,
+       "durata_s": 1.0,
+       "motivo": "veicolo taglia la traiettoria fra 2.0 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:44.8",
+       "t": 6075.01,
+       "durata_s": 1.6,
+       "motivo": "veicolo taglia la traiettoria fra 1.5 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:48.0",
+       "t": 6078.21,
+       "durata_s": 0.8,
+       "motivo": "veicolo taglia la traiettoria fra 1.6 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "03:00.6",
+       "t": 6090.81,
+       "durata_s": 2.4,
+       "motivo": "vulnerabile nel corridoio a 7.73 m < spazio frenata 8.52",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:03.6",
+       "t": 6093.81,
+       "durata_s": 3.4,
+       "motivo": "veicolo nel corridoio a 3.10 m < spazio emergenza 3.83",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "03:22.6",
+       "t": 6112.81,
+       "durata_s": 0.8,
+       "motivo": "statico_alto nel corridoio a 3.73 m < spazio emergenza 3.80",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "03:24.2",
+       "t": 6114.41,
+       "durata_s": 0.8,
+       "motivo": "vulnerabile taglia la traiettoria fra 1.0 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:25.6",
+       "t": 6115.81,
+       "durata_s": 0.8,
+       "motivo": "statico_alto nel corridoio a 7.36 m < spazio frenata 7.41",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:19.6",
+       "t": 6169.81,
+       "durata_s": 1.2,
+       "motivo": "statico_alto nel corridoio a 5.41 m < spazio emergenza 6.55",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:30.6",
+       "t": 6180.81,
+       "durata_s": 0.8,
+       "motivo": "statico_alto nel corridoio a 4.15 m < spazio emergenza 6.55",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:36.8",
+       "t": 6187.02,
+       "durata_s": 5.8,
+       "motivo": "statico_alto nel corridoio a 5.69 m < spazio emergenza 7.29",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:43.2",
+       "t": 6193.41,
+       "durata_s": 1.6,
+       "motivo": "statico_alto nel corridoio a 2.01 m < spazio emergenza 5.54",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:56.2",
+       "t": 6206.41,
+       "durata_s": 1.6,
+       "motivo": "statico_alto nel corridoio a 4.11 m < spazio emergenza 4.28",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "05:09.8",
+       "t": 6220.02,
+       "durata_s": 1.0,
+       "motivo": "tengo EMERGENZA (statico_alto nel corridoio a 2.59 m < spazio frenata 2.86)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "05:17.4",
+       "t": 6227.62,
+       "durata_s": 3.0,
+       "motivo": "veicolo nel corridoio a 4.05 m < spazio emergenza 6.63",
+       "categoria": "veicolo"
+      }
+     ]
+    }
+   },
+   "v5": {
+    "session_20261203_171330": {
+     "frenate_daniele": 11,
+     "prese": 8,
+     "episodi_in_moto": 26,
+     "emergenze": 24,
+     "in_piu": 19,
+     "in_piu_al_minuto": 4.96,
+     "secondi_frena": 79.6,
+     "campioni": 1150,
+     "campioni_senza_v5_recente": 0,
+     "minuti_in_moto": 3.8,
+     "frenate_in_piu": [
+      {
+       "video": "06:25.8",
+       "t": 5014.47,
+       "durata_s": 0.8,
+       "motivo": "statico_basso nel corridoio a 3.61 m < spazio emergenza 7.91",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "06:32.8",
+       "t": 5021.48,
+       "durata_s": 1.6,
+       "motivo": "vulnerabile taglia la traiettoria fra 2.0 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "06:38.2",
+       "t": 5026.88,
+       "durata_s": 1.8,
+       "motivo": "statico_alto nel corridoio a 8.24 m < spazio emergenza 8.92",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:42.4",
+       "t": 5031.07,
+       "durata_s": 3.4,
+       "motivo": "statico_alto nel corridoio a 2.83 m < spazio emergenza 11.05",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:47.4",
+       "t": 5036.07,
+       "durata_s": 2.0,
+       "motivo": "statico_alto nel corridoio a 11.14 m < spazio emergenza 13.25",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:09.4",
+       "t": 5058.07,
+       "durata_s": 2.6,
+       "motivo": "statico_alto nel corridoio a 9.67 m < spazio emergenza 12.92",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:20.2",
+       "t": 5068.88,
+       "durata_s": 1.0,
+       "motivo": "vulnerabile taglia la traiettoria fra 1.2 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:22.4",
+       "t": 5071.08,
+       "durata_s": 10.4,
+       "motivo": "vulnerabile nel corridoio a 6.51 m < spazio emergenza 8.40",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:34.4",
+       "t": 5083.08,
+       "durata_s": 3.0,
+       "motivo": "vulnerabile nel corridoio a 6.88 m < spazio frenata 10.47",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:38.2",
+       "t": 5086.88,
+       "durata_s": 4.0,
+       "motivo": "statico_alto nel corridoio a 8.95 m < spazio emergenza 9.57",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:49.4",
+       "t": 5098.08,
+       "durata_s": 6.0,
+       "motivo": "veicolo nel corridoio a 12.15 m < spazio emergenza 12.62",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "08:22.0",
+       "t": 5130.68,
+       "durata_s": 0.8,
+       "motivo": "veicolo nel corridoio a 9.38 m < spazio emergenza 15.67",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "08:55.6",
+       "t": 5164.28,
+       "durata_s": 4.2,
+       "motivo": "statico_alto nel corridoio a 8.98 m < spazio frenata 9.18",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:00.4",
+       "t": 5169.08,
+       "durata_s": 2.4,
+       "motivo": "vulnerabile nel corridoio a 12.20 m < spazio emergenza 15.33",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:05.0",
+       "t": 5173.68,
+       "durata_s": 7.8,
+       "motivo": "statico_alto nel corridoio a 3.92 m < spazio emergenza 8.93",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:18.6",
+       "t": 5187.28,
+       "durata_s": 1.8,
+       "motivo": "vulnerabile nel corridoio a 9.18 m < spazio emergenza 38.67",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:34.4",
+       "t": 5203.08,
+       "durata_s": 4.4,
+       "motivo": "veicolo nel corridoio a 8.79 m < spazio emergenza 12.02",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "09:40.0",
+       "t": 5208.68,
+       "durata_s": 3.6,
+       "motivo": "statico_alto nel corridoio a 1.48 m < spazio emergenza 3.08",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:44.6",
+       "t": 5213.28,
+       "durata_s": 2.4,
+       "motivo": "vulnerabile nel corridoio a 7.67 m < spazio frenata 10.80",
+       "categoria": "vulnerabile"
+      }
+     ]
+    },
+    "session_20261203_173452": {
+     "frenate_daniele": 12,
+     "prese": 9,
+     "episodi_in_moto": 32,
+     "emergenze": 26,
+     "in_piu": 26,
+     "in_piu_al_minuto": 4.81,
+     "secondi_frena": 72.6,
+     "campioni": 1620,
+     "campioni_senza_v5_recente": 0,
+     "minuti_in_moto": 5.4,
+     "frenate_in_piu": [
+      {
+       "video": "00:17.4",
+       "t": 5927.61,
+       "durata_s": 2.8,
+       "motivo": "veicolo taglia la traiettoria fra 2.0 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:28.4",
+       "t": 5938.61,
+       "durata_s": 1.6,
+       "motivo": "veicolo nel corridoio a 8.22 m < spazio emergenza 12.24",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:32.4",
+       "t": 5942.61,
+       "durata_s": 1.8,
+       "motivo": "veicolo taglia la traiettoria fra 1.5 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:00.4",
+       "t": 5970.61,
+       "durata_s": 1.2,
+       "motivo": "veicolo taglia la traiettoria fra 1.8 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:42.4",
+       "t": 6012.61,
+       "durata_s": 2.6,
+       "motivo": "statico_alto nel corridoio a 5.89 m < spazio frenata 6.33",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "01:47.8",
+       "t": 6018.01,
+       "durata_s": 1.6,
+       "motivo": "statico_alto nel corridoio a 0.65 m < spazio emergenza 4.30",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "01:51.8",
+       "t": 6022.01,
+       "durata_s": 9.0,
+       "motivo": "veicolo nel corridoio a 8.83 m < spazio emergenza 9.22",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:07.4",
+       "t": 6037.61,
+       "durata_s": 0.0,
+       "motivo": "veicolo nel corridoio a 0.59 m < spazio emergenza 2.34",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:08.2",
+       "t": 6038.41,
+       "durata_s": 0.2,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:11.6",
+       "t": 6041.81,
+       "durata_s": 1.2,
+       "motivo": "veicolo nel corridoio a 6.16 m < spazio emergenza 6.31",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:14.0",
+       "t": 6044.21,
+       "durata_s": 0.2,
+       "motivo": "veicolo nel corridoio a 3.70 m < spazio emergenza 3.77",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:15.0",
+       "t": 6045.21,
+       "durata_s": 2.6,
+       "motivo": "tengo EMERGENZA (fermo davanti a statico_alto a 2.94 m: tengo)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:27.2",
+       "t": 6057.41,
+       "durata_s": 1.0,
+       "motivo": "statico_alto nel corridoio a 0.84 m < spazio emergenza 7.25",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:32.8",
+       "t": 6063.01,
+       "durata_s": 1.8,
+       "motivo": "veicolo taglia la traiettoria fra 2.0 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:41.6",
+       "t": 6071.81,
+       "durata_s": 1.2,
+       "motivo": "veicolo taglia la traiettoria fra 2.0 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:45.0",
+       "t": 6075.21,
+       "durata_s": 2.2,
+       "motivo": "veicolo taglia la traiettoria fra 1.4 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:48.0",
+       "t": 6078.21,
+       "durata_s": 0.8,
+       "motivo": "veicolo taglia la traiettoria fra 1.6 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:60.0",
+       "t": 6090.21,
+       "durata_s": 2.8,
+       "motivo": "vulnerabile nel corridoio a 8.83 m < spazio frenata 9.60",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:04.0",
+       "t": 6094.21,
+       "durata_s": 2.6,
+       "motivo": "statico_alto nel corridoio a 2.40 m < spazio emergenza 3.76",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "03:24.2",
+       "t": 6114.41,
+       "durata_s": 0.8,
+       "motivo": "vulnerabile taglia la traiettoria fra 1.0 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "04:20.2",
+       "t": 6170.41,
+       "durata_s": 0.8,
+       "motivo": "statico_alto nel corridoio a 3.38 m < spazio emergenza 5.91",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:39.8",
+       "t": 6190.02,
+       "durata_s": 2.8,
+       "motivo": "statico_alto nel corridoio a 2.69 m < spazio emergenza 6.29",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:43.2",
+       "t": 6193.41,
+       "durata_s": 1.8,
+       "motivo": "statico_alto nel corridoio a 2.01 m < spazio emergenza 5.54",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:56.4",
+       "t": 6206.61,
+       "durata_s": 1.4,
+       "motivo": "vulnerabile nel corridoio a 3.82 m < spazio emergenza 5.71",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "05:09.8",
+       "t": 6220.02,
+       "durata_s": 0.8,
+       "motivo": "statico_alto nel corridoio a 1.64 m < spazio emergenza 2.46",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "05:17.4",
+       "t": 6227.62,
+       "durata_s": 3.0,
+       "motivo": "veicolo nel corridoio a 4.05 m < spazio emergenza 10.03",
+       "categoria": "veicolo"
+      }
+     ]
+    }
+   },
+   "vero": {
+    "session_20261203_171330": {
+     "frenate_daniele": 11,
+     "prese": 7,
+     "episodi_in_moto": 22,
+     "emergenze": 18,
+     "in_piu": 16,
+     "in_piu_al_minuto": 4.17,
+     "secondi_frena": 72.0,
+     "campioni": 1150,
+     "campioni_senza_v5_recente": 0,
+     "minuti_in_moto": 3.8,
+     "frenate_in_piu": [
+      {
+       "video": "06:25.8",
+       "t": 5014.47,
+       "durata_s": 0.8,
+       "motivo": "statico_basso nel corridoio a 3.61 m < spazio emergenza 7.91",
+       "categoria": "statico_basso"
+      },
+      {
+       "video": "06:32.8",
+       "t": 5021.48,
+       "durata_s": 1.6,
+       "motivo": "vulnerabile taglia la traiettoria fra 2.0 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "06:38.2",
+       "t": 5026.88,
+       "durata_s": 1.8,
+       "motivo": "statico_alto nel corridoio a 9.43 m < spazio frenata 9.81",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "06:41.0",
+       "t": 5029.68,
+       "durata_s": 9.0,
+       "motivo": "statico_alto nel corridoio a 11.41 m < spazio frenata 11.58",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:08.8",
+       "t": 5057.48,
+       "durata_s": 2.8,
+       "motivo": "statico_alto nel corridoio a 11.80 m < spazio emergenza 12.25",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "07:22.4",
+       "t": 5071.08,
+       "durata_s": 10.4,
+       "motivo": "vulnerabile nel corridoio a 6.93 m < spazio emergenza 7.07",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:34.2",
+       "t": 5082.88,
+       "durata_s": 3.2,
+       "motivo": "vulnerabile nel corridoio a 6.91 m < spazio frenata 10.82",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:39.8",
+       "t": 5088.48,
+       "durata_s": 2.4,
+       "motivo": "vulnerabile taglia la traiettoria fra 2.0 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "07:45.2",
+       "t": 5093.88,
+       "durata_s": 10.2,
+       "motivo": "vulnerabile nel corridoio a 12.19 m < spazio frenata 14.54",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "08:05.8",
+       "t": 5114.48,
+       "durata_s": 0.8,
+       "motivo": "veicolo nel corridoio a 2.42 m < spazio emergenza 4.90",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "08:55.8",
+       "t": 5164.48,
+       "durata_s": 4.0,
+       "motivo": "statico_alto nel corridoio a 8.48 m < spazio emergenza 8.85",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "09:00.4",
+       "t": 5169.08,
+       "durata_s": 2.4,
+       "motivo": "vulnerabile nel corridoio a 12.23 m < spazio emergenza 14.97",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:11.0",
+       "t": 5179.68,
+       "durata_s": 1.8,
+       "motivo": "vulnerabile nel corridoio a 12.15 m < spazio emergenza 13.80",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:18.6",
+       "t": 5187.28,
+       "durata_s": 1.6,
+       "motivo": "vulnerabile nel corridoio a 8.81 m < spazio emergenza 44.50",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:42.0",
+       "t": 5210.68,
+       "durata_s": 1.2,
+       "motivo": "vulnerabile taglia la traiettoria fra 1.6 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "09:44.6",
+       "t": 5213.28,
+       "durata_s": 2.4,
+       "motivo": "vulnerabile nel corridoio a 7.65 m < spazio frenata 10.80",
+       "categoria": "vulnerabile"
+      }
+     ]
+    },
+    "session_20261203_173452": {
+     "frenate_daniele": 12,
+     "prese": 9,
+     "episodi_in_moto": 27,
+     "emergenze": 25,
+     "in_piu": 20,
+     "in_piu_al_minuto": 3.7,
+     "secondi_frena": 71.4,
+     "campioni": 1620,
+     "campioni_senza_v5_recente": 0,
+     "minuti_in_moto": 5.4,
+     "frenate_in_piu": [
+      {
+       "video": "00:17.6",
+       "t": 5927.81,
+       "durata_s": 2.6,
+       "motivo": "veicolo nel corridoio a 8.71 m < spazio emergenza 11.08",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "00:28.2",
+       "t": 5938.41,
+       "durata_s": 1.8,
+       "motivo": "veicolo nel corridoio a 3.10 m < spazio emergenza 3.62",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:34.0",
+       "t": 6004.21,
+       "durata_s": 1.6,
+       "motivo": "tengo EMERGENZA (fermo davanti a statico_alto a 3.33 m: tengo)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "01:39.2",
+       "t": 6009.41,
+       "durata_s": 1.2,
+       "motivo": "veicolo nel corridoio a 8.62 m < spazio emergenza 11.60",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "01:48.0",
+       "t": 6018.21,
+       "durata_s": 13.0,
+       "motivo": "statico_alto nel corridoio a 0.58 m < spazio emergenza 4.19",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:07.4",
+       "t": 6037.61,
+       "durata_s": 0.0,
+       "motivo": "veicolo nel corridoio a 0.59 m < spazio emergenza 2.34",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:08.2",
+       "t": 6038.41,
+       "durata_s": 0.4,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:16.4",
+       "t": 6046.61,
+       "durata_s": 4.2,
+       "motivo": "veicolo nel corridoio a 1.67 m < spazio emergenza 3.97",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:27.2",
+       "t": 6057.41,
+       "durata_s": 1.0,
+       "motivo": "statico_alto nel corridoio a 0.84 m < spazio emergenza 7.25",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "02:32.0",
+       "t": 6062.21,
+       "durata_s": 2.6,
+       "motivo": "veicolo taglia la traiettoria fra 2.0 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:45.0",
+       "t": 6075.21,
+       "durata_s": 2.2,
+       "motivo": "veicolo taglia la traiettoria fra 1.3 s",
+       "categoria": "veicolo"
+      },
+      {
+       "video": "02:59.2",
+       "t": 6089.41,
+       "durata_s": 0.8,
+       "motivo": "vulnerabile nel corridoio a 10.29 m < spazio emergenza 11.48",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:04.2",
+       "t": 6094.41,
+       "durata_s": 2.8,
+       "motivo": "vulnerabile taglia la traiettoria fra 0.9 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:13.2",
+       "t": 6103.41,
+       "durata_s": 0.8,
+       "motivo": "vulnerabile nel corridoio a 10.18 m < spazio emergenza 27.32",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:24.2",
+       "t": 6114.41,
+       "durata_s": 0.8,
+       "motivo": "vulnerabile taglia la traiettoria fra 1.0 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "03:31.6",
+       "t": 6121.81,
+       "durata_s": 1.2,
+       "motivo": "statico_alto nel corridoio a 3.09 m < spazio emergenza 8.27",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:38.2",
+       "t": 6188.41,
+       "durata_s": 4.4,
+       "motivo": "statico_alto nel corridoio a 7.25 m < spazio frenata 7.27",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:43.2",
+       "t": 6193.41,
+       "durata_s": 1.8,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": "statico_alto"
+      },
+      {
+       "video": "04:56.4",
+       "t": 6206.61,
+       "durata_s": 1.4,
+       "motivo": "vulnerabile taglia la traiettoria fra 1.5 s",
+       "categoria": "vulnerabile"
+      },
+      {
+       "video": "05:09.8",
+       "t": 6220.02,
+       "durata_s": 0.6,
+       "motivo": "tengo EMERGENZA (libero)",
+       "categoria": null
+      }
+     ]
+    }
+   }
+  }
+ },
+ "pericolosi": [],
+ "frenate_catena_di_bordo": [
+  {
+   "sessione": "session_20261203_171330",
+   "video": "05:52.9",
+   "v0_kmh": 3.11,
+   "causa_maestro": "nessuna",
+   "causa_da": "vlm_bassa",
+   "presa_v5": false,
+   "presa_corridoio_bordo": false,
+   "diagnosi": "PERSA: nessuna causa visibile (Daniele rallenta: nessuna regola deve frenare)",
+   "asmile_vedeva": "niente nel corridoio",
+   "stati": []
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "06:51.4",
+   "v0_kmh": 16.26,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per ostacolo a 4.22 m (tengo EMERGENZA (libero))",
+   "asmile_vedeva": "bici FUORI dal corridoio (a lato) a 10.4 m; vetro dentro a 0.6 m",
+   "stati": [
+    "EMERGENZA",
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "07:13.0",
+   "v0_kmh": 15.16,
+   "causa_maestro": "stretto",
+   "causa_da": "maestro_oggetti_stereo",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per ostacolo a 6.5 m (statico_alto nel corridoio a 6.50 m < spazio emergenza 12.24)",
+   "asmile_vedeva": "niente nel corridoio",
+   "stati": [
+    "EMERGENZA",
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "07:29.1",
+   "v0_kmh": 11.97,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per persona a 8.34 m (vulnerabile nel corridoio a 8.34 m < spazio emergenza 8.77)",
+   "asmile_vedeva": "stop visto (cartello) a 11.3 m; bici DENTRO il corridoio a 7.0 m; ostacolo dentro a 0.7 m",
+   "stati": [
+    "EMERGENZA"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "07:57.9",
+   "v0_kmh": 12.32,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": false,
+   "diagnosi": "presa: STOP per bici a 13.32 m (bici nel corridoio a 13.32 m < spazio frenata 14.79)",
+   "asmile_vedeva": "stop visto (linea) a 4.3 m; persona DENTRO il corridoio a 11.8 m; ostacolo dentro a 13.3 m",
+   "stati": [
+    "NORMALE",
+    "STOP"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "08:47.7",
+   "v0_kmh": 13.08,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": false,
+   "presa_corridoio_bordo": false,
+   "diagnosi": "PERSA: stop visto ma la policy non frena ancora (troppo lontano o gia' piano)",
+   "asmile_vedeva": "stop visto (linea) a 8.6 m",
+   "stati": [
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "09:20.6",
+   "v0_kmh": 10.29,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per persona a 9.47 m (vulnerabile nel corridoio a 9.47 m < spazio emergenza 27.35)",
+   "asmile_vedeva": "persona FUORI dal corridoio (a lato) a 5.8 m; ostacolo dentro a 12.0 m",
+   "stati": [
+    "EMERGENZA",
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "09:36.5",
+   "v0_kmh": 7.52,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per veicolo a 8.26 m (veicolo nel corridoio a 8.26 m < spazio emergenza 10.10)",
+   "asmile_vedeva": "veicolo DENTRO il corridoio a 4.9 m; ostacolo dentro a 4.8 m",
+   "stati": [
+    "EMERGENZA"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "09:51.4",
+   "v0_kmh": 9.52,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": false,
+   "presa_corridoio_bordo": false,
+   "diagnosi": "PERSA: STOP NON VISTO dalla segmentazione di Asmile",
+   "asmile_vedeva": "niente nel corridoio",
+   "stati": [
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "09:56.8",
+   "v0_kmh": 4.71,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per ? a ? m (tengo EMERGENZA (libero))",
+   "asmile_vedeva": "vetro dentro a 1.3 m",
+   "stati": [
+    "EMERGENZA"
+   ]
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "video": "09:59.9",
+   "v0_kmh": 3.75,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per ostacolo a 1.62 m (statico_alto nel corridoio a 1.62 m < spazio emergenza 2.60)",
+   "asmile_vedeva": "persona DENTRO il corridoio a 1.6 m; vetro dentro a 0.6 m",
+   "stati": [
+    "EMERGENZA"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "00:21.7",
+   "v0_kmh": 12.5,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: STOP per ? a ? m (tengo STOP (libero))",
+   "asmile_vedeva": "niente nel corridoio",
+   "stati": [
+    "NORMALE",
+    "STOP"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "01:23.4",
+   "v0_kmh": 11.81,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: STOP per persona a 11.95 m (vulnerabile nel corridoio a 11.95 m < spazio frenata 16.25)",
+   "asmile_vedeva": "persona DENTRO il corridoio a 11.9 m",
+   "stati": [
+    "CAUTO",
+    "NORMALE",
+    "STOP"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "01:28.6",
+   "v0_kmh": 8.45,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per veicolo a 8.46 m (tengo EMERGENZA (libero))",
+   "asmile_vedeva": "stop visto (linea) a 2.9 m; veicolo DENTRO il corridoio a 7.8 m; ostacolo dentro a 10.1 m",
+   "stati": [
+    "EMERGENZA",
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "01:44.7",
+   "v0_kmh": 7.29,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per vetro a 4.97 m (statico_alto nel corridoio a 4.97 m < spazio emergenza 5.45)",
+   "asmile_vedeva": "persona DENTRO il corridoio a 6.0 m; ostacolo dentro a 0.6 m",
+   "stati": [
+    "CAUTO",
+    "EMERGENZA"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "01:55.9",
+   "v0_kmh": 9.22,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per ostacolo a 3.59 m (tengo EMERGENZA (angolo_cieco))",
+   "asmile_vedeva": "veicolo DENTRO il corridoio a 4.6 m",
+   "stati": [
+    "EMERGENZA"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "02:02.0",
+   "v0_kmh": 6.63,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: STOP per bici a 4.42 m (bici taglia la traiettoria fra 1.9 s)",
+   "asmile_vedeva": "veicolo DENTRO il corridoio a 4.0 m; ostacolo dentro a 12.1 m",
+   "stati": [
+    "CAUTO",
+    "NORMALE",
+    "STOP"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "03:17.3",
+   "v0_kmh": 7.77,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "presa_v5": false,
+   "presa_corridoio_bordo": false,
+   "diagnosi": "PERSA: oggetto visto ma FUORI dal corridoio previsto",
+   "asmile_vedeva": "stop visto (linea) a 5.8 m; veicolo FUORI dal corridoio (a lato) a 12.2 m",
+   "stati": [
+    "CAUTO",
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "03:38.5",
+   "v0_kmh": 9.63,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "presa_v5": false,
+   "presa_corridoio_bordo": false,
+   "diagnosi": "PERSA: oggetto NON VISTO dalla segmentazione di Asmile (SAM 3: car a 6.55 m)",
+   "asmile_vedeva": "niente nel corridoio",
+   "stati": [
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "04:46.8",
+   "v0_kmh": 9.32,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": false,
+   "diagnosi": "presa: EMERGENZA per ostacolo a 12.98 m (tengo EMERGENZA (libero))",
+   "asmile_vedeva": "bici FUORI dal corridoio (a lato) a 8.9 m",
+   "stati": [
+    "CAUTO",
+    "EMERGENZA",
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "05:01.7",
+   "v0_kmh": 10.1,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per veicolo a 9.22 m (veicolo nel corridoio a 9.22 m < spazio emergenza 38.12)",
+   "asmile_vedeva": "bici DENTRO il corridoio a 4.3 m; ostacolo dentro a 3.1 m",
+   "stati": [
+    "EMERGENZA",
+    "NORMALE"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "05:14.1",
+   "v0_kmh": 9.11,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "presa_v5": false,
+   "presa_corridoio_bordo": false,
+   "diagnosi": "PERSA: STOP NON VISTO dalla segmentazione di Asmile",
+   "asmile_vedeva": "vetro dentro a 13.1 m",
+   "stati": [
+    "CAUTO"
+   ]
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "video": "05:19.8",
+   "v0_kmh": 4.07,
+   "causa_maestro": "stretto",
+   "causa_da": "maestro_oggetti_stereo",
+   "presa_v5": true,
+   "presa_corridoio_bordo": true,
+   "diagnosi": "presa: EMERGENZA per ostacolo a 3.68 m (tengo EMERGENZA (fermo davanti a statico_alto a 3.68 m: tengo))",
+   "asmile_vedeva": "persona DENTRO il corridoio a 0.7 m; vetro dentro a 0.6 m",
+   "stati": [
+    "EMERGENZA"
+   ]
+  }
+ ],
+ "totale": {
+  "bordo_asmile": {
+   "bordo": {
+    "frenate_daniele": 23,
+    "prese": 15,
+    "episodi_in_moto": 62,
+    "emergenze": 54,
+    "in_piu": 51,
+    "campioni": 2770,
+    "campioni_senza_v5_recente": 0,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 5.54
+   },
+   "v5": {
+    "frenate_daniele": 23,
+    "prese": 17,
+    "episodi_in_moto": 58,
+    "emergenze": 50,
+    "in_piu": 45,
+    "campioni": 2770,
+    "campioni_senza_v5_recente": 0,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 4.89
+   },
+   "vero": {
+    "frenate_daniele": 23,
+    "prese": 16,
+    "episodi_in_moto": 49,
+    "emergenze": 43,
+    "in_piu": 36,
+    "campioni": 2770,
+    "campioni_senza_v5_recente": 0,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 3.91
+   }
+  },
+  "registro": {
+   "bordo": {
+    "frenate_daniele": 23,
+    "prese": 16,
+    "episodi_in_moto": 61,
+    "emergenze": 55,
+    "in_piu": 48,
+    "campioni": 8801,
+    "campioni_senza_v5_recente": 0,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 5.22
+   },
+   "v5": {
+    "frenate_daniele": 23,
+    "prese": 16,
+    "episodi_in_moto": 60,
+    "emergenze": 52,
+    "in_piu": 47,
+    "campioni": 8801,
+    "campioni_senza_v5_recente": 3338,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 5.11
+   },
+   "vero": {
+    "frenate_daniele": 23,
+    "prese": 16,
+    "episodi_in_moto": 57,
+    "emergenze": 48,
+    "in_piu": 46,
+    "campioni": 8801,
+    "campioni_senza_v5_recente": 3400,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 5.0
+   }
+  }
+ },
+ "minuti_mac": 3.0,
+ "opzioni": {
+  "seg": "/Users/danielerinaldi/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx",
+  "tag": "r4_lr",
+  "lr": true,
+  "linea": false
+ }
+}
