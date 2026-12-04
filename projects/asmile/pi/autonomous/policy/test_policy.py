@@ -163,6 +163,84 @@ def test_fermo_in_emergenza_un_fotogramma_vuoto_non_riparte():
     assert all(s_ in ("STOP", "EMERGENZA") for s_ in st[i:]), st[i:]
 
 
+# ---------- REGOLA Daniele 04/12 (R3 generalizzata): va come noi o si allontana -> ALLERTA, nessuna azione
+def ciclista(d_di_t, x0=-0.3, x1=0.3):
+    return lambda t: [ob(d_di_t(t), x0, x1, h=1.6, classe="bicycle")]
+
+
+def test_ciclista_davanti_alla_nostra_velocita_allerta():
+    # lo raggiungiamo da 12 m (vc 1,5 m/s) e poi resta a 6 m (vc ~0): prima con max(v, vc) era STOP (spazio frenata 8,7 m)
+    out = gira(ciclista(lambda t: max(6.0, 12.0 - 1.5 * t)), lambda t: 3.0, durata=8.0)
+    assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out), [o["motivo"] for o in out if o["stato"] in ("STOP", "EMERGENZA")]
+    assert out[-1]["allerta"] and "allerta_moto_concorde" in out[-1]["ombra"]
+
+
+def test_ciclista_che_si_allontana_allerta():
+    out = gira(ciclista(lambda t: 6.0 + 0.5 * t), lambda t: 3.0, durata=5.0)
+    assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out[25:])    # dopo traccia giovane (0,5 s) + rilascio (1 s)
+    assert out[-1]["allerta"]
+
+
+def test_ciclista_che_frena_si_agisce():
+    # raggiunto da 12 m, a 6 m come noi fino a 4 s, poi si ferma di colpo: la distanza cala alla nostra velocita' -> si agisce
+    out = gira(ciclista(lambda t: max(6.0, 12.0 - 1.5 * t) if t < 4.0 else max(0.3, 6.0 - 3.0 * (t - 4.0))), lambda t: 3.0, durata=6.0)
+    assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out[:40])
+    assert any(o["stato"] in ("STOP", "EMERGENZA") for o in out[40:])
+
+
+def test_ciclista_troppo_vicino_rete():
+    # va come noi ma a 1,5 m (< gap minimo 2 m, regola del secondo 3 m a 3 m/s): rete di sicurezza -> si agisce
+    out = gira(ciclista(lambda t: 1.5), lambda t: 3.0, durata=3.0)
+    assert any(o["stato"] in ("STOP", "EMERGENZA") for o in out)
+
+
+def test_ciclista_che_viene_contro_si_agisce():
+    out = gira(ciclista(lambda t: max(0.3, 14.0 - 6.0 * t)), lambda t: 3.0, durata=2.5)
+    assert any(o["stato"] in ("STOP", "EMERGENZA") for o in out)
+
+
+def test_muro_fermo_come_prima_anche_dietro_un_ciclista():
+    # muro FERMO a 8 m che si avvicina dietro un ciclista che va come noi a 4 m: il muro non viene nascosto dal ciclista
+    out = gira(lambda t: [ob(4.0, -0.3, 0.3, h=1.6, classe="bicycle"), ob(max(0.3, 9.0 - 3.0 * t), -1.0, 1.0)],
+               lambda t: 3.0, durata=3.0)
+    assert any(o["stato"] in ("STOP", "EMERGENZA") and "statico" in o["motivo"] for o in out)
+
+
+def _ciclista_che_rallenta(a_ob):
+    # raggiunto da 12 m, a 6 m come noi (3 m/s) fino a 4 s, poi rallenta a a_ob (m/s2) fino a fermarsi
+    def d(t):
+        if t < 4.0:
+            return max(6.0, 12.0 - 1.5 * t)
+        tau = min(t - 4.0, 3.0 / a_ob)                    # lui rallenta finche' si ferma, noi restiamo a 3 m/s
+        return max(0.3, 6.0 - 0.5 * a_ob * tau * tau - 3.0 * max(0.0, t - 4.0 - 3.0 / a_ob))
+    return gira(ciclista(d), lambda t: 3.0, durata=7.0)
+
+
+def primo_intervento(out):
+    return next((o["stato"] for o in out if o["stato"] in ("STOP", "EMERGENZA")), None)
+
+
+def test_ciclista_rallenta_piano_frenata_dolce():
+    # Daniele 04/12: frenata dritta DOLCE se chi ci precede decelera poco (0,9 m/s2 >= dec_dolce 0,8)
+    out = _ciclista_che_rallenta(0.9)
+    assert all(o["stato"] in ("NORMALE", "CAUTO") for o in out[:40])
+    assert primo_intervento(out[40:]) == "STOP", [o["motivo"] for o in out[40:55]]
+
+
+def test_ciclista_inchioda_emergenza():
+    out = _ciclista_che_rallenta(3.0)
+    assert primo_intervento(out[40:]) == "EMERGENZA", [o["motivo"] for o in out[40:55]]
+
+
+def test_traccia_giovane_come_prima():
+    # v_chiusura: traccia di 0,3 s (< eta_min_s 0,5) o senza vc -> v_rel = max(v, vc), nessuna allerta
+    o = dict(d=6.0, cat="bici", vc=0.0, eta_s=0.3)
+    assert R.v_chiusura(o, 3.0, P) == (3.0, False)
+    assert R.v_chiusura(dict(o, eta_s=1.0, vc=None), 3.0, P) == (3.0, False)
+    assert R.v_chiusura(dict(o, eta_s=1.0), 3.0, P) == (0.0, True)
+    assert R.v_chiusura(dict(o, eta_s=1.0, cat="statico_alto"), 3.0, P) == (3.0, False)   # fermi: come prima
+
+
 def test_niente_sterzo():
     out = gira(lambda t: [ob(7.0 - 1.5 * t, -0.15, 0.15, h=0.15, classe=None)], lambda t: 1.5, durata=2.0)
     assert all(o["sterzo_bias_deg"] == 0.0 for o in out)

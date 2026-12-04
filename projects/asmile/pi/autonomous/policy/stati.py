@@ -21,6 +21,7 @@ Transizioni: si SALE subito; si SCENDE solo dopo permanenza_min_s E rilascio_s s
 Uscita: v_obiettivo, a_voluta (il servo lo comandano velocita' e decel, regola 25/11), rate-limited; sterzo 0.
 OMBRA di default: nessuno la esegue finche' Daniele non firma D017."""
 import math
+from collections import deque
 
 from policy import regole as R
 
@@ -37,6 +38,25 @@ class Policy:
         self.v_ob, self.a = None, 0.0
         self.t_troppo_stretto = None
         self.d_ingresso = None                     # distanza dell'ostacolo quando si e' entrati in STOP/EMERGENZA
+        self.vp_storia = {}                        # traccia -> deque[(t, velocita' propria v - vc)] (decelerazione di chi ci precede)
+
+    def decel_oggetto(self, o, t, v):
+        """04/12 Daniele: decelerazione (m/s2, + = rallenta) di un oggetto IN MOTO davanti, dalla sua velocita' propria lungo il
+        percorso vp = v - vc (traccia matura, vc misurato) su dec_finestra_s. None se non stimabile o se non va nel nostro verso."""
+        M = self.P["moto_relativo"]
+        tid, vc = o.get("traccia"), o.get("vc")
+        if tid is None or vc is None or o["cat"] not in M["categorie"] or o["eta_s"] < M["eta_min_s"]:
+            return None
+        h = self.vp_storia.setdefault(tid, deque())
+        h.append((t, v - vc))
+        while h and h[0][0] < t - M["dec_finestra_s"]:
+            h.popleft()
+        if len(h) < 4 or h[-1][0] - h[0][0] < 0.5 * M["dec_finestra_s"] or max(q[1] for q in h) < 0.5:
+            return None                            # troppo pochi campioni, o fermo / ci viene contro: logica di sempre
+        t0 = h[0][0]; n = len(h)
+        mt = sum(q[0] - t0 for q in h) / n; mv = sum(q[1] for q in h) / n
+        den = sum((q[0] - t0 - mt) ** 2 for q in h)
+        return -sum((q[0] - t0 - mt) * (q[1] - mv) for q in h) / den if den > 0 else None
 
     def conta(self, o, eta_min, v, tenere=False):
         """regola 4 + muro: confermato da eta_min; se e' FERMO anche visto da eta_min_fermo_s e in avvicinamento vero: la
@@ -67,12 +87,52 @@ class Policy:
         extra = Q["cuscinetto_extra_m"] if self.f["bassa_conf"] else 0.0
 
         crit = sc["critico"]
-        # un ostacolo FERMO si avvicina alla nostra velocita' (ruota): la vc della stereo a 16 m e' rumorosa (4,8 m/s a 3,3 m/s,
-        # banco 40 semi 02/12) e gonfiava lo spazio di frenata -> STOP troppo presto, rilascio, ripartenza
-        vr = v if (crit is None or crit["cat"].upper() in FERMI) else R.v_rel(crit, v)
-        se, sf = R.spazio(vr, pr["emergenza"], extra), R.spazio(vr, pr["frenata"], extra)
         tenere = self.stato in ("STOP", "EMERGENZA")
-        conf_e = crit is not None and self.conta(crit, K["eta_min_emergenza_s"], v, tenere)
+
+        def chiusura(o):
+            # un ostacolo FERMO si avvicina alla nostra velocita' (ruota): la vc della stereo a 16 m e' rumorosa (4,8 m/s a
+            # 3,3 m/s, banco 40 semi 02/12) e gonfiava lo spazio di frenata -> STOP troppo presto, rilascio, ripartenza.
+            # Chi si muove: REGOLA Daniele 04/12 (R3) -> R.v_chiusura (va come noi o si allontana = ALLERTA, rete gap_min)
+            if o is None or o["cat"].upper() in FERMI:
+                return v, False
+            return R.v_chiusura(o, v, P)
+
+        # 04/12: le regole di DISTANZA guardano ogni minaccia nel corridoio con la sua velocita' di chiusura, vince la piu'
+        # grave (prima solo il 'critico' = minimo d/max(v,vc): un ciclista davanti a vc~0 avrebbe nascosto un muro dietro)
+        azione, allerte = None, []
+        for o in sc["minacce"]:
+            if not o["dentro"]:
+                continue
+            vr_o, all_o = chiusura(o)
+            se_o, sf_o = R.spazio(vr_o, pr["emergenza"], extra), R.spazio(vr_o, pr["frenata"], extra)
+            p_o = None
+            if self.conta(o, K["eta_min_emergenza_s"], v, tenere) and vr_o >= P["v_min_ms"] and o["d"] < se_o:
+                p_o, m_o = "EMERGENZA", f"{o['cat']} nel corridoio a {o['d']:.2f} m < spazio emergenza {se_o:.2f}"
+            elif self.conta(o, K["eta_min_s"], v, tenere) and vr_o >= P["v_min_ms"] and o["d"] < sf_o:
+                p_o, m_o = "STOP", f"{o['cat']} nel corridoio a {o['d']:.2f} m < spazio frenata {sf_o:.2f}"
+            a_ob = self.decel_oggetto(o, t, v) if o["cat"].upper() not in FERMI else None
+            sf_v = R.spazio(v, pr["frenata"], extra)          # come se si fermasse
+            if a_ob is not None and o["d"] < sf_v and self.conta(o, K["eta_min_s"], v, tenere) and RANGO.get(p_o or "NORMALE", 0) < 3:
+                # Daniele 04/12: frenata DRITTA, dolce o emergenza in base a quanto decelera chi ci precede
+                M = P["moto_relativo"]
+                if a_ob >= M["dec_emergenza_ms2"]:
+                    p_o, m_o, vr_o = "EMERGENZA", f"{o['cat']} davanti a {o['d']:.2f} m rallenta forte ({a_ob:.1f} m/s2)", v
+                elif a_ob >= M["dec_dolce_ms2"] and p_o is None:
+                    p_o, m_o, vr_o = "STOP", f"{o['cat']} davanti a {o['d']:.2f} m rallenta ({a_ob:.1f} m/s2): frenata dolce", v
+                if p_o:
+                    se_o, sf_o = R.spazio(v, pr["emergenza"], extra), sf_v
+            if p_o is None and all_o and self.conta(o, K["eta_min_s"], v, tenere):
+                allerte.append(o)
+            if p_o and (azione is None or RANGO[p_o] > RANGO[azione[0]] or (p_o == azione[0] and o["d"] < azione[2]["d"])):
+                azione = (p_o, m_o, o, vr_o, se_o, sf_o)
+        vivi = {o.get("traccia") for o in sc["minacce"]}
+        self.vp_storia = {k: h for k, h in self.vp_storia.items() if k in vivi}
+        if azione is not None:
+            crit_d, vr, se, sf = azione[2], azione[3], azione[4], azione[5]
+        else:
+            crit_d = crit
+            vr = chiusura(crit)[0]
+            se, sf = R.spazio(vr, pr["emergenza"], extra), R.spazio(vr, pr["frenata"], extra)
         conf_f = crit is not None and self.conta(crit, K["eta_min_s"], v, tenere)
         # passaggio piu' stretto della bici (corridoio che si stringe), confermato per eta_min_fermo_s contro i fantasmi
         stretto_vero = sc["larghezza"] < 2 * C["mezzo_corridoio_m"] and not sc["cieco"]   # 04/12: corridoio 1,30 m
@@ -87,10 +147,8 @@ class Policy:
         vicini = sorted((o for o in sc["minacce"] if o["dentro"] and o["d"] < entro), key=lambda o: o["d"])
 
         prop, motivo = "NORMALE", "libero"
-        if conf_e and crit["dentro"] and vr >= P["v_min_ms"] and crit["d"] < se:
-            prop, motivo = "EMERGENZA", f"{crit['cat']} nel corridoio a {crit['d']:.2f} m < spazio emergenza {se:.2f}"
-        elif conf_f and crit["dentro"] and vr >= P["v_min_ms"] and crit["d"] < sf:
-            prop, motivo = "STOP", f"{crit['cat']} nel corridoio a {crit['d']:.2f} m < spazio frenata {sf:.2f}"
+        if azione is not None:
+            prop, motivo = azione[0], azione[1]
         elif conf_f and crit["cat"] in ("vulnerabile", "veicolo", "bici") and crit["collide"] and not crit["dentro"]:
             # regola 2: collisione prevista entro l'orizzonte (2 s) con chi si muove -> ci si ferma subito (banco 40 semi 02/12:
             # aspettando che il punto d'incontro entrasse nello spazio di frenata la persona da destra veniva urtata 6/40)
@@ -117,16 +175,24 @@ class Policy:
                 cause.append("angolo_cieco")
             if cause:
                 prop, motivo = "CAUTO", "+".join(cause)
+            elif allerte:                          # R3 Daniele 04/12: va come noi o si allontana -> allerta, nessuna azione
+                a0 = min(allerte, key=lambda o: o["d"])
+                motivo = f"allerta: {a0['cat']} a {a0['d']:.2f} m va come noi o si allontana (vc {a0['vc']:.2f} m/s)"
+        if allerte:
+            ombra.append("allerta_moto_concorde")
+            regole.append("moto_relativo")
         regole += [k for k in ("bassa_conf",) if self.f[k]]
         ombra += [k for k in ("rischio", "lontano") if self.f[k]]
 
         self._transizione(t, prop, motivo)
         if self.stato in ("STOP", "EMERGENZA"):
-            if self.d_ingresso is None and crit is not None:
-                self.d_ingresso = crit["d"]
+            if self.d_ingresso is None and crit_d is not None:
+                self.d_ingresso = crit_d["d"]
         else:
             self.d_ingresso = None
-        return self._uscita(t, dt, sc, crit, vr, se, sf, regole, ombra)
+        out = self._uscita(t, dt, sc, crit_d, vr, se, sf, regole, ombra)
+        out["allerta"] = bool(allerte)
+        return out
 
     def _transizione(self, t, prop, motivo):
         cur = self.stato

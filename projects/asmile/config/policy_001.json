@@ -38,6 +38,25 @@
   "avvicina_frazione_v": 0.3,
   "v_quasi_fermo_ms": 0.5
  },
+ "moto_relativo": {
+  "_cosa": "REGOLA Daniele 04/12 (R3 generalizzata, ogni oggetto nel corridoio): fermo e ci andiamo contro -> si agisce; ci viene contro -> si agisce; va alla nostra velocita' o si allontana -> ALLERTA senza azionare nulla. Vale per chi si muove (categorie) con traccia matura (eta_min_s) e vc misurato (vc = quanto cala la distanza, contiene la nostra velocita' e la sua). Tracce giovani e oggetti fermi: come prima (v_rel = max(v, vc)).",
+  "categorie": [
+   "vulnerabile",
+   "bici",
+   "veicolo"
+  ],
+  "eta_min_s": 0.5,
+  "_eta_min": "traccia matura: il vc della stereo su meno di 0,5 s e' rumoroso (Tracce lo stima su >=3 campioni in >=0,3 s)",
+  "soglia_allontana_ms": 0.3,
+  "_soglia_allontana": "vc <= 0,3 m/s (~1 km/h): distanza costante o che cresce = va come noi o si allontana -> ALLERTA",
+  "gap_min_m": 2.0,
+  "gap_min_s": 1.0,
+  "_gap_min": "RETE DI SICUREZZA: anche se va come noi, se la distanza scende sotto max(gap_min_m, v*gap_min_s) (regola del secondo; a 15 km/h 4,2 m) si torna alla logica di sempre con v_rel = v (come se si fermasse). Se vc sale oltre la soglia (frena o viene contro) lo spazio si calcola con vc misurato o v, il piu' prudente fra vc e la rete.",
+  "dec_dolce_ms2": 0.8,
+  "dec_emergenza_ms2": 1.5,
+  "dec_finestra_s": 0.6,
+  "_dec": "Daniele 04/12: 'priorita' a una frenata dritta, dolce o emergenza in base a quanto decelera il segmento in esame'. Oggetto IN MOTO davanti nel corridoio (traccia matura, vc misurato, va nel nostro verso): decelerazione sua = -d(v - vc)/dt su dec_finestra_s. >= dec_dolce -> FRENATA dolce; >= dec_emergenza -> EMERGENZA; solo se e' entro lo spazio di frenata calcolato come se si fermasse (v nostra). Valori iniziali dalle frenate di Daniele su #001 (training/set_manovre/manovre_001.csv, 428 frenate, 04/12): dec_picco p50 0,81 -> dolce 0,8; p90 1,55 -> emergenza 1,5. Da ricontrollare a tavolino."
+ },
  "corridoio": {
   "_cosa": "corridoio libero misurato fra 1,5 e 4 m davanti (voce 01/12). larghezza_asmile_m = sagoma; mezzo_corridoio_m = meta' del corridoio di avoid (1,30 m, Daniele 30/11).",
   "larghezza_asmile_m": 1.1,
@@ -263,5 +282,10 @@
   "durata_s": 2.0
  },
  "v_min_ms": 0.03,
- "_v_min": "REGOLA FERREA 30/11: frena per evitare la collisione da 0,1 km/h (0,03 m/s)"
+ "_v_min": "REGOLA FERREA 30/11: frena per evitare la collisione da 0,1 km/h (0,03 m/s)",
+ "ordine_azioni": {
+  "_cosa": "Daniele 04/12: PRIMA la frenata dritta (dolce o emergenza), nessuno sterzo durante la frenata; lo sterzo di evitamento viene dopo, come proposta, mai insieme. La policy oggi esce sempre con sterzo 0 (sterzo rimandato): in STOP/EMERGENZA lo sterzo resta 0 anche quando lo sterzo sara' attivo.",
+  "prima": "frenata_dritta",
+  "sterzo_durante_frenata": false
+ }
 }

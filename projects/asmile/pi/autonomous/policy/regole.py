@@ -61,6 +61,24 @@ def v_rel(o, v):
     return max(v, o.get("vc") or 0.0)
 
 
+def v_chiusura(o, v, P):
+    """REGOLA Daniele 04/12 (R3 generalizzata): velocita' con cui la distanza cala da usare per lo spazio d'arresto, e se
+    l'oggetto e' da tenere solo in ALLERTA. -> (vr, allerta).
+    Chi si muove (categorie di moto_relativo) con traccia matura e vc misurato fra 0 e la nostra v (va nel nostro verso):
+      vc <= soglia_allontana -> va come noi o si allontana: ALLERTA, vr = vc (nessuna azione dalle regole di distanza);
+      soglia < vc < v        -> lo raggiungiamo piano: vr = vc misurato.
+    RETE: sotto max(gap_min_m, v*gap_min_s) di distanza -> vr = v e niente allerta (come se si fermasse).
+    Fermi, tracce giovani, vc mancante o vc >= v (ci viene contro): come prima, vr = max(v, vc)."""
+    M = P["moto_relativo"]
+    vc = o.get("vc")
+    if o.get("cat") not in M["categorie"] or vc is None or o.get("eta_s", 0.0) < M["eta_min_s"] or vc >= v:
+        return v_rel(o, v), False
+    if o["d"] < max(M["gap_min_m"], v * M["gap_min_s"]):
+        return v, False
+    vc = max(vc, 0.0)
+    return vc, vc <= M["soglia_allontana_ms"]
+
+
 def ttc(o, v):
     vr = v_rel(o, v)
     return o["d"] / vr if (vr > 0.05 and o["d"] > 0) else math.inf
