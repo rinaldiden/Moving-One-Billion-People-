@@ -1,0 +1,60 @@
+{
+ "fonte": "training/traiettoria/traiettoria_001_*.csv",
+ "unita": "m dal bordo bici (larghezza 1,10 m)",
+ "fasce": [
+  {
+   "v_da_kmh": 4,
+   "v_a_kmh": 9,
+   "tipo": "muri",
+   "n": 162,
+   "p10": 0.2,
+   "p25": 0.62,
+   "mediana": 0.99
+  },
+  {
+   "v_da_kmh": 4,
+   "v_a_kmh": 9,
+   "tipo": "altri",
+   "n": 176,
+   "p10": -0.03,
+   "p25": 0.22,
+   "mediana": 0.61
+  },
+  {
+   "v_da_kmh": 9,
+   "v_a_kmh": 14,
+   "tipo": "muri",
+   "n": 600,
+   "p10": 0.42,
+   "p25": 0.71,
+   "mediana": 1.15
+  },
+  {
+   "v_da_kmh": 9,
+   "v_a_kmh": 14,
+   "tipo": "altri",
+   "n": 683,
+   "p10": -0.05,
+   "p25": 0.28,
+   "mediana": 0.72
+  },
+  {
+   "v_da_kmh": 14,
+   "v_a_kmh": 22,
+   "tipo": "muri",
+   "n": 131,
+   "p10": 0.51,
+   "p25": 0.69,
+   "mediana": 1.15
+  },
+  {
+   "v_da_kmh": 14,
+   "v_a_kmh": 22,
+   "tipo": "altri",
+   "n": 69,
+   "p10": 0.03,
+   "p25": 0.23,
+   "mediana": 0.6
+  }
+ ]
+}
