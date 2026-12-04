@@ -450,7 +450,13 @@ def episodi_scena(sess, sens_rel, escl_t, fatti, inv, ev_t=()):
     cap = None if sens is not None else CONF["scena_sola"]
 
     def add(sit, a, minlen, conf_fun, nota, gap=2):
-        for s0, s1 in runs_bool(a & ~esclusi, gap=gap, minlen=minlen):
+        pezzi = []
+        for r0, r1 in runs_bool(a & ~esclusi, gap=gap, minlen=minlen):
+            # 04/12 (nota dello scettico): una scena lunga (pedone vicino per 88 s) contava 1 episodio: a pezzi di EPISODIO_MAX_S
+            n_p = max(1, int((r1 - r0 + 1) // EPISODIO_MAX_S))
+            passo = (r1 - r0 + 1) / n_p
+            pezzi += [(int(r0 + k * passo), int(r0 + (k + 1) * passo) - 1 if k < n_p - 1 else r1) for k in range(n_p)]
+        for s0, s1 in pezzi:
             cf, fonte = conf_fun(s0, s1)
             ep.append(dict(situazione=sit, unita="asmile-001", sessione=sess, giorno=giorno, luce=luce,
                            t_ms=int(t0 + s0 * 1000), t_video_s=float(s0), frame=int(fr_sec[s0]), durata_s=float(s1 - s0 + 1),
@@ -513,6 +519,9 @@ def episodi_scena(sess, sens_rel, escl_t, fatti, inv, ev_t=()):
 
 
 # ----------------------------------------------------------------------------------------- aggregazione -----------------
+EPISODIO_MAX_S = 15.0
+
+
 def unisci(ep):
     """stessa situazione, stessa sessione, entro 3 s: un solo episodio (tiene la conf piu' alta; la scena corrobora Daniele)"""
     ep = sorted(ep, key=lambda e: (e["situazione"], e["sessione"], e["t_ms"] if e["t_ms"] is not None else (e["t_video_s"] or 0) * 1000, -e["conf"]))
@@ -523,8 +532,12 @@ def unisci(ep):
         for o in reversed(out[-8:]):
             if o["situazione"] != e["situazione"] or o["sessione"] != e["sessione"]:
                 continue
-            to = o["t_ms"]
+            to = o.get("_t_ultimo", o["t_ms"])   # 04/12 (nota dello scettico): si unisce entro 3 s dall'ULTIMO campione, ma un
+            if o["t_ms"] is not None and t is not None and t - o["t_ms"] > EPISODIO_MAX_S * 1000:   # episodio dura al massimo
+                continue                                                                          # EPISODIO_MAX_S (catene da 88 s)
             if t is not None and to is not None and abs(t - to) <= 3000 or (t is None and to is None and abs((e["t_video_s"] or 0) - (o["t_video_s"] or 0)) <= 3):
+                if t is not None:
+                    o["_t_ultimo"] = t
                 if e["conf"] > o["conf"]:
                     e["fonte"] = o["fonte"] + "+" + e["fonte"] if o["fonte"] != e["fonte"] else e["fonte"]
                     o.update({k: e[k] for k in ("conf", "fonte", "nota", "v_kmh") if e.get(k) is not None})
@@ -535,6 +548,8 @@ def unisci(ep):
                 break
         if not merged:
             out.append(e)
+    for o in out:
+        o.pop("_t_ultimo", None)
     return out
 
 

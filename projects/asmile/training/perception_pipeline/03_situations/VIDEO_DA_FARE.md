@@ -23,7 +23,7 @@ Attenzione ai numeri 'solidi' di persone/ostacoli/stop: vengono dalla scena (pos
 - Attenzione (riconoscimento): solo risposte di Daniele e regola candidata (la forma dell'incrocio non e' misurata). Anche se la situazione c'e' gia' nei video, oggi non la riconosciamo: va guardata insieme.
 
 ## 4. [sicurezza] BICI PEDONE GRUPPO (stato: scarsa)
-- Oggi: 4 episodi solidi in 2 sessioni e 2 giorni (+47 candidati non sicuri). Minimo: 10 episodi, 4 sessioni, 3 giorni.
+- Oggi: 4 episodi solidi in 2 sessioni e 2 giorni (+48 candidati non sicuri). Minimo: 10 episodi, 4 sessioni, 3 giorni.
 - Dove: gruppi di persone/bici ravvicinati: marciapiede stretto, uscita da scuola o bar, mercato.
 - Quanti: circa 6 passaggi, in almeno 2 posti nuovi, su 1 giorno in piu'; fra questi almeno 2 con poca luce (sera/alba).
 
@@ -39,17 +39,17 @@ Attenzione ai numeri 'solidi' di persone/ostacoli/stop: vengono dalla scena (pos
 - Quanti: circa 12 passaggi, in almeno 2 posti nuovi; fra questi almeno 3 con poca luce (sera/alba), almeno 1 a passo d'uomo (sotto 8 km/h), almeno 2 a velocita' normale (8-15 km/h).
 
 ## 7. [sicurezza] OSTACOLO FERMO (stato: scarsa)
-- Oggi: 20 episodi solidi in 6 sessioni e 5 giorni (+105 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
+- Oggi: 21 episodi solidi in 6 sessioni e 5 giorni (+104 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
 - Dove: ostacoli bassi e fermi sul percorso: paletti, fioriere, cestini, transenne, muro dritto davanti, auto ferma.
 - Quanti: circa 3 passaggi; fra questi almeno 3 con poca luce (sera/alba).
 
 ## 8. [sicurezza] PEDONE VICINO (stato: scarsa)
-- Oggi: 20 episodi solidi in 5 sessioni e 4 giorni (+110 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
+- Oggi: 20 episodi solidi in 5 sessioni e 4 giorni (+123 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
 - Dove: persone vicine in centro, a passo d'uomo e in un viale piu' veloce (fino a ~12 km/h).
 - Quanti: circa 3 passaggi; fra questi almeno 3 con poca luce (sera/alba).
 
 ## 9. [sicurezza] STOP RICHIESTO (stato: scarsa)
-- Oggi: 15 episodi solidi in 6 sessioni e 5 giorni (+122 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
+- Oggi: 15 episodi solidi in 6 sessioni e 5 giorni (+130 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
 - Dove: incrocio con stop e linea bianca dipinta: arrivarci piano e anche a ~12 km/h, fermarsi davvero.
 - Quanti: circa 3 passaggi; fra questi almeno 3 con poca luce (sera/alba).
 
@@ -69,7 +69,7 @@ Attenzione ai numeri 'solidi' di persone/ostacoli/stop: vengono dalla scena (pos
 - Quanti: circa 6 passaggi, in almeno 2 posti nuovi, su 1 giorno in piu'.
 
 ## 13. [sicurezza] ANIMALE (stato: mancante)
-- Oggi: 0 episodi solidi in 0 sessioni e 0 giorni (+3 candidati non sicuri). Minimo: 5 episodi, 3 sessioni, 2 giorni.
+- Oggi: 0 episodi solidi in 0 sessioni e 0 giorni (+5 candidati non sicuri). Minimo: 5 episodi, 3 sessioni, 2 giorni.
 - Dove: cani/gatti al guinzaglio o liberi vicino alla strada (anche solo 5 passaggi).
 - Quanti: circa 5 passaggi, in almeno 3 posti nuovi, su 2 giorni in piu'.
 
@@ -80,7 +80,7 @@ Attenzione ai numeri 'solidi' di persone/ostacoli/stop: vengono dalla scena (pos
 - Attenzione (riconoscimento): la classe c'e' ma nessuna risposta di Daniele sul comportamento. Anche se la situazione c'e' gia' nei video, oggi non la riconosciamo: va guardata insieme.
 
 ## 15. [sicurezza] CORDOLO MARCIAPIEDE (stato: scarsa)
-- Oggi: 2 episodi solidi in 1 sessioni e 1 giorni (+76 candidati non sicuri). Minimo: 10 episodi, 4 sessioni, 2 giorni.
+- Oggi: 2 episodi solidi in 1 sessioni e 1 giorni (+83 candidati non sicuri). Minimo: 10 episodi, 4 sessioni, 2 giorni.
 - Dove: cordoli e bordi del marciapiede alti vicino al percorso (aiuole, fioriere).
 - Quanti: circa 8 passaggi, in almeno 3 posti nuovi, su 1 giorno in piu'; fra questi almeno 1 di giorno.
 - Attenzione (riconoscimento): solo risposte di Daniele; nella scena manca la posizione laterale del bordo. Anche se la situazione c'e' gia' nei video, oggi non la riconosciamo: va guardata insieme.
@@ -107,16 +107,16 @@ Attenzione ai numeri 'solidi' di persone/ostacoli/stop: vengono dalla scena (pos
 - Quanti: circa 6 passaggi, in almeno 1 posti nuovi.
 
 ## 20. [base] STRADA APERTA (stato: scarsa)
-- Oggi: 11 episodi solidi in 5 sessioni e 4 giorni (+97 candidati non sicuri). Minimo: 50 episodi, 8 sessioni, 4 giorni.
+- Oggi: 11 episodi solidi in 5 sessioni e 4 giorni (+98 candidati non sicuri). Minimo: 50 episodi, 8 sessioni, 4 giorni.
 - Dove: tratti liberi senza niente: servono anche questi, per non frenare a vuoto.
 - Quanti: circa 39 passaggi, in almeno 3 posti nuovi; fra questi almeno 5 con poca luce (sera/alba).
 
 ---
 ## Situazioni gia' coperte (non serve girare)
 
-- curva: 159 episodi, 21 sessioni, 7 giorni
+- curva: 157 episodi, 21 sessioni, 7 giorni
 
 ## Da guardare con te (unknown, non sono video da fare)
 
-- 219 momenti in 21 sessioni non hanno una situazione chiara. Cause principali: nessuna regola (109); veicolo vicino, bici senza sensori agganciati (48); linea o cartello di stop visto ma la bici non si ferma (cont (33); veicolo grande e vicino davanti: fermo o in arrivo? senza di (20).
-- 2 'cose nuove' (segmenti non conosciuti) aspettano il tuo nome nel registro classi_nuove.
+- 218 momenti in 22 sessioni non hanno una situazione chiara. Cause principali: nessuna regola (108); veicolo vicino, bici senza sensori agganciati (49); linea o cartello di stop visto ma la bici non si ferma (cont (33); veicolo grande e vicino davanti: fermo o in arrivo? senza di (19).
+- 7 'cose nuove' (segmenti non conosciuti) aspettano il tuo nome nel registro classi_nuove.
