@@ -135,3 +135,5 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12 FILTRO FERMI = IMU: "basta che vedi i video con imu che si muove davvero non con imu ferma". Il moto lo dice l'IMU
   (giroscopio/accelerometro del sensor_hub o del logger), non la differenza di scena del video (persone che passano davanti a
   una bici ferma, buio). Video solo se l'IMU manca.
+
+- 04/12: encoder sterzo #001 smontato da Daniele: prima di qualsiasi azionamento sterzo si rifanno gli zeri (config/zeri_sterzo_001.json). Solo promemoria: "non fermare nulla" (avevo messo blocchi negli script, tolti).

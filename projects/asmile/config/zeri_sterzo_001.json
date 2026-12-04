@@ -1,0 +1,13 @@
+{
+  "unita": "asmile-001",
+  "zeri_da_rifare": true,
+  "motivo": "Daniele 04/12/2026: encoder sterzo smontato. Prima di QUALSIASI azionamento dello sterzo si rifanno gli zeri (centro e finecorsa).",
+  "zeri_vecchi_non_validi": {
+    "centro": 4112,
+    "finecorsa_a": 2028,
+    "finecorsa_b": 6168,
+    "data": "2026-11-13"
+  },
+  "zeri_nuovi": null,
+  "nota": "Solo promemoria: nessuno script viene bloccato (Daniele 04/12: 'non fermare nulla'). Nuovi zeri da scrivere in zeri_nuovi; poi aggiornare chi usa il centro 4112."
+}
