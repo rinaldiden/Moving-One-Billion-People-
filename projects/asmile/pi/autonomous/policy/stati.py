@@ -41,6 +41,10 @@ class Policy:
         self.d_ingresso = None                     # distanza dell'ostacolo quando si e' entrati in STOP/EMERGENZA
         self.storia = {}                           # traccia -> deque[(t, vc, classe, v)]: coerenza e decelerazione di chi precede
         self.t_rallenta = {}                       # traccia -> t da cui la stima lenta e' sopra dec_seguire (persistenza)
+        self.t_in_sf = {}                          # traccia -> t da cui un oggetto in moto e' entro lo spazio di frenata (isteresi)
+        self.d_storia = {}                         # traccia -> deque[(t, d)]: mediana della distanza per la frenata dolce
+        self.t_dec_veloce = {}                     # traccia -> t da cui la stima veloce e' sopra dec_dolce (persistenza)
+        self.coerenti = set()                      # tracce coerenti (isteresi sulla deviazione standard di vc)
         self.segui = None                          # Daniele 04/12: seguire chi ci precede (a_voluta, v_obiettivo) nello stato STOP
 
     def registra_traccia(self, o, t, v):
@@ -60,9 +64,14 @@ class Policy:
         w = M["coerenza_tenere_s"] if tenere else M["coerenza_s"]
         h = [q for q in self.storia.get(o.get("traccia"), ()) if q[0] >= t - w]
         if len(h) < M["coerenza_n"] or h[-1][0] - h[0][0] < 0.8 * w or len({q[2] for q in h}) > 1:
+            self.coerenti.discard(o.get("traccia"))
             return False
         mv = sum(q[1] for q in h) / len(h)
-        return math.sqrt(sum((q[1] - mv) ** 2 for q in h) / len(h)) <= M["coerenza_vc_std_ms"]
+        sd = math.sqrt(sum((q[1] - mv) ** 2 for q in h) / len(h))
+        tid = o.get("traccia")
+        ok = sd <= (M["coerenza_vc_std_esce_ms"] if tid in self.coerenti else M["coerenza_vc_std_ms"])   # isteresi
+        (self.coerenti.add if ok else self.coerenti.discard)(tid)
+        return ok
 
     def decel_oggetto(self, o, t, v, finestra=None):
         """04/12 Daniele: decelerazione (m/s2, + = rallenta) di un oggetto IN MOTO davanti, dalla sua velocita' propria lungo il
@@ -114,9 +123,15 @@ class Policy:
         # Daniele 04/12: "rallenta e si centra. se non ci sta si ferma": STOP solo sotto la sagoma della bici (1,10); fra 1,10 e
         # il corridoio (1,30) si rallenta e ci si centra nel varco (CAUTO 'passaggio_stretto', offset registrato)
         stretto_vero = sc["larghezza"] < C["larghezza_asmile_m"] and not sc["cieco"]
-        varco = C["larghezza_asmile_m"] <= sc["larghezza"] < 2 * C["mezzo_corridoio_m"] and not sc["cieco"]
-        self.offset_varco = round((sc.get("margine_dx", 0.0) - sc.get("margine_sx", 0.0)) / 2, 2) if varco else None
+        lv = sc.get("larghezza_varco", sc["larghezza"])
+        varco = C["larghezza_asmile_m"] <= lv < 2 * C["mezzo_corridoio_m"] and not sc["cieco"] and not stretto_vero
+        self.offset_varco = (round((sc.get("margine_dx_varco", 0.0) - sc.get("margine_sx_varco", 0.0)) / 2, 2) if varco else None)
         sag = C["larghezza_asmile_m"] / 2
+
+        def bordo_varco(o):
+            # dentro un varco 1,10-1,30 una parete FERMA conta solo se entra nella sagoma 1,10 centrata nel varco
+            return varco and o["cat"].upper() in FERMI and (o["xr1"] < self.offset_varco - sag or o["xr0"] > self.offset_varco + sag)
+        Mr = P["moto_relativo"]; ferma_mob = Mr["distanza_ferma_mobili_m"] + Mr["margine_ferma_m"]
 
         def chiusura(o):
             # un ostacolo FERMO si avvicina alla nostra velocita' (ruota): la vc della stereo a 16 m e' rumorosa (4,8 m/s a
@@ -133,30 +148,53 @@ class Policy:
             segui_o = None
             if not o["dentro"]:
                 continue
-            if varco and o["cat"].upper() in FERMI and (o["xr1"] < self.offset_varco - sag or o["xr0"] > self.offset_varco + sag):
+            if bordo_varco(o):
                 continue                             # bordo del varco: fuori dalla sagoma 1,10 centrata nel varco, non e' un ostacolo
             self.registra_traccia(o, t, v)
             vr_o, all_o = chiusura(o)
             se_o, sf_o = R.spazio(vr_o, pr["emergenza"], extra), R.spazio(vr_o, pr["frenata"], extra)
-            if o["cat"] in P["moto_relativo"]["categorie"]:   # FIRMATO Daniele 04/12: ci si ferma ad almeno 3 m da chi si muove
-                sf_o += max(0.0, P["moto_relativo"]["distanza_ferma_mobili_m"] - pr["frenata"]["c"])
+            mob_o = o["cat"] in Mr["categorie"]
+            if mob_o:                                # FIRMATO Daniele 04/12: ci si ferma ad almeno 3 m da chi si muove (obiettivo 3,3)
+                sf_o += max(0.0, ferma_mob - pr["frenata"]["c"])
+                # isteresi (redteam 04/12): entra dopo stop_mobili_conferma_s con d < spazio, tiene fino a spazio + banda
+                tid0 = o.get("traccia")
+                sf_o += v * (Mr["stop_mobili_conferma_s"] + Mr["stop_mobili_mediana_s"] / 2)   # ritardo di conferma e mediana
+                hd = self.d_storia.setdefault(tid0, deque()); hd.append((t, o["d"]))
+                while hd and hd[0][0] < t - Mr["stop_mobili_mediana_s"]:
+                    hd.popleft()
+                ds = sorted(q[1] for q in hd); d_med = ds[len(ds) // 2]
+                in_sf = d_med < sf_o
+                if in_sf:
+                    self.t_in_sf.setdefault(tid0, t)
+                else:
+                    self.t_in_sf.pop(tid0, None)
+                stop_ok = in_sf and (self.stato == "STOP" or t - self.t_in_sf[tid0] >= Mr["stop_mobili_conferma_s"])
             p_o = None
             if self.conta(o, K["eta_min_emergenza_s"], v, tenere) and vr_o >= P["v_min_ms"] and o["d"] < se_o:
                 p_o, m_o = "EMERGENZA", f"{o['cat']} nel corridoio a {o['d']:.2f} m < spazio emergenza {se_o:.2f}"
-            elif self.conta(o, K["eta_min_s"], v, tenere) and vr_o >= P["v_min_ms"] and o["d"] < sf_o:
+            elif self.conta(o, K["eta_min_s"], v, tenere) and vr_o >= P["v_min_ms"] and (stop_ok if mob_o else o["d"] < sf_o):
                 p_o, m_o = "STOP", f"{o['cat']} nel corridoio a {o['d']:.2f} m < spazio frenata {sf_o:.2f}"
             M = P["moto_relativo"]
             mobile = o["cat"] in M["categorie"]
             a_ob = self.decel_oggetto(o, t, v) if mobile else None                       # veloce: inchiodate
             a_lento = self.decel_oggetto(o, t, v, M["dec_seguire_finestra_s"]) if mobile else None
             tid = o.get("traccia")
+            vc_o = o.get("vc") or 0.0
             if a_lento is not None and a_lento >= M["dec_seguire_ms2"]:
                 self.t_rallenta.setdefault(tid, t)
             else:
                 self.t_rallenta.pop(tid, None)
+            # stima veloce: persistente e con la distanza che cala davvero (redteam 04/12: rumore 0,3 m -> falsi)
+            if a_ob is not None and a_ob >= M["dec_dolce_ms2"] and vc_o > M["dec_veloce_vc_min_ms"]:
+                self.t_dec_veloce.setdefault(tid, t)
+            else:
+                self.t_dec_veloce.pop(tid, None)
+                a_ob = None
+            if a_ob is not None and t - self.t_dec_veloce[tid] < M["dec_veloce_persistenza_s"]:
+                a_ob = None
             rallenta = (tid in self.t_rallenta and t - self.t_rallenta[tid] >= M["dec_seguire_persistenza_s"]
-                        and self.coerente(o, t, False)) or (a_ob is not None and a_ob >= M["dec_dolce_ms2"])
-            sf_v = R.spazio(v, pr["frenata"], extra) + M["distanza_ferma_mobili_m"]    # se si fermasse, 3 m dietro di lui
+                        and vc_o > M["segui_vc_min_ms"] and self.coerente(o, t, False)) or a_ob is not None
+            sf_v = R.spazio(v, pr["frenata"], extra) + ferma_mob                       # se si fermasse, 3,3 m dietro di lui
             if mobile and o["d"] < sf_v and self.conta(o, K["eta_min_s"], v, tenere) and RANGO.get(p_o or "NORMALE", 0) < 3:
                 # Daniele 04/12: frenata DRITTA, dosata su chi ci precede: inchioda -> EMERGENZA; rallenta (anche poco) -> lo SEGUIAMO
                 if a_ob is not None and a_ob >= M["dec_emergenza_ms2"]:
@@ -164,7 +202,7 @@ class Policy:
                     se_o, sf_o = R.spazio(v, pr["emergenza"], extra), sf_v
                 elif rallenta and p_o is None:
                     a_l = max(a_lento or 0.0, a_ob or 0.0, 0.05); vL = max(0.0, v - o["vc"])
-                    ferma = o["d"] + vL * vL / (2 * a_l) - M["distanza_ferma_mobili_m"] - v * pr["frenata"]["t"]
+                    ferma = o["d"] + vL * vL / (2 * a_l) - ferma_mob - v * pr["frenata"]["t"]
                     a_seg = min(pr["frenata"]["amax"], max(a_l, v * v / (2 * max(ferma, 0.1))))
                     p_o, m_o, vr_o = "STOP", f"segui {o['cat']} a {o['d']:.2f} m che rallenta ({a_l:.2f} m/s2): freno come lui ({a_seg:.2f})", v
                     se_o, sf_o = R.spazio(v, pr["emergenza"], extra), sf_v
@@ -177,6 +215,10 @@ class Policy:
         self.segui = segui_az                      # solo se l'azione che vince e' "segui" (una distanza piu' grave la scavalca)
         vivi = {o.get("traccia") for o in sc["minacce"]}
         self.t_rallenta = {k: tv for k, tv in self.t_rallenta.items() if k in vivi}
+        self.t_in_sf = {k: tv for k, tv in self.t_in_sf.items() if k in vivi}
+        self.d_storia = {k: h for k, h in self.d_storia.items() if k in vivi}
+        self.t_dec_veloce = {k: tv for k, tv in self.t_dec_veloce.items() if k in vivi}
+        self.coerenti &= vivi
         self.storia = {k: h for k, h in self.storia.items() if k in vivi}
         if azione is not None:
             crit_d, vr, se, sf = azione[2], azione[3], azione[4], azione[5]
@@ -194,7 +236,7 @@ class Policy:
         entro = K["tieni_fermo_entro_m"]
         if v < K["v_quasi_fermo_ms"]:          # quasi fermi: si tiene fin dove lo STOP era scattato (banco 02/12, sasso a 4,8 m)
             entro = max(entro, (self.d_ingresso or 0.0) + 0.5)
-        vicini = sorted((o for o in sc["minacce"] if o["dentro"] and o["d"] < entro), key=lambda o: o["d"])
+        vicini = sorted((o for o in sc["minacce"] if o["dentro"] and o["d"] < entro and not bordo_varco(o)), key=lambda o: o["d"])
 
         prop, motivo = "NORMALE", "libero"
         if azione is not None:
@@ -281,7 +323,10 @@ class Policy:
         v_ob, a = vmax, 0.0
         if st == "EMERGENZA":
             v_ob = 0.0
-            a = R.decel_per_fermarsi(vr, crit["d"], pr["emergenza"]) if crit else pr["emergenza"]["a"]
+            pe = pr["emergenza"]
+            if crit is not None and crit["cat"] in P["moto_relativo"]["categorie"]:     # anche in emergenza si punta a 3,3 m (fin dove amax basta)
+                pe = dict(pe, c=max(pe["c"], P["moto_relativo"]["distanza_ferma_mobili_m"] + P["moto_relativo"]["margine_ferma_m"]))
+            a = R.decel_per_fermarsi(vr, crit["d"], pe) if crit else pe["a"]
             if crit is not None and crit["collide"] and not crit["dentro"]:
                 a = pr["emergenza"]["amax"]                # chi taglia la strada: il punto d'incontro e' piu' vicino di d
         elif st == "STOP" and self.segui is not None:
@@ -290,8 +335,8 @@ class Policy:
         elif st == "STOP":
             v_ob = 0.0
             prof = pr["frenata"]
-            if crit is not None and crit["cat"] in P["moto_relativo"]["categorie"]:     # 3 m da chi si muove (firmato 04/12)
-                prof = dict(prof, c=max(prof["c"], P["moto_relativo"]["distanza_ferma_mobili_m"]))
+            if crit is not None and crit["cat"] in P["moto_relativo"]["categorie"]:     # 3 m da chi si muove (firmato 04/12), obiettivo 3,3
+                prof = dict(prof, c=max(prof["c"], P["moto_relativo"]["distanza_ferma_mobili_m"] + P["moto_relativo"]["margine_ferma_m"]))
             a = R.decel_per_fermarsi(vr, crit["d"], prof) if crit else prof["a"]
         elif sc["v"] > vmax + 0.1:
             a = pr["frenata"]["a"]                         # bici a pedali: oltre la v ammessa si frena dolce
