@@ -370,6 +370,8 @@ def lavora(m, prova):
     # si ricalcola quando serve dai sensori, che restano sempre sul Mac. carica.py aspetta che la sessione sia nell'inventario.
     stato["passi"]["dataset_corridoio"] = passo("dataset_corridoio", [VENV, "training/segmentation/dataset_corridoio/costruisci.py",
                                                 "--solo-nuove", "--no-logger"], prova)
+    stato["passi"]["percorso_vero"] = passo("percorso_vero", [VENV, "training/segmentation/dataset_corridoio/etichette_percorso.py",
+                                            "--sessione", sess], prova)   # etichetta col senno di poi per ogni fotogramma
     if not buio:
         # 03/12 Daniele: cose NON conosciute su TUTTA la sessione a 1 Hz (maschere e sfondo salvati da seg_teacher_student in cn_left, niente SAM 3 in piu')
         stato["passi"]["cose_nuove_1hz"] = passo("cose_nuove_1hz", [VENV, "training/set_manovre/cose_nuove.py", "--sess", sess, "--unita", unita,
