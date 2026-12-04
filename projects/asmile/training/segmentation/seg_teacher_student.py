@@ -300,6 +300,8 @@ def main():
     ap.add_argument("--out", default="asmile-loggers/_seg")
     ap.add_argument("--max-frames", type=int)
     ap.add_argument("--start", type=float, default=0, help="secondo da cui partire")
+    ap.add_argument("--video-pieno", action="store_true",
+                    help="allievo e video di controllo su tutti i fotogrammi (prima del 04/12); default solo al fotogramma etichettato")
     ap.add_argument("--hz", type=float, default=1.0,
                     help="Daniele 03/12: 1 fotogramma al secondo (i segmenti in 1 s non cambiano; era 3 Hz dal 30/11). "
                          "Vale per #001 e per tutti i logger")
@@ -329,7 +331,7 @@ def main():
     names = THINGS
 
     w, h = probe_size(video)
-    vw = cv2.VideoWriter(os.path.join(out_dir, f"seg_{a.cam}.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 15,
+    vw = cv2.VideoWriter(os.path.join(out_dir, f"seg_{a.cam}.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 15 if a.video_pieno else max(1, round(a.hz)),
                          (w + w // 2 + 150, h))
     fo = csv.writer(open(os.path.join(out_dir, f"objects_{a.cam}.csv"), "w", newline=""))
     fo.writerow(["frame", "t_ms", "track_id", "classe", "conf", "x1", "y1", "x2", "y2", "area_px"])
@@ -357,7 +359,7 @@ def main():
             import cancello_sam3
             sj = json.load(open(cancello_sam3.SOGLIE))
             if "saltati_frazione" in sj:
-                canc_inc = cancello_sam3.Cancello(cam=a.cam, soglie=sj["soglie"])
+                canc_inc = cancello_sam3.Cancello(cam=a.cam, soglie=sj["soglie"], run=sj["run"])   # il modello su cui e' tarato
         except Exception as e:
             print("cancello incertezza spento:", e, flush=True)
     cn_dir = os.path.join(out_dir, f"cn_{a.cam}")
@@ -365,7 +367,7 @@ def main():
         os.makedirs(cn_dir, exist_ok=True)
     fc = csv.writer(open(os.path.join(out_dir, f"cancello_{a.cam}.csv"), "w", newline=""))
     fc.writerow(["frame", "t_ms", "maestro", "motivo", "diff_globale", "diff_blocco", "incerto_corr", "incerto_img", "pericolo_px"])
-    rif, t_rif, righe_obj, riga_stuff, n_salt = None, -1e18, [], None, 0
+    rif, t_rif, righe_obj, riga_stuff, n_salt, n_noto = None, -1e18, [], None, 0, 0
     FERMA_GLOB, FERMA_BLOCCO, PAVIMENTO_S = 1.5, 4.0, 1.0
     for i, img in enumerate(video_frames(video, None if a.max_frames is None else start + a.max_frames)):
         if i < start:
@@ -380,7 +382,7 @@ def main():
         stuff_nuovo = False
         if fresh and not a.senza_cancello:
             g = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (160, 100), interpolation=cv2.INTER_AREA).astype(np.int16)
-            dg = db = None; motivo, mi = "primo", {}
+            dg = db = None; motivo, mi, noto = "primo", {}, False
             if rif is not None:
                 d = np.abs(g - rif); dg = float(d.mean()); db = float(d.reshape(10, 10, 16, 10).mean((1, 3)).max())
                 motivo = "scena_cambiata" if (dg >= FERMA_GLOB or db >= FERMA_BLOCCO) else None
@@ -389,10 +391,13 @@ def main():
                 if motivo == "scena_cambiata" and canc_inc is not None:
                     m_inc, mi = canc_inc.decidi(img, t_ms / 1000)
                     motivo = m_inc
+                    noto = motivo is None
             saltato = motivo is None
             fc.writerow([i, t_ms, int(not saltato), motivo or "", "" if dg is None else round(dg, 2), "" if db is None else round(db, 2),
                          round(mi.get("incerto_corr", -1), 3), round(mi.get("incerto_img", -1), 3), mi.get("pericolo_px", "")])
-            if saltato:
+            if saltato and noto:
+                n_noto += 1      # 04/12 Daniele: "le classi gia' conosciute lasciale perdere": scena che cambia ma tutta nota
+            elif saltato:        # al piccolino -> niente SAM 3 e niente righe ricopiate (la scena non e' quella di prima)
                 n_salt += 1
                 for row in righe_obj:
                     fo.writerow([i, t_ms] + row[2:])
@@ -416,6 +421,8 @@ def main():
             counts["linea_stop"] += bool(stop)
         if fresh and not saltato and stuff_nuovo and not a.senza_cn:
             salva_cose_nuove(os.path.join(cn_dir, f"f{i:06d}.npz"), i, t_ms, lab, teacher.copertura, w, h)
+        if not fresh and not a.video_pieno:
+            continue                     # 04/12: fuori dal fotogramma al secondo niente allievo ne' video (30% del tempo)
         small = cv2.resize(img, (w // 2, h // 2))
         t0 = time.time()
         rs = student.predict(small, imgsz=320, conf=0.25, device="cpu", verbose=False)[0]
@@ -465,7 +472,7 @@ def main():
     summary = dict(session=sess, cam=a.cam, frames=len(t_teach), teacher_things=teacher.kind,
                    teacher_stuff=StuffTeacher.NAME, student="yoloe-26n-seg @320 (non affinato)",
                    ms_teacher_things=ms(t_teach), ms_teacher_stuff=ms(t_stuff), ms_student_cpu_mac=ms(t_stud),
-                   frames_with_bike_part=n_ego, sam3_saltati_scena_ferma=n_salt,
+                   frames_with_bike_part=n_ego, sam3_saltati_scena_ferma=n_salt, sam3_saltati_tutto_noto=n_noto,
                    cancello="spento" if a.senza_cancello else ("scena ferma + incertezza piccolino" if canc_inc else "scena ferma"), conf_min=CONF_MIN, conf_sure=CONF_SURE,
                    detections=dict(counts.most_common()), tracks={k: len(v) for k, v in tracks.items()},
                    things=THINGS, stuff=list(STUFF))
