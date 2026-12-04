@@ -132,3 +132,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12 Daniele "elimina": 32 sessioni ferme (officina, garage al buio, soffitto) cancellate dal Mac, 37 GB; interruttore
   training/perception_pipeline/filtro_fermi.elimina acceso: da ora le ferme si cancellano da sole. "ok per il deploy" in ombra
   di corridoio 1,30 + policy moto relativo/seguire/varchi (alla prossima accensione di #001).
+- 04/12 FILTRO FERMI = IMU: "basta che vedi i video con imu che si muove davvero non con imu ferma". Il moto lo dice l'IMU
+  (giroscopio/accelerometro del sensor_hub o del logger), non la differenza di scena del video (persone che passano davanti a
+  una bici ferma, buio). Video solo se l'IMU manca.
