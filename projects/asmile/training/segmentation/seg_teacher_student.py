@@ -368,6 +368,10 @@ def main():
     fc = csv.writer(open(os.path.join(out_dir, f"cancello_{a.cam}.csv"), "w", newline=""))
     fc.writerow(["frame", "t_ms", "maestro", "motivo", "diff_globale", "diff_blocco", "incerto_corr", "incerto_img", "pericolo_px"])
     rif, t_rif, righe_obj, riga_stuff, n_salt, n_noto = None, -1e18, [], None, 0, 0
+    # 04/12: SAM 3 ha visto persona/veicolo/animale/ostacolo -> per PERICOLO_DOPO_MS niente salti "tutto noto" (sulla prova
+    # 1/1765 pericoli che Asmile non vedeva affatto: la situazione non deve sparire perche' il piccolino non la vede)
+    t_pericolo, PERICOLO_DOPO_MS = -1e18, 5000
+    GRUPPI_PERICOLO = {"persone", "veicoli", "animali", "ostacoli"}
     FERMA_GLOB, FERMA_BLOCCO, PAVIMENTO_S = 1.5, 4.0, 1.0
     for i, img in enumerate(video_frames(video, None if a.max_frames is None else start + a.max_frames)):
         if i < start:
@@ -391,6 +395,8 @@ def main():
                 if motivo == "scena_cambiata" and canc_inc is not None:
                     m_inc, mi = canc_inc.decidi(img, t_ms / 1000)
                     motivo = m_inc
+                    if motivo is None and t_ms - t_pericolo <= PERICOLO_DOPO_MS:
+                        motivo = "pericolo_recente"   # Daniele 04/12: le situazioni non si perdono, SAM 3 resta su
                     noto = motivo is None
             saltato = motivo is None
             fc.writerow([i, t_ms, int(not saltato), motivo or "", "" if dg is None else round(dg, 2), "" if db is None else round(db, 2),
@@ -437,6 +443,8 @@ def main():
                 riga = [i, t_ms, "" if tid is None else tid, names[c], round(cf, 3)] + [int(v) for v in b] + [ar]
                 fo.writerow(riga); righe_obj.append(riga)
                 counts[names[c]] += 1
+                if THINGS_GRUPPO.get(names[c]) in GRUPPI_PERICOLO:
+                    t_pericolo = t_ms
                 if tid is not None:
                     tracks[names[c]].add(tid)
 

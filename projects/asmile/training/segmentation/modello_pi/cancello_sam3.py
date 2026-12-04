@@ -199,7 +199,7 @@ def tara(run=None):
     print(json.dumps(out, indent=1))
 
 
-def tara_noti(run, non_noto=1000, q_incerto=0.9, ogni_s=5.0):
+def tara_noti(run, non_noto=1000, q_incerto=0.9, ogni_s=5.0, pericolo_px=20):
     """04/12: cancello "tutto noto". SAM 3 solo se Asmile vede >= non_noto px di classi non note, un pericolo, una linea di
     stop, o e' incerto (oltre il quantile q_incerto). Misura sulla prova/val di #001 quanti fotogrammi va a SAM 3 e quanti dei
     fotogrammi con qualcosa di non noto (per SAM 3: >= 500 px o pericolo nel corridoio) prende."""
@@ -221,7 +221,7 @@ def tara_noti(run, non_noto=1000, q_incerto=0.9, ogni_s=5.0):
         m["vero"] = bool((v & ~np.isin(lab, NOTE_IDS)).sum() >= 500 or np.isin(lab[zona], PERICOLO_IDS).sum() >= 200)
         m["pericolo_sam3"] = int(np.isin(lab[zona], PERICOLO_IDS).sum()); rec.append(m)
     ii = np.array([x["incerto_img"] for x in rec])
-    s = dict(pericolo_px=20, stop_px=50, incerto_corr=1.01, incerto_img=float(np.quantile(ii, q_incerto)),
+    s = dict(pericolo_px=pericolo_px, stop_px=50, incerto_corr=1.01, incerto_img=float(np.quantile(ii, q_incerto)),
              non_noto_px=non_noto, ogni_s=ogni_s)
     ch = np.array([vuole_maestro(x, s) is not None for x in rec]); vero = np.array([x["vero"] for x in rec])
     out = dict(run=run, tipo="tutto_noto", n_prova=len(rec), iou_nota=IOU_NOTA, classi_note=[CL[i]["chiave"] for i in NOTE_IDS],
@@ -236,8 +236,9 @@ def tara_noti(run, non_noto=1000, q_incerto=0.9, ogni_s=5.0):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--tara", action="store_true"); ap.add_argument("--run")
     ap.add_argument("--tara-noti", action="store_true", help="cancello 'tutto noto' (Daniele 04/12)")
+    ap.add_argument("--pericolo-px", type=int, default=20); ap.add_argument("--q-incerto", type=float, default=0.9)
     a = ap.parse_args()
     if a.tara_noti:
-        tara_noti(a.run or open(IN_USO).read().strip())
+        tara_noti(a.run or open(IN_USO).read().strip(), pericolo_px=a.pericolo_px, q_incerto=a.q_incerto)
     elif a.tara:
         tara(a.run)

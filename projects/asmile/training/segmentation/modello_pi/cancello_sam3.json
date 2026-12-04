@@ -10,15 +10,15 @@
   "sfondo:cielo"
  ],
  "soglie": {
-  "pericolo_px": 20,
+  "pericolo_px": 1,
   "stop_px": 50,
   "incerto_corr": 1.01,
   "incerto_img": 0.34459532499313367,
   "non_noto_px": 1000,
   "ogni_s": 5.0
  },
- "saltati_frazione": 0.165,
+ "saltati_frazione": 0.161,
  "non_noti_presi": 0.962,
  "pericoli_mancati": 1,
- "esito": "SAM 3 su 1473/1765 fotogrammi di prova (piu' il pavimento ogni 5.0 s)"
+ "esito": "SAM 3 su 1481/1765 fotogrammi di prova (piu' il pavimento ogni 5.0 s)"
 }

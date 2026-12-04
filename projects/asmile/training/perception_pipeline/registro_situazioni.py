@@ -657,14 +657,17 @@ def main():
             evt[r["sessione_video"]].append(float(r["t_ms"]))
     agg = sessioni_agganciate()
     info_sess = []
+    import doppioni                                      # 04/12: copie tagliate della stessa corsa contano una volta sola
+    dop = {k.split("/", 1)[1] for k in doppioni.carica() if k.startswith("asmile-001/")}
     for d in sorted(os.listdir(SEG_AUTO)):
-        if not d.startswith("session_"):
+        if not d.startswith("session_") or d in dop:
             continue
         e, info = episodi_scena(d, agg.get(d), escl.get(d, []), fatti, inv, evt.get(d, []))
         if info:
             info_sess.append(info)
         ep += e
         print(f"  scena {d}: {len(e)} episodi ({info['sensori'][:30] if info else 'vuota'})", flush=True)
+    ep = [x for x in ep if x.get("sessione") not in dop]
     ep = unisci(ep)
     ep, n_dup = un_evento(ep)
     per_sit = collections.defaultdict(list)
