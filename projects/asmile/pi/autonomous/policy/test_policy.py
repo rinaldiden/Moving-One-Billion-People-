@@ -291,6 +291,48 @@ def insegui(PP, v0, gap0, vL, aL, t_br, classe="person", hz=15, rumore=0.0, dura
     return False
 
 
+def segui_sim(aL, v0=3.0, gap0=14.0, t_br=5.0, durata=25.0, classe="bicycle"):
+    """come insegui (latenza dei profili), ma riporta: primo stato d'intervento, distanza minima dalla punta (d), d finale,
+    velocita' finale. Il leader va a v0 e da t_br rallenta a aL fino a fermarsi."""
+    m, p = Mondo(P), Policy(P)
+    x_noi, x_lui, v, vl, dt, t, a_app, t_cmd, primo, dmin = 0.0, gap0, v0, v0, 1.0 / 15, 0.0, 0.0, None, None, 99.0
+    while t < durata:
+        if t >= t_br:
+            vl = max(0.0, vl - aL * dt)
+        x_lui += vl * dt; d = x_lui - x_noi - 0.3
+        out = p.passo(t, m.aggiorna(t, v, [dict(d=d, xr0=-0.3, xr1=0.3, h=1.5, classe=classe)]))
+        if primo is None and t > 2.0 and out["stato"] in ("STOP", "EMERGENZA"):
+            primo = out["stato"]
+        prof = P["profili"]["emergenza" if out["stato"] == "EMERGENZA" else "frenata"]
+        if out["stato"] in ("STOP", "EMERGENZA"):
+            t_cmd = t if t_cmd is None else t_cmd
+            if t - t_cmd >= prof["t"]:
+                a_app = out["a_voluta"] if out["v_obiettivo"] < v else 0.0     # segue: frena solo se e' piu' veloce di lui
+        else:
+            t_cmd, a_app = None, 0.0
+        v = max(0.0, v - a_app * dt); x_noi += v * dt
+        dmin = min(dmin, x_lui - x_noi - 0.3)
+        t += dt
+    return primo, round(dmin, 2), round(x_lui - x_noi - 0.3, 2), round(v, 2)
+
+
+def test_seguire_leader_che_rallenta_piano():
+    # Daniele 04/12: "la frenata di chi ci precede anche bassa, basta che sia rallentamento: da dietro dobbiamo seguire;
+    # min 3 m quando ci fermiamo". Leader a 14 m che rallenta a 0,3 m/s2 fino a fermarsi: lo seguiamo (STOP dosato), mai sotto 3 m
+    primo, dmin, dfin, vfin = segui_sim(0.3)
+    assert primo == "STOP" and dmin >= 3.0 and vfin == 0.0, (primo, dmin, dfin, vfin)
+
+
+def test_leader_che_si_ferma_ci_fermiamo_a_3_m():
+    primo, dmin, dfin, vfin = segui_sim(1.0)
+    assert primo in ("STOP", "EMERGENZA") and dmin >= 3.0 and vfin == 0.0, (primo, dmin, dfin, vfin)
+
+
+def test_leader_che_inchioda_emergenza():
+    primo, dmin, dfin, vfin = segui_sim(4.0)
+    assert primo == "EMERGENZA" and dmin > 0.0, (primo, dmin, dfin, vfin)
+
+
 def test_inseguimento_leader_che_frena_zero_urti():
     # griglia del redteam: persona 1-2,5 m/s, bici 3-7, auto 5-8; distanza 1-2,5 s (+1 m); il leader frena a 1, 3, 6 m/s2
     urti = []
@@ -310,6 +352,31 @@ def test_persona_ferma_rumore_3hz_non_peggio_della_vecchia():
         n = sum(insegui(P, 3.0, 16.0, 0.0, 0.0, 99.0, "person", hz=3, rumore=sigma, seme=s) for s in range(40))
         o = sum(insegui(vecchia, 3.0, 16.0, 0.0, 0.0, 99.0, "person", hz=3, rumore=sigma, seme=s) for s in range(40))
         assert n <= o, (sigma, n, o)
+
+
+# ---------- Daniele 04/12 passaggi stretti: "rallenta e si centra. se non ci sta si ferma"
+def varco(larg, centro=0.0, d=3.0):
+    """due muri (fermi, a d m, nella zona 1,5-4 m) che lasciano un varco largo larg centrato a 'centro' (m, + = destra)."""
+    return lambda t: [ob(d, -3.0, centro - larg / 2), ob(d, centro + larg / 2, 3.0)]
+
+
+def test_varco_105_stop():
+    out = gira(varco(1.05), lambda t: 2.0, durata=3.0)
+    assert any(o["stato"] == "STOP" and "stretto della bici" in o["motivo"] for o in out)
+
+
+def test_varco_120_rallenta_e_centra():
+    out = gira(varco(1.20, centro=0.04), lambda t: 2.8, durata=3.0)
+    assert all(o["stato"] not in ("STOP", "EMERGENZA") for o in out), [o["motivo"] for o in out if o["stato"] in ("STOP", "EMERGENZA")]
+    assert out[-1]["stato"] == "CAUTO" and "passaggio_stretto" in out[-1]["motivo"] and out[-1]["v_max"] <= 2.2
+    assert abs(out[-1]["sterzo_offset_m"] - 0.04) < 1e-6 and out[-1]["sterzo_bias_deg"] == 0.0     # solo registrato
+
+
+def test_varco_140_normale():
+    # >= 1,30 come sempre: niente STOP ne' 'passaggio stretto' (i muri alti a lato danno CAUTO 'angolo_cieco', regola 5 di sempre)
+    out = gira(varco(1.40), lambda t: 2.8, durata=3.0)
+    assert all(o["stato"] not in ("STOP", "EMERGENZA") and "passaggio_stretto" not in o["motivo"] for o in out)
+    assert out[-1]["sterzo_offset_m"] is None
 
 
 def test_niente_sterzo():
