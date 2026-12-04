@@ -18,6 +18,14 @@ piu' al minuto in moto (episodi dentro i tratti in moto del maestro senza una fr
 e PERICOLOSI = frenate di Daniele prese col corridoio di bordo e perse col v5. Nessuna soglia toccata (parametri della policy di oggi).
 Uscite: training/virtuale/risultati_corridoio_v5_regole.json (git) + ~/.asmile_seg_models/pi/runs/tempo_v5/regole_<sess>.json (video)
 Uso: nice -n 10 ~/.asmile_depth_venv/bin/python training/virtuale/rigioca_corridoio_v5.py [--senza-stereo]
+ROUND5 (04/12, opzioni; senza opzioni il rigioco e' IDENTICO a quello del commit 1a876b23):
+  --seg <onnx> --tag r5   stessa catena con un'altra segmentazione; uscite risultati_corridoio_v5_regole_<tag>.json,
+                          regole_<sess>_<tag>.json, catena_<sess>_<tag>.npz (le uscite di prima restano)
+  --lr                    VARIANTE stereo: controllo destra-sinistra vero (seconda SGBM con la destra come riferimento, immagini
+                          specchiate); pixel con |d_sx - d_dx| > LR_MAX_PX = non validi. Copia qui, pi/ non toccato.
+  --linea                 VARIANTE regola: frena (STOP) per una linea/cartello di stop visto nel corridoio se d <= spazio di frenata
+                          dolce (profilo 'frenata' di oggi) e v > LINEA_V_MIN; dopo esser stati fermi stop_fermo_s la stessa
+                          zona si ignora per stop_ignora_s (segnaletica di policy_001.json). Valori da far firmare a Daniele.
 """
 import argparse, json, os, sys, time
 import numpy as np
@@ -79,6 +87,8 @@ def campioni_registro(f, tf, Xb, Xc):
 
 # ------------------------------------------------------------------------------------------------ B: CATENA DI BORDO (tutta Asmile)
 SEG_INT8 = os.path.expanduser("~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx")
+LR_MAX_PX = 1.0               # variante --lr: scarto massimo fra disparita' sinistra e destra (px a mezza risoluzione)
+LINEA_V_MIN = 1.0             # variante --linea: sotto 1 m/s (3,6 km/h) la linea non fa frenare (gia' quasi fermi)
 STOP_RAGGIO_M = 0.5            # come percezione.py: linea di stop se sta entro corridoio + 0,5 m
 
 
@@ -104,7 +114,17 @@ def stop_dalle_maschere(classi, Z, cor, ogg, id_linea, id_cartello, muso):
     return out
 
 
-def catena_bordo(sess, testa, fot, corridoi):
+def controllo_lr(per, Lh, Rh, disp):
+    """VARIANTE --lr: disparita' con la DESTRA come riferimento (specchio, SGBM, specchio) e confronto pixel per pixel."""
+    import cv2
+    dR = per.sgbm.compute(cv2.flip(Rh, 1), cv2.flip(Lh, 1)).astype(np.float32)[:, ::-1] / 16.0
+    H, W = disp.shape
+    uu = np.arange(W)[None, :].repeat(H, 0); yy = np.arange(H)[:, None].repeat(W, 1)
+    ur = np.clip(np.round(uu - disp).astype(int), 0, W - 1)
+    return np.abs(disp - dR[yy, ur]) <= LR_MAX_PX
+
+
+def catena_bordo(sess, testa, fot, corridoi, seg_path=None, lr=False):
     """{nome_corridoio: [(t, v, blobs, 'campione')]} + per il video (classi 144x256 e blob v5 per fotogramma).
     A ogni fotogramma (5 Hz, in ordine di tempo): segmentazione di ASMILE (round4 c1 INT8, la stessa esportata per il Pi, onnxruntime
     CPU) -> stereo SGBM delle due camere (avoid_collision.percezione, calib dell'epoca) -> oggetti.py (distanza stereo per cella, niente
@@ -121,7 +141,7 @@ def catena_bordo(sess, testa, fot, corridoi):
     per = Percezione(carica_config(), f, cx, B, fattore=0.5, cy_full=cy); dmin = per.c["disp_min_px"]
     ogg = M.OggettiStereo(f, cx, cy, montaggio_path=os.path.join(ASM, testa["montaggio"]))
     so = ort.SessionOptions(); so.intra_op_num_threads = 2
-    seg = ort.InferenceSession(SEG_INT8, so, providers=["CPUExecutionProvider"]); nin = seg.get_inputs()[0].name
+    seg = ort.InferenceSession(seg_path or SEG_INT8, so, providers=["CPUExecutionProvider"]); nin = seg.get_inputs()[0].name
     tR = M.leggi_tms(os.path.join(sd, "frames_right.csv")); tL = M.leggi_tms(os.path.join(sd, "frames_left.csv"))
     voglio = {r["frame"]: n for n, r in enumerate(fot)}
     cw, ch, y0 = CROP; x0 = (1280 - cw) // 2
@@ -141,6 +161,8 @@ def catena_bordo(sess, testa, fot, corridoi):
         cls_small[n] = cv2.resize(classi, (256, 144), interpolation=cv2.INTER_NEAREST)
         Lh = cv2.resize(rect, (640, 400), interpolation=cv2.INTER_AREA); Rh = cv2.resize(rectR, (640, 400), interpolation=cv2.INTER_AREA)
         disp = per.disparita_ridotta(Lh, Rh)
+        if lr:
+            per.valida = per.valida & controllo_lr(per, Lh, Rh, disp)
         Z = M.distanza_celle(disp, per.valida, per.fh, B, x0 // 2, y0 // 2, cw // 2, ch // 2, dmin)
         for k, X in corridoi.items():
             x = riempi(X[n]) if X[n] is not None else None
@@ -157,13 +179,30 @@ def catena_bordo(sess, testa, fot, corridoi):
     return {k: [c for c in v if c is not None] for k, v in out.items()}, viste, cls_small
 
 
-def gira_completo(cs, trio):
-    """come rigioca_moto_relativo.gira ma tiene anche l'oggetto critico (classe, distanza) per dire PERCHE' frena."""
+def gira_completo(cs, trio, linea=False):
+    """come rigioca_moto_relativo.gira ma tiene anche l'oggetto critico (classe, distanza) per dire PERCHE' frena.
+    linea=True: VARIANTE regola linea di stop (vedi --linea), sopra le regole di oggi (non toglie mai una loro frenata)."""
     carica, Mondo, Policy = trio
+    import importlib
+    R = importlib.import_module("policy.regole")
     P = carica(); m, p, out = Mondo(P), Policy(P), []
+    S = P["segnaletica"]; fermo_da, ignora_fino = None, -1.0
     for t, v, bl, _ in cs:
-        o = p.passo(t, m.aggiorna(t, v, bl)); cr = o.get("critico") or {}
-        out.append((t, v, o["stato"], o.get("allerta", False), o["motivo"], cr.get("cat"), cr.get("classe"), cr.get("d")))
+        sc = m.aggiorna(t, v, bl)
+        o = p.passo(t, sc); cr = o.get("critico") or {}
+        riga = (t, v, o["stato"], o.get("allerta", False), o["motivo"], cr.get("cat"), cr.get("classe"), cr.get("d"))
+        if linea:
+            st = sc.get("stop")
+            if v < 0.3:
+                fermo_da = t if fermo_da is None else fermo_da
+                if t - fermo_da >= S["stop_fermo_s"]:
+                    ignora_fino = t + S["stop_ignora_s"]
+            else:
+                fermo_da = None
+            if (st is not None and t > ignora_fino and v > LINEA_V_MIN and o["stato"] not in ("STOP", "EMERGENZA")
+                    and st["d"] - S["stop_davanti_m"] <= R.spazio(v, P["profili"]["frenata"])):
+                riga = (t, v, "STOP", False, f"linea di stop a {st['d']:.1f} m (variante --linea)", "segnaletica", "stop line", st["d"])
+        out.append(riga)
     return out
 
 
@@ -232,7 +271,11 @@ def cosa_cera(ser, t):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--senza-stereo", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--senza-stereo", action="store_true")
+    ap.add_argument("--seg", default=None); ap.add_argument("--tag", default=""); ap.add_argument("--lr", action="store_true")
+    ap.add_argument("--linea", action="store_true"); a = ap.parse_args()
+    suf = f"_{a.tag}" if a.tag else ""
+    out_json = OUT[:-5] + suf + ".json"
     trio = RG.carica_policy(ASM); t0 = time.time()
     ris = dict(_nota="Corridoio di Asmile v5 (video) + regole di oggi, rigiocati sulle sessioni di PROVA (mai viste in allenamento). "
                      "Nessun parametro della policy toccato; la previsione v5 e' quella dell'ultimo passo gia' calcolato (solo passato). "
@@ -250,10 +293,10 @@ def main():
             serie[("registro", nome)] = (RG.gira(cs, trio), vec, cs)
         if not a.senza_stereo:
             cor = {"bordo": list(Xb), "v5": list(Xv5), "vero": [x if np.isfinite(x).sum() >= 2 else None for x in Xvero]}
-            st, viste, cls_small = catena_bordo(sess, testa, fot, cor)
+            st, viste, cls_small = catena_bordo(sess, testa, fot, cor, a.seg, a.lr)
             for nome, cs in st.items():
-                serie[("bordo_asmile", nome)] = (gira_completo(cs, trio), 0, cs)
-            np.savez_compressed(os.path.join(RUN, f"catena_{sess}.npz"), classi=cls_small)
+                serie[("bordo_asmile", nome)] = (gira_completo(cs, trio, a.linea), 0, cs)
+            np.savez_compressed(os.path.join(RUN, f"catena_{sess}{suf}.npz"), classi=cls_small)
             ris.setdefault("frenate_catena_di_bordo", [])
             for x in ev:
                 w = [r for r in fot if x["t_ms"] / 1000 - 2 <= r["t_ms"] / 1000 <= x["t_ms"] / 1000]
@@ -285,14 +328,15 @@ def main():
         json.dump(dict(sessione=sess, serie=vid, frenate=[dict(t=x["t_ms"] / 1000, video_s=x["t_video_s"], causa=x["causa"],
                                                                prese={f"{fo}_{no}": bool(serie[(fo, no)][3][x["t_ms"]]) for (fo, no) in serie})
                                                           for x in ev]),
-                  open(os.path.join(RUN, f"regole_{sess}.json"), "w"))
+                  open(os.path.join(RUN, f"regole_{sess}{suf}.json"), "w"))
     ris["totale"] = {}
     for (fonte, nome), lst in tot.items():
         s = {k: sum(x[k] for x in lst) for k in ("frenate_daniele", "prese", "episodi_in_moto", "emergenze", "in_piu", "campioni", "campioni_senza_v5_recente")}
         s["minuti_in_moto"] = round(sum(x["minuti_in_moto"] for x in lst), 1); s["in_piu_al_minuto"] = round(s["in_piu"] / s["minuti_in_moto"], 2)
         ris["totale"].setdefault(fonte, {})[nome] = s
     ris["minuti_mac"] = round((time.time() - t0) / 60, 1)
-    json.dump(ris, open(OUT, "w"), indent=1, ensure_ascii=False)
+    ris["opzioni"] = dict(seg=a.seg or SEG_INT8, tag=a.tag, lr=a.lr, linea=a.linea)
+    json.dump(ris, open(out_json, "w"), indent=1, ensure_ascii=False)
     print(json.dumps(dict(totale=ris["totale"], pericolosi=ris["pericolosi"]), indent=1, ensure_ascii=False))
 
 

@@ -25,6 +25,8 @@ def main():
     nome = os.path.basename(sess.rstrip("/"))
     M = json.load(open(os.path.join(ROOT, "config", "asmile_001.json")))
     cal = Calib.load(os.path.join(ROOT, M["calib"])); R = cal.rectify(); ing = ingresso.Ingresso(R)
+    if os.environ.get("ASMILE_SEG_MODELLO"):     # round5 (04/12): misurare un modello candidato invece di quello del manifesto
+        M["pacchetti"]["segmentazione"]["modello"] = os.path.basename(os.environ["ASMILE_SEG_MODELLO"])
     seg = segmentazione.Segmentazione(os.path.expanduser(f"~/.asmile_seg_models/pi/{M['pacchetti']['segmentazione']['modello']}"), 4)
     cl = json.load(open(os.path.join(ROOT, "training", "segmentation", "modello_pi", "classi_pi.json")))["classi"]
     da_prompt = collections.defaultdict(set)

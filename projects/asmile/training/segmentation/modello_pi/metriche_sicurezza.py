@@ -42,7 +42,9 @@ def predici(net, img):
 def valuta(run):
     global PILA
     PILA = bool(json.load(open(os.path.join(run, "risultati.json"))).get("pila3")) if os.path.exists(os.path.join(run, "risultati.json")) else False
-    net = RETI["ddrnet23slim"](T.NC); net.load_state_dict(torch.load(os.path.join(run, "migliore.pt"), map_location="cpu", weights_only=False)["modello"])
+    ck = torch.load(os.path.join(run, "migliore.pt"), map_location="cpu", weights_only=False)
+    rete = ck.get("rete") or json.load(open(os.path.join(run, "risultati.json"))).get("rete", "ddrnet23slim")   # round4/5: ddrnet23slim_r4
+    net = RETI[rete](T.NC); net.load_state_dict(ck["modello"])
     net.eval(); torch.set_num_threads(4)
     sys.path.insert(0, os.path.join(CS.ASM, "logger", "depth"))
     from stereo_common import Calib

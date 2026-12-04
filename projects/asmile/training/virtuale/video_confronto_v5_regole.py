@@ -8,7 +8,8 @@ Stile STANDARD di video_confronto.py su una sessione di PROVA, con la CATENA DI 
   - sotto: DANIELE (velocita', frena) / ASMILE (stato delle regole sulla catena di bordo + "frena perche' <classe> a X m nel
     corridoio") / REGOLE col corridoio di bordo di oggi (confronto) e la striscia degli ultimi 20 s.
 Solo i tratti in moto; tempi = minuti:secondi del video intero. Scrive <uscita>.md coi disaccordi e la diagnosi di ogni frenata.
-Uso: ~/.asmile_depth_venv/bin/python training/virtuale/video_confronto_v5_regole.py <sessione>
+Uso: ~/.asmile_depth_venv/bin/python training/virtuale/video_confronto_v5_regole.py <sessione> [--tag r5 --nome "round5 r5c1"]
+     --tag: legge le uscite di rigioca_corridoio_v5.py --tag <tag> e scrive <sessione>_<tag>_regole.mp4 (round5, 04/12)
      (prima: tempo_v5.py prova e rigioca_corridoio_v5.py)
 """
 import argparse, csv, json, math, os, subprocess, sys, time
@@ -48,13 +49,14 @@ def hh(s):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("sessione"); ap.add_argument("--uscita"); a = ap.parse_args()
-    sess = a.sessione
-    out = a.uscita or os.path.join(LOGS, "_confronti_v5", f"{sess}_v5_regole.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("sessione"); ap.add_argument("--uscita"); ap.add_argument("--tag", default="")
+    ap.add_argument("--nome", default="round4 c1"); a = ap.parse_args()
+    sess = a.sessione; suf = f"_{a.tag}" if a.tag else ""
+    out = a.uscita or os.path.join(LOGS, "_confronti_v5", f"{sess}_{a.tag or 'v5'}_regole.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
     L = [json.loads(l) for l in open(os.path.join(LOGS, "_maestro_video", f"{sess}.jsonl"))]
     testa = L[0]; fot = [x for x in L if x["tipo"] == "fotogramma"]; ev = [x for x in L if x["tipo"] == "frenata" and not x.get("prova")]
-    rg = np.load(os.path.join(RUN, f"rigioco_{sess}.npz")); cls = np.load(os.path.join(RUN, f"catena_{sess}.npz"))["classi"]
-    reg = json.load(open(os.path.join(RUN, f"regole_{sess}.json")))
+    rg = np.load(os.path.join(RUN, f"rigioco_{sess}.npz")); cls = np.load(os.path.join(RUN, f"catena_{sess}{suf}.npz"))["classi"]
+    reg = json.load(open(os.path.join(RUN, f"regole_{sess}{suf}.json")))
     ser_a = reg["serie"]["bordo_asmile_v5"]; ser_b = reg["serie"]["bordo_asmile_bordo"]; viste = reg["serie"]["viste_v5"]
     ta_ = np.array([x[0] for x in ser_a]); tb_ = np.array([x[0] for x in ser_b])
     tf = rg["t_ms"] / 1000.0; t0v = testa["t0_ms"] / 1000.0
@@ -120,7 +122,7 @@ def main():
             cv2.putText(base, f"{nome} {o['d']:.1f} m", (u_ - 40, max(14, min(v_, OH - 4) - 10)), 0, 0.5 if dentro else 0.42, col, 2 if dentro else 1, cv2.LINE_AA)
         # legenda
         cv2.rectangle(base, (6, 6), (150, 8 + 17 * (len(GRUPPI) + 2)), (0, 0, 0), -1)
-        cv2.putText(base, "segmentazione Asmile", (10, 20), 0, 0.4, (255, 255, 255), 1)
+        cv2.putText(base, f"segmentazione Asmile ({a.nome})", (10, 20), 0, 0.4, (255, 255, 255), 1)
         for k, (nm, col, _) in enumerate(GRUPPI):
             cv2.rectangle(base, (10, 27 + 17 * k), (22, 37 + 17 * k), col, -1); cv2.putText(base, nm, (28, 37 + 17 * k), 0, 0.4, (230, 230, 230), 1)
         cv2.putText(base, "arancione=corridoio v5", (10, 37 + 17 * len(GRUPPI)), 0, 0.4, ARANCIO, 1)
@@ -157,11 +159,11 @@ def main():
         if n % 900 == 0:
             print(f"{n} fotogrammi, {(time.time() - t_start) / n * 1000:.0f} ms/fot", flush=True)
     p.kill(); vw.release()
-    ris = json.load(open(RIS))
+    ris = json.load(open(RIS[:-5] + suf + ".json"))
     fr = [x for x in ris["frenate_catena_di_bordo"] if x["sessione"] == sess]
     in_piu = ris["fonti"]["bordo_asmile"]["v5"][sess]["frenate_in_piu"]
     with open(os.path.splitext(out)[0] + ".md", "w") as fo:
-        fo.write(f"# Asmile come sara' a bordo: segmentazione + stereo + corridoio v5 + regole — {sess}\n\nVideo: `{os.path.relpath(out, ROOT)}` "
+        fo.write(f"# Asmile come sara' a bordo: segmentazione + stereo + corridoio v5 + regole — {sess}\n\nSegmentazione di Asmile: **{a.nome}**. Video: `{os.path.relpath(out, ROOT)}` "
                  f"(minuti:secondi del video intero; nel mp4 solo i tratti in moto). Sessione di PROVA, mai vista in allenamento; nessuna soglia toccata.\n\n")
         fo.write(f"Frenate di Daniele: **{len(fr)}**, prese da Asmile (catena di bordo, corridoio v5): **{sum(x['presa_v5'] for x in fr)}**; "
                  f"col corridoio di bordo di oggi: {sum(x['presa_corridoio_bordo'] for x in fr)}. Frenate in piu' di Asmile: **{len(in_piu)}**.\n\n")

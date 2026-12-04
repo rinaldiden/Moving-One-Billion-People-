@@ -23,7 +23,7 @@ import argparse, json, os, shutil
 import numpy as np, cv2
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-D = os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")
+D = os.environ.get("ASMILE_SEG_DATI") or os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")   # round3: copia
 CL = json.load(open(os.path.join(HERE, "classi_pi.json")))["classi"]
 ID = {v["chiave"].split(":", 1)[1]: v["id"] for v in CL}
 STOP, SEGN, STRISCE = ID["stop line"], ID["road marking"], ID["strisce"]
