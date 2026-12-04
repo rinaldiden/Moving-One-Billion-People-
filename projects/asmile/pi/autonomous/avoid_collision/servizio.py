@@ -226,7 +226,7 @@ def main():
     per = Percezione(cfg, R["focal_px"], R["P1"][0, 2], B, fattore=a.fattore, cy_full=R["P1"][1, 2])
     lim = json.load(open(a.limiti or f"/data/steering_limits_{a.unita}.json"))
     cor = Corridoio(a.unita, calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
-    dec = Decisore(cfg, profili(a.unita), cor.hw + cfg["decisione"].get("margine_laterale_m", 0.0))   # 30/11: 1,10 + 2x0,10 = 1,30 m
+    dec = Decisore(cfg, profili(a.unita), cor.hw + cfg["decisione"].get("margine_laterale_m", 0.0))   # 04/12: cor.hw = 0,65 (corridoio 1,30), margine 0
     reg.scrivi("corridoio", larghezza_m=round(2 * dec.hw, 2))
     # REGOLA Daniele 02/12: anche le decisioni della policy (in ombra, non comanda) sempre registrate, stesso orologio
     try:

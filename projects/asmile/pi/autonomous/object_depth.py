@@ -77,7 +77,11 @@ OBJECT_WIDTHS = {
 
 # Asmile bike dimensions
 ASMILE_WIDTH_M = 1.10
-CORRIDOIO_M = 1.30          # 04/12 REGOLA Daniele: margini dal corridoio 1,30 m (la bici e' 1,10)
+try:                        # 04/12 REGOLA Daniele: margini dal corridoio 1,30 m (la bici e' 1,10), un solo valore
+    from soglie import Soglie
+    CORRIDOIO_M = Soglie("asmile-001").p.get("larghezza_corridoio_m", 1.30)
+except Exception:
+    CORRIDOIO_M = 1.30
 
 
 class ObjectDepthEstimator:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Test di corridoio.py: sintetici (dritto, curva costante, sterzo da fermo, segni, larghezza, unita', visione, causalita') + coerenza geometria/YAML/tabella.
 Uso: python3 test_corridoio.py"""
-import os, sys, re, math, unittest
+import os, sys, re, math, json, unittest
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from corridoio import Corridoio, VelRuota, _carica_calib
@@ -74,6 +74,16 @@ class T(unittest.TestCase):
         vr = VelRuota(2.1219e-5); v = 0
         for i in range(100): v = vr.update(i * 0.02, i * 0.02 * 3.0 / 2.1219e-5)
         self.assertAlmostEqual(v, 3.0, delta=0.05)
+
+class Corridoio130(unittest.TestCase):
+    """04/12 REGOLA Daniele: il corridoio che decide e' 1,30 m in ogni modulo (avoid, policy), un valore solo."""
+    def test_avoid_usa_130(self):
+        cfg = json.load(open(os.path.join(ROOT, "config", "avoid_collision_001.json")))
+        self.assertAlmostEqual(2 * (nuovo().hw + cfg["decisione"].get("margine_laterale_m", 0.0)), 1.30)
+    def test_policy_stesso_valore(self):
+        pol = json.load(open(os.path.join(ROOT, "config", "policy_001.json")))
+        self.assertAlmostEqual(2 * pol["corridoio"]["mezzo_corridoio_m"], nuovo().sog.p["larghezza_corridoio_m"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
