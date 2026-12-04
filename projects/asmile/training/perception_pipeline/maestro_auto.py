@@ -279,6 +279,14 @@ def main():
             return
         path = coda[0]
         m = json.load(open(path))
+        import doppioni                          # 04/12: la stessa corsa importata piu' volte -> solo la copia piu' lunga
+        dop = doppioni.calcola().get(f"{m.get('unita')}/{m.get('sessione')}")
+        if dop and not a.prova:
+            log(f"=== {os.path.basename(path)}: copia tagliata di {dop}, non la segmento")
+            json.dump(dict(m, esito=f"doppione di {dop}", fine=datetime.datetime.now().isoformat(timespec="seconds")),
+                      open(os.path.join(FATTI, os.path.basename(path)), "w"), indent=1)
+            os.remove(path)
+            continue
         log(f"=== maestro automatico: {os.path.basename(path)} ({len(coda)} in coda)")
         if a.prova:
             lavora(m, True); return
