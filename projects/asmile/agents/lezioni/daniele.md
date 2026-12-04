@@ -121,3 +121,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12 "fermo. il maestro faceva le prime proposte e io le guardavo. nessun controagente. elimina tutto e aprimi la pagina
   delle prime proposte del maestro". Nel giro proposte del maestro -> Daniele il controllo e' DANIELE: niente contro-agente,
   niente rifacimenti a catena senza che lui lo chieda. Tornati alla prima versione (8d926431) di spiega_casi_ombra + pagina.
+- 04/12 SEGUIRE CHI PRECEDE: "la frenata di chi ci precede anche bassa, basta che sia rallentamento. noi da dietro dobbiamo
+  seguire. teniamo min 3 metri di distanza quando ci fermiamo." -> si reagisce a QUALSIASI rallentamento del leader
+  (frenata dosata come la sua, non solo sopra 0,8 m/s2); fermi dietro a qualcuno: distanza minima 3 m.
