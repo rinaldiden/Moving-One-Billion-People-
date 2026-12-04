@@ -372,7 +372,9 @@ def main():
     # 1/1765 pericoli che Asmile non vedeva affatto: la situazione non deve sparire perche' il piccolino non la vede)
     t_pericolo, PERICOLO_DOPO_MS = -1e18, 5000
     GRUPPI_PERICOLO = {"persone", "veicoli", "animali", "ostacoli"}
-    FERMA_GLOB, FERMA_BLOCCO, PAVIMENTO_S = 1.5, 4.0, 1.0
+    # 04/12: il pavimento di 1 s era per i 3 Hz; a 1 Hz scattava SEMPRE e la scena ferma andava tutta a SAM 3 (108 min di bici
+    # parcheggiata = ~6 h di Mac). Scena ferma: SAM 3 al massimo ogni 10 s (Daniele: 'i segmenti in 1 s non cambiano').
+    FERMA_GLOB, FERMA_BLOCCO, PAVIMENTO_S = 1.5, 4.0, 10.0
     for i, img in enumerate(video_frames(video, None if a.max_frames is None else start + a.max_frames)):
         if i < start:
             continue
