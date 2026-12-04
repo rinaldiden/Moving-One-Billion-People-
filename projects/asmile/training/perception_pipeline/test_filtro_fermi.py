@@ -48,5 +48,37 @@ class Vere(unittest.TestCase):
         self.assertEqual(r["decisione"], "ferma")
 
 
+class Imu(unittest.TestCase):
+    """04/12 Daniele: 'basta che vedi i video con imu che si muove davvero non con imu ferma' -> decide l'IMU."""
+    @unittest.skipUnless(os.path.exists(os.path.join(DIR, "session_20261203_113146_left.h264")), "video non sul Mac")
+    def test_imu_ferma_con_gente_davanti_e_ferma(self):   # officina 03/12 11:31: il video si muove (bici maneggiata), l'IMU no
+        r = F.analizza("asmile-001", "session_20261203_113146", scrivi=False)
+        self.assertEqual(r["decisione_video"], "mista"); self.assertEqual(r["decisione"], "ferma")
+        self.assertTrue(r["fonte_moto"].startswith("imu"))
+
+    @unittest.skipUnless(os.path.exists(os.path.join(DIR, "session_20261203_173452_left.h264")), "video non sul Mac")
+    def test_imu_in_moto_e_buona(self):                    # giro 03/12 17:34
+        r = F.analizza("asmile-001", "session_20261203_173452", scrivi=False)
+        self.assertEqual(r["decisione"], "buona"); self.assertTrue(r["fonte_moto"].startswith("imu"))
+
+    def test_da_confermare_non_si_cancella(self):          # video misto ma IMU ferma: i video restano anche con l'interruttore
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            for c in ("left", "right"):
+                open(os.path.join(d, f"session_x_{c}.h264"), "wb").write(b"0" * 10)
+            hold, sw = os.path.join(d, "hold.json"), os.path.join(d, "elimina")
+            json.dump({"session_x": {}}, open(hold, "w")); open(sw, "w").close()
+            vecchi = F.DA_CONFERMARE, F.ELIMINA
+            F.DA_CONFERMARE, F.ELIMINA = hold, sw
+            try:
+                F.sessione_ferma("asmile-001", "session_x", d, dict(decisione="ferma"))
+                self.assertTrue(os.path.exists(os.path.join(d, "session_x_left.h264")))
+                json.dump({}, open(hold, "w"))
+                F.sessione_ferma("asmile-001", "session_x", d, dict(decisione="ferma"))
+                self.assertFalse(os.path.exists(os.path.join(d, "session_x_left.h264")))
+            finally:
+                F.DA_CONFERMARE, F.ELIMINA = vecchi
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
