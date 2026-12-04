@@ -45,8 +45,9 @@ class Policy:
         percorso vp = v - vc (traccia matura, vc misurato) su dec_finestra_s. None se non stimabile o se non va nel nostro verso."""
         M = self.P["moto_relativo"]
         tid, vc = o.get("traccia"), o.get("vc")
-        if tid is None or vc is None or o["cat"] not in M["categorie"] or o["eta_s"] < M["eta_min_s"]:
-            return None
+        if tid is None or vc is None or o["cat"] not in M["categorie"] or o["eta_s"] < M["eta_min_s"] \
+                or v - vc > M["v_propria_max_ms"].get(o["cat"], 0.0):
+            return None                            # non stimabile o traccia non credibile (velocita' propria troppo alta)
         h = self.vp_storia.setdefault(tid, deque())
         h.append((t, v - vc))
         while h and h[0][0] < t - M["dec_finestra_s"]:

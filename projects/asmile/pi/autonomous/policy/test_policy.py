@@ -239,6 +239,8 @@ def test_traccia_giovane_come_prima():
     assert R.v_chiusura(dict(o, eta_s=1.0, vc=None), 3.0, P) == (3.0, False)
     assert R.v_chiusura(dict(o, eta_s=1.0), 3.0, P) == (0.0, True)
     assert R.v_chiusura(dict(o, eta_s=1.0, cat="statico_alto"), 3.0, P) == (3.0, False)   # fermi: come prima
+    # traccia non credibile: "persona che si allontana" a 3 + 2,7 = 5,7 m/s -> logica di sempre (rigioco 04/12, 07:57 giro 17:13)
+    assert R.v_chiusura(dict(o, eta_s=1.0, cat="vulnerabile", vc=-2.7), 3.0, P) == (3.0, False)
 
 
 def test_niente_sterzo():
