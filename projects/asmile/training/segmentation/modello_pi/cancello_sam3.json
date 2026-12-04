@@ -10,7 +10,7 @@
   "sfondo:cielo"
  ],
  "soglie": {
-  "pericolo_px": 1,
+  "pericolo_px": 20,
   "stop_px": 50,
   "incerto_corr": 1.01,
   "incerto_img": 0.34459532499313367,
@@ -20,5 +20,6 @@
  "saltati_frazione": 0.161,
  "non_noti_presi": 0.962,
  "pericoli_mancati": 1,
- "esito": "SAM 3 su 1481/1765 fotogrammi di prova (piu' il pavimento ogni 5.0 s)"
+ "esito": "SAM 3 su 1481/1765 fotogrammi di prova (piu' il pavimento ogni 5.0 s)",
+ "nota_04_12": "pericolo_px 1 -> 20: a 1 px SAM 3 partiva quasi sempre (212917: 252/316 'pericolo'). Le situazioni restano coperte da seg_teacher_student: SAM 3 acceso 5 s dopo ogni persona/veicolo/animale/ostacolo visto; prova #001 a 20 px: stesso 1 mancato su 1765 che a 1 px"
 }
