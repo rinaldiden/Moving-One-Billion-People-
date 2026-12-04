@@ -124,3 +124,5 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12 SEGUIRE CHI PRECEDE: "la frenata di chi ci precede anche bassa, basta che sia rallentamento. noi da dietro dobbiamo
   seguire. teniamo min 3 metri di distanza quando ci fermiamo." -> si reagisce a QUALSIASI rallentamento del leader
   (frenata dosata come la sua, non solo sopra 0,8 m/s2); fermi dietro a qualcuno: distanza minima 3 m.
+- 04/12 PASSAGGI STRETTI: "rallenta e si centra. se non ci sta si ferma" -> varco < 1,10 (bici) = STOP; fra 1,10 e 1,30 =
+  rallenta e centra (offset al centro del varco, sterzo quando lo avremo); >= 1,30 normale.
