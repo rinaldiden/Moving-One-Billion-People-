@@ -297,7 +297,89 @@ class PIDNetS(nn.Module):
         return out
 
 
-RETI = {"ddrnet23slim": DDRNet23Slim, "pidnet_s": PIDNetS}
+class DDRNet23SlimR4(DDRNet23Slim):
+    """DDRNet-23-slim + RIFINITURA a 1/4 (round3, Daniele 03/12: 'bordi definiti come il maestro, altrimenti mischia tutto').
+    La DDRNet esce a 1/8 (64x36 per 512x288): ogni cella copre 8x8 pixel e i bordi vengono a macchie quando si ricampiona.
+    Qui i logit 1/8 salgono a 1/4 e una testa piccola li corregge coi dettagli di layer1 (1/4, 32 canali, quasi l'immagine):
+    delta = conv1x1([logit_su, conv3x3(layer1)]), uscita = logit_su + delta. L'ultima conv parte a ZERO: al primo passo la
+    rete e' identica a quella di partenza (fine-tuning da round2 senza perdere niente). Costo ~0,14 GFLOP in piu' (~6%).
+    Stessi operatori (Conv, Relu, Resize, Concat, Add): stesso export ONNX/int8 e stesso piano Hailo."""
+    nome = "ddrnet23slim_r4"
+
+    def __init__(self, num_classes, planes=32, spp_planes=128, head_planes=64, canali_rif=32):
+        super().__init__(num_classes, planes, spp_planes, head_planes)
+        self.rif_feat = nn.Sequential(nn.Conv2d(planes, canali_rif, 3, 1, 1, bias=False), nn.BatchNorm2d(canali_rif, momentum=BN_MOM),
+                                      nn.ReLU(inplace=True))
+        self.rif_out = nn.Conv2d(canali_rif + num_classes, num_classes, 1)
+        nn.init.zeros_(self.rif_out.weight); nn.init.zeros_(self.rif_out.bias)
+
+    def forward(self, x):
+        x = self.inp(x)
+        x = self.conv1(x)
+        l1 = self.layer1(x)
+        l2 = self.layer2(self.relu(l1))
+        l3 = self.layer3(self.relu(l2))
+        x_ = self.layer3_(self.relu(l2))
+        x = l3 + self.down3(self.relu(x_))
+        x_ = x_ + up(self.compression3(self.relu(l3)), x_)
+        aux = x_
+        l4 = self.layer4(self.relu(x))
+        x_ = self.layer4_(self.relu(x_))
+        x = l4 + self.down4(self.relu(x_))
+        x_ = x_ + up(self.compression4(self.relu(l4)), x_)
+        x_ = self.layer5_(self.relu(x_))
+        x = up(self.spp(self.layer5(self.relu(x))), x_)
+        out8 = self.final_layer(x + x_)
+        o4 = up(out8, l1)
+        out = o4 + self.rif_out(torch.cat([o4, self.rif_feat(self.relu(l1))], 1))
+        if self.training:
+            return [out, self.seghead_extra(aux)]
+        return out
+
+
+class DDRNet23SlimR2(DDRNet23SlimR4):
+    """round4 (03/12, bordi): come r4 + una seconda rifinitura a 1/2 (256x144 per 512x288). La DDRNet non ha caratteristiche
+    a 1/2 (conv1 scende subito a 1/4), quindi un ramo piccolo dall'immagine grigia: conv3x3 passo 2 (1->16) + conv3x3 (16->16),
+    poi delta = conv1x1([logit_r4_su, feat_1/2]) con l'ultima conv a ZERO (parte identica a r4: si riparte dai pesi di r4).
+    Costo ~0,3 GFLOP in piu'; stessi operatori (Conv, Relu, Resize, Concat, Add) -> stesso export ONNX/int8."""
+    nome = "ddrnet23slim_r2"
+
+    def __init__(self, num_classes, planes=32, spp_planes=128, head_planes=64, canali_rif=32, canali_r2=16):
+        super().__init__(num_classes, planes, spp_planes, head_planes, canali_rif)
+        self.r2_feat = nn.Sequential(nn.Conv2d(3, canali_r2, 3, 2, 1, bias=False), nn.BatchNorm2d(canali_r2, momentum=BN_MOM),
+                                     nn.ReLU(inplace=True), nn.Conv2d(canali_r2, canali_r2, 3, 1, 1, bias=False),
+                                     nn.BatchNorm2d(canali_r2, momentum=BN_MOM), nn.ReLU(inplace=True))
+        self.r2_out = nn.Conv2d(canali_r2 + num_classes, num_classes, 1)
+        nn.init.zeros_(self.r2_out.weight); nn.init.zeros_(self.r2_out.bias)
+
+    def forward(self, x):
+        xi = self.inp(x)
+        x = self.conv1(xi)
+        l1 = self.layer1(x)
+        l2 = self.layer2(self.relu(l1))
+        l3 = self.layer3(self.relu(l2))
+        x_ = self.layer3_(self.relu(l2))
+        x = l3 + self.down3(self.relu(x_))
+        x_ = x_ + up(self.compression3(self.relu(l3)), x_)
+        aux = x_
+        l4 = self.layer4(self.relu(x))
+        x_ = self.layer4_(self.relu(x_))
+        x = l4 + self.down4(self.relu(x_))
+        x_ = x_ + up(self.compression4(self.relu(l4)), x_)
+        x_ = self.layer5_(self.relu(x_))
+        x = up(self.spp(self.layer5(self.relu(x))), x_)
+        out8 = self.final_layer(x + x_)
+        o4 = up(out8, l1)
+        o4 = o4 + self.rif_out(torch.cat([o4, self.rif_feat(self.relu(l1))], 1))
+        f2 = self.r2_feat(xi)
+        o2 = up(o4, f2)
+        out = o2 + self.r2_out(torch.cat([o2, f2], 1))
+        if self.training:
+            return [out, self.seghead_extra(aux)]
+        return out
+
+
+RETI = {"ddrnet23slim": DDRNet23Slim, "pidnet_s": PIDNetS, "ddrnet23slim_r4": DDRNet23SlimR4, "ddrnet23slim_r2": DDRNet23SlimR2}
 
 
 def teste(model):

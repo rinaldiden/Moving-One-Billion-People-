@@ -1,15 +1,24 @@
 {
- "run": "/Users/danielerinaldi/.asmile_seg_models/pi/runs/ddrnet23slim_512x288_round2",
- "n_prova": 1000,
- "accordo_min": 0.85,
- "pericolo_vero_px": 200,
- "ogni_s": 2.0,
- "accordo_medio_tutti": 0.7112,
+ "run": "/Users/danielerinaldi/.asmile_seg_models/pi/runs/ddrnet23slim_r4_512x288_c1_guaina",
+ "tipo": "tutto_noto",
+ "n_prova": 1765,
+ "iou_nota": 0.6,
+ "classi_note": [
+  "cose:car",
+  "sfondo:strada",
+  "sfondo:muri",
+  "sfondo:cielo"
+ ],
  "soglie": {
-  "pericolo_px": 1,
-  "stop_px": 1,
-  "incerto_corr": 0.0,
-  "incerto_img": 0.0
+  "pericolo_px": 20,
+  "stop_px": 50,
+  "incerto_corr": 1.01,
+  "incerto_img": 0.34459532499313367,
+  "non_noto_px": 1000,
+  "ogni_s": 5.0
  },
- "esito": "nessuna soglia rispetta i vincoli: il cancello manda tutto a SAM 3"
+ "saltati_frazione": 0.165,
+ "non_noti_presi": 0.962,
+ "pericoli_mancati": 1,
+ "esito": "SAM 3 su 1473/1765 fotogrammi di prova (piu' il pavimento ogni 5.0 s)"
 }

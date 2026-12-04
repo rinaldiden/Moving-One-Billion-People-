@@ -42,6 +42,10 @@ from montaggio import montaggio   # noqa: E402  (02/12: era 0,828 / 7,4, pitch s
 H_CAM, PITCH_DEG, _ = montaggio("asmile-001")
 P_BASSA = 0.5                              # probabilita' massima sotto = punto incerto
 OGNI_S = 2.0
+# 04/12 Daniele: "le classi gia' conosciute lasciale perdere, prendi segmenti e situazioni nuove". NOTE = classi che il modello
+# in uso riconosce bene (IoU >= IOU_NOTA sulla prova di #001, dal json del suo round). Fotogramma tutto noto -> niente SAM 3.
+IOU_NOTA = 0.6
+NOTE_IDS = []
 ACCORDO_MIN = 0.85
 
 
@@ -60,6 +64,28 @@ def zona_corridoio(f, cx, cy):
     return m
 
 
+def carica_rete(run):
+    """04/12: la rete giusta dal checkpoint (round4 = ddrnet23slim_r4 con la rifinitura); prima era fissa ddrnet23slim."""
+    ck = torch.load(os.path.join(run, "migliore.pt"), map_location="cpu", weights_only=False)
+    net = RETI[ck.get("rete", "ddrnet23slim")](NC); net.load_state_dict(ck["modello"])
+    return net
+
+
+def note_da(run):
+    """classi note del modello: per_classe IoU della prova di #001 scritta da prova_giro (cerca <run>.json accanto ai round)."""
+    nome = os.path.basename(run.rstrip("/"))
+    for j in __import__("glob").glob(os.path.expanduser("~/.asmile_seg_models/pi/runs/round*/*.json")):
+        try:
+            mod = json.load(open(j)).get("modelli", {})
+        except Exception:
+            continue
+        for k, v in mod.items():
+            if nome.split("512x288_")[-1] in os.path.basename(k) and "fp32" in k:
+                pc = v.get("prova_asmile-001", {}).get("per_classe", {})
+                return sorted(c["id"] for c in CL if (pc.get(c["chiave"]) or 0) >= IOU_NOTA)
+    return []
+
+
 class Cancello:
     def __init__(self, cam="left", run=None, soglie=None):
         sys.path.insert(0, os.path.join(ASM, "logger", "depth"))
@@ -68,12 +94,13 @@ class Cancello:
         self.mx, self.my = (R["m1x"], R["m1y"]) if cam == "right" else (R["m2x"], R["m2y"])   # file right = 1a camera rettificata
         self.zona = zona_corridoio(R["focal_px"], float(R["P1"][0, 2]), float(R["P1"][1, 2]))
         run = run or open(IN_USO).read().strip()
-        self.net = RETI["ddrnet23slim"](NC)
-        self.net.load_state_dict(torch.load(os.path.join(run, "migliore.pt"), map_location="cpu", weights_only=False)["modello"])
+        self.net = carica_rete(run)
         self.net.eval(); torch.set_num_threads(2)
         self.run = run
         self.s = soglie or json.load(open(SOGLIE))["soglie"]
+        NOTE_IDS[:] = note_da(run) if "non_noto_px" in self.s else []
         self.t_ultimo = -1e18
+        self.ogni_s = self.s.get("ogni_s", OGNI_S)
 
     def ritaglio(self, bgr):
         g = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY) if bgr.ndim == 3 else bgr
@@ -89,7 +116,7 @@ class Cancello:
     def decidi(self, bgr, t_s):
         m = self.misura(self.ritaglio(bgr))
         motivo = vuole_maestro(m, self.s)
-        if motivo is None and t_s - self.t_ultimo >= OGNI_S:
+        if motivo is None and t_s - self.t_ultimo >= self.ogni_s:
             motivo = "pavimento"
         if motivo is not None:
             self.t_ultimo = t_s
@@ -103,12 +130,15 @@ def misura(net, img288, zona):
     pm, am = p.max(0); pm, am = pm.numpy(), am.numpy()
     pz, az = pm[zona], am[zona]
     return dict(incerto_corr=float((pz < P_BASSA).mean()), incerto_img=float(1 - pm.mean()),
+                non_noto_px=int((~np.isin(am, NOTE_IDS)).sum()) if NOTE_IDS else 0,
                 pericolo_px=int(np.isin(az, PERICOLO_IDS).sum()), stop_px=int(np.isin(am, STOP_IDS).sum()), classi=am)
 
 
 def vuole_maestro(m, s):
     if m["pericolo_px"] >= s["pericolo_px"]:
         return "pericolo"
+    if "non_noto_px" in s and m.get("non_noto_px", 0) >= s["non_noto_px"]:
+        return "non_noto"
     if m["stop_px"] >= s["stop_px"]:
         return "linea_stop"
     if m["incerto_corr"] > s["incerto_corr"]:
@@ -118,13 +148,13 @@ def vuole_maestro(m, s):
     return None
 
 
-def tara():
+def tara(run=None):
     import train as T, metriche
     sp = json.load(open(T.SPLIT)); idx, _ = T.carica_indice(0.0)
     righe = [r for r in idx if r["unita"] == "asmile-001" and r["sessione"] in sp["prova"] + sp["val"]
              and os.path.exists(os.path.join(T.D, "lab", r["file"].split(os.sep, 1)[1]))]
-    run = open(IN_USO).read().strip()
-    net = RETI["ddrnet23slim"](NC); net.load_state_dict(torch.load(os.path.join(run, "migliore.pt"), map_location="cpu", weights_only=False)["modello"])
+    run = run or open(IN_USO).read().strip()        # 04/12: --run per tarare sul modello nuovo prima che sia IN_USO
+    net = carica_rete(run)
     net.eval(); torch.set_num_threads(4)
     sys.path.insert(0, os.path.join(ASM, "logger", "depth"))
     from stereo_common import Calib
@@ -169,7 +199,45 @@ def tara():
     print(json.dumps(out, indent=1))
 
 
+def tara_noti(run, non_noto=1000, q_incerto=0.9, ogni_s=5.0):
+    """04/12: cancello "tutto noto". SAM 3 solo se Asmile vede >= non_noto px di classi non note, un pericolo, una linea di
+    stop, o e' incerto (oltre il quantile q_incerto). Misura sulla prova/val di #001 quanti fotogrammi va a SAM 3 e quanti dei
+    fotogrammi con qualcosa di non noto (per SAM 3: >= 500 px o pericolo nel corridoio) prende."""
+    import train as T, metriche
+    NOTE_IDS[:] = note_da(run)
+    sp = json.load(open(T.SPLIT)); idx, _ = T.carica_indice(0.0)
+    righe = [r for r in idx if r["unita"] == "asmile-001" and r["sessione"] in sp["prova"] + sp["val"]
+             and os.path.exists(os.path.join(T.D, "lab", r["file"].split(os.sep, 1)[1]))]
+    net = carica_rete(run).eval(); torch.set_num_threads(4)
+    sys.path.insert(0, os.path.join(ASM, "logger", "depth"))
+    from stereo_common import Calib
+    R = Calib.load(CALIB_001).rectify(); zona = zona_corridoio(R["focal_px"], float(R["P1"][0, 2]), float(R["P1"][1, 2]))
+    rec = []
+    for r in righe:
+        img = cv2.imread(os.path.join(T.D, r["file"]), 0); lab = metriche.leggi_lab(T.D, r)
+        if img.shape != (H_IN, W_IN):
+            img = cv2.resize(img, (W_IN, H_IN), interpolation=cv2.INTER_AREA); lab = cv2.resize(lab, (W_IN, H_IN), interpolation=cv2.INTER_NEAREST)
+        m = misura(net, img, zona); m.pop("classi"); v = lab != 255
+        m["vero"] = bool((v & ~np.isin(lab, NOTE_IDS)).sum() >= 500 or np.isin(lab[zona], PERICOLO_IDS).sum() >= 200)
+        m["pericolo_sam3"] = int(np.isin(lab[zona], PERICOLO_IDS).sum()); rec.append(m)
+    ii = np.array([x["incerto_img"] for x in rec])
+    s = dict(pericolo_px=20, stop_px=50, incerto_corr=1.01, incerto_img=float(np.quantile(ii, q_incerto)),
+             non_noto_px=non_noto, ogni_s=ogni_s)
+    ch = np.array([vuole_maestro(x, s) is not None for x in rec]); vero = np.array([x["vero"] for x in rec])
+    out = dict(run=run, tipo="tutto_noto", n_prova=len(rec), iou_nota=IOU_NOTA, classi_note=[CL[i]["chiave"] for i in NOTE_IDS],
+               soglie=s, saltati_frazione=round(float(1 - ch.mean()), 3),
+               non_noti_presi=round(float((ch & vero).sum() / max(1, vero.sum())), 3),
+               pericoli_mancati=int(sum(1 for x, c in zip(rec, ch) if not c and x["pericolo_sam3"] >= 200)),
+               esito=f"SAM 3 su {ch.sum()}/{len(rec)} fotogrammi di prova (piu' il pavimento ogni {ogni_s} s)")
+    json.dump(out, open(SOGLIE, "w"), indent=1)
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--tara", action="store_true")
-    if ap.parse_args().tara:
-        tara()
+    ap = argparse.ArgumentParser(); ap.add_argument("--tara", action="store_true"); ap.add_argument("--run")
+    ap.add_argument("--tara-noti", action="store_true", help="cancello 'tutto noto' (Daniele 04/12)")
+    a = ap.parse_args()
+    if a.tara_noti:
+        tara_noti(a.run or open(IN_USO).read().strip())
+    elif a.tara:
+        tara(a.run)

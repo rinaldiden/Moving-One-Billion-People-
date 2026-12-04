@@ -27,7 +27,7 @@ Uso:  python3 maestro_auto.py            # una sessione dalla coda, se c'e'
       python3 maestro_auto.py --prova [--sessione session_X]   # mostra i passi e i comandi, non calcola niente
 Log: /tmp/asmile-maestro-auto.log   Stato: coda_maestro/fatti/<unita>_<sessione>.json
 """
-import argparse, csv, datetime, fcntl, glob, json, os, re, subprocess, sys
+import argparse, csv, datetime, fcntl, glob, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))                       # projects/asmile
@@ -271,23 +271,32 @@ def main():
         with open("/tmp/asmile-monitor-calib.log", "a") as lg:   # «monitoralo e dimmelo se cambia»); in background,
             subprocess.Popen([PY, os.path.join(ROOT, "logger02", "monitor_calib.py"), "--auto"],   # lock suo, idempotente
                              stdout=lg, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=True)
-    coda = sorted(glob.glob(os.path.join(CODA, "*.json")), key=os.path.getmtime)
-    if not coda:
-        return
-    path = coda[0]
-    m = json.load(open(path))
-    log(f"=== maestro automatico: {os.path.basename(path)} ({len(coda)} in coda)")
-    if a.prova:
-        lavora(m, True); return
-    try:
-        stato = lavora(m, False)
-    except Exception as e:                       # mai bloccare la coda su una sessione rotta
-        stato = dict(m, esito=f"errore: {e}")
-        log(f"  ERRORE: {e}")
-    stato["fine"] = datetime.datetime.now().isoformat(timespec="seconds")
-    json.dump(stato, open(os.path.join(FATTI, os.path.basename(path)), "w"), indent=1)
-    os.remove(path)
-
+    # 04/12: una sessione dopo l'altra nello stesso lancio (prima: una ogni 10 min di launchd, fino a 10 min persi a
+    # sessione). Tra una e l'altra il lock si molla per 5 s: l'ombra (ombra_classi, SAM 3) che aspetta passa prima.
+    while True:
+        coda = sorted(glob.glob(os.path.join(CODA, "*.json")), key=os.path.getmtime)
+        if not coda:
+            return
+        path = coda[0]
+        m = json.load(open(path))
+        log(f"=== maestro automatico: {os.path.basename(path)} ({len(coda)} in coda)")
+        if a.prova:
+            lavora(m, True); return
+        try:
+            stato = lavora(m, False)
+        except Exception as e:                       # mai bloccare la coda su una sessione rotta
+            stato = dict(m, esito=f"errore: {e}")
+            log(f"  ERRORE: {e}")
+        stato["fine"] = datetime.datetime.now().isoformat(timespec="seconds")
+        json.dump(stato, open(os.path.join(FATTI, os.path.basename(path)), "w"), indent=1)
+        os.remove(path)
+        fcntl.flock(lock, fcntl.LOCK_UN); lock.close()
+        time.sleep(5)
+        lock = open(os.path.join(CODA, ".lock"), "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return                                   # l'ombra ha preso SAM 3: riprende launchd fra <=10 min
 
 if __name__ == "__main__":
     main()

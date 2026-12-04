@@ -85,3 +85,10 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - Round5 SOLO alla fine di tutto: tutta la segmentazione di tutti i video, tutti i casi del maestro diventati regole, le
   correzioni dell'ombra di oggi (17:13, 17:34).
 - Registro delle SITUAZIONI di guida nuove / mancanti -> lista "video da fare" per Daniele.
+
+## 04/12 — quando chiedo una cosa: segnala e falla
+- "Quando ti chiedo qualcosa lo devi segnare. E lo devi fare." Il 03/12 aveva chiesto: segmenti gia' conosciuti -> non
+  soffermarti, solo i NON conosciuti. Era finito in memoria ma NON nel codice: SAM 3 cercava ancora tutte le 44 classi su
+  ogni fotogramma. Ogni richiesta va (1) scritta qui/in memoria, (2) messa nel codice, (3) verificata con un numero.
+- Avevo detto "5-6 ore" per la segmentazione: erano le ore di VIDEO, non di lavoro (SAM 3 ~3,3 s per fotogramma al secondo).
+  Le stime si danno in ore di Mac misurate, non in ore di video.
