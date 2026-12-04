@@ -126,3 +126,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
   (frenata dosata come la sua, non solo sopra 0,8 m/s2); fermi dietro a qualcuno: distanza minima 3 m.
 - 04/12 PASSAGGI STRETTI: "rallenta e si centra. se non ci sta si ferma" -> varco < 1,10 (bici) = STOP; fra 1,10 e 1,30 =
   rallenta e centra (offset al centro del varco, sterzo quando lo avremo); >= 1,30 normale.
+- 04/12 VIDEO FERMI: "i pezzi di video fermi in officina o fermi dove non estraiamo niente non li devi passare in
+  segmentazione ma eliminare direttamente. ed elaborare solo quelli buoni." -> filtro PRIMA del maestro: sessioni tutte
+  ferme = eliminate (niente segmentazione, niente TeraBox); sessioni miste = si lavorano solo i tratti in moto.
