@@ -5,36 +5,152 @@
   "fonte": "Daniele 04/12 (pagina casi) + agents/lezioni/daniele.md sezione '04/12 corridoio + sterzo'"
  },
  "regole": [
-  {"id": "R1_tombino_non_ostacolo", "regola": "Tombino, carta per terra, macchie a terra NON sono ostacoli: niente emergenza, niente freno.",
-   "applica": "oggetto 'ostacolo' basso (h <= 0.15 m) a terra nel corridoio", "azione": "niente",
-   "casi": ["5cb94963c504", "6f5b41ad1701", "ed0788a74812", "a2f1d3621bbf"],
-   "note_daniele": ["vedi nel fotogramma. tombino=non freno.", "quell'oggetto pericolo sono o tombini o carte per terra o altro. non sono ostacoli che fanno scattare emergenza.", "un tombino non è un ostacolo. regola!", "come risposta precedente del tombini"]},
-  {"id": "R2_buca_20cm", "regola": "Buca di 20 cm o piu': si evita con lo sterzo se gli ingombri lo permettono, altrimenti si frena.",
-   "applica": "buca riconosciuta (classe pothole/buca); oggi il registro di bordo non la distingue: regola pronta, non ancora applicabile", "azione": "sterzo|freno",
-   "casi": ["ed0788a74812"], "note_daniele": ["se è una buca di 20 cm lo evitiamo con sterzo se possiamo per ingombri altrimenti si frena. altrimenti non è un ostacolo"]},
-  {"id": "R3_persona_distanza_costante", "regola": "Persona davanti a distanza costante o che aumenta (cammina nella stessa direzione): niente freno, allerta.",
-   "applica": "persona nel corridoio con distanza che non cala (pendenza >= -0.2 m/s nell'intervallo)", "azione": "allerta",
-   "casi": ["1cf39e54b9e0"], "note_daniele": ["la persona era davanti ma ad una distanza costante o in automento e non c'è bisogno di frenare."]},
-  {"id": "R4_corridoio_segue_traiettoria", "regola": "Il corridoio deve seguire la traiettoria della bici (curva, raggio di sterzata): un oggetto che esce dal corridoio perche' stai curvando non e' un ostacolo.",
-   "applica": "oggetto dentro il corridoio previsto ma fuori dal percorso vero con margine >= p10 delle guide", "azione": "corridoio",
-   "casi": ["1cf39e54b9e0", "b3bb977ee314", "cf48279442ba", "3deae09f7069", "57f0a4f318ac", "66046723ce64", "ea82a78ac207", "5c5fb1a4824a", "d90f8182bd9b"],
-   "note_daniele": ["il corridoio deve seguire meglio ... la vetrina si spostava dal corridoio perchè stavo curvando", "esatto, corridoio deve seguire meglio traiettoria della bici", "non freno perchè andavo molto piano in curva e avevo abbastanza margine per finire la curva. devi conoscere raggio di sterzata"]},
-  {"id": "R5_spigoli_pali_lato", "regola": "Spigoli, archi, pali e muri a lato o lontani (es. spigolo a 11 m) non sono un problema se non ci stiamo andando dritti; nei passaggi stretti si usa lo sterzo per tenere la bici dritta e non toccare i muri.",
-   "applica": "muro/spigolo/palo (fonte sfondo o ostacolo) che il percorso vero non tocca", "azione": "corridoio|sterzo",
-   "casi": ["bde61628c91b", "5cb94963c504"], "note_daniele": ["spigoli, tombini, pali non sono un problema se non ci stiamo andando dritti", "lo spigolo a sx a 11m non freno. sono passato in uno spazio stretto ... azioneremo lo sterzo per mantenere la bici dritta e non sbattere contro i muri"]},
-  {"id": "R6_passa_di_lato_con_sterzo", "regola": "Se c'e' spazio per passare a lato (anche fra paletti, piano), Asmile rallenta e, con lo sterzo, passa di lato invece di frenare.",
-   "applica": "ostacolo sul percorso vero, spazio libero a un lato con spostamento <= 45 cm e curvatura dolce", "azione": "sterzo",
-   "casi": ["0afc09a145a3", "402f8b2e3707", "1d8aedccbcc8"], "note_daniele": ["c'era spazio per passare a lato. asmile può rallentare e quando azioneremo sterzo potrà passare di lato prendendo il comando dello sterzo", "poteva rallentare e poi quando collegheremo lo sterzo poteva farmi passare tra i paletti piano visto che la distanza me lo consente", "leggermente fuori. qui quando avremo il controllo dello sterzo sarà ok."]},
-  {"id": "R7_allerta_non_eseguire", "regola": "Quando la situazione e' 'quasi': stai pronto in allerta per rallentare o frenare, ma non eseguire se non serve.",
-   "applica": "oggetto vicino ma Daniele va dritto senza frenare e il percorso vero passa", "azione": "allerta",
-   "casi": ["b91c1bc79140"], "note_daniele": ["puoi stare pronto in allerte per rallentare o frenare ma non eseguire se non serve"]},
-  {"id": "R8_stop_sempre", "regola": "STOP (cartello e linea a terra) e incroci/precedenze: si frena, Asmile deve vederli sempre.",
-   "applica": "Daniele frena fin quasi a fermarsi andando dritto e Asmile non vede niente", "azione": "freno",
-   "casi": ["8a88790252f2", "10dcbb73347e"], "note_daniele": ["stop!!!!  lo devi vedere!"]},
-  {"id": "R9_freno_necessario", "regola": "Si frena davvero per: persone che si avvicinano o lavorano in strada, veicoli davanti che si avvicinano, cani/animali, fioriere, muri davanti, e tutto cio' che non si evita sterzando leggermente.",
-   "applica": "persona/veicolo/animale in avvicinamento sul percorso vero, o niente spazio di manovra", "azione": "freno",
-   "casi": ["7f6e281cb494", "eea931179cc1", "5b6a30a17ed5"], "note_daniele": ["oltre al cartello c'era una persona che lavorava in mezzo alla strada!", "comunque ovviamente devi frenare!", "si! ho frenato anch'io!"]},
-  {"id": "R10_guaina", "regola": "Oggetto a meno di 1 m davanti in movimento senza frenata di Daniele = guaina/manubrio davanti alla camera, non un ostacolo.",
-   "applica": "d < 1.0 m, v > 1 m/s, Daniele non frena", "azione": "niente", "casi": [], "note_daniele": ["(regola del maestro 03/12 sulla guaina davanti alla camera, confermata nel round4 c1_guaina)"]}
+  {
+   "id": "R1_tombino_non_ostacolo",
+   "regola": "Tombino, carta per terra, macchie a terra NON sono ostacoli: niente emergenza, niente freno.",
+   "applica": "oggetto 'ostacolo' basso (h <= 0.15 m) a terra nel corridoio",
+   "azione": "niente",
+   "casi": [
+    "5cb94963c504",
+    "6f5b41ad1701",
+    "ed0788a74812",
+    "a2f1d3621bbf"
+   ],
+   "note_daniele": [
+    "vedi nel fotogramma. tombino=non freno.",
+    "quell'oggetto pericolo sono o tombini o carte per terra o altro. non sono ostacoli che fanno scattare emergenza.",
+    "un tombino non è un ostacolo. regola!",
+    "come risposta precedente del tombini"
+   ]
+  },
+  {
+   "id": "R2_buca_20cm",
+   "regola": "Buca di 20 cm o piu': si evita con lo sterzo se gli ingombri lo permettono, altrimenti si frena.",
+   "applica": "buca riconosciuta (classe pothole/buca); oggi il registro di bordo non la distingue: regola pronta, non ancora applicabile",
+   "azione": "sterzo|freno",
+   "casi": [
+    "ed0788a74812"
+   ],
+   "note_daniele": [
+    "se è una buca di 20 cm lo evitiamo con sterzo se possiamo per ingombri altrimenti si frena. altrimenti non è un ostacolo"
+   ]
+  },
+  {
+   "id": "R3_moto_relativo_ogni_oggetto",
+   "regola": "Vale per OGNI cosa nel corridoio (persone, ciclisti, veicoli, animali, oggetti): se e' FERMA e ci andiamo contro -> si agisce (sterzo se c'e' spazio, altrimenti freno); se CI VIENE CONTRO -> si agisce; se va alla NOSTRA STESSA velocita' o SI ALLONTANA (distanza costante o che aumenta) -> allerta, senza azionare niente. Asmile stima gia' fermo/in movimento (tracce: vc = quanto cala la distanza).",
+   "applica": "persona nel corridoio con distanza che non cala (pendenza >= -0.2 m/s nell'intervallo)",
+   "azione": "allerta",
+   "casi": [
+    "1cf39e54b9e0"
+   ],
+   "note_daniele": [
+    "la persona era davanti ma ad una distanza costante o in automento e non c'è bisogno di frenare."
+   ],
+   "id_vecchio": "R3_persona_distanza_costante",
+   "generalizzata": "Daniele 04/12: 'questa vale per ogni segmento nel corridoio ... il ciclista prima sul ponte e poi nella piazzetta era uno di questi'"
+  },
+  {
+   "id": "R4_corridoio_segue_traiettoria",
+   "regola": "Il corridoio deve seguire la traiettoria della bici (curva, raggio di sterzata): un oggetto che esce dal corridoio perche' stai curvando non e' un ostacolo.",
+   "applica": "oggetto dentro il corridoio previsto ma fuori dal percorso vero con margine >= p10 delle guide",
+   "azione": "corridoio",
+   "casi": [
+    "1cf39e54b9e0",
+    "b3bb977ee314",
+    "cf48279442ba",
+    "3deae09f7069",
+    "57f0a4f318ac",
+    "66046723ce64",
+    "ea82a78ac207",
+    "5c5fb1a4824a",
+    "d90f8182bd9b"
+   ],
+   "note_daniele": [
+    "il corridoio deve seguire meglio ... la vetrina si spostava dal corridoio perchè stavo curvando",
+    "esatto, corridoio deve seguire meglio traiettoria della bici",
+    "non freno perchè andavo molto piano in curva e avevo abbastanza margine per finire la curva. devi conoscere raggio di sterzata"
+   ]
+  },
+  {
+   "id": "R5_spigoli_pali_lato",
+   "regola": "Spigoli, archi, pali e muri a lato o lontani (es. spigolo a 11 m) non sono un problema se non ci stiamo andando dritti; nei passaggi stretti si usa lo sterzo per tenere la bici dritta e non toccare i muri.",
+   "applica": "muro/spigolo/palo (fonte sfondo o ostacolo) che il percorso vero non tocca",
+   "azione": "corridoio|sterzo",
+   "casi": [
+    "bde61628c91b",
+    "5cb94963c504"
+   ],
+   "note_daniele": [
+    "spigoli, tombini, pali non sono un problema se non ci stiamo andando dritti",
+    "lo spigolo a sx a 11m non freno. sono passato in uno spazio stretto ... azioneremo lo sterzo per mantenere la bici dritta e non sbattere contro i muri"
+   ]
+  },
+  {
+   "id": "R6_passa_di_lato_con_sterzo",
+   "regola": "Se c'e' spazio per passare a lato (anche fra paletti, piano), Asmile rallenta e, con lo sterzo, passa di lato invece di frenare.",
+   "applica": "ostacolo sul percorso vero, spazio libero a un lato con spostamento <= 45 cm e curvatura dolce",
+   "azione": "sterzo",
+   "casi": [
+    "0afc09a145a3",
+    "402f8b2e3707",
+    "1d8aedccbcc8"
+   ],
+   "note_daniele": [
+    "c'era spazio per passare a lato. asmile può rallentare e quando azioneremo sterzo potrà passare di lato prendendo il comando dello sterzo",
+    "poteva rallentare e poi quando collegheremo lo sterzo poteva farmi passare tra i paletti piano visto che la distanza me lo consente",
+    "leggermente fuori. qui quando avremo il controllo dello sterzo sarà ok."
+   ]
+  },
+  {
+   "id": "R7_allerta_non_eseguire",
+   "regola": "Quando la situazione e' 'quasi': stai pronto in allerta per rallentare o frenare, ma non eseguire se non serve.",
+   "applica": "oggetto vicino ma Daniele va dritto senza frenare e il percorso vero passa",
+   "azione": "allerta",
+   "casi": [
+    "b91c1bc79140"
+   ],
+   "note_daniele": [
+    "puoi stare pronto in allerte per rallentare o frenare ma non eseguire se non serve"
+   ]
+  },
+  {
+   "id": "R8_stop_sempre",
+   "regola": "STOP (cartello e linea a terra) e incroci/precedenze: si frena, Asmile deve vederli sempre.",
+   "applica": "Daniele frena fin quasi a fermarsi andando dritto e Asmile non vede niente",
+   "azione": "freno",
+   "casi": [
+    "8a88790252f2",
+    "10dcbb73347e"
+   ],
+   "note_daniele": [
+    "stop!!!!  lo devi vedere!"
+   ]
+  },
+  {
+   "id": "R9_freno_necessario",
+   "regola": "Si frena davvero per: persone che si avvicinano o lavorano in strada, veicoli davanti che si avvicinano, cani/animali, fioriere, muri davanti, e tutto cio' che non si evita sterzando leggermente.",
+   "applica": "persona/veicolo/animale in avvicinamento sul percorso vero, o niente spazio di manovra",
+   "azione": "freno",
+   "casi": [
+    "7f6e281cb494",
+    "eea931179cc1",
+    "5b6a30a17ed5"
+   ],
+   "note_daniele": [
+    "oltre al cartello c'era una persona che lavorava in mezzo alla strada!",
+    "comunque ovviamente devi frenare!",
+    "si! ho frenato anch'io!"
+   ]
+  },
+  {
+   "id": "R10_guaina",
+   "regola": "Oggetto a meno di 1 m davanti in movimento senza frenata di Daniele = guaina/manubrio davanti alla camera, non un ostacolo.",
+   "applica": "d < 1.0 m, v > 1 m/s, Daniele non frena",
+   "azione": "niente",
+   "casi": [],
+   "note_daniele": [
+    "(regola del maestro 03/12 sulla guaina davanti alla camera, confermata nel round4 c1_guaina)"
+   ]
+  }
  ]
 }

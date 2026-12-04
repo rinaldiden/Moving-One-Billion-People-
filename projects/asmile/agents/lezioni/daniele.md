@@ -111,3 +111,7 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12 REGOLA: da oggi i dubbi a Daniele arrivano SOLO cosi': ombra di Asmile (registro di bordo /data/logging/asmile) confrontata
   con la sua guida e VALUTATA DAL MAESTRO (proposta corridoio+sterzo/freno, regole dalle sue risposte, 1 su 5 a proposta nascosta).
   Niente piu' casi "perche'" del vecchio tipo per le sessioni nuove. Tutto in automatico a ogni giro scaricato.
+- 04/12 REGOLA moto relativo, per OGNI cosa nel corridoio: ferma e ci andiamo contro -> agire; ci viene contro -> agire;
+  stessa nostra velocita' o si allontana -> allerta senza azionare niente. Esempio: il ciclista sul ponte e poi nella piazzetta.
+  Oggi la policy di Asmile usa max(v, vc) ("mai meno della nostra velocita'"): un ciclista davanti alla nostra velocita' e'
+  trattato come fermo -> frenata inutile. Da cambiare (con redteam e rigioco).
