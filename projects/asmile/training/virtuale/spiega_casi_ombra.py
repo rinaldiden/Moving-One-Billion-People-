@@ -9,9 +9,16 @@ Il tempo del caso (t_video_s, minuti:secondi del video di confronto) torna in t_
 t_ms = (t_video_s + primo t_ms di frames_left.csv / 1000) * 1000.
 Scrive in testa a candidate_interpretations {"reading": "MAESTRO: ...", "confidence", "proposta": k (bottone 1..n), "fonti"}.
 Se un dato manca lo dice. Non tocca status/resolution, ne' i casi chiusi. Rifarlo e' innocuo (sostituisce la sua riga).
+04/12 (Daniele: "se migliora il corridoio di Asmile molte emergenze spariscono"): logica CORRIDOIO + STERZO, freno solo quando
+serve. Per l'oggetto per cui Asmile frena: percorso VERO di Daniele (ruota + giroscopio, dai sensori) contro il percorso previsto
+da Asmile (curvatura dell'istante); l'oggetto (xr0/xr1 del registro, laterale rispetto al percorso previsto) riportato sul
+percorso vero; margine dal bordo bici (110 cm) contro i margini delle guide di esempio di Daniele (traiettoria_001_*.csv, p10 per
+velocita'). Margine ok -> CORRIDOIO (seguendo la traiettoria non serviva frenare); se no spostamento laterale <= SPOSTA_MAX con
+curvatura dolce e spazio libero dall'altro lato -> STERZO; altrimenti FRENO. Regole dalle risposte di Daniele:
+training/perception_pipeline/knowledge/regole_maestro_ombra.json (tombino, persona a distanza costante, stop, guaina...).
 Uso: python3 training/virtuale/spiega_casi_ombra.py [--sessione session_X] [--prova]
 """
-import argparse, collections, csv, datetime, glob, json, os, sys
+import argparse, collections, csv, datetime, glob, json, math, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, ".."))
@@ -24,9 +31,56 @@ sys.path.insert(0, os.path.join(ASM, "pi", "autonomous"))
 from corridoio import Corridoio, VelRuota                 # noqa: E402
 
 FRENI = ("frenata", "emergenza")
+REGOLE = os.path.join(ASM, "training", "perception_pipeline", "knowledge", "regole_maestro_ombra.json")
+MARGINI = os.path.join(ASM, "training", "perception_pipeline", "knowledge", "margini_guide_daniele.json")
+HW_CORR = 0.65             # m: mezzo CORRIDOIO, regola di Daniele 04/12 = ingombro 130 cm (la bici e' 110: NON e' il corridoio)
+HW_BICI = 0.55             # m: mezza bici; i margini delle guide (traiettoria_001_*.csv) sono misurati dal bordo BICI
+SPOSTA_MAX = 0.45          # m: "sterzando leggermente" (Daniele 04/12); oltre = non e' una correzione leggera -> freno
+K_DOLCE = 0.15             # 1/m: curvatura massima di una correzione dolce (Daniele in moto: p50 0,03, p95 0,26, p99 0,36)
+A_LAT = 1.5                # m/s2: accelerazione laterale massima della correzione (comfort), k <= A_LAT / v^2
+REAZIONE_S = 0.3
+BASSO_H = 0.15             # m: ostacolo piu' basso = a terra (tombino, carta) -> regola R1
+MURI = {"muro", "muri", "vetro", "edificio", "edifici", "sfondo", "parete"}
+OPT_STERZO = "si', bastava sterzare/tenere il corridoio cosi' (niente freno)"
+OPT_FRENO = "no, qui serviva frenare (anche Asmile)"
 CURVA_DPS = 8.0            # imbardata media oltre = stai girando
 EGO_D = 1.0                # oggetto "dentro" piu' vicino di cosi' davanti alla camera = probabile guaina/manubrio
 PERICOLO = {"persona", "veicolo", "bici", "animale"}
+
+
+def margini_guide():
+    """margine laterale dal BORDO della bici (m) che Daniele tiene nelle guide di esempio, per velocita' e tipo (muri / altri
+    ostacoli), da training/traiettoria/traiettoria_001_*.csv (margine_sx_m/margine_dx_m). Scritto anche in MARGINI (artefatto)."""
+    rows = []
+    for f in glob.glob(os.path.join(ASM, "training", "traiettoria", "traiettoria_001_*.csv")):
+        for r in csv.DictReader(open(f)):
+            try:
+                v = float(r["v_ms"])
+            except (ValueError, TypeError):
+                continue
+            for lato in ("sx", "dx"):
+                m = r.get(f"margine_{lato}_m")
+                if m not in ("", None) and float(m) > -0.3 and v > 1.0:
+                    rows.append((v, float(m), "muri" if (r.get(f"ost_{lato}_cat") or "") == "muro" else "altri"))
+    q = lambda a, p: round(float(np.quantile(a, p)), 2) if len(a) >= 20 else None
+    out = {"fonte": "training/traiettoria/traiettoria_001_*.csv", "unita": "m dal bordo bici (larghezza 1,10 m)", "fasce": []}
+    for lo, hi in ((1.0, 2.5), (2.5, 4.0), (4.0, 99.0)):
+        for tipo in ("muri", "altri"):
+            a = [m for v, m, t in rows if lo <= v < hi and t == tipo]
+            out["fasce"].append(dict(v_da_kmh=round(lo * 3.6), v_a_kmh=round(min(hi, 6.1) * 3.6), tipo=tipo, n=len(a),
+                                     p10=q(a, .1), p25=q(a, .25), mediana=q(a, .5)))
+    json.dump(out, open(MARGINI, "w"), indent=1)
+    return out
+
+
+def margine_min(M, v, muro):
+    """margine in piu' oltre il bordo del CORRIDOIO di 130 cm: p10 di Daniele dal bordo bici meno i 10 cm che il corridoio ha gia'
+    in piu' per lato (mai sotto 0: il corridoio stesso e' il minimo)."""
+    tipo = "muri" if muro else "altri"
+    for f in M["fasce"]:
+        if f["tipo"] == tipo and f["v_da_kmh"] / 3.6 <= v < (f["v_a_kmh"] / 3.6 if f["v_a_kmh"] < 22 else 99) and f["p10"] is not None:
+            return max(0.0, f["p10"] - (HW_CORR - HW_BICI)), f
+    return 0.2, None
 
 
 def km(v):
@@ -74,7 +128,7 @@ def sensori_per(sess, t0, t1):
             for x in csv.DictReader(open(f)):
                 try:
                     t = int(x["t_ms"])
-                    if t0 - 15000 <= t <= t1 + 8000:
+                    if t0 - 15000 <= t <= t1 + 20000:      # 04/12: 20 s dopo, per il percorso vero in curva
                         out.append((t / 1000, int(float(x["enc_steer_raw"])), int(float(x["enc_wheel_cum"])), float(x["imu_gz_dps"])))
                 except (ValueError, TypeError, KeyError):
                     pass
@@ -94,8 +148,24 @@ def misura_daniele(sens, t0, t1, cor):
     m = (tv >= a) & (tv <= b); dopo = (tv >= a) & (tv <= b + 3); m1 = (tv >= a) & (tv <= b + 1)
     if not m.any():
         return None
-    return dict(v0=float(vs[m][0]), v1=float(vs[m1].min()), vmax=float(vs[m].max()), dec=float(max(0.0, -acc[m].min())),
+    return dict(_tv=tv, _vs=vs, _yaw=yaw, v0=float(vs[m][0]), v1=float(vs[m1].min()), vmax=float(vs[m].max()), dec=float(max(0.0, -acc[m].min())),
                 yaw=float(yaw[m].mean()), yaw_dopo=float(yaw[dopo].mean()), yaw_max=float(np.abs(yaw[dopo]).max()))
+
+
+def percorsi(dan, t_s, zmax=12.0):
+    """percorso VERO dell'asse anteriore da t_s (integra velocita' ruota e imbardata, + = destra) e curvatura dell'istante
+    (cio' che il corridoio di Asmile proietta in avanti, approssimato col solo giroscopio). Ritorna (z, x_vero, k0)."""
+    tv, vs, yaw = dan["_tv"], dan["_vs"], np.radians(dan["_yaw"])
+    i = int(np.searchsorted(tv, t_s)); i = min(i, len(tv) - 1)
+    v0 = max(float(vs[i]), 0.3); k0 = float(yaw[i]) / v0
+    x = z = psi = 0.0; zs, xs = [0.0], [0.0]
+    for j in range(i, len(tv) - 1):
+        dt = tv[j + 1] - tv[j]; ds = max(float(vs[j]), 0.0) * dt
+        psi += float(yaw[j]) * dt; z += ds * math.cos(psi); x += ds * math.sin(psi)
+        zs.append(z); xs.append(x)
+        if z >= zmax:
+            break
+    return np.array(zs), np.array(xs), k0
 
 
 def gira(y):
@@ -143,6 +213,128 @@ def spiega_asmile_frena(reg, dan):
     return t + ": oggetto vero davanti ma tu non hai frenato, probabilmente era fuori dalla tua traiettoria o lo stavi evitando.", 0.35, 2
 
 
+def lato_it(x):
+    return "a destra" if x > 0 else "a sinistra"
+
+
+def trend_d(reg, classe):
+    """pendenza (m/s) della distanza dell'oggetto piu' vicino di quella classe nel corridoio: >= 0 = non si avvicina."""
+    pts = [(r["t_ms"] / 1000, min(o["d"] for o in r["oggetti"] if o.get("classe") == classe and o.get("zona") == "dentro"))
+           for r in reg if any(o.get("classe") == classe and o.get("zona") == "dentro" and o.get("d") is not None
+                               for o in (r.get("oggetti") or []))]
+    if len(pts) < 3 or pts[-1][0] - pts[0][0] < 0.5:
+        return None
+    t, d = np.array(pts).T
+    return float(np.polyfit(t - t[0], d, 1)[0])
+
+
+def arresto(v):
+    """spazio di arresto prudente (m): 0,5 s di reazione + frenata a 2 m/s2 + 1 m di cuscinetto."""
+    return v * 0.5 + v * v / 4.0 + 1.0
+
+
+def corridoio_sterzo(reg, dan, cor, M):
+    """04/12 Daniele: corridoio che segue la traiettoria + sterzata leggera dove serve, freno solo se necessario.
+    Tu (Daniele) in questi casi sei PASSATO senza frenare: una cosa ferma che sul tuo percorso vero risulta dentro la sagoma
+    della bici (oltre l'incertezza del percorso) non puo' essere li' -> errore di posizione di Asmile, non un freno.
+    Ritorna (testo, conf, azione, sterzo, regola) o None se mancano i dati (allora resta la spiegazione semplice)."""
+    recs = [r for r in reg if r.get("cosa") in FRENI and r.get("oggetti")]
+    if not recs or dan is None:
+        return None
+    con_xr = lambda r, zona=None: [o for o in r["oggetti"] if o.get("d") is not None and o.get("xr0") is not None
+                                   and o["d"] > 0 and (zona is None or o.get("zona") == zona)]
+    r0 = next((r for r in recs if con_xr(r, "dentro")), None)
+    passaggio = r0 is None                    # nessun oggetto "dentro": Asmile ha frenato per i bordi del passaggio
+    r0 = r0 or next((r for r in recs if con_xr(r)), None)
+    if r0 is None:
+        return None
+    v = max(dan["v0"], 0.3); hw = HW_CORR       # 04/12 Daniele: corridoio 130 cm (cor.hw del Pi e' 0,55 = bici: segnalato)
+    z, xv, k0 = percorsi(dan, r0["t_ms"] / 1000)
+
+    def sul_vero(o):
+        """l'oggetto (xr0/xr1 rispetto al percorso previsto da Asmile alla profondita' Z) riportato sul percorso VERO: scarto
+        laterale dal punto piu' vicino del percorso vero (vale anche in curva, dove il percorso non arriva 'davanti')."""
+        Z = o["d"] + cor.muso; xp = 0.5 * k0 * Z * Z
+        P = np.array([xp + 0.5 * (o["xr0"] + o["xr1"]), Z])
+        Q = np.stack([xv, z], 1); i = int(np.argmin(((Q - P) ** 2).sum(1)))
+        j0, j1 = max(0, i - 3), min(len(Q) - 1, i + 3)
+        tng = Q[j1] - Q[j0]; nt = float(np.hypot(*tng))
+        if nt < 1e-3 or len(Q) < 5:
+            return None
+        tng /= nt; nor = np.array([tng[1], -tng[0]])          # normale verso destra (x in avanti a destra +)
+        if abs(float((P - Q[i]) @ tng)) > 0.5:                # il percorso vero non arriva all'oggetto
+            return None
+        lat = lambda xr: float((np.array([xp + xr, Z]) - Q[i]) @ nor)
+        l0, l1 = sorted((lat(o["xr0"]), lat(o["xr1"])))
+        sh = float(l0 - o["xr0"]) if o["xr0"] <= o["xr1"] else float(l1 - o["xr0"])
+        a0, a1 = l0, l1
+        if a0 >= hw:
+            c, lato = a0 - hw, 1
+        elif a1 <= -hw:
+            c, lato = -hw - a1, -1
+        else:
+            c, lato = -min(a1 + hw, hw - a0), (1 if (a0 + a1) > 0 else -1)
+        muro = o.get("classe") in MURI or o.get("fonte") == "sfondo"
+        return dict(o=o, c=c, lato=lato, sh=sh, muro=muro, sig=float(cor.incertezza(Z)), mmin=margine_min(M, v, muro)[0])
+
+    tutti = [x for x in (sul_vero(o) for o in con_xr(r0, None if passaggio else "dentro")) if x]
+    if not tutti:
+        return None
+    if not passaggio:
+        x = min(tutti, key=lambda x: x["o"]["d"])           # la cosa piu' vicina dentro il corridoio di Asmile
+    else:
+        x = min(tutti, key=lambda x: x["c"] - x["mmin"])   # il bordo del passaggio piu' stretto
+    o, c, lato_o, muro, mmin = x["o"], x["c"], x["lato"], x["muro"], x["mmin"]
+    cl, d, h = o.get("classe"), o["d"], o.get("h") or 0.0
+    fermo = muro or o.get("moto") in (None, "fermo")
+    if d < EGO_D and v > 1.0 and not passaggio:
+        return (f"a {d:.1f} m in movimento senza tua frenata = guaina/manubrio davanti alla camera, non un ostacolo (R10).",
+                0.55, "niente", None, "R10_guaina")
+    if cl == "ostacolo" and h <= BASSO_H and not passaggio:
+        return (f"la cosa nel corridoio era un «ostacolo» alto {h * 100:.0f} cm a {d:.1f} m: a terra (tombino, carta): non e' un "
+                "ostacolo, niente freno (R1, come hai detto per i tombini).", 0.5, "niente", None, "R1_tombino_non_ostacolo")
+    testa = "nessun oggetto nel corridoio, il bordo piu' stretto era " if passaggio else ""
+    cosa = "muro/bordo" if muro else cl
+    da = "dai muri" if muro else "dagli ostacoli"
+    serve = (f"a {km(v)} tu tieni almeno {mmin * 100:.0f} cm in piu' {da} (p10 delle tue guide)" if mmin > 0 else
+             f"a {km(v)} {da} ti basta il corridoio stesso (p10 delle tue guide)")
+    base = (f"{testa}{cosa} a {d:.1f} m {lato_it(lato_o)}; sulla tua traiettoria vera (il corridoio dritto di Asmile ne era "
+            f"fuori di {abs(x['sh']) * 100:.0f} cm) passava a {c * 100:+.0f} cm dal bordo del corridoio di 130 cm; {serve}")
+    if cl in ("persona", "animale") or (cl == "veicolo" and not fermo):
+        tr = trend_d(reg, cl)
+        if tr is not None and tr >= -0.2:
+            return (f"ALLERTA: {cl} davanti con distanza costante o in aumento ({tr:+.1f} m/s): niente freno (R3). " + base + ".",
+                    0.5, "allerta", None, "R3_persona_distanza_costante")
+        if c < mmin and d <= arresto(v):
+            return (f"FRENO: {base}; {cl} {'che si avvicina ' if tr is not None else ''}sul tuo percorso entro lo spazio di "
+                    f"arresto ({arresto(v):.1f} m): qui si frena (R9).", 0.45, "freno", None, "R9_freno_necessario")
+        if c < mmin:
+            return (f"ALLERTA: {base}; {cl} ancora oltre lo spazio di arresto ({arresto(v):.1f} m): rallenta e preparati, frena "
+                    "solo se resta sul tuo percorso (R7/R9).", 0.4, "allerta", None, "R7_allerta_non_eseguire")
+    if c >= mmin:
+        return (f"CORRIDOIO: {base}. Con un corridoio che segue la tua traiettoria non serviva frenare (R4/R5).",
+                0.5 if c >= mmin + 0.1 else 0.4, "corridoio", None, "R4_corridoio_segue_traiettoria")
+    if fermo and c < -x["sig"]:
+        return (f"POSIZIONE SBAGLIATA: {base}; ma tu ci sei passato senza frenare, quindi quella cosa non era li' (oltre l'incertezza "
+                f"del percorso, {x['sig'] * 100:.0f} cm): Asmile la mette nel posto sbagliato, niente freno ne' sterzo (errore di "
+                "Asmile da correggere nella visione).", 0.4, "niente", None, "R4_corridoio_segue_traiettoria")
+    # passaggio vicino (fra -incertezza e il tuo p10): ci sei passato, Asmile deve tenere il corridoio come te
+    s_m = max(0.0, mmin - c); verso = -lato_o
+    kmax = min(K_DOLCE, A_LAT / (v * v)); L = 2 * math.sqrt(s_m / kmax) if s_m > 0 else 0.0
+    altri = [y for y in (sul_vero(b) for b in con_xr(r0) if b is not o) if y and y["lato"] == verso and abs(y["o"]["d"] - d) < 2.5]
+    blocca = next((y for y in altri if y["c"] - s_m < y["mmin"]), None)
+    if s_m <= SPOSTA_MAX and d >= L + v * REAZIONE_S and blocca is None:
+        spazio = "dall'altro lato Asmile non vedeva niente" if not altri else "dall'altro lato c'e' spazio"
+        return (f"STERZO: {base}. Spostati di {s_m * 100:.0f} cm {lato_it(verso)} nei prossimi {d:.1f} m (curvatura <= {kmax:.2f} "
+                f"1/m, servono {L:.1f} m), {spazio}: niente freno, al massimo rallenta un po' (R6).", 0.4, "sterzo",
+                dict(lato="dx" if verso > 0 else "sx", cm=round(s_m * 100), entro_m=round(d, 1), k_max=round(kmax, 2)),
+                "R6_passa_di_lato_con_sterzo")
+    oltre = (f"; dall'altro lato {blocca['o'].get('classe')} a {blocca['o']['d']:.1f} m, non c'e' altro spazio" if blocca else "")
+    return (f"PASSAGGIO STRETTO: {base}; tu ci sei passato cosi', senza frenare: Asmile tiene il corridoio sulla tua linea e "
+            f"la bici dritta con lo sterzo, rallentando un po' (R5){oltre}.",
+            0.35, "sterzo", dict(lato="dritto", cm=0, entro_m=round(d, 1), k_max=round(kmax, 2)), "R5_spigoli_pali_lato")
+
+
 def spiega_daniele_frena(reg, dan):
     if dan is None:
         return "Sensori di #001 assenti in questo tratto: non so come hai frenato. Guarda il video.", 0.2, 5
@@ -161,11 +353,38 @@ def spiega_daniele_frena(reg, dan):
     vede = (f"Asmile vedeva {min(dentro, key=lambda o: o['d'])['classe']} vicino ma restava {('pronto' if liv.get('pronto') else 'normale')}"
             if dentro else "Asmile non vedeva niente davanti")
     if curva:
-        return t + f". {vede}: probabile rallentamento per girare.", 0.5, 2
+        return t + f". {vede}: probabile rallentamento per girare; Asmile resta in allerta, frena solo se serve (R7).", 0.5, 2
+    if dan["v1"] < 3 / 3.6:
+        return t + (f" fin quasi a fermarti andando dritto. {vede}: probabile STOP/incrocio/precedenza: Asmile lo deve vedere "
+                    "e frenare (R8)."), 0.45, 3
     return t + f". {vede} e tu andavi dritto: forse incrocio/precedenza o una frenata di prova, dimmelo tu.", 0.25, 5
 
 
-def spiega(c):
+def risolti_vicini():
+    """casi dell'ombra gia' risposti da Daniele: (sessione, tipo) -> [(t_video_s, testo della risposta)]."""
+    out = collections.defaultdict(list)
+    for f in glob.glob(os.path.join(QDIR, "*.json")):
+        c = json.load(open(f))
+        x = c.get("contesto") or {}
+        if c.get("stage") == "ombra_freno" and c.get("status") == "resolved" and x.get("t_video_s"):
+            r = c.get("resolution") or {}
+            txt = (r.get("nota") or "").strip() or str(r.get("scelta") or "")
+            out[(c["session"], x.get("tipo"))].append((float(x["t_video_s"][0]), txt))
+    return out
+
+
+def mmss(t):
+    return f"{int(t // 60):02d}:{t % 60:04.1f}"
+
+
+def indice(opts, *pezzi):
+    for k, o in enumerate(opts, 1):
+        if any(p in str(o) for p in pezzi):
+            return k
+    return None
+
+
+def spiega(c, M, vicini):
     x = c.get("contesto") or {}; sess = c["session"]; tipo = x.get("tipo")
     fl = os.path.join(LOGS, sess, "frames_left.csv")
     with open(fl) as fh:
@@ -175,39 +394,59 @@ def spiega(c):
     sens, fsens = sensori_per(sess, t0, t1)
     cor = Corridoio("asmile-001", calib=json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json"))))
     dan = misura_daniele(sens, t0, t1, cor) if sens else None
+    opts = list(c.get("options") or [])
+    for nuova in ([OPT_STERZO] if tipo == "asmile_frena_daniele_no" else [OPT_STERZO, OPT_FRENO]):
+        if nuova not in opts:
+            opts.append(nuova)                     # in coda: i numeri delle risposte gia' date restano validi
+    azione, sterzo, regola = None, None, None
     if tipo == "asmile_frena_daniele_no":
         if reg is None:
             testo, conf, k = "Registro di Asmile assente in questo tratto: non so perche' ha frenato. Guarda il video.", 0.2, 6
         else:
-            testo, conf, k = spiega_asmile_frena(reg, dan)
+            cs_ = corridoio_sterzo(reg, dan, cor, M)
+            if cs_ is None:
+                testo, conf, k = spiega_asmile_frena(reg, dan)
+                testo += " (Corridoio+sterzo non calcolabile: manca l'oggetto con posizione laterale o il percorso vero.)"
+            else:
+                testo, conf, azione, sterzo, regola = cs_
+                k = {"corridoio": indice(opts, OPT_STERZO), "sterzo": indice(opts, OPT_STERZO), "freno": indice(opts, "doveva frenare"),
+                     "allerta": indice(opts, "bastava rallentare"),
+                     "niente": indice(opts, "guaina") if regola == "R10_guaina" else indice(opts, "non c'era")}[azione]
     else:
         testo, conf, k = spiega_daniele_frena(reg, dan)
-    fonti = [f for f in (freg, fsens) if f] + [f"t_ms {t0}-{t1}"]
-    return dict(reading="MAESTRO: " + testo, confidence=round(conf, 2), proposta=k, fonti=fonti,
-                manca=[n for n, f in (("registro Asmile", freg), ("sensori #001", fsens)) if not f])
+        azione = {1: "freno", 2: "allerta", 3: "freno"}.get(k, "niente")
+    simili = sorted(vicini.get((sess, tipo), []), key=lambda r: abs(r[0] - a))
+    if simili and abs(simili[0][0] - a) <= 20:
+        testo += f" Come hai risposto al caso del min {mmss(simili[0][0])}: «{simili[0][1][:140]}»."
+    fonti = [f for f in (freg, fsens) if f] + [f"t_ms {t0}-{t1}", os.path.relpath(REGOLE, ASM), os.path.relpath(MARGINI, ASM)]
+    return dict(reading="MAESTRO (corridoio+sterzo): " + testo, confidence=round(conf, 2), proposta=k, azione=azione,
+                sterzo=sterzo, regola=regola, fonti=fonti, manca=[n for n, f in (("registro Asmile", freg), ("sensori #001", fsens)) if not f]), opts
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--sessione"); ap.add_argument("--prova", action="store_true")
     a = ap.parse_args()
-    n = n_manca = 0
+    M, vicini = margini_guide(), risolti_vicini()
+    n = n_manca = 0; az = collections.Counter()
     for f in sorted(glob.glob(os.path.join(QDIR, "*.json"))):
         c = json.load(open(f))
         if c.get("stage") != "ombra_freno" or c.get("status") != "open" or (a.sessione and c.get("session") != a.sessione):
             continue
+        opts = c.get("options")
         try:
-            s = spiega(c)
+            s, opts = spiega(c, M, vicini)
         except Exception as e:                       # un caso rotto non ferma gli altri
-            s = dict(reading=f"MAESTRO: non riesco a leggere i dati di questo caso ({e}). Guarda il video.", confidence=0.0,
-                     proposta=None, fonti=[], manca=["errore"])
-        n += 1; n_manca += bool(s["manca"])
+            s = dict(reading=f"MAESTRO (corridoio+sterzo): non riesco a leggere i dati di questo caso ({e}). Guarda il video.",
+                     confidence=0.0, proposta=None, azione=None, fonti=[], manca=["errore"])
+        n += 1; n_manca += bool(s["manca"]); az[s.get("azione")] += 1
         if a.prova:
-            print(c["id"], c["contesto"]["tipo"], "->", s["reading"], "| proposta", s["proposta"], s["manca"])
+            print(c["id"], c["contesto"]["tipo"], "->", s["reading"], "| proposta", s["proposta"], s.get("azione"), s["manca"])
             continue
-        ci = [x for x in (c.get("candidate_interpretations") or []) if not str(x.get("reading", "")).startswith("MAESTRO:")]
+        ci = [x for x in (c.get("candidate_interpretations") or []) if not str(x.get("reading", "")).startswith("MAESTRO")]
         c["candidate_interpretations"] = [{k: v for k, v in s.items() if k != "manca"}] + ci
+        c["options"] = opts
         json.dump(c, open(f, "w"), ensure_ascii=False, indent=1)
-    print(f"{n} casi con la spiegazione del maestro, {n_manca} con un dato mancante")
+    print(f"{n} casi con la proposta del maestro (corridoio+sterzo), {n_manca} con un dato mancante; azioni {dict(az)}")
 
 
 if __name__ == "__main__":
