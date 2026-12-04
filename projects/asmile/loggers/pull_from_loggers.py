@@ -247,11 +247,15 @@ def sync_sensors(lg, dest):
         nomi = [x for x in fermi.stdout.split() if x.endswith(".jsonl")]
         if not nomi:
             continue
-        lista = os.path.join(loc, ".da_copiare.txt")
-        open(lista, "w").write("\n".join(nomi) + "\n")
-        subprocess.run(["rsync", "-a", "--backup", "--backup-dir", os.path.join(loc, "_sostituiti", time.strftime("%Y%m%d_%H%M%S")),
-                        "--files-from", lista, "-e", "ssh " + " ".join(SSH_OPTS),
-                        f"{lg['user']}@{lg['host']}:{src}/", loc + "/"], stderr=subprocess.DEVNULL)
+        try:          # ingest-critico 04/12: un errore qui (disco pieno) non deve togliere la sessione dalla coda del maestro
+            lista = os.path.join(loc, ".da_copiare.txt")
+            open(lista, "w").write("\n".join(nomi) + "\n")
+            r = subprocess.run(["rsync", "-a", "--backup", "--backup-dir", os.path.join(loc, "_sostituiti", time.strftime("%Y%m%d_%H%M%S")),
+                                "--files-from", lista, "-e", "ssh " + " ".join(SSH_OPTS),
+                                f"{lg['user']}@{lg['host']}:{src}/", loc + "/"], capture_output=True, text=True)
+            print(f"  registro di bordo: {len(nomi)} file", "ok" if r.returncode == 0 else f"rsync {r.returncode}: {r.stderr.strip()[-200:]}")
+        except OSError as e:
+            print("  registro di bordo NON copiato (riprovo al prossimo scarico):", e)
     if lg.get("frames_glob"):
         os.makedirs(os.path.join(sens, "frames"), exist_ok=True)
         subprocess.run(["rsync", "-a", "-e", "ssh " + " ".join(SSH_OPTS),
