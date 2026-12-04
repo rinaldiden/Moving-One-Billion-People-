@@ -23,6 +23,9 @@ NOME = {"asmile-logger": "logger001"}            # nome nuovo dell'unita' (il no
 
 
 def giorno_di(u, k, fs):
+    k = k.split("+agg")[0]                                            # aggiunta di un giorno gia' caricato: stessa cartella
+    if k.startswith("finta"):                                         # date finte: giorno di arrivo sul Mac
+        return f"{k[5:9]}-{k[9:11]}-{k[11:]}"
     if imp.RE_DATA.fullmatch(k):
         return f"{k[:4]}-{k[4:6]}-{k[6:]}"
     d = date.fromtimestamp(min(p.stat().st_mtime for p in fs))       # file senza data (bootNNNN): giorno dello scarico
@@ -49,7 +52,12 @@ def maestro_ha_finito(u, fs):
         segni = imp.BASE / "_seg_auto" / "loggers" / u
         return all((segni / (p.stem + ".fatto")).exists() or (segni / (p.stem + ".fallito")).exists() for p in vids)
     sess = {p.name[:-len("_right.h264")] for p in fs if p.name.endswith("_right.h264")}
+    sys.path.insert(0, str(imp.BASE.parent / "training" / "perception_pipeline"))
+    import doppioni                      # 04/12: copie tagliate di una corsa: non si segmentano, non devono bloccare il giorno
+    dop = doppioni.carica()
     for s in sess:
+        if f"{u}/{s}" in dop:
+            continue
         f = FATTI / f"{u}_{s}.json"
         st = json.loads(f.read_text()) if f.exists() else {}
         if not st or str(st.get("esito", "")).startswith("errore") or not st.get("passi", {}).get("segmentazione"):
@@ -59,11 +67,34 @@ def maestro_ha_finito(u, fs):
     return True
 
 
+def gia_su_terabox():
+    """percorso -> byte di ogni file in un manifest (giorni e aggiunte gia' impacchettati)."""
+    import json
+    man = {}
+    for m in (imp.OUT / "out").glob("*/*.manifest.json"):
+        for x in json.loads(m.read_text())["file"]:
+            man[x["percorso"]] = x["byte"]
+    return man
+
+
 def da_fare():
     st = imp.registro()
     oggi = date.today().strftime("%Y%m%d")
+    su = gia_su_terabox()
     for (u, k), fs in sorted(imp.gruppi().items()):
-        if k == oggi or st.get((u, k), {}).get("stato") in ("verificato", "elaborato", "cancellato"):
+        if k == oggi:
+            continue
+        if st.get((u, k), {}).get("stato") in ("verificato", "elaborato", "cancellato"):
+            # 04/12: file arrivati DOPO che il giorno era gia' caricato (2,4 GB: giri del 29/11, clip logger02, ombra_*.csv)
+            # restavano sul Mac per sempre. Vanno su in un'aggiunta <giorno>+aggN nella stessa cartella di TeraBox.
+            nuovi = [p for p in fs if su.get(p.relative_to(imp.BASE).as_posix()) != p.stat().st_size]
+            if not nuovi:
+                continue
+            n = 1
+            while st.get((u, f"{k}+agg{n}"), {}).get("stato") in ("verificato", "elaborato", "cancellato"):
+                n += 1
+            k, fs = f"{k}+agg{n}", nuovi
+        if st.get((u, k), {}).get("stato") in ("verificato", "elaborato", "cancellato"):
             continue
         if not maestro_ha_finito(u, fs):
             print(f"{u} {k}: aspetto il maestro (ombra freno non ancora fatta su tutte le sessioni)", flush=True)
