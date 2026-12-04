@@ -19,6 +19,7 @@ Uso:
 """
 import hashlib, json, os, re, sys, tarfile, time
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent / "asmile-loggers"
@@ -33,8 +34,15 @@ SCARTA = {".DS_Store"}
 DERIVATI = {"_ombra_freno"}       # 30/11: lavoro del maestro sul Mac (derivati), mai impacchettati ne' cancellati con gli originali
 
 
-def chiave(rel: str) -> str:
+DATE_FINTE = {"20261030"}          # 02/12: data dell'orologio del Pi senza rete (session_20261030_18002x, sensors_20261030_...)
+
+
+def chiave(rel: str, p: Path = None) -> str:
     m = RE_DATA.search(rel)
+    if m and m.group(1) in DATE_FINTE and p is not None:
+        # 02/12: tutte le date finte finivano nello stesso giorno 20261030, gia' 'cancellato' dal primo pacco -> le sessioni
+        # arrivate dopo non venivano mai caricate (29 GB fermi sul Mac). Si raggruppano per giorno di arrivo sul Mac.
+        return "finta" + date.fromtimestamp(p.stat().st_mtime).strftime("%Y%m%d")
     if m:
         return m.group(1)
     m = RE_BOOT.search(rel)
@@ -48,7 +56,7 @@ def gruppi():
             if not p.is_file() or p.name in SCARTA or p.name.endswith(".part") or DERIVATI & set(p.relative_to(BASE).parts):
                 continue                                  # .part = scarico ancora in corso
             rel = p.relative_to(BASE).as_posix()
-            g[(u, chiave(rel))].append(p)
+            g[(u, chiave(rel, p))].append(p)
     return g
 
 
