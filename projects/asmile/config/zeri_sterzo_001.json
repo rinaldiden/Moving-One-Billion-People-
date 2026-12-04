@@ -1,7 +1,7 @@
 {
   "unita": "asmile-001",
   "zeri_da_rifare": true,
-  "motivo": "Daniele 04/12/2026: encoder sterzo smontato. Prima di QUALSIASI azionamento dello sterzo si rifanno gli zeri (centro e finecorsa).",
+  "motivo": "Daniele 04/12/2026: encoder sterzo smontato. La prossima volta, prima di azionare il servo sterzo, si rimettono gli zeri dell'encoder: centro, dx max e sx max, che danno i limiti software di #001.",
   "zeri_vecchi_non_validi": {
     "centro": 4112,
     "finecorsa_a": 2028,
@@ -9,5 +9,11 @@
     "data": "2026-11-13"
   },
   "zeri_nuovi": null,
-  "nota": "Solo promemoria: nessuno script viene bloccato (Daniele 04/12: 'non fermare nulla'). Nuovi zeri da scrivere in zeri_nuovi; poi aggiornare chi usa il centro 4112."
+  "nota": "Solo promemoria: nessuno script viene bloccato (Daniele 04/12: 'non fermare nulla'). Nuovi zeri da scrivere in zeri_nuovi; poi aggiornare chi usa il centro 4112.",
+  "da_misurare": {
+    "centro": null,
+    "dx_max": null,
+    "sx_max": null,
+    "perche": "limiti software dello sterzo di #001 (Daniele 04/12)"
+  }
 }
