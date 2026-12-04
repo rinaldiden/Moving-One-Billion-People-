@@ -36,7 +36,7 @@ def pagina():
          'margin:14px 0;max-width:1000px}img{max-width:100%;border-radius:6px}h2{font-size:14px;color:#9cf}.s{color:#fa0}'
          'button{display:block;width:100%;text-align:left;margin:5px 0;padding:9px;border-radius:6px;border:1px solid #555;background:#222;'
          'color:#eee;font-size:15px;cursor:pointer}button:hover{background:#2d4a6a}textarea{width:100%;background:#1a1a1a;color:#eee;'
-         'border:1px solid #555;border-radius:6px}.ok{color:#6d6}</style>',
+         'border:1px solid #555;border-radius:6px}.ok{color:#6d6}.m{background:#1d2a1d;border-left:4px solid #6c6;padding:8px;border-radius:4px}button.p{border:2px solid #6c6;background:#1f3a1f}</style>',
          f'<h1>Casi dubbi aperti: {len(cs)}</h1><p>Clicca la risposta (la nota e\' facoltativa). Ogni risposta va subito nel registro delle tue decisioni.</p>']
     for i, c in enumerate(cs, 1):
         o.append(f'<div class=c id="c{c["id"]}"><h2>#{i} · <span class=s>{html.escape(c.get("stage", ""))}</span> · '
@@ -48,13 +48,22 @@ def pagina():
             o.append(f'<img loading=lazy src="/img/{c["id"]}">')
         o.append(f'<p><b>{html.escape(c.get("question", ""))}</b></p>')
         ci = c.get("candidate_interpretations") or []
-        if ci:
-            o.append('<p style="color:#999">' + html.escape("; ".join(x.get("reading", "") for x in ci)) + '</p>')
+        mae = next((x for x in ci if str(x.get("reading", "")).startswith("MAESTRO:")), None)   # 04/12 spiega_casi_ombra.py
+        prop = mae.get("proposta") if mae else None
+        if mae:
+            o.append('<p class=m>🧑‍🏫 <b>Il maestro pensa:</b> ' + html.escape(mae["reading"][len("MAESTRO:"):].strip())
+                     + (f' <span style="color:#999">(sicuro al {int(100 * (mae.get("confidence") or 0))}%)</span>' if mae.get("confidence") is not None else '')
+                     + '</p>')
+        altre = [x for x in ci if x is not mae]
+        if altre:
+            o.append('<p style="color:#999">' + html.escape("; ".join(x.get("reading", "") for x in altre)) + '</p>')
         o.append(f'<textarea id="n{c["id"]}" rows=2 placeholder="scrivi qui (Invio = manda la nota da sola; oppure clicca una risposta, la nota va con lei)" '
                  f'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){{event.preventDefault();r(\'{c["id"]}\',0)}}"></textarea>'
                  f'<button onclick="r(\'{c["id"]}\',0)">✉️ manda solo la nota (risposta libera)</button>')
         for k, opt in enumerate(c.get("options") or [], 1):
-            o.append(f'<button onclick="r(\'{c["id"]}\',{k})">{k}. {html.escape(str(opt))}</button>')
+            pr = k == prop
+            o.append(f'<button {"class=p " if pr else ""}onclick="r(\'{c["id"]}\',{k})">{k}. {html.escape(str(opt))}'
+                     f'{" ← proposta del maestro" if pr else ""}</button>')
         o.append('</div>')
     o.append('<script>function r(id,k){fetch("/risposta",{method:"POST",body:new URLSearchParams({id:id,k:k,'
              'nota:document.getElementById("n"+id).value})}).then(x=>x.text().then(t=>{if(!x.ok)throw t;document.getElementById("c"+id).innerHTML='

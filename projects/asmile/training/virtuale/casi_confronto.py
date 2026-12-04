@@ -69,6 +69,8 @@ def main():
                                     uso="ombra_v3_freno+maestro_perche"))
         n_ok += st == "scritto"
     print(f"{sess}: {n_ok} casi scritti, {n_salt} fuori dal video saltati")
+    # 04/12 Daniele: ogni caso con la spiegazione proposta dal maestro (registro di bordo + sensori), lui puo' correggerla
+    subprocess.run([sys.executable, os.path.join(HERE, "spiega_casi_ombra.py"), "--sessione", sess], check=False)
 
 
 if __name__ == "__main__":
