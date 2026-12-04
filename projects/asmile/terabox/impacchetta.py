@@ -49,12 +49,20 @@ def chiave(rel: str, p: Path = None) -> str:
     return m.group(1) if m else "senza_data"
 
 
+def ferma(p: Path) -> bool:
+    """video di una sessione segnata ferma da training/perception_pipeline/filtro_fermi.py (<sessione>/<sessione>.ferma.json)"""
+    s = re.sub(r"_(left|right)$", "", p.stem)
+    return (p.parent / s / f"{s}.ferma.json").exists()
+
+
 def gruppi():
     g = defaultdict(list)
     for u in UNITA:
         for p in sorted((BASE / u).rglob("*")):
             if not p.is_file() or p.name in SCARTA or p.name.endswith(".part") or DERIVATI & set(p.relative_to(BASE).parts):
                 continue                                  # .part = scarico ancora in corso
+            if p.suffix == ".h264" and ferma(p):
+                continue                                  # 04/12 Daniele: video fermi = niente da estrarre, non vanno su TeraBox
             rel = p.relative_to(BASE).as_posix()
             g[(u, chiave(rel, p))].append(p)
     return g

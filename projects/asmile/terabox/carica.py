@@ -58,6 +58,8 @@ def maestro_ha_finito(u, fs):
     for s in sess:
         if f"{u}/{s}" in dop:
             continue
+        if (imp.BASE / u / s / f"{s}.ferma.json").exists():
+            continue                     # 04/12 filtro_fermi: sessione ferma, il maestro non la lavora (i video non si caricano)
         f = FATTI / f"{u}_{s}.json"
         st = json.loads(f.read_text()) if f.exists() else {}
         if not st or str(st.get("esito", "")).startswith("errore") or not st.get("passi", {}).get("segmentazione"):

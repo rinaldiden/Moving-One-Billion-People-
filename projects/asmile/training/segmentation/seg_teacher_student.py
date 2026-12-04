@@ -300,6 +300,8 @@ def main():
     ap.add_argument("--out", default="asmile-loggers/_seg")
     ap.add_argument("--max-frames", type=int)
     ap.add_argument("--start", type=float, default=0, help="secondo da cui partire")
+    ap.add_argument("--tratti", help="json di filtro_fermi.py (04/12): si lavorano SOLO i fotogrammi dentro i tratti buoni "
+                    "(t_ms del video); fuori niente SAM 3, niente allievo, niente righe")
     ap.add_argument("--video-pieno", action="store_true",
                     help="allievo e video di controllo su tutti i fotogrammi (prima del 04/12); default solo al fotogramma etichettato")
     ap.add_argument("--hz", type=float, default=1.0,
@@ -367,6 +369,9 @@ def main():
         os.makedirs(cn_dir, exist_ok=True)
     fc = csv.writer(open(os.path.join(out_dir, f"cancello_{a.cam}.csv"), "w", newline=""))
     fc.writerow(["frame", "t_ms", "maestro", "motivo", "diff_globale", "diff_blocco", "incerto_corr", "incerto_img", "pericolo_px"])
+    tratti = json.load(open(a.tratti))["tratti"] if a.tratti else None
+    if tratti is not None:
+        print(f"tratti buoni (filtro_fermi): {len(tratti)}, {sum(b - a for a, b in tratti) / 1000:.0f} s", flush=True)
     rif, t_rif, righe_obj, riga_stuff, n_salt, n_noto = None, -1e18, [], None, 0, 0
     # 04/12: SAM 3 ha visto persona/veicolo/animale/ostacolo -> per PERICOLO_DOPO_MS niente salti "tutto noto" (sulla prova
     # 1/1765 pericoli che Asmile non vedeva affatto: la situazione non deve sparire perche' il piccolino non la vede)
@@ -379,6 +384,8 @@ def main():
         if i < start:
             continue
         t_ms = pts[i] if i < len(pts) else round(i * 1000 / 15)
+        if tratti is not None and not any(a0 <= t_ms <= a1 for a0, a1 in tratti):
+            continue                     # 04/12 Daniele: i pezzi fermi non si segmentano (filtro_fermi.py)
         if i % 50 == 0:                  # 30/11: memoria MPS e oggetti liberati a intervalli (perdita di 40 GB in 14 h)
             gc.collect()
             if torch.backends.mps.is_available():
