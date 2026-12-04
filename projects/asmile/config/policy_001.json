@@ -68,7 +68,13 @@
   "coerenza_n": 4,
   "coerenza_vc_std_ms": 0.5,
   "coerenza_tenere_s": 1.5,
-  "_coerenza": "R3 solo da tracce COERENTI (redteam 04/12: a 3 Hz con distanza rumorosa 1-1,5 m un oggetto FERMO dava vc falso -> 'va come noi'): negli ultimi coerenza_s almeno coerenza_n campioni con vc, stessa classe, deviazione standard di vc <= coerenza_vc_std_ms. Durante una frenata in corso (STOP/EMERGENZA) la traccia deve essere coerente per coerenza_tenere_s prima di passare ad allerta: niente rilascio di colpo quando la traccia diventa matura."
+  "_coerenza": "R3 solo da tracce COERENTI (redteam 04/12: a 3 Hz con distanza rumorosa 1-1,5 m un oggetto FERMO dava vc falso -> 'va come noi'): negli ultimi coerenza_s almeno coerenza_n campioni con vc, stessa classe, deviazione standard di vc <= coerenza_vc_std_ms. Durante una frenata in corso (STOP/EMERGENZA) la traccia deve essere coerente per coerenza_tenere_s prima di passare ad allerta: niente rilascio di colpo quando la traccia diventa matura.",
+  "dec_seguire_ms2": 0.25,
+  "dec_seguire_finestra_s": 1.5,
+  "dec_seguire_persistenza_s": 0.33,
+  "_seguire": "Daniele 04/12: 'la frenata di chi ci precede anche bassa, basta che sia rallentamento. noi da dietro dobbiamo seguire'. Leader nel corridoio con traccia COERENTE che rallenta di almeno dec_seguire_ms2 (stima LENTA su dec_seguire_finestra_s, per almeno dec_seguire_persistenza_s) o di almeno dec_dolce_ms2 (stima veloce su dec_finestra_s): Asmile lo SEGUE frenando come lui (stato STOP con v_obiettivo = la sua velocita' e a_voluta = max(la sua decelerazione, quella per fermarsi a distanza_ferma_mobili_m dietro il punto dove si ferma lui, latenza compresa)). Soglia 0,25: rumore della decelerazione stimata a 15 fps con 0,10 m di rumore sulla distanza (sim 04/12): finestra 1,5 s -> 0% dei campioni oltre 0,25, ritardo mediano 1,8 s per un rallentamento di 0,3 m/s2 (finestra 0,6 s: 13,6% di falsi). Il rumore vero della distanza a bordo e' da misurare. EMERGENZA resta per l'inchiodata (stima veloce >= dec_emergenza_ms2) o distanza sotto lo spazio di emergenza.",
+  "distanza_ferma_mobili_m": 3.0,
+  "_distanza_ferma": "FIRMATO da Daniele 04/12: 'teniamo min 3 metri di distanza quando ci fermiamo' dietro persona/bici/veicolo: cuscinetto 3 m dalla punta del muso nello spazio di FRENATA e nella decelerazione per fermarsi davanti a chi si muove. Ostacoli fermi (muri...) restano col cuscinetto dei profili finche' Daniele non dice altro. La rete del leader con decel assunta decel_leader_ms2 = 3 m/s2 NON e' firmata (prudenza)."
  },
  "corridoio": {
   "_cosa": "corridoio libero misurato fra 1,5 e 4 m davanti (voce 01/12). larghezza_asmile_m = sagoma; mezzo_corridoio_m = meta' del corridoio di avoid (1,30 m, Daniele 30/11).",
@@ -117,7 +123,9 @@
     2.2
    ]
   ],
-  "lato_preferito": "destra"
+  "lato_preferito": "destra",
+  "varco_v_max_ms": 2.2,
+  "_varco": "Daniele 04/12: 'rallenta e si centra. se non ci sta si ferma'. Larghezza libera < larghezza_asmile_m (1,10, sagoma) confermata eta_min_fermo_s -> STOP ('piu' stretto della bici'); fra 1,10 e 2*mezzo_corridoio_m (1,30) -> CAUTO 'passaggio stretto': v massima varco_v_max_ms e offset laterale per stare al centro del varco (sterzo_offset_m, + = destra; oggi solo registrato, lo sterzo a bordo e' 0); >= 1,30 come sempre. varco_v_max_ms 2,2 m/s = p25 della velocita' di Daniele nei varchi 1,10-1,30 m (training/traiettoria/traiettoria_001_*.csv, n=24, p50 2,83): da ricontrollare con piu' dati."
  },
  "rischio": {
   "_cosa": "rischio 0..1 per oggetto = peso_classe * max(fattore_ttc, fattore_distanza). Isteresi: CAUTIOUS entra a medio_entra, esce a medio_esce.",
