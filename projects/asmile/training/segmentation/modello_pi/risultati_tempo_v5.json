@@ -1,0 +1,561 @@
+{
+ "_nota": "tempo_v5 (04/12): Asmile con 3 s di storia (15 fotogrammi a 5 Hz + sensori) allenato sulla lettura del maestro dei VIDEO. PROVA = 03/12 pomeriggio (171330, 173452), mai vista in train ne' per epoca/soglia. Errori laterali in cm, posizioni in m: mediana e p90; fotogrammi con ruota >= 0,8 m/s per il corridoio.",
+ "sessioni": {
+  "train": [
+   "session_20261030_180026_73a4968b",
+   "session_20261125_091414",
+   "session_20261125_093152",
+   "session_20261125_095037",
+   "session_20261125_101706",
+   "session_20261125_102332",
+   "session_20261125_103316",
+   "session_20261125_103622",
+   "session_20261125_104101",
+   "session_20261125_105430",
+   "session_20261125_105939",
+   "session_20261125_120812",
+   "session_20261130_155957_39cced83",
+   "session_20261202_113802",
+   "session_20261202_115849",
+   "session_20261202_144304",
+   "session_20261202_154213"
+  ],
+  "val": [
+   "session_20261125_092522",
+   "session_20261125_100852",
+   "session_20261202_154400",
+   "session_20261203_114254"
+  ],
+  "prova": [
+   "session_20261203_171330",
+   "session_20261203_173452"
+  ]
+ },
+ "n": {
+  "train": 22030,
+  "val": 6064,
+  "prova": 2770,
+  "prova_corridoio": 2407
+ },
+ "epoca_corridoio": 18,
+ "epoca_freno": 8,
+ "soglia_freno_da_val": 0.956,
+ "freno_val": {
+  "frenate_daniele": 58,
+  "prese": 7,
+  "frazione_presa": 0.121,
+  "frenate_in_piu": 15,
+  "minuti_in_moto": 20.2,
+  "in_piu_al_minuto": 0.74,
+  "soglia": 0.956,
+  "causa_giusta": 0.483,
+  "causa_giusta_sulle_prese": 0.429
+ },
+ "corridoio": {
+  "tempo_v5": {
+   "laterale_5m_cm": {
+    "mediana": 11.3,
+    "p90": 87.5,
+    "n": 2347
+   },
+   "laterale_10m_cm": {
+    "mediana": 32.1,
+    "p90": 304.3,
+    "n": 2221
+   },
+   "posizione_2s_m": {
+    "mediana": 0.38,
+    "p90": 0.98,
+    "solo_laterale_mediana": 0.15,
+    "n": 2407
+   },
+   "posizione_3s_m": {
+    "mediana": 0.76,
+    "p90": 2.19,
+    "solo_laterale_mediana": 0.29,
+    "n": 2407
+   }
+  },
+  "attuale_di_bordo_L2_5": {
+   "laterale_5m_cm": {
+    "mediana": 12.5,
+    "p90": 87.8,
+    "n": 2347
+   },
+   "laterale_10m_cm": {
+    "mediana": 42.1,
+    "p90": 319.5,
+    "n": 2221
+   },
+   "posizione_2s_m": {
+    "mediana": 0.4,
+    "p90": 1.18,
+    "solo_laterale_mediana": 0.14,
+    "n": 2407
+   },
+   "posizione_3s_m": {
+    "mediana": 0.81,
+    "p90": 2.48,
+    "solo_laterale_mediana": 0.3,
+    "n": 2407
+   }
+  },
+  "dritto": {
+   "laterale_5m_cm": {
+    "mediana": 13.3,
+    "p90": 131.0,
+    "n": 2347
+   },
+   "laterale_10m_cm": {
+    "mediana": 40.7,
+    "p90": 418.0,
+    "n": 2221
+   },
+   "posizione_2s_m": {
+    "mediana": 0.44,
+    "p90": 1.51,
+    "solo_laterale_mediana": 0.16,
+    "n": 2407
+   },
+   "posizione_3s_m": {
+    "mediana": 0.88,
+    "p90": 3.04,
+    "solo_laterale_mediana": 0.31,
+    "n": 2407
+   }
+  },
+  "v5_fotogrammi_singoli_i": {
+   "laterale_5m_cm": {
+    "mediana": 12.8,
+    "p90": 118.3,
+    "n": 2347
+   },
+   "laterale_10m_cm": {
+    "mediana": 34.0,
+    "p90": 365.8,
+    "n": 2221
+   },
+   "posizione_2s_m": {
+    "mediana": 0.42,
+    "p90": 1.47,
+    "solo_laterale_mediana": 0.17,
+    "n": 2407
+   },
+   "posizione_3s_m": {
+    "mediana": 0.82,
+    "p90": 2.99,
+    "solo_laterale_mediana": 0.3,
+    "n": 2407
+   }
+  },
+  "v5_fotogrammi_singoli_ik": {
+   "laterale_5m_cm": {
+    "mediana": 11.5,
+    "p90": 86.8,
+    "n": 2347
+   },
+   "laterale_10m_cm": {
+    "mediana": 35.4,
+    "p90": 320.8,
+    "n": 2221
+   },
+   "posizione_2s_m": {
+    "mediana": 0.39,
+    "p90": 1.16,
+    "solo_laterale_mediana": 0.14,
+    "n": 2407
+   },
+   "posizione_3s_m": {
+    "mediana": 0.79,
+    "p90": 2.5,
+    "solo_laterale_mediana": 0.28,
+    "n": 2407
+   }
+  }
+ },
+ "frenata": {
+  "tempo_v5_soglia_da_val": {
+   "frenate_daniele": 22,
+   "prese": 3,
+   "frazione_presa": 0.136,
+   "frenate_in_piu": 8,
+   "minuti_in_moto": 9.2,
+   "in_piu_al_minuto": 0.87,
+   "soglia": 0.956,
+   "causa_giusta": 0.136,
+   "causa_giusta_sulle_prese": 0.667
+  },
+  "tempo_v5_curva": [
+   {
+    "frenate_daniele": 22,
+    "prese": 10,
+    "frazione_presa": 0.455,
+    "frenate_in_piu": 47,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 5.09,
+    "soglia": 0.3,
+    "causa_giusta": 0.136,
+    "causa_giusta_sulle_prese": 0.3
+   },
+   {
+    "frenate_daniele": 22,
+    "prese": 9,
+    "frazione_presa": 0.409,
+    "frenate_in_piu": 45,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 4.87,
+    "soglia": 0.5,
+    "causa_giusta": 0.136,
+    "causa_giusta_sulle_prese": 0.333
+   },
+   {
+    "frenate_daniele": 22,
+    "prese": 7,
+    "frazione_presa": 0.318,
+    "frenate_in_piu": 32,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 3.47,
+    "soglia": 0.7,
+    "causa_giusta": 0.136,
+    "causa_giusta_sulle_prese": 0.429
+   },
+   {
+    "frenate_daniele": 22,
+    "prese": 5,
+    "frazione_presa": 0.227,
+    "frenate_in_piu": 26,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 2.82,
+    "soglia": 0.8,
+    "causa_giusta": 0.136,
+    "causa_giusta_sulle_prese": 0.4
+   },
+   {
+    "frenate_daniele": 22,
+    "prese": 4,
+    "frazione_presa": 0.182,
+    "frenate_in_piu": 18,
+    "minuti_in_moto": 9.2,
+    "in_piu_al_minuto": 1.95,
+    "soglia": 0.9,
+    "causa_giusta": 0.136,
+    "causa_giusta_sulle_prese": 0.5
+   }
+  ],
+  "v5_fotogrammi_singoli_i_soglia_da_val": {
+   "frenate_daniele": 22,
+   "prese": 3,
+   "frazione_presa": 0.136,
+   "frenate_in_piu": 4,
+   "minuti_in_moto": 9.2,
+   "in_piu_al_minuto": 0.43,
+   "soglia": 0.759,
+   "causa_giusta": null,
+   "causa_giusta_sulle_prese": null
+  },
+  "v5_fotogrammi_singoli_ik_soglia_da_val": {
+   "frenate_daniele": 22,
+   "prese": 0,
+   "frazione_presa": 0.0,
+   "frenate_in_piu": 2,
+   "minuti_in_moto": 9.2,
+   "in_piu_al_minuto": 0.22,
+   "soglia": 0.913,
+   "causa_giusta": null,
+   "causa_giusta_sulle_prese": null
+  },
+  "policy_di_bordo_a_regole": {
+   "per_sessione": {
+    "session_20261203_171330": {
+     "frenate_daniele": 11,
+     "coperte": 8,
+     "episodi_frena_in_moto": 25,
+     "episodi_in_piu_nei_tratti": 20,
+     "minuti_in_moto": 3.8
+    },
+    "session_20261203_173452": {
+     "frenate_daniele": 12,
+     "coperte": 8,
+     "episodi_frena_in_moto": 36,
+     "episodi_in_piu_nei_tratti": 28,
+     "minuti_in_moto": 5.4
+    }
+   },
+   "frenate_daniele": 23,
+   "coperte": 16,
+   "episodi_frena_in_moto": 61,
+   "episodi_in_piu_nei_tratti": 48,
+   "minuti_in_moto": 9.2,
+   "in_piu_al_minuto": 5.22
+  }
+ },
+ "frenate_prova": [
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 411.39,
+   "v0_kmh": 16.26,
+   "presa": true,
+   "anticipo_s": 2.0,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "stop"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 433.03,
+   "v0_kmh": 15.16,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stretto",
+   "causa_da": "maestro_oggetti_stereo",
+   "causa_asmile": "stop"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 449.09,
+   "v0_kmh": 11.97,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "causa_asmile": "nessuna"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 477.89,
+   "v0_kmh": 12.32,
+   "presa": true,
+   "anticipo_s": 1.1,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "stop"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 527.67,
+   "v0_kmh": 13.08,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "stretto"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 560.62,
+   "v0_kmh": 10.29,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "causa_asmile": "nessuna"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 576.5,
+   "v0_kmh": 7.52,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "stretto"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 591.4,
+   "v0_kmh": 9.52,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "stretto"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 596.8,
+   "v0_kmh": 4.71,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "causa_asmile": "stretto"
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 599.94,
+   "v0_kmh": 3.75,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "causa_asmile": "curva"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 21.73,
+   "v0_kmh": 12.5,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "stretto"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 83.4,
+   "v0_kmh": 11.81,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "causa_asmile": "stop"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 88.6,
+   "v0_kmh": 8.45,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "veicolo"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 104.72,
+   "v0_kmh": 7.29,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "curva"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 115.92,
+   "v0_kmh": 9.22,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "causa_asmile": "stop"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 121.96,
+   "v0_kmh": 6.63,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "causa_asmile": "persona_bici"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 197.29,
+   "v0_kmh": 7.77,
+   "presa": true,
+   "anticipo_s": 1.9,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "causa_asmile": "nessuna"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 218.51,
+   "v0_kmh": 9.63,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "causa_asmile": "veicolo"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 286.8,
+   "v0_kmh": 9.32,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "persona_bici",
+   "causa_da": "vlm",
+   "causa_asmile": "nessuna"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 301.68,
+   "v0_kmh": 10.1,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "veicolo",
+   "causa_da": "vlm",
+   "causa_asmile": "nessuna"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 314.12,
+   "v0_kmh": 9.11,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stop",
+   "causa_da": "vlm",
+   "causa_asmile": "nessuna"
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 319.77,
+   "v0_kmh": 4.07,
+   "presa": false,
+   "anticipo_s": null,
+   "causa_maestro": "stretto",
+   "causa_da": "maestro_oggetti_stereo",
+   "causa_asmile": "nessuna"
+  }
+ ],
+ "frenate_in_piu": [
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 383.6,
+   "durata_s": 0.6
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 521.0,
+   "durata_s": 1.0
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 523.8,
+   "durata_s": 0.2
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "t_video_s": 544.4,
+   "durata_s": 0.6
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 146.4,
+   "durata_s": 0.4
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 209.4,
+   "durata_s": 0.2
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 215.2,
+   "durata_s": 0.4
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "t_video_s": 263.8,
+   "durata_s": 0.2
+  }
+ ],
+ "decelerazione_mae_ms2": {
+  "picco": 0.238,
+  "media": 0.104
+ },
+ "ms_per_fotogramma_mac_cpu_parte_nuova_con_storia_ricalcolata": 1.29
+}
