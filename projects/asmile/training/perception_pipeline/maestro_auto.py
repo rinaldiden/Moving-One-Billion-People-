@@ -280,21 +280,33 @@ def lavora(m, prova):
     # ma eliminare direttamente. ed elaborare solo quelli buoni" -> filtro_fermi.py PRIMA di tutto (fotogrammi chiave, ~20 s)
     tratti_json = None
     if not prova:
-        import filtro_fermi
+        # 04/12: il filtro usa numpy -> gira nel venv (questo processo e' il python di sistema: importarlo qui faceva fallire
+        # TUTTE le sessioni con "No module named numpy" e svuotava la coda)
         fj = os.path.join(os.path.dirname(left), sess, f"{sess}.ferma.json")
+        cod = ("import sys, json; sys.path.insert(0, sys.argv[1]); import filtro_fermi as F; "
+               "r = F.analizza(sys.argv[2], sys.argv[3], sys.argv[4]); "
+               "r['esito_ferma'] = F.sessione_ferma(sys.argv[2], sys.argv[3], sys.argv[4], r) if r['decisione'] == 'ferma' else None; "
+               "r['out'] = F.OUT; print('FF' + json.dumps(r))")
         try:
-            ff = json.load(open(fj)) if os.path.exists(fj) else filtro_fermi.analizza(unita, sess, os.path.dirname(left))
+            if os.path.exists(fj):
+                ff = json.load(open(fj)); ff.setdefault("esito_ferma", "ferma (gia' segnata)")
+            else:
+                r = subprocess.run([VENV, "-c", cod, HERE, unita, sess, os.path.dirname(left)], capture_output=True, text=True, timeout=1800)
+                righe = [l for l in r.stdout.splitlines() if l.startswith("FF")]
+                if not righe:
+                    raise RuntimeError((r.stderr or "nessuna uscita").strip()[-300:])
+                ff = json.loads(righe[-1][2:])
         except Exception as e:                   # il filtro non deve mai bloccare il maestro: in dubbio si lavora tutto
             ff = dict(decisione="buona", motivo=f"filtro non riuscito: {e}")
         stato["filtro_fermi"] = {k: ff.get(k) for k in ("decisione", "secondi", "secondi_buoni", "forzata", "motivo", "mosaico")}
         log(f"  filtro fermi: {ff['decisione']} ({ff.get('secondi_buoni', '?')} s buoni su {ff.get('secondi', '?')})"
             f"{' - ' + ff['forzata'] if ff.get('forzata') else ''}")
         if ff["decisione"] == "ferma":
-            stato["esito"] = filtro_fermi.sessione_ferma(unita, sess, os.path.dirname(left), ff)
+            stato["esito"] = ff.get("esito_ferma") or "ferma"
             log(f"  {stato['esito']}")
             return stato
         if ff["decisione"] == "mista":
-            tratti_json = os.path.join(filtro_fermi.OUT, f"{sess}.json")
+            tratti_json = os.path.join(ff.get("out") or os.path.join(ROOT, "asmile-loggers", "_filtro_fermi"), f"{sess}.json")
     lu = None if prova else luma(left)
     stato["luma"] = lu
     buio = lu is not None and lu < LUMA_BUIO
