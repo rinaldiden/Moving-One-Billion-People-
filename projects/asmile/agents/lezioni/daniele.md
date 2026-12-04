@@ -129,3 +129,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 04/12 VIDEO FERMI: "i pezzi di video fermi in officina o fermi dove non estraiamo niente non li devi passare in
   segmentazione ma eliminare direttamente. ed elaborare solo quelli buoni." -> filtro PRIMA del maestro: sessioni tutte
   ferme = eliminate (niente segmentazione, niente TeraBox); sessioni miste = si lavorano solo i tratti in moto.
+- 04/12 Daniele "elimina": 32 sessioni ferme (officina, garage al buio, soffitto) cancellate dal Mac, 37 GB; interruttore
+  training/perception_pipeline/filtro_fermi.elimina acceso: da ora le ferme si cancellano da sole. "ok per il deploy" in ombra
+  di corridoio 1,30 + policy moto relativo/seguire/varchi (alla prossima accensione di #001).
