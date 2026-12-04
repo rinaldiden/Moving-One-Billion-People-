@@ -35,6 +35,19 @@ HW = 0.65                                                         # mezzo corrid
 
 
 # ------------------------------------------------------------------------------------------------ dati sensori
+def data_vera(f):
+    with open(f) as fh:
+        h = fh.readline().strip().split(",")
+        if "wall" not in h:
+            return ""
+        iw = h.index("wall")
+        for l in fh:
+            w = l.split(",")[iw] if l.count(",") >= iw else ""
+            if w[:4] == "2026" and w[:10] != "2026-10-30":
+                return w[:19]                               # inizio vero del file (serve anche a togliere le copie)
+    return ""
+
+
 def carica(f):
     t, cum, gz, st = [], [], [], []
     with open(f) as fh:
@@ -238,15 +251,22 @@ def sterzo_leggero(em, cs_mod, sp_max=15.0):
 # ------------------------------------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--json"); a = ap.parse_args()
+    # dopo il rimontaggio sterzo (centro 4112). 04/12: data VERA dalla colonna wall, non dal nome: i file con l'orologio
+    # finto (sensors_20261030_18002x) sono giri veri di fine novembre/dicembre e restavano fuori (Daniele: "tutte le sessioni
+    # di 001 hanno tutti i sensori")
     files = sorted(f for f in glob.glob(os.path.join(SENS, "sensors_2026*.csv"))
-                   if os.path.basename(f)[8:16] >= "20261123" and not f.endswith("_mattina.csv"))   # dopo il rimontaggio sterzo (centro 4112)
-    train, test = [], []
+                   if data_vera(f) >= "2026-11-23" and not f.endswith("_mattina.csv"))
+    train, test, visti = [], [], set()
     for f in files:
+        if data_vera(f) in visti:                           # copia dello stesso file (stesso inizio): una sola volta
+            continue
+        visti.add(data_vera(f))
         D = carica(f)
         if len(D["t"]) < 3000 or not (D["s"][-1] > 200):
             continue
         D = prepara(D)
-        (test if D["f"] in TEST else train).append(D)
+        prova = D["f"] in TEST or "2026-12-03T15" <= data_vera(f) < "2026-12-03T19"   # anche le copie col nome finto
+        (test if prova else train).append(D)
     print("sessioni sensori: allenamento", [D["f"] for D in train], "| prova", [D["f"] for D in test], flush=True)
     rapp = dict(allenamento=[D["f"] for D in train], prova=[D["f"] for D in test])
     p0 = dict(PAR["parametri"])

@@ -130,6 +130,15 @@ class TeraBox:
             raise RuntimeError(f"TeraBox: {remoto} non verificato (su TeraBox: {su[:1]})")
         return su[0]
 
+    def flusso(self, remoto):
+        """04/12: il pacco come flusso HTTP (per leggere solo l'inizio di un tar.gz e fermarsi)."""
+        j = self._ok(self.s.get(WWW + "/api/filemetas", params=dict(self.q, target=json.dumps([remoto]), dlink="1"),
+                                timeout=60), "filemetas")
+        r = self.s.get(j["info"][0]["dlink"], stream=True, timeout=300, allow_redirects=True)
+        r.raise_for_status()
+        r.raw.decode_content = False
+        return r
+
     def scarica(self, remoto, locale):
         su = [x for x in self.lista(remoto.rsplit("/", 1)[0]) if x.get("path") == remoto]
         if not su:

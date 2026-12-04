@@ -66,7 +66,16 @@ def maestro_ha_finito(u, fs):
             return False
         if not ((OMBRA / f"{s}.jsonl").exists() or (OMBRA / f"{s}.salto").exists()):
             return False
+        if s not in inventario_corridoio():
+            return False                 # 04/12: fotogrammi del corridoio non ancora salvati (dataset_corridoio/costruisci.py)
     return True
+
+
+def inventario_corridoio():
+    """sessioni #001 gia' viste da dataset_corridoio/costruisci.py (prese o scartate col motivo)."""
+    import csv
+    f = imp.BASE.parent / "training" / "segmentation" / "dataset_corridoio" / "inventario_sessioni.csv"
+    return {r["sessione"] for r in csv.DictReader(f.open())} if f.exists() else set()
 
 
 def gia_su_terabox():
@@ -134,13 +143,18 @@ def uno(tb, u, k, fs):
     cancella_originali(u, k, man)
 
 
+VIDEO = (".h264", ".mp4", ".mkv", ".avi", ".mjpeg")
+
+
 def cancella_originali(u, k, man):
+    """Dal Mac si tolgono SOLO i video. Daniele 04/12: "tutte le sessioni di 001 hanno tutti i sensori, e sono quelle con cui
+    stiamo allenando" -> sensori, registri di bordo, metadata e csv (3 GB in tutto) restano sempre sul Mac per il maestro."""
     import json
     via, tenuti = 0, []
     t_pacco = time.mktime(time.strptime(man["creato"], "%Y-%m-%dT%H:%M:%S"))
     for f in man["file"]:
         p = imp.BASE / f["percorso"]
-        if not p.exists():
+        if not p.exists() or not p.name.lower().endswith(VIDEO):
             continue
         st = p.stat()
         if st.st_size != f["byte"] or st.st_mtime > t_pacco:     # cambiato dopo l'impacchettamento: lo tengo

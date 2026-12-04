@@ -365,6 +365,11 @@ def lavora(m, prova):
     stato["passi"]["segmentazione"] = passo("segmentazione", [VENV, "training/segmentation/seg_teacher_student.py",
                                             seg_dir, "--cam", "left", "--out", SEG_OUT]
                                             + (["--tratti", tratti_json] if tratti_json else []), prova)   # 04/12: solo i tratti buoni
+    # 04/12 Daniele ("con i video nuovi facciamo gia' le cose giuste"): prima che i video vadano su TeraBox si salvano i
+    # fotogrammi del corridoio (2 al secondo, con t_ms) per insegnare al piccolino il corridoio dalla strada; il percorso vero
+    # si ricalcola quando serve dai sensori, che restano sempre sul Mac. carica.py aspetta che la sessione sia nell'inventario.
+    stato["passi"]["dataset_corridoio"] = passo("dataset_corridoio", [VENV, "training/segmentation/dataset_corridoio/costruisci.py",
+                                                "--solo-nuove", "--no-logger"], prova)
     if not buio:
         # 03/12 Daniele: cose NON conosciute su TUTTA la sessione a 1 Hz (maschere e sfondo salvati da seg_teacher_student in cn_left, niente SAM 3 in piu')
         stato["passi"]["cose_nuove_1hz"] = passo("cose_nuove_1hz", [VENV, "training/set_manovre/cose_nuove.py", "--sess", sess, "--unita", unita,
