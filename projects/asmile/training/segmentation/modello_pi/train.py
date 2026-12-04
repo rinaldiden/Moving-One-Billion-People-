@@ -41,8 +41,12 @@ def carica_indice(min_strada, righe=0):
         idx = idx[:righe]                       # etichetta_sam3 aggiunge fotogrammi nuovi in coda)
     if os.path.exists(os.path.join(D, "sam3_index_extra.jsonl")):      # fotogrammi stop in piu' (aggiungi_stop.py)
         idx += [json.loads(l) for l in open(os.path.join(D, "sam3_index_extra.jsonl"))]
+    esc = os.path.join(HERE, "..", "dataset_corridoio", "esclusi.json")   # 04/12: sessioni tolte da Daniele (es. clip ferme di logger02)
+    pref = tuple(json.load(open(esc))["sessioni_che_iniziano_con"]) if os.path.exists(esc) else ()
     seen, out = set(), []
     for r in idx:
+        if pref and r.get("sessione", "").startswith(pref):
+            continue
         if r["file"] in seen or not os.path.exists(os.path.join(D, "lab", r["file"].split(os.sep, 1)[1])):
             continue
         seen.add(r["file"])
