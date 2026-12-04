@@ -1,0 +1,5 @@
+{
+ "_nota": "v5 (04/12): divisione per SESSIONE, mai per fotogramma. prova = 03/12 pomeriggio (mai nel train ne' per scegliere iperparametri/soglie); val = sessioni di altri giorni (e la mattina del 03/12) per scegliere epoca e soglia; train = tutto il resto di #001 con percorso vero.",
+ "prova": ["session_20261203_171330", "session_20261203_173452"],
+ "val": ["session_20261203_114254", "session_20261201_152609", "session_20261130_155957_39cced83", "session_20261125_100852"]
+}
