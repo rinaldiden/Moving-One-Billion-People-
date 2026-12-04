@@ -92,3 +92,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
   ogni fotogramma. Ogni richiesta va (1) scritta qui/in memoria, (2) messa nel codice, (3) verificata con un numero.
 - Avevo detto "5-6 ore" per la segmentazione: erano le ore di VIDEO, non di lavoro (SAM 3 ~3,3 s per fotogramma al secondo).
   Le stime si danno in ore di Mac misurate, non in ore di video.
+- 04/12: "clip di logger02, eliminali tutti, niente di buono da prendere, sono video fermi". Cancellati dal Mac 707 file
+  clip_* (27/11-02/12) + la loro segmentazione; 444 fotogrammi fuori dall'allenamento (dataset_corridoio/esclusi.json).
+  Restano i giri veri di logger02 del 23/11 e i csv sensori/salute.
