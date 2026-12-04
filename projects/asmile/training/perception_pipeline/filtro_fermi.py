@@ -9,6 +9,13 @@ Come (veloce: niente SAM 3, solo i fotogrammi chiave del h264, ~1 al secondo, 16
   - moto dai SENSORI (#001, se c'e' l'estratto dell'ombra _ombra_freno/<sess>.jsonl, aggancio gia' verificato): ruota > 1 m/s;
   - in moto = video O sensori per almeno MIN_MOTO_S (10 s) di fila; ogni tratto si allarga di CONTESTO_S prima e dopo (regola dei
     6 s); due tratti separati da una fermata < FERMATA_TIENI_S si uniscono (semaforo, stop, pedone: e' una situazione).
+04/12 Daniele: "basta che vedi i video con imu che si muove davvero non con imu ferma" -> il moto lo DECIDE L'IMU quando c'e'
+  (#001: CSV del sensor_hub dello stesso avvio, aggancio di ombra_estrai_001.scegli_file_sensori): finestre di 1 s, giroscopio
+  |g - bias| (bias = media delle finestre piu' quiete) con mediana su 3 s > GYRO_MOTO_DPS, E ruota > 1 m/s se la ruota c'e'
+  (bici sul banco con la ruota che gira: giroscopio fermo; bici portata a mano: ruota ferma). Misurato 04/12: con ruota > 1 m/s
+  il giroscopio supera 2,0 dps nel 97-100% delle finestre (171330, 173452, 114254, 144304); ferma 0,3-1% (garage 115553,
+  officina 165352), soste al semaforo 0,7-5%. La deviazione dell'accelerazione non separa (garage p90 0,19 g, moto 0,25): non usata.
+  Il video (differenza di scena) decide SOLO se l'IMU manca; e' comunque calcolato e scritto (decisione_video) per confronto.
 Decisione (soglie: tratto >= 10 s in moto, sessione >= 60 s buoni): secondi buoni < MIN_BUONI_S -> "ferma"; buoni >= 90% -> "buona"; altrimenti "mista" (il maestro segmenta solo i tratti).
 MAI "ferma" (decisione "buona" forzata, col motivo) se la sessione ha frenate/sterzate di Daniele (manovre_001.csv), casi dubbi o
 un confronto dell'ombra (_confronti/).
@@ -24,6 +31,10 @@ OUT = os.path.join(LOGS, "_filtro_fermi")
 # 04/12 prima prova: in officina chi sposta la bici o la camera sul banco fa 'moto' per qualche secondo (fe73ac28: 78 s su
 # 108 min). Un tratto vale solo se in moto per almeno 10 s di fila, e la sessione e' 'ferma' sotto 60 s buoni in tutto.
 MOTO_VIDEO, V_MOTO_MS, MIN_MOTO_S, CONTESTO_S, FERMATA_TIENI_S, MIN_BUONI_S = 3.0, 1.0, 10, 6, 60, 60
+GYRO_MOTO_DPS = 2.0
+M_PER_COUNT = None
+# 04/12: sessioni che col video erano buone/miste e con l'IMU diventano ferme: NON si cancellano finche' Daniele non conferma
+DA_CONFERMARE = os.path.join(HERE, "filtro_fermi_da_confermare.json")
 BUCO_S = 3
 W, H = 160, 100
 
@@ -67,6 +78,59 @@ def v_sensori(cart, sess):
             if "f" in r and r.get("v") is not None:
                 v[int(r["f"])] = float(r["v"])
     return v
+
+
+def imu_moto(cart, sess, tf):
+    """#001: (t_ms per secondo, moto per secondo, info) dal CSV sensor_hub dello stesso avvio; None se non c'e' (-> video)."""
+    global M_PER_COUNT
+    sd = os.path.join(cart, sess)
+    try:
+        off = json.load(open(os.path.join(sd, "metadata.json")))["clock_map_start"]["wall_minus_boottime_s"]
+        sys.path.insert(0, os.path.join(ROOT, "training", "freno"))
+        import ombra_estrai_001 as E
+        f, perche = E.scegli_file_sensori(sess, tf[0], tf[-1], off, cart)
+    except Exception as e:
+        return None, f"sensori non agganciabili: {e}"
+    if f is None:
+        return None, f"sensori: {perche}"
+    if M_PER_COUNT is None:
+        M_PER_COUNT = json.load(open(os.path.join(ROOT, "config", "corridoio_001.json")))["parametri"]["m_per_count_ruota"]
+    t, g, w = [], [], []
+    for r in csv.DictReader(open(f, errors="ignore")):
+        try:
+            tt = int(r["t_ms"])
+        except (TypeError, ValueError):
+            continue
+        if tt < tf[0] or tt > tf[-1]:
+            continue
+        try:
+            g.append((float(r["imu_gx_dps"]), float(r["imu_gy_dps"]), float(r["imu_gz_dps"]))); t.append(tt)
+            w.append(float(r["enc_wheel_cum"]) if r.get("enc_wheel_cum") else np.nan)
+        except (TypeError, ValueError):
+            continue
+    if len(t) < 500:                                        # meno di ~10 s di IMU: non decide
+        return None, f"sensori: solo {len(t)} righe IMU nella sessione"
+    t, g, w = np.array(t), np.array(g), np.array(w)
+    win = (t - tf[0]) // 1000; nw = int(win.max()) + 1
+    cnt = np.bincount(win, minlength=nw)
+    ok = cnt > 5
+    gm = np.stack([np.bincount(win, g[:, j], nw) for j in range(3)], 1) / np.maximum(cnt, 1)[:, None]
+    q = np.array([np.abs(g[win == i] - gm[i]).mean() if ok[i] else np.inf for i in range(nw)])   # quiete della finestra
+    bias = gm[ok & (q <= np.quantile(q[ok], 0.1))].mean(0)
+    gn = np.linalg.norm(g - bias, axis=1)
+    gw = np.bincount(win, gn, nw) / np.maximum(cnt, 1); gw[~ok] = 0.0
+    gf = np.array([np.median(gw[max(0, i - 1):i + 2]) for i in range(nw)])
+    ruota = not np.all(np.isnan(w))
+    moto = gf > GYRO_MOTO_DPS
+    if ruota:
+        v = np.zeros(nw)
+        for i in np.nonzero(ok)[0]:
+            x = w[win == i]; x = x[~np.isnan(x)]
+            v[i] = (x.max() - x.min()) * M_PER_COUNT if len(x) else 0.0
+        moto = moto & (v > V_MOTO_MS)
+    tt = [int(tf[0] + 1000 * i + 500) for i in range(nw)]
+    return (tt, list(moto), dict(file=os.path.basename(f), bias_dps=[round(float(x), 2) for x in bias], ruota=ruota,
+                                 gyro_p90=round(float(np.quantile(gf, 0.9)), 2))), None
 
 
 def motivi_tieni(unita, sess):
@@ -165,17 +229,29 @@ def analizza(unita, sess, cart=None, scrivi=True):
         fs = np.array(sorted(vs)); vv = np.array([vs[f] for f in fs])
         moto = moto | (vv[np.clip(np.searchsorted(fs, k), 0, len(fs) - 1)] > V_MOTO_MS)
         fonte = "video+ruota"
-    tr = tratti_da(list(moto), t)
     tot = (tf[-1] - tf[0]) / 1000
+    dec_di = lambda tr_: (lambda b: "ferma" if b < MIN_BUONI_S else ("buona" if b >= 0.9 * tot else "mista"))(sum(b - a for a, b in tr_) / 1000)
+    tr_video = tratti_da(list(moto), t); dec_video = dec_di(tr_video)
+    imu, perche_no = imu_moto(cart, sess, tf) if unita == "asmile-001" else (None, "IMU solo per #001 per ora")
+    if imu is not None:                                     # 04/12 Daniele: decide l'IMU
+        t_i, moto_i, info_imu = imu
+        tr, fonte = tratti_da(moto_i, t_i), "imu+ruota" if info_imu["ruota"] else "imu"
+    else:
+        tr, info_imu = tr_video, None
     buoni = sum(b - a for a, b in tr) / 1000
-    dec = "ferma" if buoni < MIN_BUONI_S else ("buona" if buoni >= 0.9 * tot else "mista")
+    dec = dec_di(tr)
     tieni = motivi_tieni(unita, sess)
     r = dict(unita=unita, sessione=sess, secondi=round(tot, 1), secondi_buoni=round(buoni, 1), tratti=tr, decisione=dec,
              fonte_moto=fonte, n_chiavi=len(g), moto_mediana=round(float(np.median(mv_f)), 2),
-             soglie=dict(moto_video=MOTO_VIDEO, v_moto_ms=V_MOTO_MS, min_moto_s=MIN_MOTO_S, contesto_s=CONTESTO_S,
+             decisione_video=dec_video, imu=info_imu, imu_assente=None if imu is not None else perche_no,
+             soglie=dict(moto_video=MOTO_VIDEO, gyro_moto_dps=GYRO_MOTO_DPS, v_moto_ms=V_MOTO_MS, min_moto_s=MIN_MOTO_S, contesto_s=CONTESTO_S,
                          fermata_tieni_s=FERMATA_TIENI_S, min_buoni_s=MIN_BUONI_S))
     if dec == "ferma" and tieni:
         r.update(decisione="buona", forzata="mai ferma: " + ", ".join(tieni), tratti=[[tf[0], tf[-1]]], secondi_buoni=round(tot, 1))
+        if imu is not None and not any("frenate/sterzate" in x for x in tieni):
+            # 04/12: IMU ferma ma casi aperti o confronto dell'ombra -> non si cancella, decide Daniele
+            r["segnala"] = "IMU ferma ma " + ", ".join(tieni) + ": non cancellata, decide Daniele"
+            print("ATTENZIONE", sess, r["segnala"], flush=True)
     if scrivi:
         os.makedirs(OUT, exist_ok=True)
         if r["decisione"] in ("ferma", "mista"):
@@ -198,7 +274,8 @@ def sessione_ferma(unita, sess, cart, r):
     if r.get("mosaico") and os.path.exists(r["mosaico"]) and os.path.abspath(r["mosaico"]) != os.path.abspath(dst):
         shutil.copy(r["mosaico"], dst)                     # 04/12: gia' copiato al primo passaggio -> stesso file, niente copia
     vids = [os.path.join(cart, f"{sess}_{c}.h264") for c in ("left", "right")]
-    elimina = os.path.exists(ELIMINA)
+    hold = json.load(open(DA_CONFERMARE)) if os.path.exists(DA_CONFERMARE) else {}
+    elimina = os.path.exists(ELIMINA) and sess not in hold   # 04/12: video buono/misto ma IMU ferma -> conferma di Daniele
     via = 0
     if elimina:
         for v in vids:
