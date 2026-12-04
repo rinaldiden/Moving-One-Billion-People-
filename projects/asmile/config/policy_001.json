@@ -55,7 +55,13 @@
   "dec_dolce_ms2": 0.8,
   "dec_emergenza_ms2": 1.5,
   "dec_finestra_s": 0.6,
-  "_dec": "Daniele 04/12: 'priorita' a una frenata dritta, dolce o emergenza in base a quanto decelera il segmento in esame'. Oggetto IN MOTO davanti nel corridoio (traccia matura, vc misurato, va nel nostro verso): decelerazione sua = -d(v - vc)/dt su dec_finestra_s. >= dec_dolce -> FRENATA dolce; >= dec_emergenza -> EMERGENZA; solo se e' entro lo spazio di frenata calcolato come se si fermasse (v nostra). Valori iniziali dalle frenate di Daniele su #001 (training/set_manovre/manovre_001.csv, 428 frenate, 04/12): dec_picco p50 0,81 -> dolce 0,8; p90 1,55 -> emergenza 1,5. Da ricontrollare a tavolino."
+  "_dec": "Daniele 04/12: 'priorita' a una frenata dritta, dolce o emergenza in base a quanto decelera il segmento in esame'. Oggetto IN MOTO davanti nel corridoio (traccia matura, vc misurato, va nel nostro verso): decelerazione sua = -d(v - vc)/dt su dec_finestra_s. >= dec_dolce -> FRENATA dolce; >= dec_emergenza -> EMERGENZA; solo se e' entro lo spazio di frenata calcolato come se si fermasse (v nostra). Valori iniziali dalle frenate di Daniele su #001 (training/set_manovre/manovre_001.csv, 428 frenate, 04/12): dec_picco p50 0,81 -> dolce 0,8; p90 1,55 -> emergenza 1,5. Da ricontrollare a tavolino.",
+  "v_propria_max_ms": {
+   "vulnerabile": 3.0,
+   "bici": 9.0,
+   "veicolo": 20.0
+  },
+  "_v_propria_max": "traccia AFFIDABILE: la velocita' propria stimata v - vc deve essere credibile per la categoria (persona/animale <= 3 m/s, bici <= 9, veicolo <= 20), altrimenti e' rumore della stereo e si usa la logica di sempre (rigioco 04/12: 'persona che si allontana a 6 m/s' a 07:57 del giro 17:13, dove Daniele frena per lo stop)."
  },
  "corridoio": {
   "_cosa": "corridoio libero misurato fra 1,5 e 4 m davanti (voce 01/12). larghezza_asmile_m = sagoma; mezzo_corridoio_m = meta' del corridoio di avoid (1,30 m, Daniele 30/11).",

@@ -73,6 +73,8 @@ def v_chiusura(o, v, P):
     vc = o.get("vc")
     if o.get("cat") not in M["categorie"] or vc is None or o.get("eta_s", 0.0) < M["eta_min_s"] or vc >= v:
         return v_rel(o, v), False
+    if v - vc > M["v_propria_max_ms"].get(o["cat"], 0.0):     # velocita' propria non credibile = traccia rumorosa
+        return v_rel(o, v), False
     if o["d"] < max(M["gap_min_m"], v * M["gap_min_s"]):
         return v, False
     vc = max(vc, 0.0)
