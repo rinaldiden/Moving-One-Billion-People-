@@ -194,8 +194,9 @@ def sessione_ferma(unita, sess, cart, r):
     <sessione>.ferma.json (TeraBox carica la cartella piccola e mai i video). I due h264 si cancellano solo con ELIMINA."""
     import shutil
     sd = os.path.join(cart, sess); os.makedirs(sd, exist_ok=True)
-    if r.get("mosaico") and os.path.exists(r["mosaico"]):
-        shutil.copy(r["mosaico"], os.path.join(sd, f"{sess}_mosaico.jpg"))
+    dst = os.path.join(sd, f"{sess}_mosaico.jpg")
+    if r.get("mosaico") and os.path.exists(r["mosaico"]) and os.path.abspath(r["mosaico"]) != os.path.abspath(dst):
+        shutil.copy(r["mosaico"], dst)                     # 04/12: gia' copiato al primo passaggio -> stesso file, niente copia
     vids = [os.path.join(cart, f"{sess}_{c}.h264") for c in ("left", "right")]
     elimina = os.path.exists(ELIMINA)
     via = 0
