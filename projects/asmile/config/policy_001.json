@@ -61,7 +61,14 @@
    "bici": 9.0,
    "veicolo": 20.0
   },
-  "_v_propria_max": "traccia AFFIDABILE: la velocita' propria stimata v - vc deve essere credibile per la categoria (persona/animale <= 3 m/s, bici <= 9, veicolo <= 20), altrimenti e' rumore della stereo e si usa la logica di sempre (rigioco 04/12: 'persona che si allontana a 6 m/s' a 07:57 del giro 17:13, dove Daniele frena per lo stop)."
+  "_v_propria_max": "traccia AFFIDABILE: la velocita' propria stimata v - vc deve essere credibile per la categoria (persona/animale <= 3 m/s, bici <= 9, veicolo <= 20), altrimenti e' rumore della stereo e si usa la logica di sempre (rigioco 04/12: 'persona che si allontana a 6 m/s' a 07:57 del giro 17:13, dove Daniele frena per lo stop).",
+  "decel_leader_ms2": 3.0,
+  "_rete_leader": "RETE 2 (redteam 04/12, DA FIRMARE DA DANIELE): se d < spazio(v, emergenza) - vL^2/(2*decel_leader_ms2), con vL = v - vc la velocita' di chi ci precede, si frena come se fosse fermo (vr = v, niente allerta): se lui inchioda a 3 m/s2 noi, con la latenza dei profili (1,2-1,4 s), ci fermiamo prima. Sim di inseguimento 72 casi: con la sola rete gap_min 23 urti, con questa 0 (vecchia policy 0). Si usano insieme gap_min e questa: vince la piu' prudente.",
+  "coerenza_s": 0.6,
+  "coerenza_n": 4,
+  "coerenza_vc_std_ms": 0.5,
+  "coerenza_tenere_s": 1.5,
+  "_coerenza": "R3 solo da tracce COERENTI (redteam 04/12: a 3 Hz con distanza rumorosa 1-1,5 m un oggetto FERMO dava vc falso -> 'va come noi'): negli ultimi coerenza_s almeno coerenza_n campioni con vc, stessa classe, deviazione standard di vc <= coerenza_vc_std_ms. Durante una frenata in corso (STOP/EMERGENZA) la traccia deve essere coerente per coerenza_tenere_s prima di passare ad allerta: niente rilascio di colpo quando la traccia diventa matura."
  },
  "corridoio": {
   "_cosa": "corridoio libero misurato fra 1,5 e 4 m davanti (voce 01/12). larghezza_asmile_m = sagoma; mezzo_corridoio_m = meta' del corridoio di avoid (1,30 m, Daniele 30/11).",
