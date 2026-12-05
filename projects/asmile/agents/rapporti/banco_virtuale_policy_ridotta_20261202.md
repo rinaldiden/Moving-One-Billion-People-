@@ -1,4 +1,4 @@
-# Banco virtuale della policy — 20261202_0734
+# Banco virtuale della policy — 20261202_0807
 
 `training/virtuale/sim_chiuso.py --semi 40` · camera #001 f=1380 px, B=196.6 mm · latenza percezione 0.5 s, tempo morto freno 0.6 s
 
