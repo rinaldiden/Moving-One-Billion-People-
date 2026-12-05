@@ -45,8 +45,8 @@ Daniele frena DOLCE: anche il p90 del picco è sotto 1,8 m/s². Le soglie della 
 quelle proposte da me il 05/12 (0,8/1,5) sono più forti di lui.
 
 Perché (296 frenate lette dai video): stop 47, passaggio stretto 37, veicolo 34, curva 17, persona/bici 16, nessuna causa visibile 145.
-→ La regola esatta per causa (distanza di inizio, decel per velocità, dove si ferma) è IN CORSO di estrazione
-(`training/freno/regole_da_daniele.json`, 05/12).
+→ Regole per causa coi numeri di Daniele FATTE (05/12, commit a6680d1c): training/freno/regole_da_daniele.md/.json (stop: inizio quando la decel necessaria ≥ 0,68 m/s², tenuta 0,68-1,6; veicolo TTC 1,3 s; persona 1,5 s; varchi 1,10-1,30 a 2,57 m/s; curve a_lat p90 1,31 m/s²)
+
 
 ## 3. A che distanza frena per velocità (proposta 13/11, mai validata)
 | km/h | frena entro | rallenta entro | solidità (n) |
