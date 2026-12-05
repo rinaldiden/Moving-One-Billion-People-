@@ -1,0 +1,3532 @@
+{
+ "_nota": "prepara_negativi_correzioni.py — punto D delle correzioni di Daniele (05/12, video 03/12 11:42): i FALSI della segmentazione di\nAsmile come ESEMPI NEGATIVI per la copia veloce (copia_veloce.py), SENZA toccare Asmile in uso e senza allenare niente.\n  - verificati da Daniele: #16 persona a 0,7 m a terra (f5214), #17 veicolo a 0,6 m a terra (f5276), #20 muretto = animale (f5778),\n    #21 persona a 1,1 m (f6065);\n  - trovati dai filtri deterministici (regole_asmile.py: F3 largo finto, F7 animale-muretto, F8 persona a terra) sui tre giri:\n    DA VERIFICARE (non sono stati guardati da Daniele).\nPer ognuno: sessione, fotogramma (indice del video destro), classe sbagliata, distanza e lato, punto (u, v) nel ritaglio 512x288 dove\ncade l'oggetto (piano strada col montaggio di #001), etichetta giusta proposta. ATTENZIONE: il giro 114254 e' ESCLUSO dal train della\ncopia (e' il suo test): per usarli come negativi va tolto dal test o si cercano casi uguali nei giri di train.",
+ "n": 235,
+ "n_verificati": 7,
+ "casi": [
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 4020,
+   "t_ms": 3167776,
+   "classe_sbagliata": "animale",
+   "d": 2.88,
+   "x": 0.3,
+   "punto_512x288": [
+    324,
+    283
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 4785,
+   "t_ms": 3218776,
+   "classe_sbagliata": "veicolo",
+   "d": 2.19,
+   "x": -0.41,
+   "punto_512x288": [
+    163,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 4800,
+   "t_ms": 3219776,
+   "classe_sbagliata": "veicolo",
+   "d": 0.63,
+   "x": -0.12,
+   "punto_512x288": [
+    185,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 4800,
+   "t_ms": 3219776,
+   "classe_sbagliata": "veicolo",
+   "d": 1.82,
+   "x": -0.49,
+   "punto_512x288": [
+    122,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 4830,
+   "t_ms": 3221776,
+   "classe_sbagliata": "veicolo",
+   "d": 2.93,
+   "x": -0.77,
+   "punto_512x288": [
+    118,
+    280
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5205,
+   "t_ms": 3246777,
+   "classe_sbagliata": "persona",
+   "d": 0.75,
+   "x": -0.11,
+   "punto_512x288": [
+    200,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5214,
+   "t_ms": 3247377,
+   "classe_sbagliata": "persona",
+   "d": 0.68,
+   "x": -0.2,
+   "punto_512x288": [
+    139,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada (pave')",
+   "verificato_da_daniele": "#16"
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5274,
+   "t_ms": 3251377,
+   "classe_sbagliata": "veicolo",
+   "d": 0.59,
+   "x": -0.08,
+   "punto_512x288": [
+    209,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada (sasso a terra)",
+   "verificato_da_daniele": "#17"
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5460,
+   "t_ms": 3263777,
+   "classe_sbagliata": "veicolo",
+   "d": 0.56,
+   "x": 0.17,
+   "punto_512x288": [
+    388,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5460,
+   "t_ms": 3263777,
+   "classe_sbagliata": "veicolo",
+   "d": 0.59,
+   "x": 0.13,
+   "punto_512x288": [
+    356,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5460,
+   "t_ms": 3263777,
+   "classe_sbagliata": "veicolo",
+   "d": 1.46,
+   "x": 0.38,
+   "punto_512x288": [
+    399,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5475,
+   "t_ms": 3264777,
+   "classe_sbagliata": "veicolo",
+   "d": 0.56,
+   "x": 0.29,
+   "punto_512x288": [
+    474,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5475,
+   "t_ms": 3264777,
+   "classe_sbagliata": "veicolo",
+   "d": 0.57,
+   "x": 0.33,
+   "punto_512x288": [
+    500,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5475,
+   "t_ms": 3264777,
+   "classe_sbagliata": "veicolo",
+   "d": 0.61,
+   "x": 0.17,
+   "punto_512x288": [
+    381,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5535,
+   "t_ms": 3268777,
+   "classe_sbagliata": "veicolo",
+   "d": 1.03,
+   "x": -0.31,
+   "punto_512x288": [
+    121,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5775,
+   "t_ms": 3284911,
+   "classe_sbagliata": "animale",
+   "d": 4.72,
+   "x": 0.62,
+   "punto_512x288": [
+    342,
+    224
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto basso)",
+   "verificato_da_daniele": "#20"
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5778,
+   "t_ms": 3285111,
+   "classe_sbagliata": "animale",
+   "d": 4.41,
+   "x": 0.57,
+   "punto_512x288": [
+    340,
+    230
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto basso)",
+   "verificato_da_daniele": "#20"
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5781,
+   "t_ms": 3285311,
+   "classe_sbagliata": "animale",
+   "d": 4.1,
+   "x": 0.36,
+   "punto_512x288": [
+    316,
+    238
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto basso)",
+   "verificato_da_daniele": "#20"
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5790,
+   "t_ms": 3285911,
+   "classe_sbagliata": "animale",
+   "d": 3.33,
+   "x": 0.07,
+   "punto_512x288": [
+    277,
+    263
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 5805,
+   "t_ms": 3286911,
+   "classe_sbagliata": "animale",
+   "d": 2.2,
+   "x": -0.1,
+   "punto_512x288": [
+    240,
+    287
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6060,
+   "t_ms": 3303911,
+   "classe_sbagliata": "persona",
+   "d": 1.13,
+   "x": 0.21,
+   "punto_512x288": [
+    356,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6063,
+   "t_ms": 3304111,
+   "classe_sbagliata": "persona",
+   "d": 1.08,
+   "x": 0.22,
+   "punto_512x288": [
+    364,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada",
+   "verificato_da_daniele": "#21"
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6066,
+   "t_ms": 3304311,
+   "classe_sbagliata": "persona",
+   "d": 0.91,
+   "x": 0.23,
+   "punto_512x288": [
+    383,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada",
+   "verificato_da_daniele": "#21"
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6075,
+   "t_ms": 3304911,
+   "classe_sbagliata": "persona",
+   "d": 1.16,
+   "x": 0.44,
+   "punto_512x288": [
+    452,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6090,
+   "t_ms": 3305911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.59,
+   "x": -0.16,
+   "punto_512x288": [
+    154,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6090,
+   "t_ms": 3305911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.02,
+   "x": -0.21,
+   "punto_512x288": [
+    167,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6105,
+   "t_ms": 3306911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.56,
+   "x": -0.23,
+   "punto_512x288": [
+    100,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6105,
+   "t_ms": 3306911,
+   "classe_sbagliata": "persona",
+   "d": 0.56,
+   "x": 0.12,
+   "punto_512x288": [
+    352,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6105,
+   "t_ms": 3306911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.6,
+   "x": -0.16,
+   "punto_512x288": [
+    155,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6105,
+   "t_ms": 3306911,
+   "classe_sbagliata": "persona",
+   "d": 0.92,
+   "x": 0.18,
+   "punto_512x288": [
+    356,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6105,
+   "t_ms": 3306911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.22,
+   "x": -0.33,
+   "punto_512x288": [
+    131,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6105,
+   "t_ms": 3306911,
+   "classe_sbagliata": "persona",
+   "d": 1.32,
+   "x": 0.08,
+   "punto_512x288": [
+    296,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6105,
+   "t_ms": 3306911,
+   "classe_sbagliata": "persona",
+   "d": 1.33,
+   "x": 0.11,
+   "punto_512x288": [
+    307,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6105,
+   "t_ms": 3306911,
+   "classe_sbagliata": "persona",
+   "d": 1.35,
+   "x": 0.07,
+   "punto_512x288": [
+    291,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6120,
+   "t_ms": 3307911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.59,
+   "x": -0.26,
+   "punto_512x288": [
+    84,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6120,
+   "t_ms": 3307911,
+   "classe_sbagliata": "persona",
+   "d": 0.6,
+   "x": 0.11,
+   "punto_512x288": [
+    341,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6120,
+   "t_ms": 3307911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.82,
+   "x": -0.21,
+   "punto_512x288": [
+    149,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6120,
+   "t_ms": 3307911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.34,
+   "x": -0.19,
+   "punto_512x288": [
+    193,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6120,
+   "t_ms": 3307911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.44,
+   "x": -0.38,
+   "punto_512x288": [
+    130,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6135,
+   "t_ms": 3308911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.56,
+   "x": -0.21,
+   "punto_512x288": [
+    114,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6135,
+   "t_ms": 3308911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.82,
+   "x": -0.2,
+   "punto_512x288": [
+    155,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6135,
+   "t_ms": 3308911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.09,
+   "x": -0.15,
+   "punto_512x288": [
+    198,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6150,
+   "t_ms": 3309911,
+   "classe_sbagliata": "persona",
+   "d": 0.64,
+   "x": 0.13,
+   "punto_512x288": [
+    351,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6150,
+   "t_ms": 3309911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.82,
+   "x": -0.18,
+   "punto_512x288": [
+    166,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6150,
+   "t_ms": 3309911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.19,
+   "x": -0.32,
+   "punto_512x288": [
+    132,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6150,
+   "t_ms": 3309911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.29,
+   "x": -0.08,
+   "punto_512x288": [
+    234,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6150,
+   "t_ms": 3309911,
+   "classe_sbagliata": "persona",
+   "d": 1.31,
+   "x": 0.34,
+   "punto_512x288": [
+    396,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6150,
+   "t_ms": 3309911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.36,
+   "x": -0.27,
+   "punto_512x288": [
+    164,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6165,
+   "t_ms": 3310911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.57,
+   "x": -0.18,
+   "punto_512x288": [
+    137,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6165,
+   "t_ms": 3310911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.59,
+   "x": -0.27,
+   "punto_512x288": [
+    77,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6165,
+   "t_ms": 3310911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.83,
+   "x": -0.21,
+   "punto_512x288": [
+    150,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6165,
+   "t_ms": 3310911,
+   "classe_sbagliata": "persona",
+   "d": 1.1,
+   "x": 0.24,
+   "punto_512x288": [
+    371,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6180,
+   "t_ms": 3311911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.58,
+   "x": -0.16,
+   "punto_512x288": [
+    153,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6180,
+   "t_ms": 3311911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.83,
+   "x": -0.19,
+   "punto_512x288": [
+    161,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6180,
+   "t_ms": 3311911,
+   "classe_sbagliata": "persona",
+   "d": 1.12,
+   "x": 0.11,
+   "punto_512x288": [
+    313,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6180,
+   "t_ms": 3311911,
+   "classe_sbagliata": "persona",
+   "d": 1.23,
+   "x": -0.19,
+   "punto_512x288": [
+    188,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6180,
+   "t_ms": 3311911,
+   "classe_sbagliata": "persona",
+   "d": 1.25,
+   "x": 0.32,
+   "punto_512x288": [
+    393,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6195,
+   "t_ms": 3312911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.73,
+   "x": -0.15,
+   "punto_512x288": [
+    175,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6195,
+   "t_ms": 3312911,
+   "classe_sbagliata": "persona",
+   "d": 0.78,
+   "x": 0.14,
+   "punto_512x288": [
+    345,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6195,
+   "t_ms": 3312911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.85,
+   "x": -0.21,
+   "punto_512x288": [
+    152,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6210,
+   "t_ms": 3313911,
+   "classe_sbagliata": "persona",
+   "d": 0.66,
+   "x": 0.13,
+   "punto_512x288": [
+    349,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6210,
+   "t_ms": 3313911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.86,
+   "x": -0.21,
+   "punto_512x288": [
+    153,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6210,
+   "t_ms": 3313911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.02,
+   "x": -0.2,
+   "punto_512x288": [
+    171,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6210,
+   "t_ms": 3313911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.2,
+   "x": -0.31,
+   "punto_512x288": [
+    137,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6210,
+   "t_ms": 3313911,
+   "classe_sbagliata": "persona",
+   "d": 2.48,
+   "x": 0.48,
+   "punto_512x288": [
+    372,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6225,
+   "t_ms": 3314911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.85,
+   "x": -0.19,
+   "punto_512x288": [
+    163,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6225,
+   "t_ms": 3314911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.38,
+   "x": -0.29,
+   "punto_512x288": [
+    158,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6240,
+   "t_ms": 3315911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.85,
+   "x": -0.2,
+   "punto_512x288": [
+    157,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6240,
+   "t_ms": 3315911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.4,
+   "x": -0.28,
+   "punto_512x288": [
+    163,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6255,
+   "t_ms": 3316911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.87,
+   "x": -0.2,
+   "punto_512x288": [
+    159,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6255,
+   "t_ms": 3316911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.92,
+   "x": -0.28,
+   "punto_512x288": [
+    123,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6270,
+   "t_ms": 3317911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.58,
+   "x": -0.06,
+   "punto_512x288": [
+    223,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6270,
+   "t_ms": 3317911,
+   "classe_sbagliata": "persona",
+   "d": 0.58,
+   "x": 0.29,
+   "punto_512x288": [
+    469,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6270,
+   "t_ms": 3317911,
+   "classe_sbagliata": "veicolo",
+   "d": 0.84,
+   "x": -0.1,
+   "punto_512x288": [
+    211,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6270,
+   "t_ms": 3317911,
+   "classe_sbagliata": "veicolo",
+   "d": 1.02,
+   "x": 0.07,
+   "punto_512x288": [
+    298,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6270,
+   "t_ms": 3317911,
+   "classe_sbagliata": "veicolo",
+   "d": 2.53,
+   "x": -0.04,
+   "punto_512x288": [
+    256,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6300,
+   "t_ms": 3319911,
+   "classe_sbagliata": "persona",
+   "d": 1.47,
+   "x": 0.49,
+   "punto_512x288": [
+    437,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6420,
+   "t_ms": 3327912,
+   "classe_sbagliata": "veicolo",
+   "d": 0.84,
+   "x": -0.24,
+   "punto_512x288": [
+    135,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6420,
+   "t_ms": 3327912,
+   "classe_sbagliata": "veicolo",
+   "d": 2.42,
+   "x": -0.34,
+   "punto_512x288": [
+    188,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6555,
+   "t_ms": 3336912,
+   "classe_sbagliata": "animale",
+   "d": 4.8,
+   "x": -0.81,
+   "punto_512x288": [
+    167,
+    222
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6600,
+   "t_ms": 3339912,
+   "classe_sbagliata": "persona",
+   "d": 2.85,
+   "x": -0.27,
+   "punto_512x288": [
+    212,
+    284
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6630,
+   "t_ms": 3341912,
+   "classe_sbagliata": "persona",
+   "d": 3.15,
+   "x": -0.43,
+   "punto_512x288": [
+    188,
+    270
+   ],
+   "filtro": "F8",
+   "etichetta_giusta": "strada (persona finta a terra)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 6630,
+   "t_ms": 3341912,
+   "classe_sbagliata": "persona",
+   "d": 4.04,
+   "x": -0.54,
+   "punto_512x288": [
+    188,
+    240
+   ],
+   "filtro": "F8",
+   "etichetta_giusta": "strada (persona finta a terra)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7020,
+   "t_ms": 3367912,
+   "classe_sbagliata": "animale",
+   "d": 3.96,
+   "x": 1.45,
+   "punto_512x288": [
+    476,
+    242
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7125,
+   "t_ms": 3374912,
+   "classe_sbagliata": "animale",
+   "d": 2.87,
+   "x": 1.06,
+   "punto_512x288": [
+    472,
+    283
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7335,
+   "t_ms": 3388912,
+   "classe_sbagliata": "veicolo",
+   "d": 1.91,
+   "x": -0.48,
+   "punto_512x288": [
+    131,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7335,
+   "t_ms": 3388912,
+   "classe_sbagliata": "veicolo",
+   "d": 2.15,
+   "x": -0.34,
+   "punto_512x288": [
+    179,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7335,
+   "t_ms": 3388912,
+   "classe_sbagliata": "veicolo",
+   "d": 2.67,
+   "x": -0.14,
+   "punto_512x288": [
+    236,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7350,
+   "t_ms": 3389913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.58,
+   "x": -0.15,
+   "punto_512x288": [
+    160,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7365,
+   "t_ms": 3390913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.58,
+   "x": 0.0,
+   "punto_512x288": [
+    265,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7365,
+   "t_ms": 3390913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.58,
+   "x": 0.02,
+   "punto_512x288": [
+    279,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7365,
+   "t_ms": 3390913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.6,
+   "x": -0.02,
+   "punto_512x288": [
+    251,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7365,
+   "t_ms": 3390913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.86,
+   "x": 0.1,
+   "punto_512x288": [
+    319,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7380,
+   "t_ms": 3391913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.58,
+   "x": -0.01,
+   "punto_512x288": [
+    258,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7380,
+   "t_ms": 3391913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.85,
+   "x": 0.06,
+   "punto_512x288": [
+    297,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7395,
+   "t_ms": 3392913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.58,
+   "x": -0.05,
+   "punto_512x288": [
+    230,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7395,
+   "t_ms": 3392913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.8,
+   "x": 0.05,
+   "punto_512x288": [
+    293,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7410,
+   "t_ms": 3393913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.6,
+   "x": -0.08,
+   "punto_512x288": [
+    210,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7425,
+   "t_ms": 3394913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.62,
+   "x": -0.04,
+   "punto_512x288": [
+    238,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_114254",
+   "frame": 7425,
+   "t_ms": 3394913,
+   "classe_sbagliata": "veicolo",
+   "d": 0.8,
+   "x": 0.05,
+   "punto_512x288": [
+    293,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 6165,
+   "t_ms": 5039875,
+   "classe_sbagliata": "veicolo",
+   "d": 0.77,
+   "x": 0.14,
+   "punto_512x288": [
+    346,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 6600,
+   "t_ms": 5068876,
+   "classe_sbagliata": "animale",
+   "d": 1.9,
+   "x": -0.2,
+   "punto_512x288": [
+    209,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 6660,
+   "t_ms": 5072876,
+   "classe_sbagliata": "persona",
+   "d": 2.53,
+   "x": -0.69,
+   "punto_512x288": [
+    114,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 7170,
+   "t_ms": 5106877,
+   "classe_sbagliata": "veicolo",
+   "d": 0.59,
+   "x": -0.17,
+   "punto_512x288": [
+    147,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 7395,
+   "t_ms": 5121877,
+   "classe_sbagliata": "veicolo",
+   "d": 2.11,
+   "x": 1.08,
+   "punto_512x288": [
+    511,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 7395,
+   "t_ms": 5121877,
+   "classe_sbagliata": "veicolo",
+   "d": 2.24,
+   "x": 0.81,
+   "punto_512x288": [
+    463,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8205,
+   "t_ms": 5175878,
+   "classe_sbagliata": "veicolo",
+   "d": 1.81,
+   "x": -0.4,
+   "punto_512x288": [
+    148,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8220,
+   "t_ms": 5176878,
+   "classe_sbagliata": "veicolo",
+   "d": 0.88,
+   "x": -0.34,
+   "punto_512x288": [
+    87,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8220,
+   "t_ms": 5176878,
+   "classe_sbagliata": "veicolo",
+   "d": 1.71,
+   "x": -0.36,
+   "punto_512x288": [
+    154,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8295,
+   "t_ms": 5181878,
+   "classe_sbagliata": "veicolo",
+   "d": 0.64,
+   "x": -0.21,
+   "punto_512x288": [
+    127,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8655,
+   "t_ms": 5205879,
+   "classe_sbagliata": "persona",
+   "d": 0.68,
+   "x": 0.13,
+   "punto_512x288": [
+    347,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8730,
+   "t_ms": 5210879,
+   "classe_sbagliata": "bici",
+   "d": 2.75,
+   "x": -0.56,
+   "punto_512x288": [
+    151,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8745,
+   "t_ms": 5211879,
+   "classe_sbagliata": "veicolo",
+   "d": 2.11,
+   "x": 0.43,
+   "punto_512x288": [
+    376,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8925,
+   "t_ms": 5223879,
+   "classe_sbagliata": "veicolo",
+   "d": 2.02,
+   "x": -0.54,
+   "punto_512x288": [
+    121,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8985,
+   "t_ms": 5227879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.05,
+   "x": 0.53,
+   "punto_512x288": [
+    508,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8985,
+   "t_ms": 5227879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.46,
+   "x": 0.59,
+   "punto_512x288": [
+    473,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 8985,
+   "t_ms": 5227879,
+   "classe_sbagliata": "persona",
+   "d": 1.84,
+   "x": 0.61,
+   "punto_512x288": [
+    442,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9000,
+   "t_ms": 5228879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.47,
+   "x": 0.62,
+   "punto_512x288": [
+    482,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9015,
+   "t_ms": 5229879,
+   "classe_sbagliata": "persona",
+   "d": 1.87,
+   "x": -0.2,
+   "punto_512x288": [
+    208,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9015,
+   "t_ms": 5229879,
+   "classe_sbagliata": "veicolo",
+   "d": 2.28,
+   "x": -0.59,
+   "punto_512x288": [
+    124,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9030,
+   "t_ms": 5230879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.8,
+   "x": 0.32,
+   "punto_512x288": [
+    359,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9030,
+   "t_ms": 5230879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.82,
+   "x": 0.19,
+   "punto_512x288": [
+    321,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9030,
+   "t_ms": 5230879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.95,
+   "x": -0.11,
+   "punto_512x288": [
+    235,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9030,
+   "t_ms": 5230879,
+   "classe_sbagliata": "veicolo",
+   "d": 2.69,
+   "x": 0.11,
+   "punto_512x288": [
+    288,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9045,
+   "t_ms": 5231879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.39,
+   "x": 0.61,
+   "punto_512x288": [
+    489,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9045,
+   "t_ms": 5231879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.45,
+   "x": 0.65,
+   "punto_512x288": [
+    495,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9060,
+   "t_ms": 5232879,
+   "classe_sbagliata": "veicolo",
+   "d": 0.8,
+   "x": -0.32,
+   "punto_512x288": [
+    85,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9060,
+   "t_ms": 5232879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.01,
+   "x": -0.31,
+   "punto_512x288": [
+    119,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9060,
+   "t_ms": 5232879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.06,
+   "x": 0.46,
+   "punto_512x288": [
+    475,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9060,
+   "t_ms": 5232879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.11,
+   "x": 0.44,
+   "punto_512x288": [
+    458,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9060,
+   "t_ms": 5232879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.15,
+   "x": -0.31,
+   "punto_512x288": [
+    133,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9060,
+   "t_ms": 5232879,
+   "classe_sbagliata": "veicolo",
+   "d": 1.69,
+   "x": 0.01,
+   "punto_512x288": [
+    268,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "persona",
+   "d": 1.11,
+   "x": -0.28,
+   "punto_512x288": [
+    142,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "veicolo",
+   "d": 1.12,
+   "x": -0.32,
+   "punto_512x288": [
+    126,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "persona",
+   "d": 1.16,
+   "x": -0.17,
+   "punto_512x288": [
+    193,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "persona",
+   "d": 1.2,
+   "x": -0.16,
+   "punto_512x288": [
+    199,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "persona",
+   "d": 1.2,
+   "x": -0.05,
+   "punto_512x288": [
+    245,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "veicolo",
+   "d": 1.21,
+   "x": 0.01,
+   "punto_512x288": [
+    269,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "persona",
+   "d": 1.84,
+   "x": -0.52,
+   "punto_512x288": [
+    115,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "veicolo",
+   "d": 2.73,
+   "x": -0.73,
+   "punto_512x288": [
+    116,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "frame": 9075,
+   "t_ms": 5233880,
+   "classe_sbagliata": "bici",
+   "d": 2.84,
+   "x": -0.68,
+   "punto_512x288": [
+    131,
+    285
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 360,
+   "t_ms": 5934211,
+   "classe_sbagliata": "veicolo",
+   "d": 1.91,
+   "x": -0.45,
+   "punto_512x288": [
+    139,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 405,
+   "t_ms": 5937211,
+   "classe_sbagliata": "veicolo",
+   "d": 0.57,
+   "x": -0.16,
+   "punto_512x288": [
+    151,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 435,
+   "t_ms": 5939211,
+   "classe_sbagliata": "veicolo",
+   "d": 1.12,
+   "x": -0.39,
+   "punto_512x288": [
+    95,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 435,
+   "t_ms": 5939211,
+   "classe_sbagliata": "veicolo",
+   "d": 2.75,
+   "x": -0.42,
+   "punto_512x288": [
+    180,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 480,
+   "t_ms": 5942211,
+   "classe_sbagliata": "persona",
+   "d": 3.98,
+   "x": 0.94,
+   "punto_512x288": [
+    401,
+    241
+   ],
+   "filtro": "F8",
+   "etichetta_giusta": "strada (persona finta a terra)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 495,
+   "t_ms": 5943211,
+   "classe_sbagliata": "persona",
+   "d": 3.45,
+   "x": 1.48,
+   "punto_512x288": [
+    509,
+    258
+   ],
+   "filtro": "F8",
+   "etichetta_giusta": "strada (persona finta a terra)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1275,
+   "t_ms": 5995212,
+   "classe_sbagliata": "veicolo",
+   "d": 0.63,
+   "x": -0.16,
+   "punto_512x288": [
+    159,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1290,
+   "t_ms": 5996212,
+   "classe_sbagliata": "persona",
+   "d": 0.57,
+   "x": -0.19,
+   "punto_512x288": [
+    130,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1290,
+   "t_ms": 5996212,
+   "classe_sbagliata": "persona",
+   "d": 0.66,
+   "x": -0.19,
+   "punto_512x288": [
+    143,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1290,
+   "t_ms": 5996212,
+   "classe_sbagliata": "veicolo",
+   "d": 1.99,
+   "x": -0.73,
+   "punto_512x288": [
+    68,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1350,
+   "t_ms": 6000212,
+   "classe_sbagliata": "veicolo",
+   "d": 0.91,
+   "x": -0.54,
+   "punto_512x288": [
+    0,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1365,
+   "t_ms": 6001212,
+   "classe_sbagliata": "veicolo",
+   "d": 0.56,
+   "x": 0.34,
+   "punto_512x288": [
+    510,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1365,
+   "t_ms": 6001212,
+   "classe_sbagliata": "veicolo",
+   "d": 0.62,
+   "x": 0.31,
+   "punto_512x288": [
+    474,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1725,
+   "t_ms": 6025213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.72,
+   "x": 0.34,
+   "punto_512x288": [
+    472,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1740,
+   "t_ms": 6026213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.26,
+   "x": 0.66,
+   "punto_512x288": [
+    425,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1740,
+   "t_ms": 6026213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.82,
+   "x": 1.23,
+   "punto_512x288": [
+    509,
+    286
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1755,
+   "t_ms": 6027213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.66,
+   "x": -0.29,
+   "punto_512x288": [
+    78,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1755,
+   "t_ms": 6027213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.69,
+   "x": -0.35,
+   "punto_512x288": [
+    46,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1785,
+   "t_ms": 6029213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.43,
+   "x": -0.63,
+   "punto_512x288": [
+    122,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1875,
+   "t_ms": 6035213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.61,
+   "x": 0.2,
+   "punto_512x288": [
+    401,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1875,
+   "t_ms": 6035213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.63,
+   "x": -0.21,
+   "punto_512x288": [
+    125,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1875,
+   "t_ms": 6035213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.45,
+   "x": 0.64,
+   "punto_512x288": [
+    409,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1890,
+   "t_ms": 6036213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.56,
+   "x": 0.19,
+   "punto_512x288": [
+    402,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1890,
+   "t_ms": 6036213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.57,
+   "x": 0.25,
+   "punto_512x288": [
+    443,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1890,
+   "t_ms": 6036213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.84,
+   "x": 0.45,
+   "punto_512x288": [
+    510,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1890,
+   "t_ms": 6036213,
+   "classe_sbagliata": "veicolo",
+   "d": 1.11,
+   "x": 0.55,
+   "punto_512x288": [
+    507,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1890,
+   "t_ms": 6036213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.1,
+   "x": 0.88,
+   "punto_512x288": [
+    492,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1890,
+   "t_ms": 6036213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.45,
+   "x": -0.15,
+   "punto_512x288": [
+    231,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1890,
+   "t_ms": 6036213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.61,
+   "x": -0.63,
+   "punto_512x288": [
+    131,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1905,
+   "t_ms": 6037213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.56,
+   "x": -0.17,
+   "punto_512x288": [
+    143,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1905,
+   "t_ms": 6037213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.57,
+   "x": 0.18,
+   "punto_512x288": [
+    393,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1905,
+   "t_ms": 6037213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.61,
+   "x": 0.24,
+   "punto_512x288": [
+    428,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1905,
+   "t_ms": 6037213,
+   "classe_sbagliata": "veicolo",
+   "d": 1.42,
+   "x": -0.01,
+   "punto_512x288": [
+    262,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 1905,
+   "t_ms": 6037213,
+   "classe_sbagliata": "veicolo",
+   "d": 1.87,
+   "x": 0.8,
+   "punto_512x288": [
+    493,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2025,
+   "t_ms": 6045213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.74,
+   "x": 0.9,
+   "punto_512x288": [
+    448,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2025,
+   "t_ms": 6045213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.74,
+   "x": 0.99,
+   "punto_512x288": [
+    467,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2025,
+   "t_ms": 6045213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.75,
+   "x": 0.8,
+   "punto_512x288": [
+    428,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2025,
+   "t_ms": 6045213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.88,
+   "x": -0.08,
+   "punto_512x288": [
+    250,
+    283
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2025,
+   "t_ms": 6045213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.91,
+   "x": 0.85,
+   "punto_512x288": [
+    429,
+    281
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2055,
+   "t_ms": 6047213,
+   "classe_sbagliata": "veicolo",
+   "d": 1.29,
+   "x": 0.66,
+   "punto_512x288": [
+    511,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2070,
+   "t_ms": 6048213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.57,
+   "x": 0.14,
+   "punto_512x288": [
+    365,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2070,
+   "t_ms": 6048213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.65,
+   "x": 0.33,
+   "punto_512x288": [
+    480,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2295,
+   "t_ms": 6063213,
+   "classe_sbagliata": "veicolo",
+   "d": 1.43,
+   "x": 0.68,
+   "punto_512x288": [
+    508,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2295,
+   "t_ms": 6063213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.65,
+   "x": 0.96,
+   "punto_512x288": [
+    467,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2310,
+   "t_ms": 6064213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.92,
+   "x": 1.14,
+   "punto_512x288": [
+    484,
+    281
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2400,
+   "t_ms": 6070213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.1,
+   "x": 0.76,
+   "punto_512x288": [
+    461,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2400,
+   "t_ms": 6070213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.79,
+   "x": 1.15,
+   "punto_512x288": [
+    496,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2430,
+   "t_ms": 6072213,
+   "classe_sbagliata": "veicolo",
+   "d": 0.86,
+   "x": 0.34,
+   "punto_512x288": [
+    447,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2445,
+   "t_ms": 6073213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.41,
+   "x": 1.05,
+   "punto_512x288": [
+    505,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2445,
+   "t_ms": 6073213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.61,
+   "x": 1.07,
+   "punto_512x288": [
+    493,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2460,
+   "t_ms": 6074213,
+   "classe_sbagliata": "veicolo",
+   "d": 1.25,
+   "x": 0.54,
+   "punto_512x288": [
+    481,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2460,
+   "t_ms": 6074213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.97,
+   "x": 1.24,
+   "punto_512x288": [
+    500,
+    278
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2490,
+   "t_ms": 6076213,
+   "classe_sbagliata": "veicolo",
+   "d": 1.84,
+   "x": 0.83,
+   "punto_512x288": [
+    505,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2535,
+   "t_ms": 6079213,
+   "classe_sbagliata": "veicolo",
+   "d": 1.9,
+   "x": 0.86,
+   "punto_512x288": [
+    507,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2535,
+   "t_ms": 6079213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.44,
+   "x": 1.07,
+   "punto_512x288": [
+    507,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2550,
+   "t_ms": 6080213,
+   "classe_sbagliata": "veicolo",
+   "d": 2.54,
+   "x": 1.18,
+   "punto_512x288": [
+    511,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2730,
+   "t_ms": 6092214,
+   "classe_sbagliata": "persona",
+   "d": 1.89,
+   "x": -0.39,
+   "punto_512x288": [
+    155,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2760,
+   "t_ms": 6094214,
+   "classe_sbagliata": "veicolo",
+   "d": 2.47,
+   "x": 0.16,
+   "punto_512x288": [
+    301,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2760,
+   "t_ms": 6094214,
+   "classe_sbagliata": "veicolo",
+   "d": 2.83,
+   "x": -0.15,
+   "punto_512x288": [
+    235,
+    285
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2760,
+   "t_ms": 6094214,
+   "classe_sbagliata": "veicolo",
+   "d": 2.89,
+   "x": 1.13,
+   "punto_512x288": [
+    484,
+    282
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2775,
+   "t_ms": 6095214,
+   "classe_sbagliata": "persona",
+   "d": 0.83,
+   "x": 0.01,
+   "punto_512x288": [
+    271,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2775,
+   "t_ms": 6095214,
+   "classe_sbagliata": "persona",
+   "d": 1.04,
+   "x": -0.07,
+   "punto_512x288": [
+    233,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2775,
+   "t_ms": 6095214,
+   "classe_sbagliata": "persona",
+   "d": 1.3,
+   "x": -0.38,
+   "punto_512x288": [
+    118,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2775,
+   "t_ms": 6095214,
+   "classe_sbagliata": "bici",
+   "d": 1.3,
+   "x": -0.39,
+   "punto_512x288": [
+    114,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2775,
+   "t_ms": 6095214,
+   "classe_sbagliata": "persona",
+   "d": 1.32,
+   "x": -0.36,
+   "punto_512x288": [
+    128,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 2775,
+   "t_ms": 6095214,
+   "classe_sbagliata": "persona",
+   "d": 1.32,
+   "x": -0.37,
+   "punto_512x288": [
+    124,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3255,
+   "t_ms": 6127214,
+   "classe_sbagliata": "veicolo",
+   "d": 0.57,
+   "x": -0.11,
+   "punto_512x288": [
+    187,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3315,
+   "t_ms": 6131214,
+   "classe_sbagliata": "veicolo",
+   "d": 1.2,
+   "x": -0.26,
+   "punto_512x288": [
+    158,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3330,
+   "t_ms": 6132214,
+   "classe_sbagliata": "veicolo",
+   "d": 1.4,
+   "x": -0.39,
+   "punto_512x288": [
+    123,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3345,
+   "t_ms": 6133214,
+   "classe_sbagliata": "veicolo",
+   "d": 1.33,
+   "x": -0.1,
+   "punto_512x288": [
+    227,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3420,
+   "t_ms": 6138214,
+   "classe_sbagliata": "veicolo",
+   "d": 1.52,
+   "x": -0.43,
+   "punto_512x288": [
+    119,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3450,
+   "t_ms": 6140214,
+   "classe_sbagliata": "veicolo",
+   "d": 2.16,
+   "x": -1.4,
+   "punto_512x288": [
+    0,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3465,
+   "t_ms": 6141214,
+   "classe_sbagliata": "veicolo",
+   "d": 1.37,
+   "x": -0.38,
+   "punto_512x288": [
+    124,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3480,
+   "t_ms": 6142214,
+   "classe_sbagliata": "veicolo",
+   "d": 1.52,
+   "x": -0.43,
+   "punto_512x288": [
+    119,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3735,
+   "t_ms": 6159215,
+   "classe_sbagliata": "veicolo",
+   "d": 2.04,
+   "x": -0.52,
+   "punto_512x288": [
+    128,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3750,
+   "t_ms": 6160215,
+   "classe_sbagliata": "veicolo",
+   "d": 1.16,
+   "x": -0.35,
+   "punto_512x288": [
+    117,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3750,
+   "t_ms": 6160215,
+   "classe_sbagliata": "veicolo",
+   "d": 1.64,
+   "x": -0.48,
+   "punto_512x288": [
+    112,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3765,
+   "t_ms": 6161215,
+   "classe_sbagliata": "veicolo",
+   "d": 1.63,
+   "x": -0.44,
+   "punto_512x288": [
+    124,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3765,
+   "t_ms": 6161215,
+   "classe_sbagliata": "veicolo",
+   "d": 1.68,
+   "x": -0.46,
+   "punto_512x288": [
+    121,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3780,
+   "t_ms": 6162215,
+   "classe_sbagliata": "veicolo",
+   "d": 1.62,
+   "x": -0.44,
+   "punto_512x288": [
+    123,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3780,
+   "t_ms": 6162215,
+   "classe_sbagliata": "veicolo",
+   "d": 2.05,
+   "x": -0.52,
+   "punto_512x288": [
+    128,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3780,
+   "t_ms": 6162215,
+   "classe_sbagliata": "veicolo",
+   "d": 2.08,
+   "x": -0.57,
+   "punto_512x288": [
+    117,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3795,
+   "t_ms": 6163215,
+   "classe_sbagliata": "veicolo",
+   "d": 1.36,
+   "x": -0.44,
+   "punto_512x288": [
+    101,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 3795,
+   "t_ms": 6163215,
+   "classe_sbagliata": "veicolo",
+   "d": 1.72,
+   "x": -0.46,
+   "punto_512x288": [
+    124,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4080,
+   "t_ms": 6182215,
+   "classe_sbagliata": "animale",
+   "d": 3.5,
+   "x": 1.4,
+   "punto_512x288": [
+    493,
+    256
+   ],
+   "filtro": "F7",
+   "etichetta_giusta": "muri (muretto)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4260,
+   "t_ms": 6194215,
+   "classe_sbagliata": "persona",
+   "d": 3.17,
+   "x": -0.72,
+   "punto_512x288": [
+    137,
+    269
+   ],
+   "filtro": "F8",
+   "etichetta_giusta": "strada (persona finta a terra)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4350,
+   "t_ms": 6200215,
+   "classe_sbagliata": "persona",
+   "d": 2.63,
+   "x": 1.16,
+   "punto_512x288": [
+    510,
+    287
+   ],
+   "filtro": "F8",
+   "etichetta_giusta": "strada (persona finta a terra)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4455,
+   "t_ms": 6207215,
+   "classe_sbagliata": "persona",
+   "d": 2.73,
+   "x": -0.73,
+   "punto_512x288": [
+    116,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4530,
+   "t_ms": 6212216,
+   "classe_sbagliata": "bici",
+   "d": 1.58,
+   "x": 0.07,
+   "punto_512x288": [
+    288,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4575,
+   "t_ms": 6215216,
+   "classe_sbagliata": "persona",
+   "d": 0.58,
+   "x": -0.13,
+   "punto_512x288": [
+    174,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4575,
+   "t_ms": 6215216,
+   "classe_sbagliata": "veicolo",
+   "d": 0.79,
+   "x": -0.16,
+   "punto_512x288": [
+    174,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4575,
+   "t_ms": 6215216,
+   "classe_sbagliata": "bici",
+   "d": 2.15,
+   "x": 0.9,
+   "punto_512x288": [
+    493,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4785,
+   "t_ms": 6229216,
+   "classe_sbagliata": "veicolo",
+   "d": 1.19,
+   "x": -0.38,
+   "punto_512x288": [
+    107,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "frame": 4785,
+   "t_ms": 6229216,
+   "classe_sbagliata": "veicolo",
+   "d": 1.2,
+   "x": -0.31,
+   "punto_512x288": [
+    137,
+    287
+   ],
+   "filtro": "F3",
+   "etichetta_giusta": "strada / sfondo (distanza stereo finta: riflesso, luce)",
+   "verificato_da_daniele": null
+  }
+ ]
+}

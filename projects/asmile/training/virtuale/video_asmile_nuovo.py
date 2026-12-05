@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""video_asmile_nuovo.py — lo STESSO formato del video di confronto (video_confronto_v5_regole.py --arancione) col NUOVO ASMILE
+(asmile_nuovo.py: oggetti ricchi + tracce + filtri + linea trasversale + corridoio nuovo + regole_asmile):
+  sopra: fotogramma rettificato + segmentazione di Asmile (round4 c1 INT8), corridoio NUOVO arancione (+-0,65 m), percorso vero di
+         Daniele azzurro, oggetti TENUTI (rosso = dentro il corridoio, bianco = a lato, con id traccia) e TOLTI dai filtri (grigio,
+         con l'id del filtro: F1 a terra, F3 largo finto, F4 occlusione, ...), linea di STOP e varco;
+  sotto: DANIELE (velocita', frena) / ASMILE: azione [REGOLA] motivo (+ sterzo) / PRIMA (policy di oggi, stesso istante) e la
+         striscia degli ultimi 20 s (Daniele, Asmile nuovo, prima).
+Uscita: asmile-loggers/_confronti_arancione/<sessione>_v2.mp4 + .md (tabella delle correzioni e numeri prima/dopo).
+Uso: nice -n 10 ~/.asmile_depth_venv/bin/python training/virtuale/video_asmile_nuovo.py <sessione> [--tag finale]
+"""
+import argparse, csv, json, math, os, subprocess, sys, time
+import numpy as np, cv2
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import video_confronto_v5_regole as VC          # noqa: E402  (GRUPPI, colori, Calib, CROP, PC, RUN)
+from montaggio import montaggio                  # noqa: E402
+
+COL_AZ = {"niente": (0, 160, 0), "allerta": (0, 200, 200), "sterzo_correzione": (255, 200, 0), "rallenta": (0, 170, 255),
+          "frena_dolce": (0, 110, 255), "stop_linea": (255, 0, 255), "emergenza": (0, 0, 255)}
+FRENA = ("rallenta", "frena_dolce", "stop_linea", "emergenza")
+
+
+def scrivi_md(out, sess, ris, n):
+    S = ris["sessioni"][sess]; p, d = S["prima"], S["dopo"]
+    with open(os.path.splitext(out)[0] + ".md", "w") as fo:
+        fo.write(f"# Asmile NUOVO contro Daniele — {sess} (05/12)\n\nVideo: `{os.path.relpath(out, ROOT)}` ({n} fotogrammi, solo i tratti in moto; "
+                 "tempi = minuti:secondi del video intero). Catena come a bordo (segmentazione round4 c1 INT8 + stereo due camere) + oggetti ricchi "
+                 "+ tracce (la distanza non salta) + filtri F* + linea trasversale + corridoio nuovo + LIVELLO REGOLE (training/virtuale/regole_asmile.py). "
+                 "Nella riga ASMILE: azione [id della regola] motivo. PRIMA = policy di oggi col corridoio arancione (video del 05/12 mattina).\n\n")
+        fo.write("| | frenate di Daniele | prese (da 2 s prima) | frenate di Asmile in moto | emergenze | in piu' | in piu'/min |\n|---|---|---|---|---|---|---|\n")
+        for k, m in (("PRIMA (policy di oggi)", p), ("DOPO (Asmile nuovo)", d)):
+            fo.write(f"| {k} | {m['frenate_daniele']} | {m['prese']} | {m['episodi_in_moto']} | {m['emergenze']} | {m['in_piu']} | {m['in_piu_al_minuto']} |\n")
+        fo.write(f"\nTempo del livello regole per chiamata (Python sul Mac): mediana {S['regole_us']['mediana']} us, p99 {S['regole_us']['p99']} us.\n")
+        if S["correzioni"]:
+            fo.write("\n## Le 22 correzioni di Daniele: cosa fa Asmile adesso in quel momento\n\n| # | video | atteso (Daniele) | PRIMA | DOPO: azione [regola] motivo | esito |\n|---|---|---|---|---|---|\n")
+            for c in S["correzioni"]:
+                fo.write(f"| {c['n']} | {c['video']} | {', '.join(c['atteso'])} | {c['prima']} | {c['dopo']} | {c['esito']} |\n")
+        fo.write("\n## Le frenate di Daniele\n\n| video | da km/h | perche' (maestro) | PRIMA | DOPO | regola che frena |\n|---|---|---|---|---|---|\n")
+        for f in S["frenate_daniele"]:
+            fo.write(f"| {f['video']} | {f['v0_kmh']} | {f['causa']} | {f['prima']} | {f['dopo']} | {f['dopo_regola']} |\n")
+        fo.write("\n## Frenate IN PIU' di Asmile nuovo (Daniele non frena)\n\n| video | s | regola e motivo |\n|---|---|---|\n")
+        for e in S["in_piu_dopo"]:
+            fo.write(f"| {e['video']} | {e['durata_s']} | {e['motivo']} |\n")
+    print(f"FATTO {n} fotogrammi -> {out}")
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("sessione"); ap.add_argument("--tag", default="finale"); a = ap.parse_args()
+    sess = a.sessione
+    out = os.path.join(VC.LOGS, "_confronti_arancione", f"{sess}_v2.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
+    L = [json.loads(l) for l in open(os.path.join(VC.LOGS, "_maestro_video", f"{sess}.jsonl"))]
+    testa = L[0]; fot = [x for x in L if x["tipo"] == "fotogramma"]; ev = [x for x in L if x["tipo"] == "frenata" and not x.get("prova")]
+    nv = json.load(open(os.path.join(VC.RUN, f"nuovo_{sess}_{a.tag}.json")))
+    ris = json.load(open(os.path.join(HERE, f"risultati_asmile_nuovo_{a.tag}.json")))
+    cls = np.load(os.path.join(VC.RUN, f"ricca_{sess}.npz"))["classi"]
+    ser = nv["serie"]; viste = nv["viste"]; XC = np.array(nv["XC"]); ts_ = np.array([x[0] for x in ser])
+    old = json.load(open(os.path.join(VC.RUN, f"regole_{sess}_arancione.json")))["serie"]["bordo_asmile_arancione"]; to_ = np.array([x[0] for x in old])
+    tf = np.array(nv["t_ms"]) / 1000.0; t0v = testa["t0_ms"] / 1000.0
+    lut = np.zeros((256, 3), np.uint8); has = np.zeros(256, bool)
+    cl = {c["it"]: c["id"] for c in json.load(open(os.path.join(ROOT, "training", "segmentation", "modello_pi", "classi_pi.json")))["classi"]}
+    for _, col, nomi in VC.GRUPPI:
+        for nm in nomi:
+            if nm in cl:
+                lut[cl[nm]] = col; has[cl[nm]] = True
+    cal = VC.Calib.load(os.path.join(ROOT, testa["calib"])); R = cal.rectify()
+    f, cx, cy = R["focal_px"], R["P1"][0, 2], R["P1"][1, 2]
+    h_cam, pitch, _ = montaggio("asmile-001", os.path.join(ROOT, testa["montaggio"]))
+    cw, ch, y0 = VC.CROP; x0 = (1280 - cw) // 2; sc = VC.W_IN / cw
+    OW, OH, BH = 1024, 576, 220; k2 = OW / VC.W_IN
+
+    def proj(X, Z):
+        ang = math.atan2(h_cam, Z) - math.radians(pitch)
+        return int((cx + f * X / Z - x0) * sc * k2), int((cy + f * math.tan(ang) - y0) * sc * k2)
+
+    sd = os.path.join(VC.LOGS, "asmile-001", sess)
+    tms = [int(r["t_ms"]) for r in csv.DictReader(open(os.path.join(sd, "frames_right.csv"))) if (r.get("t_ms") or "").strip().isdigit()]
+    p = subprocess.Popen(["nice", "-n", "10", "ffmpeg", "-nostdin", "-loglevel", "quiet", "-f", "h264", "-i", sd + "_right.h264", "-fps_mode", "passthrough",
+                          "-pix_fmt", "gray", "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
+    vw = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*"mp4v"), 15.0, (OW, OH + BH))
+    zz = np.array(VC.PC.ZG)
+    in_fr = np.array([r["in_frenata"] for r in fot]); vv = np.array([r["v"] for r in fot]); acc = np.array([r["acc"] for r in fot])
+    i = -1; n = 0; t_start = time.time()
+    while True:
+        b = p.stdout.read(1024000)
+        if len(b) < 1024000:
+            break
+        i += 1
+        if i >= len(tms):
+            break
+        ti = tms[i] / 1000.0
+        j = int(np.searchsorted(tf, ti + 1e-3)) - 1
+        if j < 0 or ti - tf[j] > 0.25:
+            continue
+        r = fot[j]
+        g = np.frombuffer(b, np.uint8).reshape(800, 1280)
+        rect = cv2.remap(g, R["m1x"], R["m1y"], cv2.INTER_LINEAR)
+        base = cv2.cvtColor(cv2.resize(rect[y0:y0 + ch, x0:x0 + cw], (OW, OH), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
+        c_ = cv2.resize(cls[j], (OW, OH), interpolation=cv2.INTER_NEAREST); m_ = has[c_]
+        base[m_] = (0.6 * base[m_] + 0.4 * lut[c_][m_]).astype(np.uint8)
+        for xs, col, spx in ((np.array([np.nan if q is None else q for q in r["x_vero"]]), VC.AZZURRO, 2), (XC[j], VC.ARANCIO, 3)):
+            ok = np.isfinite(xs) & (zz >= 1.0)
+            if ok.sum() < 3:
+                continue
+            for sg in (-VC.HW, VC.HW):
+                cv2.polylines(base, [np.array([proj(x + sg, z) for x, z in zip(xs[ok], zz[ok])], np.int32)], False, col, spx, cv2.LINE_AA)
+        for zr in (5, 10):
+            iz = int(np.argmin(abs(zz - zr))); xa = XC[j][iz]; p1, p2 = proj(xa - VC.HW, zr), proj(xa + VC.HW, zr)
+            cv2.line(base, p1, p2, VC.ARANCIO, 1); cv2.putText(base, f"{zr} m", (p2[0] + 4, p2[1] + 4), 0, 0.4, (255, 255, 255), 1)
+        k = int(np.searchsorted(ts_, ti + 1e-3)) - 1; x = ser[k] if k >= 0 else None
+        for o in (viste[k] if k >= 0 else []):
+            if o.get("varco"):
+                cv2.putText(base, f"varco {o['larghezza']:.2f} m a {o['d']:.1f} m", (OW - 230, OH - 30), 0, 0.5, (255, 255, 0), 1, cv2.LINE_AA); continue
+            if o.get("stop"):
+                u_, v_ = proj(0.0, max(o["d"] + 0.3, 1.0))
+                cv2.putText(base, f"STOP ({o['da']}) {o['d']:.1f} m", (max(4, u_ - 90), min(v_, OH - 8)), 0, 0.55, (255, 0, 255), 2, cv2.LINE_AA); continue
+            if o["cat"] == "struttura" and o["zona"] != "dentro" and o["tenuto"]:
+                continue
+            u_, v_ = proj(o["x"], max(o["d"] + 0.30, 1.0)); v_ = min(v_, OH - 4)
+            if o["tenuto"]:
+                col = (0, 0, 255) if o["zona"] == "dentro" else (230, 230, 230)
+                cv2.circle(base, (u_, v_), 6 if o["zona"] == "dentro" else 4, col, -1)
+                cv2.putText(base, f"{o['classe'][:10]} {o['d']:.1f} m #{o['id']}", (u_ - 40, max(14, v_ - 10)), 0, 0.45, col, 1 + (o["zona"] == "dentro"), cv2.LINE_AA)
+            elif o["zona"] == "dentro" and o["perche"] != "F10":
+                cv2.circle(base, (u_, v_), 3, (120, 120, 120), -1)
+                cv2.putText(base, f"{o['perche']} {o['classe'][:8]} {o['d']:.1f}", (u_ - 30, max(14, v_ - 6)), 0, 0.38, (150, 150, 150), 1, cv2.LINE_AA)
+        cv2.rectangle(base, (6, 6), (150, 8 + 17 * (len(VC.GRUPPI) + 3)), (0, 0, 0), -1)
+        cv2.putText(base, "segmentazione Asmile", (10, 20), 0, 0.4, (255, 255, 255), 1)
+        for kk, (nm, col, _) in enumerate(VC.GRUPPI):
+            cv2.rectangle(base, (10, 27 + 17 * kk), (22, 37 + 17 * kk), col, -1); cv2.putText(base, nm, (28, 37 + 17 * kk), 0, 0.4, (230, 230, 230), 1)
+        cv2.putText(base, "arancione=corridoio NUOVO", (10, 37 + 17 * len(VC.GRUPPI)), 0, 0.4, VC.ARANCIO, 1)
+        cv2.putText(base, "azzurro=percorso vero", (10, 54 + 17 * len(VC.GRUPPI)), 0, 0.4, VC.AZZURRO, 1)
+        cv2.putText(base, "grigio=tolto dai filtri F*", (10, 71 + 17 * len(VC.GRUPPI)), 0, 0.4, (160, 160, 160), 1)
+        bar = np.zeros((BH, OW, 3), np.uint8)
+        fr_d = bool(in_fr[j]) or (-acc[j] > 0.8 and vv[j] > 1.0)
+        cv2.putText(bar, f"DANIELE  {vv[j] * 3.6:4.1f} km/h  decel {max(-acc[j], 0):.1f} m/s2  " + ("FRENA" if fr_d else ("fermo" if vv[j] < 1.0 else "guida")),
+                    (8, 22), 0, 0.6, (60, 60, 255) if fr_d else (230, 230, 230), 2 if fr_d else 1, cv2.LINE_AA)
+        if x:
+            az, reg, mot, dec, sl, sm = x[2], x[3], x[4], x[5], x[6], x[7]
+            txt = f"ASMILE   {az.upper()} [{reg}]" + (f"  decel {dec:.2f}" if az in FRENA else "") + (f"  sterzo {sl} {sm:.2f} m" if sl else "")
+            cv2.putText(bar, txt[:90], (8, 50), 0, 0.62, COL_AZ.get(az, (200, 200, 200)), 2 if az in FRENA else 1, cv2.LINE_AA)
+            cv2.putText(bar, f"         {mot}"[:125], (8, 72), 0, 0.45, (200, 200, 200), 1, cv2.LINE_AA)
+        ko = int(np.searchsorted(to_, ti + 1e-3)) - 1
+        if ko >= 0:
+            cv2.putText(bar, f"PRIMA (policy di oggi): {old[ko][1]}  {old[ko][3]}"[:120], (8, 96), 0, 0.45, VC.COL_STATO.get(old[ko][1], (200, 200, 200)), 1, cv2.LINE_AA)
+        prox = [e for e in ev if 0 <= e["t_ms"] / 1000 - ti <= 3.0 or e["t_ms"] / 1000 <= ti <= e["t_ms"] / 1000 + e["durata_s"]]
+        cv2.putText(bar, f"{sess}  video {VC.hh(ti - t0v)}  f{i}   Asmile NUOVO (regole_asmile)" + (f"   perche' di Daniele (maestro): {prox[0]['causa']}" if prox else ""),
+                    (8, 118), 0, 0.42, (170, 170, 170), 1, cv2.LINE_AA)
+        X0, X1 = 90, OW - 10; W_ = X1 - X0; t_a = ti - VC.STRISCIA_S
+        for yy, nome in ((146, "Daniele"), (172, "Asmile"), (198, "prima")):
+            cv2.putText(bar, nome, (8, yy + 4), 0, 0.42, (220, 220, 220), 1)
+        for kk in range(int(np.searchsorted(tf, t_a)), j + 1):
+            xx = X0 + int((tf[kk] - t_a) / VC.STRISCIA_S * W_)
+            fd = in_fr[kk] or (-acc[kk] > 0.8 and vv[kk] > 1.0)
+            cv2.line(bar, (xx, 138), (xx, 152), (40, 40, 230) if fd else ((80, 80, 80) if vv[kk] < 1.0 else (0, 110, 0)), 3)
+        for kk in range(int(np.searchsorted(ts_, t_a)), k + 1):
+            xx = X0 + int((ts_[kk] - t_a) / VC.STRISCIA_S * W_); cv2.line(bar, (xx, 164), (xx, 178), COL_AZ.get(ser[kk][2], (128, 128, 128)), 3)
+        for kk in range(int(np.searchsorted(to_, t_a)), ko + 1):
+            xx = X0 + int((to_[kk] - t_a) / VC.STRISCIA_S * W_); cv2.line(bar, (xx, 190), (xx, 204), VC.COL_STATO.get(old[kk][1], (128, 128, 128)), 3)
+        cv2.line(bar, (X1, 134), (X1, 208), (255, 255, 255), 1); cv2.putText(bar, "-20 s", (X0, 132), 0, 0.35, (160, 160, 160), 1)
+        vw.write(np.vstack([base, bar])); n += 1
+        if n % 900 == 0:
+            print(f"{n} fotogrammi, {(time.time() - t_start) / n * 1000:.0f} ms/fot", flush=True)
+    p.kill(); vw.release()
+    scrivi_md(out, sess, ris, n)
+
+
+if __name__ == "__main__":
+    main()

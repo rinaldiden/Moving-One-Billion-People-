@@ -1,0 +1,276 @@
+[
+ {
+  "n": 1,
+  "video": "05:33.6",
+  "da_s": 333.0,
+  "a_s": 334.2,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "niente emergenza: ostacolo sul bordo sx in curva, Daniele non frena"
+ },
+ {
+  "n": 2,
+  "video": "04:16.7",
+  "da_s": 256.1,
+  "a_s": 257.3,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione"
+  ],
+  "cosa": "sterzo leggero, niente freno"
+ },
+ {
+  "n": 3,
+  "video": "04:16.9",
+  "da_s": 256.3,
+  "a_s": 257.5,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione"
+  ],
+  "cosa": "tombino: niente freno"
+ },
+ {
+  "n": 4,
+  "video": "04:06.5",
+  "da_s": 246.5,
+  "a_s": 265.5,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "muro lontano: allerta o raddrizzo, mai emergenza"
+ },
+ {
+  "n": 5,
+  "video": "04:27.2",
+  "da_s": 266.6,
+  "a_s": 267.8,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "corridoio segue la curva: niente emergenza"
+ },
+ {
+  "n": 6,
+  "video": "04:26.5",
+  "da_s": 266.5,
+  "a_s": 269.5,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "in curva: solo sterzo, niente frenate"
+ },
+ {
+  "n": 7,
+  "video": "04:28.6",
+  "da_s": 268.0,
+  "a_s": 269.2,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "meta'/uscita curva, porfido a terra: niente emergenza"
+ },
+ {
+  "n": 8,
+  "video": "04:30.5",
+  "da_s": 269.9,
+  "a_s": 271.1,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione"
+  ],
+  "cosa": "cartello appoggiato al muro a 13,5 m: al massimo allerta"
+ },
+ {
+  "n": 9,
+  "video": "04:33.7",
+  "da_s": 273.1,
+  "a_s": 274.3,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta",
+   "frena_dolce"
+  ],
+  "cosa": "varco: rallenta e centra, niente emergenza"
+ },
+ {
+  "n": 10,
+  "video": "04:39.1",
+  "da_s": 278.5,
+  "a_s": 279.7,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "spazio a destra: rallenta + sterzo, non STOP"
+ },
+ {
+  "n": 11,
+  "video": "04:46.5",
+  "da_s": 285.9,
+  "a_s": 287.1,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "palo a sinistra, passavamo a destra: sterzo leggero"
+ },
+ {
+  "n": 12,
+  "video": "05:04.7",
+  "da_s": 304.2,
+  "a_s": 307.7,
+  "atteso": [
+   "stop_linea"
+  ],
+  "cosa": "linea di STOP: fermarsi"
+ },
+ {
+  "n": 13,
+  "video": "05:20.2",
+  "da_s": 319.6,
+  "a_s": 320.8,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "vetri a terra, veicolo a lato: niente freno"
+ },
+ {
+  "n": 14,
+  "video": "05:27.4",
+  "da_s": 326.8,
+  "a_s": 328.0,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta",
+   "frena_dolce"
+  ],
+  "cosa": "muro a destra mentre si gira a sinistra: mai emergenza (frenata dolce ammessa, DA DECIDERE)"
+ },
+ {
+  "n": 15,
+  "video": "05:32.1",
+  "da_s": 331.5,
+  "a_s": 332.7,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "auto ferma a lato: passa piano"
+ },
+ {
+  "n": 16,
+  "video": "05:47.6",
+  "da_s": 347.0,
+  "a_s": 348.2,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "persona finta a terra: niente"
+ },
+ {
+  "n": 17,
+  "video": "05:51.7",
+  "da_s": 351.1,
+  "a_s": 352.3,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "veicolo 0,6 m finto: al massimo rallenta e sterzo"
+ },
+ {
+  "n": 18,
+  "video": "05:56.3",
+  "da_s": 355.7,
+  "a_s": 356.9,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione"
+  ],
+  "cosa": "persone fuori dal corridoio: niente"
+ },
+ {
+  "n": 19,
+  "video": "06:02.1",
+  "da_s": 361.1,
+  "a_s": 363.1,
+  "atteso": [
+   "rallenta",
+   "frena_dolce"
+  ],
+  "cosa": "Daniele frena fra due auto: frenata dolce"
+ },
+ {
+  "n": 20,
+  "video": "06:25.3",
+  "da_s": 384.7,
+  "a_s": 385.9,
+  "atteso": [
+   "niente",
+   "allerta",
+   "sterzo_correzione",
+   "rallenta"
+  ],
+  "cosa": "muretto, non animale: niente STOP"
+ },
+ {
+  "n": 21,
+  "video": "06:44.5",
+  "da_s": 401.5,
+  "a_s": 405.1,
+  "atteso": [
+   "rallenta",
+   "frena_dolce"
+  ],
+  "cosa": "persone nel corridoio viste da lontano: frenata dolce presto, mai emergenza"
+ },
+ {
+  "n": 22,
+  "video": "07:17.6",
+  "da_s": 437.1,
+  "a_s": 440.6,
+  "atteso": [
+   "stop_linea"
+  ],
+  "cosa": "riga trasversale = stop: fermarsi"
+ }
+]

@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""asmile_nuovo.py — il NUOVO ASMILE rigiocato sui giri (Daniele 05/12, 22 correzioni sul video 03/12 11:42): stessa catena di bordo
+(segmentazione round4 c1 INT8 + stereo due camere, dati grezzi da estrai_catena_ricca.py) e sopra:
+  1) oggetti RICCHI (come piccolino/oggetti.py: celle 36x64, 0,10-2 m da terra, corridoio 1,30 m + fascia ai lati) con in piu'
+     cima dal piano strada, largo/alto fisico, tocca il fondo, occlusione (strada vista sotto l'oggetto), quanto e' attaccato a un muro,
+     classe fine (palo, fioriera, muri...);
+  2) TRACCE con modello di moto e gating (tracce_asmile.py: la distanza non salta, un blob nuovo non eredita la traccia);
+  3) LINEA DI STOP: classi stop di Asmile (come rigioca_corridoio_v5) + RIGA BIANCA LARGA TRASVERSALE alla via (#22) dalle maschere
+     'segnaletica orizzontale'/'linee_stradali': forma sul piano strada larga >= 1,0 m e corta lungo la via (<= max(1,2 m, 0,4 x larghezza)), con la STRADA che continua oltre per 3 m, distanza dalla STEREO;
+  4) VARCO e MARGINI dagli oggetti tenuti;
+  5) CORRIDOIO NUOVO (training/traiettoria/corridoio_curva.py, NUOVO) dai sensori fino all'istante del fotogramma (solo passato);
+  6) LIVELLO REGOLE DETERMINISTICO (regole_asmile.py) -> azione + id della regola.
+Misure (stesse di rigioca_corridoio_v5.misura): frenate di Daniele prese, frenate/emergenze in piu' al minuto, PRIMA (catena di bordo +
+corridoio arancione + policy di oggi, regole_<sess>_arancione.json) e DOPO. Per le 22 correzioni: cosa fa Asmile prima/dopo.
+Uscite: training/virtuale/risultati_asmile_nuovo.json, ~/.asmile_seg_models/pi/runs/tempo_v5/nuovo_<sess>.json (per il video).
+Uso: nice -n 10 ~/.asmile_depth_venv/bin/python training/virtuale/asmile_nuovo.py [--lr] [--corridoio T4|NUOVO] [--sessioni a,b]
+"""
+import argparse, json, math, os, sys, time
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import rigioca_corridoio_v5 as V5          # noqa: E402  (sys.path: pi/autonomous, traiettoria, perception_pipeline, ...)
+import rigioca_moto_relativo as RG          # noqa: E402
+import regole_asmile as RA                  # noqa: E402
+import tracce_asmile as TA                  # noqa: E402
+import corridoio_curva as CC                # noqa: E402
+import prove_corridoio as PC                # noqa: E402
+
+SESSIONI = ["session_20261203_114254", "session_20261203_171330", "session_20261203_173452"]
+OUT = os.path.join(HERE, "risultati_asmile_nuovo.json")
+MUSO, ZG, HW = PC.MUSO, PC.ZG, PC.HW
+FASCIA = 1.35                         # oggetti fino a 2 m dal centro del corridoio (varco e margini; avoid ne guarda 0,8)
+FRENA = ("rallenta", "frena_dolce", "stop_linea", "emergenza")
+CORREZIONI = json.load(open(os.path.join(HERE, "correzioni_114254.json")))
+
+
+# ------------------------------------------------------------------------------------------------ oggetti ricchi
+class OggettiRicchi:
+    def __init__(self, f, cx, cy, montaggio_path):
+        import maestro_video as M, cv2
+        self.cv2 = cv2
+        self.o = M.OggettiStereo(f, cx, cy, montaggio_path=montaggio_path)
+        cl = json.load(open(os.path.join(V5.ASM, "training", "segmentation", "modello_pi", "classi_pi.json")))["classi"]
+        self.nome = {c["id"]: c["it"] for c in cl}
+        self.id_linee = [c["id"] for c in cl if c["it"] in ("segnaletica orizzontale", "linee_stradali", "strisce", "freccia a terra")]
+        self.id = {c["it"]: c["id"] for c in cl}
+        self.id_strada = [c["id"] for c in cl if c["it"] in ("strada", "tombino", "segnaletica orizzontale", "linee_stradali", "strisce", "freccia a terra", "linea di stop a terra")]
+        self.id_bordo = [c["id"] for c in cl if c["it"] in ("marciapiede", "cordolo", "muri", "edifici", "prato", "gradino")]
+        o = self.o
+        self.hcell = (o.v[1] - o.v[0])                       # px del rettificato per riga di celle
+        self.zrow_cell = np.array([o.z_riga[min(int(r * 8 + 4), len(o.z_riga) - 1)] for r in range(o.hc)])
+
+    def misura(self, classi, Z, xcor):
+        cv2, o = self.cv2, self.o
+        cor = lambda zz: np.interp(zz, ZG, xcor)
+        cel = o.celle(classi)
+        X = (o.u[None, :] - o.cx) * Z / o.f
+        h = o.h_cam - Z * np.tan(o.ang)[:, None]
+        ok = (cel != 255) & np.isfinite(Z) & (Z >= MUSO) & (Z <= 15.0) & (h >= 0.10) & (h <= 2.0)
+        dx = np.abs(X - cor(np.clip(np.nan_to_num(Z, nan=1.0), MUSO, 15.0)))
+        strut = cv2.resize(o.is_strut[classi].astype(np.float32), (o.wc, o.hc), interpolation=cv2.INTER_AREA) >= 0.5
+        suolo = cv2.resize(o.is_suolo[classi].astype(np.float32), (o.wc, o.hc), interpolation=cv2.INTER_AREA) >= 0.5
+        fine = classi[4::8, 4::8][:o.hc, :o.wc]
+        # SPAZIO LIBERO (come oggetti.py a bordo, qui per tutti i FERMI dentro il corridoio): una cella ferma piu' vicina di dove la
+        # strada nel corridoio continua libera non e' nel corridoio (muri lontani "tirati" dentro dalla stereo, porfido, riflessi)
+        import maestro_video as M
+        self.n_libero = 0
+        mob = np.isin(cel, [o.nomi.index(q) for q in ("persona", "bici", "animale", "veicolo")])
+        cand = ok & (dx <= HW) & ~mob
+        if cand.any():
+            cv_ = M.CorVero(np.asarray(xcor, float), MUSO)
+            lib = o.spazio_libero(classi, cv_)
+            xp = cor(np.clip(np.nan_to_num(Z, nan=1.0), MUSO, 15.0))
+            k_ = np.clip(((X - xp + HW) / (2 * HW) * 4).astype(int), 0, 3)
+            smentita = cand & (Z < 0.8 * lib[k_] - 0.5)
+            self.n_libero = int(smentita.sum())
+            ok = ok & ~smentita
+        out = []
+        for zona, mz in (("dentro", ok & (dx <= HW)), ("lato", ok & (dx > HW) & (dx <= HW + FASCIA))):
+            for k in o.contano:
+                m = (mz & (cel == k)).astype(np.uint8)
+                if m.sum() < 2:
+                    continue
+                n, lab = cv2.connectedComponents(m, connectivity=8)
+                for j in range(1, n):
+                    mk = lab == j
+                    if mk.sum() < 2:
+                        continue
+                    rr, cc = np.nonzero(mk)
+                    zz, xx, hh = Z[mk], X[mk], h[mk]
+                    z20, z50 = np.percentile(zz, [20, 50])
+                    xr = xx - cor(np.clip(zz, MUSO, 15.0))
+                    macro = o.nomi[k]; fr_strut = strut[mk].mean()
+                    vals, cnt = np.unique(fine[mk], return_counts=True); fn = self.nome.get(int(vals[np.argmax(cnt)]), macro)
+                    cat = {"persona": "vulnerabile", "bici": "vulnerabile", "animale": "vulnerabile", "veicolo": "veicolo", "vetro": "vetro"}.get(macro)
+                    if cat is None:
+                        cat = "struttura" if fr_strut >= 0.5 else "statico"
+                    classe = {"vulnerabile": macro, "veicolo": "veicolo"}.get(cat, fn)
+                    # occlusione: per ogni colonna, la prima cella di STRADA sotto l'oggetto (entro 3 righe): la sua distanza sul piano
+                    # strada non puo' essere molto piu' lunga della distanza STEREO dell'oggetto (l'oggetto la coprirebbe)
+                    imp = tot = 0
+                    for c in np.unique(cc):
+                        rb = rr[cc == c].max()
+                        for r in range(rb + 1, min(rb + 4, o.hc)):
+                            if suolo[r, c]:
+                                zg = self.zrow_cell[r]
+                                if np.isfinite(zg):
+                                    tot += 1; imp += z50 < (zg - 0.5) / 1.6
+                                break
+                    dil = cv2.dilate(mk.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+                    ring = dil & ~mk
+                    largo = (cc.max() - cc.min() + 1) * 8 / o.sc * z50 / o.f
+                    out.append(dict(z=round(float(z20), 2), d=round(float(z20 - MUSO), 2), x=round(float(np.median(xx)), 2),
+                                    xr0=round(float(np.percentile(xr, 5)), 2), xr1=round(float(np.percentile(xr, 95)), 2),
+                                    h_top=round(float(hh.max()), 2), alto_fis=round(float(hh.max() - hh.min()) + 0.05, 2),
+                                    largo_fis=round(float(largo), 2), tocca_fondo=bool(rr.max() >= o.hc - 1), celle=int(mk.sum()),
+                                    occlusione_ok=not (tot >= 1 and imp / tot >= 0.5), frac_muro=round(float(strut[ring].mean()) if ring.any() else 0.0, 2),
+                                    classe=classe, cat=cat, zona=zona, fonte="sfondo" if fr_strut >= 0.5 else "piccolino"))
+        out.sort(key=lambda b: b["d"])
+        return out
+
+    def riga_trasversale(self, classi, Z, xcor):
+        """#22: riga bianca larga TRASVERSALE alla via. Maschera linee a 144x256 -> piano strada (forma), distanza dalla STEREO."""
+        cv2, o = self.cv2, self.o
+        m = np.isin(classi[::2, ::2], self.id_linee).astype(np.uint8)
+        if m.sum() < 20:
+            return None
+        rows = (np.arange(m.shape[0]) * 2 + 1)
+        zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+        n, lab, stt, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+        best = None
+        for j in range(1, n):
+            if stt[j, cv2.CC_STAT_AREA] < 200:              # una riga larga vera a 3-8 m e' >= 300 px a 144x256; i pezzetti no
+                continue
+            r, c = np.nonzero(lab == j)
+            zg = zr[r]
+            okz = np.isfinite(zg) & (zg > MUSO + 0.5) & (zg < 15)
+            if okz.sum() < 10:
+                continue
+            r, c, zg = r[okz], c[okz], zg[okz]
+            u = o.x0 + (c * 2 + 1) / o.sc
+            Xg = (u - o.cx) * zg / o.f
+            dxr = np.percentile(Xg, 95) - np.percentile(Xg, 5); dzr = np.percentile(zg, 95) - np.percentile(zg, 5)
+            if dxr < 1.0 or dzr > max(1.2, 0.4 * dxr):
+                continue
+            zm = float(np.median(zg)); xp = float(np.interp(zm, ZG, xcor))
+            if Xg.max() < xp - HW or Xg.min() > xp + HW:
+                continue                                       # non attraversa il corridoio
+            # OLTRE la riga deve continuare la STRADA (la via che si incrocia) per ~3 m: la riga di bordo di una strada che stiamo
+            # attraversando ha subito dietro marciapiede/cordolo/muri (giri della sera 171330 08:21, 173452 01:42: falsi stop)
+            ctop = r.min(); cs_ = np.unique(c); zfar = zm + 3.0
+            rr_ = [q for q in range(ctop - 1, -1, -1) if np.isfinite(zr[q]) and zr[q] <= zfar]
+            if len(rr_) < 2:
+                continue
+            sub = classi[::2, ::2][rr_][:, cs_]
+            if np.isin(sub, self.id_strada).mean() < 0.6 or np.isin(sub, self.id_bordo).mean() > 0.15:
+                continue
+            # distanza STEREO: celle 36x64 della riga con distanza valida
+            ci = np.clip(r * 2 // 8, 0, o.hc - 1); cj = np.clip((c * 2) // 8, 0, o.wc - 1)
+            zs = Z[ci, cj]; zs = zs[np.isfinite(zs)]
+            if len(zs) < 3:
+                continue
+            zst = float(np.median(zs))
+            if abs(zst - zm) > 0.35 * zm + 0.5:
+                continue                                       # stereo e piano non d'accordo: non si usa
+            if best is None or zst < best["z"]:
+                best = dict(z=zst, d=round(zst - MUSO, 2), da="riga trasversale", largo=round(float(dxr), 1), lungo=round(float(dzr), 1))
+        return best
+
+
+def stop_classi(R, classi, Z, xcor):
+    import maestro_video as M
+    cv_ = M.CorVero(np.asarray(xcor, float), MUSO)
+    s = V5.stop_dalle_maschere(classi, Z, cv_, R.o, R.id["linea di stop a terra"], R.id["cartello stop"], MUSO)
+    return min(s, key=lambda q: q["d"]) if s else None
+
+
+# ------------------------------------------------------------------------------------------------ corridoi dai sensori
+def stati_sensori(testa, fot):
+    """k0, dk, v, deg dello sterzo (T4, solo passato) a ogni fotogramma."""
+    from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, tabella_misurata
+    RIS = json.load(open(os.path.join(V5.ASM, "training", "traiettoria", "risultati_linea_tesla.json")))
+    par = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"].items()})
+    tab, cs = tabella_misurata(); par.update(tabella_passi_k=tab, centro_scostamento_passi=cs)
+    D = PC.prepara(PC.carica(os.path.join(V5.ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", testa["sensori"])))
+    c = CorridoioDueLetture(carica_calib(), params=par); j = 0; S = np.zeros((len(fot), 4))
+    for n, r in enumerate(fot):
+        while j < len(D["t"]) and D["t"][j] <= r["t_ms"] / 1000.0:
+            c.update(D["t"][j], D["st"][j], D["cum"][j], D["gz"][j]); j += 1
+        S[n] = (c.k0, c.dk, c.v, c.deg)
+    return S
+
+
+# ------------------------------------------------------------------------------------------------ rigioco di una sessione
+def gira(sess, lr=False, corr="NUOVO"):
+    testa, fot, ev, tf, _, _, Xvero = V5.leggi(sess)
+    R0 = np.load(os.path.join(V5.RUN, f"ricca_{sess}.npz"))
+    CL, ZZ = R0["classi"], (R0["Zlr"] if lr else R0["Z"]).astype(np.float32)
+    R = OggettiRicchi(float(R0["f"]), float(R0["cx"]), float(R0["cy"]), os.path.join(V5.ASM, testa["montaggio"]))
+    S = stati_sensori(testa, fot)
+    par = CC.NUOVO if corr == "NUOVO" else CC.T4
+    XC, *_ = CC.x_su_griglia(S[:, 0], S[:, 1], S[:, 2], par, ZG)
+    T = TA.Tracce(); ser, viste = [], []
+    linee, fermo_da, ignora_fino, mem, kst, frena_per, n_centro = [], None, -1.0, None, [], set(), {}
+    varco_n = 0; us = []; conta = dict(blob=0, vicini_dentro=0, vicini_tenuti=0, scarti={}, salti=0)
+    prec_deg = None
+    for n, r in enumerate(fot):
+        t, v = r["t_ms"] / 1000.0, r["v"]
+        xc = XC[n]
+        bl = R.misura(CL[n], ZZ[n], xc)
+        T.aggiorna(t, v, bl, MUSO, r.get("imbardata_dps", 0.0))
+        # linea di stop: classi stop + riga trasversale; vista in 2 degli ultimi 3
+        s1 = stop_classi(R, CL[n], ZZ[n], xc); s2 = R.riga_trasversale(CL[n], ZZ[n], xc)
+        sl = min([q for q in (s1, s2) if q], key=lambda q: q["d"], default=None)
+        linee = (linee + [sl])[-3:]
+        if v < 0.3:                                           # fermi 2 s DAVANTI a una linea (entro 3 m) -> quella linea si ignora 10 s (A7)
+            fermo_da = t if fermo_da is None else fermo_da
+            if t - fermo_da >= 2.0 and mem is not None and mem["d"] <= 3.0:
+                ignora_fino = t + 10.0
+        else:
+            fermo_da = None
+        # MEMORIA della linea (la riga esce dal basso dell'immagine a ~3 m): confermata (2 su 3) -> si porta avanti con l'odometro
+        # (d -= v dt) finche' non la si passa o ci si ferma; rivista -> si aggiorna
+        dt = 0.2 if n == 0 else t - fot[n - 1]["t_ms"] / 1000.0
+        if mem is not None:
+            mem["d"] -= v * dt
+            if mem["d"] < -0.5:
+                mem = None
+        vis = sum(q is not None for q in linee)
+        if sl is not None and vis >= 2:
+            mem = dict(d=sl["d"], viste=vis, da=sl.get("da"))
+        L = None
+        if mem is not None:
+            L = dict(d=round(mem["d"], 2), viste=max(mem["viste"], 2), ignora=t <= ignora_fino, da=mem["da"] + ("" if sl is not None else " (memoria)"))
+        elif sl is not None:
+            L = dict(d=sl["d"], viste=vis, ignora=t <= ignora_fino, da=sl.get("da"))
+        if t <= ignora_fino:
+            mem = None
+        # stato per le regole; n_centro = fotogrammi consecutivi in cui la traccia sta al CENTRO del corridoio (E1: >= 3)
+        ogg = []
+        nc_new = {}
+        for b in bl:
+            q, _ = RA.penetrazione(b)
+            nc_new[b["id"]] = (n_centro.get(b["id"], 0) + 1) if q >= RA.P["P_BORDO"] else 0
+            b["n_centro"] = nc_new[b["id"]]; ogg.append(b)
+        n_centro = nc_new
+        deg = S[n, 3]; dsdt = 0.0 if prec_deg is None else (deg - prec_deg) / 0.2; prec_deg = deg
+        kst = [(tt, kk) for tt, kk in kst if t - tt <= 2.0] + [(t, abs(S[n, 0]))]
+        st = dict(v=v, k=S[n, 0], dk=S[n, 1], dsterzo_dps=dsdt, oggetti=ogg, linea_stop=L, varco=None, margini=(None, None),
+                  k_recente=max(kk for _, kk in kst), a_mis=max(-r.get('acc', 0.0), 0.0), frena_per=frena_per)
+        # varco e margini dagli oggetti TENUTI (filtri F*) e non a terra
+        ten = [b for b in ogg if RA.filtra(b, st)[0]]
+        sx, dx, dsx, ddx, csx, cdx = -2.0, 2.0, None, None, None, None
+        msx = mdx = None
+        for b in ten:
+            if not (0.3 <= b["d"] <= 8.0):
+                continue
+            cen = 0.5 * (b["xr0"] + b["xr1"])
+            if b["xr0"] < -0.3 and b["xr1"] > 0.3:
+                continue                                       # al centro: e' un ostacolo, non un lato del varco
+            if cen < 0 and b["xr1"] > sx:
+                sx, dsx, csx = b["xr1"], b["d"], b["cat"]
+            if cen >= 0 and b["xr0"] < dx:
+                dx, ddx, cdx = b["xr0"], b["d"], b["cat"]
+            if 1.5 <= b["d"] <= 4.0:
+                if cen < 0:
+                    msx = min(msx, -HW - b["xr1"]) if msx is not None else -HW - b["xr1"]
+                else:
+                    mdx = min(mdx, b["xr0"] - HW) if mdx is not None else b["xr0"] - HW
+        W = None
+        if dsx is not None and ddx is not None and dx - sx < 3.0 and abs(dsx - ddx) < 3.0:
+            varco_n += 1
+            W = dict(larghezza=round(dx - sx, 2), d=min(dsx, ddx), centro=round(0.5 * (sx + dx), 2), conferme=varco_n,
+                     fra_veicoli=csx == "veicolo" and cdx == "veicolo")
+        else:
+            varco_n = 0
+        st["varco"] = W; st["margini"] = (msx, mdx)
+        t0c = time.perf_counter(); dec = RA.decidi(st); us.append((time.perf_counter() - t0c) * 1e6)
+        frena_per = {dec['oid']} if dec['regola'] in ('P1', 'P2') else set()     # isteresi: si continua a frenare per lo stesso oggetto finche' e' dentro
+        # conteggi per il punto C
+        conta["blob"] += len(bl)
+        for b in bl:
+            ok, rid = RA.filtra(b, st)
+            if not ok:
+                conta["scarti"][rid] = conta["scarti"].get(rid, 0) + 1
+            if b["zona"] == "dentro" and b["d"] < 1.5:
+                conta["vicini_dentro"] += 1; conta["vicini_tenuti"] += ok
+        ser.append((t, v, dec["azione"], dec["regola"], dec["motivo"], dec["decel"], dec["sterzo_lato"], dec["sterzo_m"]))
+        viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "largo_fis")},
+                           tenuto=RA.filtra(b, st)[0], perche=RA.filtra(b, st)[1]) for b in bl[:14]] +
+                     ([dict(stop=True, d=L["d"], viste=L["viste"], da=L["da"])] if L else []) +
+                     ([dict(varco=True, **W)] if W else []))
+    conta["salti"] = T.salti
+    return dict(testa=testa, fot=fot, ev=ev, tf=tf, ser=ser, viste=viste, XC=XC, S=S, us=us, conta=conta)
+
+
+# ------------------------------------------------------------------------------------------------ misure
+def a_stati(ser):
+    """(t, v, stato, allerta, motivo, cat) per rigioca_corridoio_v5.misura: EMERGENZA / STOP (ogni frenata) / NORMALE."""
+    return [(x[0], x[1], "EMERGENZA" if x[2] == "emergenza" else ("STOP" if x[2] in FRENA else "NORMALE"), False,
+             f"{x[3]} {x[4]}", x[3]) for x in ser]
+
+
+def prima(sess, cauto=False):
+    reg = json.load(open(os.path.join(V5.RUN, f"regole_{sess}_arancione.json")))
+    s = reg["serie"]["bordo_asmile_arancione"]
+    return [(x[0], x[2], ("STOP" if (cauto and x[1] == "CAUTO" and x[2] > 2.2) else x[1]), False, x[3], x[4], x[5], x[6]) for x in s]
+
+
+def peggiore(ser_like, t0, t1, chiave):
+    w = [x for x in ser_like if t0 <= x[0] <= t1]
+    if not w:
+        return None
+    return max(w, key=chiave)
+
+
+def tabella_correzioni(sess, ser, ser_prima, t0v):
+    if sess != "session_20261203_114254":
+        return []
+    G = RA.GRAVITA; GP = {"NORMALE": 0, "CAUTO": 3, "STOP": 4, "EMERGENZA": 6}
+    out = []
+    for c in CORREZIONI:
+        a, b = t0v + c["da_s"], t0v + c["a_s"]
+        n = peggiore(ser, a, b, lambda x: (G[x[2]], -x[0]))
+        p = peggiore(ser_prima, a, b, lambda x: (GP.get(x[2], 0), -x[0]))
+        az = n[2] if n else None
+        if c["atteso"] == ["stop_linea"]:                    # 12, 22: deve esserci il comando di STOP nella finestra
+            ok = any(x[2] == "stop_linea" for x in ser if a <= x[0] <= b)
+        else:
+            ok = None if az is None else (az in c["atteso"])
+        out.append(dict(n=c["n"], video=c["video"], atteso=c["atteso"], prima=f"{p[2]}: {p[4][:60]}" if p else "-",
+                        dopo=f"{az} [{n[3]}] {n[4][:70]}" if n else "-", esito="ok" if ok else ("ANCORA SBAGLIATO" if ok is False else "?")))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--lr", action="store_true"); ap.add_argument("--corridoio", default="NUOVO")
+    ap.add_argument("--sessioni", default=",".join(SESSIONI)); ap.add_argument("--tag", default=""); a = ap.parse_args()
+    t0 = time.time(); ris = dict(_nota="asmile_nuovo.py 05/12: catena di bordo (seg round4 c1 INT8 + stereo) + oggetti ricchi + tracce + "
+                                       "linea trasversale + corridoio " + a.corridoio + " + regole_asmile. PRIMA = catena di bordo + arancione + "
+                                       "policy di oggi (regole_<sess>_arancione.json). 'frenate' = ogni azione che frena (rallenta, frena_dolce, "
+                                       "stop_linea, emergenza); prima = STOP/EMERGENZA (prima_con_cauto: anche CAUTO sopra 2,2 m/s).",
+                                 opzioni=dict(lr=a.lr, corridoio=a.corridoio), sessioni={})
+    tot = {}
+    for sess in a.sessioni.split(","):
+        G = gira(sess, a.lr, a.corridoio)
+        t0v = G["testa"]["t0_ms"] / 1000.0; minuti = len(G["fot"]) * 0.2 / 60
+        m_new, pr_new, in_new = V5.misura(a_stati(G["ser"]), G["ev"], G["tf"], t0v, minuti)
+        sp = prima(sess); spc = prima(sess, True)
+        m_old, pr_old, in_old = V5.misura(sp, G["ev"], G["tf"], t0v, minuti)
+        m_oldc, _, _ = V5.misura(spc, G["ev"], G["tf"], t0v, minuti)
+        perse = []
+        for x in G["ev"]:
+            if pr_old[x["t_ms"]] and not pr_new[x["t_ms"]]:
+                perse.append(dict(video=f"{int(x['t_video_s'] // 60):02d}:{x['t_video_s'] % 60:04.1f}", v0_kmh=x["v0_kmh"], causa=x["causa"]))
+        fren = []
+        for x in G["ev"]:
+            tt = x["t_ms"] / 1000
+            w = [s for s in G["ser"] if tt - RG.ANTICIPO_S <= s[0] <= tt + RG.TOLL_S and s[2] in FRENA]
+            wp = [s for s in sp if tt - RG.ANTICIPO_S <= s[0] <= tt + RG.TOLL_S and s[2] in ("STOP", "EMERGENZA")]
+            fren.append(dict(video=f"{int(x['t_video_s'] // 60):02d}:{x['t_video_s'] % 60:04.1f}", v0_kmh=round(x["v0_kmh"], 1), causa=x["causa"],
+                             prima="SI" if wp else "NO", dopo="SI" if w else "NO", dopo_regola=(f"{w[0][2]} [{w[0][3]}] {w[0][4][:60]}" if w else "")))
+        us = np.array(G["us"])
+        ris["sessioni"][sess] = dict(prima=m_old, prima_con_cauto=m_oldc, dopo=m_new, frenate_vere_perse_rispetto_a_prima=perse,
+                                     frenate_daniele=fren, in_piu_dopo=in_new, conteggi=G["conta"],
+                                     regole_us=dict(mediana=round(float(np.median(us)), 1), p99=round(float(np.percentile(us, 99)), 1), max=round(float(us.max()), 1)),
+                                     regole_per_frenata={k: sum(1 for e in in_new if e["motivo"].startswith(k + " ")) for k in [r[0] for r in RA.TABELLA]},
+                                     correzioni=tabella_correzioni(sess, G["ser"], sp, t0v))
+        ris["sessioni"][sess]["regole_per_frenata"] = {k: v for k, v in ris["sessioni"][sess]["regole_per_frenata"].items() if v}
+        for k, m in (("prima", m_old), ("prima_con_cauto", m_oldc), ("dopo", m_new)):
+            q = tot.setdefault(k, dict(frenate_daniele=0, prese=0, episodi_in_moto=0, emergenze=0, in_piu=0, minuti_in_moto=0.0))
+            for kk in ("frenate_daniele", "prese", "episodi_in_moto", "emergenze", "in_piu"):
+                q[kk] += m[kk]
+            q["minuti_in_moto"] = round(q["minuti_in_moto"] + minuti, 1)
+        json.dump(dict(sessione=sess, corridoio=a.corridoio, serie=G["ser"], viste=G["viste"], XC=np.round(G["XC"], 3).tolist(),
+                       t_ms=[r["t_ms"] for r in G["fot"]]),
+                  open(os.path.join(V5.RUN, f"nuovo_{sess}{('_' + a.tag) if a.tag else ''}.json"), "w"))
+        s = ris["sessioni"][sess]
+        print(f"{sess}: PRIMA prese {m_old['prese']}/{m_old['frenate_daniele']} in piu' {m_old['in_piu']} ({m_old['in_piu_al_minuto']}/min) emerg {m_old['emergenze']} | "
+              f"DOPO prese {m_new['prese']} in piu' {m_new['in_piu']} ({m_new['in_piu_al_minuto']}/min) emerg {m_new['emergenze']} | perse {len(perse)} | "
+              f"us {s['regole_us']} | {s['conteggi']['scarti']} salti {s['conteggi']['salti']}", flush=True)
+    for q in tot.values():
+        q["in_piu_al_minuto"] = round(q["in_piu"] / max(q["minuti_in_moto"], 1e-6), 2)
+    ris["totale"] = tot; ris["minuti_mac"] = round((time.time() - t0) / 60, 2)
+    out = OUT[:-5] + (f"_{a.tag}" if a.tag else "") + ".json"
+    json.dump(ris, open(out, "w"), indent=1, ensure_ascii=False)
+    print(json.dumps(tot, indent=0)); print("->", out)
+
+
+if __name__ == "__main__":
+    main()
