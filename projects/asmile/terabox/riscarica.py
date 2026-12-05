@@ -4,6 +4,7 @@ I file tornano agli stessi percorsi di prima in asmile-loggers/. Pacchi scaricat
 Uso: python riscarica.py <unita> <chiave> [--solo-dati]     es. logger02 20261126   (chiave = come nel registro)
      --solo-dati: rimette solo i file che non sono video (sensori, registri, metadata) e solo se mancano (04/12)
      python riscarica.py tutti-dati [unita]: --solo-dati su ogni giorno che ha dati mancanti sul Mac
+     python riscarica.py sessioni <unita> <chiave> <sessione...>: solo i file di quelle sessioni (05/12)
      python riscarica.py tutti-sensori [unita]: solo sensori (_sensors/*.csv) e registri di bordo (_asmile_bordo/) mancanti,
          leggendo i pacchi IN FLUSSO e fermandosi all'ultimo file voluto (stanno all'inizio dei pacchi: 1,4 GB invece di 29 GB
          per #001; TeraBox scarica a 40-130 KB/s). Daniele 04/12: "guarda anche tutti i sensori dei giorni prima".
@@ -104,6 +105,18 @@ def main():
             r = [x for x in reg if x["unita"] == u and x["giorno"] == k and x.get("terabox")]
             if voglio and r:
                 uno_flusso(u, k, man, r[-1], voglio)
+        return
+    if a and a[0] == "sessioni" and len(a) >= 4:
+        # 05/12 (Daniele: "usa quelli con piu' stop per allenare"): solo i file di alcune sessioni (video + sidecar),
+        # leggendo l'inizio del pacco con ripresa come tutti-sensori
+        u, k, sess = a[1], a[2], a[3:]
+        man = json.loads((imp.OUT / "out" / u / f"{u}_{k}.manifest.json").read_text())
+        voglio = {f["percorso"] for f in man["file"] if any(s in f["percorso"] for s in sess)
+                  and not (imp.BASE / f["percorso"]).exists()}
+        reg = [json.loads(l) for l in imp.REG.read_text().splitlines() if l.strip()]
+        r = [x for x in reg if x["unita"] == u and x["giorno"] == k and x.get("terabox")]
+        if voglio and r:
+            uno_flusso(u, k, man, r[-1], voglio)
         return
     if a and a[0] == "tutti-dati":
         for m in sorted((imp.OUT / "out").glob("*/*.manifest.json")):
