@@ -137,3 +137,9 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
   una bici ferma, buio). Video solo se l'IMU manca.
 
 - 04/12: encoder sterzo #001 smontato da Daniele: prima di qualsiasi azionamento sterzo si rifanno gli zeri (config/zeri_sterzo_001.json). Solo promemoria: "non fermare nulla" (avevo messo blocchi negli script, tolti).
+
+- 05/12 SEGNALETICA: la scritta "STOP" dipinta a terra CONTA come la linea di stop trasversale prima dell'incrocio (stessa classe/regola).
+  Giri apposta con stop/linee/cartelli "a breve" (Daniele). I giri con piu' stop (01/12 14:52 e 15:13) si usano per ALLENARE: "vai".
+- 05/12 STOP VISTO MA NON FRENA: Asmile vede lo stop (05:06 del 03/12 11:42, linea a ~4,5 m a 11 km/h) ma non ha una regola che lo fa
+  frenare, e il come deve dipendere dalla velocita'. Corridoio come la retromarcia Tesla, sensibile a velocita', a quanto resta in quella
+  direzione e alla distanza; si pensa INSIEME a Daniele come gestire corridoio -> freno -> poi sterzo.
