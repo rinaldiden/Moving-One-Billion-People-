@@ -1,5 +1,12 @@
 # TODO del capo — agenti fermati e passi successivi
 
+## 2026-12-06 (domani) — ASMILE: TENERE D'OCCHIO CHI PUÒ ENTRARE NEL CORRIDOIO (Daniele 05/12)
+Quando: dopo che segmentazione, distanza (ci siamo), corridoio "stile Tesla" (encoder sterzo → curva) sono giusti e l'ombra reagisce bene rispetto al reale.
+- Oggi gli ostacoli contano solo DENTRO il corridoio 1,30 m (semplice da calcolare): resta così per agire.
+- In più, nel modello Asmile da allenare: i segmenti AI LATI del corridoio che hanno una VELOCITÀ PROPRIA (non quelli fermi a cui ci avviciniamo noi: il moto relativo dovuto solo a noi non conta) e si muovono verso il corridoio o entrano all'improvviso → lista "da tenere d'occhio": traccia, velocità propria, direzione, tempo stimato di ingresso nel corridoio.
+- NON agiscono finché sono fuori: sono già pronti (traccia, distanza, velocità) così, appena entrano nel corridoio o sono molto molto vicini, si aziona subito quello che decideremo di azionare.
+- Agganci nel codice da guardare: pi/autonomous/policy/mondo.py (angolo_cieco, minacce), regole.py (collisione lungo il percorso), rigioca_moto_relativo.py (velocità propria credibile per classe). Misura nel rigioco sui video: quanti ingressi veri visti in anticipo, quanti falsi.
+
 ## 2026-11-25 pomeriggio — DA FARE (Daniele)
 - **Critici + sicurezza su freno e limiter**: far passare a asmile-sicurezza (+ asmile-sicurezza-redteam) e ai critici (asmile-rollback-guardian, asmile-banco-critico) la VALIDA freno 15:00 (tag freno-001-valida-20261125-1500): speed_limiter_v3 (freno.py incrementale, hw.py ServoPwmHw/PWM hardware, servizio.py rampe, controllo.py senza guardia corrente col master su 1) e master_switch.py (ON/OFF/watchdog a rampa, angolo in /data/freno_angolo). Su strada è stata deployata senza test (regola prova su strada): ora irrobustire senza cambiare il comportamento approvato.
 - **Fallback velocità IMU+GPS dietro l'encoder ruota**: se l'encoder manca o non è fresco, il freno deve continuare con GPS+IMU (poi BLE). Nel codice c'è già un arbitro delle fonti (fonti.py: GPS_IMU / BLE_IMU / IMU_SOLO, tetto 35° con fonte di riserva) ma non è mai stato verificato su strada né con la logica nuova: verificarlo (encoder staccato a bici in moto, col vai) e chiuderlo.
