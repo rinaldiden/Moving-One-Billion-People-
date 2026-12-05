@@ -59,3 +59,9 @@ Da portare a bordo SOLO con firma: controllo L-R in percezione.disparita_ridotta
 STOP se una linea/cartello di stop e' nel corridoio e d - 0,3 m <= spazio di frenata dolce (profilo 'frenata': latenza 1,2 s,
 1,1 m/s2, cuscinetto 1 m; a 15 km/h ~15 m) con v > 1 m/s; fermi 2 s -> la stessa zona si ignora 10 s (segnaletica di
 policy_001.json). c1: bordo 19 -> 21, v5 18 -> 20, in piu' +0,44/min; r5c1: bordo 18 -> 20, v5 18 -> 18, in piu' 4,67 -> 4,89.
+
+## 05/12 — round5 TOLTO dal training (Daniele: "elimina la parte di training che è andata peggio")
+- Tutti e tre i cicli (r5c1, r5c2_inetstop, r5c3_linea12) PEGGIO al cancello (linea di stop). In uso resta round4 c1 (c1_guaina).
+- Spostati (non cancellati) in ~/.asmile_seg_models/pi/scartati_round5_20261205/: pesi dei run, ONNX r5c*, dati_round5, internet_stop,
+  le 849 etichette SAM 3 dei giri 02/12 (144304, 154400, 154213) tolte da _dataset_corridoio/sam3_index.jsonl e lab/.
+  Il dataset condiviso torna come al round4 (8697 righe). Per rimetterle: copia indietro sam3_index_prima.jsonl e dataset_lab/.
