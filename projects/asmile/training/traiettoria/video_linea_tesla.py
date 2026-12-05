@@ -59,6 +59,8 @@ def tratti(D, t_lo, t_hi, durata, n=2):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--sessione", required=True); ap.add_argument("--durata", type=float, default=35.0)
+    ap.add_argument("--inizio-s", type=float, default=None, help="tratto unico forzato: secondi dall'inizio del video (prova veloce)")
+    ap.add_argument("--uscita", default=None); ap.add_argument("--png", default=None, help="salva anche il fotogramma centrale")
     ap.add_argument("--variante", default=None, help="nome in risultati_linea_tesla.json (default: la migliore a 10 m sulla prova)")
     a = ap.parse_args()
     inv = {r["sessione"]: r for r in csv.DictReader(open(INV))}; r = inv[a.sessione]
@@ -84,9 +86,10 @@ def main():
         except (TypeError, ValueError):
             break
     tR = np.array(tR) / 1000.0
-    win = tratti(D, max(tR[0], D["t"][0]) + 5, min(tR[-1], D["t"][-1]) - 15, a.durata)
+    win = [(tR[0] + a.inizio_s, tR[0] + a.inizio_s + a.durata)] if a.inizio_s is not None else \
+        tratti(D, max(tR[0], D["t"][0]) + 5, min(tR[-1], D["t"][-1]) - 15, a.durata)
     print(f"{a.sessione}: variante {a.variante}, tratti {[(round(x - tR[0]), round(y - tR[0])) for x, y in win]} s dall'inizio video", flush=True)
-    os.makedirs(OUTD, exist_ok=True); out = os.path.join(OUTD, f"{a.sessione}.mp4")
+    os.makedirs(OUTD, exist_ok=True); out = a.uscita or os.path.join(OUTD, f"{a.sessione}.mp4")
     W, H = 1280, 800
     enc = subprocess.Popen(["nice", "-n", "10", "ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "15",
                             "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
@@ -105,6 +108,8 @@ def main():
                 cb.update(D["t"][j], D["st"][j], D["cum"][j], D["gz"][j]); ct.update(D["t"][j], D["st"][j], D["cum"][j], D["gz"][j])
                 ca.update(D["t"][j], D["st"][j], D["v"][j], D["gz"][j]); j += 1
             if not any(x <= tf <= y for x, y in win):
+                if tf > win[-1][1]:
+                    break
                 continue
             g = np.frombuffer(b, np.uint8).reshape(H, W)
             img = cv2.cvtColor(cv2.remap(g, R["m1x"], R["m1y"], cv2.INTER_LINEAR), cv2.COLOR_GRAY2BGR)
@@ -136,10 +141,12 @@ def main():
             raggio = f"{1 / abs(kk):.1f} m {'dx' if kk > 0 else 'sx'}" if abs(kk) > 0.005 else "dritto"
             txt = [f"{a.sessione}  t {tf - tR[0]:.1f} s   v {s['v'] * 3.6:.1f} km/h   sterzo {s['angolo_sterzo_deg']:+.1f} gradi colonna   raggio {raggio}",
                    "VERDE linea Tesla (solo sterzo, arco)   ARANCIO " + a.variante[:38] + "   AZZURRO percorso vero   GRIGIO oggi"]
+            cv2.rectangle(img, (0, 0), (W, 60), (0, 0, 0), -1)
             for q, tx in enumerate(txt):
-                cv2.putText(img, tx, (12, 26 + 24 * q), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 4, cv2.LINE_AA)
-                cv2.putText(img, tx, (12, 26 + 24 * q), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+                cv2.putText(img, tx, (12, 24 + 24 * q), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
             enc.stdin.write(img.tobytes()); scritti += 1
+            if a.png and scritti == int(a.durata * 7.5):
+                cv2.imwrite(a.png, img)
     finally:
         dec.kill(); enc.stdin.close(); enc.wait()
     print(f"FATTO {out}: {scritti} fotogrammi", flush=True)
