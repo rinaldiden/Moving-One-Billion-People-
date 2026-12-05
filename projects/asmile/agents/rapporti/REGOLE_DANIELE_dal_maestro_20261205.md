@@ -35,6 +35,20 @@ Fonti (tutte sul Mac / nel repo):
 | C5 | Prima corridoio e sterzo leggero, freno solo quando serve davvero ("se migliora il corridoio molte emergenze spariscono") | ordine |
 | C6 | Segmenti ai lati con velocità propria che possono entrare nel corridoio: tenerli d'occhio senza agire, pronti se entrano (TODO 06/12) | allerta |
 
+## 1b. Regole dette da Daniele che nella prima raccolta avevo SALTATO (rilette in lezioni/daniele.md e nelle memorie)
+| id | regola (condizione → azione) | da |
+|---|---|---|
+| S1 | Frena SEMPRE per evitare una collisione, da 0,1 km/h in su (regola ferrea) | memoria frena_sempre_collisione |
+| S2 | Muro/facciata laterale parallela al percorso NON è ostacolo; DIVENTA ostacolo subito se ci andiamo contro (resta nel corridoio e la distanza cala), non in curva né per un attimo | 12/11, memoria muro_ostacolo |
+| S3 | Altezza: da terra a 2 m davanti = ostacolo anche se sospeso; sopra 2 m si ignora | 13/11 |
+| S4 | IMPUNTATA mai: appena l'IMU vede il dietro che si alza (beccheggio in avanti in frenata) si rilascia subito il freno, poi si riprende dolce | 13/11 regola ferrea |
+| S5 | Due frenate per qualsiasi ostacolo: FRENATA dolce (soglie lunghe) ed EMERGENZA (morde di più, ferma in meno spazio) | 30/11 |
+| S6 | Il freno lo comandano SOLO velocità e decelerazione (loop sull'encoder ruota), niente angoli fissi; servo mai oltre 50° | 24-25/11 |
+| S7 | Velocità: 12-15 km/h rallenta dolce; sopra 15 riporta a 15 con anello chiuso sulla decel; mai a scatti | 23-25/11 |
+| S8 | Margine laterale minimo da muro/cordolo/marciapiede = 0,30 m + 0,05 m per ogni m/s; sotto → sterza via dal bordo, se non c'è spazio frena | 12-13/11 tabella soglie |
+| S9 | Secondo canale di emergenza: software nostro, doppia ridondanza sull'attuazione (non le leve di chi pedala) | 30/11 |
+| S10 | Corridoio sempre pronto, proiettato dove va la bici (sterzo + velocità + visione), largo 1,30 m | 13/11 + 04/12 |
+
 ## 2. Come frena Daniele (sensori, 13/11 → 03/12)
 | tipo | n | parte da (mediana, p10-p90) | decel media | decel picco | spazio | durata |
 |---|---|---|---|---|---|---|
