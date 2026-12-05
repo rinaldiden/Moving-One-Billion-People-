@@ -20,6 +20,8 @@ sessione alla volta (lock: mai due maestri insieme) e fa girare i passi GIA' ESI
   9. traiettoria:                   training/traiettoria/traiettoria_vera.py run --sessione <sessione> (CSV; i suoi casi NON
                                     vanno in coda: la regola della traiettoria e' ancora da pulire)
  10. casi dubbi nuovi in coda -> avviso a Daniele (agents/avvisa.py info)
+ 11. (05/12, dopo la segmentazione SAM 3) maestro_video.py --sessioni <sessione>: perche' di ogni frenata + distanze stereo a 5 Hz,
+     poi training/freno/regole_da_daniele.py: REGOLE DI DANIELE per Asmile (regole_da_daniele.json/.md), solo sul Mac, Pi non toccato
 A ogni giro, anche con la coda vuota, le risposte date sulla pagina (risposte_daniele_<sessione>.csv) entrano nel registro
 (casi_dubbi/registra_decisioni.py, si aggiunge soltanto). Un passo che fallisce non ferma gli altri: finisce nel log.
 Video e pesi restano sul Mac (asmile-loggers/, mai su git).
@@ -365,6 +367,15 @@ def lavora(m, prova):
     stato["passi"]["segmentazione"] = passo("segmentazione", [VENV, "training/segmentation/seg_teacher_student.py",
                                             seg_dir, "--cam", "left", "--out", SEG_OUT]
                                             + (["--tratti", tratti_json] if tratti_json else []), prova)   # 04/12: solo i tratti buoni
+    # 05/12 Daniele ("il maestro dalle mie guide avrebbe dovuto gia' estrarre come guido, come e in base a cosa freno"): dopo
+    # manovre, perche' del VLM e SAM 3 (servono tutti e tre) il maestro guarda il giro a 5 Hz (maestro_video: perche' di ogni
+    # frenata + distanze stereo, finche' il video e' ancora sul Mac) e AGGIORNA LE REGOLE DI DANIELE per Asmile
+    # (training/freno/regole_da_daniele.json + .md: inizio, decel, distanza residua per causa, varchi, curve). Solo file sul Mac:
+    # il Pi e pi/ non si toccano, le regole restano PROPOSTA da firmare. Le sessioni tenute da parte non entrano nei numeri.
+    if not buio:
+        stato["passi"]["maestro_video"] = passo("maestro_video", [VENV, "training/perception_pipeline/maestro_video.py",
+                                                "--sessioni", sess, "--v5", ""], prova)
+        stato["passi"]["regole_da_daniele"] = passo("regole_da_daniele", [VENV, "training/freno/regole_da_daniele.py"], prova)
     # 04/12 Daniele ("con i video nuovi facciamo gia' le cose giuste"): prima che i video vadano su TeraBox si salvano i
     # fotogrammi del corridoio (2 al secondo, con t_ms) per insegnare al piccolino il corridoio dalla strada; il percorso vero
     # si ricalcola quando serve dai sensori, che restano sempre sul Mac. carica.py aspetta che la sessione sia nell'inventario.
@@ -386,7 +397,8 @@ def lavora(m, prova):
     stato["casi_nuovi"] = nuovi
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
     # le cose nuove sono un extra: se falliscono la sessione NON diventa 'parziale' (TeraBox aspetterebbe per sempre, disco pieno)
-    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "registro_situazioni", "ombra_asmile"))]
+    # maestro_video / regole_da_daniele (05/12): se falliscono si vede nel log, ma TeraBox non resta bloccato (disco)
+    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "registro_situazioni", "ombra_asmile", "maestro_video", "regole_da_daniele"))]
     stato["esito"] = "buio" if buio else ("ok" if not ko_veri else "parziale")
     log(f"{unita}/{sess}: fatto ({', '.join(ok) or '-'}), falliti: {', '.join(ko) or 'nessuno'}, casi dubbi nuovi {nuovi}")
     if nuovi > 0 and not prova:

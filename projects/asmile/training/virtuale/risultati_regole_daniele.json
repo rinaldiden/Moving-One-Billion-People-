@@ -1,0 +1,630 @@
+{
+ "_nota": "Policy di oggi vs numeri di Daniele, catena di bordo tutta Asmile (round4 c1 INT8 + stereo + stop dalle maschere), corridoio di bordo, sessioni tenute da parte. Open loop: la velocita' e' quella di Daniele, Asmile non rallenta davvero; 'decel arriva' = comando + latenza dell'attuatore (profili_frenata 1,2 s).",
+ "regola_stop": {
+  "D_residua_m": 2.45,
+  "A_inizio_ms2": 0.68,
+  "A_picco_max_ms2": 1.6,
+  "t_latenza_s": 1.2,
+  "v_min_ms": 1.0,
+  "fermo_s": 2.0,
+  "ignora_s": 10.0
+ },
+ "override": [
+  "corridoio.varco_v_max_ms=2.57"
+ ],
+ "sessioni": {
+  "session_20261203_114254": {
+   "minuti_in_moto": 4.2,
+   "cache": true,
+   "varianti": {
+    "oggi": {
+     "frenate_daniele": 8,
+     "prese": 4,
+     "episodi_in_moto": 27,
+     "emergenze": 25,
+     "in_piu": 21,
+     "in_piu_al_minuto": 5.06,
+     "secondi_frena": 92.2,
+     "in_piu_per_linea": 0,
+     "prese_stop": 2,
+     "stop_daniele": 3,
+     "frenate_in_piu_linea": []
+    },
+    "linea_oggi": {
+     "frenate_daniele": 8,
+     "prese": 4,
+     "episodi_in_moto": 27,
+     "emergenze": 25,
+     "in_piu": 21,
+     "in_piu_al_minuto": 5.06,
+     "secondi_frena": 93.0,
+     "in_piu_per_linea": 0,
+     "prese_stop": 2,
+     "stop_daniele": 3,
+     "frenate_in_piu_linea": []
+    },
+    "daniele": {
+     "frenate_daniele": 8,
+     "prese": 4,
+     "episodi_in_moto": 27,
+     "emergenze": 25,
+     "in_piu": 21,
+     "in_piu_al_minuto": 5.06,
+     "secondi_frena": 94.0,
+     "in_piu_per_linea": 0,
+     "prese_stop": 2,
+     "stop_daniele": 3,
+     "frenate_in_piu_linea": []
+    }
+   },
+   "stop": [
+    {
+     "video": "05:05.7",
+     "v0_kmh": 11.6,
+     "fermo": true,
+     "daniele_dec_media": 0.63,
+     "daniele_dec_picco": 1.22,
+     "linea_vista_da_asmile": 16,
+     "daniele_d_inizio": 6.1,
+     "daniele_d_residua": -1.93,
+     "oggi": {
+      "primo_comando_anticipo_s": 3.27,
+      "per": "veicolo nel corridoio a 0.61 m < spazio emergenza 8.71"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 3.27,
+      "per": "veicolo nel corridoio a 0.61 m < spazio emergenza 8.71",
+      "linea_anticipo_s": 1.07,
+      "linea_decel_arriva_vs_daniele_s": -0.13,
+      "linea_d_comando": 9.37,
+      "linea_a_voluta": 1.1,
+      "linea_comandava_davvero": false,
+      "linea_d_comando_odometro": 9.51
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 3.27,
+      "per": "veicolo nel corridoio a 0.61 m < spazio emergenza 8.71",
+      "linea_anticipo_s": 1.87,
+      "linea_decel_arriva_vs_daniele_s": 0.67,
+      "linea_d_comando": 12.22,
+      "linea_a_voluta": 0.77,
+      "linea_comandava_davvero": false,
+      "linea_d_comando_odometro": 12.05
+     }
+    },
+    {
+     "video": "06:39.8",
+     "v0_kmh": 12.7,
+     "fermo": true,
+     "daniele_dec_media": 0.41,
+     "daniele_dec_picco": 0.98,
+     "linea_vista_da_asmile": 0,
+     "oggi": {
+      "primo_comando_anticipo_s": 3.49,
+      "per": "statico_alto nel corridoio a 1.95 m < spazio emergenza 8.76"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 3.49,
+      "per": "statico_alto nel corridoio a 1.95 m < spazio emergenza 8.76"
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 3.49,
+      "per": "statico_alto nel corridoio a 1.95 m < spazio emergenza 8.76"
+     }
+    },
+    {
+     "video": "08:07.8",
+     "v0_kmh": 10.5,
+     "fermo": true,
+     "daniele_dec_media": 0.89,
+     "daniele_dec_picco": 1.65,
+     "linea_vista_da_asmile": 0,
+     "oggi": {
+      "primo_comando_anticipo_s": 6.9,
+      "per": "statico_alto nel corridoio a 9.84 m < spazio frenata 10.33"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 6.9,
+      "per": "statico_alto nel corridoio a 9.84 m < spazio frenata 10.33"
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 6.9,
+      "per": "statico_alto nel corridoio a 9.84 m < spazio frenata 10.33"
+     }
+    }
+   ]
+  },
+  "session_20261203_171330": {
+   "minuti_in_moto": 3.8,
+   "cache": true,
+   "varianti": {
+    "oggi": {
+     "frenate_daniele": 11,
+     "prese": 8,
+     "episodi_in_moto": 25,
+     "emergenze": 23,
+     "in_piu": 19,
+     "in_piu_al_minuto": 4.96,
+     "secondi_frena": 101.4,
+     "in_piu_per_linea": 0,
+     "prese_stop": 3,
+     "stop_daniele": 5,
+     "frenate_in_piu_linea": []
+    },
+    "linea_oggi": {
+     "frenate_daniele": 11,
+     "prese": 9,
+     "episodi_in_moto": 26,
+     "emergenze": 23,
+     "in_piu": 19,
+     "in_piu_al_minuto": 4.96,
+     "secondi_frena": 102.4,
+     "in_piu_per_linea": 0,
+     "prese_stop": 4,
+     "stop_daniele": 5,
+     "frenate_in_piu_linea": []
+    },
+    "daniele": {
+     "frenate_daniele": 11,
+     "prese": 8,
+     "episodi_in_moto": 24,
+     "emergenze": 22,
+     "in_piu": 18,
+     "in_piu_al_minuto": 4.7,
+     "secondi_frena": 103.8,
+     "in_piu_per_linea": 0,
+     "prese_stop": 3,
+     "stop_daniele": 5,
+     "frenate_in_piu_linea": []
+    }
+   },
+   "stop": [
+    {
+     "video": "06:51.4",
+     "v0_kmh": 16.9,
+     "fermo": true,
+     "daniele_dec_media": 0.88,
+     "daniele_dec_picco": 1.6,
+     "linea_vista_da_asmile": 0,
+     "oggi": {
+      "primo_comando_anticipo_s": 7.99,
+      "per": "statico_alto nel corridoio a 5.66 m < spazio emergenza 11.69"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 7.99,
+      "per": "statico_alto nel corridoio a 5.66 m < spazio emergenza 11.69"
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 7.99,
+      "per": "statico_alto nel corridoio a 5.66 m < spazio emergenza 11.69"
+     }
+    },
+    {
+     "video": "07:57.9",
+     "v0_kmh": 12.8,
+     "fermo": true,
+     "daniele_dec_media": 0.66,
+     "daniele_dec_picco": 1.21,
+     "linea_vista_da_asmile": 3,
+     "daniele_d_inizio": 4.75,
+     "daniele_d_residua": -4.95,
+     "oggi": {
+      "primo_comando_anticipo_s": 7.9,
+      "per": "veicolo nel corridoio a 12.08 m < spazio emergenza 12.17"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 7.9,
+      "per": "veicolo nel corridoio a 12.08 m < spazio emergenza 12.17",
+      "linea_anticipo_s": 0.1,
+      "linea_decel_arriva_vs_daniele_s": -1.1,
+      "linea_d_comando": 4.93,
+      "linea_a_voluta": 1.6,
+      "linea_comandava_davvero": true,
+      "linea_d_comando_odometro": 5.03
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 7.9,
+      "per": "veicolo nel corridoio a 12.08 m < spazio emergenza 12.17",
+      "linea_anticipo_s": -0.1,
+      "linea_decel_arriva_vs_daniele_s": -1.3,
+      "linea_d_comando": 4.32,
+      "linea_a_voluta": 1.6,
+      "linea_comandava_davvero": true,
+      "linea_d_comando_odometro": 4.32
+     }
+    },
+    {
+     "video": "08:47.7",
+     "v0_kmh": 13.6,
+     "fermo": false,
+     "daniele_dec_media": 0.35,
+     "daniele_dec_picco": 0.75,
+     "linea_vista_da_asmile": 1,
+     "daniele_d_inizio": 6.14,
+     "oggi": {},
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 0.67,
+      "per": "linea di stop a 8.6 m (linea_oggi)",
+      "linea_anticipo_s": 0.67,
+      "linea_decel_arriva_vs_daniele_s": -0.53,
+      "linea_d_comando": 8.64,
+      "linea_a_voluta": 1.1,
+      "linea_comandava_davvero": true,
+      "linea_d_comando_odometro": 8.64
+     },
+     "daniele": {}
+    },
+    {
+     "video": "09:36.5",
+     "v0_kmh": 7.8,
+     "fermo": false,
+     "daniele_dec_media": 0.3,
+     "daniele_dec_picco": 1.18,
+     "linea_vista_da_asmile": 0,
+     "oggi": {
+      "primo_comando_anticipo_s": 4.5,
+      "per": "veicolo nel corridoio a 0.61 m < spazio emergenza 1.07"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 4.5,
+      "per": "veicolo nel corridoio a 0.61 m < spazio emergenza 1.07"
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 4.5,
+      "per": "veicolo nel corridoio a 0.61 m < spazio emergenza 1.07"
+     }
+    },
+    {
+     "video": "09:51.4",
+     "v0_kmh": 9.9,
+     "fermo": false,
+     "daniele_dec_media": 0.34,
+     "daniele_dec_picco": 0.64,
+     "linea_vista_da_asmile": 5,
+     "daniele_d_inizio": 12.28,
+     "oggi": {
+      "primo_comando_anticipo_s": 8.0,
+      "per": "tengo EMERGENZA (veicolo taglia la traiettoria fra 1.3 s)"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 8.0,
+      "per": "tengo EMERGENZA (veicolo taglia la traiettoria fra 1.3 s)"
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 8.0,
+      "per": "tengo EMERGENZA (veicolo taglia la traiettoria fra 1.3 s)",
+      "linea_anticipo_s": -2.6,
+      "linea_decel_arriva_vs_daniele_s": -3.8,
+      "linea_d_comando": 6.16,
+      "linea_a_voluta": 1.23,
+      "linea_comandava_davvero": true,
+      "linea_d_comando_odometro": 6.16
+     }
+    }
+   ]
+  },
+  "session_20261203_173452": {
+   "minuti_in_moto": 5.4,
+   "cache": true,
+   "varianti": {
+    "oggi": {
+     "frenate_daniele": 12,
+     "prese": 11,
+     "episodi_in_moto": 41,
+     "emergenze": 36,
+     "in_piu": 33,
+     "in_piu_al_minuto": 6.11,
+     "secondi_frena": 135.0,
+     "in_piu_per_linea": 0,
+     "prese_stop": 4,
+     "stop_daniele": 4,
+     "frenate_in_piu_linea": []
+    },
+    "linea_oggi": {
+     "frenate_daniele": 12,
+     "prese": 12,
+     "episodi_in_moto": 45,
+     "emergenze": 35,
+     "in_piu": 37,
+     "in_piu_al_minuto": 6.85,
+     "secondi_frena": 138.6,
+     "in_piu_per_linea": 5,
+     "prese_stop": 4,
+     "stop_daniele": 4,
+     "frenate_in_piu_linea": [
+      {
+       "video": "01:10.8",
+       "t": 5981.01,
+       "durata_s": 0.6,
+       "motivo": "linea di stop a 11.9 m (linea_oggi)",
+       "categoria": "segnaletica"
+      },
+      {
+       "video": "01:12.6",
+       "t": 5982.81,
+       "durata_s": 0.0,
+       "motivo": "linea di stop a 8.4 m (linea_oggi)",
+       "categoria": "segnaletica"
+      },
+      {
+       "video": "01:13.6",
+       "t": 5983.81,
+       "durata_s": 0.8,
+       "motivo": "linea di stop a 5.4 m (linea_oggi)",
+       "categoria": "segnaletica"
+      },
+      {
+       "video": "01:15.2",
+       "t": 5985.41,
+       "durata_s": 1.6,
+       "motivo": "linea di stop a 6.9 m (linea_oggi)",
+       "categoria": "segnaletica"
+      },
+      {
+       "video": "03:14.6",
+       "t": 6104.81,
+       "durata_s": 0.0,
+       "motivo": "linea di stop a 5.5 m (linea_oggi)",
+       "categoria": "segnaletica"
+      }
+     ]
+    },
+    "daniele": {
+     "frenate_daniele": 12,
+     "prese": 12,
+     "episodi_in_moto": 41,
+     "emergenze": 35,
+     "in_piu": 34,
+     "in_piu_al_minuto": 6.3,
+     "secondi_frena": 144.2,
+     "in_piu_per_linea": 2,
+     "prese_stop": 4,
+     "stop_daniele": 4,
+     "frenate_in_piu_linea": [
+      {
+       "video": "01:10.8",
+       "t": 5981.01,
+       "durata_s": 6.0,
+       "motivo": "linea di stop a 11.9 m (regola Daniele, a_nec 1.36)",
+       "categoria": "segnaletica"
+      },
+      {
+       "video": "03:14.6",
+       "t": 6104.81,
+       "durata_s": 2.2,
+       "motivo": "linea di stop a 5.5 m (regola Daniele, a_nec 4.42)",
+       "categoria": "segnaletica"
+      }
+     ]
+    }
+   },
+   "stop": [
+    {
+     "video": "00:21.7",
+     "v0_kmh": 12.9,
+     "fermo": true,
+     "daniele_dec_media": 0.68,
+     "daniele_dec_picco": 1.13,
+     "linea_vista_da_asmile": 2,
+     "daniele_d_inizio": 9.22,
+     "daniele_d_residua": -1.04,
+     "oggi": {
+      "primo_comando_anticipo_s": 7.54,
+      "per": "veicolo nel corridoio a 7.09 m < spazio emergenza 8.92"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 7.54,
+      "per": "veicolo nel corridoio a 7.09 m < spazio emergenza 8.92",
+      "linea_anticipo_s": -1.66,
+      "linea_decel_arriva_vs_daniele_s": -2.86,
+      "linea_d_comando": 3.3,
+      "linea_a_voluta": 1.6,
+      "linea_comandava_davvero": false,
+      "linea_d_comando_odometro": 3.73
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 7.54,
+      "per": "veicolo nel corridoio a 7.09 m < spazio emergenza 8.92",
+      "linea_anticipo_s": -2.06,
+      "linea_decel_arriva_vs_daniele_s": -3.26,
+      "linea_d_comando": 3.05,
+      "linea_a_voluta": 1.6,
+      "linea_comandava_davvero": false,
+      "linea_d_comando_odometro": 2.62
+     }
+    },
+    {
+     "video": "01:28.6",
+     "v0_kmh": 8.8,
+     "fermo": true,
+     "daniele_dec_media": 0.57,
+     "daniele_dec_picco": 1.09,
+     "linea_vista_da_asmile": 12,
+     "daniele_d_inizio": 4.18,
+     "daniele_d_residua": -1.55,
+     "oggi": {
+      "primo_comando_anticipo_s": 5.01,
+      "per": "vulnerabile nel corridoio a 12.82 m < spazio frenata 14.20"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 7.81,
+      "per": "linea di stop a 9.6 m (linea_oggi)",
+      "linea_anticipo_s": 7.81,
+      "linea_decel_arriva_vs_daniele_s": 6.61,
+      "linea_d_comando": 9.55,
+      "linea_a_voluta": 1.1,
+      "linea_comandava_davvero": true,
+      "linea_d_comando_odometro": 26.23
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 7.81,
+      "per": "linea di stop a 9.6 m (regola Daniele, a_nec 2.05)",
+      "linea_anticipo_s": 7.81,
+      "linea_decel_arriva_vs_daniele_s": 6.61,
+      "linea_d_comando": 9.55,
+      "linea_a_voluta": 1.6,
+      "linea_comandava_davvero": true,
+      "linea_d_comando_odometro": 26.23
+     }
+    },
+    {
+     "video": "01:44.7",
+     "v0_kmh": 7.6,
+     "fermo": false,
+     "daniele_dec_media": 0.37,
+     "daniele_dec_picco": 0.74,
+     "linea_vista_da_asmile": 0,
+     "oggi": {
+      "primo_comando_anticipo_s": 2.73,
+      "per": "statico_alto nel corridoio a 5.70 m < spazio frenata 6.13"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 2.73,
+      "per": "statico_alto nel corridoio a 5.70 m < spazio frenata 6.13"
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 2.73,
+      "per": "statico_alto nel corridoio a 5.70 m < spazio frenata 6.13"
+     }
+    },
+    {
+     "video": "05:14.1",
+     "v0_kmh": 7.3,
+     "fermo": false,
+     "daniele_dec_media": 0.29,
+     "daniele_dec_picco": 0.74,
+     "linea_vista_da_asmile": 0,
+     "oggi": {
+      "primo_comando_anticipo_s": 7.94,
+      "per": "statico_alto nel corridoio a 1.71 m < spazio emergenza 2.22"
+     },
+     "linea_oggi": {
+      "primo_comando_anticipo_s": 7.94,
+      "per": "statico_alto nel corridoio a 1.71 m < spazio emergenza 2.22"
+     },
+     "daniele": {
+      "primo_comando_anticipo_s": 7.94,
+      "per": "statico_alto nel corridoio a 1.71 m < spazio emergenza 2.22"
+     }
+    }
+   ]
+  }
+ },
+ "totale": {
+  "oggi": {
+   "frenate_daniele": 31,
+   "prese": 23,
+   "in_piu": 73,
+   "in_piu_per_linea": 0,
+   "prese_stop": 9,
+   "stop_daniele": 12,
+   "emergenze": 84,
+   "minuti_in_moto": 13.4,
+   "in_piu_al_minuto": 5.45
+  },
+  "linea_oggi": {
+   "frenate_daniele": 31,
+   "prese": 25,
+   "in_piu": 77,
+   "in_piu_per_linea": 5,
+   "prese_stop": 10,
+   "stop_daniele": 12,
+   "emergenze": 83,
+   "minuti_in_moto": 13.4,
+   "in_piu_al_minuto": 5.75
+  },
+  "daniele": {
+   "frenate_daniele": 31,
+   "prese": 24,
+   "in_piu": 73,
+   "in_piu_per_linea": 2,
+   "prese_stop": 9,
+   "stop_daniele": 12,
+   "emergenze": 82,
+   "minuti_in_moto": 13.4,
+   "in_piu_al_minuto": 5.45
+  }
+ },
+ "stop_riassunto": {
+  "oggi": {
+   "stop_presi_per_linea": 0,
+   "stop_presi_qualsiasi": 11,
+   "anticipo_comando_s": {
+    "n": 0
+   },
+   "decel_arriva_rispetto_a_daniele_s": {
+    "n": 0
+   },
+   "a_voluta": {
+    "n": 0
+   }
+  },
+  "linea_oggi": {
+   "stop_presi_per_linea": 5,
+   "stop_presi_qualsiasi": 12,
+   "anticipo_comando_s": {
+    "n": 5,
+    "p10": -0.96,
+    "p50": 0.67,
+    "p90": 5.11
+   },
+   "decel_arriva_rispetto_a_daniele_s": {
+    "n": 5,
+    "p10": -2.16,
+    "p50": -0.53,
+    "p90": 3.91
+   },
+   "a_voluta": {
+    "n": 5,
+    "p10": 1.1,
+    "p50": 1.1,
+    "p90": 1.6
+   }
+  },
+  "daniele": {
+   "stop_presi_per_linea": 5,
+   "stop_presi_qualsiasi": 11,
+   "anticipo_comando_s": {
+    "n": 5,
+    "p10": -2.38,
+    "p50": -0.1,
+    "p90": 5.43
+   },
+   "decel_arriva_rispetto_a_daniele_s": {
+    "n": 5,
+    "p10": -3.58,
+    "p50": -1.3,
+    "p90": 4.23
+   },
+   "a_voluta": {
+    "n": 5,
+    "p10": 0.95,
+    "p50": 1.6,
+    "p90": 1.6
+   }
+  },
+  "daniele_reale": {
+   "n": 12,
+   "linea_vista_da_asmile": 6,
+   "dec_media": {
+    "n": 12,
+    "p10": 0.3,
+    "p50": 0.49,
+    "p90": 0.86
+   },
+   "d_inizio": {
+    "n": 6,
+    "p10": 4.46,
+    "p50": 6.12,
+    "p90": 10.75
+   },
+   "d_residua": {
+    "n": 4,
+    "p10": -4.04,
+    "p50": -1.74,
+    "p90": -1.19
+   }
+  }
+ },
+ "minuti_mac": 0.0
+}
