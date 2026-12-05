@@ -11,6 +11,9 @@ Solo i tratti in moto; tempi = minuti:secondi del video intero. Scrive <uscita>.
 Uso: ~/.asmile_depth_venv/bin/python training/virtuale/video_confronto_v5_regole.py <sessione> [--tag r5 --nome "round5 r5c1"]
      --tag: legge le uscite di rigioca_corridoio_v5.py --tag <tag> e scrive <sessione>_<tag>_regole.mp4 (round5, 04/12)
      (prima: tempo_v5.py prova e rigioca_corridoio_v5.py)
+     --arancione: corridoio ARANCIONE = linea Tesla T4 (rigioca_corridoio_v5.py --arancione --sessioni ...), anche su sessioni
+       senza tempo_v5 (es. 114254); uscita asmile-loggers/_confronti_arancione/<sessione>.mp4 + .md con le frenate in piu'
+       spiegate (classe, distanza, dentro/fuori dal percorso vero, vicino < 1,5 m, maestro SAM 3). (05/12)
 """
 import argparse, csv, json, math, os, subprocess, sys, time
 import numpy as np, cv2
@@ -42,6 +45,37 @@ GRUPPI = [("stop", (0, 0, 255), ["linea di stop a terra", "cartello stop"]),
           ("marciapiede", (0, 220, 220), ["marciapiede", "cordolo"]),
           ("linee/strisce", (255, 255, 255), ["segnaletica orizzontale", "freccia a terra", "linee_stradali", "strisce"])]
 STRISCIA_S = 20.0
+TAG_GIRO = {"session_20261203_114254": "giro campione di giorno (sensori usati per tarare la tabella sterzo)",
+            "session_20261203_171330": "PROVA (tenuta da parte)", "session_20261203_173452": "PROVA (tenuta da parte)"}
+
+
+def scrivi_md_arancione(out, sess, ris, fr, n):
+    F = ris["fonti"]["bordo_asmile"]; m = {k: F[k][sess] for k in F if sess in F[k]}
+    in_piu = m["arancione"]["frenate_in_piu"]
+    with open(os.path.splitext(out)[0] + ".md", "w") as fo:
+        fo.write(f"# Asmile contro Daniele col corridoio ARANCIONE (linea Tesla T4) — {sess}\n\nCatena come a bordo, tutta Asmile: segmentazione "
+                 "round4 c1 INT8 -> stereo due camere (calib #001 dell'epoca) -> oggetti.py + linea/cartello stop dalle maschere -> dentro/fuori "
+                 "corridoio +-0,65 m -> regole della policy di oggi (nessun parametro toccato). Video: "
+                 f"`{os.path.relpath(out, ROOT)}` (solo i tratti in moto, tempi = minuti:secondi del video intero). {TAG_GIRO.get(sess, '')}.\n\n")
+        fo.write("| corridoio | frenate Daniele | prese (entro 2 s prima) | frenate Asmile in moto | emergenze | in piu' | in piu'/min |\n|---|---|---|---|---|---|---|\n")
+        for k in ("bordo", "v5", "arancione", "vero"):
+            if k in m:
+                x = m[k]; nome = {"bordo": "bordo di oggi", "v5": "v5 (video)", "arancione": "ARANCIONE", "vero": "percorso vero (oracolo)"}[k]
+                fo.write(f"| {nome} | {x['frenate_daniele']} | {x['prese']} | {x['episodi_in_moto']} | {x['emergenze']} | {x['in_piu']} | {x['in_piu_al_minuto']} |\n")
+        fo.write("\n## Le frenate di Daniele\n\n| video | da km/h | perche' (maestro) | ARANCIONE | bordo | vero | diagnosi (arancione) | cosa vedeva Asmile nei 2 s prima |\n|---|---|---|---|---|---|---|---|\n")
+        for x in fr:
+            sn = lambda b: "SI" if b else "NO"
+            fo.write(f"| {x['video']} | {x['v0_kmh']:.0f} | {x['causa_maestro']} | {sn(x['presa_arancione'])} | {sn(x['presa_corridoio_bordo'])} | "
+                     f"{sn(x['presa_vero'])} | {x['diagnosi_arancione']} | {x['asmile_vedeva_arancione']} |\n")
+        fo.write("\n## Frenate IN PIU' di Asmile (Daniele non frena) col corridoio arancione\n\n| video | s | regola | Asmile vedeva | fonte | rispetto al percorso VERO | < 1,5 m | maestro SAM 3 li' |\n|---|---|---|---|---|---|---|---|\n")
+        for e in in_piu:
+            vz = e.get("zona_percorso_vero"); sc = e.get("scarto_dal_vero_m")
+            vtx = "-" if vz is None else (f"{vz} ({sc:+.2f} m dal bordo)" if sc is not None else vz)
+            fo.write(f"| {e['video']} | {e['durata_s']} | {e['motivo'][:70]} | {e.get('classe') or '-'} a {e.get('d') if e.get('d') is not None else '-'} m, x {e.get('x')} | "
+                     f"{e.get('fonte') or '-'} | {vtx} | {'SI' if e.get('vicino_sotto_1_5m') else ''} | {e.get('maestro_conferma') or '-'} |\n")
+        fo.write("\n'scarto dal bordo' = distanza fra il lato dell'oggetto e la fascia 1,30 m attorno al percorso vero (negativo = dentro la fascia). "
+                 "Il maestro (SAM 3 + stereo) guarda solo alcuni fotogrammi e non segna muri/edifici: 'nessun oggetto del maestro li'' non prova da solo un falso.\n")
+    print(f"FATTO {n} fotogrammi -> {out}")
 
 
 def hh(s):
@@ -50,14 +84,17 @@ def hh(s):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("sessione"); ap.add_argument("--uscita"); ap.add_argument("--tag", default="")
-    ap.add_argument("--nome", default="round4 c1"); a = ap.parse_args()
-    sess = a.sessione; suf = f"_{a.tag}" if a.tag else ""
-    out = a.uscita or os.path.join(LOGS, "_confronti_v5", f"{sess}_{a.tag or 'v5'}_regole.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
+    ap.add_argument("--nome", default="round4 c1"); ap.add_argument("--arancione", action="store_true"); a = ap.parse_args()
+    if a.arancione and not a.tag:
+        a.tag = "arancione"
+    sess = a.sessione; suf = f"_{a.tag}" if a.tag else ""; CN = "arancione" if a.arancione else "v5"
+    out = a.uscita or (os.path.join(LOGS, "_confronti_arancione", f"{sess}.mp4") if a.arancione else
+                       os.path.join(LOGS, "_confronti_v5", f"{sess}_{a.tag or 'v5'}_regole.mp4")); os.makedirs(os.path.dirname(out), exist_ok=True)
     L = [json.loads(l) for l in open(os.path.join(LOGS, "_maestro_video", f"{sess}.jsonl"))]
     testa = L[0]; fot = [x for x in L if x["tipo"] == "fotogramma"]; ev = [x for x in L if x["tipo"] == "frenata" and not x.get("prova")]
-    rg = np.load(os.path.join(RUN, f"rigioco_{sess}.npz")); cls = np.load(os.path.join(RUN, f"catena_{sess}{suf}.npz"))["classi"]
+    rg = np.load(os.path.join(RUN, f"arancione_{sess}.npz") if a.arancione else os.path.join(RUN, f"rigioco_{sess}.npz")); cls = np.load(os.path.join(RUN, f"catena_{sess}{suf}.npz"))["classi"]
     reg = json.load(open(os.path.join(RUN, f"regole_{sess}{suf}.json")))
-    ser_a = reg["serie"]["bordo_asmile_v5"]; ser_b = reg["serie"]["bordo_asmile_bordo"]; viste = reg["serie"]["viste_v5"]
+    ser_a = reg["serie"][f"bordo_asmile_{CN}"]; ser_b = reg["serie"]["bordo_asmile_bordo"]; viste = reg["serie"][f"viste_{CN}"]
     ta_ = np.array([x[0] for x in ser_a]); tb_ = np.array([x[0] for x in ser_b])
     tf = rg["t_ms"] / 1000.0; t0v = testa["t0_ms"] / 1000.0
     lut = np.zeros((256, 3), np.uint8); has = np.zeros(256, bool)
@@ -125,7 +162,7 @@ def main():
         cv2.putText(base, f"segmentazione Asmile ({a.nome})", (10, 20), 0, 0.4, (255, 255, 255), 1)
         for k, (nm, col, _) in enumerate(GRUPPI):
             cv2.rectangle(base, (10, 27 + 17 * k), (22, 37 + 17 * k), col, -1); cv2.putText(base, nm, (28, 37 + 17 * k), 0, 0.4, (230, 230, 230), 1)
-        cv2.putText(base, "arancione=corridoio v5", (10, 37 + 17 * len(GRUPPI)), 0, 0.4, ARANCIO, 1)
+        cv2.putText(base, "arancione=linea Tesla T4" if a.arancione else "arancione=corridoio v5", (10, 37 + 17 * len(GRUPPI)), 0, 0.4, ARANCIO, 1)
         cv2.putText(base, "azzurro=percorso vero", (10, 54 + 17 * len(GRUPPI)), 0, 0.4, AZZURRO, 1)
         # barra
         bar = np.zeros((BH, OW, 3), np.uint8)
@@ -144,7 +181,7 @@ def main():
         if kb >= 0:
             cv2.putText(bar, f"(regole col corridoio di bordo di oggi: {ser_b[kb][1]})", (8, 90), 0, 0.45, COL_STATO.get(ser_b[kb][1], (200, 200, 200)), 1, cv2.LINE_AA)
         prox = [e for e in ev if 0 <= e["t_ms"] / 1000 - ti <= 3.0 or e["t_ms"] / 1000 <= ti <= e["t_ms"] / 1000 + e["durata_s"]]
-        cv2.putText(bar, f"{sess}  video {hh(ti - t0v)}  f{i}   PROVA (mai vista in allenamento)" + (f"   perche' di Daniele (maestro): {prox[0]['causa']}" if prox else ""),
+        cv2.putText(bar, f"{sess}  video {hh(ti - t0v)}  f{i}   " + (TAG_GIRO.get(sess, "") if a.arancione else "PROVA (mai vista in allenamento)") + (f"   perche' di Daniele (maestro): {prox[0]['causa']}" if prox else ""),
                     (8, 112), 0, 0.42, (170, 170, 170), 1, cv2.LINE_AA)
         X0, X1 = 90, OW - 10; W_ = X1 - X0; t_a = ti - STRISCIA_S
         cv2.putText(bar, "Daniele", (8, 146), 0, 0.42, (220, 220, 220), 1); cv2.putText(bar, "Asmile", (8, 178), 0, 0.42, (220, 220, 220), 1)
@@ -161,6 +198,8 @@ def main():
     p.kill(); vw.release()
     ris = json.load(open(RIS[:-5] + suf + ".json"))
     fr = [x for x in ris["frenate_catena_di_bordo"] if x["sessione"] == sess]
+    if a.arancione:
+        return scrivi_md_arancione(out, sess, ris, fr, n)
     in_piu = ris["fonti"]["bordo_asmile"]["v5"][sess]["frenate_in_piu"]
     with open(os.path.splitext(out)[0] + ".md", "w") as fo:
         fo.write(f"# Asmile come sara' a bordo: segmentazione + stereo + corridoio v5 + regole — {sess}\n\nSegmentazione di Asmile: **{a.nome}**. Video: `{os.path.relpath(out, ROOT)}` "
