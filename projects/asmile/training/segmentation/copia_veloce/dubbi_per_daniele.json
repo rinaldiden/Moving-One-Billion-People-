@@ -1,0 +1,332 @@
+[
+ {
+  "casella": "cartello_stop_giorno_7",
+  "file": "img/asmile-001/session_20261202_154400/f006830.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma ottagonale scura spezzata dal palo, senza scritta: forse il RETRO di un cartello"
+ },
+ {
+  "casella": "cartello_stop_giorno_23",
+  "file": "img/asmile-001/session_20261202_154400/f006846.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma ottagonale scura spezzata dal palo, senza scritta: forse il RETRO di un cartello"
+ },
+ {
+  "casella": "cartello_stop_giorno_31",
+  "file": "img/asmile-001/session_20261202_154400/f006854.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma ottagonale scura spezzata dal palo, senza scritta: forse il RETRO di un cartello"
+ },
+ {
+  "casella": "linea_stop_giorno_5",
+  "file": "img/asmile-001/session_20261202_154400/f000617.png",
+  "gruppo": "linea_stop",
+  "motivo": "non e' una linea di stop (strisce pedonali / segni a terra)"
+ },
+ {
+  "casella": "linea_stop_giorno_10",
+  "file": "img/asmile-001/session_20261202_154400/f005454.png",
+  "gruppo": "linea_stop",
+  "motivo": "non e' una linea di stop (strisce pedonali / segni a terra)"
+ },
+ {
+  "casella": "linea_stop_giorno_13",
+  "file": "img/asmile-001/session_20261203_114254/f005485.png",
+  "gruppo": "linea_stop",
+  "motivo": "macchia minuscola, non si capisce"
+ },
+ {
+  "casella": "linea_stop_giorno_19",
+  "file": "img/asmile-001/session_20261203_114254/f005469.png",
+  "gruppo": "linea_stop",
+  "motivo": "macchia minuscola, non si capisce"
+ },
+ {
+  "casella": "linea_stop_giorno_11",
+  "file": "img/asmile-001/session_20261203_114254/f004569.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' la SCRITTA \"STOP\" a terra, non la linea trasversale: va contata come linea di stop?"
+ },
+ {
+  "casella": "linea_stop_giorno_12",
+  "file": "img/asmile-001/session_20261203_114254/f004601.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' la SCRITTA \"STOP\" a terra, non la linea trasversale: va contata come linea di stop?"
+ },
+ {
+  "casella": "linea_stop_giorno_14",
+  "file": "img/asmile-001/session_20261203_114254/f004553.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' la SCRITTA \"STOP\" a terra, non la linea trasversale: va contata come linea di stop?"
+ },
+ {
+  "casella": "linea_stop_giorno_15",
+  "file": "img/asmile-001/session_20261203_114254/f004593.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' la SCRITTA \"STOP\" a terra, non la linea trasversale: va contata come linea di stop?"
+ },
+ {
+  "casella": "linea_stop_giorno_16",
+  "file": "img/asmile-001/session_20261203_114254/f004561.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' la SCRITTA \"STOP\" a terra, non la linea trasversale: va contata come linea di stop?"
+ },
+ {
+  "casella": "linea_stop_giorno_17",
+  "file": "img/asmile-001/session_20261203_114254/f004577.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' la SCRITTA \"STOP\" a terra, non la linea trasversale: va contata come linea di stop?"
+ },
+ {
+  "casella": "linea_stop_giorno_18",
+  "file": "img/asmile-001/session_20261203_114254/f004585.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' la SCRITTA \"STOP\" a terra, non la linea trasversale: va contata come linea di stop?"
+ },
+ {
+  "casella": "persona_giorno_14",
+  "file": "img/asmile-001/session_20261202_154400/f006259.png",
+  "gruppo": "persona",
+  "motivo": "forma strana / figura su un pannello o in una vetrina: non sembra una persona vera"
+ },
+ {
+  "casella": "persona_giorno_30",
+  "file": "img/asmile-001/session_20261202_154400/f006838.png",
+  "gruppo": "persona",
+  "motivo": "forma strana / figura su un pannello o in una vetrina: non sembra una persona vera"
+ },
+ {
+  "casella": "persona_giorno_31",
+  "file": "img/asmile-001/session_20261202_154400/f006870.png",
+  "gruppo": "persona",
+  "motivo": "forma strana / figura su un pannello o in una vetrina: non sembra una persona vera"
+ },
+ {
+  "casella": "persona_giorno_46",
+  "file": "img/asmile-001/session_20261202_154400/f006878.png",
+  "gruppo": "persona",
+  "motivo": "forma strana / figura su un pannello o in una vetrina: non sembra una persona vera"
+ },
+ {
+  "casella": "strisce_giorno_12",
+  "file": "img/asmile-001/session_20261202_154400/f007479.png",
+  "gruppo": "strisce",
+  "motivo": "non sono strisce pedonali (banda alla base di un muro / macchia)"
+ },
+ {
+  "casella": "strisce_giorno_27",
+  "file": "img/asmile-001/session_20261202_154400/f007487.png",
+  "gruppo": "strisce",
+  "motivo": "non sono strisce pedonali (banda alla base di un muro / macchia)"
+ },
+ {
+  "casella": "strisce_giorno_44",
+  "file": "img/asmile-001/session_20261202_154400/f007495.png",
+  "gruppo": "strisce",
+  "motivo": "non sono strisce pedonali (banda alla base di un muro / macchia)"
+ },
+ {
+  "casella": "strisce_giorno_23",
+  "file": "img/asmile-001/session_20261202_154400/f005827.png",
+  "gruppo": "strisce",
+  "motivo": "non sono strisce pedonali (banda alla base di un muro / macchia)"
+ },
+ {
+  "casella": "strisce_giorno_39",
+  "file": "img/asmile-001/session_20261202_154400/f005803.png",
+  "gruppo": "strisce",
+  "motivo": "non sono strisce pedonali (banda alla base di un muro / macchia)"
+ },
+ {
+  "casella": "cartello_stop_sera_0",
+  "file": "img/asmile-001/session_20261203_171330/f007067.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma scura nel buio: potrebbe essere un cartello stop spento, non si legge"
+ },
+ {
+  "casella": "cartello_stop_sera_9",
+  "file": "img/asmile-001/session_20261203_171330/f007075.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma scura nel buio: potrebbe essere un cartello stop spento, non si legge"
+ },
+ {
+  "casella": "cartello_stop_sera_10",
+  "file": "img/asmile-001/session_20261203_171330/f007107.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma scura nel buio: potrebbe essere un cartello stop spento, non si legge"
+ },
+ {
+  "casella": "cartello_stop_sera_11",
+  "file": "img/asmile-001/session_20261203_171330/f007139.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma scura nel buio: potrebbe essere un cartello stop spento, non si legge"
+ },
+ {
+  "casella": "cartello_stop_sera_18",
+  "file": "img/asmile-001/session_20261203_171330/f007083.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma scura nel buio: potrebbe essere un cartello stop spento, non si legge"
+ },
+ {
+  "casella": "cartello_stop_sera_19",
+  "file": "img/asmile-001/session_20261203_171330/f007115.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma scura nel buio: potrebbe essere un cartello stop spento, non si legge"
+ },
+ {
+  "casella": "cartello_stop_sera_26",
+  "file": "img/asmile-001/session_20261203_171330/f007123.png",
+  "gruppo": "cartello_stop",
+  "motivo": "sagoma scura nel buio: potrebbe essere un cartello stop spento, non si legge"
+ },
+ {
+  "casella": "cartello_stop_sera_12",
+  "file": "img/asmile-001/session_20261203_171330/f007640.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_14",
+  "file": "img/asmile-001/session_20261203_171330/f007864.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_15",
+  "file": "img/asmile-001/session_20261203_173452/f000950.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_23",
+  "file": "img/asmile-001/session_20261203_173452/f000990.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_33",
+  "file": "img/asmile-001/session_20261203_173452/f002676.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_35",
+  "file": "img/asmile-001/session_20261203_173452/f000159.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_37",
+  "file": "img/asmile-001/session_20261203_173452/f000255.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_38",
+  "file": "img/asmile-001/session_20261203_173452/f002180.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_39",
+  "file": "img/asmile-001/session_20261203_173452/f002196.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_40",
+  "file": "img/asmile-001/session_20261203_173452/f002324.png",
+  "gruppo": "cartello_stop",
+  "motivo": "macchia chiara / luce / forma non ottagonale: forse un lampione o un'insegna"
+ },
+ {
+  "casella": "cartello_stop_sera_36",
+  "file": "img/asmile-001/session_20261203_173452/f002340.png",
+  "gruppo": "cartello_stop",
+  "motivo": "due mezze sagome divise dal palo: forse il RETRO di un cartello"
+ },
+ {
+  "casella": "linea_stop_sera_0",
+  "file": "img/asmile-001/session_20261203_171330/f007312.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' (anche) la SCRITTA \"STOP\" a terra, non solo la linea trasversale"
+ },
+ {
+  "casella": "linea_stop_sera_3",
+  "file": "img/asmile-001/session_20261203_173452/f001318.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' (anche) la SCRITTA \"STOP\" a terra, non solo la linea trasversale"
+ },
+ {
+  "casella": "linea_stop_sera_8",
+  "file": "img/asmile-001/session_20261203_173452/f001326.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' (anche) la SCRITTA \"STOP\" a terra, non solo la linea trasversale"
+ },
+ {
+  "casella": "linea_stop_sera_13",
+  "file": "img/asmile-001/session_20261203_171330/f007304.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' (anche) la SCRITTA \"STOP\" a terra, non solo la linea trasversale"
+ },
+ {
+  "casella": "linea_stop_sera_17",
+  "file": "img/asmile-001/session_20261203_173452/f001342.png",
+  "gruppo": "linea_stop",
+  "motivo": "e' (anche) la SCRITTA \"STOP\" a terra, non solo la linea trasversale"
+ },
+ {
+  "casella": "persona_sera_16",
+  "file": "img/asmile-001/session_20261203_171330/f007131.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ },
+ {
+  "casella": "persona_sera_18",
+  "file": "img/asmile-001/session_20261203_171330/f007195.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ },
+ {
+  "casella": "persona_sera_19",
+  "file": "img/asmile-001/session_20261203_171330/f007312.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ },
+ {
+  "casella": "persona_sera_20",
+  "file": "img/asmile-001/session_20261203_171330/f007352.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ },
+ {
+  "casella": "persona_sera_21",
+  "file": "img/asmile-001/session_20261203_171330/f007384.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ },
+ {
+  "casella": "persona_sera_23",
+  "file": "img/asmile-001/session_20261203_171330/f007504.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ },
+ {
+  "casella": "persona_sera_24",
+  "file": "img/asmile-001/session_20261203_171330/f007584.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ },
+ {
+  "casella": "persona_sera_34",
+  "file": "img/asmile-001/session_20261203_171330/f008032.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ },
+ {
+  "casella": "persona_sera_47",
+  "file": "img/asmile-001/session_20261203_171330/f008448.png",
+  "gruppo": "persona",
+  "motivo": "macchia sfocata vicino alle luci / rettangolo su un muro: non sembra una persona"
+ }
+]
