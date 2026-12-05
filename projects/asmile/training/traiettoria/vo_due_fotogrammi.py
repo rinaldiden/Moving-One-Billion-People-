@@ -7,7 +7,10 @@ unita' ed epoca (pi/autonomous/montaggio.py epoca_sessione, logger/depth/stereo_
   punti KLT (andata e ritorno) -> matrice essenziale con K rettificata (RANSAC) -> rotazione R -> imbardata = rotazione attorno
   all'asse verticale della camera (pitch di montaggio < 1 grado, trascurato). La rotazione non ha bisogno della distanza: nessuna
   distanza da una camera sola (regola DUE CAMERE: le distanze restano della coppia stereo).
-Il segno (+ = destra) e' fissato UNA volta dal confronto col giroscopio sul giro (scritto nel CSV e nel riassunto).
+SEGNO: yaw_dps del CSV e' la rotazione grezza; imbardata + destra = -yaw_dps (misurato 05/12 su 40 s di 171330, 380-420 s, di sera:
+guadagno -1,00 contro il giroscopio). ESITO di quella prova: errore mediano 6 dps, p90 35 dps (giroscopio ~1 dps), correlazione 0,14:
+fra due fotogrammi a 500 kbps di sera la rotazione (0,1-0,3 gradi) e' sotto il rumore -> la visione a due fotogrammi NON serve per
+l'imbardata; resta solo per stimare il bias su medie lunghe (non fatto). Costo 9,9 ms/coppia su un core del Mac a 640x400.
 Uscita: asmile-loggers/_corridoio_realtime/vo_<sessione>.csv  (t_ms, dt_ms, yaw_dps, n_punti, inlier, peso, ms_calcolo)
 Costo misurato con cv2.setNumThreads(1) (un core): colonna ms_calcolo (rettifica + KLT + essenziale; la decodifica h264 no,
 sul Pi i fotogrammi arrivano gia' grezzi dalla camera).
@@ -73,14 +76,14 @@ class VO:
                     E, m = cv2.findEssentialMat(a, b, self.K, cv2.RANSAC, 0.999, 0.7)
                     if E is not None and E.shape == (3, 3):
                         n_in, Rm, _, _ = cv2.recoverPose(E, a, b, self.K, mask=m)
-                        yaw = math.atan2(Rm[0, 2], Rm[2, 2])         # rotazione attorno all'asse verticale (y in giu')
+                        yaw = math.atan2(Rm[0, 2], Rm[2, 2]) if n_in >= 15 else np.nan   # attorno all'asse verticale (y in giu')
                         out = (yaw, len(a), int(n_in))
         self.prev = img
         self.prev_pts = cv2.goodFeaturesToTrack(img, 250, 0.01, 8, mask=self.mask)
         return out
 
 
-def fai(sess, max_s=0.0):
+def fai(sess, max_s=0.0, da_s=0.0, out=None):
     cv2.setNumThreads(1)
     inv = {r["sessione"]: r for r in csv.DictReader(open(INV))}
     r = inv[sess]; sd = os.path.join(ASM, r["dir"]); vid = os.path.join(ASM, r["video"])
@@ -94,10 +97,12 @@ def fai(sess, max_s=0.0):
         except (TypeError, ValueError):
             break
     vo = VO(ep["calib"]); os.makedirs(OUTD, exist_ok=True)
-    out = os.path.join(OUTD, f"vo_{sess}.csv"); righe = []; t0 = time.time()
+    out = out or os.path.join(OUTD, f"vo_{sess}.csv"); righe = []; t0 = time.time()
     for n, g in enumerate(gray_frames(vid)):
-        if n >= len(tR) or (max_s and (tR[n] - tR[0]) / 1000 > max_s):
+        if n >= len(tR) or (max_s and (tR[n] - tR[0]) / 1000 > da_s + max_s):
             break
+        if (tR[n] - tR[0]) / 1000 < da_s:
+            continue
         c0 = time.perf_counter(); yaw, npt, nin = vo.passo(g); ms = (time.perf_counter() - c0) * 1000
         if n == 0:
             continue
@@ -117,6 +122,7 @@ def fai(sess, max_s=0.0):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--sessione", action="append", required=True); ap.add_argument("--max-s", type=float, default=0.0)
+    ap.add_argument("--da-s", type=float, default=0.0); ap.add_argument("--uscita", default=None)
     a = ap.parse_args()
     for s in a.sessione:
-        fai(s, a.max_s)
+        fai(s, a.max_s, a.da_s, a.uscita)
