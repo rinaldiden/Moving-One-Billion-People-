@@ -26,6 +26,16 @@ ROUND5 (04/12, opzioni; senza opzioni il rigioco e' IDENTICO a quello del commit
   --linea                 VARIANTE regola: frena (STOP) per una linea/cartello di stop visto nel corridoio se d <= spazio di frenata
                           dolce (profilo 'frenata' di oggi) e v > LINEA_V_MIN; dopo esser stati fermi stop_fermo_s la stessa
                           zona si ignora per stop_ignora_s (segnaletica di policy_001.json). Valori da far firmare a Daniele.
+ARANCIONE (05/12, Daniele: "prendi un giro campione e misura Asmile rispetto a me reale con il corridoio arancione"):
+  --arancione             aggiunge il corridoio ARANCIONE = linea Tesla T4 (training/traiettoria/corridoio_due_letture.py, variante
+                          T4 di risultati_linea_tesla.json: tabella encoder sterzo -> curvatura misurata, centro +55 passi, clotoide
+                          dalle due ultime letture, ritorno al dritto L 1,5 m), ricalcolato dai sensori fino all'istante di ogni
+                          fotogramma (solo passato, come a bordo). Tag di default 'arancione'. Per ogni frenata IN PIU' dice cosa
+                          vedeva Asmile (classe, distanza, dentro l'arancione ma fuori dal percorso vero? vicino < 1,5 m? il maestro
+                          SAM 3 + stereo vede qualcosa li'?). Uscita in piu': arancione_<sess>.npz (t_ms, x) per il video.
+  --sessioni a,b,...      sessioni da rigiocare (default le due di prova). Senza rigioco_<sess>.npz di tempo_v5 (es. 114254) il
+                          corridoio v5 manca e quello di bordo si ricostruisce da k_bordo del maestro con L 2,5 m (stessa formula
+                          di tempo_v5.prior_bordo, verificata uguale a x_bordo dei npz entro 1e-6 m).
 """
 import argparse, json, os, sys, time
 import numpy as np
@@ -47,11 +57,93 @@ agisce = lambda x: x[2] in ("STOP", "EMERGENZA") and x[1] > RG.IN_MOTO
 
 def leggi(sess):
     L = [json.loads(l) for l in open(os.path.join(MV, f"{sess}.jsonl"))]
-    rg = np.load(os.path.join(RUN, f"rigioco_{sess}.npz"))
     fot = [x for x in L if x["tipo"] == "fotogramma"]
     xv = np.array([[np.nan if q is None else q for q in f["x_vero"]] for f in fot])
     ev = [x for x in L if x["tipo"] == "frenata" and not x.get("prova")]
+    pr = os.path.join(RUN, f"rigioco_{sess}.npz")
+    if not os.path.exists(pr):                    # niente v5 per questa sessione: bordo da k_bordo (= tempo_v5.prior_bordo, L 2,5 m)
+        xb = np.array([PC.percorso_k(f["k_bordo"], 2.5) for f in fot])
+        return L[0], fot, ev, np.array([f["t_ms"] for f in fot]) / 1000.0, None, xb, xv
+    rg = np.load(pr)
     return L[0], fot, ev, rg["t_ms"] / 1000.0, rg["x"], rg["x_bordo"], xv
+
+
+def registro_di(sess):
+    """file del registro di bordo della sessione (prima riga 'sessione')."""
+    for s, f in PROVA:
+        if s == sess:
+            return f
+    for f in sorted(os.listdir(RG.BORDO)):
+        if f.endswith(".jsonl"):
+            try:
+                if json.loads(open(os.path.join(RG.BORDO, f)).readline()).get("sessione") == sess:
+                    return f
+            except ValueError:
+                pass
+    raise SystemExit(f"registro di bordo di {sess} non trovato")
+
+
+def corridoio_arancione(testa, fot):
+    """x(ZG) del corridoio ARANCIONE (linea Tesla T4) a ogni fotogramma, dai sensori fino all'istante del fotogramma (causale)."""
+    from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, tabella_misurata
+    RIS = json.load(open(os.path.join(ASM, "training", "traiettoria", "risultati_linea_tesla.json")))
+    par = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"].items()})
+    tab, cs = tabella_misurata(); par.update(tabella_passi_k=tab, centro_scostamento_passi=cs)
+    D = PC.prepara(PC.carica(os.path.join(ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", testa["sensori"])))
+    c = CorridoioDueLetture(carica_calib(), params=par); X = np.full((len(fot), len(ZG)), np.nan); j = 0
+    for n, r in enumerate(fot):
+        tf_ = r["t_ms"] / 1000.0
+        while j < len(D["t"]) and D["t"][j] <= tf_:
+            c.update(D["t"][j], D["st"][j], D["cum"][j], D["gz"][j]); j += 1
+        if j:
+            X[n] = c.x_percorso(ZG)
+    return X
+
+
+def dettaglio_in_piu(in_piu, ser, cs, cs_vero, fot, tfot):
+    """per ogni frenata IN PIU': cosa vedeva Asmile (oggetto critico), se sta anche nel percorso VERO, se e' vicino < 1,5 m, se il
+    maestro (SAM 3 + stereo, fotogramma piu' vicino) vede un oggetto li' (entro max(1 m, 30% d) e 1 m di lato)."""
+    import re
+    MOB = {"vulnerabile": ("persona", "bici", "animale"), "veicolo": ("veicolo",)}
+    tcs = np.array([c[0] for c in cs]); out = []
+    for e in in_piu:
+        k = int(np.argmin(np.abs(tcs - e["t"]))) if len(tcs) else None          # e["t"] e' arrotondato a 0,01 s
+        k = k if k is not None and abs(tcs[k] - e["t"]) < 0.02 else None; o = None
+        if k is not None:
+            bl = cs[k][2]; den = [b for b in bl if b.get("zona") == "dentro" or b.get("fonte") == "stop"]
+            m = re.search(r"a (\d+\.\d+) m", e["motivo"] or ""); cat = e.get("categoria")
+            pool = [b for b in (den or bl) if cat not in MOB or b["classe"] in MOB[cat]] or den or bl
+            if pool and m:                 # l'oggetto della regola = quello con la distanza scritta nel motivo
+                o = min(pool, key=lambda b: abs(b["d"] - float(m.group(1))))
+            elif pool:
+                o = min(pool, key=lambda b: b["d"])
+        r = dict(e, classe=o["classe"] if o else None, d=o["d"] if o else None, fonte=o.get("fonte") if o else None,
+                 x=o.get("x") if o else None, zona_arancione=o.get("zona") if o else None)
+        cl, d = r["classe"], r["d"]
+        if o is not None and o.get("x") is not None:
+            # geometria: l'oggetto (x +- larghezza/2) tocca la fascia 1,30 m attorno al percorso VERO alla sua distanza?
+            nv = int(np.argmin(np.abs(tfot - e["t"]))); xv = np.array([np.nan if q is None else q for q in fot[nv]["x_vero"]])
+            z = d + MUSO; w2 = max(0.5 * (o["xr1"] - o["xr0"]), 0.0)
+            if np.isfinite(xv).sum() >= 2 and z <= ZG[np.isfinite(xv)][-1]:
+                xc = float(np.interp(z, ZG[np.isfinite(xv)], xv[np.isfinite(xv)]))
+                r["zona_percorso_vero"] = "dentro" if abs(o["x"] - xc) <= HW + w2 else "fuori"
+                r["scarto_dal_vero_m"] = round(abs(o["x"] - xc) - w2 - HW, 2)
+            else:
+                r["zona_percorso_vero"] = "percorso vero non arriva li'"
+        r["vicino_sotto_1_5m"] = d is not None and d < 1.5
+        con = [n for n in range(len(fot)) if "sam3" in fot[n] and abs(tfot[n] - e["t"]) <= 0.5]
+        n = min(con, key=lambda n: abs(tfot[n] - e["t"])) if con else None
+        m3 = [q for q in (fot[n].get("sam3") or []) if q.get("d") is not None] if n is not None else []
+        if n is None:
+            r["maestro_conferma"] = "maestro senza SAM 3 entro 0,5 s"
+        elif o is not None and o.get("x") is not None and d is not None:
+            ok = [q for q in m3 if abs(q["d"] - (d + MUSO)) <= max(1.0, 0.3 * d) and abs(q["x"] - o["x"]) <= 1.0]
+            r["maestro_conferma"] = f"{ok[0]['nome']} a {ok[0]['d']} m" if ok else "nessun oggetto del maestro li'"
+        else:
+            r["maestro_conferma"] = None
+        r["maestro_vede_entro_15m"] = sorted(f"{q['nome']} {q['d']} m x {q['x']}" for q in m3 if q["d"] <= 15)[:4]
+        out.append(r)
+    return out
 
 
 def corridoio_a(t, tf, X):
@@ -146,7 +238,7 @@ def catena_bordo(sess, testa, fot, corridoi, seg_path=None, lr=False):
     voglio = {r["frame"]: n for n, r in enumerate(fot)}
     cw, ch, y0 = CROP; x0 = (1280 - cw) // 2
     gR = M.gray_frames(sd + "_right.h264"); gL = M.gray_frames(sd + "_left.h264"); jL, Lf = -1, None
-    out = {k: [None] * len(fot) for k in corridoi}; viste = [None] * len(fot); cls_small = np.zeros((len(fot), 144, 256), np.uint8)
+    out = {k: [None] * len(fot) for k in corridoi}; viste = {k: [None] * len(fot) for k in corridoi}; cls_small = np.zeros((len(fot), 144, 256), np.uint8)
     for i, g in enumerate(gR):
         if i > max(voglio):
             break
@@ -173,8 +265,7 @@ def catena_bordo(sess, testa, fot, corridoi, seg_path=None, lr=False):
                        x=round(0.5 * (o["xs0"] + o["xs1"]), 2)) for o in ogg.misura(classi, Z, cv_)]
             bl += stop_dalle_maschere(classi, Z, cv_, ogg, cl_nomi["linea di stop a terra"], cl_nomi["cartello stop"], MUSO)
             out[k][n] = (r["t_ms"] / 1000.0, r["v"], bl, "campione")
-            if k == "v5":
-                viste[n] = bl
+            viste[k][n] = bl
     gR.close(); gL.close()
     return {k: [c for c in v if c is not None] for k, v in out.items()}, viste, cls_small
 
@@ -273,8 +364,12 @@ def cosa_cera(ser, t):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--senza-stereo", action="store_true")
     ap.add_argument("--seg", default=None); ap.add_argument("--tag", default=""); ap.add_argument("--lr", action="store_true")
-    ap.add_argument("--linea", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--linea", action="store_true"); ap.add_argument("--arancione", action="store_true")
+    ap.add_argument("--sessioni", default=None, help="sessioni separate da virgola (default: le due di prova)"); a = ap.parse_args()
+    if a.arancione and not a.tag:
+        a.tag = "arancione"
     suf = f"_{a.tag}" if a.tag else ""
+    sessioni = PROVA if not a.sessioni else [(x, registro_di(x)) for x in a.sessioni.split(",")]
     out_json = OUT[:-5] + suf + ".json"
     trio = RG.carica_policy(ASM); t0 = time.time()
     ris = dict(_nota="Corridoio di Asmile v5 (video) + regole di oggi, rigiocati sulle sessioni di PROVA (mai viste in allenamento). "
@@ -282,17 +377,28 @@ def main():
                      "'vero' = oracolo col percorso poi fatto da Daniele (non realizzabile, e' il massimo). Una frenata vera PERSA e' peggio "
                      "di tante frenate in piu'.", fonti={}, pericolosi=[])
     tot = {}
-    for sess, freg in PROVA:
+    for sess, freg in sessioni:
         testa, fot, ev, tf, Xv5, Xb, Xvero = leggi(sess); t0v = testa["t0_ms"] / 1000; minuti = len(fot) * 0.2 / 60
-        serie = {}
-        for nome, Xc in (("bordo", None), ("v5", Xv5), ("vero", Xvero)):
+        serie = {}; nomi = ["bordo"] + (["v5"] if Xv5 is not None else []) + (["arancione"] if a.arancione else []) + ["vero"]
+        Xara = None
+        if a.arancione:
+            Xara = corridoio_arancione(testa, fot)
+            np.savez_compressed(os.path.join(RUN, f"arancione_{sess}.npz"), t_ms=np.array([r["t_ms"] for r in fot]), x=Xara)
+        XC = {"bordo": None, "v5": Xv5, "arancione": Xara, "vero": Xvero}
+        for nome in nomi:
+            Xc = XC[nome]
             if Xc is None:
                 cs = RG.campioni(os.path.join(RG.BORDO, freg)); vec = 0
             else:
                 cs, vec = campioni_registro(freg, tf, Xb, Xc)
             serie[("registro", nome)] = (RG.gira(cs, trio), vec, cs)
         if not a.senza_stereo:
-            cor = {"bordo": list(Xb), "v5": list(Xv5), "vero": [x if np.isfinite(x).sum() >= 2 else None for x in Xvero]}
+            cor = {"bordo": list(Xb)}
+            if Xv5 is not None:
+                cor["v5"] = list(Xv5)
+            if Xara is not None:
+                cor["arancione"] = list(Xara)
+            cor["vero"] = [x if np.isfinite(x).sum() >= 2 else None for x in Xvero]
             st, viste, cls_small = catena_bordo(sess, testa, fot, cor, a.seg, a.lr)
             for nome, cs in st.items():
                 serie[("bordo_asmile", nome)] = (gira_completo(cs, trio, a.linea), 0, cs)
@@ -300,31 +406,46 @@ def main():
             ris.setdefault("frenate_catena_di_bordo", [])
             for x in ev:
                 w = [r for r in fot if x["t_ms"] / 1000 - 2 <= r["t_ms"] / 1000 <= x["t_ms"] / 1000]
-                dg = diagnosi(x, serie[("bordo_asmile", "v5")][0], st["v5"], w)
                 dgb = diagnosi(x, serie[("bordo_asmile", "bordo")][0], st["bordo"], w)
-                ris["frenate_catena_di_bordo"].append(dict(sessione=sess, video=f"{int(x['t_video_s'] // 60):02d}:{x['t_video_s'] % 60:04.1f}",
-                                                         v0_kmh=x["v0_kmh"], causa_maestro=x["causa"], causa_da=x["causa_da"],
-                                                         presa_v5=dg["presa"], presa_corridoio_bordo=dgb["presa"], diagnosi=dg["diagnosi"],
-                                                         asmile_vedeva=dg["asmile_vedeva"], stati=dg["stati"]))
+                dg = diagnosi(x, serie[("bordo_asmile", "v5")][0], st["v5"], w) if "v5" in st else None
+                rec = dict(sessione=sess, video=f"{int(x['t_video_s'] // 60):02d}:{x['t_video_s'] % 60:04.1f}",
+                           v0_kmh=x["v0_kmh"], causa_maestro=x["causa"], causa_da=x["causa_da"],
+                           presa_v5=dg["presa"] if dg else None, presa_corridoio_bordo=dgb["presa"], diagnosi=(dg or dgb)["diagnosi"],
+                           asmile_vedeva=(dg or dgb)["asmile_vedeva"], stati=(dg or dgb)["stati"])
+                if a.arancione:
+                    dga = diagnosi(x, serie[("bordo_asmile", "arancione")][0], st["arancione"], w)
+                    dgv = diagnosi(x, serie[("bordo_asmile", "vero")][0], st["vero"], w)
+                    rec.update(presa_arancione=dga["presa"], presa_vero=dgv["presa"], diagnosi_arancione=dga["diagnosi"],
+                               asmile_vedeva_arancione=dga["asmile_vedeva"], diagnosi_bordo=dgb["diagnosi"])
+                ris["frenate_catena_di_bordo"].append(rec)
         for (fonte, nome), (ser, vec, cs) in serie.items():
             m, prese, in_piu = misura(ser, ev, tf, t0v, minuti)
             m["campioni"] = len(cs); m["campioni_senza_v5_recente"] = vec; m["minuti_in_moto"] = round(minuti, 1)
+            if a.arancione and fonte == "bordo_asmile" and nome != "vero":
+                in_piu = dettaglio_in_piu(in_piu, ser, cs, serie[("bordo_asmile", "vero")][2], fot, np.array([r["t_ms"] for r in fot]) / 1000.0)
             ris["fonti"].setdefault(fonte, {}).setdefault(nome, {})[sess] = dict(m, frenate_in_piu=in_piu)
             serie[(fonte, nome)] = (ser, vec, cs, prese)
         for fonte in sorted({k[0] for k in serie}):
-            pb = serie[(fonte, "bordo")][3]; pv = serie[(fonte, "v5")][3]
-            for x in ev:
-                if pb[x["t_ms"]] and not pv[x["t_ms"]]:
-                    ris["pericolosi"].append(dict(fonte=fonte, sessione=sess, video=f"{int(x['t_video_s'] // 60):02d}:{x['t_video_s'] % 60:04.1f}",
-                                                  v0_kmh=x["v0_kmh"], causa_maestro=x["causa"], causa_da=x["causa_da"],
-                                                  fonti_perche=x["fonti"], bordo_faceva=cosa_cera(serie[(fonte, "bordo")][0], x["t_ms"] / 1000)))
-            for nome in ("bordo", "v5", "vero"):
+            pb = serie[(fonte, "bordo")][3]
+            for cn in [q for q in ("v5", "arancione") if q in nomi]:
+                pv = serie[(fonte, cn)][3]
+                for x in ev:
+                    if pb[x["t_ms"]] and not pv[x["t_ms"]]:
+                        pe = dict(fonte=fonte, sessione=sess, video=f"{int(x['t_video_s'] // 60):02d}:{x['t_video_s'] % 60:04.1f}",
+                                  v0_kmh=x["v0_kmh"], causa_maestro=x["causa"], causa_da=x["causa_da"],
+                                  fonti_perche=x.get("fonti"), bordo_faceva=cosa_cera(serie[(fonte, "bordo")][0], x["t_ms"] / 1000))
+                        if a.arancione:
+                            pe["corridoio"] = cn
+                        ris["pericolosi"].append(pe)
+            for nome in nomi:
                 tot.setdefault((fonte, nome), []).append(ris["fonti"][fonte][nome][sess])
         # per il video: stati della policy (bordo e v5) nel tempo, fonte registro e stereo
         vid = {f"{fo}_{no}": [(round(x[0], 3), x[2], x[1], x[4], x[5]) + (tuple(x[6:8]) if len(x) > 6 else (None, None)) for x in serie[(fo, no)][0]]
-               for (fo, no) in serie if no in ("bordo", "v5")}
+               for (fo, no) in serie if no in ("bordo", "v5", "arancione")}
         if not a.senza_stereo:
-            vid["viste_v5"] = viste
+            for no in ("v5", "arancione"):
+                if no in viste:
+                    vid[f"viste_{no}"] = viste[no]
         json.dump(dict(sessione=sess, serie=vid, frenate=[dict(t=x["t_ms"] / 1000, video_s=x["t_video_s"], causa=x["causa"],
                                                                prese={f"{fo}_{no}": bool(serie[(fo, no)][3][x["t_ms"]]) for (fo, no) in serie})
                                                           for x in ev]),
@@ -333,9 +454,13 @@ def main():
     for (fonte, nome), lst in tot.items():
         s = {k: sum(x[k] for x in lst) for k in ("frenate_daniele", "prese", "episodi_in_moto", "emergenze", "in_piu", "campioni", "campioni_senza_v5_recente")}
         s["minuti_in_moto"] = round(sum(x["minuti_in_moto"] for x in lst), 1); s["in_piu_al_minuto"] = round(s["in_piu"] / s["minuti_in_moto"], 2)
+        if a.arancione or a.sessioni:
+            s["sessioni"] = len(lst)
         ris["totale"].setdefault(fonte, {})[nome] = s
     ris["minuti_mac"] = round((time.time() - t0) / 60, 1)
     ris["opzioni"] = dict(seg=a.seg or SEG_INT8, tag=a.tag, lr=a.lr, linea=a.linea)
+    if a.arancione or a.sessioni:
+        ris["opzioni"].update(arancione=a.arancione, sessioni=[x for x, _ in sessioni])
     json.dump(ris, open(out_json, "w"), indent=1, ensure_ascii=False)
     print(json.dumps(dict(totale=ris["totale"], pericolosi=ris["pericolosi"]), indent=1, ensure_ascii=False))
 
