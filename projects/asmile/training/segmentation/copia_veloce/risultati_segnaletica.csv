@@ -1,0 +1,36 @@
+strada,variante,classe,quando,richiamo_entro15,n_entro15,falsi_per_img,come_segno_entro15,ms_in_piu_mac,altre_classi,nota
+0_riferimento,Asmile in uso (c1),cartello_stop,giorno,0.22,18,0.006,0.72,0,=,
+0_riferimento,Asmile in uso (c1),cartello_stop,sera,0.00,15,0.024,0.60,0,=,
+2_classificatore_pezzi,c1 + classificatore cartelli v1 (nostri),cartello_stop,giorno,0.67,18,0.049,0.72,1.4,= (rietichetta solo 11/12),
+2_classificatore_pezzi,c1 + classificatore cartelli v1 (nostri),cartello_stop,sera,0.40,15,0.116,0.60,1.4,=,
+2_classificatore_pezzi,c1 + classificatore v1 + stop COCO,cartello_stop,giorno,0.61,18,0.093,0.72,1.4,=,
+2_classificatore_pezzi,c1 + classificatore v1 + stop COCO,cartello_stop,sera,0.53,15,0.267,0.60,1.4,=,
+2_classificatore_pezzi,c1 + classificatore v2 (nostri + negativi della copia),cartello_stop,giorno,0.61,18,0.004,0.72,1.4,=,falsi quasi zero
+2_classificatore_pezzi,c1 + classificatore v2 (nostri + negativi della copia),cartello_stop,sera,0.13,15,0.027,0.60,1.4,=,
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v1,cartello_stop,giorno,0.83,18,0.069,0.94,1.4,marciapiede/cordolo -0.012 fisso; falsi persona 0.52->0.65,migliore di giorno con falsi <= 0.1 (Wilson 0.61-0.94)
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v1,cartello_stop,sera,0.40,15,0.125,0.60,1.4,idem,
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v1 + stop COCO,cartello_stop,giorno,0.89,18,0.133,0.94,1.4,idem,richiamo piu' alto ma falsi > 0.1
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v1 + stop COCO,cartello_stop,sera,0.60,15,0.280,0.60,1.4,idem,
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v2 + stop COCO,cartello_stop,giorno,0.78,18,0.082,0.94,1.4,idem,
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v2 + stop COCO,cartello_stop,sera,0.53,15,0.260,0.60,1.4,idem,
+3_dati_copia,copia c2_stop_neg (solo segmentazione),cartello_stop,giorno,0.72,18,0.093,0.94,0,idem,
+3_dati_copia,copia c2_stop_neg (solo segmentazione),cartello_stop,sera,0.33,15,0.200,0.60,0,idem,
+3_dati_copia,copia e_tutto (internet+incolla),cartello_stop,giorno,0.89,18,0.491,0.89,0,linee/frecce a terra crollano; falsi persona 1.6,
+0_riferimento,Asmile in uso (c1) per fotogramma vs controllo a occhio (toll. 3 m),linea_stop,giorno,0.875,8,0.055,,0,=,8 fotogrammi di UNA sola linea vera; con toll. 1 m 0.75
+0_riferimento,Asmile in uso (c1) per fotogramma vs controllo a occhio (toll. 3 m),linea_stop,sera,1.00,3,0.119,,0,=,3 fotogrammi di UNA linea (di sbieco); con toll. 1 m 0.33
+3_dati_copia,copia c_incolla (linee finte incollate),linea_stop,giorno,0.875,8,0.976,,0,,falsi x18
+1_risoluzione,c1 + linea di stop dalla vista dall'alto hr (barre orizzontali),linea_stop,giorno,0.625,8,0.151,,2.3,=,peggio di c1
+1_risoluzione,c1 + linea di stop dalla vista dall'alto hr (barre orizzontali),linea_stop,sera,1.00,3,0.260,,2.3,=,
+2_classificatore_pezzi,c1 + classificatore pezzi a terra,linea_stop,giorno,0.18,11,0.011,1.00,3.2,=,misurato sulle maschere SAM 3 (poi trovate sbagliate)
+0_riferimento,Asmile in uso (c1),strisce,giorno,0.61,263,0.416,0.71,0,=,
+0_riferimento,Asmile in uso (c1),strisce,sera,0.54,425,0.559,0.72,0,=,
+0_riferimento,Asmile in uso (c1),linee_terra,giorno,0.38,349,0.846,0.66,0,=,
+0_riferimento,Asmile in uso (c1),linee_terra,sera,0.61,549,1.924,0.71,0,=,
+0_riferimento,Asmile in uso (c1),freccia_terra,giorno,0.71,163,0.741,0.94,0,=,
+0_riferimento,Asmile in uso (c1),freccia_terra,sera,0.33,193,0.526,0.93,0,=,
+0_riferimento,Asmile in uso (c1),cartello_altro,giorno,0.75,64,0.488,0.75,0,=,tipo del cartello (precedenza/divieti) non distinto: nessuna classe
+0_riferimento,Asmile in uso (c1),cartello_altro,sera,0.52,101,0.872,0.52,0,=,
+0_riferimento,Asmile in uso (c1),semaforo,giorno,0.52,25,0.379,0.52,0,=,
+0_riferimento,Asmile in uso (c1),semaforo,sera,0.10,30,0.419,0.10,0,=,
+0_riferimento,Asmile in uso (c1),persona,giorno,0.84,231,0.516,0.84,0,=,
+0_riferimento,Asmile in uso (c1),persona,sera,0.81,197,0.522,0.81,0,=,
