@@ -42,7 +42,7 @@ C1 = os.path.join(PI, "runs", "ddrnet23slim_r4_512x288_c1_guaina", "migliore.pt"
 DS = os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")
 CL = json.load(open(os.path.join(MP, "classi_pi.json")))["classi"]; NC = len(CL)
 ID = {c["chiave"]: c["id"] for c in CL}
-BERSAGLIO = sorted({i for v in TV.GRUPPI.values() for i in v})
+BERSAGLIO = sorted({i for v in TV.GRUPPI_BASE.values() for i in v})
 TERRA = [ID[k] for k in ("cose:road marking", "cose:stop line", "cose:arrow road marking", "sfondo:strada", "sfondo:strisce",
                          "sfondo:marciapiede", "sfondo:cordolo", "sfondo:tombino", "sfondo:linee_stradali")]
 NUOVI = ("session_20261202_144304", "session_20261202_154213")

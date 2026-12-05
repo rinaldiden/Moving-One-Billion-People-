@@ -1,0 +1,299 @@
+{
+ "regola": "controllo a occhio 05/12 pomeriggio sul fotogramma e sulla VISTA DALL'ALTO (segnaletica_post.mappe_bev, 5 cm/cella): tutte le maschere SAM 3 'linea di stop' del test vero. vera = c'e' davvero una linea di arresto, z_m = distanza a occhio dalla vista dall'alto, obliqua = la bici arriva di sbieco. Le altre maschere 'linea di stop' sono strisce pedonali (quasi tutte), un attraversamento ciclabile o macchie: diventano 'ignora' per la linea di stop (scarti.json).",
+ "fotogrammi": {
+  "img/asmile-001/session_20261202_154400/f005390.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f000577.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f003078.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f005366.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f005398.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f000617.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f005374.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f005406.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f000625.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f005382.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261202_154400/f005454.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_114254/f004569.png": {
+   "vera": true,
+   "z_m": 11,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  },
+  "img/asmile-001/session_20261203_114254/f004601.png": {
+   "vera": true,
+   "z_m": 6,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  },
+  "img/asmile-001/session_20261203_114254/f005485.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_114254/f004553.png": {
+   "vera": true,
+   "z_m": 12.5,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  },
+  "img/asmile-001/session_20261203_114254/f004593.png": {
+   "vera": true,
+   "z_m": 6.5,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  },
+  "img/asmile-001/session_20261203_114254/f004561.png": {
+   "vera": true,
+   "z_m": 15.5,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  },
+  "img/asmile-001/session_20261203_114254/f004577.png": {
+   "vera": true,
+   "z_m": 11,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  },
+  "img/asmile-001/session_20261203_114254/f004585.png": {
+   "vera": true,
+   "z_m": 10,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  },
+  "img/asmile-001/session_20261203_114254/f005469.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_171330/f007312.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001014.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001046.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001318.png": {
+   "vera": true,
+   "z_m": 8,
+   "obliqua": true,
+   "scritta_STOP": true,
+   "luogo": "incrocio di sera con scritta STOP e linea di sbieco (173452)"
+  },
+  "img/asmile-001/session_20261203_173452/f001472.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_171330/f007448.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_171330/f007992.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001022.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001326.png": {
+   "vera": true,
+   "z_m": 8,
+   "obliqua": true,
+   "scritta_STOP": true,
+   "luogo": "incrocio di sera con scritta STOP e linea di sbieco (173452)"
+  },
+  "img/asmile-001/session_20261203_173452/f001480.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_171330/f007456.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_171330/f007968.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001030.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_171330/f007304.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_171330/f007848.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_171330/f007976.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001038.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001342.png": {
+   "vera": true,
+   "z_m": 6,
+   "obliqua": true,
+   "scritta_STOP": true,
+   "luogo": "incrocio di sera con scritta STOP e linea di sbieco (173452)"
+  },
+  "img/asmile-001/session_20261203_171330/f007440.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_173452/f001006.png": {
+   "vera": false,
+   "z_m": null,
+   "obliqua": false,
+   "scritta_STOP": false,
+   "luogo": null
+  },
+  "img/asmile-001/session_20261203_114254/f004542.png": {
+   "vera": true,
+   "z_m": 13.5,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  },
+  "img/asmile-001/session_20261203_114254/f004548.png": {
+   "vera": true,
+   "z_m": 13.5,
+   "obliqua": false,
+   "scritta_STOP": true,
+   "luogo": "via con la scritta STOP davanti all'arco (114254)"
+  }
+ }
+}
