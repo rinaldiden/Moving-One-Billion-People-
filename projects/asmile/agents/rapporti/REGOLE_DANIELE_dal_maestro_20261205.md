@@ -49,6 +49,98 @@ Fonti (tutte sul Mac / nel repo):
 | S9 | Secondo canale di emergenza: software nostro, doppia ridondanza sull'attuazione (non le leve di chi pedala) | 30/11 |
 | S10 | Corridoio sempre pronto, proiettato dove va la bici (sterzo + velocità + visione), largo 1,30 m | 13/11 + 04/12 |
 
+
+## 1c. LIVELLO REGOLE DETERMINISTICO dalle 22 correzioni (05/12 pomeriggio) — PROPOSTA, NON a bordo
+
+Codice (copia in training/, pi/ NON toccato): `training/virtuale/regole_asmile.py` (due funzioni pure: `filtra(oggetto, stato)` e `decidi(stato)` -> azione + id della regola), `training/virtuale/tracce_asmile.py` (tracce con modello di moto), `training/virtuale/asmile_nuovo.py` (oggetti ricchi, linea trasversale, varco, rigioco, misure), `training/traiettoria/corridoio_curva.py` (corridoio nuovo). Azioni: niente < allerta < sterzo_correzione < rallenta < frena_dolce < stop_linea < emergenza; vince la piu' grave, a parita' quella che viene prima in tabella; lo sterzo si somma a rallenta/frena_dolce. Tempo: mediana 6-7 us, p99 21-26 us per chiamata (Python sul Mac, tre giri); sul Pi NON VERIFICATO.
+
+| id | condizione (misurabile) | azione | fonte |
+|---|---|---|---|
+| F1 | cima dell'oggetto <= 0,30 m dal piano strada e classe non grande nota | non e' ostacolo | R1, #3, #7, #9, #13 |
+| F2 | vetro/vetrina piu' piccolo di 1 m x 1 m (vetro a terra, riflesso) | non e' ostacolo | #7, #13, #19 |
+| F3 | (sotto 3 m) largo fisico (pixel x distanza stereo / f) sotto il minimo della classe (persona 0,12 m, veicolo 0,30 m: anche visto di sbieco o a meta') | falso (distanza sbagliata) | #16, #17, #21 |
+| F4 | (sotto 4 m) occlusione impossibile: sotto l'oggetto si vede strada piu' lontana di 1,6 x la sua distanza stereo + 0,5 m | falso (stereo vicino finto: luci, vetri) | #12, #13, #16, #17, #19, #21 |
+| F5 | oggetto a < 1,5 m in moto (> 0,5 m/s) che non arriva da una traccia piu' lontana ne' da un lato | falso vicino | #16, #17, #21 |
+| F6 | < 1 m davanti, sospeso (non tocca il fondo immagine), in moto | guaina/manubrio | R10 |
+| F7 | animale largo > 1,6 m, o attaccato a un muro (>= 30% del contorno) e fermo | falso (muretto) | #20 |
+| F8 | (sotto 5 m) persona con la cima sotto 0,8 m dal piano strada e non tagliata dal fondo immagine | falso (persona a terra) | #16 |
+| F10 | traccia con meno di 2 misure coerenti in 0,3 s | al massimo allerta | S1, #17 |
+| E1 | oggetto confermato (3 misure, 0,4 s, e al centro del corridoio negli ultimi 3 fotogrammi) nella sagoma, non scansabile, e la frenata dolce non basta (decel necessaria > 1,6 m/s2 con latenza 1,2 s); un MURO solo se resta >= 1 s, non in curva e lo sterzo non gira via | EMERGENZA | S1, S2, S5, R9 |
+| E2 | dopo una curva (|k| >= 0,12 negli ultimi 2 s) lo sterzo e' dritto e un muro resta al CENTRO del corridoio da >= 1 s, la frenata dolce non basta | EMERGENZA (dritti contro il muro a meta' curva) | #6 |
+| B3 | muro al centro ma si sta curvando (curvatura encoder >= 0,05 1/m o encoder che ruota >= 5 gradi/s): il muro davanti e' la curva | allerta (+ sterzo), niente freno, mai emergenza | #5, #6, #14 (frenata dolce in #14: DA DECIDERE) |
+| L1 | linea di STOP / scritta STOP / riga bianca larga trasversale alla via, vista in 2 degli ultimi 3 fotogrammi, decel necessaria >= 0,68 | stop_linea con decel = necessaria (0,68-1,6), fino a fermi | R8, #12, #22, regola stop di Daniele |
+| V1 | varco confermato < 1,10 m | frena_dolce fino a fermi prima del varco | C3 |
+| P1 | persona/bici/animale nel corridoio (al centro, o sul bordo senza posto per scansarla dall'altra parte, o gia' in frenata per lei e ancora dentro), che non va come noi, decel necessaria per restare a 3 m >= 0,68 (o TTC <= 1,5 s) | frena_dolce presto (decel di Daniele) | R3, R9, #21 |
+| P2 | veicolo (anche fermo: si resta a 3 m) al CENTRO del corridoio che non va come noi, decel necessaria per restare a 3 m >= 0,68 (o TTC <= 1,3 s) | frena_dolce | R3, R9, C2 |
+| P3 | chi ci precede va come noi o si allontana ma e' sotto max(2 m, 1 s) | frena_dolce | R3 rete |
+| P4 | persona/veicolo FUORI dal corridoio che ci entra (vx >= 0,4 m/s verso di noi, seguito 0,6 s) prima che ci passiamo (< 2 s) | frena_dolce | C6, #18 |
+| O1 | ostacolo fermo al CENTRO del corridoio (non in curva coerente), decel necessaria per fermarsi a 1 m >= 0,68; se e' un MURO solo se resta >= 1 s ed e' dentro lo spazio di frenata dolce | frena_dolce | R9, S2, #4 |
+| V2 | varco 1,10-3,0 m e piu' veloci di Daniele in quel varco (sotto 1,30 m: 9,3 km/h; sopra: la velocita' che Daniele supera solo 1 volta su 4) | rallenta + centra con lo sterzo | C3, #9, #15, #19, stretto |
+| P5 | persona/bici FUORI dal corridoio ma a meno di 0,30 m dal bordo, che si avvicina, entro lo spazio di frenata | rallenta | R9 (giro sera 09:20) |
+| C1 | curva: v > sqrt(1,31 / |k|) | rallenta | curve di Daniele (a_lat p90 1,31) |
+| S7 | v > 15 km/h | rallenta | S7 |
+| B1 | oggetto (anche muro, veicolo fermo, palo) sul BORDO: entra < 0,45 m da un lato e dall'altro lato c'e' spazio | sterzo_correzione dal lato libero (+ rallenta se varco < 1,6 m) | R5, R6, #2, #10, #11, #13, #15, #17 |
+| B4 | ostacolo FERMO al centro (anche auto parcheggiata) ad almeno 4 m e a lato c'e' posto per tutto il corridoio spostandosi <= 1 m | sterzo verso il passaggio (+ rallenta a 9 km/h se non e' un muro ed e' entro 1,5 x spazio di frenata), non frena | R6, #9, #10, #15, #17 |
+| B2 | in curva coerente (|k| >= 0,12) muro/oggetto fermo nel corridoio ma non al centro | sterzo_correzione, niente freno | #6, #14 |
+| S8 | margine laterale dal muro sotto 0,30 + 0,05 v | sterzo_correzione via dal muro | S8 |
+| A1 | oggetto confermato nel corridoio, lontano (oltre 1,5 x spazio di frenata) o senza direzione netta contro | allerta | R7, #4, #8 |
+| A2 | persona/veicolo a lato, fuori dal corridoio, entro 1 m dal bordo | allerta (tenuto d'occhio) | C6, #13, #18 |
+
+Numeri principali (in `regole_asmile.P`, ognuno con la fonte nel codice): a terra = cima <= 0,30 m; frenata: latenza 1,2 s (0,3 s se si sta gia' frenando), inizio quando la decel necessaria arriva a 0,68 m/s2, picco 1,6 (oltre = emergenza 2,5); persone e veicoli fermi a 3 m, ostacoli a 1 m; STOP: fermi 0,5 m prima della linea (NON VERIFICATO: Daniele si ferma oltre), latenza 0,6 s, linea vista 2 volte su 3 e poi portata avanti con l'odometro quando esce dal basso dell'immagine; sul bordo = entra < 0,45 m; correzione di sterzo = quanto entra + 0,10 m, max 0,5 m (passaggio di lato B4 fino a 1 m); un'auto e' ferma finche' il suo moto non e' confermato per 2 s; velocita' propria solo da traccia >= 1 s ridotta di 2 sigma; curva = |k| >= 0,12 1/m; si sta curvando = |k| >= 0,05 o encoder >= 5 gradi/s.
+
+### Rigioco (catena di bordo, stessa segmentazione e stereo; PRIMA = policy di oggi col corridoio arancione)
+
+| giro | Daniele prese | frenate di Asmile in moto | emergenze | in piu' | in piu'/min |
+|---|---|---|---|---|---|
+| 114254 PRIMA | 4/8 | 31 | 29 | 25 | 6.02 |
+| 114254 DOPO | 5/8 | 18 | 3 | 9 | 2.17 |
+| 171330 PRIMA | 7/11 | 20 | 19 | 15 | 3.91 |
+| 171330 DOPO | 5/11 | 37 | 2 | 31 | 8.09 |
+| 173452 PRIMA | 11/12 | 41 | 39 | 33 | 6.11 |
+| 173452 DOPO | 8/12 | 37 | 2 | 25 | 4.63 |
+| TRE GIRI PRIMA | 22/31 | 92 | 87 | 73 | 5.45 |
+| TRE GIRI DOPO | 18/31 | 92 | 7 | 65 | 4.85 |
+
+- 114254 (il giro delle correzioni): emergenze 29 -> 3, frenate in piu' 25 -> 9, frenate di Daniele prese 4 -> 5 su 8; 19 correzioni su 22 OK (vedi correzioni_daniele_114254/README.md). Prese 'per il motivo giusto': 05:05.7 STOP (L1), 06:01.4 veicolo (P2), 04:45.6 stretto (B4 rallenta); 06:39.8 (stop non visto) e 08:07.8 (stop non visto) sono prese per un altro motivo (P4 veicolo, C1 curva).
+- GIRI DELLA SERA (171330 + 173452, mai guardati da Daniele): emergenze 58 -> 4, ma frenate di Daniele prese 18 -> 13 su 23 e frenate in piu' 48 -> 56. **Frenate vere PERSE** rispetto a prima: 171330 07:13.0 (stretto, 15 km/h), 09:20.6 (persona sul marciapiede a 0,2-0,5 m dal corridoio), 173452 00:21.7 (stop: linea mai vista), 03:38.5 (veicolo a lato: visto solo come pezzi), 04:46.8 (persone/bici a lato a 9-11 m). Prima 4 di queste 5 erano 'prese' per motivi sbagliati (emergenza tenuta da prima, veicolo finto a 0,57 m), ma per Daniele una frenata vera persa e' peggio di tante in piu': segnalato. Le frenate in piu' della sera vengono da L1 (11: linee di stop della segmentazione dove Daniele non si ferma, da guardare), P4/P5 (persone e auto a lato), O1, S7 (sopra 15 km/h, regola di Daniele).
+- CONTRO L'ADATTAMENTO: i numeri sono generali (fonti nel codice) ma alcune soglie le ho scelte guardando 114254 E i giri della sera (P5 0,30 m fra #18 e la sera 09:20; F3/F4/F8 solo vicino perche' sulla sera toglievano persone vere lontane). I giri della sera NON sono quindi piu' del tutto 'mai visti' per queste soglie: serve un quarto giro nuovo per una prova pulita.
+
+### Corridoio nuovo (correzioni 4, 5, 6, 7, 11)
+
+Griglia S_diretto x K_soglia x L_curva x uscita sui file di train (26386 campioni). T4 (oggi): 5 m 14.6 cm, 10 m 49.8 cm (mediana). Migliore: soglia curva |k| >= 0,12, L 3 m in curva, uscita ferma a zero: 5 m 14.3 cm, 10 m 49.2 cm = guadagno PICCOLO. 'Primi metri diretti sull'encoder' (3 m) MISURATO PEGGIO ovunque (dritto 5 m 8,5 -> 11,5 cm; uscita 38 -> 66 cm): lo sterzo istantaneo contiene i raddrizzamenti. Sui tre giri:
+
+| giro | corridoio | 5 m | 10 m | meta' curva 10 m | uscita 10 m | entrata 10 m |
+|---|---|---|---|---|---|---|
+| 114254 | bordo_oggi | 12.4 | 40.9 | 63.1 | 140.3 | 360.5 |
+| 114254 | ARANCIONE_T4 | 12.3 | 43.3 | 55.7 | 125.0 | 363.1 |
+| 114254 | NUOVO | 11.6 | 41.6 | 55.7 | 130.8 | 363.1 |
+| 171330 | bordo_oggi | 11.6 | 44.5 | 210.7 | 109.6 | 316.9 |
+| 171330 | ARANCIONE_T4 | 11.7 | 44.8 | 216.8 | 135.6 | 315.1 |
+| 171330 | NUOVO | 11.2 | 43.8 | 206.3 | 112.8 | 353.5 |
+| 173452 | bordo_oggi | 13.2 | 39.5 | 193.4 | 151.3 | 280.7 |
+| 173452 | ARANCIONE_T4 | 13.7 | 40.1 | 169.1 | 146.5 | 265.6 |
+| 173452 | NUOVO | 13.3 | 39.6 | 169.1 | 151.9 | 269.1 |
+
+(cm, mediana dell'errore laterale contro il percorso poi fatto). Rigioco delle regole con corridoio T4 invece del nuovo: prese 17/31 (nuovo 18), frenate in piu' 62 (nuovo 65), emergenze 6 (nuovo 7), correzioni OK 19 su 22 in entrambi: il corridoio da solo cambia poco; quello che ha tolto le emergenze in curva sono le regole B2/B3/E2. Geometria del corridoio sull'immagine (#11): al 04:46.5 corridoio e percorso vero passano a DESTRA del paletto, che resta appena fuori dal bordo sinistro; piano strada del montaggio contro stereo sulla strada: rapporto 0,99-1,06 fra 3 e 6 m (171330: entro il 2%): la proiezione e' coerente.
+
+### Tracce e falsi vicini (correzioni 16, 17, 21)
+
+- 114254: oggetti dentro il corridoio a < 1,5 m 490, tolti 455 ({'F3': 394, 'F4': 60, 'F10': 1}); persone/veicoli/bici/animali tolti dai filtri 636, di cui 98 che il maestro (SAM 3) vede li' (tutti sotto 5 m: pezzi vicini di auto/persone vere, controllo da fare a occhio).
+- 171330: oggetti dentro il corridoio a < 1,5 m 134, tolti 122 ({'F3': 105, 'F4': 15, 'F5': 1, 'F10': 1}); persone/veicoli/bici/animali tolti dai filtri 276, di cui 22 che il maestro (SAM 3) vede li' (tutti sotto 5 m: pezzi vicini di auto/persone vere, controllo da fare a occhio).
+- 173452: oggetti dentro il corridoio a < 1,5 m 193, tolti 188 ({'F3': 179, 'F5': 9}); persone/veicoli/bici/animali tolti dai filtri 533, di cui 5 che il maestro (SAM 3) vede li' (tutti sotto 5 m: pezzi vicini di auto/persone vere, controllo da fare a occhio).
+- Misure che saltavano di distanza scartate dal gating (diventano tracce nuove senza storia): 1400 (114254), 1480, 2154 (sera).
+- Variante --lr (controllo destra-sinistra della stereo): prese 18/31, in piu' 63, emergenze 6, correzioni OK 20 su 22: appena meglio (costa una seconda SGBM a bordo): da decidere.
+
+### Cosa resta sbagliato / da decidere
+- #15 auto ferma al centro del corridoio: frenata dolce (non piu' emergenza); Daniele ci passa di lato ma il passaggio a lato (<= 1 m) non c'e' nei dati.
+- #16 la persona FINTA e' tolta, ma Asmile frena dolce per le persone vere a 6-7 m sul bordo sinistro (Daniele no).
+- #21 frena dolce da 10 m ma a 4,2 m e 7,6 km/h scatta l'emergenza: con 1,2 s di latenza dell'attuatore la dolce non basta piu' (fisica, non errore di distanza).
+- #14 freno + sterzo: oggi allerta (B3); la frenata dolce e il rilascio vanno decisi a tavolino.
+- Stop non visti dalla segmentazione (06:39.8, sera 00:21.7): la regola c'e', manca la percezione.
+- Linee di stop della segmentazione dove Daniele non si ferma (L1 in piu'): da guardare se sono vere (allora Asmile fa bene) o false.
+- La riga trasversale (#22) si distingue dalla riga di bordo di una strada che si attraversa solo se dietro continua la strada per 3 m: euristica, da validare su piu' incroci.
+
+
 ## 2. Come frena Daniele (sensori, 13/11 → 03/12)
 | tipo | n | parte da (mediana, p10-p90) | decel media | decel picco | spazio | durata |
 |---|---|---|---|---|---|---|

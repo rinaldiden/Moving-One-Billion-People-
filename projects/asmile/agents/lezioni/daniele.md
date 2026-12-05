@@ -146,3 +146,25 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 05/12 REGOLE DETERMINISTICHE IN CIMA AD ASMILE: le regole di guida estratte dal maestro (come curva, come frena, a cosa resta
   distante e quanto, situazioni) "sono all'apice del modello Asmile che stiamo mettendo su HF": la rete vede, le regole decidono.
   Raccolta completa: agents/rapporti/REGOLE_DANIELE_dal_maestro_20261205.md. Prima di metterle in Asmile le vede e firma Daniele.
+
+- 05/12 LE 22 CORREZIONI sul video 03/12 11:42 (agents/rapporti/correzioni_daniele_114254/README.md) -> LIVELLO REGOLE DETERMINISTICO
+  (training/virtuale/regole_asmile.py, tabella F*/E*/L1/V*/P*/O1/B*/C1/S7/S8/A* in REGOLE_DANIELE_dal_maestro_20261205.md §1c). Lezioni:
+  1) A TERRA NIENTE E' OSTACOLO (tombini, porfido, sassi, vetri, macchie, linee) salvo classi grandi note: si decide con la CIMA
+     dell'oggetto sul piano strada (<= 0,30 m) + la classe, non col nome della classe da sola.
+  2) BORDO != CENTRO: un oggetto che entra poco nel corridoio con posto dall'altra parte = correzione di STERZO leggera, non freno;
+     un fermo al centro con un passaggio a lato = passare di lato (rallentando se non e' un muro).
+  3) IN CURVA il muro davanti e' la curva: allerta + sterzo; emergenza solo se, finita la sterzata, si va dritti contro il muro.
+  4) MURI LONTANI e oggetti appoggiati ai muri lontani: al massimo ALLERTA; un muro davanti conta solo se resta >= 1 s ed e'
+     dentro lo spazio di frenata dolce.
+  5) STOP = fermarsi SEMPRE (linea, scritta, riga bianca larga trasversale); la riga esce dal basso dell'immagine a ~3 m: si porta
+     avanti con l'odometro. Una riga trasversale vale come stop solo se oltre continua la strada (la riga di bordo di una via che si
+     attraversa ha subito dietro marciapiede/cordolo: falsi stop sui giri della sera).
+  6) LA DISTANZA DI UNA TRACCIA NON SALTA: gating col modello di moto; un blob nuovo vicino non eredita classe e storia; un oggetto
+     vicino deve avere dimensioni fisiche da oggetto vero (largo = pixel x distanza / f): una persona di 1-4 cm a 0,7 m e' finta.
+  7) UN'AUTO E' FERMA finche' il suo moto non e' confermato per 2 s: la stereo oltre 8 m "accorcia" la distanza mentre ci si
+     avvicina e un'auto parcheggiata sembrava venirci contro a 4 m/s (falsa emergenza a 10 m).
+  8) "Primi metri diretti sull'encoder" MISURATO PEGGIO del ritorno al dritto (lo sterzo istantaneo contiene i raddrizzamenti): il
+     corridoio da solo cambia poco; le emergenze in curva le tolgono le regole di curva.
+  9) CONTRO L'ADATTAMENTO: sul giro delle correzioni le emergenze vanno 29 -> 3 (19/22 correzioni OK), ma sui giri della sera
+     (mai guardati) si perdono 5 frenate vere su 23 rispetto a prima (stop non visti, persone a lato, varco a 15 km/h): i giri
+     nuovi vanno sempre rigiocati e una frenata vera persa pesa piu' di tante in piu'.

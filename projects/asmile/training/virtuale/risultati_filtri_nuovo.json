@@ -1,0 +1,250 @@
+{
+ "session_20261203_114254": {
+  "vicini_dentro": 490,
+  "vicini_tolti": 455,
+  "vicini_tolti_per": {
+   "F3": 394,
+   "F4": 60,
+   "F10": 1
+  },
+  "mobili_tolti": 636,
+  "mobili_tolti_con_maestro": 98,
+  "mobili_tolti_maestro_vicino_lt5m": 98,
+  "esempi_maestro": [
+   {
+    "t_ms": 3219176,
+    "classe": "veicolo",
+    "d": 2.05,
+    "filtro": "F3",
+    "maestro": "car 3.0 m"
+   },
+   {
+    "t_ms": 3221776,
+    "classe": "veicolo",
+    "d": 2.93,
+    "filtro": "F3",
+    "maestro": "bus 3.31 m"
+   },
+   {
+    "t_ms": 3248377,
+    "classe": "persona",
+    "d": 2.59,
+    "filtro": "F3",
+    "maestro": "person 2.55 m"
+   },
+   {
+    "t_ms": 3248377,
+    "classe": "persona",
+    "d": 2.66,
+    "filtro": "F3",
+    "maestro": "person 2.55 m"
+   },
+   {
+    "t_ms": 3251777,
+    "classe": "veicolo",
+    "d": 3.66,
+    "filtro": "F4",
+    "maestro": "car 4.94 m"
+   },
+   {
+    "t_ms": 3265177,
+    "classe": "veicolo",
+    "d": 3.46,
+    "filtro": "F4",
+    "maestro": "truck 3.6 m"
+   },
+   {
+    "t_ms": 3265377,
+    "classe": "veicolo",
+    "d": 3.47,
+    "filtro": "F4",
+    "maestro": "truck 3.48 m"
+   },
+   {
+    "t_ms": 3304911,
+    "classe": "persona",
+    "d": 3.39,
+    "filtro": "F4",
+    "maestro": "person 3.4 m"
+   },
+   {
+    "t_ms": 3305511,
+    "classe": "persona",
+    "d": 2.44,
+    "filtro": "F4",
+    "maestro": "person 2.48 m"
+   },
+   {
+    "t_ms": 3305911,
+    "classe": "persona",
+    "d": 1.97,
+    "filtro": "F4",
+    "maestro": "child 2.02 m"
+   },
+   {
+    "t_ms": 3306311,
+    "classe": "persona",
+    "d": 1.64,
+    "filtro": "F4",
+    "maestro": "person 1.68 m"
+   },
+   {
+    "t_ms": 3306511,
+    "classe": "persona",
+    "d": 1.52,
+    "filtro": "F4",
+    "maestro": "person 1.55 m"
+   }
+  ],
+  "salti_dist": 0
+ },
+ "session_20261203_171330": {
+  "vicini_dentro": 134,
+  "vicini_tolti": 122,
+  "vicini_tolti_per": {
+   "F3": 105,
+   "F4": 15,
+   "F5": 1,
+   "F10": 1
+  },
+  "mobili_tolti": 276,
+  "mobili_tolti_con_maestro": 22,
+  "mobili_tolti_maestro_vicino_lt5m": 22,
+  "esempi_maestro": [
+   {
+    "t_ms": 5072876,
+    "classe": "persona",
+    "d": 2.53,
+    "filtro": "F3",
+    "maestro": "person 2.44 m"
+   },
+   {
+    "t_ms": 5210879,
+    "classe": "bici",
+    "d": 2.75,
+    "filtro": "F3",
+    "maestro": "bicycle 3.39 m"
+   },
+   {
+    "t_ms": 5210879,
+    "classe": "veicolo",
+    "d": 3.46,
+    "filtro": "F4",
+    "maestro": "car 3.39 m"
+   },
+   {
+    "t_ms": 5210879,
+    "classe": "veicolo",
+    "d": 3.48,
+    "filtro": "F4",
+    "maestro": "car 3.39 m"
+   },
+   {
+    "t_ms": 5230879,
+    "classe": "veicolo",
+    "d": 1.39,
+    "filtro": "F4",
+    "maestro": "truck 2.01 m"
+   },
+   {
+    "t_ms": 5230879,
+    "classe": "veicolo",
+    "d": 1.8,
+    "filtro": "F3",
+    "maestro": "truck 2.01 m"
+   },
+   {
+    "t_ms": 5230879,
+    "classe": "veicolo",
+    "d": 1.82,
+    "filtro": "F3",
+    "maestro": "truck 2.01 m"
+   },
+   {
+    "t_ms": 5230879,
+    "classe": "veicolo",
+    "d": 1.95,
+    "filtro": "F3",
+    "maestro": "truck 2.01 m"
+   },
+   {
+    "t_ms": 5230879,
+    "classe": "veicolo",
+    "d": 2.69,
+    "filtro": "F3",
+    "maestro": "car 3.31 m"
+   },
+   {
+    "t_ms": 5231879,
+    "classe": "veicolo",
+    "d": 1.39,
+    "filtro": "F3",
+    "maestro": "truck 1.72 m"
+   },
+   {
+    "t_ms": 5231879,
+    "classe": "veicolo",
+    "d": 1.45,
+    "filtro": "F3",
+    "maestro": "truck 1.72 m"
+   },
+   {
+    "t_ms": 5232879,
+    "classe": "veicolo",
+    "d": 0.71,
+    "filtro": "F4",
+    "maestro": "truck 1.48 m"
+   }
+  ],
+  "salti_dist": 0
+ },
+ "session_20261203_173452": {
+  "vicini_dentro": 193,
+  "vicini_tolti": 188,
+  "vicini_tolti_per": {
+   "F3": 179,
+   "F5": 9
+  },
+  "mobili_tolti": 533,
+  "mobili_tolti_con_maestro": 5,
+  "mobili_tolti_maestro_vicino_lt5m": 5,
+  "esempi_maestro": [
+   {
+    "t_ms": 5942211,
+    "classe": "persona",
+    "d": 3.98,
+    "filtro": "F8",
+    "maestro": "person 3.9 m"
+   },
+   {
+    "t_ms": 5996212,
+    "classe": "persona",
+    "d": 3.49,
+    "filtro": "F4",
+    "maestro": "person 3.53 m"
+   },
+   {
+    "t_ms": 6036213,
+    "classe": "veicolo",
+    "d": 2.45,
+    "filtro": "F3",
+    "maestro": "car 2.66 m"
+   },
+   {
+    "t_ms": 6036213,
+    "classe": "veicolo",
+    "d": 2.61,
+    "filtro": "F3",
+    "maestro": "car 2.66 m"
+   },
+   {
+    "t_ms": 6037213,
+    "classe": "veicolo",
+    "d": 1.42,
+    "filtro": "F3",
+    "maestro": "car 1.94 m"
+   }
+  ],
+  "salti_dist": 0
+ }
+}
