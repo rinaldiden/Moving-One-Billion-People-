@@ -88,6 +88,34 @@ P = dict(
     A_LAT=1.31,               # curva: v_max = sqrt(A_LAT / |k|) (Daniele p90, n 3199)
     V_MAX=15 / 3.6,           # S7: sopra 15 km/h si riporta a 15
     MARGINE_BASE=0.30, MARGINE_PER_MS=0.05,   # S8: margine laterale minimo = 0,30 + 0,05 * v (m)
+    # ---- 06/12 sera (Daniele, regole nuove generali) -------------------------------------------------------------------------
+    # C6 SUPER IMPORTANTE: persona/bici/veicolo A LATO (o che sta entrando) col bordo verso il corridoio che si muove DA SOLO verso di
+    # noi (velocita' laterale PROPRIA del bordo, tolta la nostra imbardata col braccio di 1,15 m: tracce_asmile.py), misurata >= 0,6 s
+    C6_ETA=0.6,               # traccia seguita almeno 0,6 s (come P4)
+    C6_VX=0.20,               # il bordo verso il corridoio va verso di noi a >= 0,20 m/s anche togliendo 2 sigma (un pedone che
+                              # attraversa 1-1,5 m/s, un camion che svolta 0,5-1 m/s; un'auto parcheggiata ~0 +- 0,1)
+    C6_FASCIA=1.35,           # si tengono d'occhio fino a 1,35 m dal bordo del corridoio (tutta la fascia guardata ai lati)
+    C6_T_MARGINE=0.5,         # "entra prima che passiamo": tempo d'ingresso <= nostro tempo d'arrivo + 0,5 s
+    C6_N=2,                   # si agisce solo se il moto verso di noi e' misurato in >= 2 fotogrammi nell'ultimo secondo (uno solo = rumore)
+    C6_RICORDA_S=1.0,         # una traccia vista entrare resta "che entra" per 1 s se e' ancora dentro o a <= 0,3 m (la misura del bordo
+                              # sfarfalla: 151327 07:54-07:56 rallenta / allerta a fotogrammi alterni)
+    C6_T_RALLENTA=6.0,
+    C6_D_MIN_VEICOLO=5.0,     # sotto 5 m il bordo di un'auto a lato non e' affidabile (esce dall'immagine): 173452 02:33-02:48 auto
+                              # parcheggiate "entravano" a 0,4-1,6 m/s, tutte a 1,6-4,7 m -> li' solo tenuto d'occhio (frena P4/E1 se si muove davvero)
+    # C6 per una PERSONA che entra: le regole delle persone (frena_dolce come P1, rallenta solo entro 1,5 x spazio di frenata);
+    # per un VEICOLO: frena_dolce come P2, rallenta se ci arriviamo entro 6 s        # entrato/entra prima di noi e ci arriviamo entro 6 s -> rallenta (151327 07:54: camion a 12 m a 8 km/h)
+    # PERSONE DAVANTI (06/12): si passa di lato se c'e' margine sicuro; in STRADA mai a destra della persona; su MARCIAPIEDE (pista
+    # ciclabile: la segmentazione non ha la classe, vale come strada) da entrambi i lati se dall'altra parte non arriva nessuno
+    SORPASSO_LIBERO=0.50,     # margine dal bordo del corridoio = 0,60 m dal bordo bici (Daniele dagli 'altri' tiene 0,61-0,72 m in
+                              # mediana a 4-14 km/h: margini_guide_daniele.json)
+    SORPASSO_MAX=1.5,         # spostamento laterale massimo per un sorpasso (B4 per i fermi resta 1 m)
+    SORPASSO_D_MIN=3.5,       # si sorpassa solo se la persona e' ancora oltre 3,5 m (poi si e' gia' di lato o si frena)
+    CONTRO_D_EXTRA=8.0,       # "nessuno dall'altra parte": niente persona/veicolo che viene contro entro d + 8 m sul lato del sorpasso
+    D_RES_PERSONA=2.5,        # frenata per una persona: fermi a 2,5 m (Daniele D_residua persona 2,52, regole_da_daniele)
+    A_PERSONA=1.6,            # persona ferma o che va piano nel nostro verso, lontana: solo ALLERTA finche' la decel per fermarsi a 2,5 m
+                              # non arriva alla frenata piena di Daniele (1,6) o il TTC a 1,5 s (Daniele inizia a ~7 m, regole_da_daniele)
+    D_LINEA_LONTANO=3.5,      # 06/12 (#25): una linea di stop vale (anche in memoria) solo se e' stata CONFERMATA almeno una volta a
+                              # >= 3,5 m (una linea vera si vede da lontano; 151327 07:55 'riga' nata a 2,8 m sotto un camion = non c'e')
 )
 
 GRAVITA = {"niente": 0, "allerta": 1, "sterzo_correzione": 2, "rallenta": 3, "frena_dolce": 4, "stop_linea": 5, "emergenza": 6}
@@ -108,10 +136,11 @@ TABELLA = [
     ("B3", "muro al centro ma si sta curvando (curvatura encoder >= 0,05 1/m o encoder che ruota >= 5 gradi/s): il muro davanti e' la curva. Oltre lo spazio di frenata: allerta; dentro: sterzo piano verso dove si gira, + rallenta dolce se piu' veloci di 10 km/h; se non c'e' nessun passaggio e ormai ci si ferma appena: frena fino a fermi", "allerta / sterzo / rallenta + sterzo / frena_dolce fino a fermi; mai emergenza", "#5, #6, #14 + decisione di Daniele 06/12 (freno + sterzo)"),
     ("L1", "cartello STOP, o linea di STOP / scritta STOP / riga bianca larga e STRETTA trasversale alla via che NON sia una striscia pedonale (bande parallele lunghe >= 2 m) e stia a un INCROCIO (oltre la linea la strada si apre di lato) o con un cartello STOP visto negli ultimi 3 s; ferma nel mondo (odometro + distanza) in 3 degli ultimi 5 fotogrammi; decel necessaria per fermare la punta del muso a 0,05 m dalla linea (ruote pochi cm prima) >= 0,68; linea raggiunta = non conta piu'", "stop_linea con decel = necessaria (0,68-1,6), fino a fermi", "R8, #12, #22, regola stop di Daniele (05/12 e 06/12)"),
     ("V1", "varco confermato < 1,10 m", "frena_dolce fino a fermi prima del varco", "C3"),
-    ("P1", "persona/bici/animale nel corridoio (al centro o dentro >= 0,45 m), che non va come noi, decel necessaria per restare a 3 m >= 0,68 (o TTC <= 1,5 s); se e' solo sul BORDO senza posto dall'altra parte (o gia' in frenata per lei) e non taglia verso il centro: rallenta e passa piano finche' e' oltre 3,5 m", "frena_dolce presto (decel di Daniele) / rallenta", "R3, R9, #21, #16 (06/12)"),
+    ("P1", "persona/bici/animale nel corridoio (al centro o dentro >= 0,45 m), che non va come noi: se c'e' margine per passare (0,60 m dal bordo bici, spostandosi <= 1,5 m, persona oltre 3,5 m; in STRADA solo a sinistra della persona, mai a destra; su MARCIAPIEDE da entrambi i lati se dall'altra parte non viene nessuno) -> sorpassa rallentando prima; altrimenti lontana = allerta (tenuta d'occhio) e frena_dolce solo quando la decel per fermarsi a 2,5 m arriva a 1,6 o TTC <= 1,5 s (Daniele); sul BORDO senza posto dall'altra parte e non taglia verso il centro: rallenta e passa piano", "rallenta + sterzo (sorpasso) / allerta / frena_dolce / rallenta", "R3, R9, #21, #16, #23 (06/12)"),
     ("P2", "veicolo (anche fermo: si resta a 3 m) al CENTRO del corridoio che non va come noi, decel necessaria per restare a 3 m >= 0,68 (o TTC <= 1,3 s)", "frena_dolce", "R3, R9, C2"),
     ("P3", "chi ci precede va come noi o si allontana ma e' sotto max(2 m, 1 s)", "frena_dolce", "R3 rete"),
     ("P4", "persona (vx >= 0,6 m/s verso di noi) o veicolo col moto confermato (non parcheggiato) FUORI dal corridoio che ci entra, seguito 0,6 s, prima che ci passiamo (< 2 s)", "frena_dolce", "C6, #18; 06/12 auto parcheggiate (sera 173452 02:33-02:51)"),
+    ("C6", "persona/bici/veicolo A LATO o che sta entrando, seguito >= 0,6 s, col bordo verso il corridoio che si muove DA SOLO verso di noi (velocita' laterale propria >= 0,20 m/s tolti 2 sigma e la nostra imbardata col braccio 1,15 m): tempo d'ingresso stimato; se e' gia' dentro o entra prima che passiamo (+0,5 s): come una persona/veicolo nel corridoio (frena_dolce se decel per fermarsi a 3 m >= 0,68 o TTC di Daniele), rallenta se ci arriviamo entro 6 s; altrimenti tenuto d'occhio", "frena_dolce / rallenta / allerta 'da tenere d'occhio'", "C6 (Daniele 05/12 e 06/12 SUPER IMPORTANTE), #18, #25 (151327 07:55 camion)"),
     ("O1", "ostacolo fermo al CENTRO del corridoio (non in curva coerente), decel necessaria per fermarsi a 1 m >= 0,68; se e' un MURO solo se resta >= 1 s ed e' dentro lo spazio di frenata dolce", "frena_dolce", "R9, S2, #4"),
     ("V2", "varco 1,10-3,0 m e piu' veloci di Daniele in quel varco (sotto 1,30 m: 9,3 km/h; sopra: la velocita' che Daniele supera solo 1 volta su 4)", "rallenta + centra con lo sterzo", "C3, #9, #15, #19, stretto"),
     ("P5", "persona/bici FUORI dal corridoio ma a meno di 0,30 m dal bordo, che si avvicina, entro lo spazio di frenata", "rallenta", "R9 (giro sera 09:20)"),
@@ -243,6 +272,47 @@ def scanso(o, contati, st, libero=None):
     return min(opz)[1] if opz else None
 
 
+def c6_moto(o):
+    """C6: (v_verso, sigma, gap) del bordo dell'oggetto rivolto al corridoio. v_verso > 0 = il bordo va verso il centro del corridoio
+    (velocita' laterale PROPRIA, gia' senza la nostra imbardata: tracce_asmile.py); gap = distanza dal bordo del corridoio (<= 0 dentro)."""
+    hw = P["HW"]
+    if o["xr0"] + o["xr1"] >= 0:                                     # a destra: il bordo interno e' il sinistro (x0), entra se cala
+        return -o.get("vx0", 0.0), o.get("sx0", 9.0), o["xr0"] - hw
+    return o.get("vx1", 0.0), o.get("sx1", 9.0), -hw - o["xr1"]
+
+
+def sorpasso(o, contati, st):
+    """06/12 (#23, Daniele): spostamento laterale (m, + destra) per passare una persona con 0,60 m dal bordo bici, fino a 1,5 m.
+    In STRADA solo a sinistra della persona (mai sorpasso a destra); su MARCIAPIEDE da entrambi i lati. Dal lato del sorpasso non
+    deve venire nessuno contro (persona/veicolo con moto proprio verso di noi entro d + 8 m) ne' esserci altro a +-3 m."""
+    hw = P["MEZZO_BICI"] + P["SORPASSO_LIBERO"]
+    lati = (1, -1) if st.get("fondo") == "marciapiede" else (-1,)
+    m = st.get("margini") or (None, None)
+    opz = []
+    for lato in lati:
+        sposta = (o["xr1"] + hw) if lato > 0 else (o["xr0"] - hw)
+        if (sposta > 0) != (lato > 0) and abs(sposta) > 0.05:
+            sposta = 0.0                                             # gia' di lato a sufficienza: basta tenere la linea
+        if abs(sposta) > P["SORPASSO_MAX"]:
+            continue
+        a, b = sposta - hw, sposta + hw
+        bloccato = False
+        for q in contati:
+            if q is o or not (q["xr1"] >= a and q["xr0"] <= b):
+                continue
+            if abs(q["d"] - o["d"]) < 3.0:
+                bloccato = True; break
+            if q["cat"] in ("vulnerabile", "veicolo") and o["d"] <= q["d"] <= o["d"] + P["CONTRO_D_EXTRA"] and q["vp"] + 2 * q.get("vp_sig", 0.0) < -0.5:
+                bloccato = True; break                               # qualcuno viene contro dall'altra parte
+        if bloccato:
+            continue
+        mm = m[1] if lato > 0 else m[0]
+        if mm is not None and mm + P["HW"] < abs(sposta) + hw:
+            continue
+        opz.append((abs(sposta), sposta))
+    return min(opz)[1] if opz else None
+
+
 def _b3(best, o, d, k, sf, v, tl, contati, st, nome):
     """B3 (#5, #6, #14 + decisione di Daniele 06/12 "dipende: rallenti dolce e sterzata piano ok; se invece conviene fermarsi del tutto
     rallenta fino a fermarsi"): muro davanti mentre si sta curvando = la curva, mai emergenza. Lontano (oltre lo spazio di frenata):
@@ -272,6 +342,7 @@ def decidi(st):
     tl = P["T_LAT_IN_FRENATA"] if (st.get("a_mis", 0.0) >= 0.3 or st.get("frenando")) else P["T_LAT"]
     in_curva = abs(k) >= P["K_CURVA"]
     best = None
+    occhio = []                                                       # C6: oggetti "da tenere d'occhio" (per il registro e il video)
     contati, scartati = [], []
     for o in st.get("oggetti", ()):
         ok, rid = filtra(o, st)
@@ -314,6 +385,42 @@ def decidi(st):
         vr = max(v - vp, 0.0)                                       # velocita' di chiusura (fermi: la nostra)
         conf_e = o["n"] >= P["N_EMERG"] and o["eta_s"] >= P["ETA_EMERG_S"] and o.get("n_centro", 99) >= P["N_EMERG"]
         nome = f"{o.get('classe', cat)} {d:.1f} m"
+        # C6 (06/12 SUPER IMPORTANTE): a lato o che sta entrando, col bordo verso il corridoio che si muove DA SOLO verso di noi
+        entra_c6 = False
+        veic_mosso = cat == "veicolo" and o["eta_s"] >= P["VP_ETA_VEICOLO_S"] and abs(o["vp"]) - 2 * o.get("vp_sig", 0.0) >= 0.5
+        if cat in ("vulnerabile", "veicolo") and o["eta_s"] >= P["C6_ETA"]:
+            v_in, sg_in, gap_in = c6_moto(o)
+            n_prima = st.get("c6_n", {}).get(o.get("id"), 0)            # misure "verso di noi" nell'ultimo secondo (fotogrammi prima)
+            misurato = v_in - 2 * sg_in >= P["C6_VX"]
+            ricorda = n_prima >= P["C6_N"] and gap_in <= 0.3              # entrato da poco (1 s): resta "che entra"
+            if (misurato or ricorda) and gap_in <= P["C6_FASCIA"]:
+                v_in = max(v_in, 0.0)
+                t_in = max(gap_in, 0.0) / max(v_in, 1e-3)
+                t_arr = d / max(v, 0.3)
+                entra_c6 = (gap_in <= 0.0 or t_in <= t_arr + P["C6_T_MARGINE"]) and (n_prima + misurato >= P["C6_N"])
+                occhio.append(dict(id=o.get("id"), t_in=round(t_in, 1), v_in=round(v_in, 2), gap=round(gap_in, 2), entra=entra_c6, d=d, misurato=misurato))
+                if entra_c6 and cat == "vulnerabile" and gap_in <= 0.0:
+                    pass                                              # persona gia' nel corridoio: decide P1 (sorpasso / passa piano / frena)
+                elif entra_c6 and cat == "veicolo" and d < P["C6_D_MIN_VEICOLO"] and not veic_mosso:
+                    best = _proponi(best, "allerta", "C6", f"{nome} da tenere d'occhio (vicino: bordo non affidabile)")
+                elif entra_c6 and v > 0.3:
+                    vrc = max(v - max(vp, 0.0), 0.0)
+                    pers = cat == "vulnerabile"
+                    a = a_necessaria(vrc, d - (P["D_RES_PERSONA"] if pers else P["D_MOBILI"]), tl_o)
+                    ttc = d / vrc if vrc > 0.05 else math.inf
+                    ttc_s = P["TTC_PERSONA"] if pers else P["TTC_VEICOLO"]
+                    cosa = "dentro il corridoio" if gap_in <= 0 else f"entra fra {t_in:.1f} s"
+                    if a >= (P["A_PERSONA"] if pers else P["A_INIZIO"]) or ttc <= ttc_s:
+                        best = _proponi(best, "frena_dolce", "C6", f"{nome} si muove verso di noi ({v_in:.1f} m/s di lato), {cosa}",
+                                        min(max(a, P["A_INIZIO"]), P["A_PICCO"]), oid=o.get("id"))
+                    elif (d <= P["LONTANO_X_SF"] * sf) if pers else (d / max(v, 0.3) <= P["C6_T_RALLENTA"]):
+                        best = _proponi(best, "rallenta", "C6", f"{nome} si muove verso di noi ({v_in:.1f} m/s di lato), {cosa}", P["A_RALLENTA"])
+                    else:
+                        best = _proponi(best, "allerta", "C6", f"{nome} da tenere d'occhio: {cosa}")
+                else:
+                    best = _proponi(best, "allerta", "C6", f"{nome} da tenere d'occhio: entra fra {t_in:.1f} s")
+        if entra_c6:
+            mobile = True                                             # si sta muovendo: non e' un ostacolo fermo da scansare (B4)
         if not dentro:
             # P4 taglia la traiettoria / A2 tenuto d'occhio
             if cat in ("vulnerabile", "veicolo") and o["eta_s"] >= P["CUTIN_ETA"]:
@@ -369,6 +476,27 @@ def decidi(st):
                 else:
                     best = _proponi(best, "allerta", "A1", f"{nome} va come noi")
                 continue
+            if cat == "vulnerabile" and not entra_c6:
+                # 06/12 (#23): persona davanti. Margine per passare -> sorpasso rallentando prima (in strada mai a destra); se no:
+                # lontana = tenuta d'occhio, frenata dolce solo quando serve (fermi a 2,5 m con la frenata piena, o TTC di Daniele)
+                sp = sorpasso(o, contati, st) if d >= P["SORPASSO_D_MIN"] else None
+                if sp is not None:
+                    vv = _interp(P["V_VARCO"], 1.30)
+                    frena = v > vv + 0.1 and d <= P["LONTANO_X_SF"] * sf
+                    lato_s = "dx" if sp > 0 else "sx"
+                    best = _proponi(best, "rallenta" if frena else ("sterzo_correzione" if abs(sp) > 0.05 else "allerta"), "P1",
+                                    f"{nome} davanti: sorpassa a {lato_s} ({st.get('fondo', 'strada')}) sposta {abs(sp):.2f} m",
+                                    P["A_RALLENTA"] if frena else 0.0, (lato_s, abs(sp)) if abs(sp) > 0.05 else None)
+                    continue
+                a = a_necessaria(vr, d - P["D_RES_PERSONA"], tl_o)
+                ttc = d / vr if vr > 0.05 else math.inf
+                gia = o.get("id") in st.get("frena_per", ())
+                if a >= P["A_PERSONA"] or ttc <= P["TTC_PERSONA"] or (gia and a >= P["A_INIZIO"]):
+                    best = _proponi(best, "frena_dolce", "P1", f"{nome} nel corridoio: decel {min(max(a, P['A_INIZIO']), P['A_PICCO']):.2f}",
+                                    min(max(a, P["A_INIZIO"]), P["A_PICCO"]), oid=o.get("id"))
+                else:
+                    best = _proponi(best, "allerta", "P1", f"{nome} nel corridoio: tenuta d'occhio")
+                continue
             a = a_necessaria(vr, d - P["D_MOBILI"], tl_o)
             ttc = d / vr if vr > 0.05 else math.inf
             ttc_s = P["TTC_PERSONA"] if cat == "vulnerabile" else P["TTC_VEICOLO"]
@@ -391,7 +519,7 @@ def decidi(st):
             continue
         # B4 (R6, #15, #17): fermo al centro ma c'e' un passaggio libero a lato -> passa di lato con lo sterzo (+ rallenta se vicino e
         # non e' un muro: i muri lontani al centro sono la via che gira, #4)
-        if not mobile or abs(vp) < 0.5:
+        if (not mobile or abs(vp) < 0.5) and not entra_c6:
             sp = scanso(o, contati, st); stretto = False
             if sp is None and cat != "struttura":
                 sp = scanso(o, contati, st, 0.0); stretto = sp is not None   # 06/12 (#15): varco 1,10-1,30 m: ci si passa, PIANO
@@ -433,6 +561,7 @@ def decidi(st):
     if best is None:
         best = dict(azione="niente", decel=0.0, regola="-", motivo="libero", sterzo_lato=None, sterzo_m=0.0, oid=None)
     best["scartati"] = [(o.get("id"), rid) for o, rid in scartati]
+    best["occhio"] = occhio
     return best
 
 

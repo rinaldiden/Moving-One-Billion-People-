@@ -1,0 +1,352 @@
+{
+ "_cosa": "PARAMETRI CONGELATI del nuovo Asmile (06/12 sera, regole nuove di Daniele: C6 lati in movimento, persone davanti con sorpasso (mai a destra in strada), linea di stop solo se confermata da lontano) PRIMA del giro di prova su session_20261130_155957_39cced83 (30/11 16:00). Nessun numero scelto guardando quel giro: mai rigiocato con il nuovo Asmile prima di questo commit (estratti solo i dati grezzi: catena ricca e policy di prima, che non dipendono dalle regole). Se il codice cambia, gli sha256 non tornano.",
+ "giro_di_prova": "session_20261130_155957_39cced83 (30/11 15:59:58-16:31, giorno). Sensori sensors_20261130_151937.csv + sensors_20261130_161937.csv (stesso avvio). 24 frenate di Daniele, 20 min in moto (maestro_video del 04/12). LIMITI DI PULIZIA: (1) le sue 24 frenate sono fra le 258 usate per regole_da_daniele.json (numeri di Daniele: A_INIZIO 0,68, V_VARCO, TTC, D_RES_PERSONA ...), quindi NON e' pulito come il 151327 del 06/12 per quei numeri; (2) in split_round3/split_v5 della segmentazione era 'val' (scelta del modello, non allenamento); (3) mai rigiocato con il nuovo Asmile e mai guardato da Daniele nei video del nuovo Asmile. Le regole nuove (C6, sorpasso, linea da lontano) e tutte le soglie delle regole NON l'hanno mai visto.",
+ "giri_scartati_per_la_prova": {
+  "session_20261130_090751": "nessun file sensori di quell'avvio (09:07): i file con data finta 20261030_1800xx sono di altri giorni (letti dentro: 180021 = 30/11 11:17, 180022 = 01/12 21:29, 180024 = 26/11, 180025 = 27/11, 180026 = 02/12, 180027 = 11/11, 180028 = 25/11)",
+  "session_20261130_143413/143711": "stesso avvio del 155957 (14:19) ma nella PRIMA ora: il file sensori della prima ora (nome finto) non c'e' (151937 parte alle 15:19:37)",
+  "session_20261201_145249": "prima ora dell'avvio del 01/12 (14:17), file sensori perso come per il 151327"
+ },
+ "tarati_su": [
+  "session_20261203_114254 (22 correzioni)",
+  "session_20261203_171330",
+  "session_20261203_173452",
+  "session_20261201_151327 (NON piu' pulito: Daniele l'ha guardato, correzioni 23-25)"
+ ],
+ "regole_P": {
+  "HW": 0.65,
+  "MEZZO_BICI": 0.55,
+  "H_TERRA": 0.3,
+  "GRANDI": [
+   "animale",
+   "fioriera",
+   "palo",
+   "paletto",
+   "cono",
+   "bidone",
+   "barriera",
+   "cancello",
+   "panchina",
+   "lampione"
+  ],
+  "LARGO_MIN": {
+   "vulnerabile": 0.12,
+   "veicolo": 0.3
+  },
+  "ALTO_MIN_PERSONA": 0.8,
+  "ANIMALE_LARGO_MAX": 1.6,
+  "FRAC_MURO_ANIMALE": 0.3,
+  "MATURO_N": 5,
+  "MATURO_S": 1.0,
+  "D_VICINO": 1.5,
+  "D_GUAINA": 1.0,
+  "N_CONF": 2,
+  "ETA_CONF_S": 0.3,
+  "N_EMERG": 3,
+  "ETA_EMERG_S": 0.4,
+  "P_PERSONA": 0.45,
+  "P_BORDO": 0.45,
+  "STERZO_MARGINE": 0.1,
+  "STERZO_MAX": 0.5,
+  "SCANSO_MAX": 1.0,
+  "SCANSO_D_MIN": 4.0,
+  "T_LAT": 1.2,
+  "T_LAT_IN_FRENATA": 0.3,
+  "A_INIZIO": 0.68,
+  "A_PICCO": 1.6,
+  "A_EMERG": 2.5,
+  "C_FERMI": 1.0,
+  "D_MOBILI": 3.0,
+  "D_RES_STOP": 0.05,
+  "T_LAT_STOP": 0.6,
+  "V_ALLONTANA": 0.3,
+  "GAP_MIN_M": 2.0,
+  "GAP_MIN_S": 1.0,
+  "TTC_PERSONA": 1.5,
+  "TTC_VEICOLO": 1.3,
+  "CUTIN_VX": 0.4,
+  "CUTIN_T": 2.0,
+  "CUTIN_ETA": 0.6,
+  "CUTIN_VX_PERSONA": 0.6,
+  "VP_ETA_S": 1.0,
+  "VP_N": 5,
+  "VP_ETA_VEICOLO_S": 2.0,
+  "MURO_ETA_S": 1.0,
+  "K_GIRA": 0.05,
+  "DSTERZO_GIRA": 5.0,
+  "LONTANO_X_SF": 1.5,
+  "VARCO_STOP": 1.1,
+  "VARCO_STRETTO": 1.3,
+  "V_VARCO": [
+   [
+    1.1,
+    2.57
+   ],
+   [
+    1.3,
+    2.84
+   ],
+   [
+    1.6,
+    3.87
+   ],
+   [
+    2.0,
+    3.5
+   ],
+   [
+    3.0,
+    4.03
+   ]
+  ],
+  "D_F3": 3.0,
+  "D_F4": 4.0,
+  "D_F8": 5.0,
+  "P5_GAP": 0.3,
+  "VARCO_CONF": 2,
+  "V_CONTRO": 2.0,
+  "GAP_CONTRO": 1.0,
+  "TTC_CONTRO": 2.5,
+  "PASSO_LIBERO": 0.1,
+  "A_RALLENTA": 0.5,
+  "K_CURVA": 0.12,
+  "A_LAT": 1.31,
+  "V_MAX": 4.166666666666667,
+  "MARGINE_BASE": 0.3,
+  "MARGINE_PER_MS": 0.05,
+  "C6_ETA": 0.6,
+  "C6_VX": 0.2,
+  "C6_FASCIA": 1.35,
+  "C6_T_MARGINE": 0.5,
+  "C6_N": 2,
+  "C6_RICORDA_S": 1.0,
+  "C6_T_RALLENTA": 6.0,
+  "C6_D_MIN_VEICOLO": 5.0,
+  "SORPASSO_LIBERO": 0.5,
+  "SORPASSO_MAX": 1.5,
+  "SORPASSO_D_MIN": 3.5,
+  "CONTRO_D_EXTRA": 8.0,
+  "D_RES_PERSONA": 2.5,
+  "A_PERSONA": 1.6,
+  "D_LINEA_LONTANO": 3.5
+ },
+ "tabella": [
+  [
+   "F1",
+   "cima dell'oggetto <= 0,30 m dal piano strada e classe non grande nota",
+   "non e' ostacolo",
+   "R1, #3, #7, #9, #13"
+  ],
+  [
+   "F2",
+   "vetro/vetrina piu' piccolo di 1 m x 1 m (vetro a terra, riflesso)",
+   "non e' ostacolo",
+   "#7, #13, #19"
+  ],
+  [
+   "F3",
+   "(sotto 3 m, traccia NON matura) largo fisico dell'oggetto INTERO (pixel x distanza stereo / f) sotto il minimo della classe (persona 0,12 m, veicolo 0,30 m)",
+   "falso (distanza sbagliata)",
+   "#16, #17, #21; 06/12 controllo a occhio delle persone/auto vere tolte"
+  ],
+  [
+   "F4",
+   "(sotto 4 m, traccia NON matura) occlusione impossibile: sotto l'oggetto si vede strada piu' lontana di 1,6 x la sua distanza stereo + 0,5 m",
+   "falso (stereo vicino finto: luci, vetri)",
+   "#12, #13, #16, #17, #19, #21; 06/12 idem"
+  ],
+  [
+   "F5",
+   "oggetto a < 1,5 m in moto (> 0,5 m/s) che non arriva da una traccia piu' lontana ne' da un lato",
+   "falso vicino",
+   "#16, #17, #21"
+  ],
+  [
+   "F6",
+   "< 1 m davanti, sospeso (non tocca il fondo immagine), in moto",
+   "guaina/manubrio",
+   "R10"
+  ],
+  [
+   "F7",
+   "animale largo > 1,6 m, o attaccato a un muro (>= 30% del contorno) e fermo",
+   "falso (muretto)",
+   "#20"
+  ],
+  [
+   "F8",
+   "(sotto 5 m) persona con la cima sotto 0,8 m dal piano strada e non tagliata dal fondo immagine",
+   "falso (persona a terra)",
+   "#16"
+  ],
+  [
+   "F10",
+   "traccia con meno di 2 misure coerenti in 0,3 s",
+   "al massimo allerta",
+   "S1, #17"
+  ],
+  [
+   "E1",
+   "oggetto confermato (3 misure, 0,4 s, e al centro del corridoio negli ultimi 3 fotogrammi) nella sagoma, non scansabile, e la frenata dolce non basta (decel necessaria > 1,6 m/s2 con latenza 1,2 s, 0,3 s se Asmile sta gia' frenando); un MURO solo se resta >= 1 s, non in curva e lo sterzo non gira via",
+   "EMERGENZA",
+   "S1, S2, S5, R9, #21 (06/12)"
+  ],
+  [
+   "E2",
+   "dopo una curva (|k| >= 0,12 negli ultimi 2 s) lo sterzo e' dritto e un muro resta al CENTRO del corridoio da >= 1 s, la frenata dolce non basta",
+   "EMERGENZA (dritti contro il muro a meta' curva)",
+   "#6"
+  ],
+  [
+   "B3",
+   "muro al centro ma si sta curvando (curvatura encoder >= 0,05 1/m o encoder che ruota >= 5 gradi/s): il muro davanti e' la curva. Oltre lo spazio di frenata: allerta; dentro: sterzo piano verso dove si gira, + rallenta dolce se piu' veloci di 10 km/h; se non c'e' nessun passaggio e ormai ci si ferma appena: frena fino a fermi",
+   "allerta / sterzo / rallenta + sterzo / frena_dolce fino a fermi; mai emergenza",
+   "#5, #6, #14 + decisione di Daniele 06/12 (freno + sterzo)"
+  ],
+  [
+   "L1",
+   "cartello STOP, o linea di STOP / scritta STOP / riga bianca larga e STRETTA trasversale alla via che NON sia una striscia pedonale (bande parallele lunghe >= 2 m) e stia a un INCROCIO (oltre la linea la strada si apre di lato) o con un cartello STOP visto negli ultimi 3 s; ferma nel mondo (odometro + distanza) in 3 degli ultimi 5 fotogrammi; decel necessaria per fermare la punta del muso a 0,05 m dalla linea (ruote pochi cm prima) >= 0,68; linea raggiunta = non conta piu'",
+   "stop_linea con decel = necessaria (0,68-1,6), fino a fermi",
+   "R8, #12, #22, regola stop di Daniele (05/12 e 06/12)"
+  ],
+  [
+   "V1",
+   "varco confermato < 1,10 m",
+   "frena_dolce fino a fermi prima del varco",
+   "C3"
+  ],
+  [
+   "P1",
+   "persona/bici/animale nel corridoio (al centro o dentro >= 0,45 m), che non va come noi: se c'e' margine per passare (0,60 m dal bordo bici, spostandosi <= 1,5 m, persona oltre 3,5 m; in STRADA solo a sinistra della persona, mai a destra; su MARCIAPIEDE da entrambi i lati se dall'altra parte non viene nessuno) -> sorpassa rallentando prima; altrimenti lontana = allerta (tenuta d'occhio) e frena_dolce solo quando la decel per fermarsi a 2,5 m arriva a 1,6 o TTC <= 1,5 s (Daniele); sul BORDO senza posto dall'altra parte e non taglia verso il centro: rallenta e passa piano",
+   "rallenta + sterzo (sorpasso) / allerta / frena_dolce / rallenta",
+   "R3, R9, #21, #16, #23 (06/12)"
+  ],
+  [
+   "P2",
+   "veicolo (anche fermo: si resta a 3 m) al CENTRO del corridoio che non va come noi, decel necessaria per restare a 3 m >= 0,68 (o TTC <= 1,3 s)",
+   "frena_dolce",
+   "R3, R9, C2"
+  ],
+  [
+   "P3",
+   "chi ci precede va come noi o si allontana ma e' sotto max(2 m, 1 s)",
+   "frena_dolce",
+   "R3 rete"
+  ],
+  [
+   "P4",
+   "persona (vx >= 0,6 m/s verso di noi) o veicolo col moto confermato (non parcheggiato) FUORI dal corridoio che ci entra, seguito 0,6 s, prima che ci passiamo (< 2 s)",
+   "frena_dolce",
+   "C6, #18; 06/12 auto parcheggiate (sera 173452 02:33-02:51)"
+  ],
+  [
+   "C6",
+   "persona/bici/veicolo A LATO o che sta entrando, seguito >= 0,6 s, col bordo verso il corridoio che si muove DA SOLO verso di noi (velocita' laterale propria >= 0,20 m/s tolti 2 sigma e la nostra imbardata col braccio 1,15 m): tempo d'ingresso stimato; se e' gia' dentro o entra prima che passiamo (+0,5 s): come una persona/veicolo nel corridoio (frena_dolce se decel per fermarsi a 3 m >= 0,68 o TTC di Daniele), rallenta se ci arriviamo entro 6 s; altrimenti tenuto d'occhio",
+   "frena_dolce / rallenta / allerta 'da tenere d'occhio'",
+   "C6 (Daniele 05/12 e 06/12 SUPER IMPORTANTE), #18, #25 (151327 07:55 camion)"
+  ],
+  [
+   "O1",
+   "ostacolo fermo al CENTRO del corridoio (non in curva coerente), decel necessaria per fermarsi a 1 m >= 0,68; se e' un MURO solo se resta >= 1 s ed e' dentro lo spazio di frenata dolce",
+   "frena_dolce",
+   "R9, S2, #4"
+  ],
+  [
+   "V2",
+   "varco 1,10-3,0 m e piu' veloci di Daniele in quel varco (sotto 1,30 m: 9,3 km/h; sopra: la velocita' che Daniele supera solo 1 volta su 4)",
+   "rallenta + centra con lo sterzo",
+   "C3, #9, #15, #19, stretto"
+  ],
+  [
+   "P5",
+   "persona/bici FUORI dal corridoio ma a meno di 0,30 m dal bordo, che si avvicina, entro lo spazio di frenata",
+   "rallenta",
+   "R9 (giro sera 09:20)"
+  ],
+  [
+   "P6",
+   "persona/bici/veicolo a lato, entro 1 m dal corridoio, che viene CONTRO piu' veloce di 2 m/s (corre o pedala, misura ridotta di 2 sigma) e si incrocia entro 2,5 s",
+   "rallenta",
+   "06/12 (sera 171330 09:20)"
+  ],
+  [
+   "C1",
+   "curva: v > sqrt(1,31 / |k|)",
+   "rallenta",
+   "curve di Daniele (a_lat p90 1,31)"
+  ],
+  [
+   "S7",
+   "v > 15 km/h",
+   "rallenta",
+   "S7"
+  ],
+  [
+   "B1",
+   "oggetto (anche muro, veicolo fermo, palo) sul BORDO: entra < 0,45 m da un lato e dall'altro lato c'e' spazio",
+   "sterzo_correzione dal lato libero (+ rallenta se varco < 1,6 m)",
+   "R5, R6, #2, #10, #11, #13, #15, #17"
+  ],
+  [
+   "B4",
+   "ostacolo FERMO al centro (anche auto il cui moto non e' confermato da 2 s) ad almeno 4 m e a lato c'e' un varco >= 1,30 m (sagoma 1,10 + 0,10 per lato; 1,10-1,30 = stretto) spostandosi <= 1 m",
+   "sterzo verso il passaggio (+ rallenta alla velocita' di Daniele in quel varco se non e' un muro ed e' entro 1,5 x spazio di frenata), non frena",
+   "R6, #9, #10, #15, #17 (06/12: varco di Daniele)"
+  ],
+  [
+   "B2",
+   "in curva coerente (|k| >= 0,12) muro/oggetto fermo nel corridoio ma non al centro",
+   "sterzo_correzione, niente freno",
+   "#6, #14"
+  ],
+  [
+   "S8",
+   "margine laterale dal muro sotto 0,30 + 0,05 v",
+   "sterzo_correzione via dal muro",
+   "S8"
+  ],
+  [
+   "A1",
+   "oggetto confermato nel corridoio, lontano (oltre 1,5 x spazio di frenata) o senza direzione netta contro",
+   "allerta",
+   "R7, #4, #8"
+  ],
+  [
+   "A2",
+   "persona/veicolo a lato, fuori dal corridoio, entro 1 m dal bordo",
+   "allerta (tenuto d'occhio)",
+   "C6, #13, #18"
+  ]
+ ],
+ "corridoio_NUOVO": {
+  "t_clotoide_s": 0.15,
+  "S_diretto_m": 0.0,
+  "K_soglia": 0.12,
+  "L_dritto_m": 1.5,
+  "L_curva_m": 3.0,
+  "uscita_ferma_a_zero": true,
+  "k_max": 0.45
+ },
+ "linea_stop": {
+  "strisce_niente": true,
+  "profondita_max": "min(max(1,2; 0,4 x larghezza); 0,6 + 0,08 z)",
+  "strisce_pedonali": ">=3 bande nella stessa riga per >= 2 m di profondita' o classe strisce >= 40%",
+  "incrocio": "strada oltre la linea (0,5-5 m) piu' larga di >= 1,5 m da un lato di quella prima (-3..-0,5 m), o >= 2,5 m se prima non si vede",
+  "cartello_valido_s": 3.0,
+  "conferma": "3 degli ultimi 5 fotogrammi entro max(1 m, 15% d) nel mondo",
+  "memoria": "odometro fino a d <= 0",
+  "lontano": "la linea vale (anche in memoria) solo se confermata almeno una volta a >= 3,5 m (cartello: vale da solo)"
+ },
+ "varco_conferma": "2 degli ultimi 3 fotogrammi",
+ "c6": {
+  "velocita_laterale": "pendenza (minimi quadrati, 1,5 s) del bordo verso il corridoio in camera + scivolamento dovuto alla nostra imbardata (L_LEVA 0, misurato meglio di 1,15)",
+  "conferma": "moto misurato in >= 2 fotogrammi nell'ultimo secondo; poi ricordato 1 s se l'oggetto e' a <= 0,3 m o dentro"
+ },
+ "sha256": {
+  "training/virtuale/regole_asmile.py": "07b1c8846d540225361b06d68e781c0e493e150b36f29dc6dea0d25b83d9841c",
+  "training/virtuale/asmile_nuovo.py": "9577cb9c5e625489be88efc602300f237df4f96835dd58e01443f38def27afcf",
+  "training/virtuale/tracce_asmile.py": "b31726f546ad30fadd510725b78af6787ad64ec86396c728d76dc0b3d12182da",
+  "training/traiettoria/corridoio_curva.py": "17edc2d8fb0746f4f0e3b80e99ad47998fde6984f50c8ff2d89fedea114d83be",
+  "training/virtuale/prima_da_ricca.py": "5060acbbe1d317decb30ff49f4e5a933c5825ae8d3879322aac782af78076892",
+  "training/traiettoria/prove_corridoio.py": "0280e8eaff34fb47bd281d03a48c391e4892654be6ebb88248e93e6c1ea4357b"
+ }
+}
