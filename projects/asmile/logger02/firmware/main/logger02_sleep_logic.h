@@ -1,7 +1,9 @@
 /* Logica pura "resto sveglio per lo scarico" (nessuna dipendenza IDF: si prova sul Mac, vedi ../host_test/). Tempi in us.
- * 25/11 (Daniele): contano SOLO i pezzi registrati con la bici IN MOVIMENTO (pezzi_moto, A + B). Senza pezzi in moto
- * l'IMU ferma da 2 minuti fa dormire (piu' i 60 s di DOPO_SCARICO_S), anche se ci sono file e anche se il Mac sta
- * scaricando (lo scarico interrotto riprende col Range al prossimo giro). */
+ * 25/11 (Daniele): i pezzi registrati con la bici IN MOVIMENTO (pezzi_moto, A + B) tengono sveglio come sotto.
+ * 06/12 (Daniele: "il logger deve scaricare al mac i video se ha connessione"; la calibrazione da ferma restava a meta'):
+ * anche i pezzi registrati DA FERMO (pezzi = tutti i video, A + B) tengono sveglio, ma SOLO col wifi e solo mentre CALANO
+ * (il Mac li scarica e li cancella): 5 min di attesa del primo calo, poi 5 min senza calo = dorme. Un trasferimento aperto
+ * o le visite del Mac non contano per loro (il caso del 25/11: Mac che scaricava pezzi da fermo, sveglia fino a 3 h). */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -18,6 +20,7 @@ typedef struct {
     int64_t ultimo_moto, ultimo_blocco, ultimo_inizio, rete_vista;   /* us; ultimo_blocco = ultimo byte VERO inviato (non /api/files) */
     int64_t ultimo_calo;       /* 03/12: ultima volta che pezzi_moto e' sceso (un pezzo in moto scaricato e cancellato) */
     int trasf, pezzi_moto;     /* pezzi_moto: pezzi video IN MOTO ancora da scaricare (A + B) */
+    int pezzi;                 /* 06/12: TUTTI i pezzi video ancora da scaricare (A + B), in moto e da fermo */
     bool rete;
 } l02_sveglio_in_t;
 
@@ -36,7 +39,12 @@ static inline bool l02_resto_sveglio(int64_t t, const l02_sveglio_in_t *i)
         if (!calato) return t - fermo_da < ATTESA_SCARICO_S * 1000000LL;
         return t - i->ultimo_calo < SENZA_RICHIESTE_S * 1000000LL;
     }
-    /* nessun pezzo in moto: 60 s dal fermo e basta. Le visite del Mac NON allungano (prima: ogni blocco dava altri 60 s e il Mac
+    /* 06/12: solo pezzi da fermo (calibrazione...): sveglio solo mentre il Mac li fa CALARE */
+    if (i->pezzi > 0) {
+        if (!calato) return t - fermo_da < ATTESA_SCARICO_S * 1000000LL;
+        return t - i->ultimo_calo < SENZA_RICHIESTE_S * 1000000LL;
+    }
+    /* nessun pezzo: 60 s dal fermo e basta. Le visite del Mac NON allungano (prima: ogni blocco dava altri 60 s e il Mac
      * che scaricava i pezzi da fermo lo teneva sveglio fino al tetto di 3 h, 25/11) */
     return t - fermo_da < DOPO_SCARICO_S * 1000000LL;
 }

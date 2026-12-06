@@ -30,7 +30,7 @@ int main(void){
     chk("wifi giu' da 1 min con pezzi: sveglio", l02_resto_sveglio(1060*S,&in), true);
     chk("wifi giu' da 4 min: dorme", l02_resto_sveglio(1240*S,&in), false);
     in.rete_vista=-1; chk("rete mai vista dopo il moto: dorme", l02_resto_sveglio(300*S,&in), false);
-    /* 6) 25/11 regola Daniele: solo video a bici FERMA (pezzi_moto=0) -> non tengono sveglio */
+    /* 6) 25/11: nessun pezzo da scaricare (pezzi=0): il Mac che passa non allunga (pezzi da fermo: vedi 10) */
     in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=true,.pezzi_moto=0};
     chk("solo pezzi da fermo, Mac mai passato: sveglio a 30 s dal fermo", l02_resto_sveglio(120*S+30*S,&in), true);
     chk("solo pezzi da fermo, Mac mai passato: dorme a 70 s dal fermo", l02_resto_sveglio(120*S+70*S,&in), false);
@@ -59,5 +59,23 @@ int main(void){
     in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=true,.pezzi_moto=5,.ultimo_calo=1000*S};
     chk("un pezzo in moto scaricato 4 min fa: sveglio", l02_resto_sveglio(1240*S,&in), true);
     chk("nessun pezzo in moto scaricato da 6 min: dorme", l02_resto_sveglio(1360*S,&in), false);
+    /* 10) 06/12 Daniele: pezzi registrati DA FERMO (calibrazione 50 pezzi): si scaricano tutti se c'e' il wifi */
+    in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=true,.pezzi_moto=0,.pezzi=50};
+    chk("pezzi da fermo, Mac non ancora passato: sveglio a 4 min dal fermo", l02_resto_sveglio(120*S+240*S,&in), true);
+    chk("pezzi da fermo, Mac mai passato: dorme dopo 5 min", l02_resto_sveglio(120*S+310*S,&in), false);
+    { bool ok=true; int64_t t;   /* il Mac scarica e cancella un pezzo ogni 30 s per 50 pezzi (25 min) */
+      for (t=200*S; in.pezzi>0; t+=S){ if(!l02_resto_sveglio(t,&in)){ok=false;break;}
+          if(((t/S)-200)%30==29){ in.pezzi--; in.ultimo_calo=t; } }
+      chk("pezzi da fermo che calano ogni 30 s: sveglio fino all'ultimo (25 min)", ok, true);
+      chk("tutti scaricati (fermo da 27 min): dorme", l02_resto_sveglio(t+5*S,&in), false); }
+    in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=true,.pezzi_moto=0,.pezzi=10,.ultimo_calo=600*S};
+    chk("pezzi da fermo, ultimo calo 4 min fa: sveglio", l02_resto_sveglio(840*S,&in), true);
+    chk("pezzi da fermo, nessun calo da 6 min (scarico fallito): dorme, restano sulla SD", l02_resto_sveglio(960*S,&in), false);
+    in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=true,.pezzi_moto=0,.pezzi=10};   /* caso 25/11: il Mac scarica ma niente cala */
+    { int64_t dorme=-1; in.trasf=1; in.ultimo_inizio=130*S;
+      for (int64_t t=130*S; t<=3*3600*S; t+=S){ in.ultimo_blocco=t-S; if(!l02_resto_sveglio(t,&in)){dorme=t;break;} }
+      chk("pezzi da fermo, Mac che trasferisce ma niente cala per 3 h: dorme entro 6 min dal fermo", dorme>0 && dorme<=120*S+360*S, true); }
+    in = (l02_sveglio_in_t){.ultimo_moto=0,.rete=false,.pezzi_moto=0,.pezzi=10,.rete_vista=1000*S,.ultimo_calo=1000*S};
+    chk("pezzi da fermo, wifi giu': dorme", l02_resto_sveglio(1060*S,&in), false);
     puts(bad?"FALLITI":"TUTTO OK"); return bad;
 }

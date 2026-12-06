@@ -109,12 +109,17 @@ static void wake_task(void *arg)
     }
 }
 
-static volatile int s_b_pend = -1;
+static volatile int s_b_pend = -1, s_b_tutti = -1;
 static volatile int64_t s_b_pend_t;
 
 int logger02_b_da_scaricare(void)
 {
     return esp_timer_get_time() - s_b_pend_t < 30000000LL ? s_b_pend : -1;
+}
+
+int logger02_b_da_scaricare_tutti(void)           /* 06/12: tutti i pezzi della B (B vecchia senza totale: i soli in moto) */
+{
+    return esp_timer_get_time() - s_b_pend_t < 30000000LL ? (s_b_tutti >= 0 ? s_b_tutti : s_b_pend) : -1;
 }
 
 static void comando(const char *riga)
@@ -171,8 +176,9 @@ static void comando(const char *riga)
     } else if (!strcmp(riga, "M") && !logger02_ruolo()->is_a) {
         logger02_rec_moto();                         /* 25/11: la A ha visto movimento vero */
     } else if (riga[0] == 'N' && logger02_ruolo()->is_a) {
-        int n;
-        if (sscanf(riga, "N %d", &n) == 1) { s_b_pend = n; s_b_pend_t = esp_timer_get_time(); }
+        int n, tot;
+        int k = sscanf(riga, "N %d %d", &n, &tot);     /* "N <in moto> <tutti>" (06/12); la B vecchia manda solo "N <in moto>" */
+        if (k >= 1) { s_b_pend = n; s_b_tutti = k == 2 ? tot : -1; s_b_pend_t = esp_timer_get_time(); }
     } else if (!strcmp(riga, "Z")) {
         logger02_dormi("comando dalla A");
     } else if (!strncmp(riga, "L ", 2)) {
