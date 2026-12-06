@@ -2,7 +2,7 @@
 """pubblica_hf.py — tutto il training di ASMILE su Hugging Face (Daniele 02/12: "mettiamo su HF tutto quello che stiamo facendo
 sul training di Asmile, dalla depth a tutto il resto"). Asmile = il modello che guida a bordo; il maestro (Mac) allena Asmile.
 
-UN SOLO repository PRIVATO rinaldiden/asmile con tutti gli stack (Daniele 02/12: "un repo singolo asmile con tutti i vari
+UN SOLO repository rinaldiden/asmile (PUBBLICO dal 06/12, Daniele) con tutti gli stack (Daniele 02/12: "un repo singolo asmile con tutti i vari
 stack"): modelli/ (ONNX), codice/ (allenamento, esami, bordo, config, calib), dati/ (esame del metro, coppie stereo con le
 distanze, con --tutto la segmentazione), risultati/. MAI le immagini da internet con licenza non commerciale (Daniele 02/12:
 "lascia fuori immagini non commerciali da HF"). Privato: strade di Tirano con persone riconoscibili.
