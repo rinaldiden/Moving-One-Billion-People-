@@ -1,0 +1,398 @@
+{
+ "_nota": "asmile_nuovo.py 05/12: catena di bordo (seg round4 c1 INT8 + stereo) + oggetti ricchi + tracce + linea trasversale + corridoio NUOVO + regole_asmile. PRIMA = catena di bordo + arancione + policy di oggi (regole_<sess>_arancione.json). 'frenate' = ogni azione che frena (rallenta, frena_dolce, stop_linea, emergenza); prima = STOP/EMERGENZA (prima_con_cauto: anche CAUTO sopra 2,2 m/s).",
+ "opzioni": {
+  "lr": false,
+  "corridoio": "NUOVO"
+ },
+ "sessioni": {
+  "session_20261201_151327": {
+   "prima": {
+    "frenate_daniele": 10,
+    "prese": 8,
+    "episodi_in_moto": 15,
+    "emergenze": 15,
+    "in_piu": 13,
+    "in_piu_al_minuto": 3.05,
+    "secondi_frena": 153.8
+   },
+   "prima_con_cauto": {
+    "frenate_daniele": 10,
+    "prese": 8,
+    "episodi_in_moto": 20,
+    "emergenze": 13,
+    "in_piu": 18,
+    "in_piu_al_minuto": 4.22,
+    "secondi_frena": 164.4
+   },
+   "dopo": {
+    "frenate_daniele": 10,
+    "prese": 7,
+    "episodi_in_moto": 37,
+    "emergenze": 2,
+    "in_piu": 29,
+    "in_piu_al_minuto": 6.8,
+    "secondi_frena": 49.0
+   },
+   "frenate_vere_perse_rispetto_a_prima": [
+    {
+     "video": "05:29.3",
+     "v0_kmh": 11.45,
+     "causa": "veicolo"
+    }
+   ],
+   "frenate_daniele": [
+    {
+     "video": "05:29.3",
+     "v0_kmh": 11.4,
+     "causa": "veicolo",
+     "prima": "SI",
+     "dopo": "NO",
+     "dopo_regola": ""
+    },
+    {
+     "video": "05:35.0",
+     "v0_kmh": 8.2,
+     "causa": "veicolo",
+     "prima": "SI",
+     "dopo": "SI",
+     "dopo_regola": "frena_dolce [O1] palo 3.8 m al centro: decel 1.17"
+    },
+    {
+     "video": "05:55.3",
+     "v0_kmh": 9.3,
+     "causa": "stop",
+     "prima": "SI",
+     "dopo": "SI",
+     "dopo_regola": "rallenta [P1] persona 7.2 m sul bordo, niente posto di lato: passa piano"
+    },
+    {
+     "video": "06:29.4",
+     "v0_kmh": 10.7,
+     "causa": "stop",
+     "prima": "SI",
+     "dopo": "SI",
+     "dopo_regola": "rallenta [B4] bidone 11.6 m al centro, passaggio a dx: sposta 0.47 m"
+    },
+    {
+     "video": "06:40.0",
+     "v0_kmh": 10.6,
+     "causa": "stop",
+     "prima": "SI",
+     "dopo": "SI",
+     "dopo_regola": "frena_dolce [O1] porta 11.1 m al centro: decel 0.68 + sterzo dx 0.04 m (S8)"
+    },
+    {
+     "video": "07:06.6",
+     "v0_kmh": 10.6,
+     "causa": "stretto",
+     "prima": "SI",
+     "dopo": "SI",
+     "dopo_regola": "rallenta [B4] fioriera 12.2 m al centro, passaggio a dx: sposta 0.74 m"
+    },
+    {
+     "video": "07:21.4",
+     "v0_kmh": 9.2,
+     "causa": "stop",
+     "prima": "SI",
+     "dopo": "SI",
+     "dopo_regola": "stop_linea [L1] STOP a 6.8 m: decel 0.77"
+    },
+    {
+     "video": "07:50.0",
+     "v0_kmh": 11.3,
+     "causa": "stop",
+     "prima": "NO",
+     "dopo": "NO",
+     "dopo_regola": ""
+    },
+    {
+     "video": "08:35.0",
+     "v0_kmh": 9.2,
+     "causa": "stop",
+     "prima": "NO",
+     "dopo": "NO",
+     "dopo_regola": ""
+    },
+    {
+     "video": "08:42.1",
+     "v0_kmh": 7.7,
+     "causa": "veicolo",
+     "prima": "SI",
+     "dopo": "SI",
+     "dopo_regola": "stop_linea [L1] STOP a 3.5 m: decel 0.70"
+    }
+   ],
+   "in_piu_dopo": [
+    {
+     "video": "04:55.8",
+     "t": 3636.52,
+     "durata_s": 0.0,
+     "motivo": "P5 persona 9.6 m a lato a 0.17 m dal corridoio",
+     "categoria": "P5"
+    },
+    {
+     "video": "04:56.6",
+     "t": 3637.32,
+     "durata_s": 1.0,
+     "motivo": "P5 persona 6.8 m a lato a 0.24 m dal corridoio + sterzo dx 0.71 m (B4)",
+     "categoria": "P5"
+    },
+    {
+     "video": "05:00.2",
+     "t": 3640.92,
+     "durata_s": 0.2,
+     "motivo": "B4 palo 10.0 m al centro, passaggio a dx: sposta 0.88 m",
+     "categoria": "B4"
+    },
+    {
+     "video": "05:05.0",
+     "t": 3645.72,
+     "durata_s": 0.4,
+     "motivo": "B4 palo 9.8 m al centro, passaggio a dx: sposta 0.58 m",
+     "categoria": "B4"
+    },
+    {
+     "video": "05:06.6",
+     "t": 3647.32,
+     "durata_s": 0.0,
+     "motivo": "B4 palo 13.3 m al centro, passaggio a dx: sposta 0.51 m",
+     "categoria": "B4"
+    },
+    {
+     "video": "05:08.2",
+     "t": 3648.92,
+     "durata_s": 0.0,
+     "motivo": "B4 panchina 9.3 m al centro, passaggio a dx: sposta 0.83 m",
+     "categoria": "B4"
+    },
+    {
+     "video": "05:13.0",
+     "t": 3653.72,
+     "durata_s": 0.0,
+     "motivo": "O1 cartello stradale 11.4 m al centro: decel 0.92",
+     "categoria": "O1"
+    },
+    {
+     "video": "05:18.2",
+     "t": 3658.92,
+     "durata_s": 1.2,
+     "motivo": "P1 persona 12.1 m nel corridoio: decel 0.81",
+     "categoria": "P1"
+    },
+    {
+     "video": "05:20.2",
+     "t": 3660.92,
+     "durata_s": 0.6,
+     "motivo": "O1 veicolo 8.9 m al centro: decel 1.54 + sterzo dx 0.32 m (S8)",
+     "categoria": "O1"
+    },
+    {
+     "video": "05:37.2",
+     "t": 3677.92,
+     "durata_s": 0.0,
+     "motivo": "V1 varco -0.16 m < 1,10 a 4.1 m",
+     "categoria": "V1"
+    },
+    {
+     "video": "05:48.2",
+     "t": 3688.92,
+     "durata_s": 1.0,
+     "motivo": "B4 bidone 11.8 m al centro, passaggio a sx: sposta 0.97 m",
+     "categoria": "B4"
+    },
+    {
+     "video": "05:50.2",
+     "t": 3690.92,
+     "durata_s": 0.4,
+     "motivo": "P1 persona 10.9 m nel corridoio: decel 0.89",
+     "categoria": "P1"
+    },
+    {
+     "video": "05:51.6",
+     "t": 3692.32,
+     "durata_s": 8.6,
+     "motivo": "P1 persona 9.3 m nel corridoio: decel 0.95",
+     "categoria": "P1"
+    },
+    {
+     "video": "06:00.8",
+     "t": 3701.52,
+     "durata_s": 11.4,
+     "motivo": "P1 persona 3.7 m nel corridoio: decel 1.60",
+     "categoria": "P1"
+    },
+    {
+     "video": "06:17.2",
+     "t": 3717.92,
+     "durata_s": 0.4,
+     "motivo": "P1 persona 12.0 m nel corridoio: decel 0.70",
+     "categoria": "P1"
+    },
+    {
+     "video": "06:18.4",
+     "t": 3719.12,
+     "durata_s": 1.6,
+     "motivo": "P1 persona 8.2 m nel corridoio: decel 1.60 + sterzo sx 0.33 m (B1)",
+     "categoria": "P1"
+    },
+    {
+     "video": "06:27.0",
+     "t": 3727.72,
+     "durata_s": 2.8,
+     "motivo": "B4 palo 11.7 m al centro, passaggio a dx: sposta 0.55 m",
+     "categoria": "B4"
+    },
+    {
+     "video": "06:35.2",
+     "t": 3735.92,
+     "durata_s": 0.0,
+     "motivo": "P1 persona 9.4 m nel corridoio: decel 0.77",
+     "categoria": "P1"
+    },
+    {
+     "video": "06:36.8",
+     "t": 3737.52,
+     "durata_s": 0.8,
+     "motivo": "O1 palo 8.9 m al centro: decel 1.01 + sterzo sx 0.92 m (B4)",
+     "categoria": "O1"
+    },
+    {
+     "video": "06:44.4",
+     "t": 3745.12,
+     "durata_s": 0.0,
+     "motivo": "B3 muri 3.9 m davanti in curva, niente passaggio: frena fino a fermi",
+     "categoria": "B3"
+    },
+    {
+     "video": "06:53.0",
+     "t": 3753.72,
+     "durata_s": 0.0,
+     "motivo": "B4 panchina 12.0 m al centro, passaggio a sx: sposta 0.89 m",
+     "categoria": "B4"
+    },
+    {
+     "video": "06:53.8",
+     "t": 3754.52,
+     "durata_s": 0.4,
+     "motivo": "B4 fioriera 10.0 m al centro, passaggio a dx: sposta 0.60 m",
+     "categoria": "B4"
+    },
+    {
+     "video": "06:55.0",
+     "t": 3755.72,
+     "durata_s": 0.2,
+     "motivo": "V2 varco 1.32 m a 5.5 m: a 10 km/h",
+     "categoria": "V2"
+    },
+    {
+     "video": "07:13.6",
+     "t": 3774.32,
+     "durata_s": 1.0,
+     "motivo": "P1 persona 4.4 m nel corridoio: decel 1.60 + sterzo sx 0.67 m (B4)",
+     "categoria": "P1"
+    },
+    {
+     "video": "07:17.0",
+     "t": 3777.72,
+     "durata_s": 0.8,
+     "motivo": "O1 veicolo 9.8 m al centro: decel 0.76",
+     "categoria": "O1"
+    },
+    {
+     "video": "07:57.4",
+     "t": 3818.12,
+     "durata_s": 1.0,
+     "motivo": "O1 veicolo 7.7 m al centro: decel 0.96",
+     "categoria": "O1"
+    },
+    {
+     "video": "08:05.8",
+     "t": 3826.52,
+     "durata_s": 0.0,
+     "motivo": "B3 edifici 9.3 m davanti in curva, niente passaggio: frena fino a fermi + sterzo sx 0.76 m (B4)",
+     "categoria": "B3"
+    },
+    {
+     "video": "08:26.8",
+     "t": 3847.52,
+     "durata_s": 0.0,
+     "motivo": "P5 persona 6.2 m a lato a 0.17 m dal corridoio",
+     "categoria": "P5"
+    },
+    {
+     "video": "08:38.8",
+     "t": 3859.52,
+     "durata_s": 0.4,
+     "motivo": "O1 veicolo 3.4 m al centro: decel 1.60",
+     "categoria": "O1"
+    }
+   ],
+   "conteggi": {
+    "blob": 6566,
+    "vicini_dentro": 125,
+    "vicini_tenuti": 5,
+    "scarti": {
+     "F10": 1854,
+     "F2": 861,
+     "F4": 103,
+     "F3": 133,
+     "F1": 144,
+     "F6": 8,
+     "F5": 21,
+     "F8": 30,
+     "F7": 1
+    },
+    "salti": 1333,
+    "linee_scartate": {
+     "strisce": 19,
+     "senza_incrocio": 20
+    }
+   },
+   "regole_us": {
+    "mediana": 7.9,
+    "p99": 31.6,
+    "max": 46.7
+   },
+   "regole_per_frenata": {
+    "B3": 2,
+    "V1": 1,
+    "P1": 8,
+    "O1": 6,
+    "V2": 1,
+    "P5": 3,
+    "B4": 8
+   },
+   "correzioni": []
+  }
+ },
+ "totale": {
+  "prima": {
+   "frenate_daniele": 10,
+   "prese": 8,
+   "episodi_in_moto": 15,
+   "emergenze": 15,
+   "in_piu": 13,
+   "minuti_in_moto": 4.3,
+   "in_piu_al_minuto": 3.02
+  },
+  "prima_con_cauto": {
+   "frenate_daniele": 10,
+   "prese": 8,
+   "episodi_in_moto": 20,
+   "emergenze": 13,
+   "in_piu": 18,
+   "minuti_in_moto": 4.3,
+   "in_piu_al_minuto": 4.19
+  },
+  "dopo": {
+   "frenate_daniele": 10,
+   "prese": 7,
+   "episodi_in_moto": 37,
+   "emergenze": 2,
+   "in_piu": 29,
+   "minuti_in_moto": 4.3,
+   "in_piu_al_minuto": 6.74
+  }
+ },
+ "minuti_mac": 0.09
+}

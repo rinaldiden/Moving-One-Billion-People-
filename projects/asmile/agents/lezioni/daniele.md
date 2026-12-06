@@ -171,3 +171,18 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 06/12 FRENO + STERZO (correzione 14): dipende. Se basta: rallenta dolce e sterza piano. Se conviene fermarsi del tutto: rallenta fino a fermarsi.
 - 06/12 STOP: Daniele si ferma con le RUOTE pochi cm PRIMA della linea, per avere piu' visuale sull'incrocio e sulle macchine che arrivano.
   (Nei dati sembrava 1-2 m oltre: da controllare la distanza linea-ruota vs linea-camera.) Regola: fermata con le ruote a pochi cm prima della linea.
+- 06/12 FATTO (REGOLE_DANIELE_dal_maestro_20261205.md §1d): stop con la punta del muso a 0,05 m dalla linea (ruote ~0,1 m prima,
+  geometria NON VERIFICATA col metro); il "1-2 m oltre" era la stima della linea di SAM 3, non Daniele (con la linea di Asmile +
+  odometro: -0,2 m in mediana, n 4). Freno + sterzo = regola B3 (sterzo piano, rallenta dolce sopra 10 km/h, fino a fermi solo se non si passa).
+- 06/12 LEZIONI dal lavoro:
+  1) GUARDARE prima di filtrare: le 125 "persone/auto tolte come false" erano vere (16 su 16 a occhio: persona col bambino a 1,4 m,
+     ciclista a 3,5 m). Un filtro anti-falsi non deve mai toccare una traccia seguita nel tempo.
+  2) Le linee di stop false erano strisce pedonali, chiazze di luce e una linea gia' passata: plausibilita' (incrocio o cartello,
+     niente strisce, ferma nel mondo) le porta da 11 a 2. SAM 3 sbaglia uguale: su 54 'stop line' di SAM 3 solo 21 vere (15 strisce).
+  3) PROVA PULITA (giro 01/12 15:13, parametri congelati e committati prima): emergenze 15 -> 2 ma frenate in piu' 13 -> 29 e prese
+     8 -> 7 su 10. Sui giri di taratura sembrava meglio: il giro nuovo dice che il nuovo Asmile frena ancora troppo (persone a piedi
+     davanti, 'rallenta' per passare di lato). Mai fidarsi dei giri usati per tarare.
+  4) Una frenata "presa" per il motivo sbagliato (auto parcheggiata che "taglia", linea falsa) non e' una frenata presa: togliendo i
+     motivi sbagliati le prese calano, e va detto.
+  5) I file sensori con la data finta (20261030_1800xx) si sovrascrivono fra avvii diversi: la prima ora del 01/12 pomeriggio e' persa
+     (ne' Mac ne' TeraBox). Va corretto alla fonte (nome con l'avvio) - da segnalare.
