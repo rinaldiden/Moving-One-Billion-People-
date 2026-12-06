@@ -129,6 +129,7 @@ class OggettiRicchi:
                             lt = max(largo, (cc2.max() - cc2.min() + 1) * 8 / o.sc * z50 / o.f)
                     out.append(dict(z=round(float(z20), 2), d=round(float(z20 - MUSO), 2), x=round(float(np.median(xx)), 2),
                                     xr0=round(float(np.percentile(xr, 5)), 2), xr1=round(float(np.percentile(xr, 95)), 2),
+                                    x0c=round(float(np.percentile(xx, 5)), 2), x1c=round(float(np.percentile(xx, 95)), 2),
                                     h_top=round(float(hh.max()), 2), alto_fis=round(float(hh.max() - hh.min()) + 0.05, 2),
                                     largo_fis=round(float(largo), 2), largo_tot=round(float(lt), 2), d50=round(float(z50 - MUSO), 2),
                                     occl80_ok=not (tot >= 1 and imp80 / tot >= 0.5), tocca_fondo=bool(rr.max() >= o.hc - 1), celle=int(mk.sum()),
@@ -252,6 +253,20 @@ def incrocio(R, classi, d_cam, xcor):
     return (ol[0] - pr[0] >= 1.5 or ol[1] - pr[1] >= 1.5), dict(prima=pr, oltre=ol)
 
 
+def fondo(R, classi, xcor):
+    """06/12 (#23): su cosa si va? classe a terra dentro il corridoio a 1,5-5 m: 'marciapiede' se il marciapiede e' piu' della meta'
+    di (strada + marciapiede), altrimenti 'strada' (la pista ciclabile la segmentazione non la ha: vale strada, la scelta prudente)."""
+    o = R.o; c2 = classi[::2, ::2]
+    rows = np.arange(c2.shape[0]) * 2 + 1; zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+    u = o.x0 + (np.arange(c2.shape[1]) * 2 + 1) / o.sc
+    n_m = n_s = 0
+    for r in np.nonzero(np.isfinite(zr) & (zr >= 1.5) & (zr <= 5.0))[0]:
+        X = (u - o.cx) * zr[r] / o.f; xp = float(np.interp(np.clip(zr[r], ZG[0], ZG[-1]), ZG, xcor))
+        m = np.abs(X - xp) <= HW
+        n_m += int((c2[r][m] == R.id["marciapiede"]).sum()); n_s += int(np.isin(c2[r][m], R.id_strada).sum())
+    return "marciapiede" if n_m > 0.5 * max(n_m + n_s, 1) and n_m >= 20 else "strada"
+
+
 def cartello_stop_visto(R, classi):
     """cartello STOP della segmentazione (>= 12 px a 288x512): conta come conferma dell'incrocio con lo stop (il cartello sta alla linea)."""
     return int((classi == R.id["cartello stop"]).sum()) >= 12
@@ -291,7 +306,8 @@ def gira(sess, lr=False, corr="NUOVO"):
     XC, *_ = CC.x_su_griglia(S[:, 0], S[:, 1], S[:, 2], par, ZG)
     T = TA.Tracce(); ser, viste = [], []
     linee, fermo_da, ignora_fino, mem, kst, frena_per, n_centro = [], None, -1.0, None, [], set(), {}
-    odo, t_cart, storia, conta_linee, varchi, frenando = 0.0, -99.0, [], dict(strisce=0, senza_incrocio=0), [], False
+    odo, t_cart, storia, conta_linee, varchi, frenando = 0.0, -99.0, [], dict(strisce=0, senza_incrocio=0, mai_vista_lontano=0), [], False
+    lontane = []; c6_t = {}
     varco_n = 0; us = []; conta = dict(blob=0, vicini_dentro=0, vicini_tenuti=0, scarti={}, salti=0)
     prec_deg = None
     for n, r in enumerate(fot):
@@ -328,6 +344,14 @@ def gira(sess, lr=False, corr="NUOVO"):
         if sl is not None and len(pos) >= 3:
             md = float(np.median(pos)); tol = max(1.0, 0.15 * sl["d"])
             conf = sum(abs(x - md) <= tol for x in pos)
+        # 06/12 (#25): la linea vale solo se CONFERMATA almeno una volta da lontano (>= 3,5 m): una linea vera si vede da lontano;
+        # una 'riga' che nasce gia' a 2-3 m (sotto un camion, un'ombra) non e' uno stop, neanche in memoria. Il cartello vale da solo.
+        if sl is not None and conf >= 3:
+            pw = odo + sl["d"]
+            if sl["d"] >= RA.P["D_LINEA_LONTANO"] or sl.get("da") == "cartello":
+                lontane = [q for q in lontane if odo - q <= 30.0] + [pw]
+            if not any(abs(pw - q) <= max(1.0, 0.15 * sl["d"]) for q in lontane):
+                conta_linee["mai_vista_lontano"] += 1; conf = 0
         linee = (linee + [sl if conf >= 3 else None])[-3:]
         if v < 0.3:                                           # fermi 2 s DAVANTI a una linea (entro 3 m) -> quella linea si ignora 10 s (A7)
             fermo_da = t if fermo_da is None else fermo_da
@@ -362,7 +386,8 @@ def gira(sess, lr=False, corr="NUOVO"):
         n_centro = nc_new
         deg = S[n, 3]; dsdt = 0.0 if prec_deg is None else (deg - prec_deg) / 0.2; prec_deg = deg
         kst = [(tt, kk) for tt, kk in kst if t - tt <= 2.0] + [(t, abs(S[n, 0]))]
-        st = dict(v=v, k=S[n, 0], dk=S[n, 1], dsterzo_dps=dsdt, oggetti=ogg, linea_stop=L, varco=None, margini=(None, None),
+        st = dict(v=v, k=S[n, 0], dk=S[n, 1], dsterzo_dps=dsdt, oggetti=ogg, linea_stop=L, varco=None, margini=(None, None), fondo=fondo(R, CL[n], xc),
+                  c6_n={i: sum(1 for x in tt if t - x <= RA.P["C6_RICORDA_S"]) for i, tt in c6_t.items()},
                   k_recente=max(kk for _, kk in kst), a_mis=max(-r.get('acc', 0.0), 0.0), frena_per=frena_per, frenando=frenando)
         # varco e margini dagli oggetti TENUTI (filtri F*) e non a terra
         ten = [b for b in ogg if RA.filtra(b, st)[0]]
@@ -403,10 +428,15 @@ def gira(sess, lr=False, corr="NUOVO"):
             if b["zona"] == "dentro" and b["d"] < 1.5:
                 conta["vicini_dentro"] += 1; conta["vicini_tenuti"] += ok
         ser.append((t, v, dec["azione"], dec["regola"], dec["motivo"], dec["decel"], dec["sterzo_lato"], dec["sterzo_m"]))
-        viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "largo_fis", "largo_tot", "d50", "occl80_ok", "tocca_fondo", "occlusione_ok")},
-                           tenuto=RA.filtra(b, st)[0], perche=RA.filtra(b, st)[1]) for b in bl[:14]] +
+        occ = {q["id"]: q for q in dec.get("occhio", [])}
+        for q in occ.values():
+            if q["misurato"]:
+                c6_t[q["id"]] = [x for x in c6_t.get(q["id"], []) if t - x <= RA.P["C6_RICORDA_S"]] + [t]
+        conta["c6_occhio"] = conta.get("c6_occhio", 0) + len(occ); conta["c6_entra"] = conta.get("c6_entra", 0) + sum(q["entra"] for q in occ.values())
+        viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "vp_sig", "vx", "vx_p", "vx_psig", "vx0", "sx0", "vx1", "sx1", "eta_s", "da_lato", "largo_fis", "largo_tot", "d50", "occl80_ok", "tocca_fondo", "occlusione_ok")},
+                           tenuto=RA.filtra(b, st)[0], perche=RA.filtra(b, st)[1], occhio=occ.get(b["id"])) for b in bl[:14]] +
                      ([dict(stop=True, d=L["d"], viste=L["viste"], da=L["da"])] if L else []) +
-                     ([dict(varco=True, **W)] if W else []))
+                     ([dict(varco=True, **W)] if W else []) + [dict(fondo=st["fondo"])])
     conta["salti"] = T.salti; conta["linee_scartate"] = conta_linee
     return dict(testa=testa, fot=fot, ev=ev, tf=tf, ser=ser, viste=viste, XC=XC, S=S, us=us, conta=conta)
 

@@ -49,7 +49,16 @@ def data_vera(f):
 
 
 def carica(f):
+    """f = un file sensori, oppure piu' file dello STESSO avvio uniti con '+' (06/12: giro 30/11 16:00 = sensors_..151937.csv+..161937.csv,
+    stesso orologio monotono: si concatenano le righe e si ordinano per t_ms)."""
     t, cum, gz, st = [], [], [], []
+    d0 = os.path.dirname(f)
+    for ff in os.path.basename(f).split("+"):
+        _carica_righe(os.path.join(d0, ff), t, cum, gz, st)
+    return _finisci(f, t, cum, gz, st)
+
+
+def _carica_righe(f, t, cum, gz, st):
     with open(f) as fh:
         h = fh.readline().strip().split(","); i_t, i_c, i_g, i_s = (h.index(k) for k in ("t_ms", "enc_wheel_cum", "imu_gz_dps", "enc_steer_raw"))
         for l in fh:
@@ -59,6 +68,9 @@ def carica(f):
             except (ValueError, IndexError):
                 continue
             t.append(a); cum.append(b); gz.append(c); st.append(d)
+
+
+def _finisci(f, t, cum, gz, st):
     t, cum, gz, st = map(np.array, (t, cum, gz, st))
     o = np.argsort(t, kind="stable"); t, cum, gz, st = t[o], cum[o], gz[o], st[o]
     s = np.abs(np.concatenate([[0], np.cumsum(np.abs(np.diff(cum)))])) * MPC        # metri percorsi (la ruota non va indietro)

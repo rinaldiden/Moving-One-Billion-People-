@@ -20,6 +20,11 @@ GRUPPO = {"vulnerabile": "mob", "veicolo": "mob", "statico": "fermo", "struttura
 VP_MAX = {"mob": 12.0, "fermo": 0.0}   # persona/bici/veicolo nello stesso gruppo: la segmentazione li scambia (ciclista = persona o bici)
 ALFA, BETA, ALFA_X, BETA_X = 0.5, 0.25, 0.5, 0.2
 PERDI_S = 0.6
+# 06/12 (C6, Daniele "SUPER IMPORTANTE": segmenti a lato con velocita' PROPRIA, non il moto apparente dovuto a noi): girando, un punto
+# FERMO si sposta di lato in camera di (z + L) * imbardata. Provato L = 1,15 m (passo di #001, camera sull'asse anteriore [presunto]):
+# MISURATO PEGGIO di L = 0 (veicoli seguiti >= 1 s su 173452 e 114254: |vx| p90 0,60 vs 0,59 e 0,33 vs 0,31; segno dell'imbardata
+# giusto: col segno opposto p90 1,05 / 0,84) -> L = 0.
+L_LEVA = 0.0
 
 
 def sigma_z(z):
@@ -42,7 +47,7 @@ class Tracce:
                 if tr["g"] != g:
                     continue
                 dt = max(t - tr["t"], 1e-3)
-                zp = tr["z"] - (v - tr["vp"]) * dt; xp = tr["x"] + tr["vx"] * dt - tr["z"] * math.radians(yaw_dps) * dt   # nostra imbardata (+ destra)
+                zp = tr["z"] - (v - tr["vp"]) * dt; xp = tr["x"] + tr["vx"] * dt - (tr["z"] + L_LEVA) * math.radians(yaw_dps) * dt   # nostra imbardata (+ destra), braccio 1,15 m
                 gz = (3 * sigma_z(zp) + 0.3) if g != "fermo" else (2 * (0.1 + zp * zp / 200.0) + 0.2)   # i fermi non si muovono: gate stretto
                 gx = 0.5 + 0.08 * zp
                 rz, rx = b["z"] - zp, b["x"] - xp
@@ -65,7 +70,16 @@ class Tracce:
             tr["vx"] = max(-3.0, min(3.0, tr["vx"] + BETA_X * rx / dt)) if tr["g"] != "fermo" else 0.0
             tr["t"] = t; tr["n"] += 1
             tr["h"] = [q for q in tr["h"] if t - q[0] <= 1.5] + [(t, b["z"] + self.s)]
+            # C6: posizione laterale "nel mondo" = x + quanto un punto fermo sarebbe scivolato di lato per la nostra imbardata
+            tr["rot"] += (tr["z"] + L_LEVA) * math.radians(yaw_dps) * dt
+            tr["hx"] = [q for q in tr["hx"] if t - q[0] <= 1.5] + [(t, b["x"] + tr["rot"])]
+            for k in ("x0c", "x1c"):                       # bordi dell'oggetto in camera (il bordo verso il corridoio dice se ENTRA)
+                if k in b:
+                    tr["h" + k] = [q for q in tr.get("h" + k, []) if t - q[0] <= 1.5] + [(t, b[k] + tr["rot"])]
             self._vp_robusta(tr)
+            tr["vx_r"], tr["vx_sig"] = self._pendenza_x(tr, tr["hx"])
+            for k in ("x0c", "x1c"):
+                tr["v" + k], tr["s" + k] = self._pendenza_x(tr, tr.get("h" + k, []))
             self._scrivi(b, tr, t, muso)
         for bi, b in enumerate(blobs):
             if bi in usati_b:
@@ -74,7 +88,8 @@ class Tracce:
                 self.salti += 1; b["salto"] = True
             g = GRUPPO[b["cat"]]
             tr = dict(id=self.nid, g=g, z=b["z"], x=b["x"], vp=0.0, vx=0.0, t=t, t0=t, n=1, d_primo=b["z"] - muso, da_lato=b["zona"] != "dentro",
-                      h=[(t, b["z"] + self.s)], vp_r=0.0, vp_sig=9.0)
+                      h=[(t, b["z"] + self.s)], vp_r=0.0, vp_sig=9.0, rot=0.0, hx=[(t, b["x"])], vx_r=0.0, vx_sig=9.0,
+                      hx0c=[(t, b["x0c"])] if "x0c" in b else [], hx1c=[(t, b["x1c"])] if "x1c" in b else [])
             self.nid += 1; self.tr.append(tr); self._scrivi(b, tr, t, muso)
         self.tr = [tr for tr in self.tr if t - tr["t"] <= PERDI_S]
         return blobs
@@ -95,6 +110,20 @@ class Tracce:
         tr["vp_r"], tr["vp_sig"] = b, sig
 
     @staticmethod
+    def _pendenza_x(tr, h):
+        """C6: velocita' laterale PROPRIA = pendenza di (x + scivolamento dovuto alla nostra imbardata) sugli ultimi 1,5 s e la sua
+        incertezza (errore laterale stereo ~ 0,05 + z * 0,01 m). Un oggetto fermo ha ~0; uno che entra nel corridoio no."""
+        if len(h) < 4 or h[-1][0] - h[0][0] < 0.6 or tr["g"] == "fermo":
+            return 0.0, 9.0
+        ts = [q[0] for q in h]; ys = [q[1] for q in h]; n = len(h)
+        mt, my = sum(ts) / n, sum(ys) / n
+        sxx = sum((x - mt) ** 2 for x in ts); sxy = sum((x - mt) * (y - my) for x, y in zip(ts, ys))
+        b = sxy / sxx; res = sum((y - my - b * (x - mt)) ** 2 for x, y in zip(ts, ys)) / max(n - 2, 1)
+        sig = math.sqrt(max(res, (0.05 + 0.01 * tr["z"]) ** 2) / sxx)
+        return b, sig
+
+    @staticmethod
     def _scrivi(b, tr, t, muso):
         b.update(id=tr["id"], eta_s=round(t - tr["t0"], 2), n=tr["n"], d_primo=round(tr["d_primo"], 2), da_lato=tr["da_lato"],
-                 vp=round(tr.get("vp_r", 0.0), 2), vp_sig=round(tr.get("vp_sig", 9.0), 2), vx=round(tr["vx"], 2), d_filtrata=round(tr["z"] - muso, 2))
+                 vp=round(tr.get("vp_r", 0.0), 2), vp_sig=round(tr.get("vp_sig", 9.0), 2), vx=round(tr["vx"], 2), vx_p=round(tr.get("vx_r", 0.0), 2), vx_psig=round(tr.get("vx_sig", 9.0), 2),
+                 vx0=round(tr.get("vx0c", 0.0), 2), sx0=round(tr.get("sx0c", 9.0), 2), vx1=round(tr.get("vx1c", 0.0), 2), sx1=round(tr.get("sx1c", 9.0), 2), d_filtrata=round(tr["z"] - muso, 2))
