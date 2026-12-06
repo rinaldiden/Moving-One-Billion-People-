@@ -11,3 +11,4 @@ deploy/verify_release.sh
 deploy/install_cosign.sh
 deploy/import_cosign_key.sh
 deploy/asmile-ota.service
+config/chiave_pubblica_rilascio.pub
