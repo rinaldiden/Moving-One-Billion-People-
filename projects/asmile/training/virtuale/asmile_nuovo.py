@@ -25,6 +25,7 @@ import regole_asmile as RA                  # noqa: E402
 import tracce_asmile as TA                  # noqa: E402
 import corridoio_curva as CC                # noqa: E402
 import prove_corridoio as PC                # noqa: E402
+import ferma_asmile as FA                   # noqa: E402  (correzione 26: bici ferma = nessun azionamento)
 
 SESSIONI = ["session_20261203_114254", "session_20261203_171330", "session_20261203_173452"]
 OUT = os.path.join(HERE, "risultati_asmile_nuovo.json")
@@ -295,35 +296,55 @@ def stati_sensori(testa, fot):
     return S
 
 
-# ------------------------------------------------------------------------------------------------ rigioco di una sessione
-def gira(sess, lr=False, corr="NUOVO"):
-    testa, fot, ev, tf, _, _, Xvero = V5.leggi(sess)
-    R0 = np.load(os.path.join(V5.RUN, f"ricca_{sess}.npz"))
-    CL, ZZ = R0["classi"], (R0["Zlr"] if lr else R0["Z"]).astype(np.float32)
-    R = OggettiRicchi(float(R0["f"]), float(R0["cx"]), float(R0["cy"]), os.path.join(V5.ASM, testa["montaggio"]))
-    S = stati_sensori(testa, fot)
-    par = CC.NUOVO if corr == "NUOVO" else CC.T4
-    XC, *_ = CC.x_su_griglia(S[:, 0], S[:, 1], S[:, 2], par, ZG)
-    T = TA.Tracce(); ser, viste = [], []
-    linee, fermo_da, ignora_fino, mem, kst, frena_per, n_centro = [], None, -1.0, None, [], set(), {}
-    odo, t_cart, storia, conta_linee, varchi, frenando = 0.0, -99.0, [], dict(strisce=0, senza_incrocio=0, mai_vista_lontano=0), [], False
-    lontane = []; c6_t = {}
-    varco_n = 0; us = []; conta = dict(blob=0, vicini_dentro=0, vicini_tenuti=0, scarti={}, salti=0)
-    prec_deg = None
+def stati_ferma(testa, fot, CL):
+    """correzione 26: BICI FERMA a ogni fotogramma (ferma_asmile.BiciFerma) da ruota (encoder, 50 Hz), IMU, GPS e scena (quota di pixel
+    della segmentazione cambiati fra due fotogrammi), solo passato."""
+    fs = os.path.join(V5.ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", testa["sensori"])
+    D = PC.prepara(PC.carica(fs)); righe = FA.carica_sensori(fs)
+    B = FA.BiciFerma(); i = j = 0; out = []
+    mob = FA.ids_mobili(os.path.join(V5.ASM, "training", "segmentation", "modello_pi", "classi_pi.json"))
     for n, r in enumerate(fot):
-        t, v = r["t_ms"] / 1000.0, r["v"]
-        xc = XC[n]
-        bl = R.misura(CL[n], ZZ[n], xc)
-        T.aggiorna(t, v, bl, MUSO, r.get("imbardata_dps", 0.0))
+        tf = r["t_ms"] / 1000.0
+        while i < len(D["t"]) and D["t"][i] <= tf:
+            B.aggiorna_ruota(D["t"][i], float(D["v"][i])); i += 1
+        while j < len(righe) and righe[j][0] <= tf:
+            q = righe[j]; B.aggiorna_imu(q[0], *q[1:7]); B.aggiorna_gps(q[0], q[7], q[8]); j += 1
+        B.aggiorna_scena(tf, FA.scena_cambiata(CL[n - 1], CL[n], mob) if n else None)
+        out.append(B.stato(tf))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ rigioco di una sessione
+# ------------------------------------------------------------------------------------------------ la catena v1, un fotogramma alla volta
+class CatenaV1:
+    """La catena di Asmile v1 SOPRA la percezione (oggetti ricchi, tracce, linea di stop, varco, margini, fondo, regole + bici ferma),
+    UN FOTOGRAMMA ALLA VOLTA: la stessa classe gira nel rigioco sul Mac (gira()) e a bordo in ombra (pi/autonomous/asmile_v1/ombra_v1.py,
+    pacchetto di rilascio). Stato solo del passato.
+    fotogramma(t, v, acc_mis, imbardata_dps, classi 288x512, Z 36x64, xc (x del corridoio su ZG), s_row (k0, dk, v, deg dello sterzo),
+               ferma (bool usato dalle regole: Z0), ferma_vista (bool misurato, per i conteggi)) -> dec di regole_asmile."""
+
+    def __init__(self, f, cx, cy, montaggio_path):
+        self.R = OggettiRicchi(f, cx, cy, montaggio_path)
+        self.T = TA.Tracce(); self.ser, self.viste = [], []
+        self.linee, self.fermo_da, self.ignora_fino, self.mem, self.kst, self.frena_per, self.n_centro = [], None, -1.0, None, [], set(), {}
+        self.odo, self.t_cart, self.storia, self.conta_linee, self.varchi, self.frenando = 0.0, -99.0, [], dict(strisce=0, senza_incrocio=0, mai_vista_lontano=0), [], False
+        self.lontane = []; self.c6_t = {}
+        self.us = []; self.conta = dict(blob=0, vicini_dentro=0, vicini_tenuti=0, scarti={}, salti=0)
+        self.prec_deg = None; self.t_prec = None
+
+    def fotogramma(self, t, v, acc_mis, imbardata_dps, classi, Z, xc, s_row, ferma=False, ferma_vista=None):
+        ferma_vista = ferma if ferma_vista is None else ferma_vista
+        bl = self.R.misura(classi, Z, xc)
+        self.T.aggiorna(t, v, bl, MUSO, imbardata_dps)
         # linea di stop: classi stop + riga trasversale; vista in 2 degli ultimi 3
-        s1 = stop_classi(R, CL[n], ZZ[n], xc); s2 = R.riga_trasversale(CL[n], ZZ[n], xc)
+        s1 = stop_classi(self.R, classi, Z, xc); s2 = self.R.riga_trasversale(classi, Z, xc)
         # 06/12 PLAUSIBILITA' della linea (Daniele: linea larga, di traverso alla via, a un incrocio e/o col cartello/scritta STOP;
-        # niente strisce pedonali ne' linee lungo la via; confermata su piu' fotogrammi): il cartello vale da solo; una linea/riga vale
+        # niente strisce pedonali ne' self.linee lungo la via; confermata su piu' fotogrammi): il cartello vale da solo; una linea/riga vale
         # se non e' una striscia pedonale E (la strada si apre oltre la linea = incrocio, o un cartello STOP visto negli ultimi 3 s)
-        dt_ = 0.2 if n == 0 else t - fot[n - 1]["t_ms"] / 1000.0
-        odo += v * dt_
-        if cartello_stop_visto(R, CL[n]):
-            t_cart = t
+        dt_ = 0.2 if self.t_prec is None else t - self.t_prec
+        self.odo += v * dt_
+        if cartello_stop_visto(self.R, classi):
+            self.t_cart = t
         acc = []
         for q in (s1, s2):
             if q is None:
@@ -331,15 +352,15 @@ def gira(sess, lr=False, corr="NUOVO"):
             if q.get("da") == "cartello":
                 acc.append(q); continue
             dc = q["d"] + MUSO
-            if strisce_pedonali(R, CL[n], dc, xc):
-                conta_linee["strisce"] += 1; continue
-            if not (incrocio(R, CL[n], dc, xc)[0] or t - t_cart <= 3.0):
-                conta_linee["senza_incrocio"] += 1; continue
+            if strisce_pedonali(self.R, classi, dc, xc):
+                self.conta_linee["strisce"] += 1; continue
+            if not (incrocio(self.R, classi, dc, xc)[0] or t - self.t_cart <= 3.0):
+                self.conta_linee["senza_incrocio"] += 1; continue
             acc.append(q)
         sl = min(acc, key=lambda q: q["d"], default=None)
-        storia = (storia + [(odo + sl["d"]) if sl else None])[-5:]
+        self.storia = (self.storia + [(self.odo + sl["d"]) if sl else None])[-5:]
         # conferma: >= 3 degli ultimi 5 fotogrammi con la linea FERMA nel mondo (odometro + distanza) entro max(1 m, 15% d)
-        pos = [x for x in storia if x is not None]
+        pos = [x for x in self.storia if x is not None]
         conf = 0
         if sl is not None and len(pos) >= 3:
             md = float(np.median(pos)); tol = max(1.0, 0.15 * sl["d"])
@@ -347,48 +368,49 @@ def gira(sess, lr=False, corr="NUOVO"):
         # 06/12 (#25): la linea vale solo se CONFERMATA almeno una volta da lontano (>= 3,5 m): una linea vera si vede da lontano;
         # una 'riga' che nasce gia' a 2-3 m (sotto un camion, un'ombra) non e' uno stop, neanche in memoria. Il cartello vale da solo.
         if sl is not None and conf >= 3:
-            pw = odo + sl["d"]
+            pw = self.odo + sl["d"]
             if sl["d"] >= RA.P["D_LINEA_LONTANO"] or sl.get("da") == "cartello":
-                lontane = [q for q in lontane if odo - q <= 30.0] + [pw]
-            if not any(abs(pw - q) <= max(1.0, 0.15 * sl["d"]) for q in lontane):
-                conta_linee["mai_vista_lontano"] += 1; conf = 0
-        linee = (linee + [sl if conf >= 3 else None])[-3:]
+                self.lontane = [q for q in self.lontane if self.odo - q <= 30.0] + [pw]
+            if not any(abs(pw - q) <= max(1.0, 0.15 * sl["d"]) for q in self.lontane):
+                self.conta_linee["mai_vista_lontano"] += 1; conf = 0
+        self.linee = (self.linee + [sl if conf >= 3 else None])[-3:]
         if v < 0.3:                                           # fermi 2 s DAVANTI a una linea (entro 3 m) -> quella linea si ignora 10 s (A7)
-            fermo_da = t if fermo_da is None else fermo_da
-            if t - fermo_da >= 2.0 and mem is not None and mem["d"] <= 3.0:
-                ignora_fino = t + 10.0
+            self.fermo_da = t if self.fermo_da is None else self.fermo_da
+            if t - self.fermo_da >= 2.0 and self.mem is not None and self.mem["d"] <= 3.0:
+                self.ignora_fino = t + 10.0
         else:
-            fermo_da = None
+            self.fermo_da = None
         # MEMORIA della linea (la riga esce dal basso dell'immagine a ~3 m): confermata (2 su 3) -> si porta avanti con l'odometro
         # (d -= v dt) finche' non la si passa o ci si ferma; rivista -> si aggiorna
-        dt = 0.2 if n == 0 else t - fot[n - 1]["t_ms"] / 1000.0
-        if mem is not None:
-            mem["d"] -= v * dt
-            if mem["d"] <= 0.0:                               # 06/12: linea gia' raggiunta/passata col muso: non si frena piu' per lei
-                mem = None
-        vis = sum(q is not None for q in linee)
+        dt = 0.2 if self.t_prec is None else t - self.t_prec
+        if self.mem is not None:
+            self.mem["d"] -= v * dt
+            if self.mem["d"] <= 0.0:                               # 06/12: linea gia' raggiunta/passata col muso: non si frena piu' per lei
+                self.mem = None
+        vis = sum(q is not None for q in self.linee)
         if sl is not None and conf >= 3:
-            mem = dict(d=sl["d"], viste=vis, da=sl.get("da"))
+            self.mem = dict(d=sl["d"], viste=vis, da=sl.get("da"))
         L = None
-        if mem is not None:
-            L = dict(d=round(mem["d"], 2), viste=max(mem["viste"], 2), ignora=t <= ignora_fino, da=mem["da"] + ("" if sl is not None else " (memoria)"))
+        if self.mem is not None:
+            L = dict(d=round(self.mem["d"], 2), viste=max(self.mem["viste"], 2), ignora=t <= self.ignora_fino, da=self.mem["da"] + ("" if sl is not None else " (memoria)"))
         elif sl is not None:
-            L = dict(d=sl["d"], viste=vis, ignora=t <= ignora_fino, da=sl.get("da"))
-        if t <= ignora_fino:
-            mem = None
-        # stato per le regole; n_centro = fotogrammi consecutivi in cui la traccia sta al CENTRO del corridoio (E1: >= 3)
+            L = dict(d=sl["d"], viste=vis, ignora=t <= self.ignora_fino, da=sl.get("da"))
+        if t <= self.ignora_fino:
+            self.mem = None
+        # stato per le regole; self.n_centro = fotogrammi consecutivi in cui la traccia sta al CENTRO del corridoio (E1: >= 3)
         ogg = []
         nc_new = {}
         for b in bl:
             q, _ = RA.penetrazione(b)
-            nc_new[b["id"]] = (n_centro.get(b["id"], 0) + 1) if q >= RA.P["P_BORDO"] else 0
+            nc_new[b["id"]] = (self.n_centro.get(b["id"], 0) + 1) if q >= RA.P["P_BORDO"] else 0
             b["n_centro"] = nc_new[b["id"]]; ogg.append(b)
-        n_centro = nc_new
-        deg = S[n, 3]; dsdt = 0.0 if prec_deg is None else (deg - prec_deg) / 0.2; prec_deg = deg
-        kst = [(tt, kk) for tt, kk in kst if t - tt <= 2.0] + [(t, abs(S[n, 0]))]
-        st = dict(v=v, k=S[n, 0], dk=S[n, 1], dsterzo_dps=dsdt, oggetti=ogg, linea_stop=L, varco=None, margini=(None, None), fondo=fondo(R, CL[n], xc),
-                  c6_n={i: sum(1 for x in tt if t - x <= RA.P["C6_RICORDA_S"]) for i, tt in c6_t.items()},
-                  k_recente=max(kk for _, kk in kst), a_mis=max(-r.get('acc', 0.0), 0.0), frena_per=frena_per, frenando=frenando)
+        self.n_centro = nc_new
+        deg = s_row[3]; dsdt = 0.0 if self.prec_deg is None else (deg - self.prec_deg) / 0.2; self.prec_deg = deg
+        self.kst = [(tt, kk) for tt, kk in self.kst if t - tt <= 2.0] + [(t, abs(s_row[0]))]
+        st = dict(v=v, k=s_row[0], dk=s_row[1], dsterzo_dps=dsdt, oggetti=ogg, linea_stop=L, varco=None, margini=(None, None), fondo=fondo(self.R, classi, xc),
+                  c6_n={i: sum(1 for x in tt if t - x <= RA.P["C6_RICORDA_S"]) for i, tt in self.c6_t.items()},
+                  k_recente=max(kk for _, kk in self.kst), a_mis=max(-acc_mis, 0.0), frena_per=self.frena_per, frenando=self.frenando,
+                  ferma=bool(ferma))
         # varco e margini dagli oggetti TENUTI (filtri F*) e non a terra
         ten = [b for b in ogg if RA.filtra(b, st)[0]]
         sx, dx, dsx, ddx, csx, cdx = -2.0, 2.0, None, None, None, None
@@ -412,33 +434,59 @@ def gira(sess, lr=False, corr="NUOVO"):
         if dsx is not None and ddx is not None and dx - sx < 3.0 and abs(dsx - ddx) < 3.0:
             W = dict(larghezza=round(dx - sx, 2), d=min(dsx, ddx), centro=round(0.5 * (sx + dx), 2),
                      fra_veicoli=csx == "veicolo" and cdx == "veicolo")
-        varchi = (varchi + [W])[-3:]
+        self.varchi = (self.varchi + [W])[-3:]
         if W is not None:
-            W["conferme"] = sum(q is not None for q in varchi)          # 06/12: visto in 2 degli ultimi 3 fotogrammi
+            W["conferme"] = sum(q is not None for q in self.varchi)          # 06/12: visto in 2 degli ultimi 3 fotogrammi
         st["varco"] = W; st["margini"] = (msx, mdx)
-        t0c = time.perf_counter(); dec = RA.decidi(st); us.append((time.perf_counter() - t0c) * 1e6)
-        frenando = dec["azione"] in FRENA
-        frena_per = {dec['oid']} if dec['regola'] in ('P1', 'P2') else set()     # isteresi: si continua a frenare per lo stesso oggetto finche' e' dentro
+        t0c = time.perf_counter(); dec = RA.decidi(st); self.us.append((time.perf_counter() - t0c) * 1e6)
+        self.frenando = dec["azione"] in FRENA
+        self.frena_per = {dec['oid']} if dec['regola'] in ('P1', 'P2') else set()     # isteresi: si continua a frenare per lo stesso oggetto finche' e' dentro
         # conteggi per il punto C
-        conta["blob"] += len(bl)
+        self.conta["blob"] += len(bl)
         for b in bl:
             ok, rid = RA.filtra(b, st)
             if not ok:
-                conta["scarti"][rid] = conta["scarti"].get(rid, 0) + 1
+                self.conta["scarti"][rid] = self.conta["scarti"].get(rid, 0) + 1
             if b["zona"] == "dentro" and b["d"] < 1.5:
-                conta["vicini_dentro"] += 1; conta["vicini_tenuti"] += ok
-        ser.append((t, v, dec["azione"], dec["regola"], dec["motivo"], dec["decel"], dec["sterzo_lato"], dec["sterzo_m"]))
+                self.conta["vicini_dentro"] += 1; self.conta["vicini_tenuti"] += ok
+        self.ser.append((t, v, dec["azione"], dec["regola"], dec["motivo"], dec["decel"], dec["sterzo_lato"], dec["sterzo_m"], bool(ferma_vista)))
+        if ferma_vista:
+            self.conta["fot_ferma"] = self.conta.get("fot_ferma", 0) + 1
+            sf = dec.get("senza_ferma")
+            if sf and sf["azione"] != "niente":
+                k_ = sf["azione"]; self.conta.setdefault("z0_tolte", {}); self.conta["z0_tolte"][k_] = self.conta["z0_tolte"].get(k_, 0) + 1
         occ = {q["id"]: q for q in dec.get("occhio", [])}
         for q in occ.values():
             if q["misurato"]:
-                c6_t[q["id"]] = [x for x in c6_t.get(q["id"], []) if t - x <= RA.P["C6_RICORDA_S"]] + [t]
-        conta["c6_occhio"] = conta.get("c6_occhio", 0) + len(occ); conta["c6_entra"] = conta.get("c6_entra", 0) + sum(q["entra"] for q in occ.values())
-        viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "vp_sig", "vx", "vx_p", "vx_psig", "vx0", "sx0", "vx1", "sx1", "eta_s", "da_lato", "largo_fis", "largo_tot", "d50", "occl80_ok", "tocca_fondo", "occlusione_ok")},
+                self.c6_t[q["id"]] = [x for x in self.c6_t.get(q["id"], []) if t - x <= RA.P["C6_RICORDA_S"]] + [t]
+        self.conta["c6_occhio"] = self.conta.get("c6_occhio", 0) + len(occ); self.conta["c6_entra"] = self.conta.get("c6_entra", 0) + sum(q["entra"] for q in occ.values())
+        self.viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "vp_sig", "vx", "vx_p", "vx_psig", "vx0", "sx0", "vx1", "sx1", "eta_s", "da_lato", "largo_fis", "largo_tot", "d50", "occl80_ok", "tocca_fondo", "occlusione_ok")},
                            tenuto=RA.filtra(b, st)[0], perche=RA.filtra(b, st)[1], occhio=occ.get(b["id"])) for b in bl[:14]] +
                      ([dict(stop=True, d=L["d"], viste=L["viste"], da=L["da"])] if L else []) +
                      ([dict(varco=True, **W)] if W else []) + [dict(fondo=st["fondo"])])
-    conta["salti"] = T.salti; conta["linee_scartate"] = conta_linee
-    return dict(testa=testa, fot=fot, ev=ev, tf=tf, ser=ser, viste=viste, XC=XC, S=S, us=us, conta=conta)
+        self.t_prec = t
+        return dec
+
+    def chiudi(self):
+        self.conta["salti"] = self.T.salti; self.conta["linee_scartate"] = self.conta_linee
+        return self.conta
+
+
+
+def gira(sess, lr=False, corr="NUOVO", ferma=True):
+    testa, fot, ev, tf, _, _, Xvero = V5.leggi(sess)
+    R0 = np.load(os.path.join(V5.RUN, f"ricca_{sess}.npz"))
+    CL, ZZ = R0["classi"], (R0["Zlr"] if lr else R0["Z"]).astype(np.float32)
+    S = stati_sensori(testa, fot)
+    FS = stati_ferma(testa, fot, CL)
+    par = CC.NUOVO if corr == "NUOVO" else CC.T4
+    XC, *_ = CC.x_su_griglia(S[:, 0], S[:, 1], S[:, 2], par, ZG)
+    C = CatenaV1(float(R0["f"]), float(R0["cx"]), float(R0["cy"]), os.path.join(V5.ASM, testa["montaggio"]))
+    for n, r in enumerate(fot):
+        C.fotogramma(r["t_ms"] / 1000.0, r["v"], r.get("acc", 0.0), r.get("imbardata_dps", 0.0), CL[n], ZZ[n], XC[n], S[n],
+                     ferma=bool(ferma and FS[n]["ferma"]), ferma_vista=bool(FS[n]["ferma"]))
+    conta = C.chiudi()
+    return dict(testa=testa, fot=fot, ev=ev, tf=tf, ser=C.ser, viste=C.viste, XC=XC, S=S, us=C.us, conta=conta)
 
 
 # ------------------------------------------------------------------------------------------------ misure
@@ -482,15 +530,16 @@ def tabella_correzioni(sess, ser, ser_prima, t0v):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--lr", action="store_true"); ap.add_argument("--corridoio", default="NUOVO")
-    ap.add_argument("--sessioni", default=",".join(SESSIONI)); ap.add_argument("--tag", default=""); a = ap.parse_args()
+    ap.add_argument("--sessioni", default=",".join(SESSIONI)); ap.add_argument("--tag", default="")
+    ap.add_argument("--senza-ferma", action="store_true", help="come prima della correzione 26 (bici ferma non considerata)"); a = ap.parse_args()
     t0 = time.time(); ris = dict(_nota="asmile_nuovo.py 05/12: catena di bordo (seg round4 c1 INT8 + stereo) + oggetti ricchi + tracce + "
                                        "linea trasversale + corridoio " + a.corridoio + " + regole_asmile. PRIMA = catena di bordo + arancione + "
                                        "policy di oggi (regole_<sess>_arancione.json). 'frenate' = ogni azione che frena (rallenta, frena_dolce, "
                                        "stop_linea, emergenza); prima = STOP/EMERGENZA (prima_con_cauto: anche CAUTO sopra 2,2 m/s).",
-                                 opzioni=dict(lr=a.lr, corridoio=a.corridoio), sessioni={})
+                                 opzioni=dict(lr=a.lr, corridoio=a.corridoio, ferma=not a.senza_ferma), sessioni={})
     tot = {}
     for sess in a.sessioni.split(","):
-        G = gira(sess, a.lr, a.corridoio)
+        G = gira(sess, a.lr, a.corridoio, ferma=not a.senza_ferma)
         t0v = G["testa"]["t0_ms"] / 1000.0; minuti = len(G["fot"]) * 0.2 / 60
         m_new, pr_new, in_new = V5.misura(a_stati(G["ser"]), G["ev"], G["tf"], t0v, minuti)
         sp = prima(sess); spc = prima(sess, True)
@@ -508,7 +557,7 @@ def main():
             fren.append(dict(video=f"{int(x['t_video_s'] // 60):02d}:{x['t_video_s'] % 60:04.1f}", v0_kmh=round(x["v0_kmh"], 1), causa=x["causa"],
                              prima="SI" if wp else "NO", dopo="SI" if w else "NO", dopo_regola=(f"{w[0][2]} [{w[0][3]}] {w[0][4][:60]}" if w else "")))
         us = np.array(G["us"])
-        ris["sessioni"][sess] = dict(prima=m_old, prima_con_cauto=m_oldc, dopo=m_new, frenate_vere_perse_rispetto_a_prima=perse,
+        ris["sessioni"][sess] = dict(frenate_escluse_dal_registro=G["testa"].get("frenate_escluse", []), prima=m_old, prima_con_cauto=m_oldc, dopo=m_new, frenate_vere_perse_rispetto_a_prima=perse,
                                      frenate_daniele=fren, in_piu_dopo=in_new, conteggi=G["conta"],
                                      regole_us=dict(mediana=round(float(np.median(us)), 1), p99=round(float(np.percentile(us, 99)), 1), max=round(float(us.max()), 1)),
                                      regole_per_frenata={k: sum(1 for e in in_new if e["motivo"].startswith(k + " ")) for k in [r[0] for r in RA.TABELLA]},

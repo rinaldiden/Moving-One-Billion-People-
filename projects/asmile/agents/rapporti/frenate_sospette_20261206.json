@@ -1,0 +1,933 @@
+{
+ "_nota": "frenate_sospette.py — frenate segnate \"di Daniele\" che potrebbero essere del LIMITER o del MODELLO (06/12, v1 di Asmile).",
+ "quando": "2026-12-06T06:49:05",
+ "sessioni": [
+  {
+   "sessione": "session_20261203_114254",
+   "servo_riposo_ma": 27.1,
+   "frenate": [
+    {
+     "video": "04:24.3",
+     "t_ms": 3164108,
+     "classe": "umano",
+     "v0_kmh": 12.44,
+     "durata_s": 2.52,
+     "causa": "stretto",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "04:45.6",
+     "t_ms": 3185348,
+     "classe": "umano",
+     "v0_kmh": 13.22,
+     "durata_s": 2.36,
+     "causa": "stretto",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "05:05.7",
+     "t_ms": 3205448,
+     "classe": "stop_umano",
+     "v0_kmh": 11.17,
+     "durata_s": 5.06,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "06:01.4",
+     "t_ms": 3261185,
+     "classe": "umano",
+     "v0_kmh": 8.83,
+     "durata_s": 2.66,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 34.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "06:22.7",
+     "t_ms": 3282505,
+     "classe": "umano",
+     "v0_kmh": 8.99,
+     "durata_s": 3.7,
+     "causa": "persona_bici",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 34.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "06:39.8",
+     "t_ms": 3299605,
+     "classe": "stop_umano",
+     "v0_kmh": 12.16,
+     "durata_s": 6.96,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 34.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "07:01.9",
+     "t_ms": 3321645,
+     "classe": "stop_umano",
+     "v0_kmh": 2.69,
+     "durata_s": 1.34,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 41.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "08:07.8",
+     "t_ms": 3387616,
+     "classe": "umano",
+     "v0_kmh": 9.99,
+     "durata_s": 2.26,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    }
+   ],
+   "n_sospette": 0,
+   "n_sospette_non_decise": 0
+  },
+  {
+   "sessione": "session_20261203_171330",
+   "servo_riposo_ma": 27.1,
+   "frenate": [
+    {
+     "video": "05:52.9",
+     "t_ms": 4981545,
+     "classe": "stop_umano",
+     "v0_kmh": 3.11,
+     "durata_s": 1.34,
+     "causa": "nessuna",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "06:51.4",
+     "t_ms": 5040070,
+     "classe": "stop_umano",
+     "v0_kmh": 16.26,
+     "durata_s": 5.26,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "07:13.0",
+     "t_ms": 5061710,
+     "classe": "umano",
+     "v0_kmh": 15.16,
+     "durata_s": 5.52,
+     "causa": "stretto",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "07:29.1",
+     "t_ms": 5077771,
+     "classe": "umano",
+     "v0_kmh": 11.97,
+     "durata_s": 3.88,
+     "causa": "persona_bici",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 36.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "07:57.9",
+     "t_ms": 5106574,
+     "classe": "stop_umano",
+     "v0_kmh": 12.32,
+     "durata_s": 5.32,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 34.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "08:47.7",
+     "t_ms": 5156348,
+     "classe": "umano",
+     "v0_kmh": 13.08,
+     "durata_s": 2.94,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 34.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "09:20.6",
+     "t_ms": 5189297,
+     "classe": "stop_umano",
+     "v0_kmh": 10.29,
+     "durata_s": 7.62,
+     "causa": "persona_bici",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 34.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "09:36.5",
+     "t_ms": 5205178,
+     "classe": "umano",
+     "v0_kmh": 7.52,
+     "durata_s": 2.78,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 34.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "09:51.4",
+     "t_ms": 5220078,
+     "classe": "umano",
+     "v0_kmh": 9.52,
+     "durata_s": 4.04,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "09:56.8",
+     "t_ms": 5225478,
+     "classe": "umano",
+     "v0_kmh": 4.71,
+     "durata_s": 1.66,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 37.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "09:59.9",
+     "t_ms": 5228618,
+     "classe": "stop_umano",
+     "v0_kmh": 3.75,
+     "durata_s": 2.7,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 37.0,
+     "master_switch_vicino": false
+    }
+   ],
+   "n_sospette": 0,
+   "n_sospette_non_decise": 0
+  },
+  {
+   "sessione": "session_20261203_173452",
+   "servo_riposo_ma": 26.6,
+   "frenate": [
+    {
+     "video": "00:21.7",
+     "t_ms": 5931955,
+     "classe": "stop_umano",
+     "v0_kmh": 12.5,
+     "durata_s": 4.82,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "01:23.4",
+     "t_ms": 5993626,
+     "classe": "umano",
+     "v0_kmh": 11.81,
+     "durata_s": 2.76,
+     "causa": "persona_bici",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "01:28.6",
+     "t_ms": 5998826,
+     "classe": "stop_umano",
+     "v0_kmh": 8.45,
+     "durata_s": 3.98,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "01:44.7",
+     "t_ms": 6014946,
+     "classe": "umano",
+     "v0_kmh": 7.29,
+     "durata_s": 1.4,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "01:55.9",
+     "t_ms": 6026146,
+     "classe": "umano",
+     "v0_kmh": 9.22,
+     "durata_s": 2.24,
+     "causa": "persona_bici",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "02:02.0",
+     "t_ms": 6032186,
+     "classe": "umano",
+     "v0_kmh": 6.63,
+     "durata_s": 2.98,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "03:17.3",
+     "t_ms": 6107519,
+     "classe": "umano",
+     "v0_kmh": 7.77,
+     "durata_s": 2.6,
+     "causa": "persona_bici",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "03:38.5",
+     "t_ms": 6128739,
+     "classe": "umano",
+     "v0_kmh": 9.63,
+     "durata_s": 6.66,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "04:46.8",
+     "t_ms": 6197034,
+     "classe": "stop_umano",
+     "v0_kmh": 9.32,
+     "durata_s": 5.3,
+     "causa": "persona_bici",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 42.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "05:01.7",
+     "t_ms": 6211914,
+     "classe": "stop_umano",
+     "v0_kmh": 10.1,
+     "durata_s": 5.88,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "05:14.1",
+     "t_ms": 6224354,
+     "classe": "umano",
+     "v0_kmh": 9.11,
+     "durata_s": 2.58,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "05:19.8",
+     "t_ms": 6229995,
+     "classe": "stop_umano",
+     "v0_kmh": 4.07,
+     "durata_s": 1.04,
+     "causa": "stretto",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    }
+   ],
+   "n_sospette": 0,
+   "n_sospette_non_decise": 0
+  },
+  {
+   "sessione": "session_20261201_151327",
+   "servo_riposo_ma": 26.7,
+   "frenate": [
+    {
+     "video": "05:29.3",
+     "t_ms": 3670014,
+     "classe": "umano",
+     "v0_kmh": 11.45,
+     "durata_s": 3.9,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 27.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "05:35.0",
+     "t_ms": 3675734,
+     "classe": "umano",
+     "v0_kmh": 8.22,
+     "durata_s": 1.94,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "05:55.3",
+     "t_ms": 3696034,
+     "classe": "umano",
+     "v0_kmh": 9.32,
+     "durata_s": 2.88,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 33.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "06:29.4",
+     "t_ms": 3730134,
+     "classe": "umano",
+     "v0_kmh": 10.66,
+     "durata_s": 2.1,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "06:40.0",
+     "t_ms": 3740684,
+     "classe": "umano",
+     "v0_kmh": 10.55,
+     "durata_s": 3.02,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 28.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "07:06.6",
+     "t_ms": 3767339,
+     "classe": "umano",
+     "v0_kmh": 10.63,
+     "durata_s": 3.88,
+     "causa": "stretto",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 41.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "07:21.4",
+     "t_ms": 3782119,
+     "classe": "stop_umano",
+     "v0_kmh": 9.21,
+     "durata_s": 3.38,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 42.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "07:50.0",
+     "t_ms": 3810699,
+     "classe": "umano",
+     "v0_kmh": 11.27,
+     "durata_s": 5.98,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 42.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "08:35.0",
+     "t_ms": 3855740,
+     "classe": "umano",
+     "v0_kmh": 9.16,
+     "durata_s": 3.2,
+     "causa": "stop",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 42.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "08:42.1",
+     "t_ms": 3862839,
+     "classe": "umano",
+     "v0_kmh": 7.74,
+     "durata_s": 3.96,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 43.0,
+     "master_switch_vicino": false
+    }
+   ],
+   "n_sospette": 0,
+   "n_sospette_non_decise": 0
+  },
+  {
+   "sessione": "session_20261130_155957_39cced83",
+   "servo_riposo_ma": 27.0,
+   "frenate": [
+    {
+     "video": "08:40.4",
+     "t_ms": 6554663,
+     "classe": "stop_umano",
+     "v0_kmh": 3.96,
+     "durata_s": 2.6,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da +1.9 s rispetto all'inizio della decelerazione, picco 531 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 531.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "08:57.7",
+     "t_ms": 6571908,
+     "classe": "stop_umano",
+     "v0_kmh": 3.79,
+     "durata_s": 3.34,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da -0.0 s rispetto all'inizio della decelerazione, picco 297 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": "solo_freno_come",
+     "servo_picco_ma": 297.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "09:55.1",
+     "t_ms": 6629283,
+     "classe": "stop_umano",
+     "v0_kmh": 5.54,
+     "durata_s": 1.98,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da +0.3 s rispetto all'inizio della decelerazione, picco 908 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 908.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "25:34.6",
+     "t_ms": 7568816,
+     "classe": "stop_umano",
+     "v0_kmh": 3.45,
+     "durata_s": 1.22,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (2 blocchi, il primo da -2.8 s rispetto all'inizio della decelerazione, picco 438 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 438.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "25:41.3",
+     "t_ms": 7575556,
+     "classe": "stop_umano",
+     "v0_kmh": 3.35,
+     "durata_s": 1.16,
+     "causa": "nessuna",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": "solo_freno_come",
+     "servo_picco_ma": 481.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "25:55.8",
+     "t_ms": 7590053,
+     "classe": "stop_umano",
+     "v0_kmh": 4.17,
+     "durata_s": 1.62,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (2 blocchi, il primo da -0.3 s rispetto all'inizio della decelerazione, picco 800 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 800.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "26:08.7",
+     "t_ms": 7602916,
+     "classe": "stop_umano",
+     "v0_kmh": 4.33,
+     "durata_s": 1.46,
+     "causa": "curva",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (2 blocchi, il primo da -1.0 s rispetto all'inizio della decelerazione, picco 1067 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": "solo_freno_come",
+     "servo_picco_ma": 1067.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "26:28.1",
+     "t_ms": 7622330,
+     "classe": "stop_umano",
+     "v0_kmh": 8.3,
+     "durata_s": 2.4,
+     "causa": "stretto",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da -0.1 s rispetto all'inizio della decelerazione, picco 829 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 829.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "26:34.4",
+     "t_ms": 7628650,
+     "classe": "stop_umano",
+     "v0_kmh": 7.09,
+     "durata_s": 2.46,
+     "causa": "stretto",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (3 blocchi, il primo da -0.6 s rispetto all'inizio della decelerazione, picco 1575 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1575.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "26:53.3",
+     "t_ms": 7647504,
+     "classe": "stop_umano",
+     "v0_kmh": 9.08,
+     "durata_s": 2.64,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (3 blocchi, il primo da -2.9 s rispetto all'inizio della decelerazione, picco 971 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": "non_daniele",
+     "servo_picco_ma": 971.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "26:59.3",
+     "t_ms": 7653484,
+     "classe": "stop_umano",
+     "v0_kmh": 8.33,
+     "durata_s": 2.82,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (3 blocchi, il primo da -0.4 s rispetto all'inizio della decelerazione, picco 1693 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": "non_daniele",
+     "servo_picco_ma": 1693.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "27:06.0",
+     "t_ms": 7660224,
+     "classe": "umano",
+     "v0_kmh": 6.96,
+     "durata_s": 1.84,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (2 blocchi, il primo da -0.9 s rispetto all'inizio della decelerazione, picco 727 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 727.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "27:11.9",
+     "t_ms": 7666124,
+     "classe": "stop_umano",
+     "v0_kmh": 9.78,
+     "durata_s": 2.78,
+     "causa": "veicolo",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da -1.9 s rispetto all'inizio della decelerazione, picco 430 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 430.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "27:22.1",
+     "t_ms": 7676281,
+     "classe": "stop_umano",
+     "v0_kmh": 6.46,
+     "durata_s": 1.94,
+     "causa": "veicolo",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da -0.2 s rispetto all'inizio della decelerazione, picco 1200 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1200.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "27:26.0",
+     "t_ms": 7680241,
+     "classe": "stop_umano",
+     "v0_kmh": 2.85,
+     "durata_s": 1.4,
+     "causa": "stretto",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da -0.5 s rispetto all'inizio della decelerazione, picco 1641 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1641.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "27:32.4",
+     "t_ms": 7686581,
+     "classe": "stop_umano",
+     "v0_kmh": 5.61,
+     "durata_s": 1.72,
+     "causa": "veicolo",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da +0.1 s rispetto all'inizio della decelerazione, picco 412 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 412.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "27:50.1",
+     "t_ms": 7704352,
+     "classe": "stop_umano",
+     "v0_kmh": 9.04,
+     "durata_s": 2.02,
+     "causa": "stretto",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (2 blocchi, il primo da -1.5 s rispetto all'inizio della decelerazione, picco 1447 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1447.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "28:02.3",
+     "t_ms": 7716516,
+     "classe": "umano",
+     "v0_kmh": 9.7,
+     "durata_s": 2.18,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (2 blocchi, il primo da -2.6 s rispetto all'inizio della decelerazione, picco 1414 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1414.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "28:12.0",
+     "t_ms": 7726192,
+     "classe": "umano",
+     "v0_kmh": 8.72,
+     "durata_s": 1.44,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da -0.1 s rispetto all'inizio della decelerazione, picco 725 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 725.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "28:18.2",
+     "t_ms": 7732432,
+     "classe": "umano",
+     "v0_kmh": 10.05,
+     "durata_s": 1.18,
+     "causa": "nessuna",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (2 blocchi, il primo da -2.5 s rispetto all'inizio della decelerazione, picco 1450 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1450.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "28:24.0",
+     "t_ms": 7738252,
+     "classe": "stop_umano",
+     "v0_kmh": 11.55,
+     "durata_s": 3.04,
+     "causa": "stretto",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (1 blocchi, il primo da +0.0 s rispetto all'inizio della decelerazione, picco 1996 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1996.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "28:31.5",
+     "t_ms": 7745752,
+     "classe": "umano",
+     "v0_kmh": 10.11,
+     "durata_s": 2.4,
+     "causa": "stretto",
+     "sospetta": true,
+     "motivi": [
+      "corrente servo > 150 mA (3 blocchi, il primo da -2.0 s rispetto all'inizio della decelerazione, picco 1116 mA; a riposo 27 mA) con brake_out 'free': qualcuno muoveva il servo"
+     ],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1116.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "28:40.5",
+     "t_ms": 7754672,
+     "classe": "stop_umano",
+     "v0_kmh": 7.18,
+     "durata_s": 2.56,
+     "causa": "veicolo",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 1563.0,
+     "master_switch_vicino": false
+    },
+    {
+     "video": "30:52.9",
+     "t_ms": 7887131,
+     "classe": "stop_umano",
+     "v0_kmh": 4.76,
+     "durata_s": 3.76,
+     "causa": "nessuna",
+     "sospetta": false,
+     "motivi": [],
+     "gia_decisa_da_daniele": null,
+     "servo_picco_ma": 236.0,
+     "master_switch_vicino": true
+    }
+   ],
+   "n_sospette": 21,
+   "n_sospette_non_decise": 17
+  }
+ ]
+}

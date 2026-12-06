@@ -20,6 +20,7 @@ STATO st (dict):
      salti (misure scartate perche' la distanza saltava)
   linea_stop: None | dict(d, viste (su ultime 3), ignora (bool: gia' fermi 2 s davanti a questa linea))
   varco: None | dict(larghezza (m), d (m), conferme (n))
+  ferma: bool (ferma_asmile.BiciFerma: bici ferma = nessun azionamento, regola Z0, correzione 26)
   margini: (sx, dx) m fra il bordo del corridoio e il muro/oggetto piu' vicino di lato a 1,5-4 m (None = niente)
 Fonti dei numeri: training/freno/regole_da_daniele.json (stop, veicolo, persona, varchi, curve), margini_guide_daniele.json,
 config/soglie_attuazione_001.json (profili frenata/emergenza, firmati 30/11), agents/rapporti/correzioni_daniele_114254/README.md.
@@ -122,6 +123,7 @@ GRAVITA = {"niente": 0, "allerta": 1, "sterzo_correzione": 2, "rallenta": 3, "fr
 
 # TABELLA delle regole in ordine di priorita' (id, condizione, azione, fonte) — la stessa che sta in REGOLE_DANIELE_dal_maestro_20261205.md
 TABELLA = [
+    ("Z0", "bici FERMA (ferma_asmile.py: ruota ~0 + IMU a riposo + GPS ~0 + scena ferma, almeno 2 fonti tutte d'accordo da 0,4 s; se una fonte dice 'in moto' valgono le regole normali)", "nessun azionamento (niente freno, emergenza, sterzo): si registra cosa avrebbe fatto", "#26 (Daniele 06/12)"),
     ("F1", "cima dell'oggetto <= 0,30 m dal piano strada e classe non grande nota", "non e' ostacolo", "R1, #3, #7, #9, #13"),
     ("F2", "vetro/vetrina piu' piccolo di 1 m x 1 m (vetro a terra, riflesso)", "non e' ostacolo", "#7, #13, #19"),
     ("F3", "(sotto 3 m, traccia NON matura) largo fisico dell'oggetto INTERO (pixel x distanza stereo / f) sotto il minimo della classe (persona 0,12 m, veicolo 0,30 m)", "falso (distanza sbagliata)", "#16, #17, #21; 06/12 controllo a occhio delle persone/auto vere tolte"),
@@ -560,6 +562,13 @@ def decidi(st):
                             sterzo=("dx" if lato == "sx" else "sx", min(mmin - mb, P["STERZO_MAX"])))
     if best is None:
         best = dict(azione="niente", decel=0.0, regola="-", motivo="libero", sterzo_lato=None, sterzo_m=0.0, oid=None)
+    # Z0 (#26, Daniele 06/12): bici FERMA = nessun azionamento. Decisa da ferma_asmile.BiciFerma (fonti tutte d'accordo); l'azione che
+    # le regole avrebbero preso resta nel registro (senza_ferma) per vederla nei video e nei confronti
+    if st.get("ferma"):
+        prima = dict(azione=best["azione"], regola=best["regola"], motivo=best["motivo"])
+        best = dict(azione="niente", decel=0.0, regola="Z0", oid=None, sterzo_lato=None, sterzo_m=0.0,
+                    motivo="bici ferma: nessun azionamento" + ("" if prima["azione"] == "niente" else f" (sarebbe {prima['azione']} [{prima['regola']}])"),
+                    senza_ferma=prima)
     best["scartati"] = [(o.get("id"), rid) for o, rid in scartati]
     best["occhio"] = occhio
     return best
