@@ -1,5 +1,14 @@
 # TODO del capo — agenti fermati e passi successivi
 
+## DOPO il deploy in ombra (e poi sbloccato per la guida) — Daniele 06/12
+- MAESTRO IN AUTONOMIA: con tutte le correzioni e gli insegnamenti di Daniele sulle guide (correzioni_daniele_*, REGOLE_DANIELE_dal_maestro,
+  regole_da_daniele.json, decisioni_daniele.jsonl), il maestro fa da solo i prossimi passi: elabora ogni video nuovo, rigioca Asmile
+  contro la guida vera, trova i disaccordi, PROPONE regole nuove (condizione misurabile -> azione, con prova su giri mai visti) e le
+  mostra a Daniele che le approva; solo le approvate passano al modello Asmile. Controllo = Daniele (niente contro-agente sulle proposte).
+- CAMERE IN PIU' per vedere tutto attorno alla bici (Daniele 06/12): oggi solo stereo davanti. Valutare camere laterali/posteriori
+  (lati: chi entra nel corridoio, regola C6; dietro: chi sorpassa). Vincoli: Pi 5 ha 2 CSI (gia' usate) -> servono multiplexer,
+  camere USB o seconda scheda; calcolo in piu' sul Pi; calibrazione per unita'. Prima proposta: lista componenti + costo + ms.
+
 ## 2026-12-06 (domani) — ASMILE: TENERE D'OCCHIO CHI PUÒ ENTRARE NEL CORRIDOIO (Daniele 05/12)
 Quando: dopo che segmentazione, distanza (ci siamo), corridoio "stile Tesla" (encoder sterzo → curva) sono giusti e l'ombra reagisce bene rispetto al reale.
 - Oggi gli ostacoli contano solo DENTRO il corridoio 1,30 m (semplice da calcolare): resta così per agire.
