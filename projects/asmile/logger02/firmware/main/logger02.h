@@ -91,6 +91,7 @@ int logger02_rec_da_scaricare_moto(void);      /* 25/11: di questi, quelli regis
 void logger02_rec_pezzo_tolto(const char *nome);  /* lo scarico ha cancellato un pezzo (nome del .h264) */
 void logger02_rec_moto(void);                  /* 25/11: movimento vero adesso (A: IMU; B: "M" dalla A) */
 int logger02_b_da_scaricare(void);             /* A: pezzi della B (detti dalla B ogni 10 s), -1 se non noto */          /* fotogrammi scritti su SD */
+int logger02_b_da_scaricare_tutti(void);   /* 06/12: tutti i pezzi video della B (anche da fermo), -1 se non noto */
 void logger02_rec_stato(char *json, size_t n);
 size_t logger02_rec_jpeg(uint8_t *out, size_t max);   /* ultimo fotogramma in JPEG per lo streaming (0 = niente) */
 void logger02_rec_ultimi(char *json, size_t n);       /* ultimi tempi dei fotogrammi, già in tempo A */
