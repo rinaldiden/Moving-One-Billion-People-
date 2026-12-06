@@ -95,6 +95,11 @@ def main():
     os.makedirs(OUT)
     for rel in ["pi", "deploy/giro_001", "config", "training/hf/pubblica_hf.py", "fleet/001/data"]:
         copia(rel)
+    # i file che il manifesto dell'unita' nomina (prepara_versione li prende dalla sorgente: senza, la visione a bordo non parte)
+    Mu = json.load(open(os.path.join(ASM, "config", "asmile_001.json")))
+    for k in ("calib", "montaggio", "limiti_sterzo"):
+        if Mu.get(k) and not os.path.exists(os.path.join(OUT, Mu[k])):
+            copia(Mu[k])
     for l in open(os.path.join(QUI, "file_extra_v1.txt")):
         l = l.strip()
         if l and not l.startswith("#"):
