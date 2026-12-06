@@ -5,6 +5,13 @@
   regole_da_daniele.json, decisioni_daniele.jsonl), il maestro fa da solo i prossimi passi: elabora ogni video nuovo, rigioca Asmile
   contro la guida vera, trova i disaccordi, PROPONE regole nuove (condizione misurabile -> azione, con prova su giri mai visti) e le
   mostra a Daniele che le approva; solo le approvate passano al modello Asmile. Controllo = Daniele (niente contro-agente sulle proposte).
+- DEPTH SEMPRE VERIFICATA (Daniele 06/12, per la versione ottimale della guida): confermare di continuo che la distanza stereo sia
+  corretta e coerente con la calibrazione iniziale (col metro, calib_asmile-001.json). Se le camere si spostano (urti, vibrazioni,
+  temperatura) la distanza diventa sbagliata e "salta tutto": va EVITATO e MONITORATO sempre, e corretto via software se serve.
+  Idee da valutare: scarto verticale delle righe (dy) fra le due immagini su punti forti, altezza camera dal piano strada (0,821-0,828 m)
+  e pendenza, cose di misura nota (larghezza strisce/linea di stop, targhe, paletti, la bici stessa nell'immagine), confronto con la
+  velocita' della ruota (quanto si avvicina un oggetto fermo = quanto avanziamo); allarme + guida non armata se fuori soglia;
+  autocorrezione piccola della rettifica se il dato e' solido (memorie: monitor dy logger02, calib flotta per modello + autoregistrazione).
 - CAMERE IN PIU' per vedere tutto attorno alla bici (Daniele 06/12): oggi solo stereo davanti. Valutare camere laterali/posteriori
   (lati: chi entra nel corridoio, regola C6; dietro: chi sorpassa). Vincoli: Pi 5 ha 2 CSI (gia' usate) -> servono multiplexer,
   camere USB o seconda scheda; calcolo in piu' sul Pi; calibrazione per unita'. Prima proposta: lista componenti + costo + ms.
