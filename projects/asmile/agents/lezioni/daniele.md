@@ -168,3 +168,6 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
   9) CONTRO L'ADATTAMENTO: sul giro delle correzioni le emergenze vanno 29 -> 3 (19/22 correzioni OK), ma sui giri della sera
      (mai guardati) si perdono 5 frenate vere su 23 rispetto a prima (stop non visti, persone a lato, varco a 15 km/h): i giri
      nuovi vanno sempre rigiocati e una frenata vera persa pesa piu' di tante in piu'.
+- 06/12 FRENO + STERZO (correzione 14): dipende. Se basta: rallenta dolce e sterza piano. Se conviene fermarsi del tutto: rallenta fino a fermarsi.
+- 06/12 STOP: Daniele si ferma con le RUOTE pochi cm PRIMA della linea, per avere piu' visuale sull'incrocio e sulle macchine che arrivano.
+  (Nei dati sembrava 1-2 m oltre: da controllare la distanza linea-ruota vs linea-camera.) Regola: fermata con le ruote a pochi cm prima della linea.
