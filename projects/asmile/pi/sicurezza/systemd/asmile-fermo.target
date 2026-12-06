@@ -1,5 +1,0 @@
-# Modo FERMO: bici ferma e interruttore OFF; rete e aggiornamenti permessi. NON INSTALLATO. Lo attiva modo.py fermo.
-[Unit]
-Description=Asmile: modo FERMO (rete e aggiornamenti permessi)
-Conflicts=asmile-guida.target
-Wants=asmile-rete-accesa.service

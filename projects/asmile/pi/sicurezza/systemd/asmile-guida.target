@@ -1,5 +1,0 @@
-# Modo GUIDA: rete spenta del tutto. NON INSTALLATO. Lo attiva modo.py guida (interruttore master ON o velocita' > 0).
-[Unit]
-Description=Asmile: modo GUIDA (rete spenta, niente aggiornamenti)
-Conflicts=asmile-fermo.target tailscaled.service asmile-ota.service asmile-ota.timer
-Wants=asmile-rete-spenta.service
