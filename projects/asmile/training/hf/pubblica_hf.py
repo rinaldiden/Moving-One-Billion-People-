@@ -9,7 +9,7 @@ distanze, con --tutto la segmentazione), risultati/. MAI le immagini da internet
 I file si caricano dai loro posti (niente copie su disco). Si rilancia dopo ogni allenamento: carica solo cio' che cambia.
 Uso: ~/.asmile_depth_venv/bin/python training/hf/pubblica_hf.py [--tutto] [--solo-modello]
 """
-import argparse, glob, json, os, re, time
+import argparse, glob, json, os, re, shutil, time
 from huggingface_hub import HfApi
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -115,16 +115,53 @@ def main():
     print(f"{REPO_M}: {len(ops)} file", flush=True)
     if a.solo_modello:
         return
+    carica_a_pezzi(api, os.path.join(PI, "dataset_distanza_v2"), "dati/distanza_stereo_v2",
+                   "dati: coppie stereo + distanze della stereo tarata col metro (a pezzi .tar)")
     api.upload_folder(repo_id=REPO_M, folder_path=os.path.join(ASM, "logger", "depth", "esame_metro_001_20261202"),
                       path_in_repo="dati/esame_metro_001_20261202", commit_message="dati: esame fisso del metro (5 punti, Daniele 02/12)")
-    api.upload_folder(repo_id=REPO_M, folder_path=os.path.join(PI, "dataset_distanza_v2"), path_in_repo="dati/distanza_stereo_v2",
-                      commit_message="dati: coppie stereo + distanze della stereo tarata col metro")
     print(f"{REPO_M}: dati/esame + dati/distanza_stereo_v2", flush=True)
     if a.tutto:                       # segmentazione (SAM 3 + regole di Daniele); le immagini da internet NC restano fuori
         d = os.path.join(ASM, "asmile-loggers", "_dataset_corridoio")
-        api.upload_folder(repo_id=REPO_M, folder_path=d, path_in_repo="dati/segmentazione",
-                          allow_patterns=["img/**", "lab/**", "*.jsonl", "*.csv", "*.json"], commit_message="dati: segmentazione (SAM 3 + regole di Daniele)")
+        carica_a_pezzi(api, d, "dati/segmentazione", "dati: segmentazione (SAM 3 + regole di Daniele, a pezzi .tar)",
+                       dentro=("img/", "lab/"), sciolti=(".jsonl", ".csv", ".json"))
         print(f"{REPO_M}: dati/segmentazione", flush=True)
+
+
+def carica_a_pezzi(api, cartella, path_in_repo, messaggio, mb=500, dentro=None, sciolti=None):
+    """06/12: HF accetta al massimo 20.000 file per repository e dati/distanza_stereo_v2 da solo ne aveva 19.825: i dati si
+    caricano in pezzi .tar da ~mb MB (+ indice dei file) e in un solo commit si tolgono i file sciolti vecchi della cartella."""
+    import tarfile
+    out = os.path.join(PI, "hf_pezzi", os.path.basename(path_in_repo))
+    if os.path.isdir(out):
+        for f in os.listdir(out):
+            os.remove(os.path.join(out, f))
+    os.makedirs(out, exist_ok=True)
+    tutti = []
+    for radice, _, files in os.walk(cartella):
+        for f in sorted(files):
+            p = os.path.join(radice, f); rel = os.path.relpath(p, cartella)
+            if dentro and not rel.startswith(dentro):
+                if sciolti and "/" not in rel and rel.endswith(sciolti):
+                    shutil.copy2(p, os.path.join(out, rel))
+                continue
+            tutti.append((rel, p))
+    k, tar, peso, indice = 0, None, 0, []
+    for rel, p in sorted(tutti):
+        if tar is None or peso > mb * 2**20:
+            if tar:
+                tar.close()
+            nome = f"pezzo_{k:03d}.tar"; k += 1
+            tar = tarfile.open(os.path.join(out, nome), "w"); peso = 0
+        tar.add(p, arcname=rel); peso += os.path.getsize(p); indice.append(f"{nome}\t{rel}")
+    if tar:
+        tar.close()
+    open(os.path.join(out, "indice_pezzi.tsv"), "w").write("\n".join(indice) + "\n")
+    # HF conta i file nuovi PRIMA di togliere i vecchi: se la cartella ha ancora i file sciolti, si tolgono in un commit a parte
+    # (restano nella storia di HF e sul Mac), poi si caricano i pezzi
+    if sum(x.startswith(path_in_repo + "/") and "/pezzo_" not in x and not x.endswith("indice_pezzi.tsv")
+           for x in api.list_repo_files(REPO_M)) > 1000:
+        api.delete_folder(path_in_repo, repo_id=REPO_M, commit_message=f"{path_in_repo}: tolti i file sciolti, arrivano a pezzi .tar")
+    api.upload_folder(repo_id=REPO_M, folder_path=out, path_in_repo=path_in_repo, delete_patterns="**", commit_message=messaggio)
 
 
 if __name__ == "__main__":
