@@ -1,0 +1,534 @@
+{
+ "nome": "Asmile",
+ "versione": "1.0",
+ "data": "2026-12-06",
+ "commit_codice": "1bd448f0d068d147a9ca68d0c7ce3b8322d9b124",
+ "cosa": "Prima versione reale di Asmile (#001): segmentazione round4 c1 INT8 + distanza dalle DUE camere (stereo) + oggetti ricchi + tracce con gating + filtri F* + linea di stop (classi + riga trasversale, incrocio/cartello, confermata da lontano) + corridoio NUOVO (linea Tesla T4 con soglia curva) + regole deterministiche di Daniele (regole_asmile.TABELLA, parametri congelati 06/12 sera) + bici ferma = nessun azionamento (Z0, correzione 26). In OMBRA a bordo: comanda=False.",
+ "stato": "FISSATA, da firmare da Daniele. Non installata (#001 spento). Non caricata su Hugging Face (dopo il test su un giro nuovo).",
+ "file": {
+  "~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx": {
+   "gruppo": "modello",
+   "sha256": "0c24477e35fafacf3dd436e289a9cb52833effeaf0ce8ea24e3f1fdeae763388",
+   "byte": 6044548
+  },
+  "training/virtuale/asmile_nuovo.py": {
+   "gruppo": "catena",
+   "sha256": "181506a94101a02c065fc37dfc443a8f7a6065bc67ab8ef2b703dd29ac200928",
+   "byte": 38428,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/asmile_v1_ombra.py": {
+   "gruppo": "catena",
+   "sha256": "6656b2a9b5fa8a5ceb4a78b52764ed8536b962484521f7c6b0ec1a6a7d29b696",
+   "byte": 7690,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/rigioca_corridoio_v5.py": {
+   "gruppo": "catena",
+   "sha256": "99e922b7b15c8804cd7ee243e1522370e233be4384645a6236157b8f29e575d7",
+   "byte": 31982,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/rigioca_moto_relativo.py": {
+   "gruppo": "catena",
+   "sha256": "0b1ae7e8b3c56fcb46b59d0340a214cddf9d28fc378af5abf37471ca44584fca",
+   "byte": 10435,
+   "diverso_dal_commit": false
+  },
+  "training/perception_pipeline/maestro_video.py": {
+   "gruppo": "catena",
+   "sha256": "3b08cd461b9ea37c810590d3d451fa096998609c224aba8991c00442fe8cea57",
+   "byte": 35516,
+   "diverso_dal_commit": false
+  },
+  "logger/depth/stereo_common.py": {
+   "gruppo": "catena",
+   "sha256": "a709880011b41862a01ef71b0149a375f0f9c78e8d78eadd14cd7ffc1bd5ca2e",
+   "byte": 5613,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/regole_asmile.py": {
+   "gruppo": "regole",
+   "sha256": "903b7cd622961236edf0a5355f9d78fe5aa36969ae49a651b57e6ffe628c7305",
+   "byte": 49573,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/parametri_congelati_20261206_sera.json": {
+   "gruppo": "regole",
+   "sha256": "b50bc1e0752564fcde44ba30e85e8f874599649557c7632f0a3c209f245f75ab",
+   "byte": 13491,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/correzioni_114254.json": {
+   "gruppo": "regole",
+   "sha256": "747d06c66f930bb1565963b4308dc7f97be10e8f04121f3b92590bcb9e1536fa",
+   "byte": 4516,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/tracce_asmile.py": {
+   "gruppo": "tracce",
+   "sha256": "b31726f546ad30fadd510725b78af6787ad64ec86396c728d76dc0b3d12182da",
+   "byte": 8290,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/ferma_asmile.py": {
+   "gruppo": "bici_ferma",
+   "sha256": "945200b292a0f1de3fafd82023356dd15dce5d32dc9333fa1357125c2c579134",
+   "byte": 8119,
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/corridoio_curva.py": {
+   "gruppo": "corridoio",
+   "sha256": "17edc2d8fb0746f4f0e3b80e99ad47998fde6984f50c8ff2d89fedea114d83be",
+   "byte": 4427,
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/corridoio_due_letture.py": {
+   "gruppo": "corridoio",
+   "sha256": "0d96e9b626cb15333f9f4f0da5d4fd65d9e70f0bbb1dd246071a08f72e8c2447",
+   "byte": 14437,
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/prove_corridoio.py": {
+   "gruppo": "corridoio",
+   "sha256": "0280e8eaff34fb47bd281d03a48c391e4892654be6ebb88248e93e6c1ea4357b",
+   "byte": 21574,
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/sterzo_curvatura_001.json": {
+   "gruppo": "corridoio",
+   "sha256": "c393fe916e3144b174529578bbf70dbf2e0bc3db4cb8d2b72140845dfd84f425",
+   "byte": 8839,
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/risultati_linea_tesla.json": {
+   "gruppo": "corridoio",
+   "sha256": "b08e33f03b172aa8b43c263cebe897a02f54d8703abef2fa4b52dc2f45a8f3a6",
+   "byte": 57600,
+   "diverso_dal_commit": false
+  },
+  "config/soglie_attuazione_001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "30d87512927e138268b780849ee6bba2056656aef44d7e21d710825c35dea7b3",
+   "byte": 6556,
+   "diverso_dal_commit": false
+  },
+  "config/corridoio_001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "f1b80caa219ece3d9c5db0f058cf1af23638ee134c5907f60fa85d902a17de28",
+   "byte": 1768,
+   "diverso_dal_commit": false
+  },
+  "config/montaggio_camera_001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "542bef3352f6d8c7fc68da304c8e48b049916a1bdec845850c262039fdee2772",
+   "byte": 612,
+   "diverso_dal_commit": false
+  },
+  "config/avoid_collision_001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "8a88c4c86d838d0548c9554b8af9cf8f7f28e0b020fc282157d9de3b96e2a835",
+   "byte": 9749,
+   "diverso_dal_commit": false
+  },
+  "logger/depth/calib_asmile-001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "cbf2406a38afe84cd4a96f0a5d7ca26fb776a35c8c47650818c68fbc47abe1fb",
+   "byte": 1122,
+   "diverso_dal_commit": false
+  },
+  "fleet/001/data/steering_limits_asmile-001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "c6df91148047573b939fe1904a130507fb0803ce1b2697632f786401ed4b7a6e",
+   "byte": 1027,
+   "diverso_dal_commit": false
+  },
+  "training/segmentation/modello_pi/classi_pi.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "c37733f394dd63d22683be558bc1c7eecf70dd6333419d877722835fc0fae1af",
+   "byte": 8742,
+   "diverso_dal_commit": false
+  },
+  "pi/autonomous/piccolino/oggetti.py": {
+   "gruppo": "percezione_di_bordo_usata_dal_rigioco",
+   "sha256": "42f988a006456da814fae7bd49441f40154cc8cacaa16ce621339a260ca644d4",
+   "byte": 16205,
+   "diverso_dal_commit": false
+  },
+  "pi/autonomous/avoid_collision/percezione.py": {
+   "gruppo": "percezione_di_bordo_usata_dal_rigioco",
+   "sha256": "5ab9bee47f4593504136bcb655155f4d9b33a3adc1e50e9b4baf9c6797ac882f",
+   "byte": 22696,
+   "diverso_dal_commit": false
+  },
+  "pi/autonomous/corridoio.py": {
+   "gruppo": "percezione_di_bordo_usata_dal_rigioco",
+   "sha256": "518a4875fe5dfacd1ae8f5cb37441fe0d70fb9e878f065771664f91dfc2f39dc",
+   "byte": 15268,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/esclusioni_daniele.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "dd5b7b5dfe3804c894e83de5d6ae70f9a04885bca9797799502d2dc04f6bead2",
+   "byte": 2491,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/frenate_sospette.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "0842692941c4a0417256f4d37610e44b9f9254d0ddcf114d23da5c99e6dea9d4",
+   "byte": 6316,
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/prova_banco_v1_ombra.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "ce15e609bad875a1fd67e5d93fae80889d3fe1dbfca9648ebede6ea687c62aeb",
+   "byte": 4829,
+   "diverso_dal_commit": false
+  }
+ },
+ "numeri_di_prova": {
+  "come": "rigioco sul Mac (training/virtuale/asmile_nuovo.py --tag v1) sui 5 giri, con le frenate escluse dal registro di Daniele (solo_freno_come, non_daniele). PRIMA = catena di bordo + corridoio arancione + policy di oggi. Una frenata 'presa' = Asmile frena da 2 s prima a 0,5 s dopo l'inizio della frenata di Daniele. 'in piu'' = episodi di frenata in moto lontani da ogni frenata di Daniele. Minuti in moto = fotogrammi con la ruota sopra 0,3 m/s.",
+  "giri_di_taratura": [
+   "session_20261203_114254",
+   "session_20261203_171330",
+   "session_20261203_173452",
+   "session_20261201_151327 (guardato da Daniele)"
+  ],
+  "giro_di_prova": "session_20261130_155957_39cced83 (semi-pulito: le sue frenate erano fra quelle usate per regole_da_daniele; e' sospetto che molte siano del primo modello, vedi frenate_sospette)",
+  "totale": {
+   "frenate_daniele": 60,
+   "prima": {
+    "prese": 44,
+    "emergenze": 146,
+    "in_piu": 116
+   },
+   "v1": {
+    "prese": 36,
+    "emergenze": 11,
+    "in_piu": 94
+   },
+   "minuti_in_moto": 23.3,
+   "in_piu_al_minuto_in_moto": {
+    "prima": 4.98,
+    "v1": 4.03
+   },
+   "emergenze_da_fermi": {
+    "prima": 73,
+    "v1": 19
+   },
+   "azionamenti_da_fermi": {
+    "prima": 2912,
+    "v1": 634
+   }
+  },
+  "correzioni_114254": "21/22 ok (la 15 ancora sbagliata: frena per un veicolo a 8,8 m al centro)",
+  "effetto_correzione_26_in_moto": "nessuna azione cambiata con la bici sopra 0,3 m/s (stessi numeri di senza_ferma)",
+  "per_giro": {
+   "session_20261203_114254": {
+    "frenate_daniele": 8,
+    "escluse_dal_registro": [],
+    "prima": {
+     "prese": 4,
+     "emergenze": 29,
+     "in_piu": 25,
+     "in_piu_al_minuto_in_moto": 6.73
+    },
+    "v1": {
+     "prese": 4,
+     "emergenze": 1,
+     "in_piu": 11,
+     "in_piu_al_minuto_in_moto": 2.96
+    },
+    "minuti_in_moto": 3.7,
+    "frenate_vere_perse_rispetto_a_prima": [
+     {
+      "video": "06:39.8",
+      "v0_kmh": 12.16,
+      "causa": "stop"
+     }
+    ],
+    "bici_ferma": {
+     "fotogrammi_ruota_ferma": 99,
+     "riconosciuti_fermi": 34,
+     "ferma_mentre_v_sopra_0_3": 0,
+     "emergenze_da_fermi_prima": 5,
+     "emergenze_da_fermi_dopo": 4,
+     "azionamenti_da_fermi_prima": 60,
+     "azionamenti_da_fermi_dopo": 37
+    },
+    "regole_us_mac": {
+     "mediana": 13.1,
+     "p99": 54.0,
+     "max": 108.1
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9622,
+     "stesso_frena_si_no": 0.9799,
+     "errori": 0,
+     "ms_passo_mac_mediana": 5.67
+    }
+   },
+   "session_20261203_171330": {
+    "frenate_daniele": 11,
+    "escluse_dal_registro": [],
+    "prima": {
+     "prese": 7,
+     "emergenze": 19,
+     "in_piu": 15,
+     "in_piu_al_minuto_in_moto": 4.2
+    },
+    "v1": {
+     "prese": 6,
+     "emergenze": 1,
+     "in_piu": 25,
+     "in_piu_al_minuto_in_moto": 7.0
+    },
+    "minuti_in_moto": 3.6,
+    "frenate_vere_perse_rispetto_a_prima": [
+     {
+      "video": "07:13.0",
+      "v0_kmh": 15.16,
+      "causa": "stretto"
+     },
+     {
+      "video": "09:59.9",
+      "v0_kmh": 3.75,
+      "causa": "veicolo"
+     }
+    ],
+    "bici_ferma": {
+     "fotogrammi_ruota_ferma": 60,
+     "riconosciuti_fermi": 28,
+     "ferma_mentre_v_sopra_0_3": 0,
+     "emergenze_da_fermi_prima": 0,
+     "emergenze_da_fermi_dopo": 0,
+     "azionamenti_da_fermi_prima": 30,
+     "azionamenti_da_fermi_dopo": 10
+    },
+    "regole_us_mac": {
+     "mediana": 12.4,
+     "p99": 58.2,
+     "max": 162.3
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9643,
+     "stesso_frena_si_no": 0.9878,
+     "errori": 0,
+     "ms_passo_mac_mediana": 5.74
+    }
+   },
+   "session_20261203_173452": {
+    "frenate_daniele": 12,
+    "escluse_dal_registro": [],
+    "prima": {
+     "prese": 11,
+     "emergenze": 39,
+     "in_piu": 33,
+     "in_piu_al_minuto_in_moto": 7.04
+    },
+    "v1": {
+     "prese": 6,
+     "emergenze": 1,
+     "in_piu": 17,
+     "in_piu_al_minuto_in_moto": 3.63
+    },
+    "minuti_in_moto": 4.7,
+    "frenate_vere_perse_rispetto_a_prima": [
+     {
+      "video": "00:21.7",
+      "v0_kmh": 12.5,
+      "causa": "stop"
+     },
+     {
+      "video": "01:23.4",
+      "v0_kmh": 11.81,
+      "causa": "persona_bici"
+     },
+     {
+      "video": "03:17.3",
+      "v0_kmh": 7.77,
+      "causa": "persona_bici"
+     },
+     {
+      "video": "03:38.5",
+      "v0_kmh": 9.63,
+      "causa": "veicolo"
+     },
+     {
+      "video": "04:46.8",
+      "v0_kmh": 9.32,
+      "causa": "persona_bici"
+     }
+    ],
+    "bici_ferma": {
+     "fotogrammi_ruota_ferma": 194,
+     "riconosciuti_fermi": 155,
+     "ferma_mentre_v_sopra_0_3": 0,
+     "emergenze_da_fermi_prima": 0,
+     "emergenze_da_fermi_dopo": 0,
+     "azionamenti_da_fermi_prima": 159,
+     "azionamenti_da_fermi_dopo": 23
+    },
+    "regole_us_mac": {
+     "mediana": 14.9,
+     "p99": 53.5,
+     "max": 78.6
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9716,
+     "stesso_frena_si_no": 0.9883,
+     "errori": 0,
+     "ms_passo_mac_mediana": 5.85
+    }
+   },
+   "session_20261201_151327": {
+    "frenate_daniele": 10,
+    "escluse_dal_registro": [],
+    "prima": {
+     "prese": 8,
+     "emergenze": 15,
+     "in_piu": 13,
+     "in_piu_al_minuto_in_moto": 3.09
+    },
+    "v1": {
+     "prese": 7,
+     "emergenze": 2,
+     "in_piu": 31,
+     "in_piu_al_minuto_in_moto": 7.38
+    },
+    "minuti_in_moto": 4.2,
+    "frenate_vere_perse_rispetto_a_prima": [
+     {
+      "video": "05:29.3",
+      "v0_kmh": 11.45,
+      "causa": "veicolo"
+     }
+    ],
+    "bici_ferma": {
+     "fotogrammi_ruota_ferma": 11,
+     "riconosciuti_fermi": 3,
+     "ferma_mentre_v_sopra_0_3": 0,
+     "emergenze_da_fermi_prima": 0,
+     "emergenze_da_fermi_dopo": 0,
+     "azionamenti_da_fermi_prima": 0,
+     "azionamenti_da_fermi_dopo": 0
+    },
+    "regole_us_mac": {
+     "mediana": 14.5,
+     "p99": 50.9,
+     "max": 62.3
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9625,
+     "stesso_frena_si_no": 0.9758,
+     "errori": 0,
+     "ms_passo_mac_mediana": 5.81
+    }
+   },
+   "session_20261130_155957_39cced83": {
+    "frenate_daniele": 19,
+    "escluse_dal_registro": [
+     {
+      "video": "08:57.7",
+      "uso": "solo_freno_come",
+      "motivo": "frenata di prova: bici lanciata contro il muro apposta"
+     },
+     {
+      "video": "25:41.3",
+      "uso": "solo_freno_come",
+      "motivo": "frenata di prova: bici lanciata contro il muro apposta"
+     },
+     {
+      "video": "26:08.7",
+      "uso": "solo_freno_come",
+      "motivo": "frenata di prova: bici lanciata contro il muro apposta"
+     },
+     {
+      "video": "26:53.3",
+      "uso": "non_daniele",
+      "motivo": "frenata sbagliata del primo modello (non di Daniele): giusto NON frenare"
+     },
+     {
+      "video": "26:59.3",
+      "uso": "non_daniele",
+      "motivo": "frenata sbagliata del primo modello (non di Daniele): giusto NON frenare"
+     }
+    ],
+    "prima": {
+     "prese": 14,
+     "emergenze": 44,
+     "in_piu": 30,
+     "in_piu_al_minuto_in_moto": 4.21
+    },
+    "v1": {
+     "prese": 13,
+     "emergenze": 6,
+     "in_piu": 10,
+     "in_piu_al_minuto_in_moto": 1.4
+    },
+    "minuti_in_moto": 7.1,
+    "frenate_vere_perse_rispetto_a_prima": [
+     {
+      "video": "28:24.0",
+      "v0_kmh": 11.55,
+      "causa": "stretto"
+     }
+    ],
+    "bici_ferma": {
+     "fotogrammi_ruota_ferma": 3287,
+     "riconosciuti_fermi": 2549,
+     "ferma_mentre_v_sopra_0_3": 0,
+     "emergenze_da_fermi_prima": 68,
+     "emergenze_da_fermi_dopo": 15,
+     "azionamenti_da_fermi_prima": 2663,
+     "azionamenti_da_fermi_dopo": 564
+    },
+    "regole_us_mac": {
+     "mediana": 18.0,
+     "p99": 115.6,
+     "max": 191.9
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9907,
+     "stesso_frena_si_no": 0.9964,
+     "errori": 0,
+     "ms_passo_mac_mediana": 5.32
+    }
+   }
+  }
+ },
+ "frenate_sospette": {
+  "file": "agents/rapporti/frenate_sospette_20261206.json",
+  "riassunto": {
+   "session_20261203_114254": {
+    "sospette": 0,
+    "non_decise": 0
+   },
+   "session_20261203_171330": {
+    "sospette": 0,
+    "non_decise": 0
+   },
+   "session_20261203_173452": {
+    "sospette": 0,
+    "non_decise": 0
+   },
+   "session_20261201_151327": {
+    "sospette": 0,
+    "non_decise": 0
+   },
+   "session_20261130_155957_39cced83": {
+    "sospette": 21,
+    "non_decise": 17
+   }
+  }
+ },
+ "limiti": [
+  "segmentazione a macchie (bordi a blocchi, classi che saltano fra fotogrammi)",
+  "stop debole: linee di stop viste tardi o non viste",
+  "giro nuovo pulito ancora da fare (155957 e' semi-pulito e con frenate sospette)",
+  "a bordo la distanza viene dal modello depth (fine4-v3d), nel rigioco dallo stereo SGBM: in ombra va confrontato",
+  "frenate di Daniele prese 36/60 (prima 44/60): la v1 frena meno spesso ma ne perde di piu'; in ombra si misura, non si comanda",
+  "sterzo solo come numero nel registro (zeri sterzo da rifare, motore solo con Daniele alla bici)",
+  "tempo per passo sul Pi 5 NON VERIFICATO (sul Mac ~5-6 ms la catena sopra la percezione, 13-18 us le sole regole)"
+ ]
+}
