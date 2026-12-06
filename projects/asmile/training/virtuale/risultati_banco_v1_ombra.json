@@ -1,0 +1,119 @@
+{
+ "radice": "/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile",
+ "modulo": "/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/training/virtuale/asmile_v1_ombra.py",
+ "sessioni": {
+  "session_20261203_114254": {
+   "fotogrammi": 1245,
+   "stessa_azione": 0.9622,
+   "stesso_frena_si_no": 0.9799,
+   "emergenze_mac": 8,
+   "emergenze_bordo": 4,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 5.67,
+   "ms_passo_p99": 8.2,
+   "fotogrammi_ferma": 39,
+   "comanda_sempre_false": true,
+   "secondi": 8.0,
+   "azioni": {
+    "niente": 634,
+    "allerta": 138,
+    "sterzo_correzione": 332,
+    "frena_dolce": 79,
+    "rallenta": 31,
+    "stop_linea": 27,
+    "emergenza": 4
+   }
+  },
+  "session_20261203_171330": {
+   "fotogrammi": 1150,
+   "stessa_azione": 0.9643,
+   "stesso_frena_si_no": 0.9878,
+   "emergenze_mac": 1,
+   "emergenze_bordo": 0,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 5.74,
+   "ms_passo_p99": 9.64,
+   "fotogrammi_ferma": 28,
+   "comanda_sempre_false": true,
+   "secondi": 7.0,
+   "azioni": {
+    "niente": 618,
+    "sterzo_correzione": 215,
+    "allerta": 123,
+    "rallenta": 122,
+    "frena_dolce": 49,
+    "stop_linea": 23
+   }
+  },
+  "session_20261203_173452": {
+   "fotogrammi": 1620,
+   "stessa_azione": 0.9716,
+   "stesso_frena_si_no": 0.9883,
+   "emergenze_mac": 1,
+   "emergenze_bordo": 4,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 5.85,
+   "ms_passo_p99": 9.07,
+   "fotogrammi_ferma": 158,
+   "comanda_sempre_false": true,
+   "secondi": 10.2,
+   "azioni": {
+    "niente": 823,
+    "allerta": 301,
+    "sterzo_correzione": 366,
+    "frena_dolce": 71,
+    "rallenta": 27,
+    "stop_linea": 28,
+    "emergenza": 4
+   }
+  },
+  "session_20261201_151327": {
+   "fotogrammi": 1279,
+   "stessa_azione": 0.9625,
+   "stesso_frena_si_no": 0.9758,
+   "emergenze_mac": 4,
+   "emergenze_bordo": 4,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 5.81,
+   "ms_passo_p99": 9.48,
+   "fotogrammi_ferma": 4,
+   "comanda_sempre_false": true,
+   "secondi": 7.3,
+   "azioni": {
+    "niente": 626,
+    "allerta": 203,
+    "sterzo_correzione": 211,
+    "rallenta": 76,
+    "frena_dolce": 134,
+    "emergenza": 4,
+    "stop_linea": 25
+   }
+  },
+  "session_20261130_155957_39cced83": {
+   "fotogrammi": 6042,
+   "stessa_azione": 0.9907,
+   "stesso_frena_si_no": 0.9964,
+   "emergenze_mac": 91,
+   "emergenze_bordo": 87,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 5.32,
+   "ms_passo_p99": 12.61,
+   "fotogrammi_ferma": 2596,
+   "comanda_sempre_false": true,
+   "secondi": 37.8,
+   "azioni": {
+    "niente": 3689,
+    "sterzo_correzione": 1311,
+    "frena_dolce": 432,
+    "allerta": 493,
+    "emergenza": 87,
+    "rallenta": 30
+   }
+  }
+ }
+}

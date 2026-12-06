@@ -60,6 +60,10 @@ def leggi(sess):
     fot = [x for x in L if x["tipo"] == "fotogramma"]
     xv = np.array([[np.nan if q is None else q for q in f["x_vero"]] for f in fot])
     ev = [x for x in L if x["tipo"] == "frenata" and not x.get("prova")]
+    # 06/12 (correzioni 27-28): fuori anche le frenate che Daniele nel registro ha segnato come PROVA (solo_freno_come) o NON SUE
+    # (non_daniele); la lista resta nella testa della sessione per i rapporti
+    import esclusioni_daniele as ED
+    ev, L[0]["frenate_escluse"] = ED.filtra_frenate(sess, ev)
     pr = os.path.join(RUN, f"rigioco_{sess}.npz")
     if not os.path.exists(pr):                    # niente v5 per questa sessione: bordo da k_bordo (= tempo_v5.prior_bordo, L 2,5 m)
         xb = np.array([PC.percorso_k(f["k_bordo"], 2.5) for f in fot])
