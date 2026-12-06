@@ -12,3 +12,7 @@ deploy/install_cosign.sh
 deploy/import_cosign_key.sh
 deploy/asmile-ota.service
 config/chiave_pubblica_rilascio.pub
+agents/decisioni/asmile-deploy.md
+agents/lezioni/asmile-deploy.md
+agents/rapporti/proposta_regole_asmile_bordo_20261205.md
+deploy/rilascio_v1/
