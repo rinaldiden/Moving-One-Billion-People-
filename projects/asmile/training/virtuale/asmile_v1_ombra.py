@@ -30,6 +30,8 @@ for _p in (QUI, os.path.join(ASM, "training", "traiettoria"), os.path.join(ASM, 
 
 VERSIONE = "1.0"
 MAX_ERRORI = 20
+PASSO_S = 0.19          # la v1 e' tarata a 5 Hz (conferme "2 su 3", "3 su 5", n_centro >= 3 sono in fotogrammi): a bordo la guida
+                        # gira a 15 Hz, qui si prende un fotogramma ogni >= 0,19 s
 
 
 class AsmileV1Ombra:
@@ -54,6 +56,7 @@ class AsmileV1Ombra:
             self.s, self.cum_prec = 0.0, None
             self.v_prec = self.t_prec = None
             self.classi_prec = None
+            self.t_passo = None; self.gps_t_prec = None
             reg.scrivi("asmile_v1_avvio", versione=VERSIONE, regole=len(AN.RA.TABELLA), comanda=False)
         except Exception as e:
             self.attiva = False
@@ -86,9 +89,12 @@ class AsmileV1Ombra:
                     t0, s0 = self.ruota[0]
                     self.ferma.aggiorna_ruota(t, (self.s - s0) / (t - t0) if t > t0 else 0.0)
                 self.ferma.aggiorna_imu(t, num("imu_ax_g"), num("imu_ay_g"), num("imu_az_g"), num("imu_gx_dps"), num("imu_gy_dps"), gz)
-                g = num("gps_speed_ms")
-                if g is not None:
-                    self.ferma.aggiorna_gps(t, g, num("gps_fix") or 0)
+                g, tg = num("gps_speed_ms"), num("gps_t_ms")
+                # lo stato live del hub tiene SEMPRE l'ultimo GPS: vale solo un campione nuovo (gps_t_ms cambiato), col suo tempo
+                if g is not None and tg is not None and tg != self.gps_t_prec:
+                    self.gps_t_prec = tg
+                    fx = d.get("gps_fix")
+                    self.ferma.aggiorna_gps(tg / 1000.0, g, 1 if fx in (True, "True", "1", 1, 1.0, "1.0", "2", 2) or (isinstance(fx, (int, float)) and fx >= 1) else 0)
         except Exception as e:
             self._errore(None, None, e)
 
@@ -99,6 +105,9 @@ class AsmileV1Ombra:
         try:
             import numpy as np
             t = t_ms / 1000.0
+            if self.t_passo is not None and t - self.t_passo < PASSO_S:
+                return None                                   # 5 Hz come nel rigioco
+            self.t_passo = t
             t0 = time.perf_counter()
             with self.lock:
                 s_row = (self.cor.k0, self.cor.dk, self.cor.v, self.cor.deg); yaw = self.cor.yaw

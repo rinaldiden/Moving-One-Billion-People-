@@ -51,16 +51,20 @@ def main():
             while j < len(righe) and float(righe[j]["t_ms"] or 0) <= r["t_ms"]:
                 O.sensore(righe[j]); j += 1
             dec = O.passo(n, r["t_ms"], r["v"], CL[n], ZZ[n])
-            az.append(dec["azione"] if dec else None)
+            az.append((r["t_ms"] / 1000.0, dec["azione"]) if dec else None)        # None = fotogramma saltato (5 Hz)
             ms.append(reg.righe[-1].get("ms") if reg.righe and reg.righe[-1]["cosa"] == "asmile_v1" else None)
         ser = json.load(open(os.path.join(RUN, f"nuovo_{sess}_{a.tag}.json")))["serie"]
-        uguali = sum(1 for x, y in zip(ser, az) if x[2] == y)
+        mac = {round(x[0], 2): x[2] for x in ser}
+        cop = [(mac[round(q[0], 2)], q[1]) for q in az if q is not None and round(q[0], 2) in mac]
+        az = [q[1] for q in az if q is not None]
+        uguali = sum(1 for x, y in cop if x == y)
         frena = ("rallenta", "frena_dolce", "stop_linea", "emergenza")
-        fm = sum(1 for x, y in zip(ser, az) if (x[2] in frena) == (y in frena))
+        fm = sum(1 for x, y in cop if (x in frena) == (y in frena))
         em_mac = sum(1 for x in ser if x[2] == "emergenza"); em_b = sum(1 for y in az if y == "emergenza")
         err = [q for q in reg.righe if q["cosa"] in ("asmile_v1_errore", "asmile_v1_spento")]
         msv = sorted(m for m in ms if m is not None)
-        d = dict(fotogrammi=len(fot), stessa_azione=round(uguali / len(fot), 4), stesso_frena_si_no=round(fm / len(fot), 4),
+        d = dict(fotogrammi=len(fot), passi_v1=len(az), confrontati_col_rigioco=len(cop), stessa_azione=round(uguali / max(len(cop), 1), 4),
+                 stesso_frena_si_no=round(fm / max(len(cop), 1), 4),
                  emergenze_mac=em_mac, emergenze_bordo=em_b, errori=len(err), primo_errore=err[0] if err else None,
                  ms_passo_mac_mediana=msv[len(msv) // 2] if msv else None, ms_passo_p99=msv[int(len(msv) * 0.99)] if msv else None,
                  fotogrammi_ferma=sum(1 for q in reg.righe if q["cosa"] == "asmile_v1" and q["ferma"]),
