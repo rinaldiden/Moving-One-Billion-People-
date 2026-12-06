@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""bordi_train.py — COPIA di Asmile (round4 c1) allenata per i BORDI (Daniele 06/12: "bordi netti dei segmenti, senza perdere ms
+e senza aumentare i calcoli nel Raspi"). Stessa rete ddrnet23slim_r4, stesso ingresso 512x288, stessi parametri: cambia SOLO
+come si allena. Si parte sempre da c1 (migliore.pt in uso, mai toccato); si scrive in ~/.asmile_seg_models/pi/bordi/runs/<tag>/.
+
+Dati: train di round4 (dati_round4, split_round3, giro 03/12 11:42 escluso, stesse sessioni di c1). Per i fotogrammi che hanno
+l'etichetta SAM 3 a 1152x648 (bordi_etichetta_hr.py, 1 su 4 del train) si puo' usare il bordo vero a risoluzione piena.
+Ricetta comune (anche il CONTROLLO k0): SGD momento 0,9, lr poly da --lr, --passi x --batch, augment di train.py (stessa
+trasformazione all'etichetta 1152x648), CE pesata come c1 (pesi di frequenza) + testa ausiliaria 0,4, campionamento come c1
+(classi rare, linea di stop, sovra_classi di c1), fotogrammi con etichetta hr x2.
+Varianti (una alla volta):
+  --riempi k        le maschere SAM 3 non si toccano: fessure di 'ignora' larghe fino a 2k px fra due classi -> classe
+                    valida piu' vicina (bordo a meta' fessura). Senza, il pixel di bordo non e' MAI nella perdita.
+  --soft            etichetta MORBIDA ai bordi: frazione di ogni classe nel blocco 2,25x2,25 della 1152x648 (area-averaging),
+                    CE con bersaglio morbido (le 3 classi piu' presenti), 'ignora' toglie peso in proporzione
+  --banda-ignora k  pixel entro k px (a 512) da un cambio di classe = ignora (bordo incerto)
+  --peso-bordi p    (c1: 2,0, banda 3) peso 1+p ai pixel vicini a un bordo
+  --lovasz w        Lovasz-softmax (classi presenti nel lotto) in piu'
+  --kd w            distillazione da c1 (congelata) LONTANO dai bordi (oltre --kd-banda px): tiene fermo l'interno, lascia
+                    imparare il bordo (protegge il cancello)
+  --maestro-hr w    distillazione ai BORDI dalla stessa c1 con ingresso 1152x648 (solo Mac), probabilita' ridotte a 512 per area
+Uso: PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.4 nice -n 10 ~/.asmile_depth_venv/bin/python bordi_train.py --tag k0_controllo [--soft] ...
+"""
+import argparse, json, math, os, random, sys, time
+import numpy as np, cv2, torch
+import torch.nn.functional as F
+from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PI = os.path.expanduser("~/.asmile_seg_models/pi")
+os.environ.setdefault("ASMILE_SEG_DATI", os.path.join(PI, "dati_round4"))
+os.environ.setdefault("ASMILE_SEG_SPLIT", os.path.join(HERE, "split_round3.json"))
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "copia_veloce"))
+import train as T            # noqa: E402
+import metriche              # noqa: E402
+import bordi_misura as BM    # noqa: E402
+from reti import RETI        # noqa: E402
+
+D4 = os.environ["ASMILE_SEG_DATI"]
+C1 = os.path.join(PI, "runs", "ddrnet23slim_r4_512x288_c1_guaina", "migliore.pt")
+CL = T.CL; NC = T.NC
+W, H, WH, HH = 512, 288, 1152, 648
+SC = WH / W
+C1_SOVRA = "cose:person=3;cose:child=3;cose:stroller=2;cose:stop line=6;sfondo:strisce=3;sfondo:tombino=1.5;cose:pothole=2;cose:bicycle=2;cose:motorcycle=1;cose:dog=2;cose:cat=2;cose:bird=2;cose:animal=2"
+
+
+def mappa_hr():
+    out = {}
+    if os.path.exists(BM.IDX):
+        for l in open(BM.IDX):
+            r = json.loads(l)
+            if r["insieme"] == "train":
+                out[r["file"]] = r["lab"]
+    return out
+
+
+def morbida(lab_hr, k=3):
+    """etichetta 1152x648 -> (indici k classi piu' presenti, frazioni) a 512x288 per area; 255 = classe NC."""
+    l = lab_hr.copy(); l[l == 255] = NC
+    cls = np.unique(l)
+    fr = np.stack([cv2.resize((l == c).astype(np.float32), (W, H), interpolation=cv2.INTER_AREA) for c in cls])   # (n, H, W)
+    if len(cls) < k:
+        fr = np.concatenate([fr, np.zeros((k - len(cls), H, W), np.float32)]); cls = np.concatenate([cls, [cls[0]] * (k - len(cls))])
+    o = np.argsort(-fr, 0)[:k]
+    idx = cls[o].astype(np.uint8); val = np.take_along_axis(fr, o, 0).astype(np.float16)
+    return idx, val
+
+
+class BDS(Dataset):
+    def __init__(self, rows, hrmap, soft, hr_img, riempi=0):
+        self.rows, self.hrmap, self.soft, self.hr_img, self.riempi = rows, hrmap, soft, hr_img, riempi
+
+    def __len__(self):
+        return len(self.rows)
+
+    def __getitem__(self, i):
+        r = self.rows[i]
+        img = cv2.imread(os.path.join(D4, r["file"]), 0)
+        lab = metriche.leggi_lab(D4, r)
+        hp = self.hrmap.get(r["file"]) if (self.soft or self.hr_img) else None
+        lh = None
+        if hp:
+            lh = cv2.imread(hp, 0)
+            lh = BM.allinea(lh, lab) if lh is not None else None
+            if lh is not None and self.riempi:
+                lh = BM.riempi(lh, BM.RIM)[0]
+        if self.riempi:                                  # fessure fra maschere SAM 3 (<= riempi px a 512) -> classe vicina
+            lab = BM.riempi(lab, self.riempi)[0]
+        gi = None
+        if self.hr_img:
+            gi = cv2.imread(os.path.join(D4, "hr", r["file"].split(os.sep, 1)[1])[:-4] + ".jpg", 0)
+        # augment di train.py, stessa trasformazione a 512 e a 1152
+        s = random.uniform(0.75, 1.5); a = random.uniform(-5, 5)
+        M = cv2.getRotationMatrix2D((W / 2, H / 2), a, s)
+        M[0, 2] += random.uniform(-0.1, 0.1) * W; M[1, 2] += random.uniform(-0.08, 0.08) * H
+        Mh = M.copy(); Mh[:, 2] *= SC
+        img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        lab = cv2.warpAffine(lab, M, (W, H), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=255)
+        if lh is not None:
+            lh = cv2.warpAffine(lh, Mh, (WH, HH), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=255)
+        if gi is not None:
+            gi = cv2.warpAffine(gi, Mh, (WH, HH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        if random.random() < 0.5:
+            img, lab = img[:, ::-1].copy(), lab[:, ::-1].copy()
+            lh = lh[:, ::-1].copy() if lh is not None else None
+            gi = gi[:, ::-1].copy() if gi is not None else None
+        # fotometria (solo immagine; per l'ingresso hr del maestro la stessa curva)
+        g1 = random.uniform(0.6, 1.6); c1 = random.uniform(0.6, 1.4); b1 = random.uniform(-0.25, 0.25)
+        def foto(x):
+            f = x.astype(np.float32) / 255
+            f = np.clip(np.clip(f ** g1, 0, 1) - 0.5, -1, 1) * c1 + 0.5 + b1
+            return np.clip(f, 0, 1)
+        f = foto(img)
+        if random.random() < 0.3:                       # sfocatura da moto come train.py
+            k = random.choice([3, 5, 7, 9]); ker = np.zeros((k, k), np.float32)
+            if random.random() < 0.5:
+                ker[k // 2, :] = 1 / k
+            else:
+                ker[:, k // 2] = 1 / k
+            f = cv2.filter2D(f, -1, ker)
+        if random.random() < 0.5:
+            f = f + np.random.normal(0, random.uniform(0.005, 0.03), f.shape).astype(np.float32)
+        img = (np.clip(f, 0, 1) * 255).astype(np.uint8)
+        out = dict(x=torch.from_numpy(img.astype(np.float32))[None], y=torch.from_numpy(lab.astype(np.int64)),
+                   ha=torch.tensor(lh is not None))
+        if self.soft:
+            if lh is not None:
+                si, sv = morbida(lh)
+            else:
+                si = np.zeros((3, H, W), np.uint8); sv = np.zeros((3, H, W), np.float16)
+            out["si"] = torch.from_numpy(si.astype(np.int64)); out["sv"] = torch.from_numpy(sv.astype(np.float32))
+        if self.hr_img:
+            out["xh"] = torch.from_numpy(((foto(gi) * 255) if gi is not None else np.zeros((HH, WH), np.float32)).astype(np.float32))[None]
+        return out
+
+
+def bordi_lab(y, k):
+    """pixel entro k px da un cambio di classe (255 compreso)."""
+    e = T.bordi(y)
+    return F.max_pool2d(e[:, None], 2 * k - 1, 1, k - 1)[:, 0] > 0 if k > 1 else e > 0
+
+
+def lovasz(prob, y, nc):
+    """Lovasz-softmax piatto (Berman 2018) sulle classi presenti nel lotto; prob (B,C,H,W), y (B,H,W) con 255."""
+    p = prob.permute(0, 2, 3, 1).reshape(-1, nc); l = y.reshape(-1)
+    v = l != 255; p, l = p[v], l[v]
+    tot = 0.0; n = 0
+    for c in torch.unique(l).tolist():
+        fg = (l == c).float(); err = (fg - p[:, c]).abs()
+        es, perm = torch.sort(err, descending=True); fs = fg[perm]
+        g = fs.sum(); inter = g - fs.cumsum(0); union = g + (1 - fs).cumsum(0)
+        jac = 1 - inter / union
+        jac = torch.cat([jac[:1], jac[1:] - jac[:-1]])
+        tot = tot + torch.dot(es, jac); n += 1
+    return tot / max(n, 1)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--tag", required=True)
+    ap.add_argument("--passi", type=int, default=1500); ap.add_argument("--batch", type=int, default=12); ap.add_argument("--lr", type=float, default=0.002)
+    ap.add_argument("--riempi", type=int, default=0, help="fessure di 'ignora' fra maschere SAM 3 fino a N px (a 512) -> classe valida piu' vicina (1152: 6 px)")
+    ap.add_argument("--soft", action="store_true"); ap.add_argument("--banda-ignora", type=int, default=0)
+    ap.add_argument("--peso-bordi", type=float, default=2.0); ap.add_argument("--banda-bordi", type=int, default=3)
+    ap.add_argument("--lovasz", type=float, default=0.0); ap.add_argument("--kd", type=float, default=0.0); ap.add_argument("--kd-banda", type=int, default=4)
+    ap.add_argument("--solo-testa", default="", choices=["", "rif", "testa"], help="corpo congelato: allena solo la rifinitura (rif) o anche la testa 1/8 (testa)")
+    ap.add_argument("--da", default="", help="partenza (default c1 in uso); es. una copia gia' allenata")
+    ap.add_argument("--solo-hr", action="store_true", help="allena solo sui fotogrammi con l'etichetta SAM 3 a 1152x648")
+    ap.add_argument("--maestro-hr", type=float, default=0.0); ap.add_argument("--seme", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=5); ap.add_argument("--device", default="mps"); ap.add_argument("--no-test", action="store_true")
+    a = ap.parse_args()
+    torch.manual_seed(a.seme); random.seed(a.seme); np.random.seed(a.seme)
+    od = os.path.join(PI, "bordi", "runs", a.tag); os.makedirs(od, exist_ok=True)
+    dev = torch.device(a.device if a.device != "mps" or torch.backends.mps.is_available() else "cpu")
+    sp = json.load(open(os.environ["ASMILE_SEG_SPLIT"]))
+    _, rows = T.carica_indice(0.05)
+    esc = set(sp.get("escluse", [])) | {"session_20261203_114254"}
+    tr = [r for r in rows if r["sessione"] not in sp["prova"] and r["sessione"] not in sp["val"] and r["sessione"] not in esc]
+    hrmap = mappa_hr()
+    if a.solo_hr:                                     # distillazione pura: solo i fotogrammi con l'etichetta SAM 3 a 1152x648
+        tr = [r for r in tr if r["file"] in hrmap]
+    # campionamento come c1 (rare, linea di stop, sovra_classi di c1) + fotogrammi con etichetta hr x2 (uguale per tutte le varianti)
+    rare = {v["id"] for v in CL if v["chiave"].split(":", 1)[1] in T.RARE}
+    stop_id = [v["id"] for v in CL if v["chiave"] == "cose:stop line"][0]
+    extra = {}
+    for kv in C1_SOVRA.split(";"):
+        k, v = kv.rsplit("=", 1); extra[[c["id"] for c in CL if c["chiave"] == k][0]] = float(v)
+    w = np.array([(1.0 + 2.0 * sum(1 for k in r["pixel"] if int(k) in rare) + (6.0 if str(stop_id) in r["pixel"] else 0)
+                   + sum(extra.get(int(k), 0.0) for k in r["pixel"])) * (2.0 if r["file"] in hrmap else 1.0) for r in tr])
+    px = np.zeros(NC)
+    for r in tr:
+        for k, v in r["pixel"].items():
+            px[int(k)] += v
+    fr = px / px.sum(); med = np.median(fr[fr > 0])
+    wcl = np.where(fr > 0, np.clip(np.sqrt(med / np.maximum(fr, 1e-12)), 0.3, 10.0), 1.0)
+    wt = torch.tensor(wcl, dtype=torch.float32, device=dev)
+    n_hr = sum(1 for r in tr if r["file"] in hrmap)
+    print(f"{a.tag}: train {len(tr)} (con etichetta 1152x648: {n_hr}), {a.passi} passi x {a.batch}, varianti "
+          + json.dumps({k: v for k, v in vars(a).items() if k in ("da", "solo_hr", "solo_testa", "riempi", "soft", "banda_ignora", "peso_bordi", "banda_bordi", "lovasz", "kd", "kd_banda", "maestro_hr", "lr")}), flush=True)
+    if dev.type == "mps":     # MPS e SAM 3 mai insieme (Mac: panic): tengo il lucchetto di SAM 3 per tutto l'allenamento
+        import fcntl
+        ASM = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+        _lk = open(os.path.join(ASM, "training", "perception_pipeline", "coda_maestro", ".lock"), "w")
+        print("aspetto il lucchetto SAM 3 (coda_maestro/.lock)...", flush=True); fcntl.flock(_lk, fcntl.LOCK_EX)
+    ck = torch.load(a.da or C1, map_location="cpu", weights_only=False)
+    net = RETI[ck["rete"]](NC); net.load_state_dict(ck["modello"]); net.to(dev).train()
+    ck = torch.load(C1, map_location="cpu", weights_only=False)      # la maestra della kd resta c1
+    tm = None
+    if a.kd > 0 or a.maestro_hr > 0:
+        tm = RETI[ck["rete"]](NC); tm.load_state_dict(ck["modello"]); tm.to(dev).eval()
+        for p in tm.parameters():
+            p.requires_grad_(False)
+    dl = DataLoader(BDS(tr, hrmap, a.soft, a.maestro_hr > 0, a.riempi), batch_size=a.batch,
+                    sampler=WeightedRandomSampler(torch.as_tensor(w, dtype=torch.double), a.passi * a.batch, replacement=True,
+                                                  generator=torch.Generator().manual_seed(a.seme)),
+                    num_workers=a.workers, drop_last=True, persistent_workers=False)
+    if a.solo_testa:          # corpo congelato (pesi e BN): si allena solo la rifinitura 1/4 (+ testa 1/8 se 'testa')
+        for p_ in net.parameters():
+            p_.requires_grad_(False)
+        mods = [net.rif_feat, net.rif_out] + ([net.final_layer] if a.solo_testa == "testa" else [])
+        allena = [p_ for m in mods for p_ in m.parameters()]
+        for p_ in allena:
+            p_.requires_grad_(True)
+        net.eval()
+        for m in mods:
+            m.train()
+        opt = torch.optim.AdamW(allena, lr=a.lr, weight_decay=1e-4)
+        print(f"solo {a.solo_testa}: {sum(p_.numel() for p_ in allena)} parametri allenati", flush=True)
+    else:
+        opt = torch.optim.SGD(net.parameters(), lr=a.lr, momentum=0.9, weight_decay=5e-4)
+    t0 = time.time(); it = 0; tl = 0.0
+    for b in dl:
+        x, y = b["x"].to(dev), b["y"].to(dev)
+        lr = a.lr * (1 - it / a.passi) ** 0.9
+        for g in opt.param_groups:
+            g["lr"] = lr
+        outs = net(x)
+        if not isinstance(outs, (list, tuple)):          # corpo in eval: niente testa ausiliaria
+            outs = [outs, outs]
+        o = F.interpolate(outs[0], size=(H, W), mode="bilinear", align_corners=False)
+        aux = F.interpolate(outs[1], size=(H, W), mode="bilinear", align_corners=False)
+        yy = y
+        if a.banda_ignora > 0:
+            yy = torch.where(bordi_lab(y, a.banda_ignora), torch.full_like(y, 255), y)
+        lp = F.cross_entropy(o, yy, weight=wt, ignore_index=255, reduction="none")
+        pw = (yy != 255).float()
+        if a.peso_bordi > 0:
+            pw = pw * (1.0 + a.peso_bordi * bordi_lab(y, a.banda_bordi).float())
+        if a.soft:
+            ha = b["ha"].to(dev)
+            si, sv = b["si"].to(dev), b["sv"].to(dev)
+            ign = (si == NC).float() * sv
+            q = sv * (si != NC).float()
+            qs = q.sum(1, keepdim=True)
+            q = q / qs.clamp(min=1e-6)
+            lsm = F.log_softmax(o, 1)
+            sic = si.clamp(max=NC - 1)
+            ls = -(q * torch.gather(lsm, 1, sic) * wt[sic]).sum(1)              # CE morbida pesata per classe
+            pws = (qs[:, 0] > 0.5).float() * (1 - ign.sum(1)).clamp(min=0)
+            if a.peso_bordi > 0:
+                pws = pws * (1.0 + a.peso_bordi * bordi_lab(y, a.banda_bordi).float())
+            m = ha[:, None, None].float()
+            lp = m * ls + (1 - m) * lp
+            pw = m * pws + (1 - m) * pw
+        loss = (lp * pw).sum() / pw.sum().clamp(min=1)
+        if not a.solo_testa:
+            loss = loss + 0.4 * F.cross_entropy(aux, y, weight=wt, ignore_index=255)
+        if a.lovasz > 0:
+            loss = loss + a.lovasz * lovasz(F.softmax(o, 1), y, NC)
+        if a.kd > 0:
+            with torch.no_grad():
+                to = F.interpolate(tm(x), size=(H, W), mode="bilinear", align_corners=False)
+            kl = (F.softmax(to, 1) * (F.log_softmax(to, 1) - F.log_softmax(o, 1))).sum(1)
+            mk = (~bordi_lab(y, a.kd_banda)).float()
+            loss = loss + a.kd * (kl * mk).sum() / mk.sum().clamp(min=1)
+        if a.maestro_hr > 0:
+            with torch.no_grad():
+                th = F.softmax(tm(b["xh"].to(dev)), 1)                        # 1/4 di 1152x648 = 288x162
+                th = F.interpolate(th, size=(H, W), mode="bilinear", align_corners=False)
+            mk = bordi_lab(y, a.kd_banda).float() * (y != 255).float()
+            kl = (th * (torch.log(th.clamp(min=1e-6)) - F.log_softmax(o, 1))).sum(1)
+            loss = loss + a.maestro_hr * (kl * mk).sum() / mk.sum().clamp(min=1)
+        opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+        tl += float(loss.detach()); it += 1
+        if it % 100 == 0:
+            print(f"passo {it}/{a.passi} loss {tl / 100:.3f} {(time.time() - t0) / 60:.1f} min", flush=True); tl = 0.0
+            if dev.type == "mps":
+                torch.mps.empty_cache()
+    min_all = round((time.time() - t0) / 60, 2)
+    net.cpu().eval()
+    torch.save({"modello": net.state_dict(), "rete": ck["rete"], "w": W, "h": H, "nc": NC, "ep": 0, "bordi": vars(a)}, os.path.join(od, "migliore.pt"))
+    json.dump(dict(rete=ck["rete"], bordi=vars(a), minuti_allenamento=min_all, n_train=len(tr), n_hr=n_hr), open(os.path.join(od, "allenamento.json"), "w"), indent=1)
+    print(f"ALLENATO {a.tag} in {min_all} min", flush=True)
+    if not a.no_test:
+        valuta(od, dev)
+
+
+def valuta(od, dev):
+    """misure della copia: test fisso (risultati.json, formato di train.py per confronta.py), test vero, bordi."""
+    import test_vero as TV
+    t1 = time.time()
+    ck = torch.load(os.path.join(od, "migliore.pt"), map_location="cpu", weights_only=False)
+    net = RETI[ck["rete"]](NC); net.load_state_dict(ck["modello"]); net.to(dev).eval()
+    sp = json.load(open(os.environ["ASMILE_SEG_SPLIT"]))
+    _, rr = T.carica_indice(0.05)
+    te = [r for r in rr if r["sessione"] in sp["prova"] and r["unita"] == "asmile-001"]
+    ris = json.load(open(os.path.join(od, "allenamento.json"))) if os.path.exists(os.path.join(od, "allenamento.json")) else {"rete": ck["rete"]}
+    ris["prova_asmile-001"] = metriche.valuta(net, te, W, H, dev, D4, CL, corridoio=True)
+    p = ris["prova_asmile-001"]
+    print("FISSO macro " + " ".join(f"{k} {v:.3f}" for k, v in p["macro"]["per_classe"].items() if v is not None)
+          + f"  media {p['macro']['miou_presenti']:.3f}", flush=True)
+    json.dump(ris, open(os.path.join(od, "risultati.json"), "w"), indent=1)
+    tv = TV.valuta(net, dev); json.dump(tv, open(os.path.join(od, "test_vero.json"), "w"), indent=1)
+    lo = TV.valuta_linea_occhio(net, dev); json.dump(lo, open(os.path.join(od, "linea_occhio.json"), "w"), indent=1)
+    print("TEST VERO persona giorno IoU", tv["giorno"]["persona"]["iou"], "sera", tv["sera"]["persona"]["iou"], " linea a occhio", lo, flush=True)
+    print(f"misure {round((time.time() - t1) / 60, 2)} min", flush=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--solo-valuta":
+        valuta(sys.argv[2], torch.device("mps" if torch.backends.mps.is_available() else "cpu"))
+    else:
+        main()
