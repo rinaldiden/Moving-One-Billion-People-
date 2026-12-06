@@ -28,7 +28,17 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
           "pi/autonomous/piccolino/*.py", "pi/autonomous/montaggio.py", "pi/autonomous/seg_ombra/servizio.py",
           "config/montaggio_camera_001.json", "config/epoche_camera_001.json", "config/avoid_collision_001.json",
           "config/soglie_attuazione_001.json", "config/policy_001.json", "logger/depth/calib_asmile-001.json",
-          "ROADMAP.md", "agents/piani/prova_sterzo_curva_sx_20261203.md", "agents/rapporti/internet_classi_deboli_20261202.md"]
+          "ROADMAP.md", "agents/piani/prova_sterzo_curva_sx_20261203.md", "agents/rapporti/internet_classi_deboli_20261202.md",
+          # 06/12 (Daniele: "push anche su git e HF"): regole deterministiche in cima ad Asmile + corridoio + tracce + copia veloce
+          "training/virtuale/regole_asmile.py", "training/virtuale/tracce_asmile.py", "training/virtuale/asmile_nuovo.py",
+          "training/virtuale/video_asmile_nuovo.py", "training/virtuale/risultati_asmile_nuovo*.json",
+          "training/freno/regole_da_daniele.py", "training/freno/regole_da_daniele.json", "training/freno/regole_da_daniele.md",
+          "training/traiettoria/corridoio_due_letture.py", "training/traiettoria/corridoio_curva.py",
+          "training/traiettoria/sterzo_curvatura_001.json", "training/perception_pipeline/maestro_video.py",
+          "training/perception_pipeline/knowledge/*.json", "training/segmentation/copia_veloce/*.py",
+          "training/segmentation/copia_veloce/*.md", "training/segmentation/copia_veloce/*.csv",
+          "agents/rapporti/REGOLE_DANIELE_dal_maestro_20261205.md", "agents/rapporti/correzioni_daniele_114254/README.md",
+          "agents/rapporti/proposta_regole_asmile_bordo_20261205.md"]
 
 # SICUREZZA FIRST (Daniele 03/12: "sui repo nessun indirizzo deve comparire"): un file di codice con indirizzi IP privati o
 # Tailscale, password o sudo con password, chiavi o token NON si carica (il caricamento si ferma e dice dove).
