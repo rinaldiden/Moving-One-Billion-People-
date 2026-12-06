@@ -1,0 +1,7 @@
+[Unit]
+Description=Asmile: wifi spento in GUIDA
+PartOf=asmile-guida.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/rfkill block wifi

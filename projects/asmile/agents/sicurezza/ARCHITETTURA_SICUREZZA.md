@@ -3,7 +3,7 @@
 Raccolta del 2026-11-15 di tutto quello che è stato detto su sicurezza, separazione online/offline e ridondanza dei segnali.
 Fonti: verifica del Doppio del 14/11 (agents/TODO_capo.md, sezione 14/11, commit 60a2f0bb), discussione di Daniele con "zio" (14/11 e 15/11), prove del capo su freno e sterzo del 13/11.
 **Guida di Daniele: "Tesla insegna".**
-Stato: **niente è ancora implementato sul Pi.** Ogni passo segue la palla (produttore → contro-agente), passa da asmile-sicurezza, e va sul Pi solo col vai di Daniele.
+Stato: **niente è ancora installato sul Pi** (aggiornato 06/12: passi 1, 2 e 4 fatti e provati a banco sul Mac, vedi §9). Ogni passo segue la palla (produttore → contro-agente), passa da asmile-sicurezza, e va sul Pi solo col vai di Daniele.
 
 ## 1. Stato vero di #001 (14/11)
 - Una sola rootfs (p2) in overlay di sola lettura + /data (p3) scrivibile. Protegge la SD dagli stacchi di corrente, **non** da chi entra dalla rete.
@@ -73,3 +73,27 @@ Passata dal Doppio al capo, da aggiungere all'irrobustimento. **Proposta da firm
 - **Q-E** Quale ESP32 è a bordo (revisione chip)? Se è < v3.0 niente Secure Boot v2 → micro nuovo (S3/C3 o dedicato, cfr. Q-B).
 - **Q-F** Bruciare gli eFuse (Secure Boot, download mode) è **irreversibile**: prima su un ESP32 di prova, poi su quello di bordo, solo col vai.
 - Se muore l'ESP32 stesso: il Pi deve vederne l'assenza (risposta al battito) e **non armare la guida**.
+
+## 9. Stato 06/12 — cosa è fatto A BANCO (Mac) e cosa resta (Daniele: "OTA già in uso, manca la firma e la struttura di sicurezza")
+Scelte: **ssh-keygen -Y (ed25519, "SSHSIG")** al posto di cosign/minisign/RAUC: già sul Pi e sul Mac, verifica **senza rete**, nessun software da installare né da firmare; chiave privata cifrata con passphrase e tenuta nel Portachiavi (voce `asmile-firma-rilascio`). Cosign (`deploy/install_cosign.sh`, `verify_release.sh`) e RAUC (`deploy/rauc`, slot B = p3 = /data: sbagliato) **abbandonati**: RAUC serve a scrivere partizioni intere con 2 slot, qui con un solo Pi e /data scrivibile bastano cartelle immutabili + collegamento atomico; cosign vuole rete/Rekor o un bundle in più. Solo un Pi: A/B su cartelle.
+
+| Passo | Stato | Dove |
+|---|---|---|
+| 1 DRIVE/IDLE (guida/fermo) | **fatto a banco, da installare** | `pi/sicurezza/modo.py`, `systemd/asmile-{guida,fermo}.target`, `asmile-modo-avvio.service`; legame al master: `pi/sicurezza/patch/master_switch_modo.patch` (proposta, `pi/` vivo non toccato) |
+| 2 Manifest firmato | **fatto a banco, da installare** | `deploy/firma/{crea_chiave,prepara_versione,firma_versione}`, `pi/sicurezza/verifica_versione.py`, drop-in `systemd/*.conf` (ombra_giro, speed_limiter_v3) |
+| 3 Watchdog ESP32 | **solo progetto (sotto)** | nessun firmware |
+| 4 A/B | **fatto a banco (cartelle immutabili + symlink su /data), da installare** | `pi/sicurezza/ab.py` / `installa_versione.sh`, `asmile-ab-guardiano.service` |
+| 4b dm-verity / secure boot Pi 5 | da fare | dopo |
+| 5 Chiudere la porta (sudo, ssh solo chiave) | da fare | `deploy/firma` non lo tocca |
+
+Prova a banco: `deploy/firma/test_banco_firma.sh` → 64/64 (firma falsa rifiutata; file cambiato → guida non si arma; versione che crasha / servizio riavviato / troppi avvii → ritorno alla "buona"; installazione solo da fermo con ruota ferma; segreti nel pacchetto bloccano; guida/fermo con comandi finti).
+
+**Per installarlo sul Pi (in ordine, ognuno col vai di Daniele, da FERMO, root in lettura/scrittura via IDLE):** (1) `crea_chiave.sh` sul Mac e commit della pubblica; (2) copia di `pi/sicurezza/*` in `/usr/local/lib/asmile-sicurezza` e pubblica in `/etc/asmile/` (sia root viva sia `/media/root-ro`); (3) unità systemd + drop-in (nessun `enable` finché non provato), `/data/asmile`, `/data/sicurezza`; (4) primo pacchetto firmato, `installa` da fermo, conferma dopo 10 min; (5) patch del master (controllo + modo) — è il pezzo che tocca il freno: rigioco + guardian prima; (6) `touch /etc/asmile/controllo_obbligatorio` solo quando tutto è provato (da lì senza versione valida la guida non si arma); (7) deploy futuri solo via `installa_versione.sh`, non più `deploy_*.sh` che scrivono nel repo vivo.
+Nota di rischio da decidere: se il controllo fallisce, il limiter dei 15 km/h non parte (bici manuale, si frena a mano). Scelta presa: meglio nessun automatismo che un automatismo non firmato.
+
+### Cosa resta per l'ESP32 (watchdog esterno) — solo PROGETTO, nessun firmware oggi
+- Battito Pi→ESP32 su UART (solo TX/RX+massa, vedi §8): ogni 50-100 ms `t_ms`, **sha256 del manifest.json attivo** (il Pi lo legge da `/data/sicurezza/stato.json`, campo `manifest_sha256`, scritto da `verifica_versione.py`), `armabile` sì/no, velocità, ultimi comandi freno/sterzo.
+- L'ESP32 conosce l'elenco degli hash ammessi? No: firma il **manifest** con la stessa chiave pubblica (ed25519 è in mbedTLS/libsodium): Daniele firma anche un breve "elenco versioni ammesse"; l'ESP32 riceve dal Pi manifest+firma all'armo, verifica da solo e poi confronta l'hash nel battito. Così non si fida del Pi.
+- Interviene su: battito mancante per N cicli, hash diverso, armabile=false con attuatori in moto, comandi oltre le linee rosse. **Override PWM freno** (mux hardware, posizione sicura ≤ 60°, regola anti-impuntata → IMU propria) e **taglio VESC** (EN/relè), senza chiedere al Pi.
+- Firmware firmato (Secure Boot v2, download mode disattivato, fusibili irreversibili solo con vai, prima su una scheda di prova), flash solo a mano da Daniele (§8).
+- Se il Pi non riceve risposta dell'ESP32: non arma (aggiungere a `verifica_versione.py` come hook, oggi non c'è).

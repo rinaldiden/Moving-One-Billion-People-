@@ -1,0 +1,104 @@
+--- a/pi/power/master_switch.py
++++ b/pi/power/master_switch.py
+@@ -193,6 +193,56 @@
+             scrivi_angolo(getattr(servo, "ultimo", a))
+         lock.close()
+         log_cmd("brake", "free", a, f"master_switch: {motivo}")
++
++# --- SICUREZZA (proposta 06/12, pi/sicurezza/patch): modo GUIDA/FERMO + controllo della versione firmata prima di armare ---
++SIC_LIB = "/usr/local/lib/asmile-sicurezza"      # copia di sola lettura (root), NON dentro la versione che viene controllata
++SIC_ATTIVA = "/data/asmile/attiva"
++SIC_OBBLIGATORIO = "/etc/asmile/controllo_obbligatorio"
++SIC_RUN = "/run/asmile"
++
++
++def _sic_interruttore(stato):
++    """Dice a modo.py come e' l'interruttore (ON/OFF). Mai un'eccezione."""
++    try:
++        os.makedirs(SIC_RUN, exist_ok=True)
++        with open(SIC_RUN + "/interruttore.tmp", "w") as f:
++            f.write(stato)
++        os.replace(SIC_RUN + "/interruttore.tmp", SIC_RUN + "/interruttore")
++    except OSError:
++        pass
++
++
++def _sic_modo(cmd):
++    """guida | fermo: in background (il freno non aspetta la rete). 'fermo' attende da solo interruttore OFF + ruota ferma."""
++    try:
++        args = ["python3", SIC_LIB + "/modo.py", cmd] + (["--attendi"] if cmd == "fermo" else [])
++        subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++    except Exception:
++        pass
++
++
++def _sic_armabile():
++    """(True, '') se la guida puo' armarsi: versione attiva firmata e integra. Senza versioni installate e senza
++    /etc/asmile/controllo_obbligatorio vale il modo storico (migrazione). Il registratore NON dipende da questo."""
++    if not os.path.exists(SIC_ATTIVA):
++        if os.path.exists(SIC_OBBLIGATORIO) or os.path.islink(SIC_ATTIVA):
++            return False, "versione attiva assente e controllo obbligatorio"
++        return True, "controllo versione non installato"
++    try:
++        r = subprocess.run(["python3", SIC_LIB + "/verifica_versione.py", SIC_ATTIVA], capture_output=True, text=True, timeout=90)
++        return r.returncode == 0, (r.stderr or r.stdout).strip()[:200]
++    except Exception as e:
++        return False, f"controllo non eseguibile: {e!r}"
++
++
++def _sic_sl_dir(sl_dir):
++    """Se c'e' una versione attiva, il limiter gira da li' (path risolto una volta)."""
++    try:
++        if os.path.isdir(SIC_ATTIVA + "/files/pi/autonomous"):
++            return os.path.realpath(SIC_ATTIVA) + "/files/pi/autonomous"
++    except OSError:
++        pass
++    return sl_dir
+ 
+ 
+ class MasterSwitch:
+@@ -339,11 +389,17 @@
+ 
+         # 23/11 sera (Daniele): speed_limiter v3 ATTIVO (comanda il freno, max 50°, anti-impuntata) e registra ogni ciclo in
+         # /data/logging/limiter_v3/attivo_*.csv. Il vecchio speed_limiter.py NON parte più.
+-        sl_dir = f"{HOME_DIR}/wip/Moving-One-Billion-People-/projects/asmile/pi/autonomous"
++        sl_dir = _sic_sl_dir(f"{HOME_DIR}/wip/Moving-One-Billion-People-/projects/asmile/pi/autonomous")
+         vecchio = getattr(self, "speed_limiter_proc", None)
++        armabile, perche_no = _sic_armabile()
+         if vecchio is not None and vecchio.poll() is None:
+             # 24/11 (asmile-sicurezza): riattivazione per recorder morto col limiter vivo -> NON lanciarne un secondo
+             print(f"[SWITCH] speed_limiter v3 gia' vivo PID={vecchio.pid}: non ne lancio un altro")
++        elif not armabile:
++            # versione non firmata/alterata: la guida NON si arma (il registratore sotto parte lo stesso: si guida a mano)
++            print(f"[SWITCH] GUIDA NON ARMATA: {perche_no}", flush=True)
++            _reg("guida_non_armata", perche_no)
++            buzzer_sweep(1500, 600)
+         else:
+           # 25/11 Daniele: OMBRA (il limiter calcola e registra ma NON tocca il freno; frena Daniele) se esiste /data/limiter_ombra
+           sl_args = ["python3", "-u", "-m", "speed_limiter_v3.hw"] + (["--ombra"] if os.path.exists("/data/limiter_ombra") else [])
+@@ -459,6 +515,8 @@
+     # Read initial state and act
+     initial = sw.read_switch()
+     log_switch("boot", "ON" if initial else "OFF")
++    _sic_interruttore("ON" if initial else "OFF")
++    _sic_modo("guida" if initial else "fermo")
+ 
+     if initial:
+         sw.activate()
+@@ -480,12 +538,16 @@
+ 
+                     if current:
+                         log_switch("switch_on", "ON")
++                        _sic_interruttore("ON")
++                        _sic_modo("guida")
+                         sw.activate(follow_me=False)
+                         last_state = True
+                         last_change = time.monotonic()
+                     else:
+                         log_switch("switch_off", "OFF")
++                        _sic_interruttore("OFF")
+                         sw.deactivate()
++                        _sic_modo("fermo")
+ 
+             # Watchdog: check recorder is alive while switch is ON
+             sw.watchdog_check()

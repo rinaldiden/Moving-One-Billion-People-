@@ -1,0 +1,5 @@
+master_switch_modo.patch — PROPOSTA (non applicata; pi/ vivo non toccato). Provata solo a secco: `git apply --check` + compilazione.
+Cosa fa: (1) scrive /run/asmile/interruttore (ON/OFF); (2) ON -> modo GUIDA (rete spenta), OFF -> modo FERMO (attende ruota ferma);
+(3) prima di lanciare il limiter controlla la versione firmata: se non torna NON arma la guida (il registratore parte lo stesso,
+buzzer + riga nel registro); (4) il limiter parte dalla versione attiva (path risolto). Da applicare solo col vai di Daniele,
+dopo la rete di sicurezza (installa -> prova -> rollback pronto): git apply pi/sicurezza/patch/master_switch_modo.patch
