@@ -228,6 +228,89 @@ Frenate di Asmile contate in due modi: 'ogni' = ogni azione che frena (anche 'ra
 - Geometria ruote-muso da misurare col metro (raggio delle ruote anteriori e posizione dell'asse rispetto alla camera).
 
 
+## 1e. 06/12 sera — regole nuove di Daniele (C6, persone davanti, linea vista da lontano) e prova su un giro nuovo (30/11 16:00)
+
+Regole messe in `training/virtuale/regole_asmile.py` / `tracce_asmile.py` / `asmile_nuovo.py` (pi/ NON toccato), parametri
+CONGELATI prima della prova: `training/virtuale/parametri_congelati_20261206_sera.json`, commit **c79eddf6** (con gli sha256).
+- **C6 (SUPER IMPORTANTE)**: persona/bici/veicolo A LATO o che sta entrando, seguito >= 0,6 s, col BORDO rivolto al corridoio che si
+  muove DA SOLO verso di noi: velocita' laterale propria = pendenza (1,5 s) del bordo in camera + lo scivolamento dovuto alla nostra
+  imbardata, >= 0,20 m/s tolti 2 sigma, in 2 fotogrammi nell'ultimo secondo. Stato "da tenere d'occhio" con il tempo d'ingresso
+  (nel video v4: cerchio + freccia GIALLA). Se e' gia' dentro o entra prima che passiamo (+0,5 s) -> ARANCIO e si attua con le
+  regole: veicolo = frena_dolce come P2 (fermi a 3 m, TTC 1,3 s), rallenta se ci arriviamo entro 6 s; persona = come P1 (frena solo
+  quando serve, rallenta entro 1,5 x spazio di frenata); persona gia' nel corridoio: decide P1. Un veicolo che entra non e' piu' un
+  "ostacolo fermo da scansare" (B4). Sotto 5 m un'auto a lato e' solo tenuta d'occhio (il suo bordo vicino non e' affidabile: le
+  auto parcheggiate della sera 173452 02:33-02:48 "entravano" a 0,4-1,6 m/s, tutte a 1,6-4,7 m); li' frenano P4/E1 se si muove davvero.
+- **Persone davanti (#23)**: se c'e' margine si sorpassa rallentando prima: posto con 0,60 m dal bordo bici (Daniele dagli 'altri'
+  tiene 0,61-0,72 m in mediana), spostamento <= 1,5 m, persona ancora oltre 3,5 m, niente altro a +-3 m e nessuno che viene contro
+  entro d + 8 m da quella parte. In STRADA solo a sinistra della persona (mai sorpasso a destra); su MARCIAPIEDE (classe sotto il
+  corridoio a 1,5-5 m) da entrambi i lati. Pista ciclabile: la segmentazione non ha la classe -> vale strada (scelta prudente).
+  Se non si passa: persona lontana = tenuta d'occhio; frenata dolce solo quando la decel per fermarsi a 2,5 m (Daniele) arriva a
+  1,6 m/s2 o il TTC a 1,5 s (prima frenava gia' a 10-13 m). Se sta gia' frenando per lei continua finche' serve 0,68.
+- **Pali/bidoni/fioriere al centro (#24)**: sposta E rallenta (B4) confermato, invariato.
+- **Linea di stop (#25)**: vale, anche in memoria, solo se CONFERMATA almeno una volta a >= 3,5 m (il cartello vale da solo). 151327
+  07:55: la 'riga trasversale' nasceva a 2,8 m sotto il camion -> niente piu' stop finto; Asmile rallenta per il camion (C6) da 07:54.6.
+- Restano tutte le regole gia' approvate (stop con la punta a 0,05 m = ruote pochi cm prima, B3 freno + sterzo dolci, F*, B4, ...).
+
+### Taratura (giri gia' usati, 151327 compreso: NON piu' pulito, Daniele l'ha guardato) — `risultati_asmile_nuovo_c6b.json`
+
+| giro | Daniele | PRIMA prese / emerg / in piu' | 06/12 | 06/12 sera |
+|---|---|---|---|---|
+| 151327 | 10 | 8 / 15 / 13 | 7 / 2 / 29 | 7 / 2 / 31 |
+| 114254 | 8 | 4 / 29 / 25 | 4 / 1 / 11 | 4 / 1 / 11 (21/22 correzioni ok, resta #15) |
+| 171330 | 11 | 7 / 19 / 15 | 6 / 1 / 27 | 6 / 1 / 25 |
+| 173452 | 12 | 11 / 39 / 33 | 5 / 1 / 14 | 6 / 1 / 17 |
+| totale | 41 | 30 / 102 / 86 | 22 / 5 / 81 | 23 / 5 / 84 |
+
+Frenate C6 (azioni) sui giri di taratura: 151327 7, 114254 1, 171330 2, 173452 7 episodi. 173452 01:55.9 (persone/bici) torna presa
+(C6 su un veicolo che entra). Perse rispetto alla policy di prima (invariate dal 06/12 tranne quella): 151327 05:29.3; 114254 06:39.8;
+171330 07:13.0, 09:59.9; 173452 00:21.7, 01:23.4, 03:17.3, 03:38.5, 04:46.8.
+
+### Prova su un giro NUOVO: 30/11 16:00 (`session_20261130_155957_39cced83`) — `risultati_asmile_nuovo_prova155957.json`
+
+- **Perche' questo giro**: sul Mac l'unico giro con video + sensori mai rigiocato col nuovo Asmile. Gli altri video senza manovre
+  (30/11 09:07, 14:34, 14:37; 01/12 14:52) non hanno sensori: sono nella prima ora di un avvio, il cui file sensori ha la data finta
+  20261030_1800xx ed e' stato sovrascritto; letti dentro tutti i 1800xx sul Mac: sono di altri giorni (11/11, 25/11, 26/11, 27/11,
+  30/11 11:17, 01/12 sera, 02/12). Le manovre di questo giro c'erano gia' (sensors_20261130_151937 + 161937, 24 frenate di Daniele,
+  servo 0 = tutte sue) e il maestro_video pure (04/12): NON ho rigenerato le manovre (niente agganci persi).
+- **Quanto e' pulito**: parametri congelati prima (c79eddf6); mai rigiocato prima; mai visto da Daniele nei video del nuovo Asmile.
+  MA le sue 24 frenate sono fra le 258 usate per `regole_da_daniele.json` (i numeri di Daniele: 0,68 m/s2, velocita' nei varchi,
+  TTC) ed era 'val' nella scelta del modello di segmentazione: prova **semi-pulita**. Le coppie stereo sono fatte per tempo (t_ms,
+  scarto mediano 0 ms), quindi lo "sfasamento di 1 fotogramma" di split_distanza non tocca questo rigioco.
+- **Che giro e'** (guardato a occhio nei fotogrammi): vicoli stretti fra muri di pietra, lento (3-11 km/h), soste con Persone in
+  piedi accanto alla bici, auto che arrivano contro nel vicolo. 20,1 minuti di tratti del maestro, **6,2 minuti con la ruota >= 0,5 m/s**.
+
+| | frenate di Daniele | prese | emergenze | in piu' | in piu'/min (20,1 min / 6,2 min in moto) | perse rispetto a prima |
+|---|---|---|---|---|---|---|
+| PRIMA (policy di oggi, arancione) | 24 | 19 | 44 | 25 | 1,24 / 4,0 | - |
+| Asmile nuovo 06/12 (commit 465a6c88) | 24 | 13 | 6 | 10 | 0,50 / 1,6 | 6 |
+| **Asmile nuovo 06/12 sera (congelato c79eddf6)** | 24 | **13** | **6** | **10** | **0,50 / 1,6** | **6** |
+
+- Le regole nuove cambiano solo 23 fotogrammi su 6042 (C6 13 fotogrammi): stessi totali del 06/12. Su questo giro contano muri,
+  varchi e veicoli davanti, non i lati in movimento.
+- **Frenate vere PERSE** (prima le prendeva): 08:57.7 (3,8 km/h, 'nessuna'), 25:41.3 (3,4, 'nessuna'), 26:08.7 (4,3, curva),
+  26:53.3 (9,1, 'nessuna'), 26:59.3 (8,3, 'nessuna'), 28:24.0 (11,6, 'stretto': persona/bici a 12 m sul bordo sx + muri, Asmile
+  fa solo sterzo B1/B4). La policy di prima le prendeva quasi tutte con EMERGENZE per muri/oggetti a 0,5-2 m (motivo dubbio),
+  ma restano perse: **una frenata vera persa pesa piu' di 15 frenate in piu' tolte**. Da guardare con Daniele.
+- Emergenze del nuovo Asmile (6 contate in moto; fra queste): auto contro nel vicolo a 1,7-3,7 m (27:12, 27:32, 28:40), muro a
+  6,2 m (28:18), Persone accanto alla bici a 0,6 m mentre si riparte piano (08:53 guardato a occhio: vera; 28:51 NON VERIFICATO). Da fermi ci sono altre E1 per le Persone accanto alla bici
+  (19:46-22:31, v = 0): non contano come frenate ma a bordo andrebbero tolte (a v = 0 non serve frenare).
+- **C6 sul giro nuovo**: 305 fotogrammi con oggetti "da tenere d'occhio", 4 episodi C6, 3 con azione: 26:26.9 rallenta (veicolo
+  13,8 m), **27:10.4 frena_dolce (veicolo 8,8 m nel vicolo "entra fra 0,1 s") 1,5 s prima della frenata di Daniele 27:11.9
+  'veicolo'** (un fotogramma guardato: l'auto c'e' davvero davanti a sinistra; che si muova di lato NON VERIFICATO), 28:52.6 rallenta
+  (persona 2,6 m). Ingressi veri visti prima: **1 probabile su 3** (gli altri 2 NON VERIFICATI a occhio).
+- Sul 151327 (taratura): C6 vede il camion entrare da 07:53.6 (freccia gialla), rallenta da 07:54.6, nessuno stop finto; Daniele in
+  quel momento frena davvero (la striscia rossa nel video).
+
+Video (h264, resa v3 + C6: cerchio e freccia GIALLA = a lato e si muove verso di noi; ARANCIO = entra prima che passiamo; scritta
+"riga non confermata" grigia per le linee non confermate): `asmile-loggers/_confronti_arancione/session_20261130_155957_39cced83_v4.mp4`
+e `session_20261201_151327_v4.mp4` (+ .md); copie leggere in `~/Desktop/asmile_v3_video/`.
+
+### Cosa resta (06/12 sera)
+- Le 6 frenate perse sul giro nuovo (lente fra i muri, 'nessuna'): serve il parere di Daniele (prudenza giusta o no?).
+- E1 da fermi per Persone accanto alla bici: togliere le emergenze a v < 0,3 m/s (regola nuova, NON fatta: avrebbe cambiato i parametri congelati).
+- C6: un solo caso vero-probabile sul giro nuovo; serve un giro con traffico che entra (incroci, auto che escono dai parcheggi).
+- Serve un giro NUOVO di Daniele mai usato da nessuna parte (neanche per regole_da_daniele) per una prova davvero pulita.
+
 ## 2. Come frena Daniele (sensori, 13/11 → 03/12)
 | tipo | n | parte da (mediana, p10-p90) | decel media | decel picco | spazio | durata |
 |---|---|---|---|---|---|---|
