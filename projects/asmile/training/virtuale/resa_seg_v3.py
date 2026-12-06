@@ -36,6 +36,7 @@ FAMIGLIE = [
 ]
 FAMIGLIE_ID = [(n, [_K[k] for k in ks if k in _K]) for n, _, ks in FAMIGLIE]
 COL_FAM = {n: c for n, c, _ in FAMIGLIE}
+FAM_DI_NOME = {NOME[i]: n for n, ids in FAMIGLIE_ID for i in ids}   # classe della traccia -> famiglia (muri/edifici: nessuna)
 ID_OGGETTO = sorted({i for _, ids in FAMIGLIE_ID for i in ids})
 ID_STRADA = [_K[k] for k in ("sfondo:strada", "sfondo:strisce", "sfondo:tombino", "sfondo:linee_stradali", "cose:road marking",
                              "cose:arrow road marking")]
@@ -99,21 +100,31 @@ def disegna(base, cls512, mac, sfondo="bordo_strada", alfa=0.45):
     return conts
 
 
-def legenda(base, testo_modello):
-    """barra 0-20 m in alto a sinistra + famiglie in basso a sinistra + nota sul modello."""
-    x0, y0, w = 10, 8, 200
-    righe = testo_modello.split("\n")
-    cv2.rectangle(base, (4, 2), (x0 + 330, y0 + 46 + 14 * len(righe)), (0, 0, 0), -1)
+def pannello(img512, cls512, alt, altre=()):
+    """colonna a destra (512 x alt), per onesta': in alto il fotogramma che entra davvero nella rete (512x288 grigio, 1:1,
+    nessun ingrandimento), sotto cosa esce (classi 512x288 1:1, oggetti colorati per famiglia, strada verde scuro), poi la
+    legenda (scala distanza 0-20 m, famiglie, righe in piu')."""
+    P = np.zeros((alt, 512, 3), np.uint8)
+    t = lambda s_, y, c=(255, 255, 255), sc=0.45: cv2.putText(P, s_, (8, y), 0, sc, c, 1, cv2.LINE_AA)
+    t("cosa vede la rete: ingresso 512x288 (1:1, vero)", 15)
+    P[20:308] = cv2.cvtColor(img512, cv2.COLOR_GRAY2BGR)
+    t("cosa esce: classi 512x288 (1:1) usate dalle decisioni", 325)
+    m = (cv2.cvtColor(img512, cv2.COLOR_GRAY2BGR) * 0.45).astype(np.uint8)
+    m[np.isin(cls512, ID_STRADA)] = (40, 90, 40)
+    fam = _FAM_DI[cls512]
+    for n, (nm, _) in enumerate(FAMIGLIE_ID):
+        m[fam == n] = COL_FAM[nm]
+    P[330:618] = m
+    y0, w = 632, 200
     for i in range(w):
-        cv2.line(base, (x0 + i, y0), (x0 + i, y0 + 12), colore_distanza(D_MAX * i / (w - 1)), 1)
+        cv2.line(P, (8 + i, y0), (8 + i, y0 + 12), colore_distanza(D_MAX * i / (w - 1)), 1)
     for d in (0, 5, 10, 15, 20):
-        cv2.putText(base, str(d), (x0 + int(d / D_MAX * (w - 1)) - 4, y0 + 26), 0, 0.38, (255, 255, 255), 1, cv2.LINE_AA)
-    cv2.putText(base, "distanza (m): rosso vicino, blu lontano", (x0, y0 + 40), 0, 0.36, (230, 230, 230), 1, cv2.LINE_AA)
-    for r, t in enumerate(righe):
-        cv2.putText(base, t, (x0, y0 + 56 + 14 * r), 0, 0.38, (255, 255, 255), 1, cv2.LINE_AA)
-    H = base.shape[0]; n = len(FAMIGLIE) + 3; yb = H - 8 - 15 * n
-    cv2.rectangle(base, (4, yb - 4), (196, H - 4), (0, 0, 0), -1)
+        cv2.putText(P, str(d), (8 + int(d / D_MAX * (w - 1)) - 4, y0 + 26), 0, 0.38, (255, 255, 255), 1, cv2.LINE_AA)
+    t("distanza m: rosso vicino, blu lontano", y0 + 42, (230, 230, 230), 0.4)
     for k, (nm, col, _) in enumerate(FAMIGLIE):
-        cv2.rectangle(base, (10, yb + 15 * k + 2), (22, yb + 15 * k + 12), col, 2)
-        cv2.putText(base, nm, (28, yb + 15 * k + 12), 0, 0.38, (230, 230, 230), 1, cv2.LINE_AA)
-    return yb + 15 * len(FAMIGLIE)
+        x, y = 230 + 95 * (k % 3), y0 + 4 + 18 * (k // 3)
+        cv2.rectangle(P, (x, y), (x + 12, y + 10), col, 2); cv2.putText(P, nm, (x + 17, y + 10), 0, 0.38, (230, 230, 230), 1, cv2.LINE_AA)
+    t("riempimento = distanza; contorno = famiglia, sui pixel veri della maschera", y0 + 60, (230, 230, 230), 0.4)
+    for k, (s_, c) in enumerate(altre):
+        t(s_, y0 + 80 + 17 * k, c, 0.42)
+    return P

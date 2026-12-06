@@ -86,7 +86,11 @@ def main():
     tms = [int(r["t_ms"]) for r in csv.DictReader(open(os.path.join(sd, "frames_right.csv"))) if (r.get("t_ms") or "").strip().isdigit()]
     p = subprocess.Popen(["nice", "-n", "10", "ffmpeg", "-nostdin", "-loglevel", "quiet", "-f", "h264", "-i", sd + "_right.h264", "-fps_mode", "passthrough",
                           "-pix_fmt", "gray", "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
-    vw = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*"mp4v"), 15.0, (OW, OH + BH))
+    TW = OW + (512 if a.resa == "v3" else 0)          # v3: colonna a destra con l'ingresso vero della rete 512x288
+    # h264 (libx264 crf 18), mai mp4v: i v2 in mpeg4 erano a blocchi di compressione (06/12)
+    vw = subprocess.Popen(["nice", "-n", "10", "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
+                           "-s", f"{TW}x{OH + BH}", "-r", "15", "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "slow",
+                           "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     zz = np.array(VC.PC.ZG)
     in_fr = np.array([r["in_frenata"] for r in fot]); vv = np.array([r["v"] for r in fot]); acc = np.array([r["acc"] for r in fot])
     i = -1; n = 0; t_start = time.time()
@@ -105,6 +109,7 @@ def main():
         g = np.frombuffer(b, np.uint8).reshape(800, 1280)
         rect = cv2.remap(g, R["m1x"], R["m1y"], cv2.INTER_LINEAR)
         base = cv2.cvtColor(cv2.resize(rect[y0:y0 + ch, x0:x0 + cw], (OW, OH), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
+        img512 = cv2.resize(rect[y0:y0 + ch, x0:x0 + cw], (VC.W_IN, 288), interpolation=cv2.INTER_AREA)   # ingresso vero della rete
         k = int(np.searchsorted(ts_, ti + 1e-3)) - 1; x = ser[k] if k >= 0 else None
         if a.resa == "v2":
             c_ = cv2.resize(cls[j], (OW, OH), interpolation=cv2.INTER_NEAREST); m_ = has[c_]
@@ -117,6 +122,8 @@ def main():
                 u_, v_ = proj(o["x"], max(o["d"], 1.0)); u2, v2 = u_ / 2.0, min(v_ / 2.0, 287)
                 best, bd = None, 9.0
                 for mm in mac:
+                    if RS.FAM_DI_NOME.get(o["classe"]) != mm["fam"]:
+                        continue                             # solo la macchia della stessa famiglia (un 'muri' non ha macchia)
                     bx, by, bw, bh = mm["box"]
                     if u2 < bx - 8 or u2 > bx + bw + 8 or v2 < by - 8 or v2 > by + bh + 8:
                         continue
@@ -125,7 +132,7 @@ def main():
                         best, bd = mm, dd
                 if best is not None and (best.get("id") is None or o["zona"] == "dentro"):
                     best.update(d=o["d"], id=o["id"], zona=o["zona"], evidenzia=o["zona"] == "dentro")
-            RS.disegna(base, cls[j], mac, sfondo=a.sfondo)
+            RS.disegna(base, cls[j], mac, sfondo=a.sfondo, alfa=0.35)
             lab = sorted([mm for mm in mac if mm["d"] is not None and (mm["d"] < 8.0 or mm.get("zona") == "dentro")], key=lambda mm: mm["d"])[:8]
             for mm in lab:
                 bx, by, bw, bh = mm["box"]; t_ = f"{mm['classe'][:12]} {mm['d']:.1f} m" + (f" #{mm['id']}" if mm.get("zona") == "dentro" else "")
@@ -162,11 +169,6 @@ def main():
                 cv2.circle(base, (u_, v_), 3, (120, 120, 120), -1)
                 cv2.putText(base, f"{o['perche']} {o['classe'][:8]} {o['d']:.1f}", (u_ - 30, max(14, v_ - 6)), 0, 0.38, (150, 150, 150), 1, cv2.LINE_AA)
         if a.resa == "v3":
-            yl = RS.legenda(base, "segmentazione Asmile round4 c1 int8, come a bordo\n(mappa 512x288 ingrandita 2x senza interpolazione)")
-            cv2.rectangle(base, (4, yl - 2), (196, yl + 44), (0, 0, 0), -1)
-            for kk, (t_, col) in enumerate((("arancione = corridoio NUOVO", VC.ARANCIO), ("azzurro = percorso vero", VC.AZZURRO),
-                                            ("grigio = tolto dai filtri F*", (160, 160, 160)))):
-                cv2.putText(base, t_, (10, yl + 12 + 15 * kk), 0, 0.38, col, 1, cv2.LINE_AA)
             dentro = sorted([o for o in (viste[k] if k >= 0 else []) if not o.get("varco") and (o.get("stop") or (o.get("tenuto") and o.get("zona") == "dentro"))],
                             key=lambda o: o["d"])
             if dentro:
@@ -176,7 +178,7 @@ def main():
                 colb = (60, 60, 255) if ttc is not None and ttc < 3.0 else (0, 220, 255)
             else:
                 t_, colb = "corridoio: nessun ostacolo tenuto da Asmile", (80, 220, 80)
-            (tw, th), _ = cv2.getTextSize(t_, 0, 0.6, 2); px = max(340, (OW - tw) // 2)
+            (tw, th), _ = cv2.getTextSize(t_, 0, 0.6, 2); px = max(8, (OW - tw) // 2)
             cv2.rectangle(base, (px - 8, 6), (min(OW - 2, px + tw + 8), 36), (0, 0, 0), -1)
             cv2.putText(base, t_, (px, 28), 0, 0.6, colb, 2, cv2.LINE_AA)
         else:
@@ -214,12 +216,19 @@ def main():
         for kk in range(int(np.searchsorted(to_, t_a)), ko + 1):
             xx = X0 + int((to_[kk] - t_a) / VC.STRISCIA_S * W_); cv2.line(bar, (xx, 190), (xx, 204), VC.COL_STATO.get(old[kk][1], (128, 128, 128)), 3)
         cv2.line(bar, (X1, 134), (X1, 208), (255, 255, 255), 1); cv2.putText(bar, "-20 s", (X0, 132), 0, 0.35, (160, 160, 160), 1)
-        vw.write(np.vstack([base, bar])); n += 1
+        fr = np.vstack([base, bar])
+        if a.resa == "v3":
+            fr = np.hstack([fr, RS.pannello(img512, cls[j], OH + BH, (
+                ("segmentazione Asmile round4 c1 int8, come a bordo", (255, 255, 255)),
+                ("sinistra: classi 512x288 ingrandite 2x senza interpolazione", (200, 200, 200)),
+                ("arancione = corridoio NUOVO", VC.ARANCIO), ("azzurro = percorso vero di Daniele", VC.AZZURRO),
+                ("grigio = tolto dai filtri F*", (160, 160, 160))))])
+        vw.stdin.write(np.ascontiguousarray(fr).tobytes()); n += 1
         if a.max and n >= a.max:
             break
         if n % 900 == 0:
             print(f"{n} fotogrammi, {(time.time() - t_start) / n * 1000:.0f} ms/fot", flush=True)
-    p.kill(); vw.release()
+    p.kill(); vw.stdin.close(); vw.wait()
     scrivi_md(out, sess, ris, n)
     if a.resa == "v3":
         md = os.path.splitext(out)[0] + ".md"; corpo = open(md).read()
@@ -228,7 +237,7 @@ def main():
                 "interpolazione (a bordo non viene mai ingrandita); solo gli oggetti riempiti col colore della distanza (rosso vicino, "
                 "blu lontano, 0-20 m) e contorno sui pixel veri della maschera; distanza = traccia di Asmile se cade sulla macchia, "
                 "altrimenti stereo delle celle 8x8; strada solo a bordo sottile, muri non dipinti; riquadro primo ostacolo nel "
-                "corridoio + TTC (= distanza / velocita' della ruota). Decisioni, regole e numeri qui sotto = rigioco gia' fatto, NON rifatto per il video "
+                "corridoio + TTC (= distanza / velocita' della ruota); colonna a destra = fotogramma che entra davvero nella rete (512x288, 1:1) e classi che escono (1:1); sfondo = ritaglio rettificato 1152x648 ridotto INTER_AREA; video h264 (libx264 crf 18), non piu' mp4v. Decisioni, regole e numeri qui sotto = rigioco gia' fatto, NON rifatto per il video "
                 f"(tag {a.tag}). Script: training/virtuale/video_asmile_nuovo.py --resa v3 + resa_seg_v3.py.\n\n")
         open(md, "w").write(nota + corpo)
 
