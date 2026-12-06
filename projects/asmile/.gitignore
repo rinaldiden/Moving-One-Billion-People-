@@ -1,1 +1,13 @@
 projects/asmile/segmentazione/
+
+# 06/12 Daniele: la parte di sicurezza (firma versioni, controllo a bordo, A/B, guida/fermo, OTA, watchdog) NON va sul repo
+# pubblico: resta sul Mac (copia anche in ~/asmile_sicurezza_privata)
+deploy/firma/
+pi/sicurezza/
+agents/sicurezza/
+deploy/rauc/
+deploy/ota_update.sh
+deploy/verify_release.sh
+deploy/install_cosign.sh
+deploy/import_cosign_key.sh
+deploy/asmile-ota.service
