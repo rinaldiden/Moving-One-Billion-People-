@@ -16,7 +16,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path
 PI = os.path.expanduser("~/.asmile_seg_models/pi")
 REPO_M = REPO_D = "rinaldiden/asmile"   # repository unico
 
-MODELLI = ["asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "asmile_seg_ddrnet23slim_512x288_61cl_round2_fp32.onnx",
+MODELLI = ["asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx", "asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_fp32.onnx",  # v1 (06/12)
+           "asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_export.json",
+           "asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "asmile_seg_ddrnet23slim_512x288_61cl_round2_fp32.onnx",
            "asmile_seg_ddrnet23slim_512x288_61cl_distanza_B4_int8.onnx", "asmile_piccolino_stereo_leggero.onnx", "asmile_piccolino_stereo_fine4.onnx", "asmile_piccolino_stereo_fine4_v3d.onnx",
            "asmile_piccolino_stereo_A.onnx"]
 CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modello_pi/*.json", "training/segmentation/modello_pi/*.sh",
@@ -38,7 +40,9 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
           "training/perception_pipeline/knowledge/*.json", "training/segmentation/copia_veloce/*.py",
           "training/segmentation/copia_veloce/*.md", "training/segmentation/copia_veloce/*.csv",
           "agents/rapporti/REGOLE_DANIELE_dal_maestro_20261205.md", "agents/rapporti/correzioni_daniele_114254/README.md",
-          "agents/rapporti/proposta_regole_asmile_bordo_20261205.md"]
+          
+          "training/virtuale/asmile_v1_ombra.py", "training/virtuale/ferma_asmile.py", "training/virtuale/esclusioni_daniele.py",
+          "training/virtuale/correzioni_114254.json", "training/virtuale/parametri_congelati_20261206_sera.json", "config/corridoio_001.json"]
 
 # SICUREZZA FIRST (Daniele 03/12: "sui repo nessun indirizzo deve comparire"): un file di codice con indirizzi IP privati o
 # Tailscale, password o sudo con password, chiavi o token NON si carica (il caricamento si ferma e dice dove).
@@ -110,7 +114,13 @@ def main():
         raise SystemExit("STOP sicurezza: indirizzi/password/chiavi in " + ", ".join(sporchi) + " -> togliere prima di pubblicare")
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
-    ops.append(CommitOperationAdd("README.md", scheda().encode()))
+    # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")
+    ops.append(CommitOperationAdd("README.md", open(sv1, "rb").read() if os.path.exists(sv1) else scheda().encode()))
+    v1 = os.path.join(ASM, "training", "virtuale", "asmile_v1.json")
+    if os.path.exists(v1):
+        j = json.load(open(v1)); j.pop("stato", None)              # lo stato parla di firma/installazione: resta sul Mac
+        ops.append(CommitOperationAdd("v1/asmile_v1.json", json.dumps(j, ensure_ascii=False, indent=1).encode()))
     api.create_commit(REPO_M, operations=ops, commit_message=f"Asmile: modelli, codice e risultati ({time.strftime('%Y-%m-%d %H:%M')})")
     print(f"{REPO_M}: {len(ops)} file", flush=True)
     if a.solo_modello:
