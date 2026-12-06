@@ -1,0 +1,138 @@
+{
+ "session_20261203_114254": {
+  "minuti_in_moto": 4.2,
+  "frenate_daniele": 8,
+  "prima": {
+   "prese": 4,
+   "emergenze": 29,
+   "in_piu": 25,
+   "in_piu_al_minuto": 6.02
+  },
+  "ieri_ogni": {
+   "prese": 5,
+   "emergenze": 3,
+   "in_piu": 9,
+   "in_piu_al_minuto": 2.17
+  },
+  "ieri_forti": {
+   "prese": 3,
+   "emergenze": 3,
+   "in_piu": 8,
+   "in_piu_al_minuto": 1.93
+  },
+  "oggi_ogni": {
+   "prese": 4,
+   "emergenze": 1,
+   "in_piu": 11,
+   "in_piu_al_minuto": 2.65
+  },
+  "oggi_forti": {
+   "prese": 2,
+   "emergenze": 1,
+   "in_piu": 11,
+   "in_piu_al_minuto": 2.65
+  }
+ },
+ "session_20261203_171330": {
+  "minuti_in_moto": 3.8,
+  "frenate_daniele": 11,
+  "prima": {
+   "prese": 7,
+   "emergenze": 19,
+   "in_piu": 15,
+   "in_piu_al_minuto": 3.91
+  },
+  "ieri_ogni": {
+   "prese": 5,
+   "emergenze": 2,
+   "in_piu": 31,
+   "in_piu_al_minuto": 8.09
+  },
+  "ieri_forti": {
+   "prese": 4,
+   "emergenze": 2,
+   "in_piu": 24,
+   "in_piu_al_minuto": 6.26
+  },
+  "oggi_ogni": {
+   "prese": 6,
+   "emergenze": 1,
+   "in_piu": 27,
+   "in_piu_al_minuto": 7.04
+  },
+  "oggi_forti": {
+   "prese": 3,
+   "emergenze": 1,
+   "in_piu": 18,
+   "in_piu_al_minuto": 4.7
+  }
+ },
+ "session_20261203_173452": {
+  "minuti_in_moto": 5.4,
+  "frenate_daniele": 12,
+  "prima": {
+   "prese": 11,
+   "emergenze": 39,
+   "in_piu": 33,
+   "in_piu_al_minuto": 6.11
+  },
+  "ieri_ogni": {
+   "prese": 8,
+   "emergenze": 2,
+   "in_piu": 25,
+   "in_piu_al_minuto": 4.63
+  },
+  "ieri_forti": {
+   "prese": 8,
+   "emergenze": 2,
+   "in_piu": 21,
+   "in_piu_al_minuto": 3.89
+  },
+  "oggi_ogni": {
+   "prese": 5,
+   "emergenze": 1,
+   "in_piu": 14,
+   "in_piu_al_minuto": 2.59
+  },
+  "oggi_forti": {
+   "prese": 4,
+   "emergenze": 1,
+   "in_piu": 11,
+   "in_piu_al_minuto": 2.04
+  }
+ },
+ "session_20261201_151327": {
+  "minuti_in_moto": 4.3,
+  "frenate_daniele": 10,
+  "prima": {
+   "prese": 8,
+   "emergenze": 15,
+   "in_piu": 13,
+   "in_piu_al_minuto": 3.05
+  },
+  "ieri_ogni": {
+   "prese": 7,
+   "emergenze": 3,
+   "in_piu": 31,
+   "in_piu_al_minuto": 7.27
+  },
+  "ieri_forti": {
+   "prese": 7,
+   "emergenze": 3,
+   "in_piu": 22,
+   "in_piu_al_minuto": 5.16
+  },
+  "oggi_ogni": {
+   "prese": 7,
+   "emergenze": 2,
+   "in_piu": 29,
+   "in_piu_al_minuto": 6.8
+  },
+  "oggi_forti": {
+   "prese": 7,
+   "emergenze": 2,
+   "in_piu": 20,
+   "in_piu_al_minuto": 4.69
+  }
+ }
+}

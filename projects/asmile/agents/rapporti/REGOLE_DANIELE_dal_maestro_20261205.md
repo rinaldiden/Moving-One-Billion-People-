@@ -86,7 +86,7 @@ Codice (copia in training/, pi/ NON toccato): `training/virtuale/regole_asmile.p
 | A1 | oggetto confermato nel corridoio, lontano (oltre 1,5 x spazio di frenata) o senza direzione netta contro | allerta | R7, #4, #8 |
 | A2 | persona/veicolo a lato, fuori dal corridoio, entro 1 m dal bordo | allerta (tenuto d'occhio) | C6, #13, #18 |
 
-Numeri principali (in `regole_asmile.P`, ognuno con la fonte nel codice): a terra = cima <= 0,30 m; frenata: latenza 1,2 s (0,3 s se si sta gia' frenando), inizio quando la decel necessaria arriva a 0,68 m/s2, picco 1,6 (oltre = emergenza 2,5); persone e veicoli fermi a 3 m, ostacoli a 1 m; STOP: fermi 0,5 m prima della linea (NON VERIFICATO: Daniele si ferma oltre), latenza 0,6 s, linea vista 2 volte su 3 e poi portata avanti con l'odometro quando esce dal basso dell'immagine; sul bordo = entra < 0,45 m; correzione di sterzo = quanto entra + 0,10 m, max 0,5 m (passaggio di lato B4 fino a 1 m); un'auto e' ferma finche' il suo moto non e' confermato per 2 s; velocita' propria solo da traccia >= 1 s ridotta di 2 sigma; curva = |k| >= 0,12 1/m; si sta curvando = |k| >= 0,05 o encoder >= 5 gradi/s.
+Numeri principali (in `regole_asmile.P`, ognuno con la fonte nel codice): a terra = cima <= 0,30 m; frenata: latenza 1,2 s (0,3 s se si sta gia' frenando), inizio quando la decel necessaria arriva a 0,68 m/s2, picco 1,6 (oltre = emergenza 2,5); persone e veicoli fermi a 3 m, ostacoli a 1 m; STOP: fermi 0,5 m prima della linea (06/12: 0,05 m, ruote pochi cm prima, vedi §1d), latenza 0,6 s, linea vista 2 volte su 3 e poi portata avanti con l'odometro quando esce dal basso dell'immagine; sul bordo = entra < 0,45 m; correzione di sterzo = quanto entra + 0,10 m, max 0,5 m (passaggio di lato B4 fino a 1 m); un'auto e' ferma finche' il suo moto non e' confermato per 2 s; velocita' propria solo da traccia >= 1 s ridotta di 2 sigma; curva = |k| >= 0,12 1/m; si sta curvando = |k| >= 0,05 o encoder >= 5 gradi/s.
 
 ### Rigioco (catena di bordo, stessa segmentazione e stereo; PRIMA = policy di oggi col corridoio arancione)
 
@@ -139,6 +139,93 @@ Griglia S_diretto x K_soglia x L_curva x uscita sui file di train (26386 campion
 - Stop non visti dalla segmentazione (06:39.8, sera 00:21.7): la regola c'e', manca la percezione.
 - Linee di stop della segmentazione dove Daniele non si ferma (L1 in piu'): da guardare se sono vere (allora Asmile fa bene) o false.
 - La riga trasversale (#22) si distingue dalla riga di bordo di una strada che si attraversa solo se dietro continua la strada per 3 m: euristica, da validare su piu' incroci.
+
+
+## 1d. 06/12 — correzioni, decisioni di Daniele e PROVA PULITA su un giro nuovo (01/12 15:13)
+
+Decisioni di Daniele (06/12) messe nelle regole (`training/virtuale/regole_asmile.py`, `asmile_nuovo.py`; pi/ NON toccato):
+- **Freno + sterzo (correzione 14)**: "dipende: rallenti dolce e sterzata piano ok; se conviene fermarsi del tutto rallenta fino a
+  fermarsi" -> B3: muro davanti mentre si curva = la curva, mai emergenza; oltre lo spazio di frenata allerta; dentro: sterzo piano verso
+  dove si gira, + rallenta dolce se sopra 10 km/h (la velocita' di Daniele in un passaggio da 1,30 m); frena fino a fermi solo se non c'e'
+  nessun passaggio e ormai ci si ferma appena (frenata piena 1,6 m/s2).
+- **STOP pochi cm prima con le ruote**: fermata con la punta del muso a 0,05 m dalla linea (`D_RES_STOP` 0,5 -> 0,05). Geometria:
+  muso 0,30 m davanti alla camera (misurato), camera sopra l'asse anteriore [presunto], gomma davanti all'asse ~0,2-0,3 m -> le ruote
+  stanno ~0,05 m dietro la punta del muso (NON VERIFICATO col metro). Il "1-2 m oltre" dei dati veniva dalla STIMA della linea (SAM 3,
+  avvistamenti fino a 15 m, anche col cartello): con la linea vista da Asmile + odometro (`training/virtuale/geometria_stop.py`) il
+  residuo e' -0,2 m in mediana (n 4: -1,7 / -0,4 ... +0,8), cioe' Daniele si ferma alla linea entro l'errore della misura (~1 m).
+- **Scritta STOP e riga bianca larga trasversale all'incrocio = stop**: gia' dal 05/12; in piu' la PLAUSIBILITA' (sotto).
+
+Correzioni (regole generali, non per il singolo caso):
+- **Linea di stop plausibile**: niente strisce pedonali (classe tolta dalla riga trasversale; bande parallele >= 3 per >= 2 m di
+  profondita' o classe strisce >= 40%); stretta lungo la via (<= 0,6 + 0,08 z m sul piano strada); a un INCROCIO (oltre la linea la
+  strada si apre di lato di >= 1,5 m) oppure con un cartello STOP visto negli ultimi 3 s; ferma nel mondo (odometro + distanza) in 3 degli
+  ultimi 5 fotogrammi; dimenticata quando il muso l'ha raggiunta. Le 11 linee false della sera: guardate a occhio, 6 erano strisce
+  pedonali, 3 chiazze di luce/segni sul porfido, 1 la memoria di una linea gia' passata, 1 senza niente di visibile (buio) -> ora **2** (171330 08:04.6, 09:32.8).
+- **Falsi vicini (F3/F4)**: controllo a occhio di 16 delle 125 persone/auto tolte e confermate dal maestro: **16 su 16 VERE** (persona col
+  bambino in braccio ferma davanti a 1,4 m, ciclista a 3,5 m, auto a 3 m, furgone a 1,4 m). Corretto: F3/F4 non toccano una traccia
+  MATURA (>= 5 misure coerenti in >= 1 s) e F3 misura la larghezza dell'oggetto intero, non del pezzo tagliato dal bordo del corridoio.
+  Le persone/auto finte delle correzioni 16, 17, 21 restano tolte (nascono di colpo vicine, senza storia).
+- **#15** auto non confermata in moto = ostacolo FERMO: si passa di lato col varco di Daniele (>= 1,30 m; 1,10-1,30 piano), fermi a 3 m
+  solo se non ci si passa. **#16** persona sul BORDO che non taglia verso il centro: rallenta e passa piano, non frena. **#21** se Asmile
+  sta GIA' frenando la latenza e' 0,3 s (pinza gia' in contatto), non 1,2 s: niente emergenza a 4,2 m. **P6** (sera 09:20): chi viene
+  CONTRO a lato piu' veloce di 2 m/s (corre o pedala) entro 1 m dal corridoio e si incrocia entro 2,5 s -> rallenta. **P4**: un'auto
+  parcheggiata non "taglia la strada" (si avvicina di lato solo perche' ci spostiamo noi): serve il moto confermato; una persona
+  >= 0,6 m/s. Varco confermato in 2 degli ultimi 3 fotogrammi.
+- ATTENZIONE adattamento: V_CONTRO 2,0 m/s e la soglia di P4 per le persone le ho scelte guardando i giri della sera (gia' usati per
+  tarare). I parametri di tutte le regole sono stati CONGELATI prima della prova pulita: `training/virtuale/parametri_congelati_20261206.json`
+  (commit 465a6c88, con lo sha256 dei file).
+
+Copia veloce (cartello e linea di stop) col giro nuovo **01/12 14:52** (145249: sensori mancanti, solo visione; il 151327 FUORI perche'
+e' il giro di prova): etichette dagli oggetti SAM 3 gia' fatti (nessun SAM 3 nuovo) + controllo a occhio di tutti i ritagli
+(`training/segmentation/copia_veloce/occhio_145249.json`: 34 cartelli STOP veri su 83 scatole 'stop sign' di SAM 3 - gli altri erano
+divieti d'accesso tondi, il retro di uno stop, foglie; 21 linee/scritte STOP vere su 54 'stop line' - 15 erano strisce pedonali, 18
+scritte BUS/frecce/triangoli). Pezzi per il classificatore del tipo: 1219 cartelli (21 stop), 129 segni a terra. Test vero
+(`CRITERIO_AL_TOP.md`), cartello STOP entro 15 m: c1 + classificatore v2 0,61 (giorno, n 18) / 0,13 (sera, n 15) -> v3 0,56 / 0,07;
+copia c2_stop_neg + v2 0,61 / 0,27 -> + v3 **0,78** / 0,13 (falsi 0,009 -> 0,016 per immagine). Linea di stop: falsi 0,011 -> 0,084 per
+immagine; sulle 11 linee false della sera il classificatore terra v3 chiama linea 5 fotogrammi su 44 (v2: 0). **Non al top** (n < 20, e
+di sera peggiora): **NON adottato**; la catena del rigioco resta con la segmentazione in uso. Il guadagno sulle linee false viene dalle
+regole di plausibilita', non dalla rete. Numeri in `training/segmentation/copia_veloce/risultati_segnaletica.csv`.
+
+### Rigioco: giri di taratura e PROVA PULITA (`training/virtuale/confronto_asmile_0612.json`)
+
+Frenate di Asmile contate in due modi: 'ogni' = ogni azione che frena (anche 'rallenta', come il 05/12); 'forti' = senza 'rallenta'
+(la policy di prima conta solo STOP/EMERGENZA). Prese = frenata di Daniele con Asmile che frena da 2 s prima a 0,5 s dopo.
+
+| giro | min in moto | Daniele | PRIMA prese / emerg / in piu' (/min) | IERI 05/12 ogni | OGGI 06/12 ogni | OGGI forti |
+|---|---|---|---|---|---|---|
+| **151327 PROVA PULITA** | 4,3 | 10 | 8 / 15 / 13 (3,05) | 7 / 3 / 31 (7,27) | **7 / 2 / 29 (6,80)** | 7 / 2 / 20 (4,69) |
+| 114254 (correzioni) | 4,2 | 8 | 4 / 29 / 25 (6,02) | 5 / 3 / 9 (2,17) | 4 / 1 / 11 (2,65) | 2 / 1 / 11 (2,65) |
+| 171330 (sera) | 3,8 | 11 | 7 / 19 / 15 (3,91) | 5 / 2 / 31 (8,09) | 6 / 1 / 27 (7,04) | 3 / 1 / 18 (4,70) |
+| 173452 (sera) | 5,4 | 12 | 11 / 39 / 33 (6,11) | 8 / 2 / 25 (4,63) | 5 / 1 / 14 (2,59) | 4 / 1 / 11 (2,04) |
+
+- **La prova pulita e' davvero pulita?** Si', per le regole: 151327 non era mai stato rigiocato, i parametri sono congelati e committati
+  prima (465a6c88), la segmentazione round4 c1 non l'ha mai visto in allenamento (sessione 'prova' anche in split_distanza), le regole di
+  Daniele (regole_da_daniele.json) non lo usavano (non aveva il maestro). Limiti: misurabile solo da 15:18:09 (sensori della prima ora di
+  quell'avvio persi: il file con la data finta 20261030_180024 e' stato sovrascritto da un altro avvio, non c'e' ne' sul Mac ne' su
+  TeraBox) = 4,3 minuti in moto e 10 frenate di Daniele: pochi numeri. Il perche' delle sue frenate viene dal VLM.
+- **Risultato onesto sul giro nuovo**: emergenze 15 -> 2 (vere ridotte), frenate di Daniele prese 8 -> 7 (persa 05:29.3 'veicolo': un
+  furgone lontano a sinistra, Asmile non vede niente nel corridoio), frenate in piu' 13 -> 29 (3,05 -> 6,80/min; 20 e 4,69/min senza
+  'rallenta'): **il nuovo Asmile frena piu' spesso della policy di prima sul giro nuovo**. Rispetto a ieri il 06/12 cambia poco sul giro
+  nuovo (31 -> 29 in piu', 3 -> 2 emergenze). Le frenate in piu' vengono da P1 (8: persone a piedi davanti nella zona pedonale che vanno
+  nel nostro verso o attraversano le strisce a 4 m: Asmile frena, Daniele no - da decidere con Daniele se e' prudenza giusta), B4 (8:
+  'rallenta' per passare di lato a pali, panchine, bidoni a 9-13 m), O1 (6: auto/camion fermi davanti a 3-10 m), P5 (3), B3 (2), V1/V2.
+  Tutte con minuto e regola nel video: `asmile-loggers/_confronti_arancione/session_20261201_151327_v2.md`.
+- Stop: 6 frenate 'stop' di Daniele sul giro nuovo; prese 4, ma solo 1 per la linea (07:21.4 L1); 05:55.3, 06:29.4, 06:40.0 prese per
+  altri motivi (persona sul bordo, bidone, porta); **07:50.0 e 08:35.0 perse** (anche dalla policy di prima): la segmentazione non vede ne'
+  linea ne' cartello (07:50 la linea e' oltre 15 m; 08:35 zona pedonale con cartelli tondi).
+- Giri della sera: linee false 11 -> 2, emergenze 4 -> 2, in piu' 56 -> 41 (ogni), ma prese 13 -> 11 su 23.
+- **Frenate vere PERSE rispetto alla policy di prima** (una persa pesa piu' di tante in piu'): 151327 05:29.3 (veicolo lontano); 114254
+  06:39.8 (stop mai visto: prima la prendeva per un'auto parcheggiata che 'tagliava'); 171330 07:13.0 (stretto a 15 km/h: il varco
+  sfarfalla e S7 scatta sopra 15,0), 09:59.9 (veicolo); 173452 00:21.7 (STOP scritto a terra sbiadito: la segmentazione non lo vede),
+  01:23.4, 01:55.9, 03:17.3 (persone/bici: prima prese per un'auto parcheggiata che 'tagliava' e per una linea falsa), 03:38.5 (veicolo
+  visto a pezzi), 04:46.8 (persone/bici a lato a 9-11 m). Molte erano prese da prima per il motivo sbagliato, ma restano perse.
+
+### Cosa resta (06/12)
+- Sul giro nuovo frena piu' spesso di Daniele (persone a piedi davanti, passaggi di lato con 'rallenta'): serve il parere di Daniele
+  sulle 29 frenate in piu' (video v2), prima di toccare altre soglie.
+- Stop non visti dalla segmentazione (scritte sbiadite, linee oltre 15 m): la copia veloce non basta ancora (non al top).
+- #15 (passaggio di lato misurato chiuso per un fotogramma), varchi che sfarfallano a 15 km/h, veicoli visti a pezzi.
+- Geometria ruote-muso da misurare col metro (raggio delle ruote anteriori e posizione dell'asse rispetto alla camera).
 
 
 ## 2. Come frena Daniele (sensori, 13/11 → 03/12)
