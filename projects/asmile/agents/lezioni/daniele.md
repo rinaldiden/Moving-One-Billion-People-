@@ -214,3 +214,4 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
   7) Il nuovo Asmile sul giro di prova PERDE frenate di Daniele (prese 19 -> 13 su 24): quasi tutte frenate lente fra i muri senza
      un motivo visibile (maestro: 'nessuna') che la policy di prima "prendeva" con emergenze per muri a 1-2 m. Una frenata vera persa
      pesa piu' di tante in piu': da guardare con Daniele prima di dire che va meglio.
+- 06/12 BICI FERMA = NESSUN AZIONAMENTO: "quando la bici e' ferma nessun azionamento chiaramente". Da ferma niente frenate/emergenze/sterzo (es. persone in piedi accanto alla bici durante le soste, 155957 08:53). Si tiene solo il freno di stazionamento gia' previsto dal master.
