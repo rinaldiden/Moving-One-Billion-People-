@@ -61,21 +61,21 @@ numero, è in `regole_asmile.py` (`TABELLA`).
 
 ## Numeri di prova (onesti)
 
-Rigioco al computer di 5 giri registrati in città (Tirano, 30/11-03/12), **23 minuti in moto**, **60 frenate di Daniele**
+Rigioco al computer di 5 giri registrati in città (Tirano, 30/11-03/12), **20 minuti in moto**, **60 frenate di Daniele**
 (tolte 5 frenate che Daniele ha indicato come prove o come frenate del modello vecchio). Confronto con la versione di bordo
 precedente.
 
 | | versione precedente | **Asmile v1** |
 |---|---|---|
-| frenate di Daniele anticipate o accompagnate | 44 / 60 | **36 / 60** |
-| episodi con emergenza | 146 | **11** |
-| frenate in più (senza una frenata di Daniele vicina) | 116 (5,0 al minuto) | **94 (4,0 al minuto)** |
-| emergenze con la bici ferma | 73 | **19** |
+| frenate di Daniele anticipate o accompagnate | 44 / 60 | **33 / 60** |
+| episodi con emergenza | 146 | **9** |
+| frenate in più (senza una frenata di Daniele vicina) | 116 (5,9 al minuto) | **89 (4,5 al minuto)** |
+| emergenze con la bici ferma | 23 | **9** |
 
 Cosa dicono, in parole semplici:
-- le **emergenze inutili** quasi spariscono (146 → 11);
+- le **emergenze inutili** quasi spariscono (146 → 9);
 - le frenate in più calano poco, e in due giri crescono (v1 rallenta di più vicino a persone e varchi stretti);
-- v1 **accompagna meno frenate** di Daniele di prima (36 contro 44): frena meno spesso, ma qualche frenata vera la perde.
+- v1 **accompagna meno frenate** di Daniele di prima (33 contro 44): frena meno spesso, ma qualche frenata vera la perde.
   Per questo resta in ombra;
 - 4 dei 5 giri sono serviti a tarare le regole: **non sono una prova pulita**. Il quinto (30/11) è solo semi-pulito.
 

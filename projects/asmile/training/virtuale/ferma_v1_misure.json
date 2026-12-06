@@ -1,4 +1,5 @@
 {
+ "_nota": "bici ferma e frenate al minuto vero in moto (ruota > 0,3 m/s), rigioco v1 a 5 Hz, 06/12",
  "sessioni": {
   "session_20261203_114254": {
    "minuti_v_sopra_0_3": 3.7,
@@ -28,7 +29,7 @@
   },
   "session_20261203_173452": {
    "minuti_v_sopra_0_3": 4.7,
-   "fotogrammi_ruota_ferma": 194,
+   "fotogrammi_ruota_ferma": 193,
    "riconosciuti_fermi": 155,
    "ferma_mentre_v_sopra_0_3": 0,
    "emergenze_da_fermi_prima": 0,
@@ -53,29 +54,29 @@
    "in_piu_al_minuto_vero_dopo": 7.38
   },
   "session_20261130_155957_39cced83": {
-   "minuti_v_sopra_0_3": 7.1,
-   "fotogrammi_ruota_ferma": 3287,
-   "riconosciuti_fermi": 2549,
+   "minuti_v_sopra_0_3": 3.6,
+   "fotogrammi_ruota_ferma": 1640,
+   "riconosciuti_fermi": 1311,
    "ferma_mentre_v_sopra_0_3": 0,
-   "emergenze_da_fermi_prima": 68,
-   "emergenze_da_fermi_dopo": 15,
-   "azionamenti_da_fermi_prima": 2663,
-   "azionamenti_da_fermi_dopo": 564,
+   "emergenze_da_fermi_prima": 18,
+   "emergenze_da_fermi_dopo": 5,
+   "azionamenti_da_fermi_prima": 1319,
+   "azionamenti_da_fermi_dopo": 243,
    "azioni_cambiate_in_moto": 0,
-   "in_piu_al_minuto_vero_prima": 4.21,
+   "in_piu_al_minuto_vero_prima": 8.41,
    "in_piu_al_minuto_vero_dopo": 1.4
   }
  },
  "totale": {
-  "pm": 23.306666666666665,
+  "pm": 19.746666666666666,
   "pi": 116,
-  "di": 94,
-  "e0": 73,
-  "e1": 19,
-  "a0": 2912,
-  "a1": 634,
-  "ff": 2769,
-  "fm": 3651,
+  "di": 89,
+  "e0": 23,
+  "e1": 9,
+  "a0": 1568,
+  "a1": 313,
+  "ff": 1531,
+  "fm": 2003,
   "ffm": 0
  }
 }

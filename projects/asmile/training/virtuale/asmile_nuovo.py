@@ -32,6 +32,7 @@ OUT = os.path.join(HERE, "risultati_asmile_nuovo.json")
 MUSO, ZG, HW = PC.MUSO, PC.ZG, PC.HW
 FASCIA = 1.35                         # oggetti fino a 2 m dal centro del corridoio (varco e margini; avoid ne guarda 0,8)
 FRENA = ("rallenta", "frena_dolce", "stop_linea", "emergenza")
+PASSO_S = 0.19                        # 5 Hz come a bordo (asmile_v1_ombra.PASSO_S)
 CORREZIONI = json.load(open(os.path.join(HERE, "correzioni_114254.json")))
 
 
@@ -477,6 +478,14 @@ def gira(sess, lr=False, corr="NUOVO", ferma=True):
     testa, fot, ev, tf, _, _, Xvero = V5.leggi(sess)
     R0 = np.load(os.path.join(V5.RUN, f"ricca_{sess}.npz"))
     CL, ZZ = R0["classi"], (R0["Zlr"] if lr else R0["Z"]).astype(np.float32)
+    # 06/12 (v1): le regole sono tarate a 5 Hz (conferme "2 su 3", "3 su 5", n_centro in FOTOGRAMMI) e a bordo la v1 gira a 5 Hz
+    # (asmile_v1_ombra.PASSO_S). Un giro estratto piu' fitto (155957: 10 Hz) si prende un fotogramma ogni >= 0,19 s, come a bordo.
+    tieni, tl = [], None
+    for n, r in enumerate(fot):
+        if tl is None or r["t_ms"] / 1000.0 - tl >= PASSO_S:
+            tieni.append(n); tl = r["t_ms"] / 1000.0
+    if len(tieni) < len(fot):
+        fot = [fot[n] for n in tieni]; CL = CL[tieni]; ZZ = ZZ[tieni]
     S = stati_sensori(testa, fot)
     FS = stati_ferma(testa, fot, CL)
     par = CC.NUOVO if corr == "NUOVO" else CC.T4

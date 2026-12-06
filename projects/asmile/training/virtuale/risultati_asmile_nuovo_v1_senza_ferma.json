@@ -205,7 +205,7 @@
     "salti": 1400,
     "c6_occhio": 21,
     "c6_entra": 10,
-    "fot_ferma": 43,
+    "fot_ferma": 39,
     "linee_scartate": {
      "strisce": 4,
      "senza_incrocio": 29,
@@ -213,9 +213,9 @@
     }
    },
    "regole_us": {
-    "mediana": 9.9,
-    "p99": 46.0,
-    "max": 72.2
+    "mediana": 9.5,
+    "p99": 46.7,
+    "max": 69.8
    },
    "regole_per_frenata": {
     "B3": 3,
@@ -836,9 +836,9 @@
     }
    },
    "regole_us": {
-    "mediana": 12.3,
-    "p99": 57.5,
-    "max": 100.8
+    "mediana": 9.6,
+    "p99": 49.3,
+    "max": 74.9
    },
    "regole_per_frenata": {
     "B3": 2,
@@ -871,7 +871,7 @@
     "episodi_in_moto": 49,
     "emergenze": 36,
     "in_piu": 39,
-    "in_piu_al_minuto": 7.22,
+    "in_piu_al_minuto": 7.23,
     "secondi_frena": 173.8
    },
    "dopo": {
@@ -1130,12 +1130,12 @@
     }
    ],
    "conteggi": {
-    "blob": 9614,
+    "blob": 9612,
     "vicini_dentro": 194,
     "vicini_tenuti": 15,
     "scarti": {
-     "F1": 882,
-     "F2": 857,
+     "F1": 881,
+     "F2": 856,
      "F10": 3032,
      "F4": 144,
      "F3": 273,
@@ -1147,7 +1147,7 @@
     "salti": 2154,
     "c6_occhio": 120,
     "c6_entra": 70,
-    "fot_ferma": 150,
+    "fot_ferma": 158,
     "linee_scartate": {
      "strisce": 19,
      "senza_incrocio": 24,
@@ -1155,9 +1155,9 @@
     }
    },
    "regole_us": {
-    "mediana": 15.8,
-    "p99": 56.3,
-    "max": 92.6
+    "mediana": 12.4,
+    "p99": 46.0,
+    "max": 74.5
    },
    "regole_per_frenata": {
     "B3": 1,
@@ -1534,9 +1534,9 @@
     }
    },
    "regole_us": {
-    "mediana": 15.0,
-    "p99": 53.5,
-    "max": 72.0
+    "mediana": 11.5,
+    "p99": 46.3,
+    "max": 88.5
    },
    "regole_per_frenata": {
     "B3": 2,
@@ -1583,7 +1583,7 @@
     "episodi_in_moto": 45,
     "emergenze": 44,
     "in_piu": 30,
-    "in_piu_al_minuto": 1.49,
+    "in_piu_al_minuto": 2.98,
     "secondi_frena": 65.1
    },
    "prima_con_cauto": {
@@ -1592,19 +1592,34 @@
     "episodi_in_moto": 47,
     "emergenze": 41,
     "in_piu": 31,
-    "in_piu_al_minuto": 1.54,
+    "in_piu_al_minuto": 3.08,
     "secondi_frena": 81.4
    },
    "dopo": {
     "frenate_daniele": 19,
-    "prese": 13,
-    "episodi_in_moto": 24,
-    "emergenze": 6,
-    "in_piu": 10,
+    "prese": 10,
+    "episodi_in_moto": 18,
+    "emergenze": 4,
+    "in_piu": 5,
     "in_piu_al_minuto": 0.5,
-    "secondi_frena": 12.6
+    "secondi_frena": 12.0
    },
    "frenate_vere_perse_rispetto_a_prima": [
+    {
+     "video": "25:55.8",
+     "v0_kmh": 4.17,
+     "causa": "nessuna"
+    },
+    {
+     "video": "26:28.1",
+     "v0_kmh": 8.3,
+     "causa": "stretto"
+    },
+    {
+     "video": "26:34.4",
+     "v0_kmh": 7.09,
+     "causa": "stretto"
+    },
     {
      "video": "28:24.0",
      "v0_kmh": 11.55,
@@ -1618,7 +1633,7 @@
      "causa": "nessuna",
      "prima": "SI",
      "dopo": "SI",
-     "dopo_regola": "frena_dolce [O1] muri 2.0 m al centro: decel 1.60"
+     "dopo_regola": "frena_dolce [O1] muri 1.9 m al centro: decel 1.60"
     },
     {
      "video": "09:55.1",
@@ -1641,24 +1656,24 @@
      "v0_kmh": 4.2,
      "causa": "nessuna",
      "prima": "SI",
-     "dopo": "SI",
-     "dopo_regola": "frena_dolce [B3] muri 1.8 m davanti in curva, niente passaggio: frena fino a "
+     "dopo": "NO",
+     "dopo_regola": ""
     },
     {
      "video": "26:28.1",
      "v0_kmh": 8.3,
      "causa": "stretto",
      "prima": "SI",
-     "dopo": "SI",
-     "dopo_regola": "rallenta [P1] bici 13.2 m sul bordo, niente posto di lato: passa piano"
+     "dopo": "NO",
+     "dopo_regola": ""
     },
     {
      "video": "26:34.4",
      "v0_kmh": 7.1,
      "causa": "stretto",
      "prima": "SI",
-     "dopo": "SI",
-     "dopo_regola": "rallenta [P1] persona 4.4 m sul bordo, niente posto di lato: passa piano"
+     "dopo": "NO",
+     "dopo_regola": ""
     },
     {
      "video": "27:06.0",
@@ -1682,7 +1697,7 @@
      "causa": "veicolo",
      "prima": "SI",
      "dopo": "SI",
-     "dopo_regola": "frena_dolce [P3] veicolo 1.6 m davanti troppo vicino + sterzo dx 0.28 m (B2)"
+     "dopo_regola": "frena_dolce [P3] veicolo 1.6 m davanti troppo vicino + sterzo dx 0.18 m (B2)"
     },
     {
      "video": "27:26.0",
@@ -1698,7 +1713,7 @@
      "causa": "veicolo",
      "prima": "SI",
      "dopo": "SI",
-     "dopo_regola": "frena_dolce [O1] veicolo 1.8 m al centro: decel 1.60"
+     "dopo_regola": "frena_dolce [O1] veicolo 2.3 m al centro: decel 1.60"
     },
     {
      "video": "27:50.1",
@@ -1706,7 +1721,7 @@
      "causa": "stretto",
      "prima": "SI",
      "dopo": "SI",
-     "dopo_regola": "rallenta [P5] animale 4.1 m a lato a 0.28 m dal corridoio"
+     "dopo_regola": "frena_dolce [B3] muri 5.6 m davanti in curva, niente passaggio: frena fino a "
     },
     {
      "video": "28:02.3",
@@ -1754,7 +1769,7 @@
      "causa": "veicolo",
      "prima": "SI",
      "dopo": "SI",
-     "dopo_regola": "frena_dolce [O1] veicolo 6.6 m al centro: decel 0.99"
+     "dopo_regola": "frena_dolce [O1] veicolo 6.5 m al centro: decel 1.00"
     },
     {
      "video": "30:52.9",
@@ -1774,46 +1789,11 @@
      "categoria": "B3"
     },
     {
-     "video": "08:52.3",
-     "t": 6566.53,
+     "video": "09:43.7",
+     "t": 6617.93,
      "durata_s": 0.0,
-     "motivo": "P1 persona 0.6 m nel corridoio: decel 1.60",
-     "categoria": "P1"
-    },
-    {
-     "video": "09:06.3",
-     "t": 6580.53,
-     "durata_s": 0.0,
-     "motivo": "B3 muri 1.7 m davanti in curva, niente passaggio: frena fino a fermi + sterzo sx 0.25 m (S8)",
+     "motivo": "B3 muri 1.7 m davanti in curva, niente passaggio: frena fino a fermi + sterzo sx 0.28 m (S8)",
      "categoria": "B3"
-    },
-    {
-     "video": "09:43.6",
-     "t": 6617.83,
-     "durata_s": 0.1,
-     "motivo": "V1 varco 0.42 m < 1,10 a 1.8 m + sterzo sx 0.27 m (S8)",
-     "categoria": "V1"
-    },
-    {
-     "video": "10:02.2",
-     "t": 6636.43,
-     "durata_s": 0.0,
-     "motivo": "V1 varco 1.00 m < 1,10 a 2.0 m + sterzo sx 0.24 m (S8)",
-     "categoria": "V1"
-    },
-    {
-     "video": "26:18.4",
-     "t": 7612.65,
-     "durata_s": 0.0,
-     "motivo": "O1 muri 5.9 m al centro: decel 1.10 + sterzo dx 0.30 m (S8)",
-     "categoria": "O1"
-    },
-    {
-     "video": "26:32.3",
-     "t": 7626.55,
-     "durata_s": 0.2,
-     "motivo": "P1 animale 7.2 m sul bordo, niente posto di lato: passa piano",
-     "categoria": "P1"
     },
     {
      "video": "28:35.4",
@@ -1825,53 +1805,52 @@
     {
      "video": "28:51.8",
      "t": 7766.05,
-     "durata_s": 0.9,
+     "durata_s": 0.6,
      "motivo": "V1 varco 0.29 m < 1,10 a 2.2 m",
      "categoria": "V1"
     },
     {
-     "video": "30:59.9",
-     "t": 7894.15,
-     "durata_s": 0.7,
-     "motivo": "V1 varco 0.15 m < 1,10 a 0.7 m + sterzo dx 0.09 m (S8)",
-     "categoria": "V1"
+     "video": "31:00.0",
+     "t": 7894.25,
+     "durata_s": 0.6,
+     "motivo": "E1 collisione con persona 0.6 m: dolce non basta (inf)",
+     "categoria": "E1"
     }
    ],
    "conteggi": {
-    "blob": 59878,
-    "vicini_dentro": 13403,
-    "vicini_tenuti": 7291,
+    "blob": 29888,
+    "vicini_dentro": 6701,
+    "vicini_tenuti": 3574,
     "scarti": {
-     "F10": 6719,
-     "F3": 4198,
-     "F4": 679,
-     "F8": 3471,
-     "F1": 2571,
-     "F5": 792,
-     "F7": 247,
-     "F6": 243,
-     "F2": 1142
+     "F10": 4531,
+     "F3": 2223,
+     "F4": 379,
+     "F8": 1759,
+     "F1": 1276,
+     "F5": 344,
+     "F7": 127,
+     "F6": 134,
+     "F2": 567
     },
-    "salti": 3912,
-    "c6_occhio": 769,
-    "c6_entra": 554,
-    "fot_ferma": 2212,
+    "salti": 3352,
+    "c6_occhio": 137,
+    "c6_entra": 65,
+    "fot_ferma": 1331,
     "linee_scartate": {
      "strisce": 0,
-     "senza_incrocio": 6,
+     "senza_incrocio": 3,
      "mai_vista_lontano": 0
     }
    },
    "regole_us": {
-    "mediana": 19.2,
-    "p99": 119.9,
-    "max": 211.4
+    "mediana": 12.8,
+    "p99": 103.2,
+    "max": 138.0
    },
    "regole_per_frenata": {
+    "E1": 1,
     "B3": 2,
-    "V1": 5,
-    "P1": 2,
-    "O1": 1
+    "V1": 2
    },
    "correzioni": []
   }
@@ -1883,8 +1862,8 @@
    "episodi_in_moto": 152,
    "emergenze": 146,
    "in_piu": 116,
-   "minuti_in_moto": 37.8,
-   "in_piu_al_minuto": 3.07
+   "minuti_in_moto": 27.8,
+   "in_piu_al_minuto": 4.17
   },
   "prima_con_cauto": {
    "frenate_daniele": 60,
@@ -1892,18 +1871,18 @@
    "episodi_in_moto": 173,
    "emergenze": 134,
    "in_piu": 131,
-   "minuti_in_moto": 37.8,
-   "in_piu_al_minuto": 3.47
+   "minuti_in_moto": 27.8,
+   "in_piu_al_minuto": 4.71
   },
   "dopo": {
    "frenate_daniele": 60,
-   "prese": 36,
-   "episodi_in_moto": 149,
-   "emergenze": 11,
-   "in_piu": 94,
-   "minuti_in_moto": 37.8,
-   "in_piu_al_minuto": 2.49
+   "prese": 33,
+   "episodi_in_moto": 143,
+   "emergenze": 9,
+   "in_piu": 89,
+   "minuti_in_moto": 27.8,
+   "in_piu_al_minuto": 3.2
   }
  },
- "minuti_mac": 1.25
+ "minuti_mac": 0.94
 }

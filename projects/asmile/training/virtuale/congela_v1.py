@@ -76,7 +76,7 @@ def main():
             come="rigioco sul Mac (training/virtuale/asmile_nuovo.py --tag v1) sui 5 giri, con le frenate escluse dal registro di Daniele "
                  "(solo_freno_come, non_daniele). PRIMA = catena di bordo + corridoio arancione + policy di oggi. Una frenata 'presa' = Asmile "
                  "frena da 2 s prima a 0,5 s dopo l'inizio della frenata di Daniele. 'in piu'' = episodi di frenata in moto lontani da ogni "
-                 "frenata di Daniele. Minuti in moto = fotogrammi con la ruota sopra 0,3 m/s.",
+                 "frenata di Daniele. Minuti in moto = fotogrammi (5 Hz) con la ruota sopra 0,3 m/s.",
             giri_di_taratura=["session_20261203_114254", "session_20261203_171330", "session_20261203_173452", "session_20261201_151327 (guardato da Daniele)"],
             giro_di_prova="session_20261130_155957_39cced83 (semi-pulito: le sue frenate erano fra quelle usate per regole_da_daniele; e' sospetto che molte siano del primo modello, vedi frenate_sospette)",
             totale=dict(frenate_daniele=T["dopo"]["frenate_daniele"], prima=dict(prese=T["prima"]["prese"], emergenze=T["prima"]["emergenze"], in_piu=T["prima"]["in_piu"]),
@@ -91,7 +91,8 @@ def main():
         limiti=["segmentazione a macchie (bordi a blocchi, classi che saltano fra fotogrammi)", "stop debole: linee di stop viste tardi o non viste",
                 "giro nuovo pulito ancora da fare (155957 e' semi-pulito e con frenate sospette)",
                 "a bordo la distanza viene dal modello depth (fine4-v3d), nel rigioco dallo stereo SGBM: in ombra va confrontato",
-                "frenate di Daniele prese 36/60 (prima 44/60): la v1 frena meno spesso ma ne perde di piu'; in ombra si misura, non si comanda",
+                f"frenate di Daniele prese {T['dopo']['prese']}/{T['dopo']['frenate_daniele']} (prima {T['prima']['prese']}/{T['prima']['frenate_daniele']}): la v1 frena meno spesso ma ne perde di piu' (155957: le 4 perse sono tutte fra le frenate sospette del primo modello); in ombra si misura, non si comanda",
+                "regole tarate a 5 Hz (conferme in fotogrammi): rigioco e bordo a 5 Hz; il giro 155957 era estratto a 10 Hz ed e' preso a 5 Hz",
                 "sterzo solo come numero nel registro (zeri sterzo da rifare, motore solo con Daniele alla bici)",
                 "tempo per passo sul Pi 5 NON VERIFICATO (sul Mac ~5-6 ms la catena sopra la percezione, 13-18 us le sole regole)"],
     )
