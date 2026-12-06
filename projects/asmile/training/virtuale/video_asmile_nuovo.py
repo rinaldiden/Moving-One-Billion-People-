@@ -27,7 +27,21 @@ COL_AZ = {"niente": (0, 160, 0), "allerta": (0, 200, 200), "sterzo_correzione": 
 FRENA = ("rallenta", "frena_dolce", "stop_linea", "emergenza")
 
 
-def scrivi_md(out, sess, ris, n):
+def episodi_c6(ser, t0v):
+    """episodi della regola C6 nella serie del rigioco (azione piu' grave dell'episodio; episodi separati da > 1 s)."""
+    G = {"allerta": 1, "rallenta": 3, "frena_dolce": 4}; out = []; last = -9.0
+    for x in ser:
+        if x[3] != "C6":
+            continue
+        if x[0] - last > 1.0:
+            tv = x[0] - t0v; out.append(dict(video=f"{int(tv // 60):02d}:{tv - 60 * int(tv // 60):04.1f}", azione=x[2], motivo=x[4][:110]))
+        elif G.get(x[2], 0) > G.get(out[-1]["azione"], 0):
+            out[-1].update(azione=x[2], motivo=x[4][:110])
+        last = x[0]
+    return out
+
+
+def scrivi_md(out, sess, ris, n, c6=()):
     S = ris["sessioni"][sess]; p, d = S["prima"], S["dopo"]
     with open(os.path.splitext(out)[0] + ".md", "w") as fo:
         fo.write(f"# Asmile NUOVO contro Daniele — {sess} (05/12)\n\nVideo: `{os.path.relpath(out, ROOT)}` ({n} fotogrammi, solo i tratti in moto; "
@@ -38,6 +52,12 @@ def scrivi_md(out, sess, ris, n):
         for k, m in (("PRIMA (policy di oggi)", p), ("DOPO (Asmile nuovo)", d)):
             fo.write(f"| {k} | {m['frenate_daniele']} | {m['prese']} | {m['episodi_in_moto']} | {m['emergenze']} | {m['in_piu']} | {m['in_piu_al_minuto']} |\n")
         fo.write(f"\nTempo del livello regole per chiamata (Python sul Mac): mediana {S['regole_us']['mediana']} us, p99 {S['regole_us']['p99']} us.\n")
+        if c6:
+            fo.write("\n## C6 — a lato o che entrano, in movimento verso il corridoio (regola SUPER IMPORTANTE di Daniele)\n\n"
+                     "Nel video: cerchio + freccia GIALLA = da tenere d'occhio (freccia = velocita' laterale propria, 1 s di moto); ARANCIO = entra "
+                     "prima che passiamo (o e' gia' dentro): Asmile rallenta/frena con le regole di persona o veicolo.\n\n| video | azione | motivo |\n|---|---|---|\n")
+            for e in c6:
+                fo.write(f"| {e['video']} | {e['azione']} | {e['motivo']} |\n")
         if S["correzioni"]:
             fo.write("\n## Le 22 correzioni di Daniele: cosa fa Asmile adesso in quel momento\n\n| # | video | atteso (Daniele) | PRIMA | DOPO: azione [regola] motivo | esito |\n|---|---|---|---|---|---|\n")
             for c in S["correzioni"]:
@@ -55,9 +75,10 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("sessione"); ap.add_argument("--tag", default="finale")
     ap.add_argument("--resa", default="v3", choices=("v2", "v3")); ap.add_argument("--sfondo", default="bordo_strada", choices=("bordo_strada", "niente"))
     ap.add_argument("--max", type=int, default=0, help="solo i primi N fotogrammi (prova della resa)")
+    ap.add_argument("--nome", default="", help="suffisso del file (default = resa; 06/12 sera: v4 = resa v3 + C6 visibile)")
     a = ap.parse_args()
     sess = a.sessione
-    out = os.path.join(VC.LOGS, "_confronti_arancione", f"{sess}_{a.resa}.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
+    out = os.path.join(VC.LOGS, "_confronti_arancione", f"{sess}_{a.nome or a.resa}.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
     L = [json.loads(l) for l in open(os.path.join(VC.LOGS, "_maestro_video", f"{sess}.jsonl"))]
     testa = L[0]; fot = [x for x in L if x["tipo"] == "fotogramma"]; ev = [x for x in L if x["tipo"] == "frenata" and not x.get("prova")]
     nv = json.load(open(os.path.join(VC.RUN, f"nuovo_{sess}_{a.tag}.json")))
@@ -117,7 +138,7 @@ def main():
         else:
             mac = RS.macchie(cls[j], ZC[j]); vk = viste[k] if k >= 0 else []
             for o in vk:                                     # distanza della TRACCIA di Asmile sulla sua macchia (se c'e')
-                if o.get("varco") or o.get("stop") or not o.get("tenuto"):
+                if o.get("varco") or o.get("stop") or "fondo" in o or not o.get("tenuto"):
                     continue
                 u_, v_ = proj(o["x"], max(o["d"], 1.0)); u2, v2 = u_ / 2.0, min(v_ / 2.0, 287)
                 best, bd = None, 9.0
@@ -151,11 +172,14 @@ def main():
             iz = int(np.argmin(abs(zz - zr))); xa = XC[j][iz]; p1, p2 = proj(xa - VC.HW, zr), proj(xa + VC.HW, zr)
             cv2.line(base, p1, p2, VC.ARANCIO, 1); cv2.putText(base, f"{zr} m", (p2[0] + 4, p2[1] + 4), 0, 0.4, (255, 255, 255), 1)
         for o in (viste[k] if k >= 0 else []):
+            if "fondo" in o:
+                cv2.putText(base, f"fondo: {o['fondo']}", (8, OH - 10), 0, 0.5, (255, 255, 255), 1, cv2.LINE_AA); continue
             if o.get("varco"):
                 cv2.putText(base, f"varco {o['larghezza']:.2f} m a {o['d']:.1f} m", (OW - 230, OH - 30), 0, 0.5, (255, 255, 0), 1, cv2.LINE_AA); continue
             if o.get("stop"):
-                u_, v_ = proj(0.0, max(o["d"] + 0.3, 1.0))
-                cv2.putText(base, f"STOP ({o['da']}) {o['d']:.1f} m", (max(4, u_ - 90), min(v_, OH - 8)), 0, 0.55, (255, 0, 255), 2, cv2.LINE_AA); continue
+                u_, v_ = proj(0.0, max(o["d"] + 0.3, 1.0)); okl = o.get("viste", 0) >= 2
+                cv2.putText(base, f"STOP ({o['da']}) {o['d']:.1f} m" if okl else f"riga non confermata {o['d']:.1f} m (non e' uno stop)",
+                            (max(4, u_ - 90), min(v_, OH - 8)), 0, 0.55 if okl else 0.45, (255, 0, 255) if okl else (150, 150, 150), 2 if okl else 1, cv2.LINE_AA); continue
             if o["cat"] == "struttura" and o["zona"] != "dentro" and o["tenuto"]:
                 continue
             u_, v_ = proj(o["x"], max(o["d"] + 0.30, 1.0)); v_ = min(v_, OH - 4)
@@ -168,8 +192,25 @@ def main():
             elif o["zona"] == "dentro" and o["perche"] != "F10":
                 cv2.circle(base, (u_, v_), 3, (120, 120, 120), -1)
                 cv2.putText(base, f"{o['perche']} {o['classe'][:8]} {o['d']:.1f}", (u_ - 30, max(14, v_ - 6)), 0, 0.38, (150, 150, 150), 1, cv2.LINE_AA)
+        # C6 (06/12 sera, Daniele SUPER IMPORTANTE): oggetti a lato / che entrano che si muovono DA SOLI verso il corridoio = "da tenere
+        # d'occhio" (GIALLO) con la freccia della loro velocita' laterale propria (1 s di moto); ARANCIO/ROSSO = entra prima che passiamo
+        for o in (viste[k] if k >= 0 else []):
+            q = o.get("occhio") if isinstance(o, dict) else None
+            if not q:
+                continue
+            dx = (-1.0 if (o["xr0"] + o["xr1"]) >= 0 else 1.0) * q["v_in"]
+            d_ = max(o["d"] + 0.30, 1.0); p1 = proj(o["x"], d_); p2 = proj(o["x"] + dx, d_)
+            p1 = (p1[0], min(p1[1], OH - 4)); p2 = (p2[0], min(p2[1], OH - 4))
+            col = (0, 60, 255) if q["entra"] else (0, 230, 255)
+            cv2.circle(base, p1, 7, col, 2)
+            cv2.arrowedLine(base, p1, p2 if abs(p2[0] - p1[0]) >= 12 else (p1[0] + (12 if dx > 0 else -12), p1[1]), col, 3, cv2.LINE_AA, tipLength=0.35)
+            t_ = (f"C6 {o['classe'][:8]} DENTRO {q['v_in']:.1f} m/s" if q["gap"] <= 0 else f"C6 {o['classe'][:8]} entra fra {q['t_in']:.1f} s") if q["entra"] \
+                else f"C6 da tenere d'occhio {q['v_in']:.1f} m/s"
+            (tw, th), _ = cv2.getTextSize(t_, 0, 0.5, 2); px = min(max(2, p1[0] - tw // 2), OW - tw - 4); py = min(max(th + 40, p1[1] + 26), OH - 26)
+            cv2.rectangle(base, (px - 2, py - th - 3), (px + tw + 2, py + 4), (0, 0, 0), -1)
+            cv2.putText(base, t_, (px, py), 0, 0.5, col, 2, cv2.LINE_AA)
         if a.resa == "v3":
-            dentro = sorted([o for o in (viste[k] if k >= 0 else []) if not o.get("varco") and (o.get("stop") or (o.get("tenuto") and o.get("zona") == "dentro"))],
+            dentro = sorted([o for o in (viste[k] if k >= 0 else []) if not o.get("varco") and "fondo" not in o and ((o.get("stop") and o.get("viste", 0) >= 2) or (o.get("tenuto") and o.get("zona") == "dentro"))],
                             key=lambda o: o["d"])
             if dentro:
                 o = dentro[0]; nm = f"STOP ({o.get('da', '')})" if o.get("stop") else o["classe"]; vms = vv[j]
@@ -220,16 +261,17 @@ def main():
         if a.resa == "v3":
             fr = np.hstack([fr, RS.pannello(img512, cls[j], OH + BH, (
                 ("segmentazione Asmile round4 c1 int8, come a bordo", (255, 255, 255)),
-                ("sinistra: classi 512x288 ingrandite 2x senza interpolazione", (200, 200, 200)),
-                ("arancione = corridoio NUOVO", VC.ARANCIO), ("azzurro = percorso vero di Daniele", VC.AZZURRO),
-                ("grigio = tolto dai filtri F*", (160, 160, 160))))])
+                ("classi 512x288 ingrandite 2x; grigio = tolto da F*", (200, 200, 200)),
+                ("arancione = corridoio NUOVO, azzurro = Daniele", VC.ARANCIO),
+                ("C6 giallo + freccia = a lato, va verso di noi", (0, 230, 255)),
+                ("C6 arancio = entra prima di noi: rallenta/frena", (0, 60, 255))))])
         vw.stdin.write(np.ascontiguousarray(fr).tobytes()); n += 1
         if a.max and n >= a.max:
             break
         if n % 900 == 0:
             print(f"{n} fotogrammi, {(time.time() - t_start) / n * 1000:.0f} ms/fot", flush=True)
     p.kill(); vw.stdin.close(); vw.wait()
-    scrivi_md(out, sess, ris, n)
+    scrivi_md(out, sess, ris, n, episodi_c6(ser, t0v))
     if a.resa == "v3":
         md = os.path.splitext(out)[0] + ".md"; corpo = open(md).read()
         nota = ("> **Resa v3 (06/12, Daniele: \"come segmenta e vede REALE Asmile in guida\")** — cambia solo il DISEGNO: la mappa e' la "

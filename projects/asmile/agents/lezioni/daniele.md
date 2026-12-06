@@ -194,3 +194,23 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
   muovono) che possono entrare nel corridoio: tenerli d'occhio e, appena entrano o stanno per entrare, rallentare/attuare. Esempio
   151327 07:55: il camion entra nel corridoio e Asmile vede invece uno STOP che non c'e' (riga trasversale "memoria" a 2,2 m) -> doveva
   rallentare per il camion. Deve esserci nel prossimo video.
+- 06/12 SERA FATTO (regole nuove generali, REGOLE_DANIELE_dal_maestro_20261205.md §1e, parametri congelati commit c79eddf6):
+  C6 lati in movimento (freccia nel video v4), persone davanti col sorpasso (mai a destra in strada), linea di stop solo se vista da lontano.
+  Lezioni dal lavoro:
+  1) MOTO PROPRIO DI LATO = il BORDO verso il corridoio, non il centro: un camion che entra viene spezzato in "dentro" e "a lato"
+     dal bordo del corridoio e il suo centro sembra fermo; il suo bordo interno va verso di noi a 0,5-1 m/s (151327 07:54).
+  2) Il braccio di leva dell'imbardata (camera 1,15 m davanti all'asse posteriore) l'ho messo per teoria e MISURATO PEGGIO: tolto.
+     Il segno dell'imbardata invece e' giusto (al contrario i veicoli "si muovono" il doppio). Provare sempre le correzioni "ovvie".
+  3) Vicino (< 5 m) il bordo di un'auto parcheggiata a lato "si muove" verso di noi mentre la passiamo (esce dall'immagine): le auto
+     parcheggiate della sera 173452 facevano 9 frenate C6 finte. Li' solo "da tenere d'occhio".
+  4) Una misura sola di moto e' rumore: C6 agisce con 2 misure in 1 s; ricordare per 1 s si', ma solo da misure vere (la prima versione
+     si auto-alimentava e teneva "che entra" per sempre).
+  5) GIRO NUOVO: sul Mac l'unico giro con video + sensori mai rigiocato era 30/11 16:00 (155957); 090751, 143413/143711 e 145249 sono
+     nella prima ora di un avvio, il cui file sensori (nome con data finta 1800xx) e' stato sovrascritto: letti dentro tutti i 1800xx,
+     sono di altri giorni. Il 155957 pero' e' gia' nelle frenate usate per regole_da_daniele (numeri di Daniele): prova "semi-pulita".
+  6) Sul giro di prova le regole nuove cambiano pochissimo (23 fotogrammi su 6042): il giro e' lento, in vicoli stretti fra muri di
+     pietra, con soste dove ci sono Persone in piedi accanto alla bici (le "persone a 0,6 m" sono vere, guardate a occhio) e auto che
+     arrivano contro nel vicolo: li' contano varchi, muri e veicoli davanti, non C6 (1 caso C6 vero-probabile su 4).
+  7) Il nuovo Asmile sul giro di prova PERDE frenate di Daniele (prese 19 -> 13 su 24): quasi tutte frenate lente fra i muri senza
+     un motivo visibile (maestro: 'nessuna') che la policy di prima "prendeva" con emergenze per muri a 1-2 m. Una frenata vera persa
+     pesa piu' di tante in piu': da guardare con Daniele prima di dire che va meglio.
