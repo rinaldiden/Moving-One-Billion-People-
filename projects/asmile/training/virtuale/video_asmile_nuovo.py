@@ -7,7 +7,11 @@
   sotto: DANIELE (velocita', frena) / ASMILE: azione [REGOLA] motivo (+ sterzo) / PRIMA (policy di oggi, stesso istante) e la
          striscia degli ultimi 20 s (Daniele, Asmile nuovo, prima).
 Uscita: asmile-loggers/_confronti_arancione/<sessione>_v2.mp4 + .md (tabella delle correzioni e numeri prima/dopo).
-Uso: nice -n 10 ~/.asmile_depth_venv/bin/python training/virtuale/video_asmile_nuovo.py <sessione> [--tag finale]
+Uso: nice -n 10 ~/.asmile_depth_venv/bin/python training/virtuale/video_asmile_nuovo.py <sessione> [--tag finale] [--resa v3|v2]
+v3 (Daniele 06/12, "come segmenta e vede REALE Asmile in guida"): stessa mappa 512x288 di bordo ingrandita 2x NEAREST, solo
+gli oggetti riempiti col colore della distanza e contorno sui pixel veri, etichette "classe distanza m", strada/muri non
+dipinti, riquadro primo ostacolo nel corridoio + TTC, tacche 3/5/10/20 m (training/virtuale/resa_seg_v3.py). Cambia solo il
+disegno: decisioni, regole e righe sotto identiche a v2. Uscita <sessione>_v3.mp4 + .md.
 """
 import argparse, csv, json, math, os, subprocess, sys, time
 import numpy as np, cv2
@@ -16,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path.insert(0, HERE)
 import video_confronto_v5_regole as VC          # noqa: E402  (GRUPPI, colori, Calib, CROP, PC, RUN)
 from montaggio import montaggio                  # noqa: E402
+import resa_seg_v3 as RS                         # noqa: E402
 
 COL_AZ = {"niente": (0, 160, 0), "allerta": (0, 200, 200), "sterzo_correzione": (255, 200, 0), "rallenta": (0, 170, 255),
           "frena_dolce": (0, 110, 255), "stop_linea": (255, 0, 255), "emergenza": (0, 0, 255)}
@@ -47,14 +52,17 @@ def scrivi_md(out, sess, ris, n):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("sessione"); ap.add_argument("--tag", default="finale"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("sessione"); ap.add_argument("--tag", default="finale")
+    ap.add_argument("--resa", default="v3", choices=("v2", "v3")); ap.add_argument("--sfondo", default="bordo_strada", choices=("bordo_strada", "niente"))
+    ap.add_argument("--max", type=int, default=0, help="solo i primi N fotogrammi (prova della resa)")
+    a = ap.parse_args()
     sess = a.sessione
-    out = os.path.join(VC.LOGS, "_confronti_arancione", f"{sess}_v2.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
+    out = os.path.join(VC.LOGS, "_confronti_arancione", f"{sess}_{a.resa}.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
     L = [json.loads(l) for l in open(os.path.join(VC.LOGS, "_maestro_video", f"{sess}.jsonl"))]
     testa = L[0]; fot = [x for x in L if x["tipo"] == "fotogramma"]; ev = [x for x in L if x["tipo"] == "frenata" and not x.get("prova")]
     nv = json.load(open(os.path.join(VC.RUN, f"nuovo_{sess}_{a.tag}.json")))
     ris = json.load(open(os.path.join(HERE, f"risultati_asmile_nuovo_{a.tag}.json")))
-    cls = np.load(os.path.join(VC.RUN, f"ricca_{sess}.npz"))["classi"]
+    _rc = np.load(os.path.join(VC.RUN, f"ricca_{sess}.npz")); cls = _rc["classi"]; ZC = _rc["Z"]
     ser = nv["serie"]; viste = nv["viste"]; XC = np.array(nv["XC"]); ts_ = np.array([x[0] for x in ser])
     old = json.load(open(os.path.join(VC.RUN, f"regole_{sess}_arancione.json")))["serie"]["bordo_asmile_arancione"]; to_ = np.array([x[0] for x in old])
     tf = np.array(nv["t_ms"]) / 1000.0; t0v = testa["t0_ms"] / 1000.0
@@ -97,18 +105,44 @@ def main():
         g = np.frombuffer(b, np.uint8).reshape(800, 1280)
         rect = cv2.remap(g, R["m1x"], R["m1y"], cv2.INTER_LINEAR)
         base = cv2.cvtColor(cv2.resize(rect[y0:y0 + ch, x0:x0 + cw], (OW, OH), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
-        c_ = cv2.resize(cls[j], (OW, OH), interpolation=cv2.INTER_NEAREST); m_ = has[c_]
-        base[m_] = (0.6 * base[m_] + 0.4 * lut[c_][m_]).astype(np.uint8)
+        k = int(np.searchsorted(ts_, ti + 1e-3)) - 1; x = ser[k] if k >= 0 else None
+        if a.resa == "v2":
+            c_ = cv2.resize(cls[j], (OW, OH), interpolation=cv2.INTER_NEAREST); m_ = has[c_]
+            base[m_] = (0.6 * base[m_] + 0.4 * lut[c_][m_]).astype(np.uint8)
+        else:
+            mac = RS.macchie(cls[j], ZC[j]); vk = viste[k] if k >= 0 else []
+            for o in vk:                                     # distanza della TRACCIA di Asmile sulla sua macchia (se c'e')
+                if o.get("varco") or o.get("stop") or not o.get("tenuto"):
+                    continue
+                u_, v_ = proj(o["x"], max(o["d"], 1.0)); u2, v2 = u_ / 2.0, min(v_ / 2.0, 287)
+                best, bd = None, 9.0
+                for mm in mac:
+                    bx, by, bw, bh = mm["box"]
+                    if u2 < bx - 8 or u2 > bx + bw + 8 or v2 < by - 8 or v2 > by + bh + 8:
+                        continue
+                    yy, xx = np.nonzero(mm["m"]); dd = float(np.min(np.hypot(xx - u2, yy - v2)))
+                    if dd < bd:
+                        best, bd = mm, dd
+                if best is not None and (best.get("id") is None or o["zona"] == "dentro"):
+                    best.update(d=o["d"], id=o["id"], zona=o["zona"], evidenzia=o["zona"] == "dentro")
+            RS.disegna(base, cls[j], mac, sfondo=a.sfondo)
+            lab = sorted([mm for mm in mac if mm["d"] is not None and (mm["d"] < 8.0 or mm.get("zona") == "dentro")], key=lambda mm: mm["d"])[:8]
+            for mm in lab:
+                bx, by, bw, bh = mm["box"]; t_ = f"{mm['classe'][:12]} {mm['d']:.1f} m" + (f" #{mm['id']}" if mm.get("zona") == "dentro" else "")
+                yy, xx = np.nonzero(mm["m"]); top = int(yy.min()); xt = int(np.median(xx[yy <= top + 2]))   # sopra il punto piu' alto
+                (tw, th), _ = cv2.getTextSize(t_, 0, 0.45, 1); px, py = min(max(2, 2 * xt - tw // 2), OW - tw - 4), max(th + 4, 2 * top - 5)
+                cv2.rectangle(base, (px - 2, py - th - 3), (px + tw + 2, py + 3), (0, 0, 0), -1)
+                cv2.line(base, (px - 2, py + 3), (px + tw + 2, py + 3), RS.COL_FAM[mm["fam"]], 2)
+                cv2.putText(base, t_, (px, py), 0, 0.45, (80, 80, 255) if mm.get("zona") == "dentro" else (255, 255, 255), 1, cv2.LINE_AA)
         for xs, col, spx in ((np.array([np.nan if q is None else q for q in r["x_vero"]]), VC.AZZURRO, 2), (XC[j], VC.ARANCIO, 3)):
             ok = np.isfinite(xs) & (zz >= 1.0)
             if ok.sum() < 3:
                 continue
             for sg in (-VC.HW, VC.HW):
                 cv2.polylines(base, [np.array([proj(x + sg, z) for x, z in zip(xs[ok], zz[ok])], np.int32)], False, col, spx, cv2.LINE_AA)
-        for zr in (5, 10):
+        for zr in ((5, 10) if a.resa == "v2" else (3, 5, 10, 20)):
             iz = int(np.argmin(abs(zz - zr))); xa = XC[j][iz]; p1, p2 = proj(xa - VC.HW, zr), proj(xa + VC.HW, zr)
             cv2.line(base, p1, p2, VC.ARANCIO, 1); cv2.putText(base, f"{zr} m", (p2[0] + 4, p2[1] + 4), 0, 0.4, (255, 255, 255), 1)
-        k = int(np.searchsorted(ts_, ti + 1e-3)) - 1; x = ser[k] if k >= 0 else None
         for o in (viste[k] if k >= 0 else []):
             if o.get("varco"):
                 cv2.putText(base, f"varco {o['larghezza']:.2f} m a {o['d']:.1f} m", (OW - 230, OH - 30), 0, 0.5, (255, 255, 0), 1, cv2.LINE_AA); continue
@@ -118,6 +152,8 @@ def main():
             if o["cat"] == "struttura" and o["zona"] != "dentro" and o["tenuto"]:
                 continue
             u_, v_ = proj(o["x"], max(o["d"] + 0.30, 1.0)); v_ = min(v_, OH - 4)
+            if a.resa == "v3" and o["tenuto"]:
+                continue                                     # v3: gli oggetti tenuti sono le macchie etichettate sopra
             if o["tenuto"]:
                 col = (0, 0, 255) if o["zona"] == "dentro" else (230, 230, 230)
                 cv2.circle(base, (u_, v_), 6 if o["zona"] == "dentro" else 4, col, -1)
@@ -125,13 +161,32 @@ def main():
             elif o["zona"] == "dentro" and o["perche"] != "F10":
                 cv2.circle(base, (u_, v_), 3, (120, 120, 120), -1)
                 cv2.putText(base, f"{o['perche']} {o['classe'][:8]} {o['d']:.1f}", (u_ - 30, max(14, v_ - 6)), 0, 0.38, (150, 150, 150), 1, cv2.LINE_AA)
-        cv2.rectangle(base, (6, 6), (150, 8 + 17 * (len(VC.GRUPPI) + 3)), (0, 0, 0), -1)
-        cv2.putText(base, "segmentazione Asmile", (10, 20), 0, 0.4, (255, 255, 255), 1)
-        for kk, (nm, col, _) in enumerate(VC.GRUPPI):
-            cv2.rectangle(base, (10, 27 + 17 * kk), (22, 37 + 17 * kk), col, -1); cv2.putText(base, nm, (28, 37 + 17 * kk), 0, 0.4, (230, 230, 230), 1)
-        cv2.putText(base, "arancione=corridoio NUOVO", (10, 37 + 17 * len(VC.GRUPPI)), 0, 0.4, VC.ARANCIO, 1)
-        cv2.putText(base, "azzurro=percorso vero", (10, 54 + 17 * len(VC.GRUPPI)), 0, 0.4, VC.AZZURRO, 1)
-        cv2.putText(base, "grigio=tolto dai filtri F*", (10, 71 + 17 * len(VC.GRUPPI)), 0, 0.4, (160, 160, 160), 1)
+        if a.resa == "v3":
+            yl = RS.legenda(base, "segmentazione Asmile round4 c1 int8, come a bordo\n(mappa 512x288 ingrandita 2x senza interpolazione)")
+            cv2.rectangle(base, (4, yl - 2), (196, yl + 44), (0, 0, 0), -1)
+            for kk, (t_, col) in enumerate((("arancione = corridoio NUOVO", VC.ARANCIO), ("azzurro = percorso vero", VC.AZZURRO),
+                                            ("grigio = tolto dai filtri F*", (160, 160, 160)))):
+                cv2.putText(base, t_, (10, yl + 12 + 15 * kk), 0, 0.38, col, 1, cv2.LINE_AA)
+            dentro = sorted([o for o in (viste[k] if k >= 0 else []) if not o.get("varco") and (o.get("stop") or (o.get("tenuto") and o.get("zona") == "dentro"))],
+                            key=lambda o: o["d"])
+            if dentro:
+                o = dentro[0]; nm = f"STOP ({o.get('da', '')})" if o.get("stop") else o["classe"]; vms = vv[j]
+                ttc = o["d"] / vms if vms > 0.3 else None
+                t_ = f"primo ostacolo nel corridoio: {nm} {o['d']:.1f} m" + (f"   TTC {ttc:.1f} s" if ttc is not None else "   TTC -")
+                colb = (60, 60, 255) if ttc is not None and ttc < 3.0 else (0, 220, 255)
+            else:
+                t_, colb = "corridoio: nessun ostacolo tenuto da Asmile", (80, 220, 80)
+            (tw, th), _ = cv2.getTextSize(t_, 0, 0.6, 2); px = max(340, (OW - tw) // 2)
+            cv2.rectangle(base, (px - 8, 6), (min(OW - 2, px + tw + 8), 36), (0, 0, 0), -1)
+            cv2.putText(base, t_, (px, 28), 0, 0.6, colb, 2, cv2.LINE_AA)
+        else:
+            cv2.rectangle(base, (6, 6), (150, 8 + 17 * (len(VC.GRUPPI) + 3)), (0, 0, 0), -1)
+            cv2.putText(base, "segmentazione Asmile", (10, 20), 0, 0.4, (255, 255, 255), 1)
+            for kk, (nm, col, _) in enumerate(VC.GRUPPI):
+                cv2.rectangle(base, (10, 27 + 17 * kk), (22, 37 + 17 * kk), col, -1); cv2.putText(base, nm, (28, 37 + 17 * kk), 0, 0.4, (230, 230, 230), 1)
+            cv2.putText(base, "arancione=corridoio NUOVO", (10, 37 + 17 * len(VC.GRUPPI)), 0, 0.4, VC.ARANCIO, 1)
+            cv2.putText(base, "azzurro=percorso vero", (10, 54 + 17 * len(VC.GRUPPI)), 0, 0.4, VC.AZZURRO, 1)
+            cv2.putText(base, "grigio=tolto dai filtri F*", (10, 71 + 17 * len(VC.GRUPPI)), 0, 0.4, (160, 160, 160), 1)
         bar = np.zeros((BH, OW, 3), np.uint8)
         fr_d = bool(in_fr[j]) or (-acc[j] > 0.8 and vv[j] > 1.0)
         cv2.putText(bar, f"DANIELE  {vv[j] * 3.6:4.1f} km/h  decel {max(-acc[j], 0):.1f} m/s2  " + ("FRENA" if fr_d else ("fermo" if vv[j] < 1.0 else "guida")),
@@ -160,10 +215,22 @@ def main():
             xx = X0 + int((to_[kk] - t_a) / VC.STRISCIA_S * W_); cv2.line(bar, (xx, 190), (xx, 204), VC.COL_STATO.get(old[kk][1], (128, 128, 128)), 3)
         cv2.line(bar, (X1, 134), (X1, 208), (255, 255, 255), 1); cv2.putText(bar, "-20 s", (X0, 132), 0, 0.35, (160, 160, 160), 1)
         vw.write(np.vstack([base, bar])); n += 1
+        if a.max and n >= a.max:
+            break
         if n % 900 == 0:
             print(f"{n} fotogrammi, {(time.time() - t_start) / n * 1000:.0f} ms/fot", flush=True)
     p.kill(); vw.release()
     scrivi_md(out, sess, ris, n)
+    if a.resa == "v3":
+        md = os.path.splitext(out)[0] + ".md"; corpo = open(md).read()
+        nota = ("> **Resa v3 (06/12, Daniele: \"come segmenta e vede REALE Asmile in guida\")** — cambia solo il DISEGNO: la mappa e' la "
+                "stessa 512x288 del modello round4 c1 INT8 usata dalle decisioni (cache del rigioco, 5 Hz), ingrandita 2x senza "
+                "interpolazione (a bordo non viene mai ingrandita); solo gli oggetti riempiti col colore della distanza (rosso vicino, "
+                "blu lontano, 0-20 m) e contorno sui pixel veri della maschera; distanza = traccia di Asmile se cade sulla macchia, "
+                "altrimenti stereo delle celle 8x8; strada solo a bordo sottile, muri non dipinti; riquadro primo ostacolo nel "
+                "corridoio + TTC (= distanza / velocita' della ruota). Decisioni, regole e numeri qui sotto = rigioco gia' fatto, NON rifatto per il video "
+                f"(tag {a.tag}). Script: training/virtuale/video_asmile_nuovo.py --resa v3 + resa_seg_v3.py.\n\n")
+        open(md, "w").write(nota + corpo)
 
 
 if __name__ == "__main__":
