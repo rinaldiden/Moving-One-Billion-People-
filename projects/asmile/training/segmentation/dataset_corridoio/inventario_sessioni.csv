@@ -82,7 +82,7 @@ asmile-001,session_20261030_180041,asmile-loggers/asmile-001/session_20261030_18
 asmile-001,session_20261201_142301,asmile-loggers/asmile-001/session_20261201_142301,asmile-loggers/asmile-001/session_20261201_142301_right.h264,1753,,,,scartata: nessun sensors_*.csv del sensor_hub abbinato per orologio (stesso boot)
 asmile-001,session_20261201_144222,asmile-loggers/asmile-001/session_20261201_144222,asmile-loggers/asmile-001/session_20261201_144222_right.h264,55,,,,scartata: rotta (<60 fotogrammi)
 asmile-001,session_20261201_145249,asmile-loggers/asmile-001/session_20261201_145249,asmile-loggers/asmile-001/session_20261201_145249_right.h264,11061,,,,scartata: nessun sensors_*.csv del sensor_hub abbinato per orologio (stesso boot)
-asmile-001,session_20261201_151327,asmile-loggers/asmile-001/session_20261201_151327,asmile-loggers/asmile-001/session_20261201_151327_right.h264,8054,,,,scartata: nessun sensors_*.csv del sensor_hub abbinato per orologio (stesso boot)
+asmile-001,session_20261201_151327,asmile-loggers/asmile-001/session_20261201_151327,asmile-loggers/asmile-001/session_20261201_151327_right.h264,8054,2026-12-01T15:13:27,3340718,asmile-loggers/asmile-001/_sensors/sensors/sensors_20261201_151809.csv,ok
 asmile-001,session_20261201_152609,asmile-loggers/asmile-001/session_20261201_152609,asmile-loggers/asmile-001/session_20261201_152609_right.h264,3198,2026-12-01T15:26:18,4103590,asmile-loggers/asmile-001/_sensors/sensors/sensors_20261201_151809.csv,ok
 asmile-001,session_20261201_205710,asmile-loggers/asmile-001/session_20261201_205710,,0,,,,scartata: niente video o frames_right.csv
 asmile-001,session_20261201_205726,asmile-loggers/asmile-001/session_20261201_205726,,0,,,,scartata: niente video o frames_right.csv
