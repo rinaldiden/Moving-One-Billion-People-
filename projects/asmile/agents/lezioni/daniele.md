@@ -186,3 +186,11 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
      motivi sbagliati le prese calano, e va detto.
   5) I file sensori con la data finta (20261030_1800xx) si sovrascrivono fra avvii diversi: la prima ora del 01/12 pomeriggio e' persa
      (ne' Mac ne' TeraBox). Va corretto alla fonte (nome con l'avvio) - da segnalare.
+- 06/12 PERSONE DAVANTI: dipende. Se c'e' margine per passare in sicurezza si puo' sterzare. REGOLA: in STRADA mai sorpassare a
+  destra. Su MARCIAPIEDE o PISTA CICLABILE, se non passa nessuno (dall'altra parte), si puo' sorpassare rallentando prima (come fa Daniele).
+- 06/12 PALI/BIDONI/FIORIERE al centro con passaggio di lato: giusto spostarsi E rallentare: se serve un'emergenza si va piu' piano e
+  lo spazio di arresto e' minore.
+- 06/12 SUPER IMPORTANTE (ripetuta, TODO 06/12): valutare i segmenti A LATO del corridoio con velocita' propria diversa da zero (che si
+  muovono) che possono entrare nel corridoio: tenerli d'occhio e, appena entrano o stanno per entrare, rallentare/attuare. Esempio
+  151327 07:55: il camion entra nel corridoio e Asmile vede invece uno STOP che non c'e' (riga trasversale "memoria" a 2,2 m) -> doveva
+  rallentare per il camion. Deve esserci nel prossimo video.

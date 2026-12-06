@@ -41,3 +41,10 @@ dicono ancora lo stato del 05/12 dove non e' cambiato; la tabella completa del 0
 `training/virtuale/risultati_asmile_nuovo_dopo0612.json` (chiave correzioni). Sul giro NUOVO 01/12 15:13 (prova pulita, mai usato per
 tarare) e sui giri della sera: `agents/rapporti/REGOLE_DANIELE_dal_maestro_20261205.md` §1d.
 
+
+## Correzioni 06/12 sul giro di prova 01/12 15:13 (151327)
+| # | video | Asmile fa | Daniele dice | regola | stato |
+|---|---|---|---|---|---|
+| 23 | persone nel corridoio 9-12 m | frena dolce | "se c'è margine per passare in sicurezza si può sterzare; in strada mai sorpassare a destra; su marciapiede o ciclabile, se non passa nessuno, si sorpassa rallentando prima" | persona davanti: margine sicuro → sterzo; in strada niente sorpasso a destra; marciapiede/ciclabile libera → rallenta e sorpassa | aperta |
+| 24 | pali/bidoni al centro, passaggio di lato | rallenta + sposta | "giusto anche rallentare: se c'è da frenare in emergenza si va più piano" | ostacolo fermo al centro con passaggio → sposta E rallenta | ok (confermata) |
+| 25 | 07:55.5 (f7133) | STOP_LINEA "riga trasversale (memoria)" a 2,2 m che non c'è | "vede uno stop che non c'è e invece deve rallentare per il camion che è entrato nel corridoio" | linea in memoria senza conferma recente → niente stop; segmenti a lato in movimento che entrano nel corridoio → rallenta/attua (C6) | aperta |
