@@ -34,3 +34,10 @@ strada,variante,classe,quando,richiamo_entro15,n_entro15,falsi_per_img,come_segn
 0_riferimento,Asmile in uso (c1),semaforo,sera,0.10,30,0.419,0.10,0,=,
 0_riferimento,Asmile in uso (c1),persona,giorno,0.84,231,0.516,0.84,0,=,
 0_riferimento,Asmile in uso (c1),persona,sera,0.81,197,0.522,0.81,0,=,
+2_classificatore_pezzi,c1 + classificatore v3 (v2 + giro nuovo 01/12 14:52 a occhio),cartello_stop,giorno,0.56,18,0.004,0.72,1.4,=,06/12: 21 pezzi stop in piu' (c1 trova di rado il cartello come pezzo); peggio di v2 (0.61)
+2_classificatore_pezzi,c1 + classificatore v3 (v2 + giro nuovo 01/12 14:52 a occhio),cartello_stop,sera,0.07,15,0.032,0.60,1.4,=,peggio di v2 (0.13)
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v2 (rimisurato 06/12),cartello_stop,giorno,0.61,18,0.009,0.94,1.4,idem,
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v3 (+ 01/12 14:52),cartello_stop,giorno,0.78,18,0.016,0.94,1.4,idem,06/12: meglio di giorno (14/18) ma n < 20 = non misurabile al top
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v2 (rimisurato 06/12),cartello_stop,sera,0.27,15,0.033,0.60,1.4,idem,
+3+2_copia_e_classificatore,copia c2_stop_neg + classificatore v3 (+ 01/12 14:52),cartello_stop,sera,0.13,15,0.033,0.60,1.4,idem,06/12: peggio di sera
+2_classificatore_pezzi,c1 + classificatore terra v3 (+ 01/12 14:52: 37 linee/scritte STOP a occhio),linea_stop,giorno,1.00,2,0.084,1.00,3.2,=,06/12: falsi x8 (0.011 -> 0.084); sulle 11 linee false della sera 5/44 fotogrammi chiamati linea (v2: 0/44); linee vere 114254 4/8 come v2: NON adottato

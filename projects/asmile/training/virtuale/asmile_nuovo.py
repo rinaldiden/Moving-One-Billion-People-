@@ -42,7 +42,9 @@ class OggettiRicchi:
         self.o = M.OggettiStereo(f, cx, cy, montaggio_path=montaggio_path)
         cl = json.load(open(os.path.join(V5.ASM, "training", "segmentation", "modello_pi", "classi_pi.json")))["classi"]
         self.nome = {c["id"]: c["it"] for c in cl}
-        self.id_linee = [c["id"] for c in cl if c["it"] in ("segnaletica orizzontale", "linee_stradali", "strisce", "freccia a terra")]
+        # 06/12: le STRISCE PEDONALI non sono una linea di stop (5 delle 11 linee false della sera erano strisce viste da Asmile)
+        self.id_linee = [c["id"] for c in cl if c["it"] in ("segnaletica orizzontale", "linee_stradali", "freccia a terra")]
+        self.id_strisce = [c["id"] for c in cl if c["it"] == "strisce"]
         self.id = {c["it"]: c["id"] for c in cl}
         self.id_strada = [c["id"] for c in cl if c["it"] in ("strada", "tombino", "segnaletica orizzontale", "linee_stradali", "strisce", "freccia a terra", "linea di stop a terra")]
         self.id_bordo = [c["id"] for c in cl if c["it"] in ("marciapiede", "cordolo", "muri", "edifici", "prato", "gradino")]
@@ -76,6 +78,14 @@ class OggettiRicchi:
             self.n_libero = int(smentita.sum())
             ok = ok & ~smentita
         out = []
+        # larghezza dell'oggetto INTERO (06/12, controllo a occhio delle 125 persone/auto tolte: F3 misurava solo il pezzo dentro il
+        # corridoio o a lato, e una persona a cavallo del bordo diventava una striscia "troppo stretta")
+        tutto = {}
+        for k in o.contano:
+            m = (ok & (dx <= HW + FASCIA) & (cel == k)).astype(np.uint8)
+            if m.sum() >= 2:
+                n_, lab_ = cv2.connectedComponents(m, connectivity=8)
+                tutto[k] = lab_
         for zona, mz in (("dentro", ok & (dx <= HW)), ("lato", ok & (dx > HW) & (dx <= HW + FASCIA))):
             for k in o.contano:
                 m = (mz & (cel == k)).astype(np.uint8)
@@ -98,22 +108,30 @@ class OggettiRicchi:
                     classe = {"vulnerabile": macro, "veicolo": "veicolo"}.get(cat, fn)
                     # occlusione: per ogni colonna, la prima cella di STRADA sotto l'oggetto (entro 3 righe): la sua distanza sul piano
                     # strada non puo' essere molto piu' lunga della distanza STEREO dell'oggetto (l'oggetto la coprirebbe)
-                    imp = tot = 0
+                    imp = tot = imp80 = 0
+                    z80 = float(np.percentile(zz, 80))
                     for c in np.unique(cc):
                         rb = rr[cc == c].max()
                         for r in range(rb + 1, min(rb + 4, o.hc)):
                             if suolo[r, c]:
                                 zg = self.zrow_cell[r]
                                 if np.isfinite(zg):
-                                    tot += 1; imp += z50 < (zg - 0.5) / 1.6
+                                    tot += 1; imp += z50 < (zg - 0.5) / 1.6; imp80 += z80 < (zg - 0.5) / 1.6
                                 break
                     dil = cv2.dilate(mk.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
                     ring = dil & ~mk
                     largo = (cc.max() - cc.min() + 1) * 8 / o.sc * z50 / o.f
+                    lt = largo
+                    if k in tutto:
+                        ids_ = np.unique(tutto[k][mk]); ids_ = ids_[ids_ > 0]
+                        if len(ids_):
+                            _, cc2 = np.nonzero(np.isin(tutto[k], ids_))
+                            lt = max(largo, (cc2.max() - cc2.min() + 1) * 8 / o.sc * z50 / o.f)
                     out.append(dict(z=round(float(z20), 2), d=round(float(z20 - MUSO), 2), x=round(float(np.median(xx)), 2),
                                     xr0=round(float(np.percentile(xr, 5)), 2), xr1=round(float(np.percentile(xr, 95)), 2),
                                     h_top=round(float(hh.max()), 2), alto_fis=round(float(hh.max() - hh.min()) + 0.05, 2),
-                                    largo_fis=round(float(largo), 2), tocca_fondo=bool(rr.max() >= o.hc - 1), celle=int(mk.sum()),
+                                    largo_fis=round(float(largo), 2), largo_tot=round(float(lt), 2), d50=round(float(z50 - MUSO), 2),
+                                    occl80_ok=not (tot >= 1 and imp80 / tot >= 0.5), tocca_fondo=bool(rr.max() >= o.hc - 1), celle=int(mk.sum()),
                                     occlusione_ok=not (tot >= 1 and imp / tot >= 0.5), frac_muro=round(float(strut[ring].mean()) if ring.any() else 0.0, 2),
                                     classe=classe, cat=cat, zona=zona, fonte="sfondo" if fr_strut >= 0.5 else "piccolino"))
         out.sort(key=lambda b: b["d"])
@@ -141,7 +159,9 @@ class OggettiRicchi:
             u = o.x0 + (c * 2 + 1) / o.sc
             Xg = (u - o.cx) * zg / o.f
             dxr = np.percentile(Xg, 95) - np.percentile(Xg, 5); dzr = np.percentile(zg, 95) - np.percentile(zg, 5)
-            if dxr < 1.0 or dzr > max(1.2, 0.4 * dxr):
+            # 06/12: STRETTA lungo la via (la linea di arresto e' larga 0,5 m: sul piano strada diventa al massimo 0,6 m + l'errore
+            # della riga, che cresce con la distanza); un blocco profondo e largo (strisce viste da lontano, chiazze di luce) no
+            if dxr < 1.0 or dzr > min(max(1.2, 0.4 * dxr), 0.6 + 0.08 * float(np.median(zg))):
                 continue
             zm = float(np.median(zg)); xp = float(np.interp(zm, ZG, xcor))
             if Xg.max() < xp - HW or Xg.min() > xp + HW:
@@ -166,6 +186,75 @@ class OggettiRicchi:
             if best is None or zst < best["z"]:
                 best = dict(z=zst, d=round(zst - MUSO, 2), da="riga trasversale", largo=round(float(dxr), 1), lungo=round(float(dzr), 1))
         return best
+
+
+def strisce_pedonali(R, classi, d_cam, xcor):
+    """06/12: alla distanza della linea (+-1,5 m sul piano strada) ci sono STRISCE PEDONALI? bande PARALLELE alla via: >= 3 tratti
+    separati nella stessa riga dentro il corridoio allargato (+-1,5 m) per >= 2 m di profondita', oppure la classe 'strisce' copre
+    >= 40% dei segni a terra."""
+    o = R.o; c2 = classi[::2, ::2]
+    rows = np.arange(c2.shape[0]) * 2 + 1; zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+    band = np.nonzero(np.isfinite(zr) & (np.abs(zr - d_cam) <= 2.5))[0]
+    if not len(band):
+        return False
+    segni = np.isin(c2[band], R.id_linee + R.id_strisce + [R.id["linea di stop a terra"]])
+    strisce = np.isin(c2[band], R.id_strisce)
+    if segni.sum() >= 20 and strisce.sum() >= 0.4 * segni.sum():
+        return True
+    u = o.x0 + (np.arange(c2.shape[1]) * 2 + 1) / o.sc
+    runs, zrun = [], []
+    for i, r in enumerate(band):
+        X = (u - o.cx) * zr[r] / o.f; xp = float(np.interp(np.clip(zr[r], ZG[0], ZG[-1]), ZG, xcor))
+        m = segni[i] & (np.abs(X - xp) <= HW + 1.5)
+        if m.sum() < 4:
+            continue
+        d_ = np.diff(np.concatenate([[0], m.astype(np.int8), [0]]))
+        a_, b_ = np.nonzero(d_ == 1)[0], np.nonzero(d_ == -1)[0]
+        nr = int(((b_ - a_) >= 2).sum()); runs.append(nr)
+        if nr >= 3:
+            zrun.append(zr[r])
+    # bande parallele LUNGHE lungo la via (strisce: 2,5-4 m); le lettere della scritta STOP (~1,6 m) o una linea spezzata no
+    return len(zrun) >= 2 and float(np.median(runs)) >= 3 and (max(zrun) - min(zrun)) >= 2.0
+
+
+def incrocio(R, classi, d_cam, xcor):
+    """06/12 (Daniele: la linea di stop sta a un INCROCIO): oltre la linea la strada si APRE di lato (un'altra via): estensione
+    laterale della strada (strada + segni) fra +0,5 e +5 m oltre la linea piu' larga di >= 1,5 m, da un lato, di quella fra -3 e -0,5 m
+    prima della linea. -> (aperta: bool, dettaglio)"""
+    o = R.o; c2 = classi[::2, ::2]
+    rows = np.arange(c2.shape[0]) * 2 + 1; zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+    u = o.x0 + (np.arange(c2.shape[1]) * 2 + 1) / o.sc
+    strada = np.isin(c2, R.id_strada)
+
+    def estensione(z0, z1):
+        sx, dx = [], []
+        for r in np.nonzero(np.isfinite(zr) & (zr >= z0) & (zr <= z1))[0]:
+            X = (u - o.cx) * zr[r] / o.f; xp = float(np.interp(np.clip(zr[r], ZG[0], ZG[-1]), ZG, xcor))
+            m = strada[r]
+            if m.sum() < 3:
+                continue
+            j = int(np.argmin(np.abs(X - xp)))
+            if not m[j]:
+                continue
+            a_ = j
+            while a_ > 0 and m[a_ - 1]:
+                a_ -= 1
+            b_ = j
+            while b_ < len(m) - 1 and m[b_ + 1]:
+                b_ += 1
+            sx.append(xp - X[a_]); dx.append(X[b_] - xp)
+        return (float(np.median(sx)), float(np.median(dx))) if sx else (None, None)
+    pr = estensione(max(d_cam - 3.0, 1.0), d_cam - 0.5); ol = estensione(d_cam + 0.5, d_cam + 5.0)
+    if ol[0] is None:
+        return False, None
+    if pr[0] is None:                                      # prima della linea la strada non si vede (linea vicina): basta che oltre sia larga
+        return (ol[0] >= 2.5 or ol[1] >= 2.5), dict(oltre=ol)
+    return (ol[0] - pr[0] >= 1.5 or ol[1] - pr[1] >= 1.5), dict(prima=pr, oltre=ol)
+
+
+def cartello_stop_visto(R, classi):
+    """cartello STOP della segmentazione (>= 12 px a 288x512): conta come conferma dell'incrocio con lo stop (il cartello sta alla linea)."""
+    return int((classi == R.id["cartello stop"]).sum()) >= 12
 
 
 def stop_classi(R, classi, Z, xcor):
@@ -202,6 +291,7 @@ def gira(sess, lr=False, corr="NUOVO"):
     XC, *_ = CC.x_su_griglia(S[:, 0], S[:, 1], S[:, 2], par, ZG)
     T = TA.Tracce(); ser, viste = [], []
     linee, fermo_da, ignora_fino, mem, kst, frena_per, n_centro = [], None, -1.0, None, [], set(), {}
+    odo, t_cart, storia, conta_linee, varchi, frenando = 0.0, -99.0, [], dict(strisce=0, senza_incrocio=0), [], False
     varco_n = 0; us = []; conta = dict(blob=0, vicini_dentro=0, vicini_tenuti=0, scarti={}, salti=0)
     prec_deg = None
     for n, r in enumerate(fot):
@@ -211,8 +301,34 @@ def gira(sess, lr=False, corr="NUOVO"):
         T.aggiorna(t, v, bl, MUSO, r.get("imbardata_dps", 0.0))
         # linea di stop: classi stop + riga trasversale; vista in 2 degli ultimi 3
         s1 = stop_classi(R, CL[n], ZZ[n], xc); s2 = R.riga_trasversale(CL[n], ZZ[n], xc)
-        sl = min([q for q in (s1, s2) if q], key=lambda q: q["d"], default=None)
-        linee = (linee + [sl])[-3:]
+        # 06/12 PLAUSIBILITA' della linea (Daniele: linea larga, di traverso alla via, a un incrocio e/o col cartello/scritta STOP;
+        # niente strisce pedonali ne' linee lungo la via; confermata su piu' fotogrammi): il cartello vale da solo; una linea/riga vale
+        # se non e' una striscia pedonale E (la strada si apre oltre la linea = incrocio, o un cartello STOP visto negli ultimi 3 s)
+        dt_ = 0.2 if n == 0 else t - fot[n - 1]["t_ms"] / 1000.0
+        odo += v * dt_
+        if cartello_stop_visto(R, CL[n]):
+            t_cart = t
+        acc = []
+        for q in (s1, s2):
+            if q is None:
+                continue
+            if q.get("da") == "cartello":
+                acc.append(q); continue
+            dc = q["d"] + MUSO
+            if strisce_pedonali(R, CL[n], dc, xc):
+                conta_linee["strisce"] += 1; continue
+            if not (incrocio(R, CL[n], dc, xc)[0] or t - t_cart <= 3.0):
+                conta_linee["senza_incrocio"] += 1; continue
+            acc.append(q)
+        sl = min(acc, key=lambda q: q["d"], default=None)
+        storia = (storia + [(odo + sl["d"]) if sl else None])[-5:]
+        # conferma: >= 3 degli ultimi 5 fotogrammi con la linea FERMA nel mondo (odometro + distanza) entro max(1 m, 15% d)
+        pos = [x for x in storia if x is not None]
+        conf = 0
+        if sl is not None and len(pos) >= 3:
+            md = float(np.median(pos)); tol = max(1.0, 0.15 * sl["d"])
+            conf = sum(abs(x - md) <= tol for x in pos)
+        linee = (linee + [sl if conf >= 3 else None])[-3:]
         if v < 0.3:                                           # fermi 2 s DAVANTI a una linea (entro 3 m) -> quella linea si ignora 10 s (A7)
             fermo_da = t if fermo_da is None else fermo_da
             if t - fermo_da >= 2.0 and mem is not None and mem["d"] <= 3.0:
@@ -224,10 +340,10 @@ def gira(sess, lr=False, corr="NUOVO"):
         dt = 0.2 if n == 0 else t - fot[n - 1]["t_ms"] / 1000.0
         if mem is not None:
             mem["d"] -= v * dt
-            if mem["d"] < -0.5:
+            if mem["d"] <= 0.0:                               # 06/12: linea gia' raggiunta/passata col muso: non si frena piu' per lei
                 mem = None
         vis = sum(q is not None for q in linee)
-        if sl is not None and vis >= 2:
+        if sl is not None and conf >= 3:
             mem = dict(d=sl["d"], viste=vis, da=sl.get("da"))
         L = None
         if mem is not None:
@@ -247,7 +363,7 @@ def gira(sess, lr=False, corr="NUOVO"):
         deg = S[n, 3]; dsdt = 0.0 if prec_deg is None else (deg - prec_deg) / 0.2; prec_deg = deg
         kst = [(tt, kk) for tt, kk in kst if t - tt <= 2.0] + [(t, abs(S[n, 0]))]
         st = dict(v=v, k=S[n, 0], dk=S[n, 1], dsterzo_dps=dsdt, oggetti=ogg, linea_stop=L, varco=None, margini=(None, None),
-                  k_recente=max(kk for _, kk in kst), a_mis=max(-r.get('acc', 0.0), 0.0), frena_per=frena_per)
+                  k_recente=max(kk for _, kk in kst), a_mis=max(-r.get('acc', 0.0), 0.0), frena_per=frena_per, frenando=frenando)
         # varco e margini dagli oggetti TENUTI (filtri F*) e non a terra
         ten = [b for b in ogg if RA.filtra(b, st)[0]]
         sx, dx, dsx, ddx, csx, cdx = -2.0, 2.0, None, None, None, None
@@ -269,13 +385,14 @@ def gira(sess, lr=False, corr="NUOVO"):
                     mdx = min(mdx, b["xr0"] - HW) if mdx is not None else b["xr0"] - HW
         W = None
         if dsx is not None and ddx is not None and dx - sx < 3.0 and abs(dsx - ddx) < 3.0:
-            varco_n += 1
-            W = dict(larghezza=round(dx - sx, 2), d=min(dsx, ddx), centro=round(0.5 * (sx + dx), 2), conferme=varco_n,
+            W = dict(larghezza=round(dx - sx, 2), d=min(dsx, ddx), centro=round(0.5 * (sx + dx), 2),
                      fra_veicoli=csx == "veicolo" and cdx == "veicolo")
-        else:
-            varco_n = 0
+        varchi = (varchi + [W])[-3:]
+        if W is not None:
+            W["conferme"] = sum(q is not None for q in varchi)          # 06/12: visto in 2 degli ultimi 3 fotogrammi
         st["varco"] = W; st["margini"] = (msx, mdx)
         t0c = time.perf_counter(); dec = RA.decidi(st); us.append((time.perf_counter() - t0c) * 1e6)
+        frenando = dec["azione"] in FRENA
         frena_per = {dec['oid']} if dec['regola'] in ('P1', 'P2') else set()     # isteresi: si continua a frenare per lo stesso oggetto finche' e' dentro
         # conteggi per il punto C
         conta["blob"] += len(bl)
@@ -286,11 +403,11 @@ def gira(sess, lr=False, corr="NUOVO"):
             if b["zona"] == "dentro" and b["d"] < 1.5:
                 conta["vicini_dentro"] += 1; conta["vicini_tenuti"] += ok
         ser.append((t, v, dec["azione"], dec["regola"], dec["motivo"], dec["decel"], dec["sterzo_lato"], dec["sterzo_m"]))
-        viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "largo_fis")},
+        viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "largo_fis", "largo_tot", "d50", "occl80_ok", "tocca_fondo", "occlusione_ok")},
                            tenuto=RA.filtra(b, st)[0], perche=RA.filtra(b, st)[1]) for b in bl[:14]] +
                      ([dict(stop=True, d=L["d"], viste=L["viste"], da=L["da"])] if L else []) +
                      ([dict(varco=True, **W)] if W else []))
-    conta["salti"] = T.salti
+    conta["salti"] = T.salti; conta["linee_scartate"] = conta_linee
     return dict(testa=testa, fot=fot, ev=ev, tf=tf, ser=ser, viste=viste, XC=XC, S=S, us=us, conta=conta)
 
 

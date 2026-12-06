@@ -178,7 +178,7 @@ def stop_coco(feats_stop, rng):
     return np.stack(P), X
 
 
-def allena(fam, epoche=30, seme=0, coco=False):
+def allena(fam, epoche=30, seme=0, coco=False, extra=()):
     torch.manual_seed(seme); np.random.seed(seme)
     d = np.load(os.path.join(OUT, f"pezzi_{fam}.npz"))
     d2 = os.path.join(OUT, f"pezzi_{fam}_copia.npz")
@@ -187,6 +187,10 @@ def allena(fam, epoche=30, seme=0, coco=False):
         # altri cartelli) come sul test, mentre la rete in uso sul suo train li trova puliti -> negativi veri in piu' (05/12)
         e = np.load(d2); d = {k: np.concatenate([d[k], e[k]]) for k in ("p", "x", "y", "s", "v")}
         print("pezzi in piu' dalla copia:", len(e["y"]), "per tipo", np.bincount(e["y"], minlength=len(FAM[fam]["tipi"])).tolist())
+    for ex in extra:
+        # 06/12: pezzi di giri NUOVI con etichette SAM 3 controllate a occhio (pezzi_145249.py); mai il giro di prova 151327
+        e = np.load(os.path.join(OUT, f"pezzi_{fam}_{ex}.npz")); d = {k: np.concatenate([d[k], e[k]]) for k in ("p", "x", "y", "s", "v")}
+        print(f"pezzi in piu' da {ex}:", len(e["y"]), "per tipo", np.bincount(e["y"], minlength=len(FAM[fam]["tipi"])).tolist())
     P, X, Y, V = torch.from_numpy(d["p"])[:, None], torch.from_numpy(d["x"]), torch.from_numpy(d["y"]).long(), torch.from_numpy(d["v"])
     if coco and fam == "cartelli":
         pc, xc = stop_coco(d["x"][d["y"] == 1], np.random.default_rng(seme))
@@ -225,7 +229,8 @@ def allena(fam, epoche=30, seme=0, coco=False):
             cm[a_, b_] += 1
         res = dict(confusione_val=cm.tolist(), tipi=FAM[fam]["tipi"])
         print(fam, "val (sessioni val di round3) righe=vero colonne=predetto", FAM[fam]["tipi"]); print(cm)
-    torch.save(dict(modello=net.state_dict(), fam=fam, nt=nt, nf=NF, coco=coco, **res), os.path.join(OUT, f"classificatore_{fam}{'_coco' if coco else ''}.pt"))
+    torch.save(dict(modello=net.state_dict(), fam=fam, nt=nt, nf=NF, coco=coco, extra=list(extra), **res),
+               os.path.join(OUT, f"classificatore_{fam}{'_coco' if coco else ''}{''.join('_' + x for x in extra)}.pt"))
     return net
 
 
@@ -274,14 +279,18 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("cosa"); ap.add_argument("arg", nargs="?")
     ap.add_argument("--epoche", type=int, default=30); ap.add_argument("--soglia-terra", type=float, default=0.5)
     ap.add_argument("--soglia-cartelli", type=float, default=0.5); ap.add_argument("--out"); ap.add_argument("--coco", action="store_true")
+    ap.add_argument("--extra", default="", help="giri in piu' (pezzi_<fam>_<giro>.npz), es. 145249"); ap.add_argument("--variante", default="",
+                    help="suffisso del classificatore da misurare per entrambe le famiglie, es. _145249")
     a = ap.parse_args()
     if a.cosa == "estrai":
         estrai(a.arg, "_copia" if "copia_veloce" in a.arg else "")
     elif a.cosa == "allena":
-        allena(a.arg, a.epoche, coco=a.coco)
+        allena(a.arg, a.epoche, coco=a.coco, extra=tuple(x for x in a.extra.split(",") if x))
     elif a.cosa == "misura":
         if a.coco:
             VARIANTE["cartelli"] = "_coco"
+        if a.variante:
+            VARIANTE["cartelli"] = VARIANTE["terra"] = a.variante
         dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
         res = TV.valuta(TV.carica(a.arg, dev), dev, post=fai_post({"terra": a.soglia_terra, "cartelli": a.soglia_cartelli}))
         TV.stampa(res)
