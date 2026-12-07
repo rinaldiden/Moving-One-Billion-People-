@@ -66,7 +66,21 @@ int main(void){
     l02_carica_sveglia_azzera(&c);
     chk("letture perse (NaN) non staccano", corri(&c, NAN, 0, 100, NULL) == L02_CARICA_CONTINUA, true);
     l02_carica_sveglia_azzera(&c);
-    chk("tetto 10 h", corri(&c, 3.90f, 0.2f, 40000, &q) == L02_CARICA_DORMI_TETTO, true);
+    chk("tetto 10 h (carica lentissima 0,8 mV/min da 3,50)", corri(&c, 3.50f, 0.8f, 40000, &q) == L02_CARICA_DORMI_TETTO, true);
+    /* 07/12: LED rosso lampeggiante a cavo staccato da un pezzo -> se la tensione non sale si torna a dormire */
+    l02_carica_sveglia_azzera(&c);
+    chk("07/12 entrata falsa, 3,75 V fermi: dorme", corri(&c, 3.75f, 0, 3000, &q) == L02_CARICA_DORMI_STACCATA, true);
+    chk("... a 20 min, non prima", q >= 1190 && q <= 1215, true);
+    l02_carica_sveglia_azzera(&c);
+    { l02_carica_esito_t e = L02_CARICA_CONTINUA; int i;
+      for (i = 0; i < 4000 && e == L02_CARICA_CONTINUA; i++) e = l02_carica_sveglia(&c, 3.72f + 0.025f * (1 - expf(-i / 120.0f)));
+      chk("assestamento dopo il carico (+25 mV in pochi min) senza cavo: dorme", e == L02_CARICA_DORMI_STACCATA && i < 1300, true); }
+    l02_carica_sveglia_azzera(&c);
+    chk("carica vera 07/12 (1,6 mV/min a 3,55): continua 2 h", corri(&c, 3.55f, 1.6f, 7200, NULL) == L02_CARICA_CONTINUA, true);
+    l02_carica_sveglia_azzera(&c);
+    chk("carica a 1 mV/min: continua 1 h", corri(&c, 3.80f, 1.0f, 3600, NULL) == L02_CARICA_CONTINUA, true);
+    l02_carica_sveglia_azzera(&c);
+    chk("vicino alla piena (4,12 V fermi): decide la piena, non la verifica", corri(&c, 4.12f, 0, 3000, NULL) == L02_CARICA_CONTINUA, true);
 
 
     /* --- da sveglio (02/12 pomeriggio) --- */
