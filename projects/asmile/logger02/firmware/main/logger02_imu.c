@@ -56,8 +56,26 @@ static adc_cali_handle_t s_cali;
 static float s_batt = -1;
 /* 07/12 protezione batteria (Daniele: il BMS 1S non stacca sotto i 3 V): logger02_batt_logic.h */
 static l02_batt_t s_bl;
-static volatile bool s_per_sempre;               /* sonno senza nessun risveglio: riparte solo con reset o riaccensione */
+static volatile bool s_per_sempre;               /* spenta per batteria: niente IMU/WAKE, solo timer del ricontrollo (07/12) */
 static float s_batt_avvio_v = -1;
+/* 07/12 «voglio che parta da solo dopo che e' stato ricaricato e va sopra la soglia dei 3.3V»: spenta per batteria la A dorme col
+ * SOLO timer (L02_BATT_RICONTROLLO_S). RTC_DATA_ATTR = azzerate dal bootloader a ogni accensione/reset, tenute solo nel deep
+ * sleep; valide solo col loro magic (il crash del 02/12 era un passo in RTC NON inizializzata). */
+#define RB_MAGIC  0xBA77E5A1u
+#define RIP_MAGIC 0xBA77E5A2u
+RTC_DATA_ATTR static uint32_t s_rb_magic, s_rb_controlli;
+RTC_DATA_ATTR static float s_rb_ultima_v;
+RTC_DATA_ATTR static uint32_t s_rip_magic, s_rip_n;
+RTC_DATA_ATTR static float s_rip_v;
+static void batt_arma_ricontrollo(void)
+{
+    s_rb_magic = RB_MAGIC;
+    s_rb_controlli = 0;
+    s_rb_ultima_v = -1;
+    logger02_carica_disarma();
+    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+    esp_sleep_enable_timer_wakeup((uint64_t)L02_BATT_RICONTROLLO_S * 1000000ULL);
+}
 static void batt_registro(void);
 static float s_batt_buf[5];                     /* 26/11: media mobile delle ultime 5 letture (1 al secondo) per il LED */
 static int s_batt_n, s_batt_i;
@@ -174,7 +192,8 @@ static void forza_sonno(void *arg)
         gpio_set_direction(L02_PIN_WAKE, GPIO_MODE_OUTPUT);
         gpio_set_level(L02_PIN_WAKE, 0);
         if (s_per_sempre) {
-            gpio_hold_en(L02_PIN_WAKE);                  /* 07/12 batteria: nessun risveglio, B tenuta a dormire */
+            gpio_hold_en(L02_PIN_WAKE);                  /* 07/12 batteria: B tenuta a dormire, solo il timer del ricontrollo */
+            batt_arma_ricontrollo();
         } else if (s_imu_armata) {
             rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
             esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_IMU_INT, ESP_EXT1_WAKEUP_ANY_HIGH);
@@ -448,6 +467,11 @@ esp_err_t logger02_imu_start(void)
         s_passo_sonno = 0;
     }
     batt_registro();                   /* 07/12: spenta/non avviata per batteria prima di questo avvio -> registro errori */
+    if (s_rip_magic == RIP_MAGIC) {     /* 07/12: ripartita da sola dal ricontrollo a tempo */
+        ESP_LOGW(TAG, "ripartita da sola dopo la ricarica: %.2f V, %lu controlli ogni %d s", s_rip_v, (unsigned long)s_rip_n,
+                 L02_BATT_RICONTROLLO_S);
+        s_rip_magic = 0;
+    }
     w(0x6B, 0x00); w(0x6C, 0x00);      /* sveglia, tutti gli assi */
     w(0x1A, 0x03);                      /* DLPF 44 Hz */
     w(0x1B, 0x00); w(0x1C, 0x00);       /* ±250 °/s, ±2 g */
@@ -511,7 +535,7 @@ void logger02_imu_stato(char *json, size_t n)
              "\"protezione_3v\":\"%s\",\"batt_avvio_v\":%.2f,\"calib_resta_s\":%d,\"ultima_carica\":\"%s\",\"in_carica\":\"%s\"}",
              (unsigned long)s_campioni, (unsigned long)s_errori, s_ax, s_ay, s_az, s_gx, s_gy, s_gz,
              (long long)fermo, FERMO_S, bv, logger02_batteria_media_v(), logger02_led_stato(),
-             s_bl.n ? "attiva: spegne sotto 3,20 V, non avvia sotto 3,30 V" : "batteria non leggibile: NON attiva", s_batt_avvio_v,
+             s_bl.n ? "attiva: spegne sotto 3,20 V, riparte da sola sopra 3,30 V (controllo ogni 5 min)" : "batteria non leggibile: NON attiva", s_batt_avvio_v,
              logger02_calib_resta_s(),
              logger02_carica_json(), logger02_carica_desta_nome());
 }
@@ -585,7 +609,7 @@ void logger02_dormi(const char *motivo)
         PASSO(11);
         w(0x6B, 0x40);                               /* 07/12 batteria: IMU in sleep, nessun risveglio dal movimento */
         PASSO(12);
-        esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+        batt_arma_ricontrollo();                     /* solo timer: ogni 5 min legge la batteria, riparte sopra 3,30 V */
         gpio_set_direction(L02_PIN_WAKE, GPIO_MODE_OUTPUT);
         gpio_set_level(L02_PIN_WAKE, 0);
         gpio_hold_en(L02_PIN_WAKE);                  /* la B resta addormentata */
@@ -657,7 +681,7 @@ static void batt_registro(void)
     nvs_close(h);
 }
 
-/* da accesa (task IMU, A): chiude tutto, B a dormire, LED a massa, deep sleep SENZA risvegli */
+/* da accesa (task IMU, A): chiude tutto, B a dormire, LED a massa, deep sleep col SOLO timer del ricontrollo batteria */
 void logger02_spegni_batteria(const char *motivo, float media_v)
 {
     ESP_LOGE(TAG, "SPEGNIMENTO BATTERIA: %s", motivo);
@@ -668,7 +692,7 @@ void logger02_spegni_batteria(const char *motivo, float media_v)
 }
 
 /* all'avvio (solo A, in app_main prima di camere, wifi, saluto, registrazione): media di 6 letture in 3 s sotto 3,3 V =
- * non avvio niente: WAKE basso (la B dorme), LED a massa, periferiche spente, deep sleep senza risvegli.
+ * non avvio niente: WAKE basso (la B dorme), LED a massa, periferiche spente, deep sleep col solo timer del ricontrollo.
  * Batteria non leggibile = avvio normale + avviso. */
 void logger02_batt_avvio(void)
 {
@@ -708,7 +732,37 @@ void logger02_batt_avvio(void)
         gpio_set_level(off[i].pin, off[i].livello);
         gpio_hold_en(off[i].pin);
     }
-    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+    batt_arma_ricontrollo();                         /* solo timer: riparte da sola sopra 3,30 V */
     logger02_cane_dormi();
+    esp_deep_sleep_start();
+}
+
+/* PRIMA di tutto in app_main (prima di NVS, cane dell'avvio, modo carica, camere, wifi, LED, B). Solo se il risveglio e' il
+ * timer della batteria: legge la batteria e decide. Diverso dal risveglio a tempo tolto il 03/12 (carica, ogni 120 s, crash
+ * 11:54 e blocco 18:12): qui niente NVS, niente SD, niente LED, niente log, niente rtc_gpio, variabili RTC azzerate a ogni
+ * accensione e valide solo col magic, cane breve (10 s) armato all'ingresso e spento prima di dormire. Pin: restano tenuti
+ * dal sonno (LED a massa, C6/SD/PHY/audio spenti, WAKE basso): qui non si tocca nessun pin. */
+void logger02_batt_risveglio(void)
+{
+    if (esp_sleep_get_wakeup_cause() != ESP_SLEEP_WAKEUP_TIMER || s_rb_magic != RB_MAGIC) { s_rb_magic = 0; return; }
+    logger02_cane_controllo_batt();
+    batt_adc_init();
+    float v[L02_BATT_RICONTROLLO_N], m;
+    for (int i = 0; i < L02_BATT_RICONTROLLO_N; i++) {
+        v[i] = leggi_batteria_adc();
+        if (i + 1 < L02_BATT_RICONTROLLO_N) vTaskDelay(pdMS_TO_TICKS(20));
+    }
+    bool riparti = l02_batt_riparti(v, L02_BATT_RICONTROLLO_N, &m);
+    if (s_rb_controlli < 0xFFFFFFu) s_rb_controlli++;
+    s_rb_ultima_v = m;
+    if (riparti) {                                   /* avvio normale completo, come dopo un reset (la B la sveglia WAKE) */
+        s_rip_magic = RIP_MAGIC; s_rip_n = s_rb_controlli; s_rip_v = m;
+        s_rb_magic = 0;
+        logger02_cane_spegni_batt();                 /* il cane dell'avvio lo riarma logger02_cane_avvio */
+        return;
+    }
+    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+    esp_sleep_enable_timer_wakeup((uint64_t)L02_BATT_RICONTROLLO_S * 1000000ULL);
+    logger02_cane_spegni_batt();
     esp_deep_sleep_start();
 }

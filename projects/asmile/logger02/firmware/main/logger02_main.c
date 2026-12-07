@@ -89,6 +89,7 @@ static void rete_task(void *arg)
 
 void app_main(void)
 {
+    logger02_batt_risveglio();             /* 07/12: spenta per batteria, risveglio a tempo: legge, riparte sopra 3,30 V o ridorme */
     esp_err_t r = nvs_flash_init();
     if (r == ESP_ERR_NVS_NO_FREE_PAGES || r == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         ESP_ERROR_CHECK(nvs_flash_erase());

@@ -126,6 +126,13 @@ void logger02_carica_risveglio(void)
     ridormi();
 }
 
+/* 07/12: spenta per batteria = il risveglio a tempo e' quello della batteria, mai il modo carica */
+void logger02_carica_disarma(void)
+{
+    s_magic = 0;
+    s_forza = 0;
+}
+
 void logger02_carica_arma_sonno(void)
 {
     if (!logger02_ruolo()->is_a || g_dormi_prova_s) return;

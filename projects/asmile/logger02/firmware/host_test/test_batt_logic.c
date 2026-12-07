@@ -70,6 +70,18 @@ int main(void){
       l02_batt_t b={0}; int64_t t=1; l02_batt_esito_t e=L02_BATT_OK;
       for (int i=0;i<30 && e!=L02_BATT_SPEGNI;i++,t+=1000000) e=l02_batt_campione(&b,t,l02_batt_multimetro(3.27f));
       chk("multimetro: 3,27 letti (~3,197 veri) per 15 s = spegne", e==L02_BATT_SPEGNI, true); }
+    /* 9) 07/12 risveglio a tempo da spenta per batteria: riparte da sola sopra 3,30 V */
+    { float m;
+      float a[5]={3.10f,3.10f,3.11f,3.09f,3.10f}; chk("ricontrollo 3,10 V: resta spenta", !l02_batt_riparti(a,5,&m), true);
+      float b[5]={3.31f,3.33f,3.35f,3.32f,3.34f}; chk("ricontrollo 3,31-3,35 V: riparte", l02_batt_riparti(b,5,&m), true);
+      float c[5]={3.25f,3.31f,3.32f,3.33f,3.28f}; chk("ricontrollo 3 letture di fila sopra 3,30: riparte", l02_batt_riparti(c,5,&m), true);
+      float d[5]={3.10f,3.45f,3.12f,3.11f,3.10f}; chk("ricontrollo picco singolo alto: resta spenta", !l02_batt_riparti(d,5,&m), true);
+      float e[5]={3.31f,3.32f,3.20f,3.31f,3.33f}; chk("ricontrollo sopra 3,30 ma mai 3 di fila: resta spenta", !l02_batt_riparti(e,5,&m), true);
+      float f[5]={-1,-1,-1,-1,-1}; chk("ricontrollo batteria non leggibile: riparte (come l'avvio)", l02_batt_riparti(f,5,&m), true);
+      chk("... media -1", m==-1.0f, true);
+      float g[5]={3.31f,-1,3.32f,3.33f,3.34f}; chk("ricontrollo lettura persa in mezzo: 3 di fila dopo, riparte", l02_batt_riparti(g,5,&m), true);
+      float h[5]={3.31f,3.32f,-1,3.33f,3.12f}; chk("ricontrollo lettura persa che spezza la fila: resta spenta", !l02_batt_riparti(h,5,&m), true);
+      float k[5]={3.30f,3.30f,3.30f,3.29f,3.29f}; chk("ricontrollo esattamente 3,30 x3: riparte", l02_batt_riparti(k,5,&m), true); }
     printf(bad?"ERRORE\n":"TUTTO OK\n");
     return bad;
 }

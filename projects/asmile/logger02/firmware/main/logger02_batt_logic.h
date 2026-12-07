@@ -21,6 +21,12 @@
 #define L02_BATT_START_V    3.3f
 #define L02_BATT_ASSENTE_V  0.5f
 #define L02_BATT_FINESTRA   5
+/* 07/12 Daniele: «voglio che parta da solo dopo che e' stato ricaricato e va sopra la soglia dei 3.3V». Spenta per batteria
+ * la A dorme col solo timer: ogni L02_BATT_RICONTROLLO_S legge L02_BATT_RICONTROLLO_N volte la batteria e riparte se almeno
+ * 3 letture DI FILA sono sopra L02_BATT_START_V (un picco isolato non basta). */
+#define L02_BATT_RICONTROLLO_S 300
+#define L02_BATT_RICONTROLLO_N 5
+#define L02_BATT_RICONTROLLO_FILA 3
 
 /* 07/12 Daniele: «sistema le soglie dei V rispetto a quelli che ti do io con il multimetro». In basso l'ADC legge di piu'
  * del vero (retta del 25/11 fatta su 3,33 e 4,16 V): 10:51 multimetro 3,23 / logger 3,29; 10:53 3,21 / 3,28-3,31;
@@ -84,4 +90,19 @@ static inline bool l02_batt_avvio_ok(const float *v, int n, float *media)
     for (int j = 0; j < n; j++) if (l02_batt_valida(v[j])) { s += v[j]; k++; }
     if (media) *media = k ? s / k : -1.0f;
     return k == 0 || s / k >= L02_BATT_START_V;
+}
+
+/* risveglio a tempo da spenta per batteria: tensioni vere (gia' tarate e corrette). true = riparti (avvio normale completo).
+ * Riparte se almeno L02_BATT_RICONTROLLO_FILA letture valide consecutive sono >= L02_BATT_START_V, o se nessuna lettura e'
+ * valida (batteria non leggibile = come l'avvio di oggi: si parte e si segnala). *media = media delle valide (-1 se nessuna). */
+static inline bool l02_batt_riparti(const float *v, int n, float *media)
+{
+    float s = 0; int k = 0, fila = 0, max_fila = 0;
+    for (int j = 0; j < n; j++) {
+        if (l02_batt_valida(v[j])) { s += v[j]; k++; }
+        fila = (l02_batt_valida(v[j]) && v[j] >= L02_BATT_START_V) ? fila + 1 : 0;
+        if (fila > max_fila) max_fila = fila;
+    }
+    if (media) *media = k ? s / k : -1.0f;
+    return k == 0 || max_fila >= L02_BATT_RICONTROLLO_FILA;
 }
