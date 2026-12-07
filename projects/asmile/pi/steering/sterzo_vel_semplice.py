@@ -15,7 +15,7 @@ import serial
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vesc_return_to_center_duty import pkt, UART, BAUD, send_current
-from sterzo_fluido_001 import rd_enc, limiti, DEG, calib, target_lato
+from sterzo_fluido_001 import rd_enc, limiti, DEG, calib, target_lato, q_imotor, TEL
 import sterzo_calib as SC
 from safety_001 import uart_libera
 
@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--ms", type=float, default=10.0, help="intervallo comando [ms]")
     ap.add_argument("--rampa", type=float, default=0.6, help="secondi di rampa accel/decel (0.5-0.8)")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--imax", type=float, default=25.0, help="A: stop se la corrente motore supera (07/12, come lo script approvato)")
     args = ap.parse_args()
     if not 0 < args.vel <= 30: sys.exit("--vel fra 0 e 30 °/s")
 
@@ -59,7 +60,8 @@ def main():
     ser = serial.Serial(UART, BAUD, timeout=0.02)
     os.makedirs("/data/logging/vesc", exist_ok=True)
     log = open(time.strftime(f"/data/logging/vesc/sterzo_semplice_%Y%m%d_%H%M%S{args.tag}.csv"), "w")
-    log.write("t,pos,v_set,erpm\n")
+    log.write("t,pos,v_set,erpm,i_motor,erpm_mis\n")
+    hist = [(time.monotonic(), p0)]; i_mot = 0.0; k = 0; t_fermo = None
 
     def stop():
         send_rpm(ser, 0)
@@ -113,8 +115,23 @@ def main():
 
             erpm = SIGN_SU * d * v_set * ERPM_PER_DEG_S
             send_rpm(ser, erpm)
-            log.write(f"{now - t0:.4f},{p},{d * v_set:.2f},{erpm:.0f}\n")
+            log.write(f"{now - t0:.4f},{p},{d * v_set:.2f},{erpm:.0f},{i_mot:.2f},{TEL['erpm']:.0f}\n")
 
+            # 07/12 sicurezze (Daniele: comando in velocita'): la corrente la decide il VESC fino al suo tetto (60 A) ->
+            # qui stop se |i_motor| > --imax (25 A come prima), se il manubrio va oltre 2x la velocita', se spinge e non si muove
+            k += 1
+            if k % 4 == 0:
+                im = q_imotor(ser)
+                if im is not None: i_mot = im
+                if abs(i_mot) > args.imax: print(f"STOP corrente {i_mot:.1f} A > {args.imax} A"); break
+            hist.append((now, p)); hist = [h for h in hist if now - h[0] <= 0.3]
+            v_mis = (hist[-1][1] - hist[0][1]) * DEG / max(hist[-1][0] - hist[0][0], 0.05)
+            if abs(v_mis) > max(2 * args.vel, 12): print(f"STOP troppo veloce {v_mis:+.0f} deg/s"); break
+            if v_set > 3 and abs(v_mis) < 0.5 and now - t0 > 0.6:
+                t_fermo = t_fermo or now
+                if now - t_fermo > 0.6: print("STOP spinge ma il manubrio non si muove"); break
+            else:
+                t_fermo = None
             if now - t0 > 25:
                 print("Timeout")
                 break

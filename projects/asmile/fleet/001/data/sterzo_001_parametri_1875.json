@@ -1,0 +1,9 @@
+{
+ "data": "2026-12-07T15:20",
+ "trasmissione": "1:5 + cinghia 12:45 = 1:18,75",
+ "script": "pi/steering/sterzo_fluido_001.py (prove 07/12, non ancora nella versione firmata)",
+ "migliore_finora": "--vel 20 --kp 3.75 --kd 1.5 --ab 0.2 0.02 --vmot --vmot-alfa 0.4 --coul-su 0.6 --coul-giu 2.0 --imax 25 (scala 0,267 automatica: kp 1,0 A/grado, kd 0,4)",
+ "risultato": "variazione velocita' 13-39% (media ~24%) su 6 corse di 19 gradi, contro 11-15% del 03/12 con 1:5; ancora instabile da corsa a corsa",
+ "scartati": "guadagni pieni (60-110 gradi/s, strappi), velocita' VESC SET_RPM (vibra), filtro motore lento, molla piu' forte, limite di salita della corrente",
+ "attrito_misurato": {"verso_sx_encoder_sale_A": 0.6, "verso_dx_encoder_scende_A": 2.0}
+}
