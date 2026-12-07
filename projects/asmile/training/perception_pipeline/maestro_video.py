@@ -192,7 +192,12 @@ def frenate_di_prova():
         if r.get("uso") != "solo_freno_come":
             continue
         a = re.search(r"alle ([0-9.]+) s", r["domanda"]); d = re.search(r"in ([0-9.]+) s", r["domanda"])
-        out.append((r["sessione"], float(a.group(1)), float(d.group(1)) if d else 3.0))
+        if a:
+            out.append((r["sessione"], float(a.group(1)), float(d.group(1)) if d else 3.0))
+            continue
+        m = re.fullmatch(r"(\d+):([0-9.]+)", str(r.get("frenata", "")))      # 06/12 (frenate_perse_v4): frenata = "mm:ss.d" del video
+        if m:
+            out.append((r["sessione"], int(m.group(1)) * 60 + float(m.group(2)), 3.0))
     return out
 
 
