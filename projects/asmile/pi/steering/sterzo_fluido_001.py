@@ -226,6 +226,11 @@ def main(argv=None):
     ap.add_argument("--come-prima", action="store_true", help="motore comandato come il 03/12, manubrio rapporto/5 volte piu' lento (07/12)")
     ap.add_argument("--coul-su", type=float, default=None, help="A: attrito di partenza quando l'encoder SALE (07/12)")
     ap.add_argument("--coul-giu", type=float, default=None, help="A: attrito di partenza quando l'encoder SCENDE (07/12)")
+    ap.add_argument("--anelli", action="store_true", help="doppio anello: posizione fuori, velocita' motore dentro (07/12; usa --vmot)")
+    ap.add_argument("--kx", type=float, default=2.5, help="anelli: (gradi/s) per grado di ritardo, anello esterno")
+    ap.add_argument("--kv", type=float, default=0.3, help="anelli: A per (grado/s) di errore di velocita', anello interno")
+    ap.add_argument("--kiw", type=float, default=1.0, help="anelli: integrale dell'errore di velocita' (A per grado)")
+    ap.add_argument("--iw-max", type=float, default=3.0, help="anelli: tetto dell'integrale (A)")
     ap.add_argument("--slew", type=float, default=0.0, help="A per ciclo: variazione massima della corrente (0 = libera)")
     ap.add_argument("--vmot-alfa", type=float, default=0.4, help="filtro della velocita' motore (1 = nessun filtro)")
     ap.add_argument("--vmot", action="store_true", help="smorza con la velocita' del motore dalla VESC invece che dall'encoder (07/12)")
@@ -291,6 +296,7 @@ def main(argv=None):
     COUL_MIN, COUL_MAX = 3.0 * scala, 12.0 * scala
     print(f"scala guadagni {scala:.3f} (rapporto 1:{cal['rapporto_motore_piantone']:g}): kp {kp:.2f} A/deg kd {a.kd:.3f} I_coul0 {I_COUL0:.2f} A")
     if not 0 < kp <= 10: sys.exit("--kp in (0, 10] A/deg")
+    if a.anelli and not a.vmot: sys.exit("--anelli vuole --vmot (velocita' del motore)")
     if not lo <= tgt <= hi: sys.exit(f"target {tgt} fuori da [{lo},{hi}]")
     e0 = tgt - p0
     d = 1 if e0 > 0 else -1
@@ -342,7 +348,7 @@ def main(argv=None):
     kd_ = "+1" if d > 0 else "-1"
     rt = rip.get(kd_, [0.0] * NB) if a.modo == "vai" else [0.0] * NB
     t_arr = None
-    erpm_deg = SC.erpm_per_deg_s(cal); v_mot = None; i_prev = 0.0
+    erpm_deg = SC.erpm_per_deg_s(cal); v_mot = None; i_prev = 0.0; i_w = 0.0
     try:
         while True:
             tc = time.monotonic()
@@ -389,6 +395,18 @@ def main(argv=None):
                 if moving and abs(v_ref) > 0.1 and v * d > 0:         # imparo il ripple della fase elettrica
                     rt[b] = rt[b] if not a.rip else max(min(rt[b] + K_RIP * (v_ref - v) * d, RIP_MAX), -RIP_MAX)
                 i_cmd = ff + kp * lag + a.kd * (v_ref - v) + i_int + dith + (d * rt[b] if (abs(v_ref) > 0.1 and a.rip) else 0.0)
+                if a.anelli:
+                    # 07/12 DOPPIO ANELLO (Daniele "fai sto doppio anello!"): FUORI la posizione del manubrio (encoder, preciso
+                    # ma dietro alla trasmissione) da' la velocita' voluta; DENTRO la velocita' del MOTORE (VESC, prima del
+                    # gioco) la insegue. Attrito in avanti col verso della velocita' voluta (misurato per verso). Niente
+                    # rampa da 25 A/s del ritardo: era quella a dare gli strappi quando il manubrio restava indietro.
+                    w_cmd = v_ref + a.kx * lag
+                    w_cmd = max(min(w_cmd, a.vel + 10.0), -(a.vel + 10.0))
+                    e_w = w_cmd - v
+                    i_w = max(min(i_w + a.kiw * e_w * dt, a.iw_max), -a.iw_max)
+                    s_w = 1.0 if w_cmd > 0.3 else (-1.0 if w_cmd < -0.3 else 0.0)
+                    ff_w = s_w * (a.coul_su if s_w > 0 else a.coul_giu) if (a.coul_su and a.coul_giu) else s_w * i_coul
+                    i_cmd = ff_w * min(1.0, abs(w_cmd) / 2.0) + a.kv * e_w + i_w
                 cap = imax
             else:
                 lag = tgt_deg - x
