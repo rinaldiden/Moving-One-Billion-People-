@@ -27,7 +27,7 @@ OFF0 = 8  # dopo signature(4)+4 u8
 CAMPI = ["l_current_max", "l_current_min", "l_in_current_max", "l_in_current_min", "l_abs_current_max"]
 # valore iniziale prudente (A). power steering oggi: 0.5 A/step, max 5 A -> motore max 8 A (margine per
 # vincere l'attrito allo spunto, non per forzare il finecorsa), batteria 5 A / rigenerazione -2 A.
-PROPOSTA = {"l_current_max": 8.0, "l_current_min": -8.0, "l_in_current_max": 5.0, "l_in_current_min": -2.0}
+PROPOSTA = {"l_current_max": 8.0, "l_current_min": -8.0, "l_in_current_max": 5.0, "l_in_current_min": -2.0, "l_abs_current_max": 80.0}   # 07/12: anche l'assoluto (solo in giu')
 # Offset completi fw 5.02 da vedderb/bldc tag 5.02 confgenerator.c (serialize_mcconf), verificati 2026-11-09 sul backup
 # di #001: decodificano R=29.82 mOhm, L=18.28 uH, flux=1.318 mWb, foc_sensor_mode=2 (HALL) = esattamente i valori della
 # detection del 2026-10-26. E' la prova del layout (sostituisce il confronto con VESC Tool).
@@ -35,6 +35,7 @@ OFF_SENSOR_MODE_FOC, OFF_L, OFF_R, OFF_FLUX, OFF_HALL_INTERP = 198, 207, 215, 21
 # PID di velocita' del VESC (float32_auto, offset fw 5.02 verificati con lo stesso metodo)
 OFF_CUR_KP, OFF_CUR_KI, OFF_OBS = 153, 157, 223   # foc_current_kp/ki, foc_observer_gain (fw 5.02)
 OFF_PLL = {"foc_pll_kp": 199, "foc_pll_ki": 203}   # float32_auto, fw 5.02 (stesso metodo degli offset sopra)
+OFF_HALL_TAB = 261                     # foc_hall_table[8] (fw 5.02): verificato 07/12, la detection ha cambiato il byte 265 (codice 4)
 OFF_SPID = {"s_pid_kp": 329, "s_pid_ki": 333, "s_pid_kd": 337, "s_pid_kd_filter": 341, "s_pid_min_erpm": 345, "s_pid_ramp_erpms_s": 350}
 DETECT_001 = {"r": 0.02982, "l": 18.28e-6, "flux": 1.318e-3}
 MOTORE_NUOVO_001 = {"r": 0.0295, "l": 19.5e-6, "flux": 4.918e-3}   # gemello montato 2026-11-11 sera, detection a motore libero
@@ -112,6 +113,9 @@ def main():
                     help="scrive R, L, flux e ricalcola come VESC Tool: current kp=L/tc ki=R/tc (tc 1000 us), observer=0.001/flux^2")
     ap.add_argument("--flux", type=float, help="foc_motor_flux_linkage in Wb (0.5e-3..10e-3)")
     ap.add_argument("--consenti-alzare", type=float, default=0.0, help="A: permette di ALZARE l_current fino a questo valore (max 100, sotto abs max 150). Solo col vai esplicito di Daniele")
+    ap.add_argument("--hall-tabella", nargs=6, type=int, metavar=("H1", "H2", "H3", "H4", "H5", "H6"),
+                    help="07/12 (Daniele 'la puoi rifare'): foc_hall_table per i codici 1..6 (0-199; 0 e 7 restano 255)")
+    ap.add_argument("--prove-pid-0712", action="store_true", help="solo 07/12: prove del PID di velocita' autorizzate per scritto da Daniele (solo campi s_pid_*)")
     ap.add_argument("--spid", nargs="*", default=[], help="nome=valore per i campi del PID velocita' (s_pid_kp, s_pid_ki, s_pid_kd, s_pid_kd_filter, s_pid_min_erpm, s_pid_ramp_erpms_s)")
     ap.add_argument("--hall-interp-erpm", type=float, help="foc_hall_interp_erpm (0-500; 500 = originale): sotto questa velocita' il VESC non interpola fra gli hall -> scatti")
     a = ap.parse_args()
@@ -165,6 +169,11 @@ def main():
             lim = {"s_pid_kp": (0, 0.1), "s_pid_ki": (0, 0.1), "s_pid_kd": (0, 0.01), "s_pid_kd_filter": (0, 1), "s_pid_min_erpm": (0, 2000), "s_pid_ramp_erpms_s": (-1, 100000)}[n_]
             if not lim[0] <= v_ <= lim[1]: sys.exit(f"{n_}={v_} fuori da {lim}")
             new[OFF_SPID[n_]:OFF_SPID[n_] + 4] = enc(v_)
+        if a.hall_tabella:
+            if new[OFF_HALL_TAB] != 255 or new[OFF_HALL_TAB + 7] != 255: sys.exit("tabella hall non trovata dove atteso (byte 0 e 7 != 255): rifiuto")
+            if not all(0 <= x < 200 for x in a.hall_tabella) or len(set(a.hall_tabella)) != 6: sys.exit("tabella hall: 6 valori diversi fra 0 e 199")
+            print("  foc_hall_table", list(blob[OFF_HALL_TAB:OFF_HALL_TAB + 8]), "->", [255] + a.hall_tabella + [255])
+            new[OFF_HALL_TAB + 1:OFF_HALL_TAB + 7] = bytes(a.hall_tabella)
         if not plausibile(new): sys.exit("valori nuovi NON plausibili (segno sbagliato o zero): rifiuto")
     if len(new) != len(blob) or new[:4] != blob[:4]: sys.exit("signature/lunghezza incoerenti: rifiuto")
     print("DIFF:")
@@ -183,7 +192,16 @@ def main():
     if not (os.path.exists(VALIDATO) or layout_provato(blob)): sys.exit(f"scrittura bloccata: 'leggi' non ancora validato contro VESC Tool (manca {VALIDATO}). Usa VESC Tool.")
     ok_u, why = uart_libera(PORT)
     if not ok_u: sys.exit(f"UART VESC non libera ({why}): fermare power_steering/speed_limiter e ripetere. Nessuna scrittura.")
-    if not vai_interattivo(f"SCRIVO la mcconf sul VESC ({a.cmd}): diff stampato sopra. Backup: {bk}"): sys.exit("annullato")
+    lim_byte = set(range(OFF0, OFF0 + 4 * len(CAMPI)))   # 07/12 Daniele per scritto: batteria 35 A, assoluto 80 A (si possono solo ABBASSARE, controllo sopra)
+    spid_byte = {i for o_ in list(OFF_SPID.values()) + list(OFF_PLL.values()) + [OFF_HALL_INTERP] for i in range(o_, o_ + 4)} | set(range(OFF_HALL_TAB + 1, OFF_HALL_TAB + 7))   # Daniele 07/12: "PID di velocita' e filtro degli hall"
+    if a.prove_pid_0712:
+        # 07/12 sera, Daniele per scritto: "fallo!", "fai le prove ... poi riprovare con altri parametri e arriva alla
+        # perfezione": SOLO per le prove di oggi, SOLO i campi del PID di velocita' (entro i limiti sopra), niente correnti,
+        # niente motore/hall/PLL. Il backup e' fatto qui sopra; a fine prove si ripristina la config di stamattina.
+        if datetime.now().strftime("%Y%m%d") != "20261207": sys.exit("--prove-pid-0712 valeva solo il 07/12: rifiuto")
+        if not ch or not set(ch) <= spid_byte | lim_byte or (set(ch) & lim_byte and a.consenti_alzare): sys.exit("--prove-pid-0712: cambiano byte fuori da PID velocita'/PLL/interp hall: rifiuto")
+        print("prove PID del 07/12 autorizzate da Daniele per scritto: scrivo senza vai a mano (solo PID velocita')")
+    elif not vai_interattivo(f"SCRIVO la mcconf sul VESC ({a.cmd}): diff stampato sopra. Backup: {bk}"): sys.exit("annullato")
     ser.write(pack(bytes([COMM_SET_MCCONF]) + bytes(new))); time.sleep(0.8)
     chk = get(ser)
     diff = [i for i in range(len(new)) if new[i] != chk[i]]
