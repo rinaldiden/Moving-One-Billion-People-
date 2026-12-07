@@ -27,5 +27,13 @@
     "sx_max": null,
     "perche": "limiti software dello sterzo di #001 (Daniele 04/12)"
   },
-  "stato": "zeri rifatti 07/12: centro 2440, dx 344 (-46,0 gradi), sx 4520 (+45,7 gradi); VERSO INVERTITO. Dati fino al 04/12: centro 4112, sale verso DX"
+  "stato": "zeri rifatti 07/12: centro 2440, dx 344 (-46,0 gradi), sx 4520 (+45,7 gradi); VERSO INVERTITO. Dati fino al 04/12: centro 4112, sale verso DX",
+  "trasmissione": {
+    "dal": "2026-12-07",
+    "conica": "1:5",
+    "cinghia": "12:45 (3,75)",
+    "totale_motore_piantone": 18.75,
+    "prima": "1:5",
+    "nota": "l'encoder legge il piantone: gli zeri non cambiano; cambiano le conversioni giri/corrente motore -> angolo/coppia manubrio"
+  }
 }
