@@ -80,6 +80,10 @@ V_FERMO = 1.5        # deg/s
 NB = 36; K_RIP = 0.03        # bin per giro elettrico; A per (deg/s) di errore per ciclo
 RIP_MAX = 4.0                # A
 RIP_FILE = "/data/sterzo_ripple_001.json"
+try:                                    # 07/12: fattori per settore hall misurati dalle corse (vedi /data/sterzo_settori_hall.json)
+    CORR_SETT = json.load(open("/data/sterzo_settori_hall.json"))
+except (OSError, ValueError):
+    CORR_SETT = None
 COUL_MIN, COUL_MAX = 3.0, 12.0     # A: limiti dell'attrito appreso (scalati col rapporto, 07/12)
 KP_H, KD_H, KI_H = 6.0, 0.30, 6.0   # tieni: 6 A/deg -> 30 A a 5 deg di spostamento
 SGANCIO_H = 10.0     # deg: tieni, se spostato oltre -> mollo
@@ -139,9 +143,12 @@ MASK_RPM = 1 << 7                # erpm (int32)
 
 
 def q_rpm(ser):
-    """07/12: solo i giri del motore (risposta controllata): velocita' lato motore per smorzare. None se non valida."""
-    pl = leggi_selettivo(ser, MASK_RPM, 9)
-    return None if pl is None else struct.unpack(">i", pl[5:9])[0] / 1.0
+    """07/12: giri del motore + passi hall (tach), risposta controllata: velocita' lato motore per smorzare e SETTORE hall
+    (tach mod 6) per la compensazione dell'ondulazione. None se non valida."""
+    pl = leggi_selettivo(ser, MASK_RPM | (1 << 13), 13)
+    if pl is None: return None
+    TEL["tach"] = struct.unpack(">i", pl[9:13])[0]
+    return struct.unpack(">i", pl[5:9])[0] / 1.0
 
 
 def q_imotor(ser):
@@ -226,6 +233,8 @@ def main(argv=None):
     ap.add_argument("--come-prima", action="store_true", help="motore comandato come il 03/12, manubrio rapporto/5 volte piu' lento (07/12)")
     ap.add_argument("--coul-su", type=float, default=None, help="A: attrito di partenza quando l'encoder SALE (07/12)")
     ap.add_argument("--coul-giu", type=float, default=None, help="A: attrito di partenza quando l'encoder SCENDE (07/12)")
+    ap.add_argument("--k-rip", type=float, default=0.003, help="A per (grado/s) di errore, apprendimento della compensazione per settore hall")
+    ap.add_argument("--fusione", type=float, default=0.0, help="s: filtro complementare encoder manubrio + giri motore (0 = solo motore)")
     ap.add_argument("--anelli", action="store_true", help="doppio anello: posizione fuori, velocita' motore dentro (07/12; usa --vmot)")
     ap.add_argument("--kx", type=float, default=2.5, help="anelli: (gradi/s) per grado di ritardo, anello esterno")
     ap.add_argument("--kv", type=float, default=0.3, help="anelli: A per (grado/s) di errore di velocita', anello interno")
@@ -260,7 +269,7 @@ def main(argv=None):
     if not fresh: sys.exit("encoder ruota assente/vecchio: rifiuto")
     time.sleep(0.5)
     dw0 = d_ruota(wheel()[0], w0)
-    if dw0 is None or dw0 > 20: sys.exit(f"bici in movimento: rifiuto (ruota {dw0} count in 0,5 s)")   # 07/12: tolleranza per l'assestamento dopo una sterzata
+    if dw0 is None or dw0 > a.toll_ruota: sys.exit(f"bici in movimento: rifiuto (ruota {dw0} count in 0,5 s)")   # 07/12: tolleranza per l'assestamento dopo una sterzata
     p0, mt0 = rd_enc()
     if p0 is None: sys.exit("encoder sterzo vecchio")
     # 07/12 (Daniele: "portalo in centro forza!"): --da-finecorsa permette di PARTIRE appoggiati a un finecorsa solo per
@@ -296,7 +305,7 @@ def main(argv=None):
     COUL_MIN, COUL_MAX = 3.0 * scala, 12.0 * scala
     print(f"scala guadagni {scala:.3f} (rapporto 1:{cal['rapporto_motore_piantone']:g}): kp {kp:.2f} A/deg kd {a.kd:.3f} I_coul0 {I_COUL0:.2f} A")
     if not 0 < kp <= 10: sys.exit("--kp in (0, 10] A/deg")
-    if a.anelli and not a.vmot: sys.exit("--anelli vuole --vmot (velocita' del motore)")
+
     if not lo <= tgt <= hi: sys.exit(f"target {tgt} fuori da [{lo},{hi}]")
     e0 = tgt - p0
     d = 1 if e0 > 0 else -1
@@ -348,7 +357,7 @@ def main(argv=None):
     kd_ = "+1" if d > 0 else "-1"
     rt = rip.get(kd_, [0.0] * NB) if a.modo == "vai" else [0.0] * NB
     t_arr = None
-    erpm_deg = SC.erpm_per_deg_s(cal); v_mot = None; i_prev = 0.0; i_w = 0.0
+    erpm_deg = SC.erpm_per_deg_s(cal); v_mot = None; i_prev = 0.0; i_w = 0.0; lp_enc = lp_mot = None
     try:
         while True:
             tc = time.monotonic()
@@ -362,10 +371,22 @@ def main(argv=None):
                 if er is not None:
                     TEL["erpm"] = er
                     v_m = er * a.sign / erpm_deg                       # deg/s di encoder (stesso verso di lag/v_ref)
+                    if CORR_SETT:                                  # 07/12: correzione per settore hall (ampiezze diverse)
+                        v_m *= CORR_SETT["su" if d > 0 else "giu"][int(TEL["tach"]) % 6]
                     if abs(v_m) > max(3 * a.vel, 30.0): v_m = None             # 07/12: valore impossibile -> scartato
                     if v_m is not None:
                         v_mot = v_m if v_mot is None else (1 - a.vmot_alfa) * v_mot + a.vmot_alfa * v_m
-                if v_mot is not None: v = v_mot
+                if v_mot is not None:
+                    if a.fusione > 0:
+                        # 07/12 (Daniele: "prova con la 2", controllo fine dall'encoder): FILTRO COMPLEMENTARE. L'encoder del
+                        # manubrio (0,022 gradi, preciso ma dietro alla cinghia) da' la velocita' "lenta" giusta; i giri del motore
+                        # (hall, 0,46 gradi per passo ma subito, senza gioco) danno solo le variazioni rapide.
+                        g = min(1.0, dt / a.fusione)
+                        lp_enc = ab.v if lp_enc is None else lp_enc + g * (ab.v - lp_enc)
+                        lp_mot = v_mot if lp_mot is None else lp_mot + g * (v_mot - lp_mot)
+                        v = lp_enc + (v_mot - lp_mot)
+                    else:
+                        v = v_mot
             hist.append((tc, p)); hist = [h for h in hist if tc - h[0] <= 0.3]
             rate_safe = (hist[-1][1] - hist[0][1]) * DEG / max(hist[-1][0] - hist[0][0], 0.05)
             x = p * DEG
@@ -407,6 +428,14 @@ def main(argv=None):
                     s_w = 1.0 if w_cmd > 0.3 else (-1.0 if w_cmd < -0.3 else 0.0)
                     ff_w = s_w * (a.coul_su if s_w > 0 else a.coul_giu) if (a.coul_su and a.coul_giu) else s_w * i_coul
                     i_cmd = ff_w * min(1.0, abs(w_cmd) / 2.0) + a.kv * e_w + i_w
+                    if a.rip and abs(v_ref) > 0.1:
+                        # 07/12: 56-78% della variazione rimasta segue la FASE ELETTRICA del motore (ondulazione di coppia degli
+                        # hall): compensazione per fase, imparata con la velocita' dell'ENCODER (precisa) e salvata per verso
+                        e_enc = (v_ref - ab.v) * d
+                        bs = int(TEL["tach"]) % 6                      # settore hall = fase vera del motore
+                        if abs(ab.v) > V_FERMO and ab.v * d > 0:
+                            rt[bs] = max(min(rt[bs] + a.k_rip * e_enc, RIP_MAX), -RIP_MAX)
+                        i_cmd += d * rt[bs]
                 cap = imax
             else:
                 lag = tgt_deg - x
