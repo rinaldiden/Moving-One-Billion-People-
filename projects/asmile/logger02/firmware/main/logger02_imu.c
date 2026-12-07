@@ -341,6 +341,7 @@ static float leggi_batteria_adc(void)
         float v = mv / 1000.0f * (100.0f + 33.0f) / 33.0f;
         if (v < 2.0f) return -1;                   /* sotto 2 V = partitore non collegato (sul valore grezzo) */
         v = 1.025f * v + 0.01f;                    /* taratura Daniele 25/11: tester 4,0 V contro 3,87 letti */
+        v = l02_batt_multimetro(v);                /* 07/12: correzione sul multimetro di Daniele (logger02_batt_logic.h) */
         return v;
     }
     return -1;
