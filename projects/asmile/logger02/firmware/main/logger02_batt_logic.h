@@ -3,8 +3,8 @@
  * la scheda, rossa e scarica, si e' impallata alla riaccensione col caricatore: «sotto ai 3,2 V deve spegnersi del tutto»,
  * «i led si devono spegnere e si accendono quando il voltaggio e' superiore».
  *
- *  - Tensione VERA: la taratura (1,025 * lettura + 0,01, Daniele 25/11) la fa gia' leggi_batteria_adc() in logger02_imu.c.
- *    Qui arrivano solo tensioni vere: NON ritararle.
+ *  - Tensione VERA: la taratura (1,025 * lettura + 0,01, Daniele 25/11) e poi la correzione sul MULTIMETRO di Daniele
+ *    (l02_batt_multimetro, 07/12) le fa leggi_batteria_adc() in logger02_imu.c. Qui arrivano solo tensioni vere.
  *  - Spegnimento: media mobile di L02_BATT_FINESTRA letture (1 al secondo); media sotto L02_BATT_OFF_V per L02_BATT_OFF_S
  *    secondi CONSECUTIVI (un solo ritorno sopra azzera il conteggio); finestra piena. Un picco di carico non spegne.
  *  - Avvio: media delle prime letture sotto L02_BATT_START_V = non avvio. Isteresi 0,1 V sopra lo spegnimento: la cella appena
@@ -21,6 +21,31 @@
 #define L02_BATT_START_V    3.3f
 #define L02_BATT_ASSENTE_V  0.5f
 #define L02_BATT_FINESTRA   5
+
+/* 07/12 Daniele: «sistema le soglie dei V rispetto a quelli che ti do io con il multimetro». In basso l'ADC legge di piu'
+ * del vero (retta del 25/11 fatta su 3,33 e 4,16 V): 10:51 multimetro 3,23 / logger 3,29; 10:53 3,21 / 3,28-3,31;
+ * 11:03 spenta a 3,18 letti (media sotto carico), 3,14 a riposo subito dopo (sotto carico era piu' bassa, ~3,10).
+ * Tabella (lettura gia' tarata -> multimetro), interpolata a tratti; sotto il primo punto e sopra l'ultimo vale la
+ * differenza del punto estremo. Si aggiunge un punto per ogni lettura di Daniele (stesso istante, scheda ferma). */
+static const float L02_BATT_TAB[][2] = {
+    {3.18f, 3.10f},
+    {3.295f, 3.22f},
+    {4.16f, 4.16f},
+};
+#define L02_BATT_TAB_N ((int)(sizeof(L02_BATT_TAB) / sizeof(L02_BATT_TAB[0])))
+
+static inline float l02_batt_multimetro(float v)
+{
+    if (isnan(v) || v < L02_BATT_ASSENTE_V) return v;
+    if (v <= L02_BATT_TAB[0][0]) return v + (L02_BATT_TAB[0][1] - L02_BATT_TAB[0][0]);
+    for (int k = 1; k < L02_BATT_TAB_N; k++) {
+        if (v <= L02_BATT_TAB[k][0]) {
+            float f = (v - L02_BATT_TAB[k - 1][0]) / (L02_BATT_TAB[k][0] - L02_BATT_TAB[k - 1][0]);
+            return L02_BATT_TAB[k - 1][1] + f * (L02_BATT_TAB[k][1] - L02_BATT_TAB[k - 1][1]);
+        }
+    }
+    return v + (L02_BATT_TAB[L02_BATT_TAB_N - 1][1] - L02_BATT_TAB[L02_BATT_TAB_N - 1][0]);
+}
 
 typedef enum { L02_BATT_OK = 0, L02_BATT_ASSENTE = 1, L02_BATT_SPEGNI = 2 } l02_batt_esito_t;
 
