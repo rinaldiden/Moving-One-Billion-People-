@@ -42,7 +42,7 @@ class Vere(unittest.TestCase):
         r = F.analizza("asmile-001", "session_20261203_114254", scrivi=False)
         self.assertIn(r["decisione"], ("mista", "buona")); self.assertGreater(r["secondi_buoni"], 180)
 
-    @unittest.skipUnless(os.path.exists(os.path.join(DIR, "session_20261201_215258_fe73ac28_left.h264")), "video non sul Mac")
+    @unittest.skipUnless(os.path.exists(os.path.join(DIR, "session_20261201_215258_fe73ac28_left.h264")), "video non piu' sul Mac: cancellato il 07/12 per decisione di Daniele (sessione di officina, bici ferma 108 min)")
     def test_garage_e_officina_e_fermo(self):   # 01/12 sera: 108 min in garage al buio, poi sul banco in officina
         r = F.analizza("asmile-001", "session_20261201_215258_fe73ac28", scrivi=False)
         self.assertEqual(r["decisione"], "ferma")
