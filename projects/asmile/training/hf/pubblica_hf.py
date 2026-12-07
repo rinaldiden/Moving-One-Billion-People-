@@ -117,10 +117,11 @@ def main():
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
     sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")
     ops.append(CommitOperationAdd("README.md", open(sv1, "rb").read() if os.path.exists(sv1) else scheda().encode()))
-    v1 = os.path.join(ASM, "training", "virtuale", "asmile_v1.json")
-    if os.path.exists(v1):
-        j = json.load(open(v1)); j.pop("stato", None)              # lo stato parla di firma/installazione: resta sul Mac
-        ops.append(CommitOperationAdd("v1/asmile_v1.json", json.dumps(j, ensure_ascii=False, indent=1).encode()))
+    for nome in ("asmile_v1.json", "asmile_v1_1.json"):            # 07/12: anche la 1.1 (sterzo per epoca)
+        v1 = os.path.join(ASM, "training", "virtuale", nome)
+        if os.path.exists(v1):
+            j = json.load(open(v1)); j.pop("stato", None)          # lo stato parla di firma/installazione: resta sul Mac
+            ops.append(CommitOperationAdd(f"v1/{nome}", json.dumps(j, ensure_ascii=False, indent=1).encode()))
     api.create_commit(REPO_M, operations=ops, commit_message=f"Asmile: modelli, codice e risultati ({time.strftime('%Y-%m-%d %H:%M')})")
     print(f"{REPO_M}: {len(ops)} file", flush=True)
     if a.solo_modello:
