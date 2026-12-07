@@ -26,6 +26,9 @@
 #include "logger02.h"
 #include "logger02_carica_logic.h"   /* L02_CARICO_*: carico per la carica vista da sveglio */
 #include "logger02_sleep_logic.h"
+#include "logger02_batt_logic.h"     /* 07/12: spegnimento a 3,2 V, non avvio sotto 3,3 V */
+#include "esp_ota_ops.h"
+#include "nvs.h"
 
 static const char *TAG = "imu";
 
@@ -51,6 +54,11 @@ static uint32_t s_campioni, s_errori;
 static adc_oneshot_unit_handle_t s_adc;
 static adc_cali_handle_t s_cali;
 static float s_batt = -1;
+/* 07/12 protezione batteria (Daniele: il BMS 1S non stacca sotto i 3 V): logger02_batt_logic.h */
+static l02_batt_t s_bl;
+static volatile bool s_per_sempre;               /* sonno senza nessun risveglio: riparte solo con reset o riaccensione */
+static float s_batt_avvio_v = -1;
+static void batt_registro(void);
 static float s_batt_buf[5];                     /* 26/11: media mobile delle ultime 5 letture (1 al secondo) per il LED */
 static int s_batt_n, s_batt_i;
 static volatile int64_t s_ultimo_scarico;      /* ultimo BLOCCO davvero inviato (non /api/files) */
@@ -165,7 +173,9 @@ static void forza_sonno(void *arg)
     if (logger02_ruolo()->is_a) {
         gpio_set_direction(L02_PIN_WAKE, GPIO_MODE_OUTPUT);
         gpio_set_level(L02_PIN_WAKE, 0);
-        if (s_imu_armata) {
+        if (s_per_sempre) {
+            gpio_hold_en(L02_PIN_WAKE);                  /* 07/12 batteria: nessun risveglio, B tenuta a dormire */
+        } else if (s_imu_armata) {
             rtc_gpio_pulldown_en(L02_PIN_IMU_INT);
             esp_sleep_enable_ext1_wakeup_io(1ULL << L02_PIN_IMU_INT, ESP_EXT1_WAKEUP_ANY_HIGH);
         } else {
@@ -372,6 +382,15 @@ static void imu_task(void *arg)
             s_batt = leggi_batteria();
             if (s_batt > 0) { s_batt_buf[s_batt_i] = s_batt; s_batt_i = (s_batt_i + 1) % 5; if (s_batt_n < 5) s_batt_n++; }
             else s_batt_n = 0;                   /* non leggibile: il LED si spegne, non invento un colore */
+            l02_batt_esito_t be = l02_batt_campione(&s_bl, t, s_batt > 0 ? s_batt : NAN);
+            if (be == L02_BATT_SPEGNI) {
+                char m[96];
+                snprintf(m, sizeof(m), "batteria %.2f V (media %.2f) sotto %.2f V da %d s: mi spengo del tutto", s_batt, s_bl.media,
+                         L02_BATT_OFF_V, L02_BATT_OFF_S);
+                logger02_spegni_batteria(m, s_bl.media);        /* non ritorna */
+            } else if (be == L02_BATT_ASSENTE && s_campioni % (50 * 60) == 0) {
+                ESP_LOGW(TAG, "batteria non leggibile: protezione 3,2 V NON attiva");
+            }
             if (rete_ok()) s_rete_vista = t;
             int64_t us = s_ultimo_scarico > s_ultimo_inizio ? s_ultimo_scarico : s_ultimo_inizio;   /* 02/12: carica da sveglio */
             logger02_carica_desta(s_batt, (s_in_pausa ? 0 : L02_CARICO_REC) |
@@ -427,6 +446,7 @@ esp_err_t logger02_imu_start(void)
                      n < sizeof(s_passi) / sizeof(s_passi[0]) ? s_passi[n] : "?");
         s_passo_sonno = 0;
     }
+    batt_registro();                   /* 07/12: spenta/non avviata per batteria prima di questo avvio -> registro errori */
     w(0x6B, 0x00); w(0x6C, 0x00);      /* sveglia, tutti gli assi */
     w(0x1A, 0x03);                      /* DLPF 44 Hz */
     w(0x1B, 0x00); w(0x1C, 0x00);       /* ±250 °/s, ±2 g */
@@ -487,9 +507,11 @@ void logger02_imu_stato(char *json, size_t n)
     else snprintf(bv, sizeof(bv), "\"non collegata\"");
     snprintf(json, n, "{\"campioni\":%lu,\"errori\":%lu,\"acc_g\":[%.3f,%.3f,%.3f],\"gyro_dps\":[%.2f,%.2f,%.2f],"
              "\"fermo_s\":%lld,\"spegne_dopo_s\":%d,\"batteria_v\":%s,\"batt_media_v\":%.2f,\"led\":\"%s\","
-             "\"protezione_3v\":\"spenta (fermata da Daniele)\",\"calib_resta_s\":%d,\"ultima_carica\":\"%s\",\"in_carica\":\"%s\"}",
+             "\"protezione_3v\":\"%s\",\"batt_avvio_v\":%.2f,\"calib_resta_s\":%d,\"ultima_carica\":\"%s\",\"in_carica\":\"%s\"}",
              (unsigned long)s_campioni, (unsigned long)s_errori, s_ax, s_ay, s_az, s_gx, s_gy, s_gz,
-             (long long)fermo, FERMO_S, bv, logger02_batteria_media_v(), logger02_led_stato(), logger02_calib_resta_s(),
+             (long long)fermo, FERMO_S, bv, logger02_batteria_media_v(), logger02_led_stato(),
+             s_bl.n ? "attiva: spegne sotto 3,20 V, non avvia sotto 3,30 V" : "batteria non leggibile: NON attiva", s_batt_avvio_v,
+             logger02_calib_resta_s(),
              logger02_carica_json(), logger02_carica_desta_nome());
 }
 
@@ -558,7 +580,15 @@ void logger02_dormi(const char *motivo)
         gpio_hold_en(off[i].pin);
     }
 
-    if (a) {
+    if (a && s_per_sempre) {
+        PASSO(11);
+        w(0x6B, 0x40);                               /* 07/12 batteria: IMU in sleep, nessun risveglio dal movimento */
+        PASSO(12);
+        esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+        gpio_set_direction(L02_PIN_WAKE, GPIO_MODE_OUTPUT);
+        gpio_set_level(L02_PIN_WAKE, 0);
+        gpio_hold_en(L02_PIN_WAKE);                  /* la B resta addormentata */
+    } else if (a) {
         PASSO(11);
         if (!arma_imu()) {
             ESP_LOGW(TAG, "la bici si muove allo spegnimento: resto acceso");
@@ -580,6 +610,104 @@ void logger02_dormi(const char *motivo)
         }
     }
     PASSO(14);
+    logger02_cane_dormi();
+    esp_deep_sleep_start();
+}
+
+/* ---------------------------------------------------------------- 07/12 protezione batteria (Daniele: spegnersi del tutto) */
+/* Immagine OTA ancora da confermare: prima di un sonno senza risvegli la confermo, se no la guardia (3 min di rete) non arriva
+ * mai e al riavvio il bootloader tornerebbe SILENZIOSAMENTE a una versione senza protezione. */
+static void conferma_ota_se_pending(void)
+{
+    esp_ota_img_states_t st;
+    if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY) {
+        esp_ota_mark_app_valid_cancel_rollback();
+        ESP_LOGW(TAG, "firmware nuovo confermato prima dello spegnimento per batteria");
+    }
+}
+
+/* il motivo resta in NVS (lo spegnimento chiude la SD prima che il registro errori venga riletto): al prossimo avvio
+ * logger02_batt_registro() lo scrive nel registro errori. tipo 1 = spenta da accesa, 2 = non avviata */
+static void batt_nvs_salva(uint8_t tipo, float media)
+{
+    nvs_handle_t h;
+    if (nvs_open("batt", NVS_READWRITE, &h) != ESP_OK) return;
+    uint32_t n = 0;
+    nvs_get_u32(h, "n", &n);
+    nvs_set_u32(h, "n", n + 1);
+    nvs_set_u8(h, "tipo", tipo);
+    nvs_set_u16(h, "mv", (uint16_t)(media > 0 ? media * 1000 : 0));
+    nvs_commit(h);
+    nvs_close(h);
+}
+
+static void batt_registro(void)
+{
+    nvs_handle_t h;
+    if (nvs_open("batt", NVS_READWRITE, &h) != ESP_OK) return;
+    uint8_t tipo = 0; uint16_t mv = 0; uint32_t n = 0;
+    if (nvs_get_u8(h, "tipo", &tipo) == ESP_OK && tipo) {
+        nvs_get_u16(h, "mv", &mv); nvs_get_u32(h, "n", &n);
+        ESP_LOGE(TAG, "prima di questo avvio: %s per batteria a %.2f V (soglia %.2f V, volta n.%lu)",
+                 tipo == 1 ? "SPENTA" : "NON AVVIATA", mv / 1000.0f, tipo == 1 ? L02_BATT_OFF_V : L02_BATT_START_V, (unsigned long)n);
+        nvs_set_u8(h, "tipo", 0);
+        nvs_commit(h);
+    }
+    nvs_close(h);
+}
+
+/* da accesa (task IMU, A): chiude tutto, B a dormire, LED a massa, deep sleep SENZA risvegli */
+void logger02_spegni_batteria(const char *motivo, float media_v)
+{
+    ESP_LOGE(TAG, "SPEGNIMENTO BATTERIA: %s", motivo);
+    batt_nvs_salva(1, media_v);
+    conferma_ota_se_pending();
+    s_per_sempre = true;
+    logger02_dormi(motivo);                          /* non ritorna */
+}
+
+/* all'avvio (solo A, in app_main prima di camere, wifi, saluto, registrazione): media di 6 letture in 3 s sotto 3,3 V =
+ * non avvio niente: WAKE basso (la B dorme), LED a massa, periferiche spente, deep sleep senza risvegli.
+ * Batteria non leggibile = avvio normale + avviso. */
+void logger02_batt_avvio(void)
+{
+    if (!logger02_ruolo()->is_a) return;
+    batt_adc_init();
+    float v[6];
+    for (int i = 0; i < 6; i++) {
+        v[i] = leggi_batteria();
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+    float media;
+    bool ok = l02_batt_avvio_ok(v, 6, &media);
+    if (media < 0) {
+        ESP_LOGW(TAG, "batteria non leggibile all'avvio: protezione 3,2 V NON attiva, avvio normale");
+        return;
+    }
+    if (ok) {
+        s_batt_avvio_v = media;
+        ESP_LOGI(TAG, "batteria all'avvio %.2f V (non avvio sotto %.2f V)", media, L02_BATT_START_V);
+        return;
+    }
+    ESP_LOGE(TAG, "batteria %.2f V sotto %.2f V all'avvio: non avvio, mi spengo del tutto", media, L02_BATT_START_V);
+    batt_nvs_salva(2, media);
+    conferma_ota_se_pending();
+    logger02_led_tieni_spento();                     /* LED a massa e tenuti: niente rosso a scheda spenta */
+    gpio_hold_dis(L02_PIN_WAKE);
+    gpio_set_direction(L02_PIN_WAKE, GPIO_MODE_OUTPUT);
+    gpio_set_level(L02_PIN_WAKE, 0);                 /* B: WAKE basso >3 s la fa dormire (wake_task) */
+    vTaskDelay(pdMS_TO_TICKS(4000));
+    gpio_hold_en(L02_PIN_WAKE);
+    const struct { int pin, livello; } off[] = {
+        {L02_PIN_C6_EN, 0}, {L02_PIN_SD_PWR, 1}, {L02_PIN_ETH_RST, 0}, {L02_PIN_PA, 0},
+    };
+    for (size_t i = 0; i < sizeof(off) / sizeof(off[0]); i++) {
+        gpio_hold_dis(off[i].pin);
+        gpio_set_direction(off[i].pin, GPIO_MODE_OUTPUT);
+        gpio_set_level(off[i].pin, off[i].livello);
+        gpio_hold_en(off[i].pin);
+    }
+    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
     logger02_cane_dormi();
     esp_deep_sleep_start();
 }

@@ -5,7 +5,8 @@
  *    3,1 - 3,3 V  rosso      da ricaricare
  *  - Tensione = quella VERA (tarata in logger02_imu.c, 1,025 * lettura + 0,01) e mediata (media mobile di 5 letture,
  *    una al secondo): un picco di carico non fa cambiare colore.
- *  - Sopra 4,2 V (in carica) = verde. Sotto 3,1 V da accesa (fino allo spegnimento a 3,0 V, batt_logic) = rosso.
+ *  - Sopra 4,2 V (in carica) = verde. 07/12 (Daniele: «i led si devono spegnere e si accendono quando il voltaggio e'
+ *    superiore»): sotto L02_LED_SPENTO_V (= spegnimento della scheda, batt_logic) il LED e' SPENTO, rosso solo 3,2-3,3 V.
  *  - Isteresi L02_LED_ISTERESI_V sui confini: a 3,30-3,31 V col carico che va e viene il colore non sfarfalla.
  *  - Batteria non leggibile = LED spento (non invento un colore: "non so" e' spento).
  *  - Respiro: curva exp(-cos) (quella delle luci di riposo dei portatili): parte da buio, sale piano, pieno a meta', scende.
@@ -18,6 +19,7 @@
 #define L02_LED_VERDE_V      3.6f
 #define L02_LED_ARANCIO_V    3.3f
 #define L02_LED_ISTERESI_V   0.03f
+#define L02_LED_SPENTO_V     3.2f     /* 07/12: sotto, LED spento (la scheda si spegne a 3,2 V, logger02_batt_logic.h) */
 #define L02_LED_RESPIRO_MS   5000u    /* 01/12 Daniele: piu' corto, 2,5 s dentro + 2,5 s fuori (era 8 s) */
 #define L02_LED_MAX          0.60f    /* luminosita' massima (0-1): basta da vedere, non abbaglia, consuma poco */
 
@@ -36,7 +38,7 @@ static inline l02_led_colore_t l02_led_fascia(float v)
 /* colore da tenere: prima = colore di adesso, v = tensione vera media (< 0,5 V o NaN = non leggibile) */
 static inline l02_led_colore_t l02_led_colore(l02_led_colore_t prima, float v)
 {
-    if (isnan(v) || v < 0.5f) return L02_LED_SPENTO;
+    if (isnan(v) || v < L02_LED_SPENTO_V) return L02_LED_SPENTO;   /* non leggibile o sotto la soglia di spegnimento */
     l02_led_colore_t nuovo = l02_led_fascia(v);
     if (prima == L02_LED_SPENTO || nuovo == prima) return nuovo;
     float lo = prima == L02_LED_VERDE ? L02_LED_VERDE_V : prima == L02_LED_ARANCIO ? L02_LED_ARANCIO_V : -1e9f;
