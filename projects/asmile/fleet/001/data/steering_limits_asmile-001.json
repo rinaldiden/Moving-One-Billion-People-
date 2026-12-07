@@ -1,20 +1,20 @@
 {
   "_comment": "Sterzo asmile-001 dopo RIMONTAGGIO encoder (04/12). Centro rifatto da Daniele il 2026-12-07 col manubrio dritto = valore letto in quel momento. FINECORSA DA RIFARE: i vecchi (sx 2028, dx 6168, centro 4112 del 13/11) non valgono piu. Prima di azionare lo sterzo rifare dx max e sx max. Backup: .pre_centro_20261207",
   "unit": "asmile-001",
-  "date": "2026-12-07T12:32:03",
+  "date": "2026-12-07T12:34:51",
   "encoder_file": "/tmp/encoder_steer",
   "encoder_bits": 14,
   "encoder_steps_per_rev": 16384,
   "deg_per_step": 0.02197,
   "encoder_center_raw": 2440,
-  "stato": "SOLO CENTRO (Daniele 2026-12-07): finecorsa dx/sx DA RIFARE, sterzo non azionabile",
-  "encoder_dx_max_raw": null,
-  "delta_dx_steps": null,
-  "delta_dx_deg": null,
-  "encoder_sx_max_raw": null,
-  "delta_sx_steps": null,
-  "delta_sx_deg": null,
-  "encoder_pos_increases_to": "DX (destra)",
+  "stato": "COMPLETO: centro + dx max + sx max (Daniele 2026-12-07), verso INVERTITO (sale verso SX)",
+  "encoder_dx_max_raw": 344,
+  "delta_dx_steps": -2096,
+  "delta_dx_deg": -46.05,
+  "encoder_sx_max_raw": 4520,
+  "delta_sx_steps": 2080,
+  "delta_sx_deg": 45.7,
+  "encoder_pos_increases_to": "SX (sinistra)",
   "center_repeatability_steps": 20,
   "center_repeatability_deg": 0.44,
   "centro_letture": [
@@ -26,5 +26,14 @@
     "sx": 2028,
     "dx": 6168,
     "data": "2026-11-13"
-  }
+  },
+  "dx_letture": [
+    340,
+    344
+  ],
+  "sx_letture": [
+    4520,
+    4520
+  ],
+  "verso_invertito_dal": "2026-12-07 (rimontaggio encoder 04/12): prima saliva verso DX"
 }

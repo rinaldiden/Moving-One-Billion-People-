@@ -1,6 +1,6 @@
 {
   "unita": "asmile-001",
-  "zeri_da_rifare": true,
+  "zeri_da_rifare": false,
   "motivo": "Daniele 04/12/2026: encoder sterzo smontato. La prossima volta, prima di azionare il servo sterzo, si rimettono gli zeri dell'encoder: centro, dx max e sx max, che danno i limiti software di #001.",
   "zeri_vecchi_non_validi": {
     "centro": 4112,
@@ -16,8 +16,9 @@
     ],
     "data": "2026-12-07",
     "chi": "Daniele, manubrio dritto",
-    "dx_max": null,
-    "sx_max": null
+    "dx_max": 344,
+    "sx_max": 4520,
+    "verso": "sale verso SX (invertito rispetto al 13/11)"
   },
   "nota": "Solo promemoria: nessuno script viene bloccato (Daniele 04/12: 'non fermare nulla'). Nuovi zeri da scrivere in zeri_nuovi; poi aggiornare chi usa il centro 4112.",
   "da_misurare": {
@@ -26,5 +27,5 @@
     "sx_max": null,
     "perche": "limiti software dello sterzo di #001 (Daniele 04/12)"
   },
-  "stato": "centro fatto 07/12 (2440); dx max e sx max DA RIFARE prima di azionare lo sterzo"
+  "stato": "zeri rifatti 07/12: centro 2440, dx 344 (-46,0 gradi), sx 4520 (+45,7 gradi); VERSO INVERTITO. Dati fino al 04/12: centro 4112, sale verso DX"
 }
