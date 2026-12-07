@@ -38,7 +38,9 @@ def main():
         h = L[0]; fot = [x for x in L if x["tipo"] == "fotogramma"]
         R0 = np.load(os.path.join(RUN, f"ricca_{sess}.npz")); CL, ZZ = R0["classi"], R0["Z"].astype(np.float32)
         reg = RegFinto()
-        O = AV.AsmileV1Ombra(reg, float(R0["f"]), float(R0["cx"]), float(R0["cy"]), os.path.join(rad, h["montaggio"]))
+        from corridoio_due_letture import carica_calib                # 07/12: calib sterzo dell'EPOCA del giro (verso invertito dal 04/12)
+        cal = carica_calib("asmile-001", file_sensori=os.path.join(SEN, h["sensori"].split("+")[0]))
+        O = AV.AsmileV1Ombra(reg, float(R0["f"]), float(R0["cx"]), float(R0["cy"]), os.path.join(rad, h["montaggio"]), calib=cal)
         assert O.attiva, reg.righe
         righe = []
         for fn in h["sensori"].split("+"):
@@ -70,9 +72,10 @@ def main():
                  fotogrammi_ferma=sum(1 for q in reg.righe if q["cosa"] == "asmile_v1" and q["ferma"]),
                  comanda_sempre_false=all(q.get("comanda") is False for q in reg.righe if q["cosa"] == "asmile_v1"),
                  secondi=round(time.time() - t0, 1), azioni=dict(collections.Counter(az)))
+        d["epoca_sterzo"] = cal.get("epoca")
         ris["sessioni"][sess] = d
         print(sess, json.dumps(d, ensure_ascii=False), flush=True)
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "risultati_banco_v1_ombra.json") if rad == a.dati else None
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "risultati_banco_v1_ombra.json" if a.tag == "v1" else f"risultati_banco_{a.tag}_ombra.json") if rad == a.dati else None
     if out:
         json.dump(ris, open(out, "w"), indent=1, ensure_ascii=False); print("->", out)
     else:

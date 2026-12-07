@@ -94,7 +94,8 @@ def corridoio_arancione(testa, fot):
     par = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"].items()})
     par = linea_tesla(par)                                  # tabella in gradi + dritto vero dall'epoca (07/12)
     D = PC.prepara(PC.carica(os.path.join(ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", testa["sensori"])))
-    c = CorridoioDueLetture(D["cal"], params=par)           # calib sterzo dell'epoca del giro; X = np.full((len(fot), len(ZG)), np.nan); j = 0
+    c = CorridoioDueLetture(D["cal"], params=par)           # calib sterzo dell'epoca del giro
+    X = np.full((len(fot), len(ZG)), np.nan); j = 0
     for n, r in enumerate(fot):
         tf_ = r["t_ms"] / 1000.0
         while j < len(D["t"]) and D["t"][j] <= tf_:

@@ -28,14 +28,16 @@ for _p in (QUI, os.path.join(ASM, "training", "traiettoria"), os.path.join(ASM, 
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-VERSIONE = "1.0"
+VERSIONE = "1.1"           # 07/12: sterzo per epoca (sterzo_calib), stesso comportamento della 1.0 sui giri vecchi
 MAX_ERRORI = 20
 PASSO_S = 0.19          # la v1 e' tarata a 5 Hz (conferme "2 su 3", "3 su 5", n_centro >= 3 sono in fotogrammi): a bordo la guida
                         # gira a 15 Hz, qui si prende un fotogramma ogni >= 0,19 s
 
 
 class AsmileV1Ombra:
-    def __init__(self, reg, f, cx, cy, montaggio_path, unita="asmile-001"):
+    def __init__(self, reg, f, cx, cy, montaggio_path, unita="asmile-001", calib=None):
+        """calib: calib sterzo (formato steering_limits). None = a bordo, ULTIMA epoca. Al banco su un giro registrato: la calib
+        dell'epoca del giro (corridoio_due_letture.carica_calib(file_sensori=...)), come il rigioco del Mac."""
         self.reg, self.errori, self.attiva, self.lock = reg, 0, True, threading.Lock()
         try:
             import json
@@ -47,7 +49,7 @@ class AsmileV1Ombra:
             par = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"].items()})
             par = linea_tesla(par)                      # tabella in gradi + dritto vero dall'epoca (07/12)
             self.AN, self.CC, self.FA = AN, CC, FA
-            self.cor = CorridoioDueLetture(carica_calib(unita), params=par)   # a bordo: ULTIMA epoca sterzo (verso dal 07/12 invertito)
+            self.cor = CorridoioDueLetture(calib if calib is not None else carica_calib(unita), params=par)   # a bordo: ULTIMA epoca sterzo (verso dal 07/12 invertito)
             self.ferma = FA.BiciFerma()
             self.catena = AN.CatenaV1(float(f), float(cx), float(cy), montaggio_path)
             self.mob = FA.ids_mobili(os.path.join(ASM, "training", "segmentation", "modello_pi", "classi_pi.json"))
