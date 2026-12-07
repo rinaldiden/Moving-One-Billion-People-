@@ -38,6 +38,14 @@
 #define L02_CARICA_MAX_S        36000u
 #define L02_CARICA_ROSSO_V      3.80f
 #define L02_CARICA_ARANCIO_V    4.10f
+/* 07/12 (Daniele: LED rosso lampeggiante "non e' in carica. e' staccato da un pezzo"): entrata falsa da sveglio (finito un
+ * carico che i bit non vedono, es. cancellazioni dal Mac -> la cella risale da sola) e lo stacco guarda solo un CALO, che a
+ * cavo assente non arriva mai -> fino a 10 h di LED. Prova: col caricatore la tensione SALE (07/12: 1,6-2,2 mV/min a
+ * 3,5-3,65 V), senza resta ferma dopo l'assestamento. Fra 5 e 20 min dall'entrata deve salire di almeno 10 mV, se no
+ * si torna a dormire. Vicino alla piena (sopra 4,10 V) decide la logica della piena. */
+#define L02_CARICA_VERIFICA_DA_S   300u
+#define L02_CARICA_VERIFICA_A_S    1200u
+#define L02_CARICA_VERIFICA_V      0.010f
 #define L02_CARICA_BLOCCO       10       /* letture (1 al secondo) per blocco */
 #define L02_CARICA_FINESTRA     6        /* blocchi = 60 s per lo stacco */
 
@@ -77,13 +85,14 @@ typedef struct {
     float m[L02_CARICA_FINESTRA]; int nm, im;   /* ultimi blocchi */
     float ultimo;                               /* media dell'ultimo blocco (per il colore), < 0 = ancora nessuno */
     float picco;
+    float v_verifica;                           /* media del primo blocco dopo L02_CARICA_VERIFICA_DA_S, < 0 = non ancora */
     uint32_t t_s, alta_da_s, piena_da_s;        /* alta_da/piena_da: 0 = non ancora (t_s parte da 1) */
 } l02_carica_sveglia_t;
 
 static inline void l02_carica_sveglia_azzera(l02_carica_sveglia_t *c)
 {
     c->stato = L02_CARICA_IN_CARICA; c->somma = 0; c->n = 0; c->nm = 0; c->im = 0; c->ultimo = -1; c->picco = 0;
-    c->t_s = 0; c->alta_da_s = 0; c->piena_da_s = 0;
+    c->v_verifica = -1; c->t_s = 0; c->alta_da_s = 0; c->piena_da_s = 0;
 }
 
 static inline l02_carica_esito_t l02_carica_sveglia(l02_carica_sveglia_t *c, float v)
@@ -102,6 +111,10 @@ static inline l02_carica_esito_t l02_carica_sveglia(l02_carica_sveglia_t *c, flo
     if (c->nm < L02_CARICA_FINESTRA) c->nm++;
     c->ultimo = b;
     if (mx > 0 && b <= mx - L02_CARICA_STACCO_V) return L02_CARICA_DORMI_STACCATA;
+    if (c->v_verifica < 0 && c->t_s >= L02_CARICA_VERIFICA_DA_S) c->v_verifica = b;
+    if (c->stato == L02_CARICA_IN_CARICA && c->v_verifica > 0 && c->v_verifica < L02_CARICA_ARANCIO_V
+        && c->t_s >= L02_CARICA_VERIFICA_A_S && b < c->v_verifica + L02_CARICA_VERIFICA_V)
+        return L02_CARICA_DORMI_STACCATA;                               /* non sale: nessun caricatore */
     if (b > c->picco) c->picco = b;
     if (c->stato == L02_CARICA_IN_CARICA) {
         if (b >= L02_CARICA_ALTA_V) { if (!c->alta_da_s) c->alta_da_s = c->t_s; }
