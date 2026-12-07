@@ -198,6 +198,25 @@ def _copre(f, sess, left):
     return lo is not None and lo <= t0 + 5000 and hi >= t0 + 0.5 * (t1 - t0)
 
 
+def metadata_da_bordo(sess, left):
+    """07/12: le camere di Asmile non scrivono metadata.json (gia' visto il 03/12) -> senza, l'aggancio video-sensori fallisce e il
+    maestro fa solo la segmentazione. Se manca lo ricostruisce dalla riga {"cosa":"sessione"} del registro di bordo di QUESTA
+    sessione (stesso orologio t_ms dei fotogrammi): scarto = t_wall - t_ms_reg/1000. L'aggancio poi lo verifica coi sensori."""
+    sd = os.path.join(os.path.dirname(left), sess)
+    md = os.path.join(sd, "metadata.json")
+    if os.path.exists(md) or not os.path.isdir(sd):
+        return
+    for f in sorted(glob.glob(os.path.join(BORDO, "asmile_*.jsonl"))):
+        for r in _righe(f, 50):
+            if r.get("cosa") == "sessione" and r.get("sessione") == sess and "t_wall" in r and "t_ms_reg" in r:
+                with open(md, "w") as fh:
+                    json.dump({"clock_map_start": {"wall_minus_boottime_s": round(r["t_wall"] - r["t_ms_reg"] / 1000, 3)},
+                               "ricostruito": "maestro_auto: Asmile camere non scrive metadata.json; scarto dal registro di Asmile "
+                               + os.path.basename(f)}, fh, indent=1)
+                log(f"  metadata.json ricostruito dal registro di bordo {os.path.basename(f)}")
+                return
+
+
 def registro_bordo(sess, left):
     """04/12: il registro di bordo di Asmile di QUESTA sessione: la riga {"cosa":"sessione","sessione":sess} che Asmile scrive
     all'avvio (prime righe del file), o in ripiego lo stesso avvio e gli stessi t_ms (_copre). Ritorna (file, tag versione
@@ -282,6 +301,7 @@ def lavora(m, prova):
     # ma eliminare direttamente. ed elaborare solo quelli buoni" -> filtro_fermi.py PRIMA di tutto (fotogrammi chiave, ~20 s)
     tratti_json = None
     if not prova:
+        metadata_da_bordo(sess, left)                   # 07/12: prima del filtro fermi e dell'aggancio, che lo usano entrambi
         # 04/12: il filtro usa numpy -> gira nel venv (questo processo e' il python di sistema: importarlo qui faceva fallire
         # TUTTE le sessioni con "No module named numpy" e svuotava la coda)
         fj = os.path.join(os.path.dirname(left), sess, f"{sess}.ferma.json")

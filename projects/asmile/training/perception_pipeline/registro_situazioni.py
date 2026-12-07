@@ -173,7 +173,10 @@ def prove_e_risposte():
         n = r.get("frenata")
         if n is None:
             continue
-        k = (r["sessione"], int(n))
+        try:
+            k = (r["sessione"], int(n))
+        except (TypeError, ValueError):
+            continue                       # 06/12: frenate per tempo "mm:ss.d" (stage frenate_perse_v4), non per numero: qui non si abbinano
         if r.get("uso") == "solo_freno_come" or r.get("motivo") == "frenata_di_prova":
             prove.add(k); risp.pop(k, None)
             continue

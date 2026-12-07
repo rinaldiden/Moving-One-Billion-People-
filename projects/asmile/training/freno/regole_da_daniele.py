@@ -62,6 +62,7 @@ def sensori(nomi):
     for k in ("t", "cum", "gz", "st"):
         D[k] = D[k][o]
     D["s"] = np.abs(np.concatenate([[0], np.cumsum(np.abs(np.diff(D["cum"])))])) * PC.MPC
+    D["cal"] = parti[0]["cal"]                         # epoca sterzo del giro (dal 07/12 PC.prepara la vuole: stesso avvio = stessa epoca)
     D = PC.prepara(D)
     D["vl"] = PC.vel(D["t"], D["s"], 0.5)              # velocita' liscia (0,5 s) per i profili
     _cache[nomi] = D
