@@ -39,7 +39,7 @@ RTC_NOINIT_ATTR static uint32_t s_sveglie;   /* CANE_MAGIC<<16 | risvegli a temp
 static uint32_t s_dove_prima, s_sveglie_prima;
 static volatile bool s_nutri;
 static const char *TAG = "cane";
-static const char *const s_nomi[] = {"?", "avvio", "verso il sonno", "deep sleep", "modo carica", "sveglio"};
+static const char *const s_nomi[] = {"?", "avvio", "verso il sonno", "deep sleep", "modo carica", "sveglio", "controllo batteria"};
 
 /* 03/12, Daniele: «devi sapere il motivo per cui non si e' svegliata quando stava dormendo». Il reset da bottone cancella la
  * RTC (02/12: nessuna traccia), la flash no. Poche scritture a ogni sveglia, niente nel sonno. Al primo avvio dopo, la riga
@@ -107,6 +107,18 @@ void logger02_cane_sveglia_a_tempo(void)
 void logger02_cane_carica(void)
 {
     arma(CANE_CARICA_S, 4);
+}
+
+/* 07/12: risveglio a tempo da spenta per batteria (logger02_batt_risveglio): 10 s per leggere la batteria e decidere, se si
+ * pianta riavvio. Nessuna scrittura in flash qui (la traccia NVS la fa solo l'avvio vero). */
+void logger02_cane_controllo_batt(void)
+{
+    arma(10, 6);
+}
+
+void logger02_cane_spegni_batt(void)
+{
+    spegni();
 }
 
 static void cane_task(void *arg)

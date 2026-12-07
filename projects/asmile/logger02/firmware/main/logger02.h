@@ -111,7 +111,11 @@ void logger02_crash_precedente(void);        /* 27/11: riassunto del core dump n
 bool logger02_in_chiusura(void);             /* 27/11: dormi/riavvio partito: niente piu' accessi alla SD */
 bool logger02_guardia_sonno_scattata(void);  /* 27/11: l'ultimo sonno l'ha forzato la guardia (una volta sola) */
 void logger02_spegni_batteria(const char *motivo, float media_v);   /* 07/12: A sotto 3,2 V, deep sleep senza risvegli */
-void logger02_batt_avvio(void);              /* 07/12: A all'avvio, sotto 3,3 V non avvia e si spegne del tutto */
+void logger02_batt_avvio(void);
+void logger02_batt_risveglio(void);          /* 07/12: PRIMA di tutto in app_main: spenta per batteria, ricontrollo a tempo */
+void logger02_carica_disarma(void);          /* 07/12: niente modo carica sul risveglio a tempo della batteria */
+void logger02_cane_controllo_batt(void);
+void logger02_cane_spegni_batt(void);              /* 07/12: A all'avvio, sotto 3,3 V non avvia e si spegne del tutto */
 void logger02_dormi(const char *motivo);      /* chiude tutto e va in deep sleep (A sveglia con IMU, B con WAKE) */
 void logger02_scarico_inizio(void);           /* 24/11: trasferimento aperto (/dl, proxy /b): contatore >0 = mai dormire */
 void logger02_scarico_fine(void);             /* da chiamare SEMPRE in uscita, anche in errore */
