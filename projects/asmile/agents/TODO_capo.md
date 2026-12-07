@@ -1,5 +1,10 @@
 # TODO del capo — agenti fermati e passi successivi
 
+## 2026-12-07 — AUTOCALIBRAZIONE A BORDO da promuovere (Daniele: "segnalo nel repo e poi lo passerà il capo con i suoi")
+- Proposta e prove sul giro logger02 20261207_152309: `agents/rapporti/autocalib_bordo_20261207.md`.
+- Verde: scarto verticale (dy) misurato e corretto sul giro. Da chiudere: scala sui soli pixel strada, convergenza (yaw) dai tratti dritti/ruota.
+- Far passare da asmile-calib -> asmile-calib-critico prima di metterla su Pi/logger.
+
 ## DOPO il deploy in ombra (e poi sbloccato per la guida) — Daniele 06/12
 - MAESTRO IN AUTONOMIA: con tutte le correzioni e gli insegnamenti di Daniele sulle guide (correzioni_daniele_*, REGOLE_DANIELE_dal_maestro,
   regole_da_daniele.json, decisioni_daniele.jsonl), il maestro fa da solo i prossimi passi: elabora ogni video nuovo, rigioca Asmile

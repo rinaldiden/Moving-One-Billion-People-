@@ -62,6 +62,10 @@ for pref in "" "/b"; do                         # A prima: se qualcosa va storto
     atteso=$(python3 -c "
 import sys;d=open('$BIN','rb').read()[0x20:0x120];g=lambda a,b:d[a:b].split(b'\\0')[0].decode()
 print(g(0x10,0x30),g(0x60,0x70),g(0x50,0x60))")
+    # 07/12: dopo il riavvio dell'OTA il "resta sveglio" (/calib) si perde; da fermo dorme a 2 min, prima della conferma a
+    # ~3 min -> al risveglio il bootloader torna indietro (batt32e 15:19). Lo tengo sveglio per tutta la guardia.
+    ( while :; do curl -s -m 5 -X POST "http://$A/calib?min=5" >/dev/null; sleep 20; done ) &
+    SVEGLIA=$!; trap 'kill $SVEGLIA 2>/dev/null' EXIT
     ok=""
     for tentativo in 1 2 3; do
         r=$(curl -s -m 150 -X POST --data-binary @"$BIN" "http://$A$pref/ota")
@@ -79,6 +83,7 @@ print(g(0x10,0x30),g(0x60,0x70),g(0x50,0x60))")
             scrivi_log "$nome" "$prima" "$dopo" "TORNATO INDIETRO ($GIT)"; exit 1
         fi
     done
+    kill $SVEGLIA 2>/dev/null; curl -s -m 5 -X POST "http://$A/calib?min=0" >/dev/null
     if [ -n "$ok" ]; then scrivi_log "$nome" "$prima" "$dopo" "ok ($GIT)"; echo "$nome: $prima -> $dopo"
     else scrivi_log "$nome" "$prima" "-" "FALLITO ($GIT)"; echo "$nome: aggiornamento NON riuscito, mi fermo"; exit 1; fi
 done

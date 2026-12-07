@@ -5,7 +5,7 @@ piano strada, ne tiene lo storico e avvisa Daniele se cambiano (Daniele 27/11: �
 Perché: il dy cambia fra giorni (−2,3…+1,7 px) e scivola ~1 px dentro un giro. Per Daniele è il coperchio del case
 chiuso ogni volta in modo diverso con le viti (la plastica tira le camere). Col case definitivo dovrebbe smettere.
 
-- Calibrazione: logger/depth/calib_logger02.CANDIDATO_v7_20261126.json (rettifica), altezza misurata 0,825 m.
+- Calibrazione: logger/depth/calib_logger02.CANDIDATO_v7_20261126.json (rettifica), altezza misurata 0,712 m (metro di Daniele 05/12; era 0,825 il 27/11).
 - Coppie A/B: stesso t_a_us (orologio della A) entro 1 ms, come logger02/accoppia_stereo.py.
 - Decodifica IN SEQUENZA, mai seek sul .h264 grezzo (il critico ha visto fotogrammi duplicati col seek).
 - Un campione ogni PASSO_S secondi; scarto i tratti bui (luminosità media < LUMA_BUIO) e fermi (fotogramma uguale
@@ -13,7 +13,7 @@ chiuso ogni volta in modo diverso con le viti (la plastica tira le camere). Col 
 - dy: SIFT sui rettificati, rapporto 0,75, |dy| < 8 e disparità 0-400 px; dy = y(B) − y(A).
 - Altezza: SGBM nella fascia bassa + piano RANSAC (stessa logica di logger/depth/calib_rock/logger02_v2/h1_height.py).
 Avvisi (avvisa.py info): dy mediano spostato > 1 px dalla sessione valida precedente, deriva nel giro > 1 px,
-altezza a più di 3 cm da 0,825 m.
+altezza a più di 3 cm da 0,712 m.
 
 Uso:
   python3 logger02/monitor_calib.py 20261126_162843 20261126_162938     # sessione A, sessione B
@@ -25,10 +25,11 @@ import numpy as np, cv2
 
 ASMILE = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIR = os.path.join(ASMILE, "asmile-loggers", "logger02")
-CALIB = os.path.join(ASMILE, "logger", "depth", "calib_logger02.CANDIDATO_v7_20261126.json")
+sys.path.insert(0, os.path.join(ASMILE, "logger", "depth"))
+from registro_calib import calib_per_sessione, sessione_di_calibrazione   # noqa: E402  Daniele 05/12: calib per data
 STORICO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "storico_calib.csv")
 AVVISA = os.path.join(ASMILE, "agents", "avvisa.py")
-H_VERA = 0.825            # metro di Daniele 27/11
+H_VERA = 0.712            # metro di Daniele 05/12 (27/11 era 0,825); per sessione: altezza_camere_m del registro (h_vera)
 PASSO_S = 10              # un campione ogni 10 s di giro
 FINESTRA_S = 120          # deriva: mediana per finestre di 2 minuti
 LUMA_BUIO = 45
@@ -39,8 +40,17 @@ CAMPI = ["sessione_a", "sessione_b", "ora", "durata_min", "coppie", "dy_mediano"
          "deriva_px", "dy_zone", "altezza_m", "altezza_n", "luce", "esito", "nota"]
 
 
-def rettifica():
-    c = json.load(open(CALIB)); sz = tuple(c["size"])
+def h_vera(sess):
+    """altezza camere misurata col metro per il periodo della sessione (registro_calib.json); None se mai misurata"""
+    p, v = calib_per_sessione("logger02", sess)
+    return float(v["altezza_camere_m"]) if p and "altezza_camere_m" in v else None
+
+
+def rettifica(sess):
+    p, v = calib_per_sessione("logger02", sess)        # la calibrazione valida quando la sessione e' stata girata
+    if p is None:
+        raise ValueError(v)
+    c = json.load(open(p)); sz = tuple(c["size"])
     K1, K2, d1, d2 = (np.array(c[k]) for k in ("K_left", "K_right", "dist_left", "dist_right"))
     R, T = np.array(c["R"]), np.array(c["T"]).reshape(3, 1)
     r = cv2.stereoRectify(K1, d1, K2, d2, sz, R, T, flags=cv2.CALIB_ZERO_DISPARITY, alpha=0)
@@ -157,7 +167,7 @@ def altezza(ra, rb, S, sg, rng):
 
 
 def misura_sessione(sa, sb):
-    S = rettifica()
+    S = rettifica(sa)
     C = coppie(sa, sb)
     riga = dict(sessione_a=sa, sessione_b=sb, ora=time.strftime("%Y-%m-%dT%H:%M:%S"), coppie=0, esito="", nota="")
     if not C:
@@ -240,12 +250,13 @@ def avvisi(riga, prec):
     if riga.get("deriva_px") not in ("", None) and float(riga["deriva_px"]) > SOGLIA_DERIVA:
         msg.append(f"durante il giro le camere si sono mosse di {float(riga['deriva_px']):.1f} pixel")
     out = [f"logger02, {ora}: " + "; ".join(msg) + ". Forse il coperchio del case è chiuso diverso."] if msg else []
-    # altezza: serve un numero di stime decente; uno scarto FISSO da 82,5 è più probabilmente la scala della calibrazione
+    # altezza: serve un numero di stime decente; uno scarto FISSO dall'altezza misurata è più probabilmente la scala della calibrazione
     # (d0 ancora provvisorio) che il montaggio: lo dico così, senza dare la colpa al case
-    if (riga.get("altezza_m") not in ("", None) and int(riga.get("altezza_n") or 0) >= 10
-            and abs(float(riga["altezza_m"]) - H_VERA) > SOGLIA_H):
+    hv = h_vera(riga["sessione_a"])
+    if (hv and riga.get("altezza_m") not in ("", None) and int(riga.get("altezza_n") or 0) >= 10
+            and abs(float(riga["altezza_m"]) - hv) > SOGLIA_H):
         out.append(f"logger02, {ora}: dalla strada le camere risultano a {float(riga['altezza_m']) * 100:.0f} cm invece "
-                   f"di 82,5: o il logger è montato più alto/basso, o la scala della calibrazione non è ancora giusta.")
+                   f"di {hv * 100:.1f}: o il logger è montato più alto/basso, o la scala della calibrazione non è ancora giusta.")
     return out
 
 
@@ -273,8 +284,8 @@ def coppie_sessioni():
                 span[(lato, s)] = (min(a.min() for a in t), max(a.max() for a in t))
     adesso = time.time(); out = []
     for (lato, sa), (a0, a1) in span.items():
-        if lato != "A" or sa < AUTO_DA:
-            continue
+        if lato != "A" or sa < AUTO_DA or sessione_di_calibrazione("logger02", sa):
+            continue                                   # Daniele 05/12: il tabellone e' calibrazione, non un giro
         best, bo = None, 0
         for (lb, sb), (b0, b1) in span.items():
             if lb == "B" and -60 <= secondi(sb) - secondi(sa) <= 300:

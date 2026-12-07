@@ -67,6 +67,9 @@ UNITS = {
                        hw="Inno-Maker CAM-MIPIOV9281V2, 2 moduli separati, rpicam --sync"),
     "asmile-logger001": dict(mode="sbs", order="LR", flip180=False, f0=930.0,   # f0: solo avvio del fit (nota di progetto, da confermare)
                              hw="Arducam Camarray OV9281 SBS 2560x800, 1 CSI"),
+    # 06/12: viste solo da logger02/calib_rileva_ab.py (video A e B originali, accoppiati per frame + t_a_us)
+    "logger02": dict(mode="sbs", order="LR", flip180=False, f0=1113.0,   # f0 = focale del tabellone 27/11, solo avvio
+                     hw="Inno-Maker OV9281 x2 su 2 ESP32-P4 (A=sinistra, B=destra), 1280x800 H.264, case definitivo"),
 }
 
 # tabellone di default: A2 (594x420 mm) -> 11x8 quadretti da 50 mm. Se stampi diverso, passa i parametri.
@@ -430,8 +433,10 @@ def stereo_fit(views, K1, D1, K2, D2, flags_model, joint):
         crit_u = (cv2.TERM_CRITERIA_COUNT + cv2.TERM_CRITERIA_EPS, 60, 1e-12)
 
         def ideal(pts, K, D):
-            return cv2.undistortPointsIter(pts.reshape(-1, 1, 2).astype(np.float64), K,
-                                            np.asarray(D, np.float64).reshape(1, -1), None, K, crit_u).reshape(-1, 2).astype(np.float32)
+            und = getattr(cv2, "undistortPointsIter", None)      # 07/12: in OpenCV 5 il criterio e' un argomento di undistortPoints
+            a = (pts.reshape(-1, 1, 2).astype(np.float64), K, np.asarray(D, np.float64).reshape(1, -1))
+            r = und(*a, None, K, crit_u) if und else cv2.undistortPoints(*a, R=None, P=K, criteria=crit_u)
+            return r.reshape(-1, 2).astype(np.float32)
         def pinhole_rms(o, u, K):
             ok, rv, tv = cv2.solvePnP(o.astype(np.float64), u.astype(np.float64), K, None)
             if not ok:

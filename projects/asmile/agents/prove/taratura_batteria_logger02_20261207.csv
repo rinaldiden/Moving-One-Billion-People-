@@ -1,0 +1,9 @@
+ora,multimetro_v,logger_corretto_media_v,firmware,nota
+10:51,3.23,3.29,batt32 (senza correzione),sotto carico registrando
+10:53,3.21,3.295,batt32 (senza correzione),sotto carico
+11:03,3.14,3.18,batt32 (senza correzione),spenta dalla protezione; multimetro a riposo subito dopo
+11:33,3.485,3.54,batt32c (con tabella),in carica registrando
+11:44,3.52,3.58,batt32c (con tabella),in carica registrando
+12:07,3.58,3.63,batt32c (con tabella),in carica registrando
+12:34,3.64,3.69,batt32c (con tabella),in carica registrando
+14:05,3.75,3.72,batt32d media logger (tabella applicata; grezzo tarato ~3.8075),in registrazione
