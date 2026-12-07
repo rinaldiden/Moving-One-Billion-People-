@@ -16,16 +16,21 @@ Angolo elettrico dal piantone: 1 giro elettrico = 16384/35 = 468.1 count encoder
   vai     : riferimento di posizione con micro-rampa in partenza e in arrivo (e vicino ai limiti), campo che lo segue.
 Stop: encoder vecchio, manubrio che resta indietro di oltre PERSO_COUNT (passo perso), fuori limiti, FET/motore caldi.
 Alla fine (anche Ctrl-C/errore) corrente a zero.
+07/12: encoder rimontato col VERSO INVERTITO e trasmissione 1:18,75 (prima 1:5): limiti, verso e count per giro elettrico
+dall'epoca (sterzo_calib.calib_bordo, rifiuto se incompleta); l'allineamento salvato vale SOLO per l'epoca in cui e' stato
+fatto (rimontaggio/rapporto nuovo = fase e scala diverse): con un'epoca diversa 'vai'/'enc' rifiutano finche' non si rifa' 'allinea'.
+DA RIVEDERE CON DANIELE (non toccati): KP_E/KD_E/I_COUL_E e --imax tarati con 1:5 (coppia al manubrio ora ~x3,75).
 """
 import argparse, json, math, os, signal, struct, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serial
 from vesc_return_to_center_duty import send_current, pkt, UART, BAUD
 from safety_001 import uart_libera
-from sterzo_fluido_001 import rd_enc, q_imotor, TEL, LIM_SW, FINECORSA, MARGINE_FC, DEG
+from sterzo_fluido_001 import rd_enc, q_imotor, TEL, DEG, calib, limiti
+import sterzo_calib as SC
 
 COMM_TERMINAL_CMD = 20
-EREV = 16384 / 35.0
+EREV = None                # count encoder per giro elettrico: dall'epoca (SC.passi_per_giro_elettrico), messo in main()
 CAMPO_FILE = "/data/sterzo_campo_001.json"
 PERSO_COUNT = 150          # ~3.3 gradi di manubrio dietro al riferimento = passo perso -> stop
 T_FET_MAX, T_MOT_MAX = 70.0, 70.0
@@ -58,7 +63,7 @@ def vai_enc(a, cf, ciclo, p0, tgt, stop, t0):
     """Commutazione dall'encoder del piantone: angolo del campo = angolo del rotore (dall'encoder) +/- 90 el.,
     ampere = molla sul ritardo dal riferimento + smorzamento sulla velocita' + attrito. Il motore non puo' perdere il passo."""
     from sterzo_fluido_001 import AlfaBeta
-    lo, hi = LIM_SW
+    lo, hi = a.lim_sw
     dt = 1.0 / a.hz; d = 1 if tgt > p0 else -1
     ab = AlfaBeta(p0, time.monotonic())
     x, v = float(p0), 0.0                        # riferimento in count, count/s
@@ -102,21 +107,27 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     a.vel = min(abs(a.vel), 30.0); a.imax = min(a.imax, I_MAX)
-    lo, hi = LIM_SW
+    global EREV
+    cal = calib()                                   # rifiuto se calib/epoca incompleta o verso non dichiarato
+    EREV = SC.passi_per_giro_elettrico(cal)
+    _c, lo, hi, hard_lo, hard_hi = limiti(cal)
+    a.lim_sw = (lo, hi)
     p0 = leggi_pos()
     if p0 is None: sys.exit("encoder sterzo assente o vecchio: non parto")
-    if not (FINECORSA[0] + MARGINE_FC <= p0 <= FINECORSA[1] - MARGINE_FC): sys.exit(f"pos {p0} troppo vicino ai finecorsa")
+    if not (hard_lo <= p0 <= hard_hi): sys.exit(f"pos {p0} troppo vicino ai finecorsa [{hard_lo},{hard_hi}]")
     cf = None
     try: cf = json.load(open(CAMPO_FILE))
     except (OSError, ValueError): pass
     if a.modo in ("vai", "enc"):
         if cf is None: sys.exit("manca l'allineamento (/data/sterzo_campo_001.json): prima 'allinea'")
+        if cf.get("epoca") != cal["epoca"]:
+            sys.exit(f"allineamento fatto in un'altra epoca ({cf.get('epoca')}, ora {cal['epoca']}: encoder/rapporto cambiati): prima 'allinea'")
         if a.target is None: sys.exit("serve --target")
         tgt = max(lo, min(hi, a.target))
         print(f"modo={a.modo} pos={p0} target={tgt} corsa={(tgt - p0) * DEG:+.1f} deg vel={a.vel} deg/s imax={a.imax} A hz={a.hz}")
-        print("verso atteso:", "encoder SCENDE (manubrio verso SX)" if tgt < p0 else "encoder SALE (manubrio verso DX)")
+        print("verso atteso:", ("encoder SCENDE" if tgt < p0 else "encoder SALE") + f" (manubrio verso {SC.nome_lato(tgt - p0, cal)})")
     else:
-        print(f"modo=allinea pos={p0} imax={min(a.imax, 12.0)} A: +90 el., poi 3 giri el. avanti (~30 gradi verso SX) e 3 indietro")
+        print(f"modo=allinea pos={p0} imax={min(a.imax, 12.0)} A: +90 el., poi 3 giri el. avanti (~{3 * 360 / cal['giri_elettrici_per_giro_piantone']:.0f} gradi di manubrio) e 3 indietro")
     if a.dry_run: print("dry-run: nessun comando"); return
     ok_u, why = uart_libera(UART)
     if not ok_u: sys.exit(f"UART VESC non libera ({why})")
@@ -173,7 +184,7 @@ def main():
             p_mid90 = (pa + pc) / 2.0          # a 90 el.: andata e ritorno mediati (gioco + attrito)
             th_of = 90.0 - s * p_mid90 * 360.0 / erev
             gioco = abs(pc - pa)
-            json.dump({"theta_of": th_of % 360.0, "s": s, "erev": erev, "gioco_count": gioco, "corrente": ia,
+            json.dump({"theta_of": th_of % 360.0, "s": s, "erev": erev, "gioco_count": gioco, "corrente": ia, "epoca": cal["epoca"],
                        "data": time.strftime("%Y-%m-%dT%H:%M:%S")}, open(CAMPO_FILE, "w"), indent=1)
             print(f"salvato: theta_of={th_of % 360:.1f} s={s:+d} erev={erev:.1f} gioco+attrito={gioco} count")
             motivo = "allineato"

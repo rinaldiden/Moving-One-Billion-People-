@@ -5,8 +5,9 @@ Riusa training/eventi/soglie_dalle_guide.py (stesse soglie gia' passate dallo sc
   frenata: a<-0.3 m/s2 (SG 1.5 s), estesa finche' a<-0.1; durata>=1 s, calo>=0.5 m/s, v0>=0.7 m/s
            classe: stop_umano/umano (servo <1 grado e limiter <20%) oppure stop_limiter/limiter (servo attivo: NON e' Daniele)
   sterzata: |imbardata|>22 gradi/s con v>1 m/s per >=0.5 s e ampiezza manubrio >=5 gradi
-Centro sterzo per data: fino al 10/11 6606; 11/11-13/11 14:14 encoder smontato/rimontato -> centro = mediana della sessione
-(dichiarato 'centro_stimato'); dal 13/11 14:14 4112 (steering_limits_asmile-001.json).
+Centro e VERSO dello sterzo per data = EPOCA (config/epoche_sterzo_001.json, pi/steering/sterzo_calib.py): fino al 10/11 6606;
+11/11-13/11 14:14 encoder smontato/rimontato -> centro = mediana della sessione (dichiarato 'centro_stimato'); 13/11 14:14-04/12
+4112 (sale verso DX); dal 04/12 (zeri 07/12) 2440 e sale verso SX. steer_deg resta + = destra in ogni epoca.
 Ora vera: la colonna wall prima della sincronizzazione NTP e' finta (2026-10-30 18:00): ora vera = t_ms/1000 + scarto
 dell'ultima riga del file (dopo la sincronizzazione). Aggancio al video: sessione con lo stesso scarto (wall - t_ms) entro 2 s
 e t_ms dentro i suoi fotogrammi; fotogramma = il piu' vicino in frames_left.csv (camera destra fisica).
@@ -19,6 +20,7 @@ import numpy as np, pandas as pd
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "training", "eventi"))
 import soglie_dalle_guide as G
+SC = G.SC                                 # sterzo_calib (epoche dello sterzo)
 
 LOG = os.path.join(ROOT, "asmile-loggers", "asmile-001")
 OUT = os.path.join(ROOT, "training", "set_manovre", "manovre_001.csv")
@@ -32,9 +34,13 @@ def epoch(w):
 
 
 def centro(data_iso, steer):
-    if data_iso < "2026-11-11": return 6606, "6606 (calib 09/11)"
-    if data_iso < "2026-11-13T14:14": return int(np.nanmedian(steer)), "centro_stimato (mediana sessione: encoder smontato 11-13/11)"
-    return 4112, "4112 (calib 13/11)"
+    """(calib dell'epoca, etichetta). Etichette delle epoche vecchie identiche a prima (le leggono build_set, casi_sessione, ...)."""
+    cal = SC.calib(data_iso, raw_sessione=steer)
+    c = cal["encoder_center_raw"]
+    if cal["centro_stimato"]: return cal, "centro_stimato (mediana sessione: encoder smontato 11-13/11)"
+    if cal["epoca"] == "09/11": return cal, f"{c} (calib 09/11)"
+    if cal["epoca"] == "13/11-04/12": return cal, f"{c} (calib 13/11)"
+    return cal, f"{c} (epoca {cal['epoca']}, sale verso {cal['encoder_pos_increases_to'][:2]})"
 
 
 def sessioni_video():
@@ -85,9 +91,8 @@ def main():
         gps = gps[(gps.gps_fix == 1) & gps.gps_lat.notna()]
         last = d.iloc[-1]; off_true = epoch(last.wall) - last.t_ms / 1000.0
         data0 = datetime.datetime.fromtimestamp(d.t_ms.iloc[0] / 1000 + off_true).isoformat()
-        c, cnota = centro(data0, d.enc_steer_raw.values)
-        G.CENTER = c
-        d["steer_deg"] = (d.enc_steer_raw - c) * G.DEG_STEP
+        cal, cnota = centro(data0, d.enc_steer_raw.values)
+        d["steer_deg"] = SC.gradi(d.enc_steer_raw.values.astype(float), cal)     # + = destra, verso dell'epoca
         from scipy.signal import savgol_filter
         d["steer_rate"] = savgol_filter(d.steer_deg.values, 15, 2, deriv=1, delta=1 / G.HZ)
         segs = G.moto_segments(d)

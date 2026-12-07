@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """misura_linea_tesla.py — Daniele 05/12: "facciamo uguale alla Tesla: in tempo reale con l'encoder sterzo dove curviamo".
 La LINEA TESLA di #001 = solo encoder sterzo (+ ruota per la velocita'), relazione encoder -> curvatura MISURATA sui giri
-(sterzo_curvatura_001.json: tabella passi -> k, centro vero +55 passi), ricalcolata a ogni lettura (finestra 20 o 80 ms).
+(sterzo_curvatura_001.json: tabella GRADI di colonna -> k; dritto vero dall'epoca sterzo, 13/11-04/12 = +55 passi = +1,208 gradi), ricalcolata a ogni lettura (finestra 20 o 80 ms).
 Confronto con il corridoio di oggi (pi/autonomous/corridoio.py) sugli stessi campioni (misura_due_letture.py: verita' = percorso
 vero da ruota + giroscopio, ogni 0,2 s con ruota >= 0,8 m/s, dritto/curva/entrata/uscita, held-out = 03/12 pomeriggio).
 Taratura di L (ritorno al dritto) e t_clotoide SOLO sui file di train.
@@ -12,18 +12,18 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import misura_due_letture as M                                      # noqa: E402
-from corridoio_due_letture import PARAMETRI, tabella_misurata      # noqa: E402
+from corridoio_due_letture import PARAMETRI, linea_tesla      # noqa: E402
 
 INF = float("inf")
 
 
 def main():
-    t0 = time.time(); tab, cs = tabella_misurata()
+    t0 = time.time()
     FF = [M.prepara_file(f) for f in M.file_giri()]
     for F in FF:
         F["vis"] = None
     train = [F for F in FF if F["f"] != M.PROVA_FILE]
-    base = dict(PARAMETRI, fonte="sterzo", tabella_passi_k=tab, centro_scostamento_passi=cs)
+    base = linea_tesla(dict(PARAMETRI, fonte="sterzo"))          # tabella in gradi + dritto vero dall'epoca di ogni giro (07/12)
     # griglia L x t_clotoide (sterzo misurato, finestra 80 ms) sui file di train
     st = {fin: [M.corri(F["D"], dict(base, finestra_s=fin, clotoide=True), F["idx"]) for F in train] for fin in (0.02, 0.08)}
     Xv = np.concatenate([F["Xv"] for F in train]); Pv = np.concatenate([F["Pv"] for F in train]); grid = []
@@ -68,8 +68,8 @@ def main():
     stessi = M.stessi_fotogrammi_v5(prova[0], V) if prova else None
     fix = lambda g: {q: ("inf" if isinstance(w, float) and not np.isfinite(w) else w) for q, w in g.items()}
     J = dict(_nota="misura_linea_tesla.py 05/12. Errori laterali [mediana, p90, n] cm; posizioni [mediana 2D, p90 2D, mediana laterale, p90 laterale, n] m.",
-             tabella_passi_k=tab, centro_scostamento_passi=cs, n_situazioni=nsit, griglia=[fix(g) for g in grid],
-             varianti={k: fix({q: w for q, w in v.items() if q != "tabella_passi_k"}) for k, v in V.items()}, risultati=out,
+             tabella_gradi_k=base["tabella_gradi_k"], centro_scostamento_gradi="epoca (config/epoche_sterzo_001.json dritto_vero_deg)", n_situazioni=nsit, griglia=[fix(g) for g in grid],
+             varianti={k: fix({q: w for q, w in v.items() if q != "tabella_gradi_k"}) for k, v in V.items()}, risultati=out,
              stessi_fotogrammi_tempo_v5=stessi, minuti=round((time.time() - t0) / 60, 1))
     json.dump(J, open(os.path.join(HERE, "risultati_linea_tesla.json"), "w"), indent=1)
     print(f"FATTO {(time.time() - t0) / 60:.1f} min", flush=True)

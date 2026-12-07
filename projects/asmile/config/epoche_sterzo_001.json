@@ -1,0 +1,80 @@
+{
+ "_cosa": "EPOCHE dello sterzo di #001 (UNA SOLA FONTE, come config/epoche_camera_001.json): ogni smontaggio/rimontaggio dell'encoder sterzo AMT22 (sul piantone) cambia centro, finecorsa e anche il VERSO. Per un file sensori vale l'epoca della sua data VERA (colonna wall, mai il nome: l'orologio finto 2026-10-30 non conta). Sul Pi vale l'ULTIMA epoca, che deve coincidere con /data/steering_limits_asmile-001.json (pi/steering/sterzo_calib.py calib_bordo() rifiuta se non coincide). Convenzione FISSA nel codice: gradi di colonna dal centro, + = DESTRA. Funzioni: pi/steering/sterzo_calib.py (epoca, calib, calib_file, gradi, passi, calib_bordo).",
+ "unita": "asmile-001",
+ "encoder_bits": 14,
+ "encoder_steps_per_rev": 16384,
+ "deg_per_step": 0.02197,
+ "convenzione": "gradi di colonna dal centro, + = destra",
+ "motore": {
+  "corrente_positiva_porta_a": "SX",
+  "coppie_polari": 7,
+  "fonte": "sterzo_vel_001.py 09/11 (micro-impulso): corrente/duty POSITIVA fa SCENDERE l'encoder quando l'encoder saliva verso DX = manubrio verso SX; sterzo_rpm_001: rpm positivi -> encoder scende (stessa epoca). Il motore e i suoi fili non sono stati toccati dal rimontaggio dell'encoder: il verso FISICO del motore resta, cambia solo come lo legge l'encoder. Da riconfermare col micro-impulso (vesc_return_centro_001 stadio 1) prima di qualsiasi movimento grande."
+ },
+ "epoche": [
+  {
+   "nome": "09/11",
+   "dal": null,
+   "al": "2026-11-11T00:00:00",
+   "centro": 6606,
+   "sale_verso": "DX",
+   "dx_max": 8884,
+   "sx_max": 4304,
+   "limite_sw_dx_raw": 8700,
+   "limite_sw_sx_raw": 4500,
+   "ripetibilita_centro_deg": 1.27,
+   "rapporto_motore_piantone": 5.0,
+   "giri_elettrici_per_giro_piantone": 36.5,
+   "giri_elettrici_nota": "misurato 11/11 (sterzo_vel_semplice.py: 16384/448,7 count per giro elettrico = 36,5 giri elettrici per giro di manubrio; teorico 7 coppie x 5 = 35)",
+   "dritto_vero_deg": null,
+   "fonte": "deploy da2bdd5c 09/11 16:07 (centro segnato da Daniele 16:05, finecorsa a mano 16:06-16:07). Vale anche per la guida delle 09:46 dello stesso giorno (soglie_report.py)."
+  },
+  {
+   "nome": "11-13/11 encoder smontato",
+   "dal": "2026-11-11T00:00:00",
+   "al": "2026-11-13T14:14:00",
+   "centro": null,
+   "centro_stimato": "mediana_sessione",
+   "sale_verso": "DX",
+   "dx_max": null,
+   "sx_max": null,
+   "rapporto_motore_piantone": 5.0,
+   "giri_elettrici_per_giro_piantone": 36.5,
+   "giri_elettrici_nota": "misurato 11/11 (sterzo_vel_semplice.py: 16384/448,7 count per giro elettrico = 36,5 giri elettrici per giro di manubrio; teorico 7 coppie x 5 = 35)",
+   "dritto_vero_deg": null,
+   "fonte": "encoder smontato/rimontato fra l'11 e il 13/11: nessuno zero misurato, il centro di una sessione = mediana dell'encoder della sessione (estrai_manovre_001.py, 'centro_stimato'). Verso: come prima e dopo (sale verso DX)."
+  },
+  {
+   "nome": "13/11-04/12",
+   "dal": "2026-11-13T14:14:00",
+   "al": "2026-12-04T14:25:00",
+   "centro": 4112,
+   "sale_verso": "DX",
+   "dx_max": 6168,
+   "sx_max": 2028,
+   "ripetibilita_centro_deg": 0.44,
+   "rapporto_motore_piantone": 5.0,
+   "giri_elettrici_per_giro_piantone": 36.5,
+   "giri_elettrici_nota": "misurato 11/11 (sterzo_vel_semplice.py: 16384/448,7 count per giro elettrico = 36,5 giri elettrici per giro di manubrio; teorico 7 coppie x 5 = 35)",
+   "dritto_vero_deg": 1.20835,
+   "dritto_vero_fonte": "training/traiettoria/sterzo_curvatura_001.json globale_train: centro VERO (dritto) = +55 passi dal centro 4112 = +55 x 0,02197 = +1,20835 gradi (giri fino al 03/12). traiettoria_vera.py aveva trovato +0,92 gradi con un altro fit (STEER_OFF_DEG).",
+   "fonte": "commit 7875833b 13/11 14:16: centro 4112 segnato da Daniele 14:14, finecorsa spinti a mano sx 2028, dx 6168. Valida fino allo smontaggio dell'encoder del 04/12 (commit 5190572a 14:25)."
+  },
+  {
+   "nome": "dal 07/12 (rimontaggio 04/12, cinghia 12:45)",
+   "dal": "2026-12-04T14:25:00",
+   "al": null,
+   "centro": 2440,
+   "sale_verso": "SX",
+   "dx_max": 344,
+   "sx_max": 4520,
+   "ripetibilita_centro_deg": 0.44,
+   "rapporto_motore_piantone": 18.75,
+   "giri_elettrici_per_giro_piantone": 136.875,
+   "giri_elettrici_nota": "STIMA = 36,5 (misura 11/11 con 1:5) x 3,75 (cinghia 12:45); teorico 7 x 18,75 = 131,25. DA RIMISURARE (tach del VESC contro encoder piantone) prima di usare erpm/angolo elettrico",
+   "rapporto_fonte": "Daniele 07/12: riduzione 1:5 (coppia conica) PIU' cinghia nuova 12:45 (pulegge 12 e 45 denti = 3,75) -> motore:piantone 1:18,75 (prima 1:5). L'encoder legge il piantone: i suoi zeri non dipendono dal rapporto; cambia tutto cio' che converte giri/erpm/tach/corrente del MOTORE in angolo/coppia del manubrio (coppia al manubrio x3,75, velocita' del manubrio a pari erpm /3,75). Guadagni e tetti di corrente degli script approvati NON ritoccati: li rivede Daniele.",
+   "dritto_vero_deg": null,
+   "dritto_vero_nota": "DA RIMISURARE dai primi giri dell'epoca nuova (training/traiettoria/sterzo_curvatura_001.py sui file di questa epoca); fino ad allora 0 = centro segnato da Daniele.",
+   "fonte": "commit f5e46fa4 07/12 12:35: zeri rifatti da Daniele (centro letture 2436/2440 col manubrio dritto, dx 340/344, sx 4520/4520); VERSO INVERTITO: il valore SALE verso SINISTRA. Zeri misurati il 07/12, applicati dal rimontaggio del 04/12 (encoder non toccato fra rimontaggio e misura: assunto)."
+  }
+ ]
+}

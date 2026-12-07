@@ -18,11 +18,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serial
 from vesc_return_to_center_duty import send_duty, send_current, pkt, UART, BAUD
 from safety_001 import uart_libera
+import sterzo_calib as SC
 import sterzo_fluido_001 as sf          # rd_enc, wheel, q_imotor, TEL, limiti
 
 COMM_SET_RPM = 8
-ERPM_PER_DEG_S = 35 * 60 / 360.0       # ≈ 5.833  (35 coppie polari)
-SIGN = +1                              # regola questo segno se il verso è invertito
+ERPM_PER_DEG_S = None     # dall'epoca (SC.erpm_per_deg_s: cambia col rapporto 1:5 -> 1:18,75), messo in main()
+SIGN = None               # erpm = SIGN_SU * d * v: segno che fa SALIRE l'encoder, dall'epoca (SC.segno_su; era -1, dal 07/12 +1)
 
 
 def send_rpm(ser, erpm: float):
@@ -48,8 +49,11 @@ def main():
     if not 2 <= a.ms <= 50:
         sys.exit("--ms deve essere tra 2 e 50")
 
-    c, lo, hi, hard_lo, hard_hi = sf.limiti()
-    tgt = (lo if a.verso == "sx" else hi) if a.verso else (c if a.target is None else a.target)
+    global ERPM_PER_DEG_S, SIGN
+    cal = sf.calib()                         # rifiuto se calib/epoca incompleta, verso o rapporto non dichiarati
+    ERPM_PER_DEG_S = SC.erpm_per_deg_s(cal); SIGN = SC.segno_su(cal)
+    c, lo, hi, hard_lo, hard_hi = sf.limiti(cal)
+    tgt = sf.target_lato(a.verso, cal, lo, hi) if a.verso else (c if a.target is None else a.target)
 
     if not lo <= tgt <= hi:
         sys.exit(f"target {tgt} fuori dai limiti software [{lo}, {hi}]")
@@ -130,7 +134,7 @@ def main():
             v_set = min(v_set, a.vel * max(0.15, rem_fc / a.rallenta_fc))
             v_set = max(1.5, v_set)                          # velocità minima (evita di fermarsi troppo presto)
 
-            erpm = -SIGN * d * v_set * ERPM_PER_DEG_S
+            erpm = SIGN * d * v_set * ERPM_PER_DEG_S
             send_rpm(ser, erpm)
 
             # lettura corrente ogni tanto

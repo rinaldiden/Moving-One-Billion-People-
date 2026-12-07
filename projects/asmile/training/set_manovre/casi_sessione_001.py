@@ -148,8 +148,7 @@ def main():
     off = json.load(open(os.path.join(sd, "metadata.json")))["clock_map_start"]["wall_minus_boottime_s"]
     tms = [int(x["t_ms"]) for x in csv.DictReader(open(os.path.join(sd, "frames_left.csv")))]
     files = sorted({os.path.join(ROOT, r["file_sensori"]) for r, _, _ in casi})
-    cen = next((int(k) for k in ("6606", "4112") if str(casi[0][0].get("centro_sterzo", "")).startswith(k)), None)
-    d, _ = P.carica_sensori(files, off=off, center=cen)
+    d, _ = P.carica_sensori(files, off=off)       # 07/12: centro e VERSO dall'epoca sterzo dei file (sterzo_calib)
     tw, vv, st = d.tw.values, d.v.values * 3.6, d.steer.values
     lav = []
     for r, v, why in casi:

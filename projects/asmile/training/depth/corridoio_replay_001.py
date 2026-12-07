@@ -8,9 +8,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path.insert(0, os.path.join(ROOT, "pi", "autonomous")); sys.path.insert(0, HERE)
 from corridoio import Corridoio
 from ego_001 import path_xz
+import sterzo_calib as SC   # noqa: E402  (corridoio.py mette pi/steering nel path)
 SF = os.path.join(ROOT, "asmile-loggers", "asmile-001", "_sensors", "sensors", "sensors_20261109_085334.csv")
-CAL_0911 = {"unit": "asmile-001", "encoder_center_raw": 6606, "deg_per_step": 0.02197, "encoder_pos_increases_to": "DX (destra)", "encoder_bits": 14,
-            "delta_dx_deg": 45.0, "delta_sx_deg": -45.0}
+CAL_0911 = dict(SC.calib_da_epoca(SC.epoca_nome("09/11")), delta_dx_deg=45.0, delta_sx_deg=-45.0)   # epoca 09/11 (centro 6606), finecorsa +-45 come allora
 ZS = (3.0, 5.0, 10.0)
 
 def carica():
@@ -89,12 +89,12 @@ def main():
     K0, _, _, _ = run_corr({}, t, cum, g, st); o0, _ = errori(K0[B], B, t, s, psi, px, pz, 3.5); s0 = stat(o0)
     # offline ego_001: media mobile centrata +-0.2 s, k = w k_imu + (1-w) k_st
     n_ = 21; ker = np.ones(n_) / n_; sm = lambda x: np.convolve(np.pad(x, n_ // 2, mode="edge"), ker, mode="valid")
-    yaw = sm(-(g - bias)); stg = sm((st - 6606) * 0.02197); vs = sm(vcausale(t, s, 0.5) * 0 + np.gradient(s, t))
+    yaw = sm(-(g - bias)); stg = sm(SC.gradi(st, CAL_0911)); vs = sm(vcausale(t, s, 0.5) * 0 + np.gradient(s, t))
     # velocita' centrata come ego_001 (+-0.25 s)
     vc = (np.interp(t + 0.25, t, s) - np.interp(t - 0.25, t, s)) / 0.5; vs = sm(vc)
     wk = np.clip((vs - 1.0) / 0.5, 0, 1); koff = wk * np.radians(yaw) / np.maximum(vs, 1.0) + (1 - wk) * 0.00968 * stg
     oo, _ = errori(koff[B], B, t, s, psi, px, pz, 3.5); so = stat(oo)
-    kst = 0.00968 * (st - 6606) * 0.02197; ost, _ = errori(kst[B], B, t, s, psi, px, pz, 3.5); sst = stat(ost)
+    kst = 0.00968 * SC.gradi(st, CAL_0911); ost, _ = errori(kst[B], B, t, s, psi, px, pz, 3.5); sst = stat(ost)
     od, _ = errori(np.zeros(len(B)), B, t, s, psi, px, pz, 3.5); sd = stat(od)
     # bassa velocita'
     ol, _ = errori(K[cand_low], cand_low, t, s, psi, px, pz, best["L_decadimento_m"], zs=(3.0, 5.0)); sl = stat(ol)

@@ -7,8 +7,11 @@ opposto. In duty la velocita' a vuoto e' proporzionale al duty: 12 deg/s vorrebb
 Quindi qui si comanda la CORRENTE (coppia) e il Pi la regola sull'encoder sterzo per tenere la velocita' obiettivo.
 Velocita' obiettivo = media delle sterzate reali di Daniele (giro 2026-11-09 08:53, 14 deg/s), abbassata: 10 deg/s.
 
-Verso: dal micro-impulso, duty/corrente POSITIVA fa SCENDERE l'encoder (verso SX). Per salire serve corrente negativa.
-Lo script lo verifica comunque: se l'encoder va dalla parte opposta di 10 count (0.2 deg) -> corrente 0, stop.
+Verso: dal micro-impulso del 09/11, duty/corrente POSITIVA porta il manubrio a SX (allora l'encoder SCENDEVA). 07/12: encoder
+rimontato col VERSO INVERTITO (sale verso SX) e trasmissione 1:18,75: centro, finecorsa, verso e segno vengono da
+sterzo_calib.calib_bordo() (file del Pi + ultima epoca), che rifiuta se manca qualcosa. Il segno per far salire l'encoder e'
+SC.segno_su(cal) (era -1, dal 07/12 +1). Lo script lo verifica comunque: encoder dalla parte opposta di 10 count -> stop.
+DA RIVEDERE CON DANIELE (non toccati): I_DIN0/I_STACCO_MAX/KPOS/KD e --imax tarati con 1:5; con 1:18,75 coppia ~x3,75.
 
 STOP immediato (corrente 0): verso sbagliato >=10 count, velocita' > 30 deg/s, pos oltre i limiti software (finecorsa - margine),
 |i_motor| > imax (default 30 A, Daniele 2026-11-09), encoder vecchio >100 ms, VESC muto, bici in movimento, timeout, Ctrl-C.
@@ -22,9 +25,11 @@ import serial
 import struct
 from vesc_return_to_center_duty import send_duty, send_current, pkt, COMM_GET_VALUES, UART, BAUD
 from safety_001 import uart_libera
+import sterzo_calib as SC
 
 ENC = "/tmp/encoder_steer"; WHEEL = "/tmp/encoder_wheel"; CPR = 16384; DEG = 360.0 / CPR
 CAL = "/data/steering_limits_asmile-001.json"
+EPOCHE = None             # None = config/epoche_sterzo_001.json del repo
 VEL_MAX_DEG_S = 30.0      # oltre (media su 0.3 s): stop
 WRONG_COUNTS = 10
 # Prove 2026-11-09: per partire 10-12.5 A, per restare in moto 6-7 A (attrito statico >> dinamico -> scatti ~2 Hz).
@@ -70,15 +75,23 @@ def main(argv=None):
     ap.add_argument("--target", type=int, help="raw encoder (default: centro della calib)")
     ap.add_argument("--vel", type=float, default=10.0, help="deg/s al manubrio (max 20)")
     ap.add_argument("--imax", type=float, default=30.0, help="A, max 30")
-    ap.add_argument("--sign", type=int, default=-1, choices=(-1, 1), help="segno corrente per far SALIRE l'encoder")
+    ap.add_argument("--sign", type=int, default=None, choices=(-1, 1),
+                    help="segno corrente per far SALIRE l'encoder: lo da' l'epoca; se lo scrivi deve coincidere")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     if not 0 < a.vel <= 20: sys.exit("--vel in (0, 20] deg/s")
     if not 0 < a.imax <= 30: sys.exit("--imax in (0, 30] A")
-    cal = json.load(open(CAL))
+    try:
+        cal = SC.calib_bordo("asmile-001", path=CAL, epoche_path=EPOCHE)
+    except SC.CalibSterzoErrore as e:
+        sys.exit(f"calib sterzo: {e}")
     c = cal["encoder_center_raw"]
-    lo = cal.get("limite_sw_sx_raw", c + cal["delta_sx_steps"] + 200)
-    hi = cal.get("limite_sw_dx_raw", c + cal["delta_dx_steps"] - 200)
+    sw = SC.limiti_raw(cal, 200); fc = SC.limiti_raw(cal, 60)    # 200 count dal finecorsa = limite software, 60 = mai oltre
+    lo, hi = sw["lo"], sw["hi"]
+    s_su = SC.segno_su(cal)
+    if a.sign is not None and a.sign != s_su:
+        sys.exit(f"--sign {a.sign:+d} contro l'epoca {cal['epoca']} (per far salire l'encoder serve {s_su:+d}): rifiuto")
+    a.sign = s_su
     tgt = c if a.target is None else a.target
     if not lo < tgt < hi: sys.exit(f"target {tgt} fuori da [{lo},{hi}]")
     ok, why = uart_libera(UART)
@@ -90,10 +103,11 @@ def main(argv=None):
     p0 = rd()
     if p0 is None: sys.exit("encoder sterzo vecchio")
     e0 = tgt - p0
-    print(f"pos={p0} ({(p0 - c) * DEG:+.1f} deg) target={tgt} errore={e0 * DEG:+.1f} deg  vel={a.vel} deg/s imax={a.imax} A")
-    print("verso atteso: encoder deve " + ("SALIRE (manubrio verso DX)" if e0 > 0 else "SCENDERE (manubrio verso SX)"))
+    print(f"epoca {cal['epoca']}: centro {c}, limiti [{lo},{hi}], encoder sale verso {cal['encoder_pos_increases_to']}, segno {a.sign:+d}")
+    print(f"pos={p0} ({SC.gradi(p0, cal):+.1f} deg, + = destra) target={tgt} errore={e0 * DEG:+.1f} deg  vel={a.vel} deg/s imax={a.imax} A")
+    print("verso atteso: encoder deve " + ("SALIRE" if e0 > 0 else "SCENDERE") + f" (manubrio verso {SC.nome_lato(e0, cal)})")
     if abs(e0) < 15 or a.dry_run: print("niente da fare / dry-run"); return
-    hard_lo = c + cal["delta_sx_steps"] + 60; hard_hi = c + cal["delta_dx_steps"] - 60   # 60 count = 1.3 deg dal finecorsa vero
+    hard_lo, hard_hi = fc["lo"], fc["hi"]   # 60 count = 1.3 deg dal finecorsa vero (lato basso/alto dell'encoder, qualunque verso)
     if not hard_lo <= p0 <= hard_hi: sys.exit(f"pos troppo vicina al finecorsa vero [{hard_lo},{hard_hi}]: muovere a mano")
     d = 1 if e0 > 0 else -1          # verso encoder voluto
     os.makedirs("/data/logging/vesc", exist_ok=True)

@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """studia_curva_salis.py — come Daniele fa la curva a sinistra verso piazza Salis, passaggio per passaggio (8 passaggi del
 25/11 riconosciuti dalle immagini, curva_salis_passaggi.json + il riferimento): velocita' (ruota), sterzo al piantone (calib
-13/11: centro 4112, 0,02197 gradi/step, + = destra), imbardata, freno (servo), allineati sul PUNTO DI MASSIMA IMBARDATA della
+13/11: centro 4112, 0,02197 gradi/step, + = destra; dal 07/12 via sterzo_calib per epoca), imbardata, freno (servo), allineati sul PUNTO DI MASSIMA IMBARDATA della
 curva e messi in funzione della distanza (m) da quel punto. Uscita: curva_salis_profilo.json (profilo medio v(s), sterzo(s))
 + grafico png per Daniele.
 Uso: ~/.asmile_depth_venv/bin/python training/traiettoria/studia_curva_salis.py
 """
-import csv, json, os
+import csv, json, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
 SENS = os.path.join(ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors")
 MAN = os.path.join(ASM, "training", "segmentation", "dataset_corridoio", "manifest.csv")
-M_COUNT, CENTRO, DEG = 2.1219e-05, 4112, 0.02197
+M_COUNT = 2.1219e-05
+sys.path.insert(0, os.path.join(ASM, "pi", "steering"))
+import sterzo_calib as SC   # noqa: E402  sterzo in gradi (+ destra) con centro e VERSO dell'epoca del file (07/12)
 
 
 def leggi(p):
@@ -56,7 +58,7 @@ def main():
         tt, dist = t[w], (d["enc_wheel_cum"][w] - d["enc_wheel_cum"][w][0]) * M_COUNT
         v = np.convolve(np.gradient(dist, tt), np.ones(25) / 25, "same")
         gz = np.convolve(d["imu_gz_dps"][w], np.ones(15) / 15, "same")
-        st = (d["enc_steer_raw"][w] - CENTRO) * DEG
+        st = SC.gradi(d["enc_steer_raw"][w], SC.calib_file(os.path.join(SENS, nome)))
         # vertice = massima imbardata a SINISTRA (gz +) entro +-6 s dal fotogramma riconosciuto
         near = np.abs(tt - tc) < 6
         iv = np.nonzero(near)[0][np.argmax(gz[near])]

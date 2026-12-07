@@ -28,7 +28,7 @@ ROUND5 (04/12, opzioni; senza opzioni il rigioco e' IDENTICO a quello del commit
                           zona si ignora per stop_ignora_s (segnaletica di policy_001.json). Valori da far firmare a Daniele.
 ARANCIONE (05/12, Daniele: "prendi un giro campione e misura Asmile rispetto a me reale con il corridoio arancione"):
   --arancione             aggiunge il corridoio ARANCIONE = linea Tesla T4 (training/traiettoria/corridoio_due_letture.py, variante
-                          T4 di risultati_linea_tesla.json: tabella encoder sterzo -> curvatura misurata, centro +55 passi, clotoide
+                          T4 di risultati_linea_tesla.json: tabella sterzo (gradi) -> curvatura misurata, dritto vero dall'epoca, clotoide
                           dalle due ultime letture, ritorno al dritto L 1,5 m), ricalcolato dai sensori fino all'istante di ogni
                           fotogramma (solo passato, come a bordo). Tag di default 'arancione'. Per ogni frenata IN PIU' dice cosa
                           vedeva Asmile (classe, distanza, dentro l'arancione ma fuori dal percorso vero? vicino < 1,5 m? il maestro
@@ -89,12 +89,12 @@ def registro_di(sess):
 
 def corridoio_arancione(testa, fot):
     """x(ZG) del corridoio ARANCIONE (linea Tesla T4) a ogni fotogramma, dai sensori fino all'istante del fotogramma (causale)."""
-    from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, tabella_misurata
+    from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, linea_tesla
     RIS = json.load(open(os.path.join(ASM, "training", "traiettoria", "risultati_linea_tesla.json")))
     par = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"].items()})
-    tab, cs = tabella_misurata(); par.update(tabella_passi_k=tab, centro_scostamento_passi=cs)
+    par = linea_tesla(par)                                  # tabella in gradi + dritto vero dall'epoca (07/12)
     D = PC.prepara(PC.carica(os.path.join(ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", testa["sensori"])))
-    c = CorridoioDueLetture(carica_calib(), params=par); X = np.full((len(fot), len(ZG)), np.nan); j = 0
+    c = CorridoioDueLetture(D["cal"], params=par)           # calib sterzo dell'epoca del giro; X = np.full((len(fot), len(ZG)), np.nan); j = 0
     for n, r in enumerate(fot):
         tf_ = r["t_ms"] / 1000.0
         while j < len(D["t"]) and D["t"][j] <= tf_:

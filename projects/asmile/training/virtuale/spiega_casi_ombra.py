@@ -29,6 +29,7 @@ BORDO = os.path.join(LOGS, "_asmile_bordo")
 SENS = os.path.join(LOGS, "_sensors", "sensors")
 sys.path.insert(0, os.path.join(ASM, "pi", "autonomous"))
 from corridoio import Corridoio, VelRuota                 # noqa: E402
+import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 
 FRENI = ("frenata", "emergenza")
 REGOLE = os.path.join(ASM, "training", "perception_pipeline", "knowledge", "regole_maestro_ombra.json")
@@ -392,7 +393,7 @@ def spiega(c, M, vicini):
     a, b = x["t_video_s"]; t0, t1 = int(t_ini + a * 1000), int(t_ini + b * 1000)
     reg, freg = registro_per(t0 - 1000, t1 + 1000)
     sens, fsens = sensori_per(sess, t0, t1)
-    cor = Corridoio("asmile-001", calib=json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json"))))
+    cor = Corridoio("asmile-001", calib=SC.calib_file(os.path.join(ASM, fsens))) if sens else None   # epoca sterzo del file (07/12)
     dan = misura_daniele(sens, t0, t1, cor) if sens else None
     opts = list(c.get("options") or [])
     for nuova in ([OPT_STERZO] if tipo == "asmile_frena_daniele_no" else [OPT_STERZO, OPT_FRENO]):

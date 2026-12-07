@@ -3,7 +3,9 @@
 in relazione encoder con angolo di sterzata, di conseguenza larghezza del corridoio e conduzione della curva. Dimmi se lo prendi
 dai video di #001 o servono test ad hoc per fissare rapporti e coefficienti."
 
-Dai dati GIA' registrati di #001 (zeri del 13/11: centro 4112, 0,02197 gradi/passo, validi fino allo smontaggio del 04/12):
+Dai dati GIA' registrati di #001, UNA EPOCA dell'encoder alla volta (config/epoche_sterzo_001.json, pi/steering/sterzo_calib.py;
+la misura in archivio e' dell'epoca 13/11-04/12: centro 4112, encoder che sale verso DX. 07/12: l'epoca nuova ha il verso
+INVERTITO: rifare con --epoca "dal 07/12 ..." sui primi giri nuovi, poi scrivere il dritto vero nell'epoca):
   curvatura VERA di adesso  k = imbardata / v  (giroscopio con bias da fermo del file, ruota), tratti in moto v >= 1 m/s,
   media su 0,2 s; ritardo sterzo -> imbardata stimato e compensato.
   relazione encoder -> curvatura:   k = tan(r * (passi - centro) * 0,02197 gradi) / passo(1,15 m)    [Ackermann, #001 triciclo]
@@ -13,17 +15,20 @@ Dai dati GIA' registrati di #001 (zeri del 13/11: centro 4112, 0,02197 gradi/pas
   inclinazione: l'accelerometro laterale contro v*imbardata (se la bici si inclinasse in curva, l'accelerazione laterale letta
   sarebbe ~0; se non si inclina, e' tutta la centripeta).
 Uscita: training/traiettoria/sterzo_curvatura_001.json (coefficienti) + stampa leggibile.
-Uso: nice -n 10 ~/.asmile_depth_venv/bin/python training/traiettoria/sterzo_curvatura_001.py
+Tabella in GRADI di colonna dal dritto vero (+ destra), cosi' vale per tutte le epoche; passi = storico dell'epoca misurata.
+Uso: nice -n 10 ~/.asmile_depth_venv/bin/python training/traiettoria/sterzo_curvatura_001.py [--epoca "13/11-04/12"]
 """
 import json, math, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ASM, "pi", "steering"))
 import prove_corridoio as PC                      # noqa: E402
 from misura_due_letture import file_giri, PROVA_FILE   # noqa: E402
+import sterzo_calib as SC                         # noqa: E402
 
-PASSO = 1.15; DEG_STEP = 0.02197; CENTRO = 4112
+EPOCA = "13/11-04/12"                             # epoca dell'encoder misurata (--epoca per un'altra)
+PASSO = 1.15; DEG_STEP = SC.epoca_nome(EPOCA)["deg_per_step"]
 V_MIN = 1.0
 FASCE_V = [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 6.0), (6.0, 9.0)]
 
@@ -50,8 +55,9 @@ def ax_lat(f, n):
 def prepara(f):
     D = PC.prepara(PC.carica(f)); t = D["t"]
     v = PC.vel(t, D["s"], 0.2)
-    passi = (((D["st"] - CENTRO) + 8192) % 16384) - 8192            # passi dal centro, + = destra (encoder cresce verso DX)
-    D["passi"] = passi.astype(float)
+    cal = SC.calib_file(f)                                         # epoca del file (data vera): centro e VERSO giusti
+    D["passi"] = SC.passi(D["st"], cal).astype(float)              # passi dal centro della sua epoca, + = destra
+    D["epoca"] = cal["epoca"]
     D["k_vera"] = np.radians(media(t, D["yaw"], 0.2)) / np.maximum(media(t, v, 0.2), 0.1)
     D["v2"] = media(t, v, 0.2)
     D["a_lat"] = ax_lat(f, len(t))
@@ -91,12 +97,17 @@ def k_da(p, c, rd, rs):
     return np.tan(np.radians(r * q * DEG_STEP)) / PASSO
 
 
+def giri_epoca():
+    return [f for f in file_giri() if SC.calib_file(f)["epoca"] == EPOCA]
+
+
 def main():
-    files = file_giri(); DD = []
+    files = giri_epoca(); DD = []
     for f in files:
         D = prepara(f); DD.append(D)
-    out = dict(_nota="k_vera = imbardata/v (0,2 s), v >= 1 m/s. Passi dal centro 4112 (zeri 13/11), + destra. r = rapporto ruota/colonna effettivo.",
-               per_file={}, fasce_velocita={}, inclinazione={})
+    out = dict(_nota=f"k_vera = imbardata/v (0,2 s), v >= 1 m/s. EPOCA {EPOCA} (config/epoche_sterzo_001.json). Tabella in GRADI di "
+                     "colonna dal dritto vero (+ destra), vale per ogni epoca; passi = dal centro di questa epoca. r = rapporto ruota/colonna effettivo.",
+               epoca=EPOCA, deg_per_step=DEG_STEP, gradi_estremi=round(2100 * DEG_STEP, 5), per_file={}, fasce_velocita={}, inclinazione={})
     # ritardo globale (train)
     rit = []
     for D in DD:
@@ -113,7 +124,9 @@ def main():
         P.append(p[m]); K.append(D["k_vera"][m]); V.append(D["v2"][m]); F.append(np.full(m.sum(), D["f"]))
     P, K, V, F = map(np.concatenate, (P, K, V, F))
     tr = F != PROVA_FILE
-    g = fit(P[tr], K[tr]); out["globale_train"] = g
+    g = fit(P[tr], K[tr]); g["centro_scostamento_gradi"] = g["centro_scostamento_passi"] * DEG_STEP; out["globale_train"] = g
+    print(f"dritto vero = {g['centro_scostamento_gradi']:+.3f} gradi dal centro dell'epoca {EPOCA}: scriverlo in config/epoche_sterzo_001.json "
+          "(dritto_vero_deg) se l'epoca e' nuova")
     print("GLOBALE (train):", g)
     # per file: centro e rapporti
     for f in np.unique(F):
@@ -158,7 +171,7 @@ def per_angolo():
     g = json.load(open(os.path.join(HERE, "sterzo_curvatura_001.json")))["globale_train"]
     c = g["centro_scostamento_passi"]; R = 0.02
     P, K = [], []
-    for f in file_giri():
+    for f in giri_epoca():
         if os.path.basename(f) == PROVA_FILE:
             continue
         D = prepara(f); m = (D["v2"] >= V_MIN) & (np.abs(D["k_vera"]) < 0.6)
@@ -171,7 +184,7 @@ def per_angolo():
             continue
         q = float(np.median(P[s])); kv = float(np.median(K[s]))
         kd = math.tan(math.radians((g["r_dx"] if q > 0 else g["r_sx"]) * q * DEG_STEP)) / PASSO
-        tab.append(dict(passi=[a, b], passi_mediani=round(q), gradi_colonna=round(q * DEG_STEP, 2), n=int(s.sum()), k_vera_mediana=round(kv, 4),
+        tab.append(dict(passi=[a, b], passi_mediani=round(q), gradi_mediani=round(q) * DEG_STEP, gradi_colonna=round(q * DEG_STEP, 2), n=int(s.sum()), k_vera_mediana=round(kv, 4),
                         k_modello=round(kd, 4), raggio_vero_m=round(1 / kv, 1) if abs(kv) > 1e-3 else None,
                         angolo_ruota_eff_gradi=round(math.degrees(math.atan(kv * PASSO)), 2)))
         print(tab[-1])
@@ -180,5 +193,8 @@ def per_angolo():
 
 
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(); ap.add_argument("--epoca", default=EPOCA); EPOCA = ap.parse_args().epoca
+    DEG_STEP = SC.epoca_nome(EPOCA)["deg_per_step"]
     main()
     per_angolo()

@@ -1,10 +1,17 @@
 # #001: tiene il manubrio con corrente a fase BLOCCATA (COMM_SET_HANDBRAKE) — prova "vinci la forza magnetica" (Daniele 2026-11-11).
 # Rampa 0->IMAX in 1 s, tiene fino a DUR s. STOP: t_fet>70 o t_mot>70, encoder vecchio, encoder vicino ai finecorsa veri, Ctrl-C.
 import serial, struct, time, sys, os, signal
-sys.path.insert(0, '/tmp/steering')
+sys.path.insert(0, '/tmp/steering'); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vesc_config_backup import pack, read_packet
+import sterzo_calib as SC
 IMAX = float(sys.argv[1]); DUR = float(sys.argv[2]); ATTESA = float(sys.argv[3]) if len(sys.argv) > 3 else 0
-ENC = "/tmp/encoder_steer"; HARD = (4304 + 60, 8884 - 60)
+# 07/12: finecorsa dall'epoca (erano 4304/8884 del 09/11, scritti qui): rifiuto se calib/epoca incompleta o verso non dichiarato.
+# DA RIVEDERE CON DANIELE: IMAX era pensato con 1:5; con 1:18,75 la coppia al manubrio e' ~x3,75.
+try:
+    _L = SC.limiti_raw(SC.calib_bordo("asmile-001"), 60)
+except SC.CalibSterzoErrore as _e:
+    sys.exit(f"calib sterzo: {_e}")
+ENC = "/tmp/encoder_steer"; HARD = (_L["lo"], _L["hi"])
 def enc():
     try:
         if time.time() - os.path.getmtime(ENC) > 0.1: return None

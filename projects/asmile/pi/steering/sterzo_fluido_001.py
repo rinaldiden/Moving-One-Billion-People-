@@ -22,12 +22,18 @@ Modi:
   tieni [--target RAW] [--imax 15] tiene la posizione (prova di resistenza a mano). Molla KP_H, smorzatore, corrente
                                    <= imax (max 30). Soft-start 1 s. Si sgancia se spostato > 10 deg o dopo --durata.
 STOP immediato (corrente 0): verso sbagliato >= 10 count (vai), velocita' > 30 deg/s (media 0.3 s), limiti software
-4500/8700 (o piu' stretti dalla calib) - oltre si puo' solo rientrare -, mai entro 60 count dai finecorsa veri
-4304/8884, |i_motor| > imax + 2 A, encoder vecchio > 100 ms, VESC muto, bici in movimento, stallo, timeout,
+(finecorsa dell'epoca - 200 count, o limite_sw_* della calib) - oltre si puo' solo rientrare -, mai entro 60 count dai
+finecorsa veri dell'epoca, |i_motor| > imax + 2 A, encoder vecchio > 100 ms, VESC muto, bici in movimento, stallo, timeout,
 surriscaldamento (tieni: > 8 s cumulati sopra 20 A), Ctrl-C, SIGTERM, SIGHUP (SSH caduto).
 Il VESC ha anche il suo timeout UART (app_conf timeout_msec, default 1000 ms): se il Pi muore, corrente 0.
 
-Uso:  python3 sterzo_fluido_001.py vai   --target 6600 --vel 10 [--imax 30] [--dry-run]
+07/12 (Daniele): encoder rimontato col VERSO INVERTITO (sale verso SX) e trasmissione nuova 1:18,75 (prima 1:5). Centro,
+finecorsa, verso, segno del motore e count per giro elettrico NON sono piu' scritti qui: sterzo_calib.calib_bordo() li legge da
+/data/steering_limits_asmile-001.json + ultima epoca di config/epoche_sterzo_001.json e RIFIUTA se mancano o non coincidono.
+DA RIVEDERE CON DANIELE (non toccati): con 1:18,75 la coppia al manubrio a pari corrente e' ~3,75 volte quella di prima e la
+velocita' a pari erpm ~1/3,75: guadagni KP/KD/KI/I_COUL0/KP_H in A per grado e tetti --imax (30/100 A) erano tarati con 1:5.
+
+Uso:  python3 sterzo_fluido_001.py vai   --target RAW --vel 10 [--imax 30] [--dry-run]
       python3 sterzo_fluido_001.py tieni --imax 15 --durata 20
 Log:  /data/logging/vesc/sterzo_fluido_<modo>_<ora>.csv
 NON scrive nulla sul VESC (nessuna mcconf): usa solo SET_CURRENT e GET_VALUES_SELECTIVE.
@@ -37,11 +43,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serial
 from vesc_return_to_center_duty import send_duty, send_current, pkt, UART, BAUD
 from safety_001 import uart_libera
+import sterzo_calib as SC
 
 ENC = "/tmp/encoder_steer"; WHEEL = "/tmp/encoder_wheel"; CPR = 16384; DEG = 360.0 / CPR
 CAL = "/data/steering_limits_asmile-001.json"
-LIM_SW = (4500, 8700)           # limiti software (Daniele 2026-11-09)
-FINECORSA = (4304, 8884)        # finecorsa meccanici veri
+EPOCHE = None                   # None = config/epoche_sterzo_001.json del repo
+MARGINE_SW = 200                # count (4.4 deg): limite software = finecorsa vero - questo (come 4500/8700 del 09/11), se la calib non ne ha
 MARGINE_FC = 60                 # count (1.3 deg): mai piu' vicino di cosi' al finecorsa vero
 COMM_GET_VALUES_SELECTIVE = 50  # fw 5.02 datatypes.h
 MASK_I_MOTOR = 1 << 2           # avg motor current (float32 * 100)
@@ -68,7 +75,8 @@ I_DITH = 0.0         # A, dither +/- a 100 Hz solo quando dovrebbe muoversi ed e
 V_FERMO = 1.5        # deg/s
 # Ripple per giro elettrico (prova 16:58: velocita' 1.7-7.8 deg/s a 5 deg/s, picchi a 1-2 Hz = metà/quarto di giro
 # elettrico; hall "significantly misaligned"). Tabella di compensazione per fase elettrica, imparata e salvata in /data.
-EREV = 16384 / 35.0          # count per giro elettrico (7 coppie polari x riduzione 5)
+# EREV (count per giro elettrico) dipende dal rapporto motore:piantone: viene dall'epoca (SC.passi_per_giro_elettrico), la
+# tabella salvata vale solo per l'epoca in cui e' stata imparata (rimontaggio = fase diversa).
 NB = 36; K_RIP = 0.03        # bin per giro elettrico; A per (deg/s) di errore per ciclo
 RIP_MAX = 4.0                # A
 RIP_FILE = "/data/sterzo_ripple_001.json"
@@ -133,12 +141,33 @@ class AlfaBeta:
         self.v += self.b * r / dt
 
 
-def limiti():
-    cal = json.load(open(CAL))
+def calib():
+    """calib di bordo validata (centro, dx/sx max, VERSO, rapporto): rifiuto se manca qualcosa."""
+    try:
+        return SC.calib_bordo("asmile-001", path=CAL, epoche_path=EPOCHE)
+    except SC.CalibSterzoErrore as e:
+        sys.exit(f"calib sterzo: {e}")
+
+
+def limiti(cal=None):
+    """(centro, lo_sw, hi_sw, lo_vero+margine, hi_vero-margine) in raw srotolati; lo/hi sono il lato BASSO/ALTO dell'encoder
+    (con il verso invertito del 07/12 il lato basso e' la DESTRA). Tutto dalla calib dell'epoca, niente numeri fissi."""
+    cal = cal or calib()
     c = cal["encoder_center_raw"]
-    lo = max(cal.get("limite_sw_sx_raw", LIM_SW[0]), LIM_SW[0])
-    hi = min(cal.get("limite_sw_dx_raw", LIM_SW[1]), LIM_SW[1])
-    return c, lo, hi, FINECORSA[0] + MARGINE_FC, FINECORSA[1] - MARGINE_FC
+    sw = SC.limiti_raw(cal, MARGINE_SW); fc = SC.limiti_raw(cal, MARGINE_FC)
+    lo, hi = sw["lo"], sw["hi"]
+    v = SC.verso(cal)
+    for k, lato in (("limite_sw_dx_raw", "dx"), ("limite_sw_sx_raw", "sx")):    # limiti piu' stretti dalla calib, mai piu' larghi
+        if isinstance(cal.get(k), (int, float)):
+            q = SC.srotola(int(cal[k]), cal)
+            if (lato == "dx") == (v > 0): hi = min(hi, q)
+            else: lo = max(lo, q)
+    return c, lo, hi, fc["lo"], fc["hi"]
+
+
+def target_lato(lato, cal, lo, hi):
+    """limite software dalla parte 'sx'/'dx': con l'encoder che sale verso DX e' hi per dx, con il verso invertito e' lo."""
+    return hi if SC.lato_raw(lato, cal) > 0 else lo
 
 
 def main(argv=None):
@@ -156,7 +185,8 @@ def main(argv=None):
     ap.add_argument("--prova-veloce", action="store_true", help="SOLO PROVE (Daniele 2026-11-09): vel fino a 35, stop oltre 45 deg/s")
     ap.add_argument("--hz", type=float, default=HZ, help="comandi al secondo (max 500)")
     ap.add_argument("--ab", type=float, nargs=2, default=(0.35, 0.05), help="filtro velocita' alfa beta")
-    ap.add_argument("--sign", type=int, default=-1, choices=(-1, 1), help="segno corrente VESC per far SALIRE l'encoder")
+    ap.add_argument("--sign", type=int, default=None, choices=(-1, 1),
+                    help="segno corrente VESC per far SALIRE l'encoder: lo da' l'epoca (verso encoder + motore); se lo scrivi deve coincidere")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     imax = a.imax if a.imax is not None else (30.0 if a.modo == "vai" else 15.0)
@@ -165,7 +195,14 @@ def main(argv=None):
     if not 0 < imax <= 100: sys.exit("--imax in (0, 100] A")  # 100 A: Daniele 2026-11-10 (prova resistenza, prima 45)
     if not 0 < a.durata <= 60: sys.exit("--durata in (0, 60] s")
     if not 0 <= a.dither <= 3: sys.exit("--dither in [0, 3] A")
-    c, lo, hi, hard_lo, hard_hi = limiti()
+    cal = calib()
+    c, lo, hi, hard_lo, hard_hi = limiti(cal)
+    s_su = SC.segno_su(cal)
+    if a.sign is not None and a.sign != s_su:
+        sys.exit(f"--sign {a.sign:+d} contro l'epoca {cal['epoca']} (encoder sale verso {cal['encoder_pos_increases_to']}: "
+                 f"per salire serve {s_su:+d}): rifiuto")
+    a.sign = s_su
+    EREV = SC.passi_per_giro_elettrico(cal)
 
     ok, why = uart_libera(UART)
     if not ok: sys.exit(f"UART non libera: {why}")
@@ -188,10 +225,12 @@ def main(argv=None):
     if not lo <= tgt <= hi: sys.exit(f"target {tgt} fuori da [{lo},{hi}]")
     e0 = tgt - p0
     d = 1 if e0 > 0 else -1
-    print(f"modo={a.modo} pos={p0} ({(p0 - c) * DEG:+.1f} deg) target={tgt} errore={e0 * DEG:+.1f} deg "
+    print(f"epoca {cal['epoca']}: centro {c}, limiti sw [{lo},{hi}], finecorsa-margine [{hard_lo},{hard_hi}], encoder sale verso "
+          f"{cal['encoder_pos_increases_to']}, segno corrente per salire {a.sign:+d}, rapporto 1:{cal['rapporto_motore_piantone']:g}")
+    print(f"modo={a.modo} pos={p0} ({SC.gradi(p0, cal):+.1f} deg, + = destra) target={tgt} errore={e0 * DEG:+.1f} deg "
           f"vel={a.vel} deg/s imax={imax} A kp={kp} A/deg dither={a.dither} A")
     if a.modo == "vai":
-        print("verso atteso: encoder deve " + ("SALIRE (manubrio verso DX)" if d > 0 else "SCENDERE (manubrio verso SX)"))
+        print("verso atteso: encoder deve " + ("SALIRE" if d > 0 else "SCENDERE") + f" (manubrio verso {SC.nome_lato(d, cal)})")
         if abs(e0) < 15: print("gia' al target"); return
     if a.dry_run: print("dry-run: nessun comando"); return
 
@@ -214,7 +253,9 @@ def main(argv=None):
     k = 0; t0 = t_prev = time.monotonic(); reason = None; t_stallo = None; t_caldo = 0.0; q_fail = 0
     tgt_deg = tgt * DEG
     try: rip = json.load(open(RIP_FILE))
-    except (OSError, ValueError): rip = {"+1": [0.0] * NB, "-1": [0.0] * NB}
+    except (OSError, ValueError): rip = {}
+    if rip.get("epoca") != cal["epoca"]:                 # tabella di un'altra epoca (fase elettrica diversa): si riparte da zero
+        rip = {"epoca": cal["epoca"], "+1": [0.0] * NB, "-1": [0.0] * NB}
     kd_ = "+1" if d > 0 else "-1"
     rt = rip.get(kd_, [0.0] * NB) if a.modo == "vai" else [0.0] * NB
     t_arr = None

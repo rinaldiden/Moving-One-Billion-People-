@@ -9,7 +9,7 @@ import numpy as np, pandas as pd
 from scipy.signal import savgol_filter, butter, sosfilt
 sys.path.insert(0, os.path.dirname(__file__))
 import soglie_dalle_guide as G
-G.CENTER = 4112
+# 07/12: centro sterzo dall'epoca del file (13/11-04/12, centro 4112) dentro G.load (sterzo_calib)
 HZ = 50.0
 
 

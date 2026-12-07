@@ -15,11 +15,13 @@ import serial
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vesc_return_to_center_duty import pkt, UART, BAUD, send_current
-from sterzo_fluido_001 import rd_enc, limiti, DEG
+from sterzo_fluido_001 import rd_enc, limiti, DEG, calib, target_lato
+import sterzo_calib as SC
 from safety_001 import uart_libera
 
 COMM_SET_RPM = 8
-ERPM_PER_DEG_S = 16384 / 448.7 * 60 / 360.0   # ≈ 6.09: 36.5 giri el. per giro di manubrio (misurato 2026-11-11, non 35)
+ERPM_PER_DEG_S = None   # dall'epoca (SC.erpm_per_deg_s): 1:5 -> 6.09 (36.5 giri el. per giro di manubrio, misurato 11/11); 1:18,75 ~ x3,75
+SIGN_SU = None          # segno erpm che fa SALIRE l'encoder, dall'epoca (era -1; dal 07/12, verso invertito, +1)
 
 def send_rpm(ser, erpm):
     ser.write(pkt(struct.pack(">Bi", COMM_SET_RPM, int(round(erpm)))))
@@ -36,8 +38,11 @@ def main():
     args = ap.parse_args()
     if not 0 < args.vel <= 30: sys.exit("--vel fra 0 e 30 °/s")
 
-    c, lo, hi, hard_lo, hard_hi = limiti()
-    if args.verso: target = lo if args.verso == "sx" else hi
+    global ERPM_PER_DEG_S, SIGN_SU
+    cal = calib()                            # rifiuto se calib/epoca incompleta, verso o rapporto non dichiarati
+    ERPM_PER_DEG_S = SC.erpm_per_deg_s(cal); SIGN_SU = SC.segno_su(cal)
+    c, lo, hi, hard_lo, hard_hi = limiti(cal)
+    if args.verso: target = target_lato(args.verso, cal, lo, hi)
     elif args.target is not None: target = max(lo, min(hi, args.target))   # limiti sx e dx
     else: sys.exit("serve --target o --verso")
 
@@ -106,7 +111,7 @@ def main():
             else:
                 v_set = max(v_set - max_delta, v_target)
 
-            erpm = -d * v_set * ERPM_PER_DEG_S
+            erpm = SIGN_SU * d * v_set * ERPM_PER_DEG_S
             send_rpm(ser, erpm)
             log.write(f"{now - t0:.4f},{p},{d * v_set:.2f},{erpm:.0f}\n")
 

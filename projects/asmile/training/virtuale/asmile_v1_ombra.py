@@ -42,12 +42,12 @@ class AsmileV1Ombra:
             import asmile_nuovo as AN
             import corridoio_curva as CC
             import ferma_asmile as FA
-            from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, tabella_misurata
+            from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, linea_tesla
             RIS = json.load(open(os.path.join(ASM, "training", "traiettoria", "risultati_linea_tesla.json")))
             par = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"].items()})
-            tab, cs = tabella_misurata(); par.update(tabella_passi_k=tab, centro_scostamento_passi=cs)
+            par = linea_tesla(par)                      # tabella in gradi + dritto vero dall'epoca (07/12)
             self.AN, self.CC, self.FA = AN, CC, FA
-            self.cor = CorridoioDueLetture(carica_calib(unita), params=par)
+            self.cor = CorridoioDueLetture(carica_calib(unita), params=par)   # a bordo: ULTIMA epoca sterzo (verso dal 07/12 invertito)
             self.ferma = FA.BiciFerma()
             self.catena = AN.CatenaV1(float(f), float(cx), float(cy), montaggio_path)
             self.mob = FA.ids_mobili(os.path.join(ASM, "training", "segmentation", "modello_pi", "classi_pi.json"))

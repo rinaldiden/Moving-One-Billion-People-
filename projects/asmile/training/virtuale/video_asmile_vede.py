@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, "training", "segmentation", "dataset_corri
 from asmile import ingresso, depth, segmentazione          # noqa: E402
 from piccolino.oggetti import Oggetti, Z_MAX, MEZZA_LARGHEZZA_M   # noqa: E402
 from corridoio import Corridoio, VelRuota                  # noqa: E402
+import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 from stereo_common import Calib                            # noqa: E402
 from costruisci import _leggi_uno                          # noqa: E402
 from video_piccolino import colore                         # noqa: E402
@@ -43,7 +44,7 @@ def main():
     dep = depth.Depth(os.path.join(mod, P["depth"]["modello"]), fB, 4)
     seg = segmentazione.Segmentazione(os.path.join(mod, P["segmentazione"]["modello"]), 4)
     ogg = Oggetti(f, cx, cy, montaggio_path=os.path.join(ROOT, M["montaggio"]))
-    lim = json.load(open(os.path.join(ROOT, M["limiti_sterzo"])))
+    lim = SC.calib_file(a.sensori)                            # epoca sterzo del file sensori (07/12), non gli zeri di oggi
     cor = Corridoio("asmile-001", calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
     sens = _leggi_uno(a.sensori); dec, _ = leggi_registro(a.registro)
     # SEGMENTAZIONE DI BORDO (Daniele 03/12): il Pi segmenta ~3 volte al secondo e la tiene ferma fino alla successiva; nel

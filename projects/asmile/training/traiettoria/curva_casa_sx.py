@@ -2,7 +2,7 @@
 """curva_casa_sx.py — la curva a SINISTRA di 90 gradi ~100 m dopo casa, prima della piazza (Daniele 02/12: prova di sterzo
 del 03/12). Per ogni giro di #001 che parte da casa: dalla partenza (primo tratto in moto) integra l'imbardata (IMU gz,
 + = sinistra) sulla distanza (ruota) e trova la prima svolta a sinistra di 60-120 gradi entro 300 m. Per la curva: posizione
-GPS, distanza dalla partenza, velocita', angolo di sterzo (encoder piantone, calib 13/11: centro 4112, 0,02197 gradi/step,
+GPS, distanza dalla partenza, velocita', angolo di sterzo (encoder piantone, epoca sterzo del file via sterzo_calib; calib 13/11: centro 4112, 0,02197 gradi/step,
 cresce verso DESTRA), velocita' di sterzata, durata. Uscita: tabella + json per la prova (training/traiettoria/curva_casa_sx.json).
 Uso: python3 training/traiettoria/curva_casa_sx.py [sensori*.csv ...]  (default: tutti i file sensori dal 13/11)
 """
@@ -11,7 +11,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SENS = os.path.join(ROOT, "asmile-loggers", "asmile-001", "_sensors", "sensors")
-M_COUNT = 2.1219e-05; CENTRO, DEG = 4112, 0.02197
+M_COUNT = 2.1219e-05
+sys.path.insert(0, os.path.join(ROOT, "pi", "steering"))
+import sterzo_calib as SC   # noqa: E402  sterzo in gradi (+ destra) con centro e VERSO dell'epoca del file (07/12)
 
 
 def leggi(p):
@@ -54,7 +56,7 @@ def curva(p):
         dy = yaw[j] - yaw[k]
         if 60 <= dy <= 130:                               # + = sinistra
             seg = slice(k, j)
-            st = (S[seg] - CENTRO) * DEG                  # + = destra
+            st = SC.gradi(S[seg], SC.calib_file(p, raw_sessione=S))   # + = destra, epoca sterzo del file
             sv = np.gradient(st, T[seg])
             ia = k + int(np.argmin(st))                   # punto di massimo sterzo a sinistra
             la, lo = LA[ia], LO[ia]

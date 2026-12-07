@@ -6,13 +6,15 @@ Decisioni: tratti in moto = |v|>0.5 m/s; v e acc da Savitzky-Golay (ord.2) sul c
 (16384 count/giro enc, circ = metri per giro ENCODER). IMU #001 avanti = -ay. Il speed_limiter (target 10 km/h)
 frena col servo: gli eventi con brake_out_deg alto sono del LIMITER, non di Daniele -> separati.
 """
-import argparse, json, os, pickle
+import argparse, json, os, pickle, sys
 import numpy as np, pandas as pd
 from scipy.signal import savgol_filter
 
 S = 'asmile-loggers/asmile-001/_sensors/sensors/sensors_%s.csv'
 SESS = ['20261108_160150', '20261109_085334']
-CENTER, DEG_STEP = 6606, 0.02197
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pi", "steering"))
+import sterzo_calib as SC   # noqa: E402  07/12: centro e VERSO dello sterzo dall'EPOCA del file (09/11: centro 6606), niente numeri qui
+DEG_STEP = SC.epoca(None)["deg_per_step"]
 HZ = 50.0
 # GUARDIA (2026-11-13): questo script legge SOLO i log grezzi di #001 (encoder ruota). Se in futuro leggera' il registro
 # agents/registro_guide, deve usare registro_guide.righe_usabili(): mai righe candidata_imu / qualita bassa / segno_imu non_verificato.
@@ -39,7 +41,12 @@ def load(sess, circ):
     d['v15'] = savgol_filter(cum, 75, 2, deriv=1, delta=1 / HZ)        # 1.5 s
     d['a'] = savgol_filter(cum, 75, 2, deriv=2, delta=1 / HZ)          # 1.5 s
     d['a_imu'] = -pd.Series(d.imu_ay_g.values * 9.81).rolling(75, center=True, min_periods=1).mean()
-    d['steer_deg'] = (d.enc_steer_raw - CENTER) * DEG_STEP
+    try:
+        cal = SC.calib_file(S % sess, raw_sessione=d.enc_steer_raw.values)
+        d['steer_deg'] = SC.gradi(d.enc_steer_raw.values.astype(float), cal)
+    except SC.CalibSterzoErrore as e:                 # nessuna data vera nel file: epoca sconosciuta, sterzo NON interpretato
+        print(f"sterzo non interpretato ({e}): chi chiama deve dare la calib dell'epoca (estrai_manovre_001 lo fa)")
+        d['steer_deg'] = np.nan
     d['steer_rate'] = savgol_filter(d.steer_deg.values, 15, 2, deriv=1, delta=1 / HZ)   # 0.3 s
     still = np.abs(d.v) < 0.05
     bias = d.imu_gz_dps[still].median() if still.sum() > 500 else 0.0

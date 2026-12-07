@@ -5,12 +5,12 @@ al VESC ogni tot ms, il VESC gestisce A e corrente come sa lui").
 
 Il Pi manda COMM_SET_RPM ogni --ms (default 10 ms). Il PID di velocita' del VESC decide la corrente, fino a l_current_max
 (45 A, in flash). VESC: s_pid_min_erpm 10 (era 900: sotto frenava), s_pid_ramp_erpms_s 400 (partenza dolce).
-Conversione: 1 giro elettrico = 16384/35 count = 10.29 deg di piantone -> 1 deg/s = 5.83 ERPM.
-Verso: corrente/rpm POSITIVI fanno SCENDERE l'encoder (verso SX), come misurato il 2026-11-09.
+Conversione e verso dall'epoca (sterzo_calib): 07/12 encoder col VERSO INVERTITO (sale verso SX) e trasmissione 1:18,75;
+rpm POSITIVI portano il manubrio a SX (misurato 09/11). Con 1:5 era 1 deg/s = 5.83 ERPM, con 1:18,75 ~ x3,75.
 
 Il Pi fa solo: profilo (micro-rampa in partenza --rampa s, velocita' piena, micro-rampa di decel negli ultimi
 --rallenta gradi prima del target E negli ultimi --rallenta-fc gradi prima dei limiti encoder sx/dx), arrivo (rpm 0 poi corrente 0 = manubrio libero),
-sicurezze: verso sbagliato >=10 count, oltre 30 deg/s (45 con --prova-veloce), limiti 4500/8700 e finecorsa veri -60,
+sicurezze: verso sbagliato >=10 count, oltre 30 deg/s (45 con --prova-veloce), limiti software e finecorsa veri -60 dall'epoca,
 |i_motor| > imax+3, encoder vecchio, VESC muto, bici in movimento, timeout 20 s, SIGTERM/SIGHUP/Ctrl-C.
 Log: /data/logging/vesc/sterzo_rpm_<ora>.csv con corrente motore e batteria dalla UART.
 Uso: python3 sterzo_rpm_001.py --target RAW --vel 20 [--ms 10] [--dry-run]
@@ -21,12 +21,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serial
 from vesc_return_to_center_duty import send_duty, send_current, pkt, UART, BAUD
 from safety_001 import uart_libera
+import sterzo_calib as SC
 import sterzo_fluido_001 as sf      # rd_enc, wheel, q_imotor, TEL, limiti
 from tach_encoder_map import TachMap  # impara tach VESC <-> encoder per il fallback (Daniele 2026-11-11)
 
 COMM_SET_RPM = 8
-ERPM_PER_DEG_S = 35 * 60 / 360.0    # 5.83
-SIGN = +1                           # rpm positivi -> encoder scende
+ERPM_PER_DEG_S = None     # dall'epoca (SC.erpm_per_deg_s: cambia col rapporto 1:5 -> 1:18,75), messo in main()
+SIGN = None               # erpm = SIGN_SU * d * v: segno che fa SALIRE l'encoder, dall'epoca (SC.segno_su; era -1, dal 07/12 +1)
 
 
 def send_rpm(ser, erpm):
@@ -50,9 +51,11 @@ def main(argv=None):
     vmax, vstop = (35, 45.0) if a.prova_veloce else (20, 30.0)
     if not 0 < a.vel <= vmax: sys.exit(f"--vel in (0,{vmax}]")
     if not 2 <= a.ms <= 50: sys.exit("--ms in [2,50]")
-    c, lo, hi, hard_lo, hard_hi = sf.limiti()
-    # encoder SCENDE verso SX (misurato 2026-11-09)
-    tgt = (lo if a.verso == "sx" else hi) if a.verso else (c if a.target is None else a.target)
+    global ERPM_PER_DEG_S, SIGN
+    cal = sf.calib()                         # rifiuto se calib/epoca incompleta, verso o rapporto non dichiarati
+    ERPM_PER_DEG_S = SC.erpm_per_deg_s(cal); SIGN = SC.segno_su(cal)
+    c, lo, hi, hard_lo, hard_hi = sf.limiti(cal)
+    tgt = sf.target_lato(a.verso, cal, lo, hi) if a.verso else (c if a.target is None else a.target)
     if not lo <= tgt <= hi: sys.exit(f"target fuori da [{lo},{hi}]")
     ok, why = uart_libera(UART)
     if not ok: sys.exit(f"UART non libera: {why}")
@@ -67,7 +70,7 @@ def main(argv=None):
     os.makedirs("/data/logging/vesc", exist_ok=True)
     log = open(time.strftime(f"/data/logging/vesc/sterzo_rpm_%Y%m%d_%H%M%S{a.tag}.csv"), "w")
     log.write("t,pos,v_enc,v_set,erpm_set,i_motor,i_batt,v_batt,t_fet,t_mot,tach,enc_da_tach,inc_tach\n")
-    tmap = TachMap(); est = (float("nan"), float("nan"))
+    tmap = TachMap(cal=cal); est = (float("nan"), float("nan"))
     ser = serial.Serial(UART, BAUD, timeout=0.02)
     def stop():
         for f, v in ((send_rpm, 0), (send_current, 0), (send_duty, 0), (send_current, 0)):
@@ -89,7 +92,7 @@ def main(argv=None):
             v_set = a.vel * min(1.0, (tc - t0) / a.rampa) if a.rampa > 0 else a.vel
             v_set = min(v_set, a.vel * rem / a.rallenta, a.vel * rem_fc / a.rallenta_fc)
             v_set = max(2.0, v_set)
-            erpm = -SIGN * d * v_set * ERPM_PER_DEG_S
+            erpm = SIGN * d * v_set * ERPM_PER_DEG_S
             send_rpm(ser, erpm)
             k += 1
             if k % 3 == 1:

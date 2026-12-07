@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path
 sys.path.insert(0, os.path.join(ASM, "logger", "depth")); sys.path.insert(0, os.path.join(ASM, "pi", "autonomous"))
 from stereo_common import Calib    # noqa: E402
 from corridoio import Corridoio, VelRuota   # noqa: E402
+import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 
 W, H, OW, OH, BANDA = 1280, 800, 960, 600, 96
 H_CAM, PITCH, MUSO, HW = 0.828, math.radians(7.4), 0.3, 0.65     # corridoio 1,30 m (Daniele 30/11)
@@ -60,10 +61,11 @@ def main():
                 fren.append(t)
             t_ult = t
     fren = [t for t in fren if a.da <= T(t) <= a.a]
-    cal_s = json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+    f_sens = sorted(glob.glob(os.path.join(d, "sensors_*.csv")))[-1]
+    cal_s = SC.calib_file(f_sens)                             # epoca sterzo del file sensori (non gli zeri di oggi)
     cor = Corridoio("asmile-001", calib=cal_s); vr = VelRuota(cor.par["m_per_count_ruota"])
     sens = []
-    for x in csv.DictReader(open(sorted(glob.glob(os.path.join(d, "sensors_*.csv")))[-1])):
+    for x in csv.DictReader(open(f_sens)):
         try:
             sens.append((int(x["t_ms"]) / 1000, int(float(x["enc_steer_raw"])), int(float(x["enc_wheel_cum"])), float(x["imu_gz_dps"])))
         except (ValueError, TypeError):
