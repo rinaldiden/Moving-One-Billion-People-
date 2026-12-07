@@ -31,13 +31,17 @@
 /* 07/12 Daniele: «sistema le soglie dei V rispetto a quelli che ti do io con il multimetro». In basso l'ADC legge di piu'
  * del vero (retta del 25/11 fatta su 3,33 e 4,16 V): 10:51 multimetro 3,23 / logger 3,29; 10:53 3,21 / 3,28-3,31;
  * 11:03 spenta a 3,18 letti (media sotto carico), 3,14 a riposo subito dopo (sotto carico era piu' bassa, ~3,10).
- * Tabella (lettura gia' tarata -> multimetro), interpolata a tratti; sotto il primo punto e sopra l'ultimo vale la
+ * Tabella (lettura gia' tarata -> multimetro), interpolata a tratti (6 punti del 07/12, 3,10-3,64 V veri); sotto il primo punto e sopra l'ultimo vale la
  * differenza del punto estremo. Si aggiunge un punto per ogni lettura di Daniele (stesso istante, scheda ferma). */
-static const float L02_BATT_TAB[][2] = {
-    {3.18f, 3.10f},
-    {3.295f, 3.22f},
-    {4.16f, 4.16f},
-};
+static const float L02_BATT_TAB[][2] = {      /* lettura tarata (1,025*x+0,01) -> multimetro di Daniele, 07/12 */
+    {3.180f, 3.100f},          /* 11:03 spenta dalla protezione (3,14 a riposo subito dopo: sotto carico ~3,10) */
+    {3.2925f, 3.220f},         /* 10:51 3,29 -> 3,23 e 10:53 3,295 -> 3,21 */
+    {3.589f, 3.485f},          /* 11:33 multimetro 3,48-3,49 */
+    {3.626f, 3.520f},          /* 11:44 multimetro 3,52 */
+    {3.672f, 3.580f},          /* 12:07 multimetro 3,58 */
+    {3.7275f, 3.640f},         /* 12:34 multimetro 3,64 */
+};                             /* sopra: stessa differenza dell'ultimo punto (-0,09). Il punto del 25/11 (4,16 = 4,16) tolto:
+                                * non torna con le letture di oggi. Si aggiungono i punti a 3,9 e 4,1 quando Daniele li da'. */
 #define L02_BATT_TAB_N ((int)(sizeof(L02_BATT_TAB) / sizeof(L02_BATT_TAB[0])))
 
 static inline float l02_batt_multimetro(float v)

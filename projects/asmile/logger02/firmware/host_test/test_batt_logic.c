@@ -57,12 +57,13 @@ int main(void){
       float h[6]={-1,-1,3.1f,-1,3.15f,-1}; chk("avvio con letture miste, valide basse: rifiuta", !l02_batt_avvio_ok(h,6,&m), true); }
     /* 07/12 correzione sul multimetro di Daniele (lettura gia' tarata -> vera) */
     { float x;
-      x=l02_batt_multimetro(3.295f); chk("multimetro: 3,295 letti -> 3,22 veri (10:51-10:53)", fabsf(x-3.22f)<0.002f, true);
+      x=l02_batt_multimetro(3.2925f); chk("multimetro: 3,2925 letti -> 3,22 veri (10:51-10:53)", fabsf(x-3.22f)<0.002f, true);
+      x=l02_batt_multimetro(3.589f); chk("multimetro: 3,589 letti -> 3,485 veri (11:33)", fabsf(x-3.485f)<0.002f, true);
+      x=l02_batt_multimetro(3.7275f); chk("multimetro: 3,7275 letti -> 3,64 veri (12:34)", fabsf(x-3.64f)<0.002f, true);
       x=l02_batt_multimetro(3.18f);  chk("multimetro: 3,18 letti (spenta 11:03) -> 3,10 veri", fabsf(x-3.10f)<0.002f, true);
       x=l02_batt_multimetro(3.10f);  chk("multimetro: sotto il primo punto stessa differenza (-0,08)", fabsf(x-3.02f)<0.002f, true);
-      x=l02_batt_multimetro(4.16f);  chk("multimetro: 4,16 invariato", fabsf(x-4.16f)<0.002f, true);
-      x=l02_batt_multimetro(4.30f);  chk("multimetro: sopra l'ultimo punto invariato (in carica)", fabsf(x-4.30f)<0.002f, true);
-      x=l02_batt_multimetro(3.70f);  chk("multimetro: in mezzo interpolato e crescente", x>3.62f && x<3.70f, true);
+      x=l02_batt_multimetro(4.20f);  chk("multimetro: sopra l'ultimo punto stessa differenza (-0,0875)", fabsf(x-4.1125f)<0.002f, true);
+      x=l02_batt_multimetro(3.65f);  chk("multimetro: in mezzo interpolato fra 3,626 e 3,672", x>3.52f && x<3.58f, true);
       x=l02_batt_multimetro(-1.0f);  chk("multimetro: batteria assente resta assente", x==-1.0f, true);
       float prev=0; int mono=1; for (float r=2.5f;r<4.5f;r+=0.01f){ float y=l02_batt_multimetro(r); if (y<prev) mono=0; prev=y; }
       chk("multimetro: sempre crescente 2,5-4,5 V", mono, true);
