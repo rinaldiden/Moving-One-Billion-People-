@@ -289,7 +289,8 @@ def stati_sensori(testa, fot):
     par = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"].items()})
     par = linea_tesla(par)                                  # tabella in gradi + dritto vero dall'epoca (07/12)
     D = PC.prepara(PC.carica(os.path.join(V5.ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", testa["sensori"])))
-    c = CorridoioDueLetture(D["cal"], params=par)           # calib sterzo dell'epoca del giro; j = 0; S = np.zeros((len(fot), 4))
+    c = CorridoioDueLetture(D["cal"], params=par)           # calib sterzo dell'epoca del giro
+    j = 0; S = np.zeros((len(fot), 4))
     for n, r in enumerate(fot):
         while j < len(D["t"]) and D["t"][j] <= r["t_ms"] / 1000.0:
             c.update(D["t"][j], D["st"][j], D["cum"][j], D["gz"][j]); j += 1
