@@ -8,12 +8,23 @@
     "finecorsa_b": 6168,
     "data": "2026-11-13"
   },
-  "zeri_nuovi": null,
+  "zeri_nuovi": {
+    "centro": 2440,
+    "letture": [
+      2436,
+      2440
+    ],
+    "data": "2026-12-07",
+    "chi": "Daniele, manubrio dritto",
+    "dx_max": null,
+    "sx_max": null
+  },
   "nota": "Solo promemoria: nessuno script viene bloccato (Daniele 04/12: 'non fermare nulla'). Nuovi zeri da scrivere in zeri_nuovi; poi aggiornare chi usa il centro 4112.",
   "da_misurare": {
     "centro": null,
     "dx_max": null,
     "sx_max": null,
     "perche": "limiti software dello sterzo di #001 (Daniele 04/12)"
-  }
+  },
+  "stato": "centro fatto 07/12 (2440); dx max e sx max DA RIFARE prima di azionare lo sterzo"
 }
