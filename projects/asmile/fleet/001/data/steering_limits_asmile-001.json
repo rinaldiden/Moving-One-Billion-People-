@@ -1,20 +1,30 @@
 {
-  "_comment": "Sterzo asmile-001 dopo RIMONTAGGIO encoder (2026-11-13). Centro segnato da Daniele 14:14 (manubrio dritto, rifatto) = 4112 (prima lettura 3244). Finecorsa spinti a mano da Daniele: sx 2028, dx 6168. La calib del 09/11 (centro 6606) NON vale piu: backup .pre_rimontaggio_20261113. REGOLA: se l encoder sterzo viene tolto/smontato, PRIMA di azionare lo sterzo rifare gli zeri (centro + finecorsa), altrimenti il motore va oltre i finecorsa.",
+  "_comment": "Sterzo asmile-001 dopo RIMONTAGGIO encoder (04/12). Centro rifatto da Daniele il 2026-12-07 col manubrio dritto = valore letto in quel momento. FINECORSA DA RIFARE: i vecchi (sx 2028, dx 6168, centro 4112 del 13/11) non valgono piu. Prima di azionare lo sterzo rifare dx max e sx max. Backup: .pre_centro_20261207",
   "unit": "asmile-001",
-  "date": "2026-11-13T14:16:41",
+  "date": "2026-12-07T12:32:03",
   "encoder_file": "/tmp/encoder_steer",
   "encoder_bits": 14,
   "encoder_steps_per_rev": 16384,
   "deg_per_step": 0.02197,
-  "encoder_center_raw": 4112,
-  "stato": "COMPLETO: centro + finecorsa spinti a mano (Daniele 2026-11-13)",
-  "encoder_dx_max_raw": 6168,
-  "delta_dx_steps": 2056,
-  "delta_dx_deg": 45.18,
-  "encoder_sx_max_raw": 2028,
-  "delta_sx_steps": -2084,
-  "delta_sx_deg": -45.79,
+  "encoder_center_raw": 2440,
+  "stato": "SOLO CENTRO (Daniele 2026-12-07): finecorsa dx/sx DA RIFARE, sterzo non azionabile",
+  "encoder_dx_max_raw": null,
+  "delta_dx_steps": null,
+  "delta_dx_deg": null,
+  "encoder_sx_max_raw": null,
+  "delta_sx_steps": null,
+  "delta_sx_deg": null,
   "encoder_pos_increases_to": "DX (destra)",
   "center_repeatability_steps": 20,
-  "center_repeatability_deg": 0.44
+  "center_repeatability_deg": 0.44,
+  "centro_letture": [
+    2436,
+    2440
+  ],
+  "finecorsa_vecchi_non_validi": {
+    "centro": 4112,
+    "sx": 2028,
+    "dx": 6168,
+    "data": "2026-11-13"
+  }
 }
