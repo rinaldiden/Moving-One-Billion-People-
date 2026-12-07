@@ -1,5 +1,11 @@
 ≠ ./config/setup_new_raspi.sh
+≠ ./pi/autonomous/asmile/camere.py
+≠ ./pi/autonomous/avoid_collision/servizio.py
 ≠ ./pi/autonomous/object_depth.py
+≠ ./pi/autonomous/policy/mondo.py
+≠ ./pi/autonomous/policy/ombra.py
+≠ ./pi/autonomous/policy/regole.py
+≠ ./pi/autonomous/policy/stati.py
 ≠ ./pi/autonomous/seg_ombra/servizio.py
 ≠ ./pi/autonomous/shadow_mode.py
 ≠ ./pi/autonomous/speed_limiter_v3/controllo.py
@@ -18,5 +24,7 @@ solo-Pi ./pi/braking/speed_limiter.py
 ≠ ./pi/power/master_switch.py
 ≠ ./pi/power/safe_shutdown.py
 ≠ ./pi/sensors/sensor_hub.py
+≠ ./pi/steering/sterzo_fluido_001.py
+≠ ./pi/steering/sterzo_vel_semplice.py
 ≠ ./pi/steering/usb_encoder_bridge.py
 ≠ ./training/shadow_analyzer.py

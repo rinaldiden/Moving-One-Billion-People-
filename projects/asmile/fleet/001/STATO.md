@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-03 16:42 dopo: Asmile depth fine4 -> fine4_v3d in ombra (impara il lontano: >25 m visti <10 m 36%->7,8%; esame metro 1,7%); PASSA parziale asmile-occhio, ALLOW con condizioni asmile-sicurezza; prova catena sul Pi 0 errori
+# 001 — stato fotografato 2026-12-07 14:49 dopo: Asmile v1.1 installata in ombra (non comanda) + sterzo per epoca: centro 2440, dx 344, sx 4520, verso invertito, trasmissione 1:18,75; backup SD del 07/12 fatto prima
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si
