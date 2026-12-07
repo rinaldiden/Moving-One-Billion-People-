@@ -96,6 +96,7 @@ void app_main(void)
     }
     logger02_cane_avvio();                 /* 02/12: da qui in poi se si pianta qualcosa riparte da solo */
     logger02_carica_risveglio();           /* 02/12: risveglio a tempo dormendo = controllo carica e ridorme (o modo carica) */
+    logger02_batt_avvio();                 /* 07/12: A sotto 3,3 V = non avvio e mi spengo del tutto (prima di camere e wifi) */
     logger02_salute_presto();
     logger02_riavvio_init();               /* 25/11: stato salvato da un riavvio pulito della rete di sicurezza */
     /* al risveglio dal deep sleep: sblocca i pin tenuti fermi (la C6 poi la gestisce esp_hosted, come prima) */

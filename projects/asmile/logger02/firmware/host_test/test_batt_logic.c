@@ -1,0 +1,60 @@
+/* Prova a secco della logica reale (logger02_batt_logic.h): cc -I../main test_batt_logic.c -lm && ./a.out
+ * Soglie 07/12 (Daniele): spegne sotto 3,2 V veri (10 s consecutivi di media), non avvia sotto 3,3 V. */
+#include <stdio.h>
+#include "logger02_batt_logic.h"
+#define S 1000000LL
+static int bad;
+static void chk(const char *n, bool got, bool want){ printf("%s %s\n", got==want?"ok  ":"KO  ", n); if(got!=want) bad=1; }
+/* simula 1 Hz; ritorna il secondo in cui scatta SPEGNI (-1 = mai) */
+static int run(l02_batt_t *b, const float *v, int n, int t0){
+    for (int k=0;k<n;k++) if (l02_batt_campione(b,(int64_t)(t0+k)*S,v[k])==L02_BATT_SPEGNI) return k;
+    return -1;
+}
+int main(void){
+    /* 1) sotto 3,2 costante: scatta dopo 10 s (finestra piena a 5 s, poi 10 s) */
+    { l02_batt_t b={0}; float v[40]; for(int i=0;i<40;i++) v[i]=3.1f; int k=run(&b,v,40,1);
+      chk("3,1 V costante: spegne", k>=0, true);
+      chk("... non prima di 10 s dalla finestra piena", k>=4+10, true);
+      chk("... e non oltre 4+10 s", k<=4+10, true); }
+    /* 2) esattamente 3,2 V non spegne; 3,25 nemmeno */
+    { l02_batt_t b={0}; float v[60]; for(int i=0;i<60;i++) v[i]=3.2f; chk("3,20 V costante: non spegne", run(&b,v,60,1)==-1, true); }
+    { l02_batt_t b={0}; float v[60]; for(int i=0;i<60;i++) v[i]=3.25f; chk("3,25 V: non spegne", run(&b,v,60,1)==-1, true); }
+    /* 3) caso di stamattina 07/12: 3,13 -> 2,94 V registrando (letture ogni secondo, rumore di carico +-0,04) */
+    { l02_batt_t b={0}; float v[60]; for(int i=0;i<60;i++) v[i]=3.13f-0.19f*i/59.0f+((i%3)-1)*0.04f; int k=run(&b,v,60,1);
+      chk("07/12 3,13 -> 2,94 V registrando: spegne", k>=0, true);
+      chk("... entro 15 s (era gia' sotto 3,2)", k>=0 && k<=15, true); }
+    /* 4) lettura che salta sotto carico: media sopra soglia, nessuno spegnimento per i picchi */
+    { float v[120]; for(int i=0;i<120;i++) v[i]=(i%2)?3.9f:2.6f; l02_batt_t c={0};
+      chk("a dente di sega 2,6/3,9 (media 3,25): non spegne", run(&c,v,120,1)==-1, true); }
+    /* 5) picco singolo basso in batteria sana */
+    { l02_batt_t b={0}; float v[60]; for(int i=0;i<60;i++) v[i]=3.9f; v[20]=1.0f; v[21]=0.9f; v[40]=2.0f;
+      chk("picchi isolati a 1,0 V in batteria 3,9: non spegne", run(&b,v,60,1)==-1, true); }
+    /* 6) calo breve e ritorno sopra */
+    { l02_batt_t b={0}; float v[80]; for(int i=0;i<80;i++) v[i]=3.7f; for(int i=10;i<16;i++) v[i]=2.5f;
+      chk("calo breve (6 s a 2,5 V in cella a 3,7): non spegne", run(&b,v,80,1)==-1, true); }
+    { l02_batt_t b={0}; float v[80]; for(int i=0;i<80;i++) v[i]=3.1f; for(int i=0;i<8;i++) v[i]=3.6f;
+      for(int i=15;i<25;i++) v[i]=3.9f;    /* messo in carica a meta': il conteggio riparte */
+      int k=run(&b,v,80,1);
+      chk("ritorno sopra 3,2 V a meta': scatta solo 10 s DOPO il nuovo calo", k>=25, true); }
+    /* 7) batteria assente: non spegne, segnala; poi azzera il conteggio */
+    { l02_batt_t b={0}; chk("lettura -1: assente", l02_batt_campione(&b,S,-1.0f)==L02_BATT_ASSENTE, true);
+      chk("NaN: assente", l02_batt_campione(&b,2*S,NAN)==L02_BATT_ASSENTE, true);
+      chk("0,4 V: assente", l02_batt_campione(&b,3*S,0.4f)==L02_BATT_ASSENTE, true);
+      float v[50]; for(int i=0;i<50;i++) v[i]=-1; chk("50 s senza lettura: non spegne", run(&b,v,50,10)==-1, true);
+      for(int i=0;i<8;i++) l02_batt_campione(&b,(int64_t)(100+i)*S,3.0f);
+      l02_batt_campione(&b,108*S,-1.0f);   /* lettura persa a meta' calo: conteggio azzerato */
+      float w[30]; for(int i=0;i<30;i++) w[i]=3.0f; int k=run(&b,w,30,109);
+      chk("dopo lettura persa il calo riparte da zero (finestra 5 s + 10 s)", k>=4+10, true); }
+    /* 8) avvio: isteresi 3,3 */
+    { float m;
+      float a[6]={3.13f,3.12f,3.15f,3.11f,3.13f,3.14f}; chk("avvio a 3,13 V (stamattina): rifiuta", !l02_batt_avvio_ok(a,6,&m), true);
+      float c[6]={3.25f,3.27f,3.26f,3.28f,3.25f,3.26f}; chk("avvio a 3,26 V (fra 3,2 e 3,3): rifiuta", !l02_batt_avvio_ok(c,6,&m), true);
+      float d[6]={3.3f,3.3f,3.3f,3.3f,3.3f,3.3f}; chk("avvio a 3,30 V: parte", l02_batt_avvio_ok(d,6,&m), true);
+      float e[6]={3.9f,3.9f,1.0f,3.9f,3.9f,3.9f}; chk("avvio 3,9 V con un picco a 1,0: parte (media 3,4)", l02_batt_avvio_ok(e,6,&m), true);
+      float f[6]={2.9f,4.1f,2.9f,2.9f,3.0f,2.9f}; chk("avvio con un picco alto isolato in cella vuota: rifiuta", !l02_batt_avvio_ok(f,6,&m), true);
+      float g[6]={-1,-1,-1,-1,-1,-1}; chk("avvio con batteria assente: parte", l02_batt_avvio_ok(g,6,&m), true);
+      chk("... media -1", m==-1.0f, true);
+      float h[6]={-1,-1,3.1f,-1,3.15f,-1}; chk("avvio con letture miste, valide basse: rifiuta", !l02_batt_avvio_ok(h,6,&m), true); }
+    printf(bad?"ERRORE\n":"TUTTO OK\n");
+    return bad;
+}

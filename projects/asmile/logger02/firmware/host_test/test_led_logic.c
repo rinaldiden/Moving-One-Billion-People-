@@ -15,8 +15,10 @@ int main(void){
     chk("3,59 V arancione", l02_led_colore(S, 3.59f)==A, true);
     chk("3,30 V arancione", l02_led_colore(S, 3.30f)==A, true);
     chk("3,29 V rosso", l02_led_colore(S, 3.29f)==R, true);
-    chk("3,10 V rosso", l02_led_colore(S, 3.10f)==R, true);
-    chk("3,05 V (fra 3,0 e 3,1, prima dello spegnimento) rosso", l02_led_colore(S, 3.05f)==R, true);
+    chk("3,20 V rosso", l02_led_colore(S, 3.20f)==R, true);
+    chk("07/12: 3,10 V (sotto lo spegnimento a 3,2) spento", l02_led_colore(S, 3.10f)==S, true);
+    chk("07/12: rosso a 3,15 V si spegne", l02_led_colore(R, 3.15f)==S, true);
+    chk("07/12: 2,94 V (stamattina) spento", l02_led_colore(R, 2.94f)==S, true);
     chk("non leggibile (-1) spento", l02_led_colore(V, -1.0f)==S, true);
     chk("NaN spento", l02_led_colore(A, NAN)==S, true);
     /* isteresi: vicino al confine resta il colore di prima, oltre l'isteresi cambia */
