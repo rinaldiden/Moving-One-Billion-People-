@@ -51,7 +51,12 @@ def maestro_ha_finito(u, fs):
         vids = [p for p in fs if p.suffix == ".h264" and (u != "logger02" or "_A_" in p.name)]
         segni = imp.BASE / "_seg_auto" / "loggers" / u
         return all((segni / (p.stem + ".fatto")).exists() or (segni / (p.stem + ".fallito")).exists() for p in vids)
-    sess = {p.name[:-len("_right.h264")] for p in fs if p.name.endswith("_right.h264")}
+    sess, giri = set(), []
+    for p in fs:
+        if p.name == "video_right.h264":
+            giri.append(p)               # 07/12: giro_*/video_right.h264 (deploy giro ombra): prima era la "sessione video",
+        elif p.name.endswith("_right.h264"):     # mai in coda al maestro -> tutto il 30/11 (12 GB) fermo sul Mac per sempre
+            sess.add(p.name[:-len("_right.h264")])
     sys.path.insert(0, str(imp.BASE.parent / "training" / "perception_pipeline"))
     import doppioni                      # 04/12: copie tagliate di una corsa: non si segmentano, non devono bloccare il giorno
     dop = doppioni.carica()
@@ -68,7 +73,32 @@ def maestro_ha_finito(u, fs):
             return False
         if s not in inventario_corridoio():
             return False                 # 04/12: fotogrammi del corridoio non ancora salvati (dataset_corridoio/costruisci.py)
+    for g in giri:
+        # il giro conta come lavorato solo se i suoi video sono COPIE IDENTICHE (byte per byte) di una sessione del giorno,
+        # gia' controllata sopra (giro_avoid_20261130_1626 = session_20261130_155957_39cced83). Altrimenti aspetta.
+        if not all(copia_identica(g.with_name(f"video_{lato}.h264"), [q for q in fs if q.name.startswith("session_")
+                                                                       and q.name.endswith(f"_{lato}.h264")])
+                   for lato in ("left", "right")):
+            return False
     return True
+
+
+def copia_identica(p, candidati):
+    """p e' byte per byte uguale a uno dei candidati? (risultato in cache per percorso+byte+data: confronto pieno una volta)"""
+    import filecmp
+    cache_f = imp.OUT / "copie_identiche.json"
+    try:
+        cache = json.loads(cache_f.read_text())
+    except (OSError, ValueError):
+        cache = {}
+    if not p.exists():
+        return False
+    k = f"{p}|{p.stat().st_size}|{int(p.stat().st_mtime)}"
+    if k not in cache:
+        cache[k] = next((str(q) for q in candidati if q.stat().st_size == p.stat().st_size
+                         and filecmp.cmp(p, q, shallow=False)), "")
+        cache_f.write_text(json.dumps(cache, indent=1))
+    return bool(cache[k]) and Path(cache[k]).exists()
 
 
 def inventario_corridoio():
@@ -88,7 +118,7 @@ def gia_su_terabox():
     return man
 
 
-def da_fare():
+def da_fare(dici=True):
     st = imp.registro()
     oggi = date.today().strftime("%Y%m%d")
     su = gia_su_terabox()
@@ -108,26 +138,49 @@ def da_fare():
         if st.get((u, k), {}).get("stato") in ("verificato", "elaborato", "cancellato"):
             continue
         if not maestro_ha_finito(u, fs):
-            print(f"{u} {k}: aspetto il maestro (ombra freno non ancora fatta su tutte le sessioni)", flush=True)
+            if dici:
+                print(f"{u} {k}: aspetto il maestro (ombra freno non ancora fatta su tutte le sessioni)", flush=True)
             continue
         yield u, k, fs
 
 
+def pacchi_pronti(u, k, fs):
+    """07/12: se il giro prima e' caduto a meta', i pacchi di questo gruppo sono gia' sul disco: si riusano (stessi byte ->
+    tb.carica riprende dai blocchi mancanti) invece di rifarli da capo, purche' i file siano ancora gli stessi."""
+    mp = imp.OUT / "out" / u / f"{u}_{k}.manifest.json"
+    if imp.registro().get((u, k), {}).get("stato") != "impacchettato" or not mp.exists():
+        return None
+    man = json.loads(mp.read_text())
+    t_pacco = time.mktime(time.strptime(man["creato"], "%Y-%m-%dT%H:%M:%S"))
+    ora = {p.relative_to(imp.BASE).as_posix(): p.stat() for p in fs}
+    if set(ora) != {f["percorso"] for f in man["file"]}:
+        return None
+    if any(ora[f["percorso"]].st_size != f["byte"] or ora[f["percorso"]].st_mtime > t_pacco for f in man["file"]):
+        return None
+    if any(not (mp.parent / pc["nome"]).exists() or (mp.parent / pc["nome"]).stat().st_size != pc["byte"] for pc in man["pacchi"]):
+        return None
+    print(f"{u} {k}: riuso i pacchi gia' fatti ({len(man['pacchi'])})", flush=True)
+    return mp
+
+
 def uno(tb, u, k, fs):
     dest = cartella(u, k, fs)
-    mp = imp.impacchetta(u, k, fs)
-    import json
+    mp = pacchi_pronti(u, k, fs) or imp.impacchetta(u, k, fs)
     man = json.loads(mp.read_text())
     tb.mkdir(dest)
     t0 = time.time()
     caricati = []
+    gia = {x["server_filename"]: int(x["size"]) for x in tb.lista(dest)}
     for pc in man["pacchi"]:
         loc = mp.parent / pc["nome"]
         print(f"  {pc['nome']} {pc['byte']/1e9:.2f} GB -> {dest}")
+        # un pacco con lo stesso nome ma byte diversi su TeraBox = caricamento vecchio di questo gruppo MAI verificato
+        # (i gruppi verificati non si rifanno: le aggiunte prendono un nome nuovo) -> si sostituisce
         tb.carica(loc, f"{dest}/{pc['nome']}",
-                  lambda i, n: print(f"    {pc['nome']}: blocco {i}/{n} ({100*i//n}%)", flush=True) if i % 50 == 0 or i == n else None)
+                  lambda i, n: print(f"    {pc['nome']}: blocco {i}/{n} ({100*i//n}%)", flush=True) if i % 50 == 0 or i == n else None,
+                  sovrascrivi=pc["nome"] in gia and gia[pc["nome"]] != pc["byte"])
         caricati.append(pc["nome"])
-    tb.carica(mp, f"{dest}/{mp.name}")
+    tb.carica(mp, f"{dest}/{mp.name}", sovrascrivi=mp.name in gia)
     su = {x["server_filename"]: int(x["size"]) for x in tb.lista(dest)}
     for pc in man["pacchi"]:
         if su.get(pc["nome"]) != pc["byte"]:
@@ -137,6 +190,7 @@ def uno(tb, u, k, fs):
                          "byte": man and sum(f["byte"] for f in man["file"]), "file": len(man["file"]),
                          "manifest": mp.relative_to(imp.BASE).as_posix(),
                          "mb_s": round(mb / max(1, time.time() - t0), 1)})
+    (imp.OUT / "ultimo_progresso").touch()        # 07/12: per sorveglia_fermo
     for pc in man["pacchi"]:
         (mp.parent / pc["nome"]).unlink()            # i .tar temporanei; il manifest resta sul Mac (e' piccolo)
     print(f"{u} {k}: verificato su TeraBox in {dest} ({mb:.0f} MB, {mb/max(1, time.time()-t0):.1f} MB/s)")
@@ -187,6 +241,12 @@ def main():
         for u, k, fs in da_fare():
             print(f"{cartella(u, k, fs):55s} {len(fs):6d} file {sum(p.stat().st_size for p in fs)/1e9:6.2f} GB")
         return
+    if a[0] == "tutti":
+        try:
+            giro_tutti()
+        finally:
+            sorveglia_fermo()
+        return
     tb = TeraBox()
     if a[0] == "giorno" and len(a) == 3:
         fs = imp.gruppi().get((a[1], a[2])) or sys.exit("gruppo vuoto")
@@ -202,6 +262,56 @@ def main():
                 return
     else:
         sys.exit(__doc__)
+
+
+def giro_tutti():
+    """07/12 Daniele: "terabox non deve fermarsi mai". Un gruppo che cade (rete, TeraBox lento) non ferma piu' gli altri:
+    si scrive l'errore e si passa al prossimo; launchd rilancia tutto ogni 15 min e la ripresa riparte dai blocchi mancanti."""
+    import traceback
+    for (u, k), r in imp.registro().items():     # verificati prima della regola "cancella dopo TeraBox"
+        if r.get("stato") == "verificato":
+            cancella_originali(u, k, json.loads((imp.BASE / r["manifest"]).read_text()))
+    lista = list(da_fare())
+    if not lista:
+        return
+    tb = None
+    for u, k, fs in lista:
+        try:
+            tb = tb or TeraBox()
+            uno(tb, u, k, fs)
+        except Exception:
+            print(f"{u} {k}: CADUTO, riprovo al prossimo giro\n{traceback.format_exc()}", flush=True)
+            tb = None                            # sessione nuova al prossimo gruppo (token scaduto, rete caduta)
+
+
+ORE_FERMO, ORE_TRA_AVVISI = 2, 6
+
+
+def sorveglia_fermo():
+    """Se ci sono gruppi pronti (maestro finito) e niente e' stato verificato da piu' di 2 ore, avvisa Daniele
+    (agents/avvisa.py: Terminale + registro, e Telegram del Doppio), al massimo ogni 6 ore."""
+    try:
+        prog, avv = imp.OUT / "ultimo_progresso", imp.OUT / "ultimo_avviso"
+        attesa = [(u, k) for u, k, _ in da_fare(dici=False)]
+        if not attesa or not prog.exists():
+            prog.touch()                         # niente in attesa = tutto a posto: l'orologio riparte da adesso
+            return
+        ore = (time.time() - prog.stat().st_mtime) / 3600
+        if ore < ORE_FERMO or (avv.exists() and time.time() - avv.stat().st_mtime < ORE_TRA_AVVISI * 3600):
+            return
+        import subprocess
+        sys.path.insert(0, str(imp.BASE.parent / "agents"))
+        import avvisa
+        testo = (f"TeraBox fermo da {ore:.0f} ore: {len(attesa)} gruppi di video pronti non riescono a salire "
+                 f"({', '.join(f'{u} {k}' for u, k in attesa[:4])}). Il Mac non libera spazio. "
+                 f"Log: projects/asmile/asmile-loggers/_terabox/carica.log (se dice 'sessione scaduta' rilancia terabox/login.py)")
+        subprocess.run([sys.executable, str(imp.BASE.parent / "agents" / "avvisa.py"), "info", testo], timeout=60)
+        ok, out = avvisa.telegram(testo, "guarda il log di TeraBox o rilancia terabox/login.py")
+        avvisa.registra("telegram", f"[terabox] {'inviato' if ok else 'NON inviato: ' + out[:120]}")
+        avv.touch()
+        print("AVVISO a Daniele:", testo, flush=True)
+    except Exception as e:
+        print("sorveglia_fermo:", repr(e)[:300], flush=True)
 
 
 if __name__ == "__main__":
