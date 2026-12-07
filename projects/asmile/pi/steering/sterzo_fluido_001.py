@@ -59,7 +59,7 @@ MASK_TEL = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 
 TEL = {"t_fet": 0.0, "t_mot": 0.0, "i_batt": 0.0, "v_batt": 0.0, "id": 0.0, "iq": 0.0, "duty": 0.0, "erpm": 0.0, "tach": 0}
 HZ = 400                        # comandi al secondo (2.5 ms) — Daniele 2026-11-09: "così è perfetto" a 400 Hz, 15 deg/s
 VEL_MAX_DEG_S = 30.0
-WRONG_COUNTS = 10
+WRONG_COUNTS = 30           # 07/12: 10 count scattava alla partenza per l'assestamento della trasmissione nuova (0,66 gradi)
 
 # --- guadagni (in unita' di MANUBRIO: deg, deg/s; corrente in A che spinge l'encoder in SU) ---
 I_COUL0 = 6.5        # A, attrito in moto misurato 2026-11-09 (6-7 A), poi appreso in linea
@@ -80,6 +80,7 @@ V_FERMO = 1.5        # deg/s
 NB = 36; K_RIP = 0.03        # bin per giro elettrico; A per (deg/s) di errore per ciclo
 RIP_MAX = 4.0                # A
 RIP_FILE = "/data/sterzo_ripple_001.json"
+COUL_MIN, COUL_MAX = 3.0, 12.0     # A: limiti dell'attrito appreso (scalati col rapporto, 07/12)
 KP_H, KD_H, KI_H = 6.0, 0.30, 6.0   # tieni: 6 A/deg -> 30 A a 5 deg di spostamento
 SGANCIO_H = 10.0     # deg: tieni, se spostato oltre -> mollo
 
@@ -99,6 +100,34 @@ def wheel():
         return open(WHEEL).read().strip(), time.time() - os.path.getmtime(WHEEL) < 0.5
     except OSError:
         return None, False
+
+
+def d_ruota(w, w0):
+    """spostamento dell'encoder ruota in count (14 bit, con giro): None se illeggibile."""
+    try:
+        x = (int(w) - int(w0)) % 16384
+        return min(x, 16384 - x)
+    except (TypeError, ValueError):
+        return None
+
+
+MASK_RPM = 1 << 7                # erpm (int32)
+
+
+def q_rpm(ser):
+    """07/12: solo i giri del motore (GET_VALUES_SELECTIVE, 9 byte di risposta, ~1 ms): velocita' lato motore, senza il
+    gioco della trasmissione, per smorzare. None se la VESC non risponde."""
+    try:
+        ser.reset_input_buffer()
+        ser.write(pkt(struct.pack(">BI", COMM_GET_VALUES_SELECTIVE, MASK_RPM)))
+        if ser.read(1) != b"\x02": return None
+        n = ser.read(1)
+        if not n or n[0] != 9: return None
+        pl = ser.read(n[0] + 3)[:n[0]]
+        if len(pl) < 9 or pl[0] != COMM_GET_VALUES_SELECTIVE: return None
+        return struct.unpack(">i", pl[5:9])[0] / 1.0
+    except (serial.SerialException, OSError, struct.error):
+        return None
 
 
 def q_imotor(ser):
@@ -171,6 +200,7 @@ def target_lato(lato, cal, lo, hi):
 
 
 def main(argv=None):
+    global KI, I_INT_MAX, I_COUL0, KP_H, KD_H, KI_H, COUL_MIN, COUL_MAX, A_MAX, JERK, LAG_MAX, V_FF, V_FERMO
     ap = argparse.ArgumentParser()
     ap.add_argument("modo", choices=["vai", "tieni"])
     ap.add_argument("--target", type=int, help="raw encoder (vai: default centro calib; tieni: default pos attuale)")
@@ -187,6 +217,15 @@ def main(argv=None):
     ap.add_argument("--ab", type=float, nargs=2, default=(0.35, 0.05), help="filtro velocita' alfa beta")
     ap.add_argument("--sign", type=int, default=None, choices=(-1, 1),
                     help="segno corrente VESC per far SALIRE l'encoder: lo da' l'epoca (verso encoder + motore); se lo scrivi deve coincidere")
+    ap.add_argument("--come-prima", action="store_true", help="motore comandato come il 03/12, manubrio rapporto/5 volte piu' lento (07/12)")
+    ap.add_argument("--coul-su", type=float, default=None, help="A: attrito di partenza quando l'encoder SALE (07/12)")
+    ap.add_argument("--coul-giu", type=float, default=None, help="A: attrito di partenza quando l'encoder SCENDE (07/12)")
+    ap.add_argument("--slew", type=float, default=0.0, help="A per ciclo: variazione massima della corrente (0 = libera)")
+    ap.add_argument("--vmot-alfa", type=float, default=0.4, help="filtro della velocita' motore (1 = nessun filtro)")
+    ap.add_argument("--vmot", action="store_true", help="smorza con la velocita' del motore dalla VESC invece che dall'encoder (07/12)")
+    ap.add_argument("--scala", type=float, default=None, help="scala dei guadagni in A (default 5/rapporto dell'epoca, 07/12)")
+    ap.add_argument("--toll-ruota", type=int, default=300, help="count encoder ruota oltre cui la bici e' in movimento (07/12)")
+    ap.add_argument("--da-finecorsa", action="store_true", help="vai: parte anche appoggiato al finecorsa, solo per rientrare (07/12)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     imax = a.imax if a.imax is not None else (30.0 if a.modo == "vai" else 15.0)
@@ -209,10 +248,15 @@ def main(argv=None):
     w0, fresh = wheel()
     if not fresh: sys.exit("encoder ruota assente/vecchio: rifiuto")
     time.sleep(0.5)
-    if wheel()[0] != w0: sys.exit("bici in movimento: rifiuto")
+    dw0 = d_ruota(wheel()[0], w0)
+    if dw0 is None or dw0 > 20: sys.exit(f"bici in movimento: rifiuto (ruota {dw0} count in 0,5 s)")   # 07/12: tolleranza per l'assestamento dopo una sterzata
     p0, mt0 = rd_enc()
     if p0 is None: sys.exit("encoder sterzo vecchio")
-    if not hard_lo <= p0 <= hard_hi: sys.exit(f"pos {p0} troppo vicina al finecorsa vero [{hard_lo},{hard_hi}]: muovere a mano")
+    # 07/12 (Daniele: "portalo in centro forza!"): --da-finecorsa permette di PARTIRE appoggiati a un finecorsa solo per
+    # rientrare verso il centro; se l'encoder si sposta verso il fermo oltre la partenza (+5 count) -> STOP subito.
+    fuori = not hard_lo <= p0 <= hard_hi
+    if fuori and not (a.da_finecorsa and a.modo == "vai"):
+        sys.exit(f"pos {p0} troppo vicina al finecorsa vero [{hard_lo},{hard_hi}]: muovere a mano (o --da-finecorsa per rientrare)")
 
     if a.modo == "vai":
         tgt = c if a.target is None else a.target
@@ -221,6 +265,25 @@ def main(argv=None):
         tgt = p0 if a.target is None else a.target
         kp = KP_H if a.kp is None else a.kp
         if abs(tgt - p0) * DEG > 1.0: sys.exit("tieni: target a piu' di 1 deg dalla posizione attuale: usa prima 'vai'")
+    # 07/12 (Daniele: "deve fare uguale a prima senza il pilota, cambia le impostazioni che portano a far girare bene lo script
+    # che andava prima"): i guadagni in A erano tarati con 1:5. Con la cinghia nuova (1:18,75) la stessa corrente da' 3,75 volte
+    # la coppia al manubrio: guadagni e spinte in A si scalano di 5/rapporto, cosi' al manubrio torna lo stesso comportamento.
+    # Il tetto di corrente (--imax) resta quello di prima.
+    # 07/12 sera (Daniele: "il motore non e' cambiato e neanche la prima riduzione, c'e' solo uno stadio 3,75 in piu': lo script
+    # di prima puro deve andare, solo 3,75 volte piu' lento"): COME PRIMA = il motore vede esattamente lo stesso comando del
+    # 03/12. Si lavora in "gradi equivalenti 1:5": 1 grado di manubrio oggi = q gradi di prima (q = rapporto/5 = 3,75).
+    # Correnti e tetti identici; guadagni per grado x q; velocita', accelerazioni, ritardo e soglie in gradi / q.
+    q = float(cal["rapporto_motore_piantone"]) / 5.0 if a.come_prima else 1.0
+    if a.come_prima:
+        kp *= q; a.kd *= q; KI *= q; KP_H *= q; KD_H *= q; KI_H *= q
+        a.vel /= q; A_MAX /= q; JERK /= q; LAG_MAX /= q; V_FF /= q; V_FERMO /= q
+        vel_stop /= q                                  # come prima: stop a 30 gradi/s di prima = 8 di oggi
+        print(f"COME PRIMA (q={q:g}): motore come il 03/12, manubrio {q:g} volte piu' lento: vel {a.vel:.2f} deg/s, kp {kp:.2f} A/deg, kd {a.kd:.3f}")
+    scala = a.scala if a.scala is not None else (1.0 if a.come_prima else 5.0 / float(cal["rapporto_motore_piantone"]))
+    if not 0.1 <= scala <= 1.0: sys.exit("--scala in [0.1, 1]")
+    kp *= scala; a.kd *= scala; KI *= scala; I_INT_MAX *= scala; I_COUL0 *= scala; KP_H *= scala; KD_H *= scala; KI_H *= scala
+    COUL_MIN, COUL_MAX = 3.0 * scala, 12.0 * scala
+    print(f"scala guadagni {scala:.3f} (rapporto 1:{cal['rapporto_motore_piantone']:g}): kp {kp:.2f} A/deg kd {a.kd:.3f} I_coul0 {I_COUL0:.2f} A")
     if not 0 < kp <= 10: sys.exit("--kp in (0, 10] A/deg")
     if not lo <= tgt <= hi: sys.exit(f"target {tgt} fuori da [{lo},{hi}]")
     e0 = tgt - p0
@@ -240,16 +303,30 @@ def main(argv=None):
     ser = serial.Serial(UART, BAUD, timeout=0.01)
 
     def stop():
-        for f in (send_current, send_duty, send_current, send_current):
-            try: f(ser, 0)
+        # 07/12: una volta lo zero di fine non e' arrivato e il manubrio ha continuato a muoversi -> zero ripetuto per 0,2 s
+        # e controllo che la corrente misurata scenda sotto 1 A (altrimenti si insiste fino a 1 s)
+        for _ in range(20):
+            for f in (send_current, send_duty):
+                try: f(ser, 0)
+                except Exception: pass
+            time.sleep(0.01)
+        t_fine = time.monotonic() + 1.0
+        while time.monotonic() < t_fine:
+            im = q_imotor(ser)
+            if im is not None and abs(im) < 1.0: break
+            try: send_current(ser, 0)
             except Exception: pass
+            time.sleep(0.02)
 
     def _kill(*_): raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, _kill); signal.signal(signal.SIGHUP, _kill)
 
     ab = AlfaBeta(p0, mt0, a.ab[0], a.ab[1]); last_mt = mt0
     hist = [(time.monotonic(), p0)]
-    sp = p0 * DEG; v_ref = 0.0; acc = 0.0; i_int = 0.0; i_coul = I_COUL0; i_cmd = 0.0; i_mot = 0.0
+    # 07/12: attrito misurato diverso nei due versi (rampa lenta: verso SX 0,6 A, verso DX 2,0 A con 1:18,75): spinta di
+    # partenza per verso, se data; poi si impara in linea come prima
+    i_coul0 = (a.coul_su if d > 0 else a.coul_giu) if (a.coul_su and a.coul_giu) else I_COUL0
+    sp = p0 * DEG; v_ref = 0.0; acc = 0.0; i_int = 0.0; i_coul = i_coul0; i_cmd = 0.0; i_mot = 0.0
     k = 0; t0 = t_prev = time.monotonic(); reason = None; t_stallo = None; t_caldo = 0.0; q_fail = 0
     tgt_deg = tgt * DEG
     try: rip = json.load(open(RIP_FILE))
@@ -259,6 +336,7 @@ def main(argv=None):
     kd_ = "+1" if d > 0 else "-1"
     rt = rip.get(kd_, [0.0] * NB) if a.modo == "vai" else [0.0] * NB
     t_arr = None
+    erpm_deg = SC.erpm_per_deg_s(cal); v_mot = None; i_prev = 0.0
     try:
         while True:
             tc = time.monotonic()
@@ -267,6 +345,13 @@ def main(argv=None):
             if p is None: reason = "encoder vecchio"; break
             if mt != last_mt: ab.update(p, mt); last_mt = mt
             v = ab.v
+            if a.vmot:                                     # 07/12: smorzo sulla velocita' del MOTORE (gioco della cinghia fuori dal loop)
+                er = q_rpm(ser)
+                if er is not None:
+                    TEL["erpm"] = er
+                    v_m = er * a.sign / erpm_deg                       # deg/s di encoder (stesso verso di lag/v_ref)
+                    v_mot = v_m if v_mot is None else (1 - a.vmot_alfa) * v_mot + a.vmot_alfa * v_m
+                if v_mot is not None: v = v_mot
             hist.append((tc, p)); hist = [h for h in hist if tc - h[0] <= 0.3]
             rate_safe = (hist[-1][1] - hist[0][1]) * DEG / max(hist[-1][0] - hist[0][0], 0.05)
             x = p * DEG
@@ -283,7 +368,7 @@ def main(argv=None):
                 lag = sp - x
                 moving = abs(v) > V_FERMO
                 if moving and abs(v - v_ref) < 3 and v * d > 0:           # apprendo l'attrito in moto
-                    i_coul = min(max(0.99 * i_coul + 0.01 * abs(i_cmd - kp * lag - i_int), 3.0), 12.0)
+                    i_coul = min(max(0.99 * i_coul + 0.01 * abs(i_cmd - kp * lag - i_int), COUL_MIN), COUL_MAX)
                 ff = d * i_coul * min(1.0, abs(v_ref) / V_FF) if abs(v_ref) > 0.1 else 0.0
                 # manubrio trattenuto (ritardo al massimo): la spinta sale fino al tetto imax a 25 A/s, cosi' si usano
                 # davvero i 45 A (prova 17:52: si fermava a ~29 A = somma dei termini, mai al tetto). Libero: integrale piccolo.
@@ -303,6 +388,9 @@ def main(argv=None):
                 i_cmd = kp * lag - KD_H * v + i_int
                 cap = imax * min(1.0, (tc - t0) / 1.0)                    # soft-start 1 s
             i_cmd = max(min(i_cmd, cap), -cap)
+            if a.slew:                                      # 07/12: corrente senza scalini (meno vibrazione)
+                i_cmd = max(min(i_cmd, i_prev + a.slew), i_prev - a.slew)
+            i_prev = i_cmd
             send_current(ser, a.sign * i_cmd)
             k += 1
 
@@ -318,11 +406,17 @@ def main(argv=None):
             # ---------------- sicurezze ----------------
             if a.modo == "vai" and (p - p0) * d <= -WRONG_COUNTS: reason = f"VERSO SBAGLIATO: encoder {p - p0:+d} count"; break
             if abs(rate_safe) > vel_stop: reason = f"troppo veloce {rate_safe:+.0f} deg/s"; break
-            if not hard_lo <= p <= hard_hi: reason = f"vicino al finecorsa vero: {p}"; break
+            if not hard_lo <= p <= hard_hi:
+                verso_fermo = (p > p0 + 5) if p0 > hard_hi else (p < p0 - 5) if p0 < hard_lo else True
+                if not fuori or verso_fermo: reason = f"vicino al finecorsa vero: {p}"; break
             if (p < lo and i_cmd < 0) or (p > hi and i_cmd > 0): reason = f"limite software {p} (spinta verso l'esterno)"; break
             if abs(i_mot) > imax + 2.0: reason = f"corrente {i_mot:.1f} A"; break
             if TEL["t_fet"] > 75 or TEL["t_mot"] > 80: reason = f"CALDO fet {TEL['t_fet']:.0f} C motore {TEL['t_mot']:.0f} C"; break
-            if k % 20 == 0 and wheel()[0] != w0: reason = "bici in movimento"; break
+            # 07/12: con lo sterzo Ackermann la ruota gira un poco sul perno mentre si sterza: l'encoder ruota cambia di
+            # qualche count anche a bici ferma. Bici in movimento = spostamento > TOLL_RUOTA count (~3 cm), non "diverso".
+            if k % 20 == 0:
+                dw = d_ruota(wheel()[0], w0)
+                if dw is None or dw > a.toll_ruota: reason = f"bici in movimento (ruota {dw} count)"; break
             if a.modo == "vai":
                 if tc - t0 > 25: reason = "timeout 25 s"; break
                 # ARRIVO: riferimento al centro -> entro 1 deg e fermo, oppure 0.8 s dopo: corrente a ZERO (Daniele)
