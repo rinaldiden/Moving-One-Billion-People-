@@ -17,7 +17,7 @@ Uso:
   python3 impacchetta.py prossimo           # impacchetta il primo gruppo non ancora impacchettato (uno alla volta: disco)
   python3 impacchetta.py gruppo logger02 20261127
 """
-import hashlib, json, os, re, sys, tarfile, time
+import gzip, hashlib, json, os, re, sys, tarfile, time
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -110,7 +110,9 @@ def piano():
     print(f"totale {tot/1e9:.1f} GB")
 
 
-def impacchetta(u, k, fs):
+def impacchetta(u, k, fs, al_pacco=None):
+    """al_pacco(path): chiamata appena un pacco e' chiuso (07/12: carica.py lo manda su subito e lo toglie, cosi' sul disco
+    c'e' al massimo un pacco temporaneo alla volta invece di tutto il giorno: 12 GB in piu' col Mac a 16 GB liberi)."""
     dest = OUT / "out" / u
     dest.mkdir(parents=True, exist_ok=True)
     nome = f"{u}_{k}"
@@ -138,16 +140,25 @@ def impacchetta(u, k, fs):
         nonlocal pacco
         if pacco:
             t, path = pacco
+            gz = t.fileobj
+            raw = gz.fileobj
             t.close()
+            gz.close()
+            raw.close()
             man["pacchi"].append({"nome": path.name, "byte": path.stat().st_size, "sha256": sha256(path)})
             pacco = None
+            if al_pacco:
+                al_pacco(path)
 
     for arc, p, da, n in voci:
         if pacco is None or usati + n + 1_000_000 > LIMITE:
             chiudi()
             path = dest / f"{nome}_p{idx:02d}.tar.gz"
             idx += 1
-            pacco, usati = (tarfile.open(path, "w:gz", compresslevel=6, format=tarfile.PAX_FORMAT), path), 0
+            # 07/12: gzip con mtime=0 -> rifare lo stesso pacco da' gli STESSI byte (prima l'ora finiva nell'intestazione):
+            # dopo una caduta tb.carica riprende dai blocchi mancanti e TeraBox riconosce i pacchi gia' su
+            gz = gzip.GzipFile(filename="", fileobj=open(path, "wb"), mode="wb", compresslevel=6, mtime=0)
+            pacco, usati = (tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT), path), 0
         ti = tarfile.TarInfo(arc)
         ti.size, ti.mtime = n, int(p.stat().st_mtime)
         with p.open("rb") as f:
