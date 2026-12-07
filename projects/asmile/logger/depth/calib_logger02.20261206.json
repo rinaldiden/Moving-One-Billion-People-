@@ -1,0 +1,127 @@
+{
+ "K_left": [
+  [
+   1117.0110137546328,
+   0.0,
+   651.2005872794069
+  ],
+  [
+   0.0,
+   1115.4637248878919,
+   433.9010164682749
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "dist_left": [
+  -0.4563711428051335,
+  0.27810402652131627,
+  -0.0008496468021811503,
+  -0.0004972039870141385,
+  -0.10679962137202582
+ ],
+ "K_right": [
+  [
+   1119.474442679931,
+   0.0,
+   645.3709922918708
+  ],
+  [
+   0.0,
+   1118.1785080486222,
+   368.41632768006735
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "dist_right": [
+  -0.48114909301979103,
+  0.3953238636973825,
+  -0.00021191594558370318,
+  -0.0003208887204703912,
+  -0.27385669799887713
+ ],
+ "R": [
+  [
+   0.9998334207022667,
+   0.014279379892227497,
+   -0.011367944259967289
+  ],
+  [
+   -0.014465093942727448,
+   0.9997604520209074,
+   -0.016425578594957278
+  ],
+  [
+   0.011130674015186314,
+   0.0165872808152662,
+   0.9998004651984931
+  ]
+ ],
+ "T": [
+  -0.19760371132997706,
+  -0.00130855615398923,
+  -0.00026711228247847357
+ ],
+ "size": [
+  1280,
+  800
+ ],
+ "baseline_mm": 197.60822452408325,
+ "order": "LR",
+ "flip180": false,
+ "d0_px": 0.0,
+ "focal_rect_px": 1248.1531171310296,
+ "method": "calib_charuco_dual.py: ChArUco 11x8 DICT_5X5_1000 lato 50.0 mm, modello std5, stereo congiunta, T NON riscalata (|T| dal tabellone = 197.6 mm, controllo 200+-3%); modello e stereo scelti su blocco SCELTA (28 viste), gate su blocco mai usato (43 viste)",
+ "valid_for": "SOLO logger02 con QUESTO set di camere come montate al momento della sessione. Mai fallback su altre unità.",
+ "camera_hw": "Inno-Maker OV9281 x2 su 2 ESP32-P4 (A=sinistra, B=destra), 1280x800 H.264, case definitivo",
+ "stato": "VERDE 07/12 (Daniele: \"ora che la calib e' verde\"). Tabellone ChArUco 11x8 50 mm, 141 viste, modello std5, stereo congiunta. Controlli indipendenti: tabellone 1-4 m <=2%; altezza dal piano strada 0,705 m nel giro 07/12 15:23 (metro 0,712); marker 180 mm a 6,51 e 19,53 m (griglia di Daniele) letti 6,22 e 19,27 m dalle lenti = stesso scarto 0,28 m vicino e lontano (zero della griglia dietro le lenti), quindi scala giusta fino a 20 m; posa alla cieca 12,90 m. Dopo il rimontaggio 07/12: scarto verticale A-B +2,8 px (era <0,4) -> correzione sul giro (logger02/depth_giro.py --dy auto) finche' l'autocalibrazione non e' promossa.",
+ "gate_script": "ROSSO",
+ "timestamp": "2026-12-06T18:31:47",
+ "version": "20261206",
+ "cam_height_m": 0.712,
+ "verifiche": {
+  "hold_out_rms_mono_px": [
+   0.303,
+   0.325
+  ],
+  "hold_out_rms_stereo_px": 0.358,
+  "dy_p95_media_per_vista_peggior_zona_px": 0.24,
+  "T_mm": 197.6,
+  "protocollo_1_4m": "stereo 0,975/1,50/1,99/2,97/3,98 m contro 1/1,5/2/3/4 (<=2%)",
+  "altezza_dal_piano_strada_m": 0.719,
+  "altezza_metro_m": 0.712,
+  "marker_lontani": "stereo 5,87/7,80/9,84/11,8 m = multipli di 1,96 m, NON di 2,17 (Daniele: multipli di 2170 mm): origine/misura da chiarire con Daniele",
+  "marker_giro_20261207": {
+   "sessione": "20261207_152309/152311",
+   "pose": [
+    {
+     "griglia_m": 6.51,
+     "stereo_m": 6.22,
+     "lato_marker_m": 6.12
+    },
+    {
+     "griglia_m": 19.53,
+     "stereo_m": 19.27,
+     "lato_marker_m": 20.12
+    },
+    {
+     "griglia_m": null,
+     "stereo_m": 12.9,
+     "lato_marker_m": 13.02,
+     "nota": "alla cieca"
+    }
+   ],
+   "scarto_costante_m": 0.28,
+   "dy_dopo_rimontaggio_px": 2.81,
+   "altezza_strada_2_5m": 0.705
+  }
+ },
+ "sessione": "A 20261206_154405 / B 20261206_154653 (video in asmile-loggers/_calib/logger02_20261206)"
+}

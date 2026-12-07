@@ -493,9 +493,31 @@ def pull_logger02(name="logger02", hosts=None):
         import re
         sess_di = lambda n: (re.search(r"(\d{8}_\d{6})", n) or re.search(r"(boot\d+)", n) or [None, ""])[1]
         files = sorted(sorted(files, key=lambda x: x["nome"]), key=lambda x: sess_di(x["nome"]), reverse=True)
+        # 05/12 Daniele: "non salvare i video di adesso del logger2". Sessioni (o prefissi di data) una per riga in
+        # .non_salvare_<name>: mai scaricate, restano sulla scheda (niente cancellazione).
+        try:
+            no_salva = [r.strip() for r in open(os.path.join(DEST_BASE, f".non_salvare_{name}")) if r.strip() and not r.startswith("#")]
+        except OSError:
+            no_salva = []
+        # 07/12 Daniele: "le sessioni le cancelli dirette" -> .cancella_<name>: sessioni tolte dalla scheda senza scaricarle
+        try:
+            da_cancellare = [r.strip() for r in open(os.path.join(DEST_BASE, f".cancella_{name}")) if r.strip() and not r.startswith("#")]
+        except OSError:
+            da_cancellare = []
         guasti = 0
         for f in files:
             nome, size = f["nome"], f["byte"]
+            if any(sess_di(nome).startswith(p) for p in da_cancellare):
+                if (base_corso and nome.startswith(base_corso)) or nome == sens_corso or nome in aperti:
+                    continue                              # ancora aperto: al prossimo giro
+                try:
+                    urllib.request.urlopen(urllib.request.Request(f"http://{h}/del?f={nome}", method="POST"), timeout=10).read()
+                    print(f"  {nome}: cancellato senza scaricare (.cancella_{name})")
+                except Exception as e:
+                    print(f"  {nome}: cancellazione fallita {e}")
+                continue
+            if any(sess_di(nome).startswith(p) for p in no_salva):
+                continue                                  # sessione da non salvare (Daniele)
             if base_corso and nome.startswith(base_corso):
                 continue                                  # pezzo ancora in scrittura (video + frames)
             if nome == sens_corso:

@@ -1,0 +1,119 @@
+{
+ "nota": "Daniele 05/12: ogni calibrazione salvata con la data; a ogni sessione si lega quella valida quando è stata girata. Una voce vale dalla sua 'da' (ora locale, inclusa) fino alla 'da' della voce dopo. Le sessioni di calibrazione (davanti al tabellone) NON sono giri: niente manovre, situazioni, dataset di guida. Codice: registro_calib.py. altezza_camere_m = misura col metro valida per quel periodo (logger02: 0,825 il 27/11; 0,712 dal 05/12 con il case definitivo).",
+ "calibrazioni": {
+  "logger02": [
+   {
+    "da": "2026-11-17T00:00",
+    "file": "calib_logger02.CANDIDATO_v2_20261123.json",
+    "nota": "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato"
+   },
+   {
+    "da": "2026-11-23T13:00",
+    "file": "calib_logger02.CANDIDATO_v3_giro2_20261123.json",
+    "nota": "v3 (giro2 23/11 13:46, rosso nei primi 6 min)"
+   },
+   {
+    "da": "2026-11-23T19:47",
+    "file": "calib_logger02.CANDIDATO_v4_20261124.json",
+    "nota": "v4 (case fissato 24/11, metro +-3% a 1.2-1.9 m)"
+   },
+   {
+    "da": "2026-11-24T15:30",
+    "file": "calib_logger02.CANDIDATO_v6_20261125.json",
+    "nota": "v6 (dopo rimessa a fuoco 24/11 ~15:30, metro 25/11)"
+   },
+   {
+    "da": "2026-11-26T16:09",
+    "file": "calib_logger02.CANDIDATO_v7_20261126.json",
+    "nota": "v7 (vicolo 26/11 pomeriggio; dy diverso nelle ore prima)",
+    "altezza_camere_m": 0.825
+   },
+   {
+    "da": "2026-11-27T16:20",
+    "file": "calib_logger02.CANDIDATO_v8_20261127.json",
+    "nota": "v8 (tabellone 27/11 16:20; gate NON verde, VETO del critico). Montaggio dal 28/11 al 05/12 NON verificato: case definitivo montato prima della calibrazione del 05/12",
+    "altezza_camere_m": 0.825
+   },
+   {
+    "da": "2026-12-06T15:44",
+    "file": "calib_logger02.20261206.json",
+    "nota": "FISSATA da Daniele 07/12 («prendiamo la migliore e la fissiamo»): 141 pose ferme, hold-out 0,30/0,33 px, dy <=0,37 px (SIFT indipendente, 9 zone), |T| 197,6 mm, altezza dal piano 0,719 (metro 0,712), 1-4 m <=2%. Aperto: marker oltre 4 m -10% (2 misure di controllo da fare). La versione con tutte le 685 pose e' peggiore (dy fino a 1,54 px): scartata. | VERDE 07/12: marker 6,51/19,53 m letti 6,22/19,27 (scarto costante 0,28 m = zero griglia), strada 0,705/0,712; dopo il rimontaggio dy +2,8 px corretto sul giro.",
+    "altezza_camere_m": 0.712
+   }
+  ],
+  "asmile-001": [
+   {
+    "da": "2026-11-09T00:00",
+    "file": "calib_asmile-001.PRIMA_20261111.json",
+    "nota": "camere montate il 09/11, prima della ripresa B30 dell'11/11"
+   },
+   {
+    "da": "2026-11-11T00:00",
+    "file": "calib_asmile-001.fino_20261201.json",
+    "nota": "B30 dell'11/11, VALIDATA da Daniele il 25/11 (distanze fino a 20 m)",
+    "altezza_camere_m": 0.828
+   },
+   {
+    "da": "2026-12-02T00:00",
+    "file": "calib_asmile-001.20261202.json",
+    "nota": "rimontaggio 02/12, tarata col metro (5 misure 1,69-11,85 m). Ora esatta del rimontaggio NON nota: sessioni del mattino del 02/12 da controllare",
+    "altezza_camere_m": 0.828
+   }
+  ]
+ },
+ "sessioni_calibrazione": {
+  "logger02": [
+   {
+    "sessione": "20261127_162052",
+    "scheda": "A",
+    "nota": "tabellone 27/11 16:20 (v8) + officina; clip 47 del dataset corridoio = tornio in officina, non un giro"
+   },
+   {
+    "sessione": "20261127_162042",
+    "scheda": "B",
+    "nota": "tabellone 27/11 16:20 (v8), camera B"
+   },
+   {
+    "sessione": "20261206_154405",
+    "nota": "tabellone, modalita' calibrazione 60 min (calibrazione.py)",
+    "scheda": "A"
+   },
+   {
+    "sessione": "20261206_154653",
+    "nota": "tabellone 06/12, camera B della sessione A 20261206_154405",
+    "scheda": "B"
+   },
+   {
+    "sessione": "20261206_164314",
+    "nota": "NON un giro: bici ferma, registrata solo per tenere sveglio il logger durante lo scarico della calibrazione e l'aggiornamento firmware (06/12 16:43-17:35)",
+    "scheda": "A"
+   },
+   {
+    "sessione": "20261206_165624",
+    "nota": "NON un giro: bici ferma, registrata solo per tenere sveglio il logger durante lo scarico della calibrazione e l'aggiornamento firmware (06/12 16:43-17:35)",
+    "scheda": "A"
+   },
+   {
+    "sessione": "20261206_172300",
+    "nota": "NON un giro: bici ferma, registrata solo per tenere sveglio il logger durante lo scarico della calibrazione e l'aggiornamento firmware (06/12 16:43-17:35)",
+    "scheda": "A"
+   },
+   {
+    "sessione": "20261206_164321",
+    "nota": "NON un giro: bici ferma, registrata solo per tenere sveglio il logger durante lo scarico della calibrazione e l'aggiornamento firmware (06/12 16:43-17:35)",
+    "scheda": "B"
+   },
+   {
+    "sessione": "20261206_165632",
+    "nota": "NON un giro: bici ferma, registrata solo per tenere sveglio il logger durante lo scarico della calibrazione e l'aggiornamento firmware (06/12 16:43-17:35)",
+    "scheda": "B"
+   },
+   {
+    "sessione": "20261206_172802",
+    "nota": "NON un giro: bici ferma, registrata solo per tenere sveglio il logger durante lo scarico della calibrazione e l'aggiornamento firmware (06/12 16:43-17:35)",
+    "scheda": "B"
+   }
+  ],
+  "asmile-001": []
+ }
+}
