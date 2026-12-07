@@ -35,3 +35,7 @@ Il magnete MTS (B07CV8HX3T) arriva 14-17/12, troppo tardi. Su Amazon.it non c'è
 - **Velocità:** l'AS5600 è fatto per sostituire un potenziometro; col filtro lento di fabbrica risponde in circa 2 ms, e l'I2C è lento. Per la commutazione FOC serve una lettura rapida in SPI come quella dell'AS5047/48.
 - **AS5600 ordinato solo per il magnete** diametrale nella confezione; le schede restano di scorta (al massimo come secondo sensore di posizione letto dal Pi, ma il manubrio ha già l'AMT22).
 - Resta da verificare sul banco che la VESC 5.02 legga l'AS5048A in modalità "AS5047 SPI"; se no, AS5047P (25/12).
+
+## Ordinati i sensori d'angolo magnetici per lo sterzo
+<!-- voce di Daniele, 07/12/2026 -->
+Ordinati. Sul carrello Amazon ci sono 2 AS5600 da 12 bit (AYWHP, €10,99) e 2 encoder magnetici da 14 bit (Lobamop, €25,92), €36,91 in tutto, arrivo lunedì 14 dicembre. L'AS5047D/P l'ho tolto.
