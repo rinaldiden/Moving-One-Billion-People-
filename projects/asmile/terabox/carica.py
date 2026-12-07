@@ -165,21 +165,30 @@ def pacchi_pronti(u, k, fs):
 
 def uno(tb, u, k, fs):
     dest = cartella(u, k, fs)
-    mp = pacchi_pronti(u, k, fs) or imp.impacchetta(u, k, fs)
-    man = json.loads(mp.read_text())
     tb.mkdir(dest)
     t0 = time.time()
     caricati = []
     gia = {x["server_filename"]: int(x["size"]) for x in tb.lista(dest)}
-    for pc in man["pacchi"]:
-        loc = mp.parent / pc["nome"]
-        print(f"  {pc['nome']} {pc['byte']/1e9:.2f} GB -> {dest}")
-        # un pacco con lo stesso nome ma byte diversi su TeraBox = caricamento vecchio di questo gruppo MAI verificato
-        # (i gruppi verificati non si rifanno: le aggiunte prendono un nome nuovo) -> si sostituisce
-        tb.carica(loc, f"{dest}/{pc['nome']}",
-                  lambda i, n: print(f"    {pc['nome']}: blocco {i}/{n} ({100*i//n}%)", flush=True) if i % 50 == 0 or i == n else None,
-                  sovrascrivi=pc["nome"] in gia and gia[pc["nome"]] != pc["byte"])
-        caricati.append(pc["nome"])
+
+    def su(loc):
+        if loc.name in caricati:
+            return
+        print(f"  {loc.name} {loc.stat().st_size/1e9:.2f} GB -> {dest}", flush=True)
+        # un pacco con lo stesso nome gia' su TeraBox = caricamento vecchio di questo gruppo MAI verificato (i gruppi
+        # verificati non si rifanno: le aggiunte prendono un nome nuovo) -> si sostituisce sempre (i pacchi rifatti hanno
+        # byte diversi anche a parita' di taglia: l'intestazione gzip porta l'ora)
+        tb.carica(loc, f"{dest}/{loc.name}",
+                  lambda i, n: print(f"    {loc.name}: blocco {i}/{n} ({100*i//n}%)", flush=True) if i % 50 == 0 or i == n else None,
+                  sovrascrivi=loc.name in gia)
+        caricati.append(loc.name)
+        loc.unlink()                                 # 07/12: su e verificato -> il .tar temporaneo via subito (disco)
+    mp = pacchi_pronti(u, k, fs)
+    if mp:
+        for pc in json.loads(mp.read_text())["pacchi"]:
+            su(mp.parent / pc["nome"])
+    else:
+        mp = imp.impacchetta(u, k, fs, al_pacco=su)
+    man = json.loads(mp.read_text())
     tb.carica(mp, f"{dest}/{mp.name}", sovrascrivi=mp.name in gia)
     su = {x["server_filename"]: int(x["size"]) for x in tb.lista(dest)}
     for pc in man["pacchi"]:
@@ -191,8 +200,7 @@ def uno(tb, u, k, fs):
                          "manifest": mp.relative_to(imp.BASE).as_posix(),
                          "mb_s": round(mb / max(1, time.time() - t0), 1)})
     (imp.OUT / "ultimo_progresso").touch()        # 07/12: per sorveglia_fermo
-    for pc in man["pacchi"]:
-        (mp.parent / pc["nome"]).unlink()            # i .tar temporanei; il manifest resta sul Mac (e' piccolo)
+    # i .tar temporanei sono gia' stati tolti uno per uno dopo la verifica; il manifest resta sul Mac (e' piccolo)
     print(f"{u} {k}: verificato su TeraBox in {dest} ({mb:.0f} MB, {mb/max(1, time.time()-t0):.1f} MB/s)")
     cancella_originali(u, k, man)
 
