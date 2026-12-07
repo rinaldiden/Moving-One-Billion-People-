@@ -13,15 +13,26 @@ tags:
 pipeline_tag: image-segmentation
 ---
 
-<!-- SCHEDA PRONTA, NON CARICATA (06/12). Si carica dopo il test su un giro nuovo, quando lo dice Daniele. -->
+<!-- SCHEDA PRONTA, NON CARICATA (1.1, 07/12). Si carica dopo il test su un giro nuovo, quando lo dice Daniele. -->
 
-# Asmile v1.0
+# Asmile v1.1
 
 **Asmile** è la guida autonoma che democratizza la libertà di movimento: una bici a trazione umana che vede la strada con due
-camere e aiuta chi la guida a frenare e a tenere la traiettoria. Questa è la **prima versione reale** (1.0, 6 dicembre 2026),
+camere e aiuta chi la guida a frenare e a tenere la traiettoria. Questa è la versione **1.1** (7 dicembre 2026) della prima versione reale (1.0, 6 dicembre),
 fissata con tutti i suoi pezzi: rete che vede, distanza dalle due camere, regole che decidono.
 
-> Stato: **in prova in ombra**. Asmile v1 registra cosa farebbe, ma **non comanda né freno né sterzo**. Il freno e lo sterzo
+## Cosa cambia nella 1.1
+
+Il sensore dello sterzo è stato smontato e rimontato (4 dicembre) e il manubrio ha una trasmissione nuova. Ora c'è **una sola
+fonte** che dice, per ogni periodo, dov'è il centro dello sterzo, dove sono i finecorsa e da che parte cresce la lettura: la usano
+il corridoio di bordo, il rigioco al computer e il programma che muove lo sterzo. Ogni giro registrato viene letto con lo sterzo
+del **suo** periodo.
+
+La rete, le regole e i parametri sono **gli stessi della 1.0**. Rigiocata sugli stessi 5 giri, la 1.1 prende **le stesse identiche
+decisioni** della 1.0, fotogramma per fotogramma: i giri sono tutti di prima del rimontaggio, e con lo sterzo del loro periodo
+vengono letti esattamente come prima.
+
+> Stato: **in prova in ombra**. Asmile v1.1 registra cosa farebbe, ma **non comanda né freno né sterzo**. Il freno e lo sterzo
 > restano a chi guida. I numeri qui sotto vengono da giri registrati e rigiocati al computer, non da una guida autonoma vera.
 
 ## Le regole, prima di tutto
@@ -65,7 +76,7 @@ Rigioco al computer di 5 giri registrati in città (Tirano, 30/11-03/12), **20 m
 (tolte 5 frenate che Daniele ha indicato come prove o come frenate del modello vecchio). Confronto con la versione di bordo
 precedente.
 
-| | versione precedente | **Asmile v1** |
+| | versione di bordo precedente | **Asmile v1.0 e v1.1** |
 |---|---|---|
 | frenate di Daniele anticipate o accompagnate | 44 / 60 | **33 / 60** |
 | episodi con emergenza | 146 | **9** |
@@ -85,13 +96,14 @@ Cosa dicono, in parole semplici:
   tracce lo compensano, ma non del tutto.
 - **Stop debole**: le linee di stop a terra si vedono tardi o non si vedono; il cartello aiuta quando c'è.
 - **Giro nuovo da fare**: serve un giro mai visto, guidato normalmente, per misurare v1 in modo pulito.
-- Lo **sterzo** è solo una proposta nel registro, non viene azionato.
+- Lo **sterzo** è solo una proposta nel registro, non viene azionato. Con il sensore rimontato non c'è ancora nessun giro
+  registrato: il primo giro nuovo serve anche a rimisurare dove sta il "dritto vero" del manubrio.
 - Provata in città, di giorno e a fine giornata, su una sola bici. Notte, pioggia, neve: non provate.
 - Non è un sistema di sicurezza certificato. È un progetto di ricerca.
 
 ## Uso
 
-Asmile v1 gira sul computer di bordo della bici (CPU, ONNX Runtime). La rete da sola si può provare così:
+Asmile v1.1 gira sul computer di bordo della bici (CPU, ONNX Runtime). La rete da sola si può provare così:
 
 ```python
 import onnxruntime as ort, numpy as np
