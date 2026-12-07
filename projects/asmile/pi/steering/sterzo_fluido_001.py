@@ -41,7 +41,7 @@ NON scrive nulla sul VESC (nessuna mcconf): usa solo SET_CURRENT e GET_VALUES_SE
 import argparse, json, math, os, signal, struct, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serial
-from vesc_return_to_center_duty import send_duty, send_current, pkt, UART, BAUD
+from vesc_return_to_center_duty import send_duty, send_current, pkt, crc16, UART, BAUD
 from safety_001 import uart_libera
 import sterzo_calib as SC
 
@@ -111,48 +111,54 @@ def d_ruota(w, w0):
         return None
 
 
+def leggi_selettivo(ser, mask, n_atteso, t_max=0.012):
+    """07/12 (dopo i colpi a +-25 A): GET_VALUES_SELECTIVE con controllo COMPLETO della risposta: si scartano i byte
+    vecchi, si cerca l'inizio 0x02, lunghezza giusta, codice 50, maschera uguale a quella chiesta, CRC16 giusto e 0x03 finale.
+    Una risposta in ritardo di un'altra domanda (era la causa delle velocita' finte a -212 gradi/s) viene SCARTATA: None."""
+    try:
+        ser.reset_input_buffer()
+        ser.write(pkt(struct.pack(">BI", COMM_GET_VALUES_SELECTIVE, mask)))
+        t_fine = time.monotonic() + t_max; buf = b""
+        while time.monotonic() < t_fine:
+            buf += ser.read(max(1, ser.in_waiting or 1))
+            k = buf.find(b"\x02")
+            if k < 0 or len(buf) < k + 2: continue
+            n = buf[k + 1]
+            if n != n_atteso: buf = buf[k + 1:]; continue
+            if len(buf) < k + 2 + n + 3: continue
+            pl = buf[k + 2:k + 2 + n]; crc = struct.unpack(">H", buf[k + 2 + n:k + 4 + n])[0]; fine = buf[k + 4 + n]
+            if fine != 3 or crc16(pl) != crc or pl[0] != COMM_GET_VALUES_SELECTIVE or struct.unpack(">I", pl[1:5])[0] != mask:
+                buf = buf[k + 1:]; continue
+            return pl
+        return None
+    except (serial.SerialException, OSError, struct.error):
+        return None
+
+
 MASK_RPM = 1 << 7                # erpm (int32)
 
 
 def q_rpm(ser):
-    """07/12: solo i giri del motore (GET_VALUES_SELECTIVE, 9 byte di risposta, ~1 ms): velocita' lato motore, senza il
-    gioco della trasmissione, per smorzare. None se la VESC non risponde."""
-    try:
-        ser.reset_input_buffer()
-        ser.write(pkt(struct.pack(">BI", COMM_GET_VALUES_SELECTIVE, MASK_RPM)))
-        if ser.read(1) != b"\x02": return None
-        n = ser.read(1)
-        if not n or n[0] != 9: return None
-        pl = ser.read(n[0] + 3)[:n[0]]
-        if len(pl) < 9 or pl[0] != COMM_GET_VALUES_SELECTIVE: return None
-        return struct.unpack(">i", pl[5:9])[0] / 1.0
-    except (serial.SerialException, OSError, struct.error):
-        return None
+    """07/12: solo i giri del motore (risposta controllata): velocita' lato motore per smorzare. None se non valida."""
+    pl = leggi_selettivo(ser, MASK_RPM, 9)
+    return None if pl is None else struct.unpack(">i", pl[5:9])[0] / 1.0
 
 
 def q_imotor(ser):
-    """GET_VALUES_SELECTIVE: corrente motore (ritorno) + corrente batteria, tensione, temperature in TEL. ~3 ms."""
-    try:
-        ser.reset_input_buffer()
-        ser.write(pkt(struct.pack(">BI", COMM_GET_VALUES_SELECTIVE, MASK_TEL)))
-        if ser.read(1) != b"\x02": return None
-        n = ser.read(1)
-        if not n or n[0] != 37: return None
-        pl = ser.read(n[0] + 3)[:n[0]]
-        if len(pl) < 37 or pl[0] != COMM_GET_VALUES_SELECTIVE: return None
-        TEL["t_fet"] = struct.unpack(">h", pl[5:7])[0] / 10.0
-        TEL["t_mot"] = struct.unpack(">h", pl[7:9])[0] / 10.0
-        im = struct.unpack(">i", pl[9:13])[0] / 100.0
-        TEL["i_batt"] = struct.unpack(">i", pl[13:17])[0] / 100.0
-        TEL["id"] = struct.unpack(">i", pl[17:21])[0] / 100.0
-        TEL["iq"] = struct.unpack(">i", pl[21:25])[0] / 100.0
-        TEL["duty"] = struct.unpack(">h", pl[25:27])[0] / 1000.0
-        TEL["erpm"] = struct.unpack(">i", pl[27:31])[0] / 1.0
-        TEL["v_batt"] = struct.unpack(">h", pl[31:33])[0] / 10.0
-        TEL["tach"] = struct.unpack(">i", pl[33:37])[0]
-        return im
-    except (serial.SerialException, OSError, struct.error):
-        return None
+    """GET_VALUES_SELECTIVE (risposta controllata): corrente motore (ritorno) + batteria, tensione, temperature in TEL."""
+    pl = leggi_selettivo(ser, MASK_TEL, 37)
+    if pl is None: return None
+    TEL["t_fet"] = struct.unpack(">h", pl[5:7])[0] / 10.0
+    TEL["t_mot"] = struct.unpack(">h", pl[7:9])[0] / 10.0
+    im = struct.unpack(">i", pl[9:13])[0] / 100.0
+    TEL["i_batt"] = struct.unpack(">i", pl[13:17])[0] / 100.0
+    TEL["id"] = struct.unpack(">i", pl[17:21])[0] / 100.0
+    TEL["iq"] = struct.unpack(">i", pl[21:25])[0] / 100.0
+    TEL["duty"] = struct.unpack(">h", pl[25:27])[0] / 1000.0
+    TEL["erpm"] = struct.unpack(">i", pl[27:31])[0] / 1.0
+    TEL["v_batt"] = struct.unpack(">h", pl[31:33])[0] / 10.0
+    TEL["tach"] = struct.unpack(">i", pl[33:37])[0]
+    return im
 
 
 class AlfaBeta:
@@ -350,7 +356,9 @@ def main(argv=None):
                 if er is not None:
                     TEL["erpm"] = er
                     v_m = er * a.sign / erpm_deg                       # deg/s di encoder (stesso verso di lag/v_ref)
-                    v_mot = v_m if v_mot is None else (1 - a.vmot_alfa) * v_mot + a.vmot_alfa * v_m
+                    if abs(v_m) > max(3 * a.vel, 30.0): v_m = None             # 07/12: valore impossibile -> scartato
+                    if v_m is not None:
+                        v_mot = v_m if v_mot is None else (1 - a.vmot_alfa) * v_mot + a.vmot_alfa * v_m
                 if v_mot is not None: v = v_mot
             hist.append((tc, p)); hist = [h for h in hist if tc - h[0] <= 0.3]
             rate_safe = (hist[-1][1] - hist[0][1]) * DEG / max(hist[-1][0] - hist[0][0], 0.05)
