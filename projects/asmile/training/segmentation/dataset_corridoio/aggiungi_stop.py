@@ -60,7 +60,7 @@ def aggiungi(ev, sorgente="extra_stop", cosa="stop"):
             if not want:
                 continue
             d = os.path.join(C.ASM, r["dir"])
-            cal_s = json.load(open(os.path.join(C.ASM, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+            cal_s = C.SC.calib_file(os.path.join(C.ASM, r["sensori"]))   # epoca sterzo del file sensori (07/12)
             cor = C.Corridoio("asmile-001", calib=cal_s); vr = C.VelRuota(cor.par["m_per_count_ruota"])
             sens = C.leggi_sensori(os.path.join(C.ASM, r["sensori"])); si = 0; v = 0.0
             t = C.leggi_tms(os.path.join(d, "frames_right.csv"))

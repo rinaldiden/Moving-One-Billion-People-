@@ -19,11 +19,13 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ASM, "pi", "autonomous")); sys.path.insert(0, os.path.join(ASM, "training", "virtuale"))
 from corridoio import Corridoio                                   # noqa: E402
+import sterzo_calib as SC                                          # noqa: E402  (corridoio.py mette pi/steering nel path)
 import rigioca_moto_relativo as RG                                 # noqa: E402
 
 SENS = os.path.join(ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors")
 BORDO = os.path.join(ASM, "asmile-loggers", "asmile-001", "_asmile_bordo")
-CAL = json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+# 07/12: niente piu' CAL unica (il file fleet/ dice solo gli zeri di ADESSO, verso invertito rispetto ai giri vecchi): ogni file
+# sensori porta la calib della SUA epoca, D["cal"] = sterzo_calib.calib_file(file) (data vera dalla colonna wall).
 PAR = json.load(open(os.path.join(ASM, "config", "corridoio_001.json")))
 MPC = PAR["parametri"]["m_per_count_ruota"]; PASSO = PAR["geometria"]["passo_mm"] / 1000.0
 MUSO = PAR["geometria"]["sporgenza_muso_cm"] / 100.0
@@ -36,16 +38,7 @@ HW = 0.65                                                         # mezzo corrid
 
 # ------------------------------------------------------------------------------------------------ dati sensori
 def data_vera(f):
-    with open(f) as fh:
-        h = fh.readline().strip().split(",")
-        if "wall" not in h:
-            return ""
-        iw = h.index("wall")
-        for l in fh:
-            w = l.split(",")[iw] if l.count(",") >= iw else ""
-            if w[:4] == "2026" and w[:10] != "2026-10-30":
-                return w[:19]                               # inizio vero del file (serve anche a togliere le copie)
-    return ""
+    return SC.data_vera_file(f)                             # inizio vero del file (serve anche a togliere le copie)
 
 
 def carica(f):
@@ -55,7 +48,9 @@ def carica(f):
     d0 = os.path.dirname(f)
     for ff in os.path.basename(f).split("+"):
         _carica_righe(os.path.join(d0, ff), t, cum, gz, st)
-    return _finisci(f, t, cum, gz, st)
+    D = _finisci(f, t, cum, gz, st)
+    D["cal"] = SC.calib_file(os.path.join(d0, os.path.basename(f).split("+")[0]))   # epoca sterzo del giro (stesso avvio = stessa epoca)
+    return D
 
 
 def _carica_righe(f, t, cum, gz, st):
@@ -90,8 +85,7 @@ def prepara(D):
     D["yaw"] = yaw
     psi = np.concatenate([[0], np.cumsum(np.radians(yaw[1:]) * np.diff(t))])
     ds = np.diff(s, prepend=s[0]); D["psi"] = psi; D["px"] = np.cumsum(ds * np.sin(psi)); D["pz"] = np.cumsum(ds * np.cos(psi))
-    c = Corridoio("asmile-001", calib=CAL); d = (st_ := D["st"]) - c.centro
-    D["deg"] = c.verso * (((d + c.giro // 2) % c.giro) - c.giro // 2) * c.deg_step
+    D["deg"] = SC.gradi(D["st"], D["cal"])                                    # gradi di colonna, + destra, verso della sua epoca
     return D
 
 
@@ -121,7 +115,7 @@ def k_attuale(D, par=None):
     base = json.loads(json.dumps(PAR))
     if par:
         base["parametri"].update(par)
-    c = Corridoio("asmile-001", calib=CAL, params=base); K = np.empty(len(D["t"]))
+    c = Corridoio("asmile-001", calib=D["cal"], params=base); K = np.empty(len(D["t"]))
     v = D["v"]
     for i in range(len(D["t"])):
         c.update(D["t"][i], D["st"][i], v[i], D["gz"][i]); K[i] = c.k

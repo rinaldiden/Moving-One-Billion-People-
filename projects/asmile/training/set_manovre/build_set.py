@@ -21,7 +21,6 @@ import perche_frenate_001 as P
 SEG = os.path.join(ROOT, "asmile-loggers", "_seg_sam3")
 OUTJ = os.path.join(HERE, "set_manovre.jsonl"); OUTC = os.path.join(HERE, "set_manovre.csv")
 OFFS = (-3, -2, -1, 0, 1)
-CENTRI = {"6606": 6606, "4112": 4112}
 
 
 def precisione_30():
@@ -91,8 +90,8 @@ def main():
             rec["t_wall"] = round(t, 3)
             key = (r.file_sensori, sess)
             if key not in sens_cache:
-                cen = next((v for k, v in CENTRI.items() if str(r.centro_sterzo).startswith(k)), None)
-                if cen is None:
+                cen = None                       # 07/12: centro e VERSO dall'epoca sterzo del file (perche_frenate_001 -> sterzo_calib)
+                if str(r.centro_sterzo).startswith("centro_stimato"):   # epoca 11-13/11 senza zeri: mediana come prima
                     raw = pd.read_csv(os.path.join(ROOT, r.file_sensori), usecols=["enc_steer_raw"]).enc_steer_raw
                     cen = int(np.nanmedian(raw[raw >= 0]))
                 sens_cache[key] = P.carica_sensori([os.path.join(ROOT, r.file_sensori)], off=off, center=cen)[0]

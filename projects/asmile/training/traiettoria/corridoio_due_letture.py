@@ -19,7 +19,8 @@ anche in moto) e, se auto_centro, lo scostamento del centro sterzo stimato dal g
 smontaggio dell'encoder del 04/12: gli zeri vanno comunque rifatti col metodo di Daniele, questo e' solo un controllo).
 LARGHEZZA 1,30 m (regola di Daniele), centrata sul percorso, dalla punta del muso. Solo numpy/math.
 Uso tipico (stesso schema di pi/autonomous/corridoio.py):
-    c = CorridoioDueLetture(calib)      # calib = steering_limits_asmile-001.json (la SUA unita', nessun fallback)
+    c = CorridoioDueLetture(calib)      # calib = sterzo_calib.calib_file(file_sensori) (epoca del giro) o calib_bordo (Pi): la SUA unita'
+                                        # 07/12: il verso dell'encoder cambia con l'epoca, la conversione passa da pi/steering/sterzo_calib.py
     c.update(t_s, steer_raw, wheel_cum, gz_dps)              # ogni riga del sensor_hub (50 Hz)
     c.visione(t_s, yaw_vis_dps, peso)                         # quando arriva una coppia di fotogrammi (15 fps), opzionale
     z, x = c.percorso(15.0); poly = c.poligono_immagine(K, pitch)
@@ -32,6 +33,10 @@ from collections import deque
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
+import sys  # noqa: E402
+if os.path.join(ASM, "pi", "steering") not in sys.path:
+    sys.path.insert(0, os.path.join(ASM, "pi", "steering"))
+import sterzo_calib as SC  # noqa: E402
 
 PARAMETRI = {                      # valori di partenza; quelli usati nelle misure sono scritti nel rapporto/JSON delle misure
     "finestra_s": 0.08,            # ultime letture usate (Daniele: 50-80 ms)
@@ -50,9 +55,12 @@ PARAMETRI = {                      # valori di partenza; quelli usati nelle misu
     "dk_ds_max": 0.08,             # 1/m per metro: limite fisico della variazione (sterzata piena in ~3 m)
     "L_decadimento_m": float("inf"),   # inf = arco/clotoide puri come la retrocamera; finito = prior "le curve finiscono"
     "k_max": 0.45,                 # 1/m, tan(0.55*45 gradi)/1.15
-    "tabella_passi_k": None,       # [[passi dal centro, k 1/m], ...] relazione MISURATA encoder -> curvatura (sterzo_curvatura_001.json);
+    "tabella_gradi_k": None,       # [[GRADI di colonna dal dritto vero, + destra, k 1/m], ...] relazione MISURATA sterzo -> curvatura
+                                   # (sterzo_curvatura_001.json); in gradi e non in passi grezzi: vale per tutte le epoche dell'encoder.
                                    # se c'e', sostituisce tan(rapporto*angolo)/passo (lato sx non lineare oltre ~15 gradi di colonna)
-    "centro_scostamento_passi": 0, # centro VERO (dritto) - centro della calib: dai dati 03/12 e prima = +55 passi (+1,2 gradi)
+    "centro_scostamento_gradi": 0.0,   # dritto VERO - centro della calib, gradi + destra. "epoca" = dall'EPOCA della calib
+                                   # (config/epoche_sterzo_001.json dritto_vero_deg: 13/11-04/12 +55 passi = +1,20835 gradi;
+                                   # epoca dal 07/12 da rimisurare -> 0 finche' non c'e'). La linea Tesla (tabella) usa "epoca".
     "lean": False,                 # SOLO per bici a due ruote che si inclinano: k = k_sterzo / cos(lean). #001 NON si inclina
     "bias_gz_iniziale_dps": 1.75, "v_fermo_ms": 0.02, "t_fermo_bias_s": 2.0, "tau_bias_s": 5.0, "gz_max_bias_dps": 10.0,
     "tau_bias_vis_s": 20.0,
@@ -66,9 +74,19 @@ class CorridoioDueLetture:
         if calib.get("unit") != unita:
             raise ValueError(f"calib di {calib.get('unit')} per {unita}: nessun fallback fra unita'")
         self.p = dict(PARAMETRI); self.p.update(params or {})
+        self.calib = calib
         self.centro = int(calib["encoder_center_raw"]); self.deg_step = float(calib["deg_per_step"])
-        self.verso = 1.0 if "DX" in calib["encoder_pos_increases_to"].upper() else -1.0
+        self.verso = float(SC.verso(calib))                        # rifiuta se il verso non e' dichiarato
         self.giro = 1 << int(calib.get("encoder_bits", 14))
+        cs = self.p.get("centro_scostamento_gradi") or 0.0
+        if cs == "epoca":
+            cs, self.dritto_misurato = SC.dritto_vero_deg(calib)
+        else:
+            self.dritto_misurato = True
+        self.cs_deg = float(cs)
+        if self.p.get("tabella_passi_k") or self.p.get("centro_scostamento_passi"):
+            raise ValueError("tabella_passi_k / centro_scostamento_passi non esistono piu' (07/12): tabella in GRADI "
+                             "(tabella_gradi_k) e dritto vero dall'epoca (centro_scostamento_gradi)")
         self.reset()
 
     def reset(self):
@@ -76,17 +94,14 @@ class CorridoioDueLetture:
         self.k = self.k0 = self.dk = 0.0; self.k_st = self.k_imu = self.k_vis = 0.0; self.v = 0.0; self.yaw = 0.0
         self.offset_deg = 0.0; self.gzm = 0.0; self.vis = None; self.pesi = (1.0, 0.0, 0.0); self.deg = 0.0
 
-    def passi(self, raw):
-        d = (int(raw) - self.centro + self.giro // 2) % self.giro - self.giro // 2
-        return self.verso * d - self.p["centro_scostamento_passi"]
-
     def angolo(self, raw):
-        return self.passi(raw) * self.deg_step - self.offset_deg
+        """gradi di colonna dal dritto VERO, + destra (verso dell'encoder dall'epoca)."""
+        return SC.gradi(int(raw), self.calib) - self.cs_deg - self.offset_deg
 
     def _k_sterzo(self, deg, v, yaw_rad):
-        tb = self.p["tabella_passi_k"]
+        tb = self.p["tabella_gradi_k"]
         if tb:
-            k = float(np.interp(deg / self.deg_step, [q[0] for q in tb], [q[1] for q in tb]))
+            k = float(np.interp(deg, [q[0] for q in tb], [q[1] for q in tb]))
         else:
             k = math.tan(math.radians(self.p["rapporto_ruota_colonna"] * deg)) / self.p["passo_m"]
         if self.p["lean"]:                         # bici che piega: lean ~ atan(v * imbardata / g) (equilibrio in curva)
@@ -214,13 +229,26 @@ class CorridoioDueLetture:
 
 
 def tabella_misurata(path=os.path.join(HERE, "sterzo_curvatura_001.json")):
-    """(tabella [[passi, k]], scostamento centro) dalla misura sui giri registrati; estremi prolungati in linea fino a +-2100 passi."""
-    d = json.load(open(path)); t = [[r["passi_mediani"], r["k_vera_mediana"]] for r in d["tabella_per_angolo"]]
+    """tabella [[gradi di colonna dal dritto vero (+ destra), k 1/m]] dalla misura sui giri registrati; estremi prolungati in linea
+    fino a +-46,137 gradi (= +-2100 passi da 0,02197). In GRADI: vale per ogni epoca dell'encoder (il dritto vero sta nell'epoca)."""
+    d = json.load(open(path)); t = [[r["gradi_mediani"], r["k_vera_mediana"]] for r in d["tabella_per_angolo"]]
     t.sort()
+    g = float(d["gradi_estremi"])
     def est(a, b, x): return [x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])]
-    t = [est(t[0], t[1], -2100)] + t + [est(t[-2], t[-1], 2100)]
-    return t, d["globale_train"]["centro_scostamento_passi"]
+    return [est(t[0], t[1], -g)] + t + [est(t[-2], t[-1], g)]
 
 
-def carica_calib(unita="asmile-001"):
-    return json.load(open(os.path.join(ASM, "fleet", unita.replace("asmile-", ""), "data", f"steering_limits_{unita}.json")))
+def linea_tesla(par):
+    """parametri della linea Tesla: tabella sterzo->curvatura in GRADI + dritto vero dall'EPOCA della calib. Toglie le chiavi vecchie
+    in passi (tabella_passi_k, centro_scostamento_passi) che restano nei risultati JSON salvati prima del 07/12."""
+    par = {k: v for k, v in par.items() if k not in ("tabella_passi_k", "centro_scostamento_passi")}
+    par.update(tabella_gradi_k=tabella_misurata(), centro_scostamento_gradi="epoca")
+    return par
+
+
+def carica_calib(unita="asmile-001", file_sensori=None, quando=None):
+    """calib sterzo dell'EPOCA giusta: del file sensori (data vera dalla colonna wall), di una data, o l'ultima (oggi).
+    07/12: mai piu' il file fleet/ a occhi chiusi, che dice solo gli zeri di ADESSO (verso invertito rispetto ai giri vecchi)."""
+    if file_sensori:
+        return SC.calib_file(file_sensori, unita)
+    return SC.calib(quando, unita)

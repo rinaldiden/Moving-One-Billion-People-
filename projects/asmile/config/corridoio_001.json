@@ -1,6 +1,6 @@
 {
  "unita": "asmile-001",
- "stato": "TARATO su meta' A del giro 09/11 (394 campioni in moto), misurato su meta' B held-out: agents/rapporti/corridoio_bici_20261113.md. Calib sterzo 09/11 (centro 6606); da riverificare col giro nuovo (centro 4112).",
+ "stato": "TARATO su meta' A del giro 09/11 (394 campioni in moto), misurato su meta' B held-out: agents/rapporti/corridoio_bici_20261113.md. Calib sterzo 09/11 (centro 6606); da riverificare col giro nuovo (centro 4112). 07/12: lo sterzo entra gia' in GRADI + destra con centro e verso dell'epoca (pi/steering/sterzo_calib.py, config/epoche_sterzo_001.json): questi parametri valgono per ogni epoca dell'encoder.",
  "parametri": {
   "rapporto_ruota_colonna": 0.55,
   "L_decadimento_m": 2.5,

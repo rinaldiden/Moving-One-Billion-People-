@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path
 sys.path.insert(0, os.path.join(ASM, "logger", "depth")); sys.path.insert(0, os.path.join(ASM, "pi", "autonomous"))
 from stereo_common import Calib  # noqa: E402
 from corridoio import Corridoio, VelRuota  # noqa: E402
+import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 
 LOGS = os.path.join(ASM, "asmile-loggers")
 OUT = os.path.join(LOGS, "_dataset_corridoio")
@@ -200,7 +201,7 @@ def campiona_001(r, W, H, fo_man, fo_cor, n_tot):
     cal = Calib.load(CALIB_001); R = cal.rectify()
     f, cx, cy = R["focal_px"], R["P1"][0, 2], R["P1"][1, 2]
     cw, ch, y0 = CROP_001; sc = W / cw
-    cal_s = json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+    cal_s = SC.calib_file(os.path.join(ASM, r["sensori"]))   # epoca sterzo del file sensori (non gli zeri di oggi)
     cor = Corridoio("asmile-001", calib=cal_s); vr = VelRuota(cor.par["m_per_count_ruota"])
     sens = leggi_sensori(os.path.join(ASM, r["sensori"])); si = 0; v = 0.0
     t = leggi_tms(os.path.join(d, "frames_right.csv"))

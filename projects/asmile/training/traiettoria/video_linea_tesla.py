@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path
 for p in (HERE, os.path.join(ASM, "logger", "depth"), os.path.join(ASM, "pi", "autonomous"), os.path.join(ASM, "training", "perception_pipeline")):
     sys.path.insert(0, p)
 import prove_corridoio as PC                                                    # noqa: E402
-from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, tabella_misurata   # noqa: E402
+from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, linea_tesla   # noqa: E402
 from corridoio import Corridoio                                                 # noqa: E402
 from stereo_common import Calib                                                 # noqa: E402
 from montaggio import epoca_sessione                                            # noqa: E402
@@ -76,9 +76,9 @@ def main():
         cand = {k: v["prova_165633"]["lat_10m_cm"][0] for k, v in RIS["risultati"].items() if k.startswith("T")}
         a.variante = min(cand, key=cand.get)
     par_best = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"][a.variante].items()})
-    tab, cs = tabella_misurata(); par_best.update(tabella_passi_k=tab, centro_scostamento_passi=cs)
-    par_tesla = dict(PARAMETRI, fonte="sterzo", finestra_s=0.02, clotoide=False, L_decadimento_m=float("inf"), tabella_passi_k=tab, centro_scostamento_passi=cs)
-    cal_st = carica_calib()
+    par_best = linea_tesla(par_best)
+    par_tesla = linea_tesla(dict(PARAMETRI, fonte="sterzo", finestra_s=0.02, clotoide=False, L_decadimento_m=float("inf")))
+    cal_st = D["cal"]                                       # calib sterzo dell'epoca del giro (07/12)
     tR = []
     for x in csv.DictReader(open(os.path.join(sd, "frames_right.csv"))):
         try:

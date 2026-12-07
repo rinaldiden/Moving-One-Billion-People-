@@ -19,6 +19,7 @@ from piccolino.oggetti import Oggetti, Moto, stato_moto, CROP, W_IN, H_IN, Z_MAX
 from avoid_collision.decisione import Decisore, profili   # noqa: E402
 from avoid_collision.percezione import carica_config      # noqa: E402
 from corridoio import Corridoio, VelRuota                  # noqa: E402
+import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 from stereo_common import Calib                            # noqa: E402
 from costruisci import _leggi_uno                          # noqa: E402
 from policy.parametri import carica as carica_policy       # noqa: E402
@@ -49,7 +50,7 @@ def main():
     ogg = Oggetti(f, cx, cy, montaggio_path=ep["montaggio"] if ep else None); moto = Moto()
     print(f"epoca camere: {ep['nome'] if ep else 'config'} (dy {ep['dy'] if ep else '?'} px), montaggio {ogg.montaggio}", flush=True)
     cfg = carica_config("asmile-001")
-    lim = json.load(open(os.path.join(ROOT, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+    lim = SC.calib_file(a.sensori)                            # epoca sterzo del file sensori (07/12), non gli zeri di oggi
     cor = Corridoio("asmile-001", calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
     dec = Decisore(cfg, profili("asmile-001"), MEZZA_LARGHEZZA_M)
     PP = carica_policy("asmile-001"); mondo, pol = Mondo(PP), Policy(PP)   # regole dalle guide di Daniele (D017), con le classi

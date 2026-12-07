@@ -6,7 +6,9 @@ costo di un aggiornamento: vedi rapporto (decine di microsecondi). Daniele 2026-
 
 INPUT per ogni istante:  update(t, steer_raw, v, gz, vis=None)
   t          secondi (monotonic; nel sensor_hub t_ms/1000, stesso orologio dei fotogrammi)
-  steer_raw  conteggi grezzi encoder sterzo AMT22 (14 bit); centro e verso dalla calib PER UNITA' (steering_limits_<unita>.json), mai fallback fra unita'
+  steer_raw  conteggi grezzi encoder sterzo AMT22 (14 bit); centro e verso dalla calib PER UNITA' (steering_limits_<unita>.json), mai fallback fra unita'.
+             07/12: il verso CAMBIA con l'epoca (dal 04/12 l'encoder di #001 sale verso SX): la conversione passa SEMPRE da
+             pi/steering/sterzo_calib.py; sul Mac, per un giro registrato, calib = sterzo_calib.calib_file(file_sensori)
   v          velocita' encoder ruota, m/s (>=0)
   gz         giroscopio IMU, dps (gz negativo = imbardata a destra); il bias e' stimato IN LINEA a bici ferma
   vis        opzionale, dict {"k": 1/m, "heading_rad": rad, "offset_m": m, "peso": 0..1}: percorso visto da bordi strada / flusso ottico.
@@ -33,6 +35,9 @@ CONFIG_DIR = os.path.join(ROOT, "config")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from soglie import Soglie  # noqa: E402
+if os.path.join(HERE, "..", "steering") not in sys.path:
+    sys.path.insert(0, os.path.join(HERE, "..", "steering"))
+import sterzo_calib as SC  # noqa: E402
 
 CAMPI_LOG = ["corr_k", "corr_k_sterzo", "corr_k_imu", "corr_w_sterzo", "corr_w_imu", "corr_w_vis", "corr_larghezza_m",
              "corr_orizzonte_m", "corr_sigma_orizzonte_m", "corr_sigma_5m", "corr_latenza_s", "corr_bias_gz_dps", "corr_v_ms"]
@@ -77,11 +82,12 @@ class Corridoio:
             self.calib_path = "(dict)"
             if calib.get("unit") != unita:
                 raise ValueError(f"calib di {calib.get('unit')} per l'unita' {unita}: no")
-        if "DX" not in str(calib.get("encoder_pos_increases_to", "")).upper() and "SX" not in str(calib.get("encoder_pos_increases_to", "")).upper():
+        try:
+            self.verso = float(SC.verso(calib))                  # +1 sale verso DX, -1 sale verso SX; non dichiarato -> errore
+        except SC.CalibSterzoErrore:
             raise ValueError("calib senza verso encoder (encoder_pos_increases_to)")
         self.calib = calib
         self.centro = int(calib["encoder_center_raw"]); self.deg_step = float(calib["deg_per_step"])
-        self.verso = 1.0 if "DX" in calib["encoder_pos_increases_to"].upper() else -1.0
         self.bits = int(calib.get("encoder_bits", 14)); self.giro = 1 << self.bits
         if params is None:
             params = json.load(open(os.path.join(CONFIG_DIR, f"corridoio_{_nome(unita)}.json")))
@@ -110,8 +116,7 @@ class Corridoio:
 
     # ------------------------------------------------------------------ aggiornamento
     def angolo_sterzo(self, steer_raw):
-        d = (int(steer_raw) - self.centro + self.giro // 2) % self.giro - self.giro // 2
-        return self.verso * d * self.deg_step      # gradi, + destra
+        return SC.gradi(int(steer_raw), self.calib)      # gradi di colonna, + destra, qualunque verso dell'encoder
 
     def update(self, t, steer_raw, v, gz, vis=None):
         p = self.par

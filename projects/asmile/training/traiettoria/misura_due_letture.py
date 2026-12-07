@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """misura_due_letture.py — misura del corridoio "due letture" (corridoio_due_letture.py) contro il corridoio di oggi
-(pi/autonomous/corridoio.py) su TUTTI i giri #001 con sensori (centro sterzo 4112, calib 13/11), held-out per file.
+(pi/autonomous/corridoio.py) su TUTTI i giri #001 con sensori dell'epoca sterzo 13/11-04/12 (centro 4112), held-out per file.
+07/12: ogni file usa la calib sterzo della SUA epoca (D["cal"] da prove_corridoio.carica, config/epoche_sterzo_001.json).
 
 Verita' = percorso poi fatto (ruota + giroscopio, training/traiettoria/prove_corridoio.py vero()), come etichette_percorso.py
 e maestro_video.py. Campioni ogni 0,2 s con ruota >= 0,8 m/s (come tempo_v5). Errore laterale a 5 e 10 m, posizione fra 1/2/3 s
@@ -17,9 +18,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import prove_corridoio as PC                                # noqa: E402
-from corridoio_due_letture import CorridoioDueLetture, carica_calib, PARAMETRI   # noqa: E402
+from corridoio_due_letture import CorridoioDueLetture, PARAMETRI   # noqa: E402
 
-CAL = carica_calib()
 MV = os.path.join(ASM, "asmile-loggers", "_maestro_video")
 OUTD = os.path.join(ASM, "asmile-loggers", "_corridoio_realtime")
 PROVA_FILE = "sensors_20261203_165633.csv"
@@ -114,7 +114,7 @@ def previsione(k0, dk, v, sc, L):
 
 def corri(D, par, idx, vis=None):
     """fa girare CorridoioDueLetture su tutte le righe, salva lo stato ai campioni idx. vis = (t_s, yaw_dps, peso) ordinati."""
-    c = CorridoioDueLetture(CAL, params=par); t, st, cum, gz = D["t"], D["st"], D["cum"], D["gz"]
+    c = CorridoioDueLetture(D["cal"], params=par); t, st, cum, gz = D["t"], D["st"], D["cum"], D["gz"]
     want = np.zeros(len(t), bool); want[idx] = True
     K0, DK, V, OFF = [], [], [], []; jv = 0; nv = 0 if vis is None else len(vis[0])
     for i in range(len(t)):

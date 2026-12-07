@@ -14,7 +14,8 @@ import bordi_001 as BD
 from ego_001 import Ego, x_path, x_arc, CENTER, DEG_STEP
 sys.path.insert(0, os.path.join(D.HERE, "..", "..", "pi", "autonomous"))
 from corridoio import Corridoio, VelRuota     # corridoio UNICO bordo/Mac (2026-11-13): largo come la bici, curvatura causale da sterzo+giroscopio+velocita'
-CAL_0911 = {"unit": "asmile-001", "encoder_center_raw": CENTER, "deg_per_step": DEG_STEP, "encoder_pos_increases_to": "DX (destra)", "encoder_bits": 14, "delta_dx_deg": 45.0, "delta_sx_deg": -45.0}   # calib sterzo dei video del 09/11 (centro 6606)
+import sterzo_calib as SC   # noqa: E402  (corridoio.py mette pi/steering nel path)
+CAL_0911 = dict(SC.calib_da_epoca(SC.epoca_nome("09/11")), delta_dx_deg=45.0, delta_sx_deg=-45.0)   # epoca 09/11 (centro 6606), finecorsa +-45 come nel v6
 CORRIDOIO = Corridoio("asmile-001", calib=CAL_0911)   # solo per il disegno del percorso (k imposto), la calib dello sterzo conta in k_causale
 
 
@@ -26,8 +27,10 @@ def corr_path(k):
 
 def k_causale(ego):
     """curvatura CAUSALE del corridoio sull'intera sessione (stessi ingressi che avra' lo shadow mode: sterzo grezzo, velocita', gz); salva in ego.k_c e ego.corr_log (sorgenti, orizzonte, sigma)"""
-    c = Corridoio("asmile-001", calib=CAL_0911 if ego.center == CENTER else None); K = np.empty(len(ego.t)); LOG = []    # 13/11: calib sterzo attuale (centro 4112) dal json dell'unita'
-    gz = ego.bias - ego.yaw_dx; raw = np.rint(ego.center + ego.steer / DEG_STEP)
+    cal = getattr(ego, "cal", None)                           # 07/12: calib dell'epoca sterzo della sessione (mai gli zeri di oggi)
+    cal = CAL_0911 if cal is None or cal["epoca"] == "09/11" else cal
+    c = Corridoio("asmile-001", calib=cal); K = np.empty(len(ego.t)); LOG = []
+    gz = ego.bias - ego.yaw_dx; raw = np.rint(ego.center + SC.verso(cal) * ego.steer / DEG_STEP)
     vr = VelRuota(1.0)      # velocita' CAUSALE del modulo (differenza all'indietro 0.2 s sull'odometria in m), non quella centrata +-0.25 s di ego.v
     for i in range(len(ego.t)):
         c.update(ego.t[i] / 1000.0, raw[i], vr.update(ego.t[i] / 1000.0, float(ego.s[i])), gz[i]); K[i] = c.k

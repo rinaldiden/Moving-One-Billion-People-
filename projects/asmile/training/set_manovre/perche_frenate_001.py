@@ -33,6 +33,8 @@ import csv, glob, json, os, sys
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "pi", "steering"))
+import sterzo_calib as SC   # noqa: E402  centro e VERSO dello sterzo per EPOCA (07/12: dal 04/12 l'encoder sale verso SX)
 FR = os.path.join(ROOT, "agents/registro_frenate/001/frenate_001.csv")
 SENS = [os.path.join(ROOT, "asmile-loggers/asmile-001/_sensors/da_pi_20261125/sensors_t3290-3618_dalPi.csv"),
         os.path.join(ROOT, "asmile-loggers/asmile-001/_sensors/sensors/sensors_20261125_095548.csv")]   # il giro continua nel file delle 09:55:48
@@ -41,7 +43,7 @@ VIS = os.path.join(ROOT, "training/set_manovre/lettura_visiva_frenate_001_202611
 OUT = os.path.join(ROOT, "training/set_manovre/perche_frenate_001_20261125.csv")
 SESS_DIR = os.path.join(ROOT, "asmile-loggers/asmile-001/session_20261125_095037")
 T0_VIDEO = 1795596646.0
-CIRC, CENTER, DEG_STEP, GZ_SEGNO = 0.3374, 4112, 0.02197, -1.0
+CIRC, GZ_SEGNO = 0.3374, -1.0          # sterzo: niente centro/gradi qui, sterzo_calib per l'epoca dei file
 
 PERSONE = {"person", "child", "stroller", "wheelchair"}
 VEICOLI = {"car", "van", "truck", "bus", "motorcycle", "tractor"}
@@ -52,7 +54,9 @@ TAX = ["curva", "incrocio_immissione", "auto_in_arrivo", "auto_ferma_laterale", 
 
 
 def carica_sensori(files=None, off=None, center=None):
-    """files/off/center: per riusarlo su altre sessioni #001 (build_set.py); default = giro 25/11 09:50"""
+    """files/off/center: per riusarlo su altre sessioni #001 (build_set.py); default = giro 25/11 09:50.
+    steer = gradi di colonna, + destra, con centro e VERSO dell'epoca sterzo dei file (data vera dalla colonna wall);
+    center (solo epoca 11-13/11 senza zeri: mediana della sessione) sostituisce il centro dell'epoca."""
     import pandas as pd
     files = files or SENS
     d = pd.concat([pd.read_csv(f, low_memory=False, usecols=["t_ms", "enc_wheel_cum", "enc_steer_raw", "imu_gz_dps", "gps_lat", "gps_lon", "gps_fix"]) for f in files])
@@ -66,7 +70,14 @@ def carica_sensori(files=None, off=None, center=None):
     still = np.abs(d.v) < 0.05
     bias = float(d.imu_gz_dps[still].median()) if still.sum() > 200 else 0.0
     d["gz"] = (d.imu_gz_dps - bias) * GZ_SEGNO
-    d["steer"] = (d.enc_steer_raw - (CENTER if center is None else center)) * DEG_STEP
+    q = SC.data_vera_file(files[0]) or (float(d.tw.iloc[0]) if len(d) and d.tw.iloc[0] > 1.7e9 else None)
+    if q is None:
+        raise SC.CalibSterzoErrore(f"{files[0]}: data vera sconosciuta, epoca sterzo non determinabile")
+    cal = SC.calib(q, raw_sessione=d.enc_steer_raw.values)
+    if center is not None:
+        cal = dict(cal, encoder_center_raw=int(center))
+    d["steer"] = SC.gradi(d.enc_steer_raw.values.astype(float), cal)
+    d.attrs["epoca_sterzo"] = cal["epoca"]
     return d, bias
 
 

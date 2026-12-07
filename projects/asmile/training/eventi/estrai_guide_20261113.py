@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import soglie_dalle_guide as G
 
 SESS = '20261113_145727'
-G.CENTER = 4112
+# 07/12: centro sterzo dall'epoca del file (13/11 14:57 -> epoca 13/11-04/12, centro 4112) dentro G.load (sterzo_calib)
 
 
 def main():

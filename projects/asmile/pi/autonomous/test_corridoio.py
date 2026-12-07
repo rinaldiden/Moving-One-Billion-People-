@@ -85,5 +85,32 @@ class Corridoio130(unittest.TestCase):
         self.assertAlmostEqual(2 * pol["corridoio"]["mezzo_corridoio_m"], nuovo().sog.p["larghezza_corridoio_m"])
 
 
+class EpocheSterzo(unittest.TestCase):
+    """07/12: l'encoder sterzo di #001 e' stato rimontato col VERSO INVERTITO (centro 2440, sale verso SX). Stesso angolo di colonna
+    = stessa curvatura in ogni epoca; dati vecchi col verso vecchio, dati nuovi col verso nuovo (pi/steering/sterzo_calib.py)."""
+    def setUp(self):
+        sys.path.insert(0, os.path.join(ROOT, "pi", "steering")); import sterzo_calib as SC; self.SC = SC
+        self.v = SC.calib("2026-11-25T10:00"); self.n = SC.calib("2026-12-07T13:00")
+    def corri_raw(self, cal, raw, v=0.0, secs=3):
+        c = Corridoio("asmile-001", calib=cal)
+        for i in range(int(secs * 50)): c.update(i / 50, raw, v, 1.75)
+        return c
+    def test_destra_epoca_nuova_raw_che_scende(self):
+        c = self.corri_raw(self.n, 2440 - 20 * DEG)           # 20 gradi a DESTRA = 910 passi SOTTO il centro
+        self.assertGreater(c.k, 0.05); self.assertAlmostEqual(c.steer_deg, 20.0, delta=0.05)
+        self.assertLess(self.corri_raw(self.n, 2440 + 20 * DEG).k, -0.05)
+    def test_stesso_angolo_stessa_curvatura(self):
+        a = self.corri_raw(self.v, 4112 + 910); b = self.corri_raw(self.n, 2440 - 910)   # 910 passi = 20 gradi
+        self.assertAlmostEqual(a.k, b.k, places=9)
+    def test_calib_test_uguale_a_epoca_vecchia(self):
+        self.assertEqual((self.v["encoder_center_raw"], self.v["encoder_pos_increases_to"]), (CAL["encoder_center_raw"], CAL["encoder_pos_increases_to"]))
+    def test_file_del_pi_e_ultima_epoca(self):
+        lim = json.load(open(os.path.join(ROOT, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+        c = Corridoio("asmile-001", calib=lim); self.assertEqual(c.verso, -1.0)
+        self.assertEqual(self.SC.epoca(None)["centro"], lim["encoder_center_raw"])
+    def test_verso_mancante(self):
+        with self.assertRaises(ValueError): Corridoio("asmile-001", calib=dict(self.n, encoder_pos_increases_to=""))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

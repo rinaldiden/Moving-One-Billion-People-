@@ -2,7 +2,9 @@
 """
 vesc_return_centro_001.py — #001: ritorno al centro a IMPULSI PICCOLI, ogni stadio col "vai" di Daniele (scritto a mano, terminale vero).
 
-Usa la calib per unita' /data/steering_limits_<ASMILE_NAME>.json (da calibrate_steering_limits.py; MAI quella di asmile2, MAI fallback su config/)
+Usa la calib per unita' /data/steering_limits_<ASMILE_NAME>.json (da calibrate_steering_limits.py; MAI quella di asmile2, MAI fallback su config/),
+controllata da sterzo_calib.calib_bordo contro l'ultima epoca di config/epoche_sterzo_<n>.json: centro, dx max, sx max, VERSO
+dell'encoder e rapporto motore:piantone devono esserci e coincidere, altrimenti rifiuto (07/12: verso INVERTITO dopo il rimontaggio).
 e l'encoder AMT22 14 bit /tmp/encoder_steer. Comando = SET_DUTY basso a impulsi (come _duty.py, che su asmile2 funzionava).
 Tetti fissi (non alzabili da riga di comando): imax<=5 A, duty<=0.03, step-ms<=100.
 Pre-controlli (rifiuto se uno manca): calib valida (unit, 14 bit, center_repeatability_deg<=1), UART libera (fuser + systemctl + pgrep),
@@ -22,9 +24,11 @@ import serial
 from vesc_return_to_center_duty import send_duty, send_current, query_tach, UART, BAUD
 from safety_001 import uart_libera, vai_interattivo
 import vesc_mcconf_limiti_001 as mc
+import sterzo_calib as SC
 
 IMAX_TETTO, DUTY_TETTO, STEPMS_TETTO, LCURMAX_TETTO = 5.0, 0.03, 100, 8.0
 DATA_DIR = "/data"
+EPOCHE = None                     # None = config/epoche_sterzo_<n>.json del repo (i test passano un file loro)
 WHEEL = "/tmp/encoder_wheel"
 ENC = "/tmp/encoder_steer"; CPR = 16384
 
@@ -48,19 +52,12 @@ def err(p, c): return (p - c + CPR // 2) % CPR - CPR // 2
 
 
 def carica_calib(n):
-    """Solo /data/steering_limits_<n>.json, nessun fallback. Valida formato di calibrate_steering_limits.py."""
-    pth = os.path.join(DATA_DIR, f"steering_limits_{n}.json")
-    if not os.path.exists(pth): sys.exit(f"manca {pth}: calibra prima lo sterzo di {n} (nessun fallback su config/)")
-    try: cal = json.load(open(pth))
-    except (OSError, ValueError) as e: sys.exit(f"calib illeggibile: {e}")
-    if cal.get("unit") != n: sys.exit("calib di un'altra unita': rifiuto")
-    if cal.get("encoder_bits") != 14 or cal.get("encoder_steps_per_rev") != CPR: sys.exit("calib non a 14 bit / 16384 passi: rifiuto")
-    for k in ("encoder_center_raw", "delta_sx_steps", "delta_dx_steps", "center_repeatability_deg"):
-        if not isinstance(cal.get(k), (int, float)): sys.exit(f"calib senza campo numerico '{k}': rifiuto")
-    if abs(cal["center_repeatability_deg"]) > 1.0: sys.exit("center_repeatability_deg > 1: centro non affidabile, rifare la calibrazione")
-    if not (0 <= cal["encoder_center_raw"] < CPR): sys.exit("encoder_center_raw fuori range")
-    if cal["delta_sx_steps"] * cal["delta_dx_steps"] >= 0: sys.exit("delta_sx/delta_dx devono avere segno opposto: calib incoerente")
-    return cal
+    """Solo /data/steering_limits_<n>.json, nessun fallback, validata da sterzo_calib.calib_bordo (centro, finecorsa, VERSO,
+    ripetibilita' <= 1 grado, coincidenza con l'ultima epoca, rapporto motore:piantone)."""
+    try:
+        return SC.calib_bordo(n, path=os.path.join(DATA_DIR, f"steering_limits_{n}.json"), epoche_path=EPOCHE, max_ripetibilita_deg=1.0)
+    except SC.CalibSterzoErrore as e:
+        sys.exit(str(e))
 
 
 LAST = [0.0]
@@ -133,21 +130,22 @@ def main(argv=None):
     n = unit()
     cal = carica_calib(n)
     c = cal["encoder_center_raw"]
-    lo, hi = sorted([c + cal["delta_sx_steps"], c + cal["delta_dx_steps"]])  # srotolati attorno al centro; err() gestisce il wrap
+    L = SC.limiti_raw(cal); lo, hi = L["lo"], L["hi"]          # finecorsa srotolati attorno al centro; err() gestisce il wrap
     ok_u, why = uart_libera(UART)
     if not ok_u: sys.exit(f"UART VESC non libera ({why}): fermare power_steering/speed_limiter e ripetere")
     if not ferma_bici(): sys.exit("bici NON ferma o /tmp/encoder_wheel assente/vecchio (>0.5 s): rifiuto")
     ref_wheel = _wheel()[0]
     ser = serial.Serial(UART, BAUD, timeout=0.2)
     stop = lambda: [f(ser, 0) for f in (send_duty, send_current, send_duty, send_current)]
-    sign, reason = +1, None
+    sign, reason = SC.segno_su(cal), None       # segno del duty che fa SALIRE l'encoder (dal verso dell'epoca), riverificato allo stadio 1
     try:
         p = rd()
         if p is None: sys.exit("encoder assente/vecchio")
         e = err(p, c)
-        print(f"pos={p} centro={c} limiti=[{lo},{hi}] errore={e:+d}")
+        print(f"pos={p} centro={c} limiti=[{lo},{hi}] errore={e:+d} ({SC.gradi(p, cal):+.1f} gradi, + = destra) "
+              f"epoca {cal['epoca']}: encoder sale verso {cal['encoder_pos_increases_to']}")
         if not in_range(p, c, lo, hi, a.margine): sys.exit(f"pos {p} fuori da [{lo + a.margine},{hi - a.margine}]: rifiuto (muovere a mano)")
-        print("direzione attesa: " + ("encoder deve SCENDERE (manubrio verso il lato basso)" if e > 0 else "encoder deve SALIRE"))
+        print("direzione attesa: encoder deve " + ("SCENDERE" if e > 0 else "SALIRE") + f" = manubrio verso {SC.nome_lato(-e, cal)}")
         if abs(e) < 15 or a.dry_run: print("niente da fare / dry-run"); return
         lc = lcur_max(ser)
         print(f"VESC l_current_max = {lc:.2f} A (sola lettura)")
@@ -162,7 +160,9 @@ def main(argv=None):
         print(f"mosso di {moved} count")
         if moved is None or abs(moved) < 5:
             reason = f"movimento {moved} count < 5: segno non determinabile, stop e si torna da Daniele (niente aumento automatico)"; return
-        if moved * e > 0: sign = -1; print("verso opposto all'atteso: segno invertito, riparto dallo stadio 2")
+        if moved * e > 0:
+            reason = (f"verso del motore OPPOSTO a quello atteso dall'epoca {cal['epoca']} (mosso {moved:+d}, atteso {-e:+d}): "
+                      "stop e si torna da Daniele (controllare verso encoder / motore.corrente_positiva_porta_a)"); return
         if not vai_interattivo(f"STADIO 2: gradini {a.step_ms} ms, duty {a.duty}, segno {sign:+d}, imax {a.imax} A"): return
         t0 = time.monotonic(); still = 0; grow = 0; prev = abs(err(p1, c))
         while True:

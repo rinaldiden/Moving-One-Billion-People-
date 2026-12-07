@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import statistics
+import sys
 import time
 from datetime import datetime
 
@@ -113,6 +114,8 @@ def main():
         "center_repeatability_steps": round(center2 - center, 1),
         "center_repeatability_deg": round((center2 - center) * deg, 2),
     }
+    if (sx_val - center) * (dx_val - center) >= 0:
+        sys.exit(f"sinistra ({sx_val:.0f}) e destra ({dx_val:.0f}) dalla stessa parte del centro ({center:.0f}): misura sbagliata, NON scrivo")
     base = DATA_DIR if os.path.isdir(DATA_DIR) and os.access(DATA_DIR, os.W_OK) else CONFIG_DIR
     path = os.path.join(base, f"steering_limits_{name}.json")
     json.dump(out, open(path, "w"), indent=2)
@@ -125,6 +128,14 @@ def main():
     if abs(abs(out["delta_sx_deg"]) - abs(out["delta_dx_deg"])) > 5:
         print("  ⚠ sx e dx molto asimmetrici: controlla che il 'dritto' fosse davvero dritto")
     print(f"\nscritto {path}")
+    # 07/12: verso invertito dopo il rimontaggio. Una sola verita': l'epoca nuova va scritta anche nel repo, altrimenti chi comanda
+    # il VESC (sterzo_calib.calib_bordo) rifiuta e il Mac legge i giri nuovi con gli zeri vecchi.
+    ep = {"nome": f"dal {out['date'][8:10]}/{out['date'][5:7]}", "dal": out["date"], "al": None, "centro": out["encoder_center_raw"],
+          "sale_verso": "DX" if dx_val > center else "SX", "dx_max": out["encoder_dx_max_raw"], "sx_max": out["encoder_sx_max_raw"],
+          "ripetibilita_centro_deg": abs(out["center_repeatability_deg"]), "rapporto_motore_piantone": None,
+          "giri_elettrici_per_giro_piantone": None, "dritto_vero_deg": None}
+    print(f"\nAGGIUNGI questa epoca in config/epoche_sterzo_{name.replace('asmile-', '')}.json (chiudi la precedente con \"al\" = "
+          f"ora dello smontaggio) e scrivi il rapporto motore:piantone; senza, gli script del VESC rifiutano:\n{json.dumps(ep, indent=1)}")
 
 
 if __name__ == "__main__":

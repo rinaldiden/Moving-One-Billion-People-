@@ -65,8 +65,11 @@ def main():
     for th in (threading.Thread(target=registratore, daemon=True), threading.Thread(target=sensor_hub, daemon=True)):
         th.start()
     n_max = int(a.secondi * 5)
+    # 07/12: la calib sterzo e' quella dell'EPOCA del giro rigiocato (verso dell'encoder invertito dal 04/12), non gli zeri di oggi
+    sys.path.insert(0, os.path.join(AUT, "..", "steering")); import sterzo_calib as SC
+    lim = os.path.join(tmp, "steering_limits_asmile-001.json"); json.dump(SC.calib_file(a.sensori), open(lim, "w"), indent=1)
     p = subprocess.run([a.py, "-u", "-m", "avoid_collision.servizio", "--sessione", sd, "--hub", hub, "--uscita", usc,
-                        "--registro", reg, "--limiti", os.path.join(ROOT, "fleet", "001", "data", "steering_limits_asmile-001.json"),
+                        "--registro", reg, "--limiti", lim,
                         "--max-campioni", str(n_max)], cwd=AUT, capture_output=True, text=True, timeout=a.secondi * 6 + 120)
     stop.set()
     righe = [json.loads(l) for f in sorted(os.listdir(reg)) for l in open(os.path.join(reg, f))]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """misura_arancione_giro.py — Daniele 05/12: "con l'arancione siamo ottimi? falla girare anche su un altro video".
-Errore del corridoio ARANCIONE (linea Tesla T4 di risultati_linea_tesla.json: tabella encoder sterzo -> curvatura misurata,
+Errore del corridoio ARANCIONE (linea Tesla T4 di risultati_linea_tesla.json: tabella sterzo (gradi) -> curvatura misurata,
 centro +55 passi, clotoide dalla derivata dello sterzo fra due letture, ritorno al dritto L 1,5 m) contro il percorso VERO poi
 fatto (ruota + giroscopio), SOLO dentro il tempo del video di ogni giro, accanto al corridoio di bordo di oggi
 (pi/autonomous/corridoio.py) e alla linea Tesla pura VERDE (T1, arco senza ritorno). Stessi campioni e stesse misure di
@@ -25,10 +25,10 @@ OUT = os.path.join(HERE, "risultati_arancione_giri.json")
 
 
 def parametri():
-    RIS = json.load(open(os.path.join(HERE, "risultati_linea_tesla.json"))); tab, cs = tabella_misurata()
+    RIS = json.load(open(os.path.join(HERE, "risultati_linea_tesla.json"))); from corridoio_due_letture import linea_tesla
     fix = lambda v: {k: (float("inf") if w == "inf" else w) for k, w in v.items()}
-    ara = dict(PARAMETRI, **fix(RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"])); ara.update(tabella_passi_k=tab, centro_scostamento_passi=cs)
-    ver = dict(PARAMETRI, **fix(RIS["varianti"]["T1_tesla_arco_puro_20ms"])); ver.update(tabella_passi_k=tab, centro_scostamento_passi=cs)
+    ara = linea_tesla(dict(PARAMETRI, **fix(RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"])))
+    ver = linea_tesla(dict(PARAMETRI, **fix(RIS["varianti"]["T1_tesla_arco_puro_20ms"])))
     return {"ARANCIONE_T4": ara, "VERDE_T1_arco_puro": ver}
 
 

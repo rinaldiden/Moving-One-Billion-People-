@@ -7,7 +7,8 @@ Unita': SOLO asmile #001, giro 25/11 09:50 (session_20261125_095037). Calib VALI
 fisica, con la barra sfocata nelle colonne 230-680, serve solo allo stereo). Mai calib di un'altra unita'.
 
 1. TRAIETTORIA VERA (sensor_hub 50 Hz, stesso orologio dei fotogrammi):
-   CURVATURA = encoder STERZO (Daniele 25/11; centro 4112, 0.02197 gradi/passo, finecorsa 2028/6168), ritardato 40 ms, con la
+   CURVATURA = encoder STERZO (Daniele 25/11; centro, verso e gradi/passo dall'EPOCA sterzo del giro, config/epoche_sterzo_001.json:
+   per il 25/11 centro 4112, 0.02197 gradi/passo, finecorsa 2028/6168; dal 07/12 verso invertito), ritardato 40 ms, con la
    TABELLA sterzo->curvatura misurata sul giro (mediana gz/v per fasce di 2.5 gradi, v>1.5 m/s). Il modello Ackermann
    k = tan(0.672*(sterzo-0.92))/1.15 (passo 1.15 m dal config, rapporto e zero FIT, corr 0.99) sbaglia +25% a sx e -6% a dx
    oltre 20 gradi: resta come controllo. Distanza = encoder ruota (0.3374 m per giro ENCODER). IMU gz = controllo + correzione
@@ -70,7 +71,9 @@ for _l in open(os.path.join(ROOT, "follow_me", "asmile_config.yaml")):       # b
     if _m and _m.group(1) not in _GEO: _GEO[_m.group(1)] = float(_m.group(2))
 PASSO = 1.15            # m, asse posteriore -> asse anteriore (config/corridoio_001.json passo_mm 1150)
 RAPPORTO = 0.672        # ruota/colonna, FIT sul giro 25/11 (v>2 m/s, 39655 campioni): k_imu = tan(R*(sterzo-off))/PASSO, rms 0.0093 1/m, corr 0.99
-STEER_OFF_DEG = 0.92    # FIT: lo zero vero dello sterzo e' +0.92 gradi dal centro 4112 (ripetibilita' centro 0.44 gradi)
+STEER_OFF_DEG_1311 = 0.92   # FIT sul giro 25/11: zero vero dello sterzo +0.92 gradi dal centro 4112 (ripetibilita' 0.44 gradi). Vale SOLO
+                            # per l'epoca sterzo 13/11-04/12; per le altre epoche si usa il dritto vero dell'epoca (Odo.steer_off)
+STEER_OFF_DEG = STEER_OFF_DEG_1311   # usato dalla tabella (mappa_sterzo) come allora; Odo lo rimette per l'epoca del giro
 LC_CAM = PASSO          # m, camera davanti alla ruota posteriore [presunto: sopra l'asse anteriore]; vedi `verifica`
 STEER_LAG_S = 0.04      # lo sterzo anticipa l'imbardata di 40 ms (picco di correlazione sterzo-gz)
 TAU_DERIVA_S = 1.0      # sotto questa scala comanda lo sterzo, sopra il giroscopio (correzione deriva/offset)
@@ -131,14 +134,17 @@ def sensori_sessione(sess):
     files = sorted({os.path.join(ROOT, r["file_sensori"]) for r in m})
     if not files:
         raise SystemExit(f"{sess}: nessun file sensori in manovre_001.csv")
-    cen = next((int(k) for k in ("6606", "4112") if m[0]["centro_sterzo"].startswith(k)), None)
-    return files, off, cen
+    # 07/12: centro e VERSO dall'epoca sterzo dei file (perche_frenate_001.carica_sensori -> sterzo_calib); il centro non si passa piu'
+    return files, off, None
 
 
 class Odo:
     def __init__(self):
         files, off, cen = sensori_sessione(SESS)
         d, self.bias = P.carica_sensori(files, off=off, center=cen) if files else P.carica_sensori()
+        global STEER_OFF_DEG                                        # zero vero dello sterzo dell'epoca del giro (07/12)
+        STEER_OFF_DEG = STEER_OFF_DEG_1311 if d.attrs.get("epoca_sterzo") == "13/11-04/12" else \
+            P.SC.dritto_vero_deg(P.SC.epoca_nome(d.attrs["epoca_sterzo"]))[0]
         self.off = json.load(open(os.path.join(D.LOGS, SESS, "metadata.json")))["clock_map_start"]["wall_minus_boottime_s"]
         self.t = d.tw.values; self.s = d.s.values; self.v = d.v.values; self.gz = d.gz.values; self.steer = d.steer.values
         dt = np.diff(self.t, prepend=self.t[0])

@@ -121,6 +121,7 @@ def carica_sensori(path):
         pass
     parti = [PC.carica(f) for f in files]
     D = dict(f="+".join(os.path.basename(f) for f in files))
+    D["cal"] = parti[0]["cal"]                    # calib sterzo dell'epoca del giro (stesso avvio = stessa epoca), 07/12
     for k in ("t", "cum", "gz", "st"):
         D[k] = np.concatenate([p[k] for p in parti])
     o = np.argsort(D["t"], kind="stable")
@@ -433,7 +434,7 @@ def fai_sessione(r, base, dev, con_v5, prova):
         sam3 = sam3_righe(sess)
         sgbm_r = cv2.StereoSGBM_create(minDisparity=0, numDisparities=80, blockSize=5, P1=8 * 25, P2=24 * 25, disp12MaxDiff=2,
                                        uniquenessRatio=5, speckleWindowSize=100, speckleRange=1, preFilterCap=31, mode=cv2.STEREO_SGBM_MODE_SGBM_3WAY)
-    cor_b = Corridoio("asmile-001", calib=PC.CAL); vr = VelRuota(cor_b.par["m_per_count_ruota"]); muso = cor_b.muso
+    cor_b = Corridoio("asmile-001", calib=D["cal"]); vr = VelRuota(cor_b.par["m_per_count_ruota"]); muso = cor_b.muso
     # decodifica
     gR = gray_frames(vR); gL = gray_frames(vL) if stereo else None
     jL, Lf = -1, None

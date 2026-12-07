@@ -340,7 +340,6 @@ def carica_sensori(path_rel):
     name = os.path.basename(f)[8:-4]
     G.S = f.replace(name, "%s")
     d = G.load(name, CIRC)
-    c = 4112 if str(d.wall.iloc[-1]) >= "2026-11-13T14:14" else None
     steer = d.steer_deg.values
     return dict(t_ms=d.t_ms.values.astype(float), v=d.v.values, steer=steer, wall=d.wall.values)
 

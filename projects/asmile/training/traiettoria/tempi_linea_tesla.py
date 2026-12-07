@@ -2,7 +2,7 @@
 """tempi_linea_tesla.py — due controlli della linea Tesla (Daniele 05/12):
  1. CURVATURA DI ADESSO: quanto la curvatura stimata a ogni lettura coincide con quella vera di quell'istante (imbardata/v centrata
     su +-0,1 s, non causale = verita'), sul file di prova 03/12 pomeriggio, v >= 1 m/s: linea Tesla (tabella sterzo, 20 ms),
-    geometria config (tan 0,55, centro 4112), giroscopio 20/80 ms, corridoio di oggi. E' il "dove stiamo andando ADESSO".
+    geometria config (tan 0,55, centro della calib), giroscopio 20/80 ms, corridoio di oggi. E' il "dove stiamo andando ADESSO".
  2. TEMPO DI CALCOLO per aggiornamento su UN core (OMP/BLAS a 1 thread, cv2 1 thread): update() di ogni riga + percorso + poligono
     per ogni fotogramma; visione (vo_due_fotogrammi) se il CSV c'e' (colonna ms_calcolo). Il Pi 5 (Cortex-A76 2,4 GHz) e' piu'
     lento del Mac: fattore NON VERIFICATO (stima 2-4x), nessuna misura sul Pi (vietato toccarlo).
@@ -15,10 +15,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ASM, "pi", "autonomous"))
 import prove_corridoio as PC                                                  # noqa: E402
-from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, tabella_misurata   # noqa: E402
+from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, tabella_misurata   # noqa: E402
 from corridoio import Corridoio                                               # noqa: E402
 
-CAL = carica_calib(); PROVA = os.path.join(ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", "sensors_20261203_165633.csv")
+PROVA = os.path.join(ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", "sensors_20261203_165633.csv")
 
 
 def k_vera(D):
@@ -28,10 +28,11 @@ def k_vera(D):
 
 
 def main():
-    tab, cs = tabella_misurata(); D = PC.prepara(PC.carica(PROVA)); kv = k_vera(D); m = D["v"] >= 1.0
+    tab = tabella_misurata(); D = PC.prepara(PC.carica(PROVA)); kv = k_vera(D); m = D["v"] >= 1.0
+    CAL = D["cal"]                                           # calib sterzo dell'epoca del file (07/12)
     inf = float("inf")
-    V = {"linea_tesla_tabella_20ms": dict(PARAMETRI, fonte="sterzo", finestra_s=0.02, clotoide=False, tabella_passi_k=tab, centro_scostamento_passi=cs),
-         "linea_tesla_tabella_80ms": dict(PARAMETRI, fonte="sterzo", finestra_s=0.08, clotoide=False, tabella_passi_k=tab, centro_scostamento_passi=cs),
+    V = {"linea_tesla_tabella_20ms": dict(PARAMETRI, fonte="sterzo", finestra_s=0.02, clotoide=False, tabella_gradi_k=tab, centro_scostamento_gradi="epoca"),
+         "linea_tesla_tabella_80ms": dict(PARAMETRI, fonte="sterzo", finestra_s=0.08, clotoide=False, tabella_gradi_k=tab, centro_scostamento_gradi="epoca"),
          "geometria_config_tan055_centro4112": dict(PARAMETRI, fonte="sterzo", finestra_s=0.02, clotoide=False),
          "giroscopio_20ms": dict(PARAMETRI, fonte="imu", finestra_s=0.02, clotoide=False),
          "giroscopio_80ms": dict(PARAMETRI, fonte="imu", finestra_s=0.08, clotoide=False)}

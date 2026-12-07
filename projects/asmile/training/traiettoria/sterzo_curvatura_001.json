@@ -1,5 +1,8 @@
 {
- "_nota": "k_vera = imbardata/v (0,2 s), v >= 1 m/s. Passi dal centro 4112 (zeri 13/11), + destra. r = rapporto ruota/colonna effettivo.",
+ "_nota": "k_vera = imbardata/v (0,2 s), v >= 1 m/s. Misura dell'EPOCA 13/11-04/12 (centro 4112, encoder che sale verso DX; config/epoche_sterzo_001.json). Tabella in GRADI di colonna dal dritto vero (+ destra): gradi_mediani = passi_mediani x 0,02197; vale per ogni epoca. Il dritto vero (+55 passi = +1,20835 gradi dal centro 4112) e' scritto nell'epoca 13/11-04/12 (dritto_vero_deg); per l'epoca dal 07/12 va rimisurato dai primi giri. r = rapporto ruota/colonna effettivo. passi/centro_scostamento_passi sotto = storico di quella epoca.",
+ "epoca": "13/11-04/12",
+ "deg_per_step": 0.02197,
+ "gradi_estremi": 46.137,
  "per_file": {
   "sensors_20261030_180023.csv": {
    "centro_scostamento_passi": 60.0,
@@ -256,6 +259,7 @@
     -1200
    ],
    "passi_mediani": -1435,
+   "gradi_mediani": -31.52695,
    "gradi_colonna": -31.53,
    "n": 2637,
    "k_vera_mediana": -0.2654,
@@ -269,6 +273,7 @@
     -800
    ],
    "passi_mediani": -963,
+   "gradi_mediani": -21.15711,
    "gradi_colonna": -21.16,
    "n": 4501,
    "k_vera_mediana": -0.1874,
@@ -282,6 +287,7 @@
     -500
    ],
    "passi_mediani": -643,
+   "gradi_mediani": -14.12671,
    "gradi_colonna": -14.13,
    "n": 6990,
    "k_vera_mediana": -0.1303,
@@ -295,6 +301,7 @@
     -300
    ],
    "passi_mediani": -387,
+   "gradi_mediani": -8.50239,
    "gradi_colonna": -8.5,
    "n": 9868,
    "k_vera_mediana": -0.0825,
@@ -308,6 +315,7 @@
     -150
    ],
    "passi_mediani": -211,
+   "gradi_mediani": -4.63567,
    "gradi_colonna": -4.64,
    "n": 22125,
    "k_vera_mediana": -0.0465,
@@ -321,6 +329,7 @@
     -50
    ],
    "passi_mediani": -87,
+   "gradi_mediani": -1.91139,
    "gradi_colonna": -1.91,
    "n": 38592,
    "k_vera_mediana": -0.0197,
@@ -334,6 +343,7 @@
     50
    ],
    "passi_mediani": 1,
+   "gradi_mediani": 0.02197,
    "gradi_colonna": 0.02,
    "n": 100726,
    "k_vera_mediana": 0.0001,
@@ -347,6 +357,7 @@
     150
    ],
    "passi_mediani": 88,
+   "gradi_mediani": 1.93336,
    "gradi_colonna": 1.94,
    "n": 35341,
    "k_vera_mediana": 0.0205,
@@ -360,6 +371,7 @@
     300
    ],
    "passi_mediani": 205,
+   "gradi_mediani": 4.50385,
    "gradi_colonna": 4.5,
    "n": 20493,
    "k_vera_mediana": 0.0484,
@@ -373,6 +385,7 @@
     500
    ],
    "passi_mediani": 385,
+   "gradi_mediani": 8.45845,
    "gradi_colonna": 8.46,
    "n": 8728,
    "k_vera_mediana": 0.09,
@@ -386,6 +399,7 @@
     800
    ],
    "passi_mediani": 633,
+   "gradi_mediani": 13.90701,
    "gradi_colonna": 13.92,
    "n": 6050,
    "k_vera_mediana": 0.1478,
@@ -399,6 +413,7 @@
     1200
    ],
    "passi_mediani": 973,
+   "gradi_mediani": 21.37681,
    "gradi_colonna": 21.38,
    "n": 5207,
    "k_vera_mediana": 0.2367,
@@ -412,6 +427,7 @@
     2100
    ],
    "passi_mediani": 1445,
+   "gradi_mediani": 31.74665,
    "gradi_colonna": 31.75,
    "n": 4203,
    "k_vera_mediana": 0.3539,

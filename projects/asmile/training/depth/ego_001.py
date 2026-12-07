@@ -5,17 +5,19 @@ imbardata a DESTRA = gz NEGATIVO -> yaw_dx = -(gz - bias). Bias gz a bici ferma 
 Curvatura k [1/m, + = destra] = yaw_dx[rad/s] / v, media mobile centrata +-0.2 s (offline, zero fase); per v<1.5 m/s (rapporto instabile) = c*sterzo_deg con c
 FIT dai dati (k_imu vs sterzo, v>2: c=0.00968 1/m/deg, corr 0.93; il picco di correlazione yaw-sterzo e' a lag 0). Transizione lineare fra v=1.0 e 1.5 m/s.
 Velocita': m_per_count 2.1219e-5 (wheel_circum 0.3374 attivo); v_prop = v * 0.3477/0.3374 (+3.05%, PROPOSTA non deployata).
-Sterzo: centro 6606, 0.02197 deg/step, + = destra (fleet/001/data/steering_limits_asmile-001.json, validi per i video del 09/11).
+Sterzo: centro, verso e gradi/passo dall'EPOCA sterzo della sessione (config/epoche_sterzo_001.json via pi/steering/sterzo_calib.py;
+per i video del 09/11 centro 6606, 0.02197 deg/step, + = destra; dal 07/12 l'encoder sale verso SX). Ego.cal = calib dell'epoca.
 """
-import os, csv, json, datetime as dt
+import os, sys, csv, json, datetime as dt
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "pi", "steering"))
+import sterzo_calib as SC  # noqa: E402
 LOGS = os.path.join(ROOT, "asmile-loggers", "asmile-001")
 SFILE = os.path.join(LOGS, "_sensors", "sensors", "sensors_20261109_085334.csv")
 M_PER_COUNT = 2.1219e-5; PROP = 0.3477 / 0.3374
-CENTER, DEG_STEP = 6606, 0.02197
-CENTER_1113 = 4112     # centro sterzo dopo il rimontaggio encoder (fleet/001/data/steering_limits_asmile-001.json, 13/11/2026)
-def center_for(sess): return CENTER_1113 if sess.replace("session_", "")[:8] >= "20261113" else CENTER
+_CAL_0911 = SC.calib_da_epoca(SC.epoca_nome("09/11"))
+CENTER, DEG_STEP = _CAL_0911["encoder_center_raw"], _CAL_0911["deg_per_step"]   # epoca 09/11 (video fluido v6); esportati per video_fluido/logger
 C_STEER = 0.00968
 
 
@@ -45,11 +47,12 @@ def x_path(k0, Z):
 class Ego:
     def __init__(self, sess):
         import glob
-        self.center = center_for(sess)
         sf = sorted(glob.glob(os.path.join(LOGS, "_sensors", "sensors", "sensors_" + sess.replace("session_", "")[:8] + "_*.csv")))
         SFILE_ = SFILE if sess.replace("session_", "")[:8] == "20261109" else sf[0]
         m = json.load(open(os.path.join(LOGS, sess, "metadata.json")))
         s0 = dt.datetime.fromisoformat(m["start_time"])
+        q = m["start_time"] if not str(m["start_time"]).startswith(SC.DATA_FINTA) else SC.data_vera_file(SFILE_)
+        self.cal = SC.calib(q); self.center = self.cal["encoder_center_raw"]   # epoca sterzo della sessione (07/12)
         a = s0 - dt.timedelta(seconds=15); b = s0 + dt.timedelta(seconds=float(m["duration_seconds"]) + 15)
         T, C, G, ST, AZ = [], [], [], [], []; allrest = []
         for r in csv.DictReader(open(SFILE_)):
@@ -70,7 +73,7 @@ class Ego:
             n_ = 51; vp = np.pad(self.v, n_ // 2, mode="edge"); med = np.array([np.median(vp[i:i + n_]) for i in range(len(self.v))]); self.v = np.where(bad, med, self.v)
         self.v = np.maximum(self.v, 0.0)
         self.yaw_dx = -(np.array(G)[o] - self.bias)              # dps, + destra
-        self.steer = (np.array(ST)[o] - self.center) * DEG_STEP        # gradi, + destra
+        self.steer = SC.gradi(np.array(ST)[o], self.cal)                 # gradi, + destra, verso dell'epoca
         n = int(round(0.2 / dtm)) * 2 + 1; ker = np.ones(n) / n
         sm = lambda x: np.convolve(np.pad(x, n // 2, mode="edge"), ker, mode="valid")
         self.yaw_s = sm(self.yaw_dx); self.steer_s = sm(self.steer); self.v_s = sm(self.v)

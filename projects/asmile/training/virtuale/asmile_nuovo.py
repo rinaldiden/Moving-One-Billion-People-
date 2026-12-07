@@ -284,12 +284,12 @@ def stop_classi(R, classi, Z, xcor):
 # ------------------------------------------------------------------------------------------------ corridoi dai sensori
 def stati_sensori(testa, fot):
     """k0, dk, v, deg dello sterzo (T4, solo passato) a ogni fotogramma."""
-    from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, tabella_misurata
+    from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, linea_tesla
     RIS = json.load(open(os.path.join(V5.ASM, "training", "traiettoria", "risultati_linea_tesla.json")))
     par = dict(PARAMETRI, **{k: (float("inf") if v == "inf" else v) for k, v in RIS["varianti"]["T4_tesla_clotoide_ritorno_migliore"].items()})
-    tab, cs = tabella_misurata(); par.update(tabella_passi_k=tab, centro_scostamento_passi=cs)
+    par = linea_tesla(par)                                  # tabella in gradi + dritto vero dall'epoca (07/12)
     D = PC.prepara(PC.carica(os.path.join(V5.ASM, "asmile-loggers", "asmile-001", "_sensors", "sensors", testa["sensori"])))
-    c = CorridoioDueLetture(carica_calib(), params=par); j = 0; S = np.zeros((len(fot), 4))
+    c = CorridoioDueLetture(D["cal"], params=par)           # calib sterzo dell'epoca del giro; j = 0; S = np.zeros((len(fot), 4))
     for n, r in enumerate(fot):
         while j < len(D["t"]) and D["t"][j] <= r["t_ms"] / 1000.0:
             c.update(D["t"][j], D["st"][j], D["cum"][j], D["gz"][j]); j += 1

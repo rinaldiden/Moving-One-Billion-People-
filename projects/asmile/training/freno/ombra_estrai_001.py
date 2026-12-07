@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(ASM, "training", "depth")); sys.path.insert(0, o
 import depth_seg_001 as D            # noqa: E402  (Rect, gray_frames, LOGS)
 import ombra_ostacoli_001 as O       # noqa: E402  (setup, fit_ground)
 from corridoio import Corridoio, VelRuota   # noqa: E402
+import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 from avoid_collision.percezione import Percezione, carica_config   # noqa: E402  (STESSO codice del Pi)
 
 SENS = os.path.join(D.LOGS, "_sensors", "sensors")
@@ -142,7 +143,7 @@ def main():
         return
     print("sensori:", os.path.basename(f_s))
     sens, fsens = sensori(f_s, t0 - 5000, t1 + 5000), os.path.basename(f_s)
-    cal = json.load(open(os.path.join(ASM, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+    cal = SC.calib_file(f_s)                                  # epoca sterzo del file sensori (non gli zeri di oggi)
     cor = Corridoio("asmile-001", calib=cal); vr = VelRuota(cor.par["m_per_count_ruota"])
     rc = O.setup()
     CFG = carica_config("asmile-001")

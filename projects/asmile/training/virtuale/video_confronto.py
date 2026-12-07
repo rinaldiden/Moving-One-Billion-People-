@@ -19,6 +19,7 @@ sys.path.insert(0, AUT); sys.path.insert(0, os.path.join(ROOT, "logger", "depth"
 sys.path.insert(0, os.path.join(ROOT, "training", "segmentation", "dataset_corridoio"))
 from piccolino.oggetti import Oggetti, CROP, W_IN, Z_MAX, MEZZA_LARGHEZZA_M   # noqa: E402
 from corridoio import Corridoio, VelRuota                  # noqa: E402
+import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 from stereo_common import Calib                            # noqa: E402
 from costruisci import _leggi_uno                          # noqa: E402
 
@@ -69,7 +70,7 @@ def main():
     cal = Calib.load(ep["calib"] if ep else os.path.join(ROOT, "logger", "depth", "calib_asmile-001.json")); R = cal.rectify()
     f, cx, cy = R["focal_px"], R["P1"][0, 2], R["P1"][1, 2]
     ogg = Oggetti(f, cx, cy, montaggio_path=ep["montaggio"] if ep else None)
-    lim = json.load(open(os.path.join(ROOT, "fleet", "001", "data", "steering_limits_asmile-001.json")))
+    lim = SC.calib_file(a.sensori)                            # epoca sterzo del file sensori (07/12), non gli zeri di oggi
     cor = Corridoio("asmile-001", calib=lim); vr = VelRuota(cor.par["m_per_count_ruota"])
     sens = _leggi_uno(a.sensori)
     dec, pol = leggi_registro(a.registro)
