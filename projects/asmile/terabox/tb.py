@@ -81,7 +81,12 @@ class TeraBox:
         except Exception:
             return "c-jp.terabox.com"
 
-    def carica(self, locale, remoto, avanzamento=None):
+    def carica(self, locale, remoto, avanzamento=None, sovrascrivi=False):
+        """07/12 (Daniele: "terabox non deve fermarsi mai"): RIPRESA. Lo stato del caricamento (uploadid + blocchi gia'
+        mandati) sta accanto al file in <file>.carico.json: se cade la rete o il processo muore, al giro dopo si riparte
+        dai blocchi mancanti, non da zero. Se TeraBox non accetta piu' il vecchio uploadid si ricomincia pulito.
+        sovrascrivi=True: un file con lo stesso nome ma byte diversi (pacco rifatto, mai verificato) viene sostituito
+        (rtype 3) invece di finire accanto rinominato e non essere mai verificato (20261201+agg7, 05-07/12)."""
         locale = Path(locale)
         n = locale.stat().st_size
         md5 = []
@@ -92,18 +97,41 @@ class TeraBox:
                     break
                 md5.append(hashlib.md5(b).hexdigest())
         mt = str(int(locale.stat().st_mtime))
+        rtype = "3" if sovrascrivi else "1"
         base = {"path": remoto, "size": str(n), "block_list": json.dumps(md5), "local_mtime": mt}
-        j = self._ok(self.s.post(WWW + "/api/precreate", params=dict(self.q, bdstoken=self.bdstoken),
-                                 data=dict(base, autoinit="1", isdir="0", rtype="1",
-                                           target_path=remoto.rsplit("/", 1)[0] + "/"), timeout=120), "precreate")
-        if j.get("return_type") != 2:                # 2 = TeraBox ha gia' il file (caricamento istantaneo)
-            uid, host = j["uploadid"], self._host()
-            mancano = j.get("block_list", list(range(len(md5)))) or list(range(len(md5)))
+        cartella = remoto.rsplit("/", 1)[0]
+        stato_f = locale.with_name(locale.name + ".carico.json")
+        prima = {}
+        try:
+            prima = json.loads(stato_f.read_text())
+        except (OSError, ValueError):
+            pass
+        ripresa = prima.get("remoto") == remoto and prima.get("byte") == n and prima.get("md5") == md5 and prima.get("uploadid")
+        if ripresa:
+            uid, fatti = prima["uploadid"], set(prima.get("fatti", []))
+            mancano = [i for i in range(len(md5)) if i not in fatti]
+            print(f"    ripresa di {locale.name}: {len(fatti)}/{len(md5)} blocchi gia' su TeraBox", flush=True)
+        else:
+            j = self._ok(self.s.post(WWW + "/api/precreate", params=dict(self.q, bdstoken=self.bdstoken),
+                                     data=dict(base, autoinit="1", isdir="0", rtype=rtype,
+                                               target_path=cartella + "/"), timeout=120), "precreate")
+            if j.get("return_type") == 2:            # 2 = TeraBox ha gia' il file (caricamento istantaneo)
+                uid = None
+            else:
+                uid, fatti = j["uploadid"], set()
+                mancano = j.get("block_list", list(range(len(md5)))) or list(range(len(md5)))
+        if uid:
+            host = self._host()
+
+            def salva():
+                stato_f.write_text(json.dumps({"remoto": remoto, "byte": n, "md5": md5, "uploadid": uid,
+                                               "fatti": sorted(fatti), "quando": time.strftime("%Y-%m-%dT%H:%M:%S")}))
+            salva()
             with locale.open("rb") as f:
                 for i in mancano:
                     f.seek(i * BLOCCO)
                     b = f.read(BLOCCO)
-                    for tent in range(5):
+                    for tent in range(8):
                         try:
                             r = self.s.post(f"https://{host}/rest/2.0/pcs/superfile2",
                                             params=dict(self.q, method="upload", type="tmpfile", path=remoto,
@@ -116,18 +144,43 @@ class TeraBox:
                                 break
                             raise RuntimeError(str(jj)[:200])
                         except Exception as e:
-                            if tent == 4:
+                            if tent == 7:
+                                if ripresa:          # forse il vecchio uploadid non vale piu': al giro dopo da capo
+                                    stato_f.unlink(missing_ok=True)
                                 raise RuntimeError(f"TeraBox blocco {i} di {remoto}: {e}")
-                            time.sleep(3 * (tent + 1))
+                            time.sleep(min(120, 5 * 2 ** tent))
+                    fatti.add(i)
+                    if len(fatti) % 5 == 0 or len(fatti) == len(md5):
+                        salva()
                     if avanzamento:
                         avanzamento(i + 1, len(md5))
-            self._ok(self.s.post(WWW + "/api/create", params=dict(self.q, isdir="0", rtype="1", bdstoken=self.bdstoken),
-                                 data=dict(base, isdir="0", uploadid=uid, rtype="1",
-                                           target_path=remoto.rsplit("/", 1)[0] + "/"), timeout=120), "create")
+            salva()
+            # 07/12: su un file da 2 GB il "create" (TeraBox riunisce i blocchi) ha superato i 120 s -> ReadTimeout e tutto
+            # il caricamento perso. Ora attesa piu' lunga e, se cade, prima si guarda se il file c'e' gia' con i byte giusti,
+            # poi si ritenta il create con lo stesso uploadid (i blocchi sono gia' sul server).
+            for tent in range(4):
+                try:
+                    self._ok(self.s.post(WWW + "/api/create", params=dict(self.q, isdir="0", rtype=rtype, bdstoken=self.bdstoken),
+                                         data=dict(base, isdir="0", uploadid=uid, rtype=rtype,
+                                                   target_path=cartella + "/"), timeout=600), "create")
+                    break
+                except RuntimeError as e:            # TeraBox ha risposto con un errore (es. uploadid scaduto)
+                    if ripresa:
+                        stato_f.unlink(missing_ok=True)  # il vecchio caricamento non vale piu': si rifa' da capo, subito
+                        return self.carica(locale, remoto, avanzamento, sovrascrivi)
+                    raise
+                except requests.exceptions.RequestException as e:
+                    time.sleep(30 * (tent + 1))
+                    su = [x for x in self.lista(cartella) if x.get("path") == remoto]
+                    if su and int(su[0]["size"]) == n:
+                        break
+                    if tent == 3:
+                        raise RuntimeError(f"TeraBox create di {remoto}: {e}")
         # verifica: il file c'e' con gli stessi byte (gli md5 dei blocchi li ha gia' controllati il server)
-        su = [x for x in self.lista(remoto.rsplit("/", 1)[0]) if x.get("path") == remoto]
+        su = [x for x in self.lista(cartella) if x.get("path") == remoto]
         if not su or int(su[0]["size"]) != n:
             raise RuntimeError(f"TeraBox: {remoto} non verificato (su TeraBox: {su[:1]})")
+        stato_f.unlink(missing_ok=True)
         return su[0]
 
     def flusso(self, remoto):

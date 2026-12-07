@@ -30,7 +30,7 @@ LIMITE = int(os.environ.get("TB_LIMITE", 3_800_000_000))   # sotto i 4 GB del pi
 TAGLIO = int(os.environ.get("TB_TAGLIO", 1_000_000_000))   # pezzi di un file troppo grande
 RE_DATA = re.compile(r"(20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))")
 RE_BOOT = re.compile(r"(boot\d{4})")
-SCARTA = {".DS_Store"}
+SCARTA = {".DS_Store", ".da_copiare.txt"}   # 07/12: .da_copiare.txt = lista di lavoro dello scarico, riscritta a ogni giro (33 aggiunte inutili)
 DERIVATI = {"_ombra_freno"}       # 30/11: lavoro del maestro sul Mac (derivati), mai impacchettati ne' cancellati con gli originali
 
 
