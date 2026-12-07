@@ -26,6 +26,23 @@ Riferimento ora = `calib_asmile-001.json` = B30 3a ripresa (PROVVISORIA, accetta
 5. **Cosa e' verde ADESSO e non dipende dalla calibrazione fine**: logica dei casi negativi (16/17: scambio L/R, zone vuote, solo-centro, lato 6% con motivo baseline, yaw/scala sabotati rifiutati, bici ferma, per-zona), baseline stimata, rifiuto sicuro di B su lenti nuove, gemello fedele ai corner veri.
    **Cosa resta legato alla calibrazione fine**: controllo positivo, B accettata (0 -> 15/40), candidati A (potenza >=40), falsi candidati, tabella errore per zona, sfocatura del gemello.
 
+## logger02 (07/12) - mock del set Inno-Maker OV9281 (M12) dei logger HW3 - LEGGERE PER I LOGGER
+
+Rapporto completo: `agents/rapporti/mock_logger02_20261207.md`. Il percorso #001 e' invariato (default `--profilo asmile-001`).
+- **Profili** in `twin.py`: `logger02` (calib verde `calib_logger02.20261206.json`, baseline 197,6 mm, tolleranze di UN set misurato, x2 a scala 2) e
+  `logger150` (stessa lente, nominale del modello R = identita', baseline 150 mm, per logger03/04: nessuna unita' misurata). Scelta: `--profilo` o `CALIB_ROCK_PROFILO`.
+  Novita' del gemello per i logger: ty/tz veri, campo liscio di lente non modellato (RMS 0,20 px), deformazione tabellone 0,5 mm, `extra_rot_deg` (montaggio rovinato apposta).
+- **Python:** usare `~/.asmile_depth_venv/bin/python` (OpenCV 5.0). Con OpenCV 4.10 `detectBoard` sposta i corner di +0,43 px (provato) e il giudice usa `undistortPointsIter` (fallback gia' in `gate.py`).
+  Nota per #001: il render ha storicamente +0,5 texel di campionamento (trascurabile) e l'esito di #001 non e' stato rifatto.
+- **Lancio:** `CALIB_ROCK_SEED0=<seed mai usato> python run_all.py --profilo logger02 --prova --n 16 --workers 2 --out esito_logger02.json` (N=16/scala: ~64 min a 2 worker). `--produzione` e' rifiutata per i logger.
+- **Fedelta' (TARATA su fit+scelta 89 viste, VALIDATA sulle 43 viste GATE; tassa di rilevazione per zona `tassa_logger02.py`):** sul GATE corner/vista vero 22,3 contro gemello 20,7, residuo corner 0,31 vero contro 0,19 (gemello ~1,6x troppo pulito). Numeri storici su 150 righe del video (in-sample): `fedelta_logger02.py` -> `fedelta_logger02_20261207.json`: scarto corner gemello-vs-vero mediana 0,33 px (p95 0,74), residuo dal modello 0,235 contro 0,214 vero;
+  `fedelta_pixel_logger02.py` (marker del giro 07/12): sigma bordo 1,06 contro 1,07 px. I video del tabellone 06/12 non ci sono piu' sul Mac.
+- **Esito logger02 PRE-TASSA** (`esito_logger02.json`, N=16, seed 20291207, ROSSO; A per difetto: col gemello piu' facile del vero). **Con la tassa** (`esito_logger02_A_tassa_N8.json`): A 3/8 candidati a scala 1 (2 falsi su 3), 0/8 a scala 2; notte N=30: `esito_logger02_notte.json`. Profilo logger150 = NESSUNA UNITA', richiede `--profilo logger150` e `--calib` espliciti; `CALIB_ROCK_PROFILO` incoerente = errore. Vecchio esito: A (tabellone) 15/16 candidati ma 8/13 falsi ai bordi (scala 1); B solo-montaggio 16/16 con gate stretti; B non corregge lenti diverse (0 utili); 18/18 negativi;
+  guardia dominio KO (lente destra della calib verde estrapolata sul 2,6% dell'immagine). Quasi tutti i gate hanno n_eff < 30: non sono evidenza.
+- **Montaggio rovinato** (`online_logger02.py`, `online_logger02_gemello_20261207.json`, `online_logger02_giro_20261207.json`): pitch e roll ritrovati dal dy (gemello residuo <= 0,008 gradi; giro vero fino a ~0,3 gradi, errore <= 0,02); yaw invisibile al dy.
+- **150 mm** (`esito_logger150.json`, N=8): vedi rapporto sez. 5 e la procedura del primo giro (sez. 6).
+- **Avvisi:** profili = prova del METODO, non la calibrazione di un'unita'; le tolleranze vengono da un solo set; i gate non abbassati.
+
 ---
 
 

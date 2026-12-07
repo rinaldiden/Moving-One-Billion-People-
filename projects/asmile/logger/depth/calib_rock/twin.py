@@ -58,7 +58,74 @@ import os as _os
 _k = float(_os.environ.get("CALIB_ROCK_SPORCO", "1"))
 PROFILE_001["blur_sigma_px"] *= max(1.0, 0.5 + 0.5 * _k)
 PROFILE_001["noise_sigma"] *= _k
-PROFILES = {"asmile-001": PROFILE_001}
+
+# ---------------------------------------------------------------------------------------------- logger HW3 (07/12/2026)
+# logger02 = 2x Inno-Maker OV9281 (M12) su 2 ESP32-P4 nel case definitivo, calibrazione VERDE 06/12 (calib_logger02.20261206.json:
+# 141 viste ChArUco 11x8 50 mm, std5, stereo congiunta). Il profilo NON contiene numeri di #001: tolleranze e rumore sono suoi.
+# TOLLERANZE (scala 1 = valori MISURATI sull'unica unita' calibrata, arrotondati per eccesso; scala 2 = il doppio):
+#   rotazione fra le camere dalla R verde: pitch 0.94, yaw 0.65, roll 0.82 gradi  -> 1.0 gradi per asse;
+#   centro ottico: cx +11/+5 px, cy +34/-32 px dal centro immagine -> +-35 px;   baseline 197.6 contro 200 progettata (-2.4 mm) -> +-2.5 mm;
+#   ty/tz -1.3/-0.3 mm -> +-1.5 mm;  focali 1117/1119 (nominale M12 ~1154 per 58 gradi): +-3% (lente M12 economica, DA CONFERMARE con piu' unita');
+#   rimontaggio (07/12) dy +2.81 px = ~0.13 gradi di pitch relativo: dentro la tolleranza.
+# NB: con UN solo set misurato queste tolleranze sono una stima prudente, non una statistica: il primo giro dei logger nuovi le corregge.
+PROFILE_LOGGER02 = dict(
+    unit="logger02",
+    calib_prefix="calib_logger02",
+    hw="2x Inno-Maker OV9281 (mono global shutter, M12) su 2 ESP32-P4, A=sinistra B=destra, 1280x800 H.264, case definitivo",
+    size=(W, H),
+    baseline_mm=200.0,             # progettata (il gate controlla +-3%); la verde misura 197.6
+    order="LR",
+    file_left_is_physical="left",
+    hfov_deg=59.5,                 # da fx 1117: 2 atan(640/1117)
+    pitch_deg=7.0,                 # inclinazione delle camere sulla strada: ritarata dal giro vero (vedi fedelta_logger02)
+    cam_height_m=0.712,            # col metro (Daniele 05/12); dal piano strada 0.705-0.719
+    wheel_circ_m=None,             # ruota BLE CooSpo (circonferenza da misurare per la bici di logger02)
+    blur_sigma_px=0.9,             # RITARATI 07/12 (fedelta_logger02_20261207.json): sigma bordo marker vero 1.07 px, gemello 1.06 px
+    noise_sigma=1.4,               # zona piatta del giro vero: 1.62 (stimatore, include la texture) -> gemello 1.4 + 0.03 sqrt(grigio)
+    board_bend_mm=0.3,             # deformazione liscia del tabellone: TARATA sulle viste fit+scelta (89) della calib verde (tassa_logger02.py); sulle 43 viste GATE il vero e' piu' rumoroso (residuo 0.31 contro 0.19 del gemello)
+    tol=dict(rx_deg=1.0, ry_deg=1.0, rz_deg=1.0,
+             baseline_mm=2.5, ty_tz_mm=1.5,
+             f_pct=3.0, pp_px=35.0, lens_rel=0.10, tang=3e-4, prism=2e-4, aspect=5e-4),
+    measured_unit=dict(rx_ry_rz_deg=(0.94, -0.65, -0.82), dcx_px=(11.2, 5.4), dcy_px=(33.9, -31.6), T_mm=(197.6, -1.3, -0.3)),
+    lens_tang_from_calib=True,
+    detect_tax_file="tassa_detect_logger02.json",   # tassa di rilevazione per zona (tassa_logger02.py): il gemello scarta corner finche' la resa = vera
+    lens_field_px=0.20,            # campo liscio non modellato RMS 0.20 px (ritarato su fedelta_logger02: residuo corner vero 0.23 p50)
+    lens_field_seed=20261206,
+    keep_nominal_T=True,           # ty,tz della calib verde (mm) restano nella verita' del gemello
+)
+# logger03/04 (JC-ESP32P4, camere a 150 mm): STESSA lente M12, baseline 150 mm, montaggio diverso. NON c'e' ancora nessuna calibrazione
+# di quelle unita': il "nominale del modello" e' la lente di logger02 con R = identita' e T = (-150 mm, 0, 0). I parametri di lente sono di
+# logger02 (un'altra unita' di lente M12 ne avra' di diversi: lo prova il run con lenti variate). Nessun numero reale di logger03/04.
+PROFILE_LOGGER150 = dict(PROFILE_LOGGER02)
+PROFILE_LOGGER150.update(
+    unit="logger150", etichetta="NESSUNA UNITA' (modello 150 mm: lente di logger02, nessuna calibrazione di un'unita' reale)",
+    baseline_mm=150.0, nominal_override=dict(R="identity", baseline_mm=150.0),
+    hw="2x OV9281 M12 su JC-ESP32P4, camere a 150 mm (logger03/04). PROFILO DI PROVA: nessuna unita' misurata",
+    tol=dict(PROFILE_LOGGER02["tol"], baseline_mm=2.5, ty_tz_mm=2.0, pp_px=35.0),
+)
+for _p in (PROFILE_LOGGER02, PROFILE_LOGGER150):
+    _p["blur_sigma_px"] *= max(1.0, 0.5 + 0.5 * _k)
+    _p["noise_sigma"] *= _k
+PROFILES = {"asmile-001": PROFILE_001, "logger02": PROFILE_LOGGER02, "logger150": PROFILE_LOGGER150}
+
+
+_TAX_CACHE = {}
+
+
+def apply_tax(inst, d, cam_index, rng):
+    """Tassa di rilevazione del profilo (0 = camera sinistra, 1 = destra): scarta a caso corner del gemello per portare la resa per zona a quella vera.
+    d = dict(ids, obj, img) del detector o None. Senza detect_tax_file nel profilo non fa nulla (#001 invariato)."""
+    f = inst.profile.get("detect_tax_file")
+    if not f or d is None:
+        return d
+    if f not in _TAX_CACHE:
+        _TAX_CACHE[f] = json.load(open(os.path.join(HERE, f)))["p_tenere"]
+    import calib_charuco_dual as ccd
+    z = ccd.zone_of(d["img"])
+    keep = rng.random(len(z)) < np.asarray(_TAX_CACHE[f][cam_index])[z]
+    if keep.sum() < 6:
+        return None
+    return dict(ids=d["ids"][keep], obj=d["obj"][keep], img=d["img"][keep])
 
 
 def load_profile(unit):
@@ -71,9 +138,27 @@ def load_profile(unit):
 def check_calib_file(path, unit):
     """La calib in ingresso deve essere DI QUELL'UNITA' (nome calib_<unita>*.json)."""
     b = os.path.basename(path)
-    if not b.startswith(f"calib_{unit}"):
-        raise ValueError(f"{b}: non e' una calib di '{unit}' (atteso calib_{unit}*.json): mai fallback fra unita'")
+    prefix = PROFILES.get(unit, {}).get("calib_prefix", f"calib_{unit}")
+    if not b.startswith(prefix):
+        raise ValueError(f"{b}: non e' una calib di '{unit}' (atteso {prefix}*.json): mai fallback fra unita'")
     return b
+
+
+def resolve_unit(calib_path, unit=None):
+    """Profilo da usare: esplicito, oppure CALIB_ROCK_PROFILO (i worker di run_all lo ereditano), oppure dal nome del file calib
+    (il prefisso piu' lungo vince). Mai un fallback: se il nome non corrisponde a nessun profilo -> errore."""
+    e = os.environ.get("CALIB_ROCK_PROFILO")
+    if unit and e and unit != e:
+        raise ValueError(f"profilo esplicito '{unit}' incoerente con CALIB_ROCK_PROFILO='{e}': nessun default silenzioso")
+    if unit:
+        return unit
+    if e:
+        return e
+    b = os.path.basename(calib_path)
+    hit = [(len(p.get("calib_prefix", f"calib_{u}")), u) for u, p in PROFILES.items() if b.startswith(p.get("calib_prefix", f"calib_{u}"))]
+    if not hit:
+        raise ValueError(f"{b}: nessun profilo del gemello per questo file (profili: {list(PROFILES)})")
+    return max(hit)[1]
 
 
 # ---------------------------------------------------------------------------------------------- lente ricca
@@ -86,6 +171,7 @@ class Lens:
     p: tuple = (0.0, 0.0)           # decentramento (forma OpenCV)
     s: tuple = (0.0, 0.0)           # prisma sottile
     aspect: float = 0.0             # fy = f (1+aspect)
+    fld: object = None              # (2, 12) campo liscio NON modellato (px/f): firma di lente che nessun modello a 5-8 parametri cattura
 
 
 def _fwd_norm(L, x, y):
@@ -98,7 +184,27 @@ def _fwd_norm(L, x, y):
     r2 = xd * xd + yd * yd
     xt = xd + 2 * L.p[0] * xd * yd + L.p[1] * (r2 + 2 * xd * xd) + L.s[0] * r2
     yt = yd + L.p[0] * (r2 + 2 * yd * yd) + 2 * L.p[1] * xd * yd + L.s[1] * r2
+    if L.fld is not None:
+        for k, (i, j) in enumerate(FLD_BASIS):
+            m = xd ** i * yd ** j
+            xt = xt + L.fld[0][k] * m
+            yt = yt + L.fld[1][k] * m
     return xt, yt
+
+
+FLD_BASIS = [(i, d - i) for d in (2, 3, 4) for i in range(d, -1, -1)]      # monomi x^i y^j, grado 2..4 (1 e' focale/centro)
+
+
+def make_field(rng, f, amp_px, w=None, h=None):
+    """Campo liscio casuale (coefficienti dei monomi di grado 2-4 su coordinate distorte normalizzate), riscalato perche' lo
+    spostamento abbia RMS = amp_px sull'immagine. Modella cio' che la lente vera ha oltre qualunque modello semplice.
+    (nota: la torsione lineare/focale/centro NON c'e': e' assorbita dal fit, non e' 'non modellabile')."""
+    w, h = w or W, h or H
+    c = rng.normal(0, 1, (2, len(FLD_BASIS))) / np.array([1.0 + (i + j - 2) for i, j in FLD_BASIS])
+    xs, ys = np.meshgrid(np.linspace(-0.57, 0.57, 41), np.linspace(-0.36, 0.36, 25))
+    sh = np.stack([sum(c[a][k] * xs ** i * ys ** j for k, (i, j) in enumerate(FLD_BASIS)) for a in (0, 1)])
+    rms = float(np.sqrt(np.mean(sh[0] ** 2 + sh[1] ** 2))) * f
+    return c * (amp_px / max(rms, 1e-9))
 
 
 class Cam:
@@ -299,13 +405,22 @@ class Instance:
 
 
 def nominal_calib(path, unit="asmile-001"):
+    """Il 'nominale' che il software conosce prima di calibrare: il file calib dell'unita' (default), oppure -- profilo con
+    nominal_override (logger150) -- il modello: stessa lente del file, R = identita', baseline di progetto."""
     check_calib_file(path, unit)
-    return Calib.load(path)
+    c = Calib.load(path)
+    ov = PROFILES.get(unit, {}).get("nominal_override")
+    if ov:
+        B = ov["baseline_mm"]
+        R = np.eye(3) if ov.get("R") == "identity" else c.R
+        c = Calib(c.K1, c.d1, c.K2, c.d2, R, np.array([-B / 1000.0, 0.0, 0.0]), size=c.size, baseline_mm=B)
+    return c
 
 
-def make_instance(calib_path, seed=0, scale=1.0, lens_var=True, unit="asmile-001", profile=None):
+def make_instance(calib_path, seed=0, scale=1.0, lens_var=True, unit=None, profile=None, extra_rot_deg=None):
     """Istanza = nominale del file + errori di montaggio (scala 1 = tolleranze misurate, 2 = doppio) + lente.
     lens_var=False: stessa lente del nominale (solo montaggio: cio' che il software puo' compensare online)."""
+    unit = resolve_unit(calib_path, unit)
     prof = profile or load_profile(unit)
     cal = nominal_calib(calib_path, unit)
     rng = np.random.default_rng(seed)
@@ -324,7 +439,15 @@ def make_instance(calib_path, seed=0, scale=1.0, lens_var=True, unit="asmile-001
     L2.aspect = float(cal.K2[1, 1] / cal.K2[0, 0] - 1)
     L1.p, L1.s = (1.5e-4, -1.0e-4), (8e-5, -5e-5)
     L2.p, L2.s = (-1.0e-4, 1.2e-4), (-6e-5, 7e-5)
+    if prof.get("lens_tang_from_calib"):       # tangenziale vera dalla calib (std5: p1,p2); il prisma resta la firma piccola non modellata
+        L1.p, L2.p = (k(cal.d1, 2), k(cal.d1, 3)), (k(cal.d2, 2), k(cal.d2, 3))
     meta = {}
+    famp = float(prof.get("lens_field_px", 0.0))
+    if famp > 0:
+        # lente vera = std5 + campo liscio non modellato (fisso per l'unita' quando lens_var=False; nuovo per ogni istanza altrimenti)
+        fr = np.random.default_rng(int(prof.get("lens_field_seed", 1)) + (0 if not lens_var else 7919 * (seed + 1)))
+        L1.fld = make_field(fr, L1.f, famp * (scale if lens_var and scale > 0 else 1.0))
+        L2.fld = make_field(fr, L2.f, famp * (scale if lens_var and scale > 0 else 1.0))
     if lens_var:
         # le LENTI variano (lente-sensore M12: su #001 misurato cx -93 px => pp fino a +-100 px a scala 1) e la scala 2
         # raddoppia ANCHE le lenti (f, centro ottico, distorsione, tangenziale, prisma, aspect), non solo il montaggio
@@ -351,10 +474,16 @@ def make_instance(calib_path, seed=0, scale=1.0, lens_var=True, unit="asmile-001
             rif[n] = tent
         meta["lens_var_rifiuti"] = rif
     drot = np.array([U(tol["rx_deg"]), U(tol["ry_deg"]), U(tol["rz_deg"])])
+    if extra_rot_deg is not None:      # montaggio rovinato APPOSTA (test online): rotazione di cam2 in piu', esatta (nessuna estrazione)
+        drot = np.asarray(extra_rot_deg, float)
     R = euler_deg_to_R(*drot) @ cal.R
     B = (cal.baseline_mm + U(tol["baseline_mm"])) / 1000.0
     T = np.array([-B, U(tol["ty_tz_mm"]) / 1000.0, U(tol["ty_tz_mm"]) / 1000.0])
-    meta.update(seed=seed, scale=scale, lens_var=lens_var, drot_deg=drot.tolist(), baseline_mm=B * 1000,
+    if prof.get("keep_nominal_T"):
+        # il nominale ha ty,tz VERI (logger02: -1.3 e -0.3 mm = ~1 px a 1.5 m): si tengono, la tolleranza si somma. #001 resta com'era.
+        Tn = np.asarray(cal.T, float).ravel()
+        T = Tn * (B / np.linalg.norm(Tn)) + np.array([0.0, U(tol["ty_tz_mm"]) / 1000.0, U(tol["ty_tz_mm"]) / 1000.0])
+    meta.update(unit=unit, seed=seed, scale=scale, lens_var=lens_var, drot_deg=drot.tolist(), baseline_mm=B * 1000,
                 pitch_deg=prof["pitch_deg"] + (rng.normal(0, 0.5 * scale) if lens_var else 0.0),
                 f1=L1.f, f2=L2.f, pp1=(L1.cx, L1.cy), pp2=(L2.cx, L2.cy))
     return Instance(prof, Cam(L1), Cam(L2), R, T, meta), cal
@@ -376,5 +505,5 @@ def self_check(calib_path):
 
 
 if __name__ == "__main__":
-    p = os.path.join(DEPTH, "calib_asmile-001.json")
+    p = os.path.join(DEPTH, sys.argv[1] if len(sys.argv) > 1 else "calib_asmile-001.json")
     print(json.dumps(self_check(p), indent=1))
