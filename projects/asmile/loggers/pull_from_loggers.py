@@ -154,6 +154,8 @@ def pull_sessions(lg):
     nuove = []                                         # sessioni scaricate complete in questo giro -> coda del maestro
     for remote in complete_sessions(lg):
         sess = os.path.basename(remote)
+        if ssh(lg, f"test -e {shlex.quote(remote)}/.non_salvare").returncode == 0:   # 07/12 Daniele: sessioni di prova da NON portare sul Mac
+            print(f"  {sess}: .non_salvare -> resta sul Pi, non la scarico"); continue
         # 03/12 (Daniele): nome finto 20261030_1800xx (avvio prima dell'ora da internet) -> sul Mac col nome VERO,
         # dall'orologio salvato a fine sessione (metadata.json) e dal primo t_ms dei frame; se manca resta il finto
         if ora_vera.FINTO in sess:
