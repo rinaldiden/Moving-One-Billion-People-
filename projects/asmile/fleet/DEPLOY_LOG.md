@@ -48,3 +48,4 @@
 - 2026-12-02 16:56 001: calib 5 punti col metro (yaw -0,390, rms 1,6%), montaggio 0,821/-0,79 logger/depth/calib_asmile-001.json config/montaggio_camera_001.json
 - 2026-12-03 14:23 001: VESC sterzo: l_current 80 -> 60 A (decisione Daniele 03/12), backup della config prima della scrittura; script approvato con tetto max 60 A 
 - 2026-12-03 16:42 001: Asmile depth fine4 -> fine4_v3d in ombra (impara il lontano: >25 m visti <10 m 36%->7,8%; esame metro 1,7%); PASSA parziale asmile-occhio, ALLOW con condizioni asmile-sicurezza; prova catena sul Pi 0 errori config/asmile_001.json
+- 2026-12-07 14:50 001: Asmile v1.1 installata in ombra (non comanda) + sterzo per epoca: centro 2440, dx 344, sx 4520, verso invertito, trasmissione 1:18,75; backup SD del 07/12 fatto prima 
