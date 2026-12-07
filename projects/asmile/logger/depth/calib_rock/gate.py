@@ -41,7 +41,10 @@ _ITER = (cv2.TERM_CRITERIA_COUNT + cv2.TERM_CRITERIA_EPS, 200, 1e-12)
 def _undist(p, K, D, R, P):
     """cv2.undistortPoints CONVERGENTE (il default fa 5 iterazioni: ai bordi della lente destra di B30 sbaglia di 1-5 px, e
     quell'errore del GIUDICE finiva nei dy). La pipeline vera rettifica con le mappe (distorsione in AVANTI, esatta)."""
-    return cv2.undistortPointsIter(p.reshape(-1, 1, 2).astype(np.float64), K, D, R, P, _ITER).reshape(-1, 2)
+    src = p.reshape(-1, 1, 2).astype(np.float64)
+    if hasattr(cv2, "undistortPointsIter"):          # OpenCV 4.x
+        return cv2.undistortPointsIter(src, K, D, R, P, _ITER).reshape(-1, 2)
+    return cv2.undistortPoints(src, K, D, None, R, P, _ITER).reshape(-1, 2)    # OpenCV 5.x (python di depth: .asmile_depth_venv)
 
 
 def calib_domain_rd(K, D, slope=None):

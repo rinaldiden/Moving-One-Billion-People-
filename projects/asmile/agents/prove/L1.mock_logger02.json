@@ -1,0 +1,23 @@
+{
+ "gate": "L1.mock_logger02",
+ "artefatto": "agents/rapporti/mock_logger02_20261207.md",
+ "critico": "asmile-calib-critico",
+ "esito": "PASSA_PARZIALE (NON e' un PASSA del gate: nessun campo visto_critico di proposito)",
+ "quando": "2026-12-07",
+ "misure_rifatte": {
+  "fedelta_viste_vere": "seed 4242, 80 viste: scarto corner p50 0.328 / p95 0.813 px; residuo dal modello p50 vero 0.229 gemello 0.231 (rapporto 0.33/0.74, 0.214/0.235): RIPRODOTTO. MA corner rilevati per vista: vero 23.8, gemello 40.3 (rilevazione 139/160); corner del tabellone dentro l'immagine 58.8 per vista: il detector vero ne trova il 37%, il gemello il 69%. Non nel rapporto.",
+  "giro_vero_dy": "frame miei (clip dispari, passo 20, 180 coppie sync<=2ms), SIFT, 13263 punti: dy mediana +2.84 px su tutte e 9 le zone (2.62-3.01), p95 |scarto| 0.95-3.8 px (alte >2.4: SIFT rumoroso); correzione pitch 0.130 gradi -> dy -0.05 (segno opposto -> 5.71); yaw +-0.3 gradi: dy 2.84/2.81 invariato. RIPRODOTTO.",
+  "gemello_online_seed_nuovo": "seed0 31415000: pitch +0.3 -> 0.65 px resid <0.012 gradi; roll +0.5 -> 0.63; insieme +0.3/-0.3/+0.3 completo accettato 0.60, solo-dy yaw -0.300 resta; yaw +0.1 non accettato, dy 0.85 con yaw 0.1 residuo. RIPRODOTTO.",
+  "001_invariato": "stesso sha1 di render+R+T (3 istanze, scale 1/2/0, lens_var si/no, seed 3/5/7) fra twin/render/gate/sim_drive/online di HEAD e working tree: 8a246d01369514c5e9345a33ec6f3b72cf88ecc1 entrambi. Il fallback undistortPoints di OpenCV 5 converge (errore 0 fino a rd 0.65), solo gli 8/1040 punti non invertibili (angolo B) danno 52 px.",
+  "soglie": "git diff: gate.py solo _undist, run_all.py solo --profilo/UNIT (+ avvisi, G0 forzato False per i logger), nessuna soglia D012 toccata."
+ },
+ "note_per_il_produttore": [
+  "1. Rapporto sez.7 'Verde: B solo-montaggio 16/16 accettati con gate stretti' omette che il gate 'MAI peggiorativa PER ZONA' a scala 1 e' KO 15/16 (esito_logger02.json gate[5]) e che a 150 mm B passa solo 11/16: scrivere nel Verde 'accettata + gate stretti ma una zona peggiora >0.5 punti in 1/16 (scala 1)'.",
+  "2. Fedelta': aggiungere al rapporto la resa di corner (vero 23.8 vs gemello 40.3 per vista, 37% vs 69% dei corner in immagine). Lo scarto 0.33 px e' calcolato sui soli corner rilevati da entrambi e vale quanto il rumore di due rilevazioni indipendenti (sqrt2 x 0.23): dice il livello di rumore, non la forma dell'errore di lente. Il gemello e' piu' facile del vero (piu' corner ai bordi): i falsi candidati di A (8/13) sono una stima PER DIFETTO. Dimostrazione: far scartare al detector del gemello i corner finche' la resa per vista e per zona = vera (tassa di rilevazione per zona da viste.pkl) e rifare A a N=8.",
+  "3. Fedelta' in-sample: viste.pkl sono i corner del fit della calib verde; lens_field_px 0.20, board_bend 0.5 mm, blur 0.9 e rumore sono stati ritarati su queste viste e sul giro 07/12. Va dichiarato 'tarato su', non 'validato su'. Per validarlo: tenere fuori il blocco GATE (43 viste mai usate nel fit) e confrontare solo li' dopo aver fissato i parametri.",
+  "4. Prova online sul giro vero = prova della MISURA dy (risposta geometrica a una rotazione iniettata nelle mappe), non dell'autocalibrazione online: nel giro non c'e' l'autocalibrazione completa ne' la ruota. Dirlo nel titolo della sez.4 (e che il giro vero ha gia' +2.8 px = 0.13 gradi non risolti: la calib verde sul rimontato non e' verde sul dy finche' non si applica la correzione).",
+  "5. Yaw: con yaw +0.1/+0.3 il gemello rifiuta e restituisce il nominale con depth 15% a 5 m e 114% a 20 m (yaw 0.3, esito_logger02 / online gemello caso 7) mentre dy p95 e' 1.7 px: la regola 'dy<1 px su tutta l'immagine' NON basta a garantire la depth. Nella procedura il passo 3 deve dire esplicitamente 'dy verde non dimostra la depth: il passo 4 e' obbligatorio'.",
+  "6. Procedura sez.6: passo 4 'servono <0.75 px di d0 per stare a 2% a 5 m' consuma tutto il margine con il solo d0: scrivere <0.4 px. Il profilo logger150 usa calib_logger02.* (prefisso uguale): l'esito porta calib=calib_logger02 e profilo=logger150, ok ma rischia di essere letto come calib di logger02: mettere nel nome file e nell'avviso 'NESSUNA UNITA' (e un env CALIB_ROCK_PROFILO dimenticato cambia il default di run_all: fallire se incoerente col nome calib).",
+  "7. Potenza: tutti i gate n_eff<30, nessuna evidenza. Per passare ad un PASSA pieno servono N>=30 per scala sui gate B/A in un run da fare in una notte (non ora), con tassa di rilevazione del punto 2."
+ ]
+}

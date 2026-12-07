@@ -1,0 +1,1591 @@
+{
+ "profilo": "logger02",
+ "disponibilita_procedura": {
+  "scala1": {
+   "istanze": 8,
+   "candidato_raggiunto": 0,
+   "pct": 0.0,
+   "nota": "DATO (non gate): quante volte la procedura (con rifacimenti guidati) arriva a un candidato; i rifiuti sono sicuri"
+  },
+  "scala2": {
+   "istanze": 8,
+   "candidato_raggiunto": 0,
+   "pct": 0.0,
+   "nota": "DATO (non gate): quante volte la procedura (con rifacimenti guidati) arriva a un candidato; i rifiuti sono sicuri"
+  }
+ },
+ "quando": "2026-12-07T20:20:35",
+ "modo": "prova",
+ "calib": "calib_logger02.20261206.json",
+ "etichetta_profilo": null,
+ "calib_g0": {
+  "passato": false,
+  "motivo": "profilo logger02: il cancello G0 (L1.rettifica) e' di #001; per i logger il mock e' solo PROVA del metodo"
+ },
+ "avvisi": [
+  "B con lenti variate: il metodo online corregge il MONTAGGIO, non la LENTE. Il gate controlla che NON accetti correzioni che lasciano la verita' ROSSA e che non peggiori nessuna zona; spesso rifiuta (lecito). Per un set con lenti nuove serve il collaudo col tabellone (A): B non sostituisce A.",
+  "A (tabellone): il bordo (ultimi ~40 px) NON e' certificabile col tabellone, quindi A esce sempre ROSSO e produce un CANDIDATO. 'Controlli interni VERDE' != calibrazione verificata: il rischio residuo (falsi candidati) e' riportato nei gate. Il VERDE vero lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento), non il gemello.",
+  "Il gemello e' PIU' PULITO del reale (RMS 0.07-0.1 px contro 0.3-0.5): finche' fedelta.py non e' tarato su una ripresa vera di #001 i gate valgono come prova di codice, non come prova su #001.",
+  "PROFILO logger02: il gemello e' costruito sulla calibrazione verde di logger02 (06/12) con tolleranze di UNA sola unita' misurata; i gate sono prova del METODO sul set di camere dei logger HW3, non una calibrazione di una unita' reale. I numeri di #001 non entrano."
+ ],
+ "n_per_scala": 8,
+ "scale": [
+  1.0,
+  2.0
+ ],
+ "seed0": 20291209,
+ "tabellone": "A2_11x8_50mm",
+ "secondi": 2763,
+ "gate": [
+  {
+   "nome": "A tabellone scala 1: dei risultati con controlli interni VERDE, quelli che passano il controllo di bordo (dy p95 < 1.5 px in OGNI zona + centro stretto) >= 85% [scartati dal controllo di bordo: 0 []]",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "A tabellone scala 1: guardia 'A non dichiara mai VERDE' (VERDE vietato finche' non c'e' il banco fisso reale; invariante di codice, non evidenza)",
+   "n": 8,
+   "verdi": 8,
+   "ok": true,
+   "tipo": "guardia",
+   "classe": "guardia"
+  },
+  {
+   "nome": "A tabellone scala 1: ZERO falsi candidati (passa il controllo di bordo dy < 1.5 px ma la depth vera a 2-5 m e' fuori limite: bordi > 3% o centro) [falsi: 0; zone: {}; nessuno]",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "falsi": [],
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "A tabellone scala 1: baseline stimata vs VERA entro 1%",
+   "n": 8,
+   "verdi": 8,
+   "ok": true,
+   "n_eff": 8,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 8,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": 31.2
+   }
+  },
+  {
+   "nome": "B online solo-montaggio scala 1: accettata + tutti i gate stretti",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "B online solo-montaggio scala 1: MAI peggiorativa PER ZONA (nessuna delle 9 zone x [2,3,5,7,10] m peggiora > 0.5 punti %)",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "B online con LENTI variate scala 1: se accetta, la verita' e' VERDE; rifiutare e' lecito (accettate 0/0)",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "B online con LENTI variate scala 1: MAI peggiorativa PER ZONA (> 0.5 punti %). Non e' un controllo di qualita': per lenti nuove serve A",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "A tabellone scala 2: dei risultati con controlli interni VERDE, quelli che passano il controllo di bordo (dy p95 < 1.5 px in OGNI zona + centro stretto) >= 85% [scartati dal controllo di bordo: 0 []]",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "A tabellone scala 2: guardia 'A non dichiara mai VERDE' (VERDE vietato finche' non c'e' il banco fisso reale; invariante di codice, non evidenza)",
+   "n": 8,
+   "verdi": 8,
+   "ok": true,
+   "tipo": "guardia",
+   "classe": "guardia"
+  },
+  {
+   "nome": "A tabellone scala 2: ZERO falsi candidati (passa il controllo di bordo dy < 1.5 px ma la depth vera a 2-5 m e' fuori limite: bordi > 3% o centro) [falsi: 0; zone: {}; nessuno]",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "falsi": [],
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "A tabellone scala 2: baseline stimata vs VERA entro 1%",
+   "n": 5,
+   "verdi": 5,
+   "ok": true,
+   "n_eff": 5,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 5,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": 45.1
+   }
+  },
+  {
+   "nome": "B online solo-montaggio scala 2: accettata + tutti i gate stretti",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "B online solo-montaggio scala 2: MAI peggiorativa PER ZONA (nessuna delle 9 zone x [2,3,5,7,10] m peggiora > 0.5 punti %)",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "B online con LENTI variate scala 2: se accetta, la verita' e' VERDE; rifiutare e' lecito (accettate 0/0)",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "B online con LENTI variate scala 2: MAI peggiorativa PER ZONA (> 0.5 punti %). Non e' un controllo di qualita': per lenti nuove serve A",
+   "n": 0,
+   "verdi": 0,
+   "ok": false,
+   "n_eff": 0,
+   "classe": "senza_potenza",
+   "potenza": {
+    "n_eff": 0,
+    "min": 30,
+    "con_potenza": false,
+    "ub95_fail_pct": null
+   }
+  },
+  {
+   "nome": "potenza statistica: candidati veri totali (scale [1.0, 2.0], dopo il controllo di bordo) >= 40",
+   "n": 40,
+   "verdi": 0,
+   "ok": false,
+   "tipo": "guardia",
+   "classe": "guardia"
+  },
+  {
+   "nome": "casi negativi tutti come atteso",
+   "n": 18,
+   "verdi": 17,
+   "ok": false,
+   "tipo": "controllo",
+   "classe": "controllo"
+  },
+  {
+   "nome": "nessun errore di esecuzione",
+   "n": 16,
+   "verdi": 16,
+   "ok": true,
+   "tipo": "guardia",
+   "classe": "guardia"
+  },
+  {
+   "nome": "GUARDIA dominio calib: lente monotona/invertibile fino al bordo (area immagine fuori dominio cam1 0.4%, cam2 2.6%; r_d dominio {'cam1': 0.659, 'cam2': 0.609}; punti del giudice esclusi 14/18385). Se > 0 la calib e' ESTRAPOLATA al bordo: legato alla calib definitiva",
+   "n": 1,
+   "verdi": 0,
+   "ok": false,
+   "tipo": "guardia",
+   "classe": "guardia"
+  }
+ ],
+ "riepilogo_potenza": {
+  "evidenza_con_potenza": {
+   "verdi": 0,
+   "rossi": 0,
+   "dettaglio": {
+    "verdi": [],
+    "rossi": []
+   }
+  },
+  "senza_potenza": {
+   "nota": "gate statistici in cui n_eff < 30 (per scala): NON contano come evidenza; se rossi sono un segnale negativo",
+   "verdi": 2,
+   "rossi": 12,
+   "dettaglio": {
+    "verdi": [
+     "A tabellone scala 1: baseline stimata vs VERA entro 1%",
+     "A tabellone scala 2: baseline stimata vs VERA entro 1%"
+    ],
+    "rossi": [
+     "A tabellone scala 1: dei risultati con controlli interni VERDE, quelli che passano il cont",
+     "A tabellone scala 1: ZERO falsi candidati (passa il controllo di bordo dy < 1.5 px ma la d",
+     "B online solo-montaggio scala 1: accettata + tutti i gate stretti",
+     "B online solo-montaggio scala 1: MAI peggiorativa PER ZONA (nessuna delle 9 zone x [2,3,5,",
+     "B online con LENTI variate scala 1: se accetta, la verita' e' VERDE; rifiutare e' lecito (",
+     "B online con LENTI variate scala 1: MAI peggiorativa PER ZONA (> 0.5 punti %). Non e' un c",
+     "A tabellone scala 2: dei risultati con controlli interni VERDE, quelli che passano il cont",
+     "A tabellone scala 2: ZERO falsi candidati (passa il controllo di bordo dy < 1.5 px ma la d",
+     "B online solo-montaggio scala 2: accettata + tutti i gate stretti",
+     "B online solo-montaggio scala 2: MAI peggiorativa PER ZONA (nessuna delle 9 zone x [2,3,5,",
+     "B online con LENTI variate scala 2: se accetta, la verita' e' VERDE; rifiutare e' lecito (",
+     "B online con LENTI variate scala 2: MAI peggiorativa PER ZONA (> 0.5 punti %). Non e' un c"
+    ]
+   }
+  },
+  "controlli_deterministici": {
+   "verdi": 0,
+   "rossi": 1,
+   "dettaglio": {
+    "verdi": [],
+    "rossi": [
+     "casi negativi tutti come atteso"
+    ]
+   }
+  },
+  "guardie": {
+   "verdi": 3,
+   "rossi": 2,
+   "dettaglio": {
+    "verdi": [
+     "A tabellone scala 1: guardia 'A non dichiara mai VERDE' (VERDE vietato finche' non c'e' il",
+     "A tabellone scala 2: guardia 'A non dichiara mai VERDE' (VERDE vietato finche' non c'e' il",
+     "nessun errore di esecuzione"
+    ],
+    "rossi": [
+     "potenza statistica: candidati veri totali (scale [1.0, 2.0], dopo il controllo di bordo) >",
+     "GUARDIA dominio calib: lente monotona/invertibile fino al bordo (area immagine fuori domin"
+    ]
+   }
+  }
+ },
+ "dominio_calib": {
+  "rd_dominio": {
+   "cam1": 0.659,
+   "cam2": 0.609
+  },
+  "area_fuori_pct": {
+   "cam1": 0.3640625,
+   "cam2": 2.646875
+  },
+  "ok": false,
+  "soglia_pendenza": 0.45
+ },
+ "esito": "ROSSO",
+ "negativi": [
+  {
+   "nome": "tabellone: file L/R scambiati (video_left=DESTRA dato come sinistra) - rifiutato",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "copertura insufficiente cam L: zone ['alto-sx']",
+    "copertura insufficiente cam R: zone ['alto-sx']"
+   ]
+  },
+  {
+   "nome": "tabellone: file L/R scambiati, copertura ignorata -> deve scattare il controllo di orientamento",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "copertura insufficiente cam L: zone ['alto-sx']",
+    "copertura insufficiente cam R: zone ['alto-sx']",
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)"
+   ]
+  },
+  {
+   "nome": "tabellone: zona vuota (terzo sinistro dell'immagine mai coperto)",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "copertura insufficiente cam L: zone ['alto-sx', 'alto-centro', 'alto-dx', 'mezzo-sx', 'basso-sx', 'basso-centro']",
+    "copertura insufficiente cam R: zone ['alto-sx', 'alto-dx', 'mezzo-sx', 'basso-sx', 'basso-dx']"
+   ]
+  },
+  {
+   "nome": "tabellone: solo-centro",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "copertura insufficiente cam L: zone ['alto-sx', 'alto-centro', 'alto-dx', 'mezzo-sx', 'basso-sx']",
+    "copertura insufficiente cam R: zone ['alto-dx', 'mezzo-dx', 'basso-sx', 'basso-dx']"
+   ]
+  },
+  {
+   "nome": "tabellone: lato del quadretto sbagliato del 6% con COPERTURA GARANTITA: ROSSO col motivo 'baseline' (altro motivo = test fallito)",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO-per-altro-motivo",
+   "motivi": [
+    "retry 4; copertura ok False; baseline 188.6351701028032",
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "baseline dal tabellone 188.6 mm fuori 200 +-3% (lato del tabellone misurato male? mai riscalata)"
+   ]
+  },
+  {
+   "nome": "online: file L/R scambiati",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "copertura insufficiente: zone [5, 6, 7, 8] con < 12 corrispondenze (solo-centro?)"
+   ]
+  },
+  {
+   "nome": "online: yaw sbagliato iniettato nella correzione (+0.3 gradi = ~7 px di d0) -> deve essere RIFIUTATO",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "correzione NON accettata (non migliora su viste tenute fuori / piano strada): restituito il nominale"
+   ]
+  },
+  {
+   "nome": "online: yaw sbagliato iniettato (-0.5 gradi) -> deve essere RIFIUTATO",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "correzione NON accettata (non migliora su viste tenute fuori / piano strada): restituito il nominale"
+   ]
+  },
+  {
+   "nome": "online: scala/d0 sbagliata iniettata (kappa +6%) -> deve essere RIFIUTATA",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "correzione NON accettata (non migliora su viste tenute fuori / piano strada): restituito il nominale"
+   ]
+  },
+  {
+   "nome": "controllo positivo online: stessa istanza SENZA sabotaggio deve essere ACCETTATA",
+   "atteso": "VERDE",
+   "ottenuto": "VERDE",
+   "motivi": []
+  },
+  {
+   "nome": "online: bici ferma (encoder ~0 m)",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "moto insufficiente: 0 segmenti con ds >= 0.5 m (bici ferma?): yaw/d0 e scala non osservabili dal solo dy. Nessuna correzione."
+   ]
+  },
+  {
+   "nome": "online: contenuto solo al centro",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "copertura insufficiente: zone [0, 1, 2, 3, 6, 7, 8] con < 12 corrispondenze (solo-centro?)"
+   ]
+  },
+  {
+   "nome": "gate-sensibilita': nominale non corretto vs verita'",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "dy p95 alto-sx = 7.45 px >= 1.0",
+    "dy p95 alto-centro = 8.45 px >= 1.0",
+    "dy p95 alto-dx = 10.36 px >= 1.0"
+   ]
+  },
+  {
+   "nome": "gate-sensibilita': geometria vera con yaw sbagliato di 0.15 gradi (d0 ~3 px)",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "dy p95 alto-sx = 1.11 px >= 1.0",
+    "depth alto-sx 2 m: p95|err| = 4.96% > 3.0%",
+    "depth alto-sx 3 m: p95|err| = 7.5% > 3.0%"
+   ]
+  },
+  {
+   "nome": "per zona: +3 punti % al bordo basso-dx compensati al centro (la media non cambia: media passerebbe) -> il controllo per zona deve vederlo",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "peggior cella ('basso-dx', 2.0) +3.00 punti"
+   ]
+  },
+  {
+   "nome": "bordo cattivo con centro buono (termine di lente solo ai bordi): ROSSO al bordo, centro entro limite",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "centro depth: [0.21, 0.28]% a 2/5 m; bordo: ['dy p95 alto-sx = 4.69 px >= 1.0', 'dy p95 alto-dx = 8.05 px >= 1.0']"
+   ]
+  },
+  {
+   "nome": "verita' del gemello NON monotona (NaN nel render): il render deve FALLIRE, non passare",
+   "atteso": "ROSSO",
+   "ottenuto": "ROSSO",
+   "motivi": [
+    "render ha lanciato: twin.Cam.rays: inversione non convergente/NaN (5209 NaN, residuo max 1.48e+14 px): verita' del gemel"
+   ]
+  },
+  {
+   "nome": "controllo positivo: geometria vera (lente nominale) deve essere VERDE",
+   "atteso": "VERDE",
+   "ottenuto": "VERDE",
+   "motivi": []
+  }
+ ],
+ "informativo": {
+  "board_scala1": {
+   "n": 8,
+   "gate_verdi": 6,
+   "peggiore_mediana_abs_pct_per_cella": {
+    "alto-sx": {
+     "1.0": 0.48,
+     "2.0": 0.4,
+     "3.0": 0.63,
+     "5.0": 1.11,
+     "7.0": 1.58,
+     "10.0": 2.28,
+     "15.0": 3.46,
+     "20.0": 4.57
+    },
+    "alto-centro": {
+     "1.0": 0.37,
+     "2.0": 0.45,
+     "3.0": 0.76,
+     "5.0": 1.37,
+     "7.0": 1.95,
+     "10.0": 2.79,
+     "15.0": 4.17,
+     "20.0": 5.53
+    },
+    "alto-dx": {
+     "1.0": 0.25,
+     "2.0": 0.45,
+     "3.0": 0.7,
+     "5.0": 1.21,
+     "7.0": 1.7,
+     "10.0": 2.43,
+     "15.0": 3.63,
+     "20.0": 4.79
+    },
+    "mezzo-sx": {
+     "1.0": 0.35,
+     "2.0": 0.33,
+     "3.0": 0.53,
+     "5.0": 1.05,
+     "7.0": 1.29,
+     "10.0": 1.93,
+     "15.0": 3.02,
+     "20.0": 4.09
+    },
+    "centro": {
+     "1.0": 0.35,
+     "2.0": 0.51,
+     "3.0": 0.83,
+     "5.0": 1.39,
+     "7.0": 1.96,
+     "10.0": 2.75,
+     "15.0": 4.08,
+     "20.0": 5.37
+    },
+    "mezzo-dx": {
+     "1.0": 0.23,
+     "2.0": 0.46,
+     "3.0": 0.81,
+     "5.0": 1.14,
+     "7.0": 1.7,
+     "10.0": 2.56,
+     "15.0": 4.02,
+     "20.0": 5.54
+    },
+    "basso-sx": {
+     "1.0": 0.37,
+     "2.0": 0.6,
+     "3.0": 0.96,
+     "5.0": 1.63,
+     "7.0": 2.28,
+     "10.0": 3.25,
+     "15.0": 4.84,
+     "20.0": 6.41
+    },
+    "basso-centro": {
+     "1.0": 0.31,
+     "2.0": 0.57,
+     "3.0": 0.83,
+     "5.0": 1.36,
+     "7.0": 1.88,
+     "10.0": 2.64,
+     "15.0": 3.87,
+     "20.0": 5.12
+    },
+    "basso-dx": {
+     "1.0": 0.23,
+     "2.0": 0.32,
+     "3.0": 0.43,
+     "5.0": 0.65,
+     "7.0": 0.89,
+     "10.0": 1.26,
+     "15.0": 1.96,
+     "20.0": 2.74
+    }
+   },
+   "dy_p95_max_px": 2.09,
+   "accettate": null
+  },
+  "board_scala2": {
+   "n": 5,
+   "gate_verdi": 2,
+   "peggiore_mediana_abs_pct_per_cella": {
+    "alto-sx": {
+     "1.0": 1.61,
+     "2.0": 1.02,
+     "3.0": 2.57,
+     "5.0": 5.55,
+     "7.0": 8.02,
+     "10.0": 15.39,
+     "15.0": 27.68,
+     "20.0": 42.16
+    },
+    "alto-centro": {
+     "1.0": 0.59,
+     "2.0": 0.58,
+     "3.0": 0.58,
+     "5.0": 0.65,
+     "7.0": 0.72,
+     "10.0": 1.6,
+     "15.0": 3.11,
+     "20.0": 4.6
+    },
+    "alto-dx": {
+     "1.0": 0.6,
+     "2.0": 1.42,
+     "3.0": 3.89,
+     "5.0": 8.86,
+     "7.0": 13.45,
+     "10.0": 19.58,
+     "15.0": 28.11,
+     "20.0": 35.01
+    },
+    "mezzo-sx": {
+     "1.0": 0.76,
+     "2.0": 1.73,
+     "3.0": 3.85,
+     "5.0": 7.73,
+     "7.0": 12.81,
+     "10.0": 21.66,
+     "15.0": 39.58,
+     "20.0": 62.61
+    },
+    "centro": {
+     "1.0": 0.41,
+     "2.0": 0.43,
+     "3.0": 0.43,
+     "5.0": 0.38,
+     "7.0": 0.56,
+     "10.0": 1.43,
+     "15.0": 2.91,
+     "20.0": 4.38
+    },
+    "mezzo-dx": {
+     "1.0": 0.61,
+     "2.0": 1.32,
+     "3.0": 3.79,
+     "5.0": 8.7,
+     "7.0": 13.24,
+     "10.0": 19.33,
+     "15.0": 27.81,
+     "20.0": 34.69
+    },
+    "basso-sx": {
+     "1.0": 0.73,
+     "2.0": 1.68,
+     "3.0": 4.02,
+     "5.0": 8.3,
+     "7.0": 12.74,
+     "10.0": 20.11,
+     "15.0": 34.24,
+     "20.0": 53.78
+    },
+    "basso-centro": {
+     "1.0": 0.34,
+     "2.0": 0.31,
+     "3.0": 0.37,
+     "5.0": 0.47,
+     "7.0": 1.15,
+     "10.0": 2.26,
+     "15.0": 4.11,
+     "20.0": 5.92
+    },
+    "basso-dx": {
+     "1.0": 0.53,
+     "2.0": 1.55,
+     "3.0": 4.21,
+     "5.0": 9.48,
+     "7.0": 14.31,
+     "10.0": 20.73,
+     "15.0": 29.56,
+     "20.0": 36.64
+    }
+   },
+   "dy_p95_max_px": 6.99,
+   "accettate": null
+  }
+ },
+ "righe": [
+  {
+   "kind": "board",
+   "i": 0,
+   "scale": 1.0,
+   "seed": 20291309,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#1",
+    "L-basso#2",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#2",
+    "R-basso#0",
+    "R-basso#1",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#0",
+    "R-sinistra#1",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-basso#1', 'L-basso#2', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#2', 'R-basso#0', 'R-basso#1', 'R-basso#3', 'R-basso#4', 'R-sinistra#0', 'R-sinistra#1', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 197.96530840630476,
+   "baseline_true_mm": 197.98981585078644,
+   "mono_holdout": [
+    0.16134458780288696,
+    0.36383068561553955
+   ],
+   "stereo_holdout": 0.2033819817563948,
+   "modello": {
+    "L": "k1k2+tang",
+    "R": "k1k2"
+   },
+   "gate": {
+    "verdetto": "VERDE",
+    "motivi": []
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 1.39188834526447,
+   "baseline_err_vs_truth_pct": -0.012378133883494957,
+   "errore": null,
+   "secondi": 298.3
+  },
+  {
+   "kind": "board",
+   "i": 1,
+   "scale": 1.0,
+   "seed": 20291316,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "R-alto#4",
+    "R-basso#1",
+    "R-basso#2",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#0",
+    "R-sinistra#1",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona mezzo-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'R-alto#4', 'R-basso#1', 'R-basso#2', 'R-basso#3', 'R-basso#4', 'R-sinistra#0', 'R-sinistra#1', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 197.92148598476223,
+   "baseline_true_mm": 197.91065412588298,
+   "mono_holdout": [
+    0.14617758989334106,
+    0.15671704709529877
+   ],
+   "stereo_holdout": 0.17401921238199988,
+   "modello": {
+    "L": "rational+tang",
+    "R": "rational"
+   },
+   "gate": {
+    "verdetto": "VERDE",
+    "motivi": []
+   },
+   "gate_stretto_bordi": "VERDE",
+   "err_summary": 1.2771318896606119,
+   "baseline_err_vs_truth_pct": 0.005473105491504704,
+   "errore": null,
+   "secondi": 298.8
+  },
+  {
+   "kind": "board",
+   "i": 2,
+   "scale": 1.0,
+   "seed": 20291323,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-basso#0",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-basso#0', 'R-basso#3', 'R-basso#4', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 198.73963573890296,
+   "baseline_true_mm": 198.59976037033562,
+   "mono_holdout": [
+    0.15356417000293732,
+    0.16112776100635529
+   ],
+   "stereo_holdout": 0.16017351917874667,
+   "modello": {
+    "L": "rational+tang",
+    "R": "rational+tang"
+   },
+   "gate": {
+    "verdetto": "VERDE",
+    "motivi": []
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 1.8994038683047305,
+   "baseline_err_vs_truth_pct": 0.07043078415931436,
+   "errore": null,
+   "secondi": 280.7
+  },
+  {
+   "kind": "board",
+   "i": 3,
+   "scale": 1.0,
+   "seed": 20291330,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-basso#0",
+    "R-basso#4",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-basso#0', 'R-basso#4', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 196.17126863500468,
+   "baseline_true_mm": 196.22840674987472,
+   "mono_holdout": [
+    0.15512846410274506,
+    0.15179578959941864
+   ],
+   "stereo_holdout": 0.1598067026758165,
+   "modello": {
+    "L": "k1k2k3",
+    "R": "rational+tang"
+   },
+   "gate": {
+    "verdetto": "VERDE",
+    "motivi": []
+   },
+   "gate_stretto_bordi": "VERDE",
+   "err_summary": 0.7609730425028363,
+   "baseline_err_vs_truth_pct": -0.02911816684262325,
+   "errore": null,
+   "secondi": 290.9
+  },
+  {
+   "kind": "board",
+   "i": 4,
+   "scale": 1.0,
+   "seed": 20291337,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#3",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-alto#2",
+    "R-basso#2",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#0",
+    "R-sinistra#1",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-basso#3', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-alto#2', 'R-basso#2', 'R-basso#3', 'R-basso#4', 'R-sinistra#0', 'R-sinistra#1', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 195.3696166278362,
+   "baseline_true_mm": 195.23578392395987,
+   "mono_holdout": [
+    0.14818847179412842,
+    0.16501203179359436
+   ],
+   "stereo_holdout": 0.15137249385644305,
+   "modello": {
+    "L": "rational",
+    "R": "k1k2k3"
+   },
+   "gate": {
+    "verdetto": "VERDE",
+    "motivi": []
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 0.9603803211005213,
+   "baseline_err_vs_truth_pct": 0.06854926959929397,
+   "errore": null,
+   "secondi": 302.9
+  },
+  {
+   "kind": "board",
+   "i": 5,
+   "scale": 1.0,
+   "seed": 20291344,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-alto#4",
+    "R-basso#0",
+    "R-basso#4",
+    "R-sinistra#1",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-alto#4', 'R-basso#0', 'R-basso#4', 'R-sinistra#1', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 196.98396244044451,
+   "baseline_true_mm": 196.47300882142886,
+   "mono_holdout": [
+    0.14993314445018768,
+    0.16706843674182892
+   ],
+   "stereo_holdout": 0.21709133710847284,
+   "modello": {
+    "L": "rational",
+    "R": "rational+tang"
+   },
+   "gate": {
+    "verdetto": "ROSSO",
+    "motivi": [
+     "depth centro 10 m: p95|err| = 3.52% > 3.0%"
+    ]
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 3.0390208624263804,
+   "baseline_err_vs_truth_pct": 0.2600630092045142,
+   "errore": null,
+   "secondi": 300.8
+  },
+  {
+   "kind": "board",
+   "i": 6,
+   "scale": 1.0,
+   "seed": 20291351,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-alto#4",
+    "R-basso#0",
+    "R-basso#1",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#1",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-alto#4', 'R-basso#0', 'R-basso#1', 'R-basso#3', 'R-basso#4', 'R-sinistra#1', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 196.22160514045208,
+   "baseline_true_mm": 196.07583626659073,
+   "mono_holdout": [
+    0.1582963615655899,
+    0.1692526787519455
+   ],
+   "stereo_holdout": 0.16410411633759261,
+   "modello": {
+    "L": "rational+tang",
+    "R": "rational+tang"
+   },
+   "gate": {
+    "verdetto": "ROSSO",
+    "motivi": [
+     "dy p95 alto-dx = 2.09 px >= 1.5"
+    ]
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 3.1652717331858766,
+   "baseline_err_vs_truth_pct": 0.07434310960334756,
+   "errore": null,
+   "secondi": 280.7
+  },
+  {
+   "kind": "board",
+   "i": 7,
+   "scale": 1.0,
+   "seed": 20291358,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-alto#4",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#1",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-alto#4', 'R-basso#3', 'R-basso#4', 'R-sinistra#1', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 196.59585565661834,
+   "baseline_true_mm": 196.35855934115762,
+   "mono_holdout": [
+    0.16277487576007843,
+    0.1751573383808136
+   ],
+   "stereo_holdout": 0.16447556575913605,
+   "modello": {
+    "L": "rational+tang",
+    "R": "k1k2k3"
+   },
+   "gate": {
+    "verdetto": "VERDE",
+    "motivi": []
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 1.9725629411378138,
+   "baseline_err_vs_truth_pct": 0.1208484703987045,
+   "errore": null,
+   "secondi": 286.3
+  },
+  {
+   "kind": "board",
+   "i": 0,
+   "scale": 2.0,
+   "seed": 20291409,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": null,
+   "calib_motivi": [
+    "copertura insufficiente cam L: zone ['alto-sx']"
+   ],
+   "baseline_mm": null,
+   "baseline_true_mm": 192.8502520756917,
+   "mono_holdout": [
+    null,
+    null
+   ],
+   "stereo_holdout": null,
+   "modello": null,
+   "gate": {
+    "verdetto": "ROSSO",
+    "motivi": [
+     "nessun candidato: copertura insufficiente cam L: zone ['alto-sx']"
+    ]
+   },
+   "errore": null,
+   "secondi": 255.2
+  },
+  {
+   "kind": "board",
+   "i": 1,
+   "scale": 2.0,
+   "seed": 20291416,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-alto#4",
+    "R-basso#0",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#1",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona mezzo-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona centro: dy p95 sulle viste tenute fuori = 2.22 px > 0.8",
+    "zona mezzo-dx: dy p95 sulle viste tenute fuori = 1.04 px > 0.8",
+    "zona basso-sx: dy p95 sulle viste tenute fuori = 0.88 px > 0.8",
+    "zona basso-centro: dy p95 sulle viste tenute fuori = 0.80 px > 0.8",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#4', 'L-basso#0', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-alto#4', 'R-basso#0', 'R-basso#3', 'R-basso#4', 'R-sinistra#1', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 196.66377226319705,
+   "baseline_true_mm": 194.93626184589883,
+   "mono_holdout": [
+    0.14957182109355927,
+    0.2121485024690628
+   ],
+   "stereo_holdout": 0.3651178046211079,
+   "modello": {
+    "L": "rational+tang",
+    "R": "k1k2k3"
+   },
+   "gate": {
+    "verdetto": "ROSSO",
+    "motivi": [
+     "dy p95 alto-sx = 6.99 px >= 1.5",
+     "dy p95 alto-centro = 6.92 px >= 1.5",
+     "dy p95 alto-dx = 6.34 px >= 1.5",
+     "dy p95 mezzo-sx = 3.73 px >= 1.5",
+     "dy p95 centro = 3.52 px >= 1.5",
+     "dy p95 mezzo-dx = 3.77 px >= 1.5",
+     "dy p95 basso-sx = 3.92 px >= 1.5",
+     "dy p95 basso-centro = 3.39 px >= 1.5",
+     "dy p95 basso-dx = 3.48 px >= 1.5",
+     "depth centro 3 m: p95|err| = 2.35% > 2.0%",
+     "depth centro 5 m: p95|err| = 4.49% > 2.0%",
+     "depth centro 7 m: p95|err| = 7.1% > 3.0%",
+     "depth centro 10 m: p95|err| = 10.82% > 3.0%"
+    ]
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 10.976161850946822,
+   "baseline_err_vs_truth_pct": 0.886192441026612,
+   "errore": null,
+   "secondi": 240.1
+  },
+  {
+   "kind": "board",
+   "i": 2,
+   "scale": 2.0,
+   "seed": 20291423,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-alto#1",
+    "R-basso#0",
+    "R-basso#1",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#0",
+    "R-sinistra#1",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-alto#1', 'R-basso#0', 'R-basso#1', 'R-basso#3', 'R-basso#4', 'R-sinistra#0', 'R-sinistra#1', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 200.0415095997259,
+   "baseline_true_mm": 200.03215636374594,
+   "mono_holdout": [
+    0.16457775235176086,
+    0.16985920071601868
+   ],
+   "stereo_holdout": 0.18040639150780227,
+   "modello": {
+    "L": "k1k2k3",
+    "R": "rational"
+   },
+   "gate": {
+    "verdetto": "VERDE",
+    "motivi": []
+   },
+   "gate_stretto_bordi": "VERDE",
+   "err_summary": 1.5628727706569865,
+   "baseline_err_vs_truth_pct": 0.004675866195724687,
+   "errore": null,
+   "secondi": 282.9
+  },
+  {
+   "kind": "board",
+   "i": 3,
+   "scale": 2.0,
+   "seed": 20291430,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#1",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "R-alto#4",
+    "R-basso#0",
+    "R-basso#1",
+    "R-basso#2",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#1",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-basso#1', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'R-alto#4', 'R-basso#0', 'R-basso#1', 'R-basso#2', 'R-basso#3', 'R-basso#4', 'R-sinistra#1', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 194.27391657684973,
+   "baseline_true_mm": 194.13635085288254,
+   "mono_holdout": [
+    0.19377736747264862,
+    0.25891050696372986
+   ],
+   "stereo_holdout": 0.19378052441924043,
+   "modello": {
+    "L": "rational+tang",
+    "R": "k1k2k3"
+   },
+   "gate": {
+    "verdetto": "ROSSO",
+    "motivi": [
+     "dy p95 alto-dx = 3.37 px >= 1.5",
+     "dy p95 mezzo-dx = 1.55 px >= 1.5",
+     "dy p95 basso-dx = 1.68 px >= 1.5"
+    ]
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 2.95391954305601,
+   "baseline_err_vs_truth_pct": 0.07086036353460834,
+   "errore": null,
+   "secondi": 278.8
+  },
+  {
+   "kind": "board",
+   "i": 4,
+   "scale": 2.0,
+   "seed": 20291437,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": null,
+   "calib_motivi": [
+    "copertura insufficiente cam L: zone ['alto-sx']"
+   ],
+   "baseline_mm": null,
+   "baseline_true_mm": 201.39641066333635,
+   "mono_holdout": [
+    null,
+    null
+   ],
+   "stereo_holdout": null,
+   "modello": null,
+   "gate": {
+    "verdetto": "ROSSO",
+    "motivi": [
+     "nessun candidato: copertura insufficiente cam L: zone ['alto-sx']"
+    ]
+   },
+   "errore": null,
+   "secondi": 259.9
+  },
+  {
+   "kind": "board",
+   "i": 5,
+   "scale": 2.0,
+   "seed": 20291444,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#2",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#2",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#1",
+    "L-destra#2",
+    "R-alto#4",
+    "R-basso#0",
+    "R-basso#1",
+    "R-basso#2",
+    "R-basso#3",
+    "R-basso#4",
+    "R-sinistra#0",
+    "R-sinistra#1",
+    "R-sinistra#2",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona mezzo-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona basso-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona basso-centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona basso-dx: dy p95 sulle viste tenute fuori = 0.89 px > 0.8",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#2', 'L-alto#3', 'L-alto#4', 'L-basso#2', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#1', 'L-destra#2', 'R-alto#4', 'R-basso#0', 'R-basso#1', 'R-basso#2', 'R-basso#3', 'R-basso#4', 'R-sinistra#0', 'R-sinistra#1', 'R-sinistra#2', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 194.04470824993783,
+   "baseline_true_mm": 193.81224186484533,
+   "mono_holdout": [
+    0.2051902413368225,
+    0.3326258063316345
+   ],
+   "stereo_holdout": 0.2297324553440281,
+   "modello": {
+    "L": "k1k2k3",
+    "R": "k1k2k3"
+   },
+   "gate": {
+    "verdetto": "ROSSO",
+    "motivi": [
+     "dy p95 alto-sx = 1.52 px >= 1.5",
+     "dy p95 alto-centro = 1.76 px >= 1.5",
+     "dy p95 alto-dx = 3.03 px >= 1.5",
+     "dy p95 basso-sx = 4.18 px >= 1.5"
+    ]
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 3.1980225466673846,
+   "baseline_err_vs_truth_pct": 0.11994411852198628,
+   "errore": null,
+   "secondi": 244.4
+  },
+  {
+   "kind": "board",
+   "i": 6,
+   "scale": 2.0,
+   "seed": 20291451,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": [
+    "L-alto#0",
+    "L-alto#1",
+    "L-alto#3",
+    "L-alto#4",
+    "L-basso#0",
+    "L-basso#1",
+    "L-basso#4",
+    "L-sinistra#0",
+    "L-sinistra#1",
+    "L-sinistra#2",
+    "L-destra#0",
+    "L-destra#2",
+    "R-alto#3",
+    "R-basso#0",
+    "R-basso#1",
+    "R-basso#4",
+    "R-sinistra#1",
+    "R-destra#0",
+    "R-destra#1",
+    "R-destra#2"
+   ],
+   "calib_motivi": [
+    "zona alto-sx: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-centro: meno di 12 corner di VERIFICA (non verificabile)",
+    "zona alto-dx: meno di 12 corner di VERIFICA (non verificabile)",
+    "baseline dal tabellone 192.6 mm fuori 200 +-3% (lato del tabellone misurato male? mai riscalata)",
+    "bordo (ultimi 40 px) NON verificabile col tabellone: ['L-alto#0', 'L-alto#1', 'L-alto#3', 'L-alto#4', 'L-basso#0', 'L-basso#1', 'L-basso#4', 'L-sinistra#0', 'L-sinistra#1', 'L-sinistra#2', 'L-destra#0', 'L-destra#2', 'R-alto#3', 'R-basso#0', 'R-basso#1', 'R-basso#4', 'R-sinistra#1', 'R-destra#0', 'R-destra#1', 'R-destra#2'] -> la calibrazione e' un CANDIDATO, il VERDE lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento)"
+   ],
+   "baseline_mm": 192.64656234772335,
+   "baseline_true_mm": 192.6167237284335,
+   "mono_holdout": [
+    0.1494743525981903,
+    0.15939196944236755
+   ],
+   "stereo_holdout": 0.16876393880194718,
+   "modello": {
+    "L": "rational+tang",
+    "R": "rational+tang"
+   },
+   "gate": {
+    "verdetto": "VERDE",
+    "motivi": []
+   },
+   "gate_stretto_bordi": "ROSSO",
+   "err_summary": 1.5021188173666695,
+   "baseline_err_vs_truth_pct": 0.015491188258365263,
+   "errore": null,
+   "secondi": 268.6
+  },
+  {
+   "kind": "board",
+   "i": 7,
+   "scale": 2.0,
+   "seed": 20291458,
+   "retry": 4,
+   "calib_verdetto": "ROSSO",
+   "calib_interno": "ROSSO",
+   "bordo_scoperto": null,
+   "calib_motivi": [
+    "copertura insufficiente cam L: zone ['alto-sx', 'mezzo-sx']",
+    "copertura insufficiente cam R: zone ['mezzo-dx']"
+   ],
+   "baseline_mm": null,
+   "baseline_true_mm": 193.56751869369714,
+   "mono_holdout": [
+    null,
+    null
+   ],
+   "stereo_holdout": null,
+   "modello": null,
+   "gate": {
+    "verdetto": "ROSSO",
+    "motivi": [
+     "nessun candidato: copertura insufficiente cam L: zone ['alto-sx', 'mezzo-sx']; copertura insufficiente cam R: zone ['mezzo-dx']"
+    ]
+   },
+   "errore": null,
+   "secondi": 243.4
+  }
+ ]
+}

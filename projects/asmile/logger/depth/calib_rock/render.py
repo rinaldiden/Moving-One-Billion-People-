@@ -76,7 +76,9 @@ def board_plane(board_name, rvec, tvec, ppm=4.0, tex_cache={}):
     R = cv2.Rodrigues(np.asarray(rvec, float).reshape(3, 1))[0]
     t = np.asarray(tvec, float).ravel()
     p0 = R @ np.array([-MARGIN_M, -MARGIN_M, 0.0]) + t
-    return Plane(p0, R[:, 0].copy(), R[:, 1].copy(), wm, hm, img, res)
+    pl = Plane(p0, R[:, 0].copy(), R[:, 1].copy(), wm, hm, img, res)
+    pl.is_board = True
+    return pl
 
 
 def procedural_texture(rng, size_px=(1024, 1024), contrast=1.0):
@@ -110,15 +112,28 @@ def _plane_hits(o, d, pl):
     return lam, s, t, ok, np.abs(den)
 
 
-def render(inst, cam_i, planes, rng, exposure=1.0, blur=None, noise=None, bg=60):
+def render(inst, cam_i, planes, rng, exposure=1.0, blur=None, noise=None, bg=60, codec_q=None, bend_mm=None):
     """Immagine uint8 1280x800 della camera cam_i (1 = sinistra fisica, 2 = destra) per i piani dati (frame cam1)."""
     prof = inst.profile
+    if bend_mm is not None:
+        prof = dict(prof, board_bend_mm=bend_mm)
     o, d = inst.rays_cam1(cam_i)
     best = np.full((H, W), np.inf)
     val = np.full((H, W), float(bg), np.float32)
     f = inst.cam(cam_i).L.f
     for pl in planes:
         lam, s, t, ok, cosinc = _plane_hits(o, d, pl)
+        bend = prof.get("board_bend_mm")
+        if bend and getattr(pl, "is_board", False):
+            # tabellone reale = foglio su supporto non perfettamente piatto + vibrazioni: ogni vista ha la sua deformazione liscia (m).
+            # Spostamento nel piano della texture (piccolo): porta il rumore dei corner al livello del vero senza toccare il detector.
+            if getattr(pl, "_bend", None) is None:      # la STESSA deformazione per le due camere (e' il foglio, non la camera)
+                pl._bend = (rng.uniform(0, 2 * np.pi, (2, 3)), rng.uniform(2 * np.pi / 0.5, 2 * np.pi / 0.12, (2, 3)), rng.uniform(0, np.pi, (2, 3)))
+            ph, kk, ang = pl._bend
+            ds = sum(np.sin(kk[0, i] * (np.cos(ang[0, i]) * s + np.sin(ang[0, i]) * t) + ph[0, i]) for i in range(3))
+            dt = sum(np.sin(kk[1, i] * (np.cos(ang[1, i]) * s + np.sin(ang[1, i]) * t) + ph[1, i]) for i in range(3))
+            s = s + ds * (bend / 1000.0) / 3.0
+            t = t + dt * (bend / 1000.0) / 3.0
         if not np.isfinite(d).all():
             raise RuntimeError('render: raggi non finiti (verita\' del gemello non monotona)')
         ok &= lam < best
@@ -158,7 +173,14 @@ def render(inst, cam_i, planes, rng, exposure=1.0, blur=None, noise=None, bg=60)
     img = a * (1 - wgt) + b * wgt
     sg = prof["noise_sigma"] if noise is None else noise
     img = img + rng.normal(0, 1, img.shape) * (sg + 0.03 * np.sqrt(np.maximum(img, 0)))
-    return np.clip(img, 0, 255).astype(np.uint8)
+    out = np.clip(img, 0, 255).astype(np.uint8)
+    # codec (profili logger, 07/12): il video vero e' H.264 e il rumore dei corner veri (0.22 px mediana) NON si spiega col solo rumore di
+    # pixel. Emulazione grezza a blocchi (JPEG): non e' H.264, serve solo a portare il rumore dei corner al livello del vero. None = spento (#001).
+    q = codec_q if codec_q is not None else prof.get("codec_jpeg_q")
+    if q:
+        ok, buf = cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, int(q)])
+        out = cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------- scena strada

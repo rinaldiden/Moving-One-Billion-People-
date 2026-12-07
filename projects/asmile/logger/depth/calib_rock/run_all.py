@@ -31,8 +31,11 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, DEPTH)
 
 SEED0 = int(os.environ.get('CALIB_ROCK_SEED0', 20281124))   # round 3: seed MAI usati (round 1-2: 20261110, critico: 20271117)
-UNIT = "asmile-001"
-DEFAULT_CALIB = os.path.join(DEPTH, "calib_asmile-001.json")
+# Profilo (07/12): CALIB_ROCK_PROFILO o --profilo. Default = #001, il percorso di sempre NON cambia. I worker (spawn) ereditano l'ambiente.
+UNIT = os.environ.get("CALIB_ROCK_PROFILO", "asmile-001")
+CALIB_DEFAULT_PER_PROFILO = {"asmile-001": "calib_asmile-001.json", "logger02": "calib_logger02.20261206.json",
+                             "logger150": "calib_logger02.20261206.json"}      # logger150 = lente di logger02 + modello 150 mm (twin.py)
+DEFAULT_CALIB = os.path.join(DEPTH, CALIB_DEFAULT_PER_PROFILO.get(UNIT, "calib_asmile-001.json"))
 REGISTRO = os.path.join(os.path.dirname(os.path.dirname(DEPTH)), "agents", "palla", "registro.jsonl")
 G0_NON_PRIMA_DI = "2026-11-10T08:00:00"   # un PASSA piu' vecchio riguarda la calib provvisoria di ieri: non vale
 BOARD = "A2_11x8_50mm"
@@ -337,8 +340,11 @@ def worst_table(rows):
 
 
 def main():
+    global UNIT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--calib", default=DEFAULT_CALIB)
+    ap.add_argument("--profilo", default=None, choices=["asmile-001", "logger02", "logger150"],
+                    help="profilo del gemello (default asmile-001). logger02 = calib verde 06/12; logger150 = lente logger02 con baseline 150 mm (logger03/04)")
+    ap.add_argument("--calib", default=None)
     ap.add_argument("--n", type=int, default=8, help="istanze per scala (default 8, ~6 min; 30 per il run completo)")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--scale", default="1,2", help="scale degli errori di montaggio (1 = misurati su #001, 2 = doppio)")
@@ -346,8 +352,25 @@ def main():
     ap.add_argument("--prova", action="store_true", help="consente una calib SENZA PASSA: SOLO PROVA, non G0")
     ap.add_argument("--produzione", action="store_true", help="solo con calib passata G0 (PASSA registrato)")
     ap.add_argument("--kinds", default="board,online_mount,online_lens", help="debug: sottoinsieme (i gate dei tipi assenti escono KO)")
-    ap.add_argument("--out", default=os.path.join(HERE, "esito.json"))
+    ap.add_argument("--out", default=None)
     a = ap.parse_args()
+    env0 = os.environ.get("CALIB_ROCK_PROFILO")
+    if a.profilo is None:
+        UNIT = env0 or "asmile-001"
+        if UNIT == "logger150":
+            ap.error("logger150 (NESSUNA UNITA') richiede --profilo logger150 ESPLICITO sulla riga di comando (un CALIB_ROCK_PROFILO dimenticato non basta)")
+    else:
+        UNIT = a.profilo
+        if env0 and env0 != UNIT:
+            ap.error(f"--profilo {UNIT} incoerente con CALIB_ROCK_PROFILO={env0}: nessun default silenzioso")
+    os.environ["CALIB_ROCK_PROFILO"] = UNIT          # prima del Pool: i worker lo leggono (twin.resolve_unit)
+    if a.calib is None:
+        if UNIT == "logger150":
+            ap.error("logger150: serve --calib ESPLICITO (la lente di logger02: file di partenza del MODELLO, non una calibrazione di unita')")
+        a.calib = os.path.join(DEPTH, CALIB_DEFAULT_PER_PROFILO[UNIT])
+    if a.out is None:
+        a.out = os.path.join(HERE, {"asmile-001": "esito.json", "logger02": "esito_logger02.json",
+                                    "logger150": "esito_logger150_NESSUNA_UNITA.json"}[UNIT])
     if a.sha:
         print(calib_sha256(a.calib))
         return
@@ -355,6 +378,11 @@ def main():
     import gate
     twin.check_calib_file(a.calib, UNIT)
     ok0, why = g0_passato(a.calib)
+    if UNIT != "asmile-001":
+        ok0, why = False, f"profilo {UNIT}: il cancello G0 (L1.rettifica) e' di #001; per i logger il mock e' solo PROVA del metodo"
+        if a.produzione:
+            print(why, file=sys.stderr)
+            sys.exit(3)
     if a.produzione and not ok0:
         print(f"RIFIUTO modalita' produzione: {why}\nIl mock parte SOLO dopo G0 (L1.rettifica PASSA). Usa --prova per provare "
               f"il codice con la calib attuale (SOLO PROVA, non G0).", file=sys.stderr)
@@ -498,7 +526,13 @@ def main():
               "Il VERDE vero lo da' solo la verifica indipendente sul reale (banco fisso + dy in movimento), non il gemello.",
               "Il gemello e' PIU' PULITO del reale (RMS 0.07-0.1 px contro 0.3-0.5): finche' fedelta.py non e' tarato su una ripresa vera "
               "di #001 i gate valgono come prova di codice, non come prova su #001."]
-    esito = dict(disponibilita_procedura=disponibilita, quando=datetime.datetime.now().isoformat(timespec="seconds"), modo=modo, calib=os.path.basename(a.calib),
+    if UNIT != "asmile-001":
+        if UNIT == "logger150":
+            avvisi.insert(0, "*** NESSUNA UNITA': profilo logger150 = modello 150 mm (lente di logger02, nessuna calibrazione di un'unita' reale). Mai usare questo esito come calibrazione di logger03/04 ***")
+        avvisi.append(f"PROFILO {UNIT}: il gemello e' costruito sulla calibrazione verde di logger02 (06/12) con tolleranze di UNA sola unita' misurata; "
+                      f"i gate sono prova del METODO sul set di camere dei logger HW3, non una calibrazione di una unita' reale. "
+                      f"I numeri di #001 non entrano.")
+    esito = dict(profilo=UNIT, disponibilita_procedura=disponibilita, quando=datetime.datetime.now().isoformat(timespec="seconds"), modo=modo, calib=os.path.basename(a.calib) if UNIT != 'logger150' else f"NESSUNA UNITA' (modello 150 mm; lente da {os.path.basename(a.calib)})", etichetta_profilo=twin.PROFILES[UNIT].get('etichetta'),
                  calib_g0=dict(passato=ok0, motivo=why), avvisi=avvisi, n_per_scala=a.n, scale=scales, seed0=SEED0, tabellone=BOARD,
                  secondi=round(time.time() - t0), gate=gates, riepilogo_potenza=riepilogo, dominio_calib=dom, esito="TUTTO VERDE" if tutto else "ROSSO",
                  negativi=neg, informativo=informativo, righe=[{k: v for k, v in r.items() if k != "truth"} for r in rows])

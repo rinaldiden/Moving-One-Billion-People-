@@ -115,7 +115,7 @@ def collect_rendered(inst, board_name, poses, rng, board_sq_scale=1.0, swap_file
         b = render.render(inst, 2, [pl], rng, exposure=e)
         if swap_files:
             a, b = inst.to_files(a, b)
-        views.append(dict(frame=k, L=_detect(det, board, a), R=_detect(det, board, b)))
+        views.append(dict(frame=k, L=twin.apply_tax(inst, _detect(det, board, a), 0, rng), R=twin.apply_tax(inst, _detect(det, board, b), 1, rng)))
     return views
 
 
@@ -516,6 +516,8 @@ def rim_coverage(views, rim_px=None, min_corners=None):
 
 def save_candidate(cal, rep, path, unit="asmile-001", note=""):
     """File CANDIDATO (mai sovrascrive la calib di fabbrica): calib_<unita>.CANDIDATO_<tag>.json."""
+    if unit == "logger150" and os.path.basename(path).startswith("calib_logger02"):
+        raise ValueError("logger150 = NESSUNA UNITA': mai un file chiamato calib_logger02.* (nome: calib_NESSUNA-UNITA_150mm.*)")
     cal.save(path)
     d = json.load(open(path))
     d.update(order="RL", flip180=False, d0_px=0.0, stato="CANDIDATO", valid_for=f"SOLO {unit}", note=note,
