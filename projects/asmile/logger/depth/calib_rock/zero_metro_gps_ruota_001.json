@@ -1,0 +1,52 @@
+{
+ "sensors_20261030_180023.csv": {
+  "finestre": 3,
+  "dist_gps_m": 223.1680629999999,
+  "m_per_tick": 2.0300588401065307e-05
+ },
+ "sensors_20261030_180025_9880045e.csv": {
+  "finestre": 5,
+  "dist_gps_m": 499.43253500000003,
+  "m_per_tick": 2.0956417938079036e-05
+ },
+ "sensors_20261030_180026_1cbf2c58.csv": {
+  "finestre": 2,
+  "dist_gps_m": 178.55062099999992,
+  "m_per_tick": 1.9866415482465147e-05
+ },
+ "sensors_20261030_180028.csv": {
+  "finestre": 4,
+  "dist_gps_m": 330.9781969999987,
+  "m_per_tick": 1.9697412166815738e-05
+ },
+ "sensors_20261109_085334.csv": {
+  "finestre": 3,
+  "dist_gps_m": 363.157469,
+  "m_per_tick": 2.1109516932460525e-05
+ },
+ "sensors_20261125_095548.csv": {
+  "finestre": 6,
+  "dist_gps_m": 422.4445320000058,
+  "m_per_tick": 1.9929480099676796e-05
+ },
+ "sensors_20261201_151809.csv": {
+  "finestre": 5,
+  "dist_gps_m": 492.831295,
+  "m_per_tick": 2.0874807059014982e-05
+ },
+ "sensors_20261202_113300_boot8d265dfb.csv": {
+  "finestre": 3,
+  "dist_gps_m": 223.1680629999999,
+  "m_per_tick": 2.0300588401065307e-05
+ },
+ "sensors_20261202_152524.csv": {
+  "finestre": 8,
+  "dist_gps_m": 788.6798299999987,
+  "m_per_tick": 2.0767755937473387e-05
+ },
+ "sensors_20261203_165633.csv": {
+  "finestre": 4,
+  "dist_gps_m": 388.6193340000011,
+  "m_per_tick": 2.1321673566055804e-05
+ }
+}

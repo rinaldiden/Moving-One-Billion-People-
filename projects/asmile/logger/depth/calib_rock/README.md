@@ -290,3 +290,17 @@ verificato identico (4 cifre) anche con `/usr/bin/python3` (OpenCV 4.13.0) su ca
 - Run: >= 100 set nuovi (50 per 200 mm e 50 per 150 mm), seed 10000+, spostamento 0,1-0,5 gradi su un asse a caso, `--no-marker`, 2 worker.
 - **Gate dichiarati PRIMA del run:** (G1) falsi VERDE sul corridoio <= 1 su 100 (limite superiore al 95% < 5%; zero osservati = <3%); (G2) negativi: <= 1 falso VERDE su 600;
   (G3) pitch/roll: ripristino (consegnata VERO_corridoio | partenza VERO_corridoio) >= 85%; (G4) pitch/roll: resa VERDE&VERO / partenza VERO >= 50%; (G5) spostamenti di yaw >= 0,2 gradi: ROSSO in >= 95% (il dy non li ripara: si rifiutano).
+
+### ZERO MISURE MANUALI (Daniele 08/12: "togliamo anche la prima misura con il metro") - PRE-REGISTRAZIONE (scritta PRIMA dei confronti con la calib verde)
+Fonti provate senza metro/calibro/marker posati: (1) baseline dal progetto del case (v6 = 200,00 mm; v7+ = 150,00 mm: script Fusion in `~/progetti/doppio/fusion/progetti/case-logger-hw3/`, nessun STL/STEP del case nel repo);
+(2) ruota tarata dal GPS (solo #001 ha GPS+encoder; i logger HW3 non hanno GPS ne' ruota nei CSV); (3) oggetti di misura standard (marker A4 180 mm come PROXY reale delle targhe 520x110: nessuna targa vera rilevata nei giri sul Mac).
+Metodo targhe: d = (B/W) w + d0 (w = larghezza in px nella sinistra rettificata, W nota): la pendenza da' la baseline SENZA la focale, l'intercetta d0/yaw; servono almeno 2 distanze diverse.
+Soglie fissate PRIMA: (a) baseline da misure di taglia su 3 distanze (6,5, 13, 19,5 m) entro +-1,0% da 197,61 mm della calib verde (obiettivo +-0,5%); d0 entro +-0,5 px; (b) candidata zero-metro (lente tipica + R=I + dy sul giro + taglia dei marker)
+contro la verde sulle feature naturali del giro 07/12: mediana |Z_cand/Z_verde - 1| <= 2% a 3-8 m e <= 5% a 8-15 m nella colonna centrale; (c) predizione: la sola baseline da progetto (200 mm) sbaglia la scala del +1,2% (= 200/197,61), la ruota da GPS di +-2-3%;
+(d) targhe: simulazione Monte Carlo con rumore preso dalle pose vere, N targhe per scala <0,5% e d0 <0,3 px; verita' di riferimento = calib verde (la sua baseline 197,61 mm e' misurata con marker a metro: NON e' una verita' assoluta).
+Python: `~/.asmile_depth_venv/bin/python` (OpenCV 5.0.0; `gate._undist` compatibile 4.13). Un run pesante alla volta, workers <= 2.
+
+**ESITO zero misure manuali (08/12, giro vero logger02 15:23, 104 segmenti da 208 coppie A/B: addestramento = segmenti pari, tutto il resto TENUTO FUORI):** vedi rapporto `mock_logger02_20261207.md` sez. 9f.
+Soglia (b) PASSATA da C2 = lente tipica + dy sul giro + baseline da progetto 200 mm + d0 dalla TAGLIA dei marker (proxy targhe): colonna centrale vs verde 0,0-1,4% a 2-8 m, -0,4/-1,4% a 8-15 m, -2/-3,7% a 15-30 m.
+Soglia (a) MANCATA: baseline dalle taglie su 2 distanze = 190,3 mm (-3,7% rispetto a 197,6): la scala dalle taglie NON si fa con poche targhe (Monte Carlo: ~110 targhe per 0,5%).
+File: zero_metro_estrai.py, zero_metro_reale.py (+ _logger02_20261208.json), zero_metro_mc_targhe.py/.json, zero_metro_gps_ruota.py + zero_metro_gps_ruota_001.json.
