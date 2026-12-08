@@ -53,7 +53,7 @@ A asmile-anomalie, al capo.
   (+ flag `/tmp/emergency_brake`); `servofreno.service` resta disabled; `master_switch` resta enabled su tutta la flotta.
 - Niente su strada (policy, freno o sterzo automatici) senza i gate della lavagna + **firma di Daniele** nel
   `projects/asmile/.collegio/DECISION_LOG.md`. Nessun agente scrive firme.
-- La calibrazione vale solo per la sua unità e il suo set di camere (#001 ≠ asmile2 ≠ logger), mai fallback.
+- Il MONTAGGIO (centro ottico, rotazioni, baseline) vale solo per la sua unità, mai fallback. La LENTE di un modello di camera a fuoco con calib VERDE (OV9281 Inno-Maker: logger02 20261206, #001 20261202) vale per i set nuovi dello stesso modello (Daniele 08/12): set nuovo = lente + montaggio stimato dalla correzione in corsa, verificato. Tabellone solo per modello/fuoco diverso.
 - Video e dati restano LOCALI (`projects/asmile/asmile-loggers/`), mai su git. Niente oscuratore GDPR (deciso da Daniele).
 - Niente "fatto" senza prova misurata. Se non si può verificare, scrivi **NON VERIFICATO** e perché.
 - Verso terzi (email, fornitori) solo bozze che partono col tap di Daniele (`~/progetti/CONTATTI-ESTERNI.md`).
