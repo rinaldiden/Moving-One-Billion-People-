@@ -30,6 +30,7 @@ W, H = 1280, 800
 SIG_D = 0.35          # px: rumore atteso sulla disparita'
 # SOGLIE PRE-REGISTRATE (fissate sul set di sviluppo, MAI toccate sul set di prova)
 SOGLIE = dict(
+    zone_dy=(1, 4, 7, 6, 8),  # zone dove si controlla il dy: colonna centrale + basso-sx/dx (corridoio); alto/mezzo laterali non gate
     dy_p95_px=1.0,            # dy p95 per zona sui punti naturali, blocchi tenuti fuori
     rho_tol=0.025, rho_glob_tol=0.015, usa_bin_moto=False,            # |rho_z - 1| (scala del moto per zona) al limite superiore dell'intervallo
     rho_z_sigma=1.64,         # quanto sigma si aggiunge a |rho-1|
@@ -271,7 +272,7 @@ def _s_moto(rt, rsegs, kappa, a, e1=0.0, masks=None, c=0.0):
     return np.concatenate(res), np.concatenate(zs), np.concatenate(Z0s), np.concatenate(ratio)
 
 
-def stima_scala_moto(rt, rsegs, kappa0=1.0, a0=0.0, tol_finale=0.12, libera_e1c=False, griglia_a=30.0, finestra=(0.3, 3.0)):
+def stima_scala_moto(rt, rsegs, kappa0=1.0, a0=0.0, tol_finale=0.12, libera_e1c=False, griglia_a=30.0, finestra=(0.3, 3.0), kappa_fisso=None):
     """kappa (scala fB) e a (offset di disparita') dal moto con ds della ruota. Perdita di Cauchy (resiste ai falsi abbinamenti): ricerca a griglia
     attorno al punto di partenza (a +-30 px, kappa +-10%), poi raffinamento locale, poi selezione rigida stretta e rifit."""
     n = 0
@@ -284,8 +285,9 @@ def stima_scala_moto(rt, rsegs, kappa0=1.0, a0=0.0, tol_finale=0.12, libera_e1c=
         return np.sum(np.log1p((np.clip(r[0], -80, 80) / 2.5) ** 2)) if r is not None else 1e9
 
     best = (1e18, kappa0, a0)
+    kk_list = [kappa_fisso] if kappa_fisso is not None else kappa0 * np.arange(0.90, 1.101, 0.02)
     for aa in a0 + np.arange(-griglia_a, griglia_a + 0.1, max(griglia_a / 10.0, 0.3)):
-        for kk in kappa0 * np.arange(0.90, 1.101, 0.02):
+        for kk in kk_list:
             c = cost((kk, aa))
             if c < best[0]:
                 best = (c, kk, aa)
@@ -304,7 +306,10 @@ def stima_scala_moto(rt, rsegs, kappa0=1.0, a0=0.0, tol_finale=0.12, libera_e1c=
         r = _s_moto(rt, rsegs, p[0], p[1])
         return r[0] if r is not None else np.zeros(1)
     for tol in (0.2, tol_finale):
-        if libera_e1c:
+        if kappa_fisso is not None:
+            sol = least_squares(lambda p: f2([kappa_fisso, p[0]]), [a], loss="cauchy", f_scale=2.5, bounds=([-80], [80]), x_scale=[2.0])
+            kappa, a = float(kappa_fisso), float(sol.x[0])
+        elif libera_e1c:
             sol = least_squares(f4, [kappa, a, e1, cc], loss="cauchy", f_scale=2.5, bounds=([0.8, -80, -E1_MAX, -CX_MAX], [1.2, 80, E1_MAX, CX_MAX]), x_scale=[0.02, 2.0, 1.0, 8.0])
             kappa, a, e1, cc = [float(v) for v in sol.x]
         else:
@@ -533,7 +538,7 @@ def kfold(segs, k):
     return [(idx[idx % k != j], idx[idx % k == j]) for j in range(k)]
 
 
-def stima(nominal, segs, h_metro, verbose=False, liberi=None, libera_e1c=False, griglia_a=30.0, finestra=(0.3, 3.0), forza_k=None, forza_a=None, scala_da_altezza=False, **_):
+def stima(nominal, segs, h_metro, verbose=False, liberi=None, libera_e1c=False, griglia_a=30.0, finestra=(0.3, 3.0), forza_k=None, forza_a=None, scala_da_altezza=False, kappa_fisso=None, **_):
     """Stima su TUTTI i segmenti dati. Ritorna (candidata, info) o (None, motivo)."""
     rt0 = Rett(nominal)
     rs0 = [rett_seg(rt0, s, catene=False) for s in segs]
@@ -557,7 +562,7 @@ def stima(nominal, segs, h_metro, verbose=False, liberi=None, libera_e1c=False, 
             forza_k = k_h if forza_k is None else forza_k
     for it, raggio in enumerate((RAGGIO_1, RAGGIO_2)):
         rs1 = [rett_seg(rt1, segs[i], kappa, a, raggio) for i in moving]
-        x, n = stima_scala_moto(rt1, rs1, kappa, a, libera_e1c=libera_e1c, griglia_a=griglia_a, finestra=finestra)
+        x, n = stima_scala_moto(rt1, rs1, kappa, a, libera_e1c=libera_e1c, griglia_a=griglia_a, finestra=finestra, kappa_fisso=kappa_fisso)
         if n < 20:
             break
         kappa, a, e1, cc = float(x[0]), float(x[1]), float(x[2]), float(x[3])
@@ -620,7 +625,7 @@ def calibra_in_corsa(nominal, segs, h_metro, K=4, opz=None):
         rep["verifica_candidata"], rep["verifica_nominale"] = A, N_
         hs = [v["h_ratio"] for v in ver_c if v["h_ratio"] is not None]
         rep["h_ratio_blocchi"] = hs
-        for k in range(9):
+        for k in SOGLIE["zone_dy"]:
             nm = ZNAME[k]
             if A["dy"][k] is None:
                 rosso(f"zona {nm}: dy non verificabile (meno di {SOGLIE['min_pair_zone']} coppie L-R)")
@@ -661,10 +666,11 @@ def verdetto_dopo(cal, segs, h_metro):
     v = verifica_zone(cal, segs, h_metro)
     A = riassumi([v])
     motivi = []
-    if any(x is None for x in A["dy"]):
-        motivi.append("dy non verificabile in qualche zona")
-    elif max(A["dy"]) > SOGLIE["dy_p95_px"]:
-        motivi.append(f"dy {max(A['dy']):.2f} px")
+    dyz = [A["dy"][k] for k in SOGLIE["zone_dy"]]
+    if any(x is None for x in dyz):
+        motivi.append("dy non verificabile in qualche zona del corridoio")
+    elif max(dyz) > SOGLIE["dy_p95_px"]:
+        motivi.append(f"dy {max(dyz):.2f} px")
     if A["rho_glob"] is None or abs(A["rho_glob"] - 1) > SOGLIE["rho_glob_tol"]:
         motivi.append(f"scala del moto {A['rho_glob']}")
     if v["h_ratio"] is None or abs(v["h_ratio"] - 1) > SOGLIE["h_tol"]:
@@ -693,6 +699,36 @@ def fit_marker(cal, markers):
 
 # ---------------------------------------------------------------------------------------------- giudice sulla verita' del gemello
 BANDE = ((2.0, 2.0), (3.0, 2.0), (5.0, 5.0), (7.0, 5.0), (10.0, 5.0), (15.0, 10.0), (20.0, 10.0))     # (Z m, limite % p95abs): uscita del gate
+
+
+def vero_corridoio(ev, dy_max=1.0):
+    """GATE A ZONA DI CORRIDOIO (pre-registrato 08/12, nota del critico): colonna centrale (alto-centro, centro, basso-centro) 2-20 m con i limiti di uscita
+    (2% a 2-3 m, 5% a 5-10 m, 10% a 15-20 m, p95 assoluto); basso-sx e basso-dx solo fino a 3,5 m (Z 2 e 3 m, 2%); alto-sx/dx e mezzo-sx/dx al 10% fino a 10 m;
+    dy p95 < 1 px nelle 5 zone del corridoio (colonna centrale + basso-sx/dx). Ritorna (ok, peggiori)."""
+    bad = []
+    centro = ("alto-centro", "centro", "basso-centro")
+    basso = ("basso-sx", "basso-dx")
+    lat = ("alto-sx", "alto-dx", "mezzo-sx", "mezzo-dx")
+    for k, nm in enumerate(ZNAME):
+        if not ev["zona_valida"][k]:
+            continue
+        if nm in centro or nm in basso:
+            dyk = ev["dy_p95"][k]
+            if dyk is not None and dyk >= dy_max:
+                bad.append((nm, "dy", round(dyk, 2)))
+        for Z, lim in BANDE:
+            if nm in basso and Z > 3.5:
+                continue
+            if nm in lat:
+                if Z > 10.0:
+                    continue
+                lim = 10.0
+            c = ev["depth"][nm].get(str(Z))
+            if c is None:
+                continue
+            if not np.isfinite(c["p95abs"]) or c["p95abs"] > lim:
+                bad.append((nm, Z, round(float(c["p95abs"]), 2)))
+    return (len(bad) == 0), bad
 
 
 def vero(ev, dy_max=1.0, max_Z=99.0):

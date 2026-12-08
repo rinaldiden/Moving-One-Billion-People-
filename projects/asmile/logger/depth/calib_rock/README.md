@@ -279,3 +279,14 @@ Causa della resa bassa: il controllo altezza (metro +-1% + piano) con limite 2% 
 su seed nuovi (9000+, N=15 per profilo), soglie h 3,0% / ruota 1,5% / dy 1,0 fissate PRIMA di quel run.
 **Set NUOVO da lente tipica + nominale (senza calib precedente), N=20 (esito_nuovo_nominale_N10.json): VERO 0/20 (nominale 0/20), falsi VERDE 3 (7 con 2 marker): NON dimostrato.** Anche con K, R, T VERI e la distorsione tipica
 la peggior zona ha p95 13% mediano a 2-10 m (2/10 dentro il 5%): la differenza di CURVA di distorsione fra unita' (+-0,004, quella osservata fra le 4 camere vere) basta a rompere gli angoli.
+
+### Nota del critico (08/12, PASSA parziale) eseguita - PRE-REGISTRAZIONE del run lungo (scritta PRIMA del run, seed 10000+)
+Python usato: `~/.asmile_depth_venv/bin/python` (OpenCV 5.0.0). Il giudice/rettifica passa per `gate._undist`, che usa `cv2.undistortPointsIter` se c'e' (4.x) e la firma 5.x altrimenti:
+verificato identico (4 cifre) anche con `/usr/bin/python3` (OpenCV 4.13.0) su calib e giro vero (nuovo_reale.py da' gli stessi numeri).
+- **GATE A ZONA DI CORRIDOIO** (`nuovo_online.vero_corridoio`): colonna centrale (alto-centro, centro, basso-centro) 2-20 m con i limiti di uscita (2% a 2-3 m, 5% a 5-10 m, 10% a 15-20 m, p95 assoluto sulla griglia 5x5);
+  basso-sx/dx solo fino a 3,5 m (Z 2 e 3 m, 2%); alto-sx/dx e mezzo-sx/dx al 10% fino a 10 m; dy p95 < 1 px nelle 5 zone del corridoio. Il verificatore controlla il dy solo in quelle 5 zone (le laterali alte non sono gate).
+- **Baseline misurata col calibro (+-0,5 mm)** come input del set nuovo: nel gemello `baseline_mm` della tolleranza = 0,5 (era 2,5 mm = +-1,25% a 200 mm, +-1,7% a 150 mm).
+- Soglie del verificatore invariate (dy 1,0 px, ruota 1,5%, altezza 3%). Negativi piu' fini: yaw +0,05 / -0,1 / +0,15 gradi, scala +1,5% / +2% / +3% sulla calib di partenza.
+- Run: >= 100 set nuovi (50 per 200 mm e 50 per 150 mm), seed 10000+, spostamento 0,1-0,5 gradi su un asse a caso, `--no-marker`, 2 worker.
+- **Gate dichiarati PRIMA del run:** (G1) falsi VERDE sul corridoio <= 1 su 100 (limite superiore al 95% < 5%; zero osservati = <3%); (G2) negativi: <= 1 falso VERDE su 600;
+  (G3) pitch/roll: ripristino (consegnata VERO_corridoio | partenza VERO_corridoio) >= 85%; (G4) pitch/roll: resa VERDE&VERO / partenza VERO >= 50%; (G5) spostamenti di yaw >= 0,2 gradi: ROSSO in >= 95% (il dy non li ripara: si rifiutano).
