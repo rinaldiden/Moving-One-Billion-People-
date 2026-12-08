@@ -1,0 +1,120 @@
+{
+ "unita": "asmile-001",
+ "calibrazione_in_uso": "calib_asmile-001.20261202.json",
+ "B_in_uso_mm": 196.56132417315123,
+ "coppie_elaborate": 3072,
+ "soglie": {
+  "n_scala": 8,
+  "n_d0": 3,
+  "d0_px": 0.5,
+  "d0_sigma_max": 0.6,
+  "scala": 0.03,
+  "scala_sigma_max": 0.08,
+  "rot_deg": 0.1,
+  "dy_px": 1.0
+ },
+ "rilevatore": {
+  "modello": "Koushim/yolov8-license-plate-detection",
+  "licenza": "MIT (tag HF); inferenza con ultralytics AGPL-3.0, uso locale, pesi non redistribuiti"
+ },
+ "privacy": "solo misure geometriche; nessuna immagine/ritaglio/OCR salvati",
+ "dy": {
+  "segmenti": 70,
+  "pitch_residuo_gradi": 0.0032435361369349902,
+  "roll_residuo_gradi": -0.10160363894739244,
+  "ty": -0.001845515663701111,
+  "tz": 0.011939550002649528,
+  "dy_zone_in_uso_tenuti_fuori": [
+   3.35,
+   1.16,
+   1.74,
+   2.27,
+   1.56,
+   2.5,
+   2.48,
+   2.45,
+   2.32
+  ],
+  "dy_zone_dopo_tenuti_fuori": [
+   1.96,
+   1.07,
+   1.25,
+   1.07,
+   1.19,
+   1.55,
+   1.8,
+   2.05,
+   1.59
+  ],
+  "punti": 7000,
+  "theta": {
+   "wx": 5.6610384996933234e-05,
+   "wz": -0.0017733180316395437,
+   "ty": -0.001845515663701111,
+   "tz": 0.011939550002649528
+  }
+ },
+ "targhe": {
+  "rilevate_coppie": 10,
+  "dopo_filtri": 10,
+  "distinte": 5,
+  "tipi": null,
+  "nota_tipo": "il riquadro YOLO puo' tagliare la targa in larghezza: il tipo (IT 4,73 / CH 4,55) non e' identificabile dal riquadro; si usa SOLO l'altezza 110 mm",
+  "imbuto": {
+   "1_riquadri_YOLO_in_A": 191,
+   "2_bordi_sub_pixel_A_ok": 22,
+   "3_disparita_NCC_ok": 15,
+   "4_bordi_B_ok_altezze_coerenti": 10,
+   "x_scartata_A_bordi mal fittati": 57,
+   "x_scartata_A_bordi non trovati": 2,
+   "x_scartata_A_bordi non paralleli": 2,
+   "x_scartata_A_bordo immagine": 42,
+   "x_scartata_A_sfocata": 65,
+   "x_scartata_B_bordi mal fittati": 3,
+   "x_scartata_B_sfocata": 2,
+   "x_scartata_A_piccola": 1,
+   "x_ncc_non_affidabile": 7
+  },
+  "B_per_targa_mm": [
+   266.5,
+   213.5,
+   177.8,
+   220.4,
+   223.0
+  ],
+  "B_per_targa_su_B_in_uso_mediana": 1.1214797539803658
+ },
+ "stima": {
+  "n_targhe": 5,
+  "n_fotogrammi": 10,
+  "d0_baseline_in_uso_px": 7.709482486885342,
+  "d0_baseline_in_uso_sigma_px": 3.399470743779744,
+  "B_targhe_mm": 247.50327755339444,
+  "B_sigma_mm": 46.324506326198446,
+  "d0_libero_px": -8.323776301803795,
+  "d0_libero_sigma_px": 12.895283288103233,
+  "altezza_h_px": [
+   22.233829618973886,
+   26.513235977457555,
+   13.516451063377623,
+   35.51533687581308,
+   36.445711280978685
+  ],
+  "disparita_px": [
+   53.8602294921875,
+   51.454498291015625,
+   21.844825744628906,
+   71.17258834838867,
+   73.88074493408203
+  ]
+ },
+ "scala": {
+  "nota": "targhe 5 < 8: scala NON valutabile dalle targhe (si usa la baseline in uso)"
+ },
+ "verdetto": "ROSSO",
+ "motivi": [
+  "montaggio: rotazione residua pitch +0.00 / roll -0.10 gradi (> 0.1): correggibile in corsa (la calib in uso va aggiornata)",
+  "dy dopo la correzione fino a 2.05 px sui fotogrammi mai usati (> 1.0)",
+  "d0/yaw: +7.71 +- 3.4 px con baseline in uso (limite 0.5 px, sigma <= 0.6)"
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "unita": "asmile-001",
+ "calibrazione_in_uso": "calib_asmile-001.20261202.json",
+ "B_in_uso_mm": 196.56132417315123,
+ "coppie_elaborate": 2535,
+ "soglie": {
+  "n_scala": 8,
+  "n_d0": 3,
+  "d0_px": 0.5,
+  "d0_sigma_max": 0.6,
+  "scala": 0.03,
+  "scala_sigma_max": 0.08,
+  "rot_deg": 0.1,
+  "dy_px": 1.0
+ },
+ "rilevatore": {
+  "modello": "Koushim/yolov8-license-plate-detection",
+  "licenza": "MIT (tag HF); inferenza con ultralytics AGPL-3.0, uso locale, pesi non redistribuiti"
+ },
+ "privacy": "solo misure geometriche; nessuna immagine/ritaglio/OCR salvati",
+ "dy": {
+  "segmenti": 70,
+  "pitch_residuo_gradi": 0.011485148154970254,
+  "roll_residuo_gradi": -0.07285575125201196,
+  "ty": -0.000265739373983695,
+  "tz": 0.025950626801012844,
+  "dy_zone_in_uso_tenuti_fuori": [
+   2.39,
+   1.48,
+   1.06,
+   1.34,
+   1.01,
+   1.35,
+   1.05,
+   1.58,
+   1.95
+  ],
+  "dy_zone_dopo_tenuti_fuori": [
+   1.52,
+   0.89,
+   0.87,
+   0.65,
+   0.61,
+   0.66,
+   0.85,
+   0.91,
+   1.1
+  ],
+  "punti": 7000,
+  "theta": {
+   "wx": 0.0002004536503835829,
+   "wz": -0.0012715727383615896,
+   "ty": -0.000265739373983695,
+   "tz": 0.025950626801012844
+  }
+ },
+ "targhe": {
+  "rilevate_coppie": 17,
+  "dopo_filtri": 17,
+  "distinte": 8,
+  "tipi": null,
+  "nota_tipo": "il riquadro YOLO puo' tagliare la targa in larghezza: il tipo (IT 4,73 / CH 4,55) non e' identificabile dal riquadro; si usa SOLO l'altezza 110 mm",
+  "imbuto": {
+   "1_riquadri_YOLO_in_A": 284,
+   "x_scartata_A_bordi mal fittati": 109,
+   "x_scartata_A_bordi non trovati": 12,
+   "x_scartata_A_sfocata": 41,
+   "2_bordi_sub_pixel_A_ok": 65,
+   "x_ncc_non_affidabile": 32,
+   "3_disparita_NCC_ok": 33,
+   "4_bordi_B_ok_altezze_coerenti": 17,
+   "x_scartata_A_piccola": 2,
+   "x_scartata_A_bordi non paralleli": 24,
+   "x_scartata_B_bordi non trovati": 2,
+   "x_scartata_B_sfocata": 3,
+   "x_scartata_A_bordo immagine": 26,
+   "x_scartata_B_bordi non paralleli": 9,
+   "x_scartata_B_bordi mal fittati": 1,
+   "x_altezze_A_B_incoerenti": 1,
+   "x_scartata_A_bordi incrociati": 3,
+   "x_scartata_A_altezza incoerente col riquadro": 2
+  },
+  "B_per_targa_mm": [
+   156.9,
+   187.7,
+   193.5,
+   85.8,
+   71.2,
+   110.5,
+   110.1,
+   307.2
+  ],
+  "B_per_targa_su_B_in_uso_mediana": 0.6803332532270394
+ },
+ "stima": {
+  "n_targhe": 8,
+  "n_fotogrammi": 17,
+  "d0_baseline_in_uso_px": -13.109287581403926,
+  "d0_baseline_in_uso_sigma_px": 7.284270549960256,
+  "B_targhe_mm": 131.44851318490802,
+  "B_sigma_mm": 182.3326872129292,
+  "d0_libero_px": 4.290677221183689,
+  "d0_libero_sigma_px": 41.33543835912145,
+  "altezza_h_px": [
+   21.46278149385725,
+   28.321143207707607,
+   34.89704501257258,
+   18.36283212019805,
+   28.43633981507598,
+   25.17811445650502,
+   26.9893414902264,
+   17.777181893723974
+  ],
+  "disparita_px": [
+   30.61962890625,
+   48.333587646484375,
+   61.39905548095703,
+   14.3270263671875,
+   18.40472412109375,
+   25.298095703125,
+   27.00323486328125,
+   49.63995361328125
+  ]
+ },
+ "scala": {
+  "B_targhe_mm": 131.44851318490802,
+  "sigma_pct": 92.76122247340581,
+  "scarto_dalla_calib_in_uso_pct": -33.12595255559289
+ },
+ "verdetto": "ROSSO",
+ "motivi": [
+  "dy dopo la correzione fino a 1.52 px sui fotogrammi mai usati (> 1.0)",
+  "d0/yaw: -13.11 +- 7.28 px con baseline in uso (limite 0.5 px, sigma <= 0.6)",
+  "scala: baseline dalle targhe 131.4 mm (-33.1% +- 92.8%) contro 196.6 mm in uso"
+ ]
+}

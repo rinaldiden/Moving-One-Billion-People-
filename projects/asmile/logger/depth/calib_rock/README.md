@@ -304,3 +304,5 @@ Python: `~/.asmile_depth_venv/bin/python` (OpenCV 5.0.0; `gate._undist` compatib
 Soglia (b) PASSATA da C2 = lente tipica + dy sul giro + baseline da progetto 200 mm + d0 dalla TAGLIA dei marker (proxy targhe): colonna centrale vs verde 0,0-1,4% a 2-8 m, -0,4/-1,4% a 8-15 m, -2/-3,7% a 15-30 m.
 Soglia (a) MANCATA: baseline dalle taglie su 2 distanze = 190,3 mm (-3,7% rispetto a 197,6): la scala dalle taglie NON si fa con poche targhe (Monte Carlo: ~110 targhe per 0,5%).
 File: zero_metro_estrai.py, zero_metro_reale.py (+ _logger02_20261208.json), zero_metro_mc_targhe.py/.json, zero_metro_gps_ruota.py + zero_metro_gps_ruota_001.json.
+
+**Controllo di montaggio con targhe (08/12):** `logger/depth/targhe.py` + `logger/depth/controllo_montaggio.py`; prove `targhe_prova_*.json` (solo misure, niente immagini/testo di targhe). Esito: strumento corretto (autotest sintetico), ma altezza targa dal riquadro YOLO NON affidabile sui video veri (B per targa -80%..+56% da 196,6 mm): ROSSO. Vedi rapporto 9g.
