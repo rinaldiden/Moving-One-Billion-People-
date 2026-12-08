@@ -25,6 +25,37 @@ PERDI_S = 0.6
 # MISURATO PEGGIO di L = 0 (veicoli seguiti >= 1 s su 173452 e 114254: |vx| p90 0,60 vs 0,59 e 0,33 vs 0,31; segno dell'imbardata
 # giusto: col segno opposto p90 1,05 / 0,84) -> L = 0.
 L_LEVA = 0.0
+# 08/12 (Daniele, video v1.1 165941 01:18.4 f1176, correzione 3): "gli oggetti in movimento cambiano classe tra fotogrammi
+# (persona/uccello/ringhiera/macchina): Asmile deve essere certa di un segmento e non cambiarlo". La classe di una traccia e' un
+# VOTO nel tempo con ISTERESI: ogni misura aggiunge 1 alla sua classe, i voti vecchi pesano x 0,85 a fotogramma (~1 s di memoria a
+# 5 Hz). Si cambia classe solo se la nuova ha >= 1,5 x i voti di quella tenuta. Prudenza: se le classi VULNERABILI (persona, bici,
+# animale) hanno >= 35% dei voti la traccia resta/diventa vulnerabile (una persona scambiata per auto e' peggio del contrario);
+# torna veicolo solo sotto il 20%.
+VOTO_DECAD, VOTO_CAMBIO, VULN_SU, VULN_GIU = 0.85, 1.5, 0.35, 0.20
+VULN = ("persona", "bici", "animale")
+
+
+def classe_votata(tr, misurata):
+    """aggiorna i voti della traccia con la classe misurata (classe, cat) e ritorna la classe tenuta (classe, cat)."""
+    v = tr.setdefault("voti", {})
+    for k in v:
+        v[k] *= VOTO_DECAD
+    v[misurata] = v.get(misurata, 0.0) + 1.0
+    tenuta = tr.get("cl", misurata)
+    tot = sum(v.values()); vul = sum(w for (c, _), w in v.items() if c in VULN)
+    cand = max(v, key=v.get)
+    if tenuta[0] in VULN:
+        if vul >= VULN_GIU * tot:
+            cand = max((k for k in v if k[0] in VULN), key=v.get)
+    elif vul >= VULN_SU * tot:
+        cand = max((k for k in v if k[0] in VULN), key=v.get)
+        tr["cl"] = cand
+        return cand
+    if cand != tenuta and (tenuta not in v or v[cand] >= VOTO_CAMBIO * v[tenuta] or (tenuta[0] in VULN and vul < VULN_GIU * tot)):
+        tr["cl"] = cand
+    else:
+        tr["cl"] = tenuta
+    return tr["cl"]
 
 
 def sigma_z(z):
@@ -34,6 +65,7 @@ def sigma_z(z):
 class Tracce:
     def __init__(self):
         self.tr, self.nid, self.salti, self.s, self.t = [], 0, 0, 0.0, None
+        self.cambi_grezzi = self.cambi_tenuti = 0             # 08/12: cambi di classe misurati / tenuti (voto + isteresi)
 
     def aggiorna(self, t, v, blobs, muso, yaw_dps=0.0):
         """blobs: dict con z (m dalla camera), x (m, centro laterale in camera), cat, zona. Aggiunge i campi della traccia."""
@@ -69,6 +101,14 @@ class Tracce:
             tr["vp"] = max(-vm, min(vm, tr["vp"] + BETA * rz / dt))
             tr["vx"] = max(-3.0, min(3.0, tr["vx"] + BETA_X * rx / dt)) if tr["g"] != "fermo" else 0.0
             tr["t"] = t; tr["n"] += 1
+            mis = (b["classe"], b["cat"]); prima = tr.get("cl", mis)
+            if mis != tr.get("ult", mis):
+                self.cambi_grezzi += 1
+            tr["ult"] = mis
+            tenuta = classe_votata(tr, mis)
+            if tenuta != prima:
+                self.cambi_tenuti += 1
+            b["classe_mis"] = b["classe"]; b["classe"], b["cat"] = tenuta
             tr["h"] = [q for q in tr["h"] if t - q[0] <= 1.5] + [(t, b["z"] + self.s)]
             # C6: posizione laterale "nel mondo" = x + quanto un punto fermo sarebbe scivolato di lato per la nostra imbardata
             tr["rot"] += (tr["z"] + L_LEVA) * math.radians(yaw_dps) * dt
@@ -80,6 +120,7 @@ class Tracce:
             tr["vx_r"], tr["vx_sig"] = self._pendenza_x(tr, tr["hx"])
             for k in ("x0c", "x1c"):
                 tr["v" + k], tr["s" + k] = self._pendenza_x(tr, tr.get("h" + k, []))
+            b.pop("_salto", None)
             self._scrivi(b, tr, t, muso)
         for bi, b in enumerate(blobs):
             if bi in usati_b:
@@ -89,7 +130,9 @@ class Tracce:
             g = GRUPPO[b["cat"]]
             tr = dict(id=self.nid, g=g, z=b["z"], x=b["x"], vp=0.0, vx=0.0, t=t, t0=t, n=1, d_primo=b["z"] - muso, da_lato=b["zona"] != "dentro",
                       h=[(t, b["z"] + self.s)], vp_r=0.0, vp_sig=9.0, rot=0.0, hx=[(t, b["x"])], vx_r=0.0, vx_sig=9.0,
-                      hx0c=[(t, b["x0c"])] if "x0c" in b else [], hx1c=[(t, b["x1c"])] if "x1c" in b else [])
+                      hx0c=[(t, b["x0c"])] if "x0c" in b else [], hx1c=[(t, b["x1c"])] if "x1c" in b else [],
+                      voti={(b["classe"], b["cat"]): 1.0}, cl=(b["classe"], b["cat"]), ult=(b["classe"], b["cat"]))
+            b["classe_mis"] = b["classe"]
             self.nid += 1; self.tr.append(tr); self._scrivi(b, tr, t, muso)
         self.tr = [tr for tr in self.tr if t - tr["t"] <= PERDI_S]
         return blobs
