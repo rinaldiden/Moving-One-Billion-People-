@@ -306,3 +306,5 @@ Soglia (a) MANCATA: baseline dalle taglie su 2 distanze = 190,3 mm (-3,7% rispet
 File: zero_metro_estrai.py, zero_metro_reale.py (+ _logger02_20261208.json), zero_metro_mc_targhe.py/.json, zero_metro_gps_ruota.py + zero_metro_gps_ruota_001.json.
 
 **Controllo di montaggio con targhe (08/12):** `logger/depth/targhe.py` + `logger/depth/controllo_montaggio.py`; prove `targhe_prova_*.json` (solo misure, niente immagini/testo di targhe). Esito: strumento corretto (autotest sintetico), ma altezza targa dal riquadro YOLO NON affidabile sui video veri (B per targa -80%..+56% da 196,6 mm): ROSSO. Vedi rapporto 9g.
+
+**Targhe v2 (08/12):** `targhe_sam.py`, `targhe_3d.py`, `controllo_montaggio.py --metodo sam|3d`; prove `targhe_v2_prova_*.json` (solo numeri). Soglia pre-registrata (scala entro 1% con >= 8 targhe distinte su un giro) MANCATA: 0-1 targhe distinte per giro su 5 sessioni #001; B per targa -0,3% / +11% / +17%. Vedi rapporto 9h.
