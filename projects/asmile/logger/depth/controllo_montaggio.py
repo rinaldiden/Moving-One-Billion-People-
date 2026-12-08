@@ -15,6 +15,9 @@ SOGLIE PRE-REGISTRATE (08/12, prima delle prove):
   - scala: VERDE se |B_targhe/B_in_uso - 1| <= max(3%, 2 sigma) e sigma <= 8%;
   - dy: VERDE se |pitch|,|roll| residui <= 0,10 gradi e dy robusto <= 1,0 px nelle zone con dati (altrimenti ROSSO "correggibile in corsa");
   - scartate: quadrate, inclinate > 10 gradi, sfocate (bordo > 2,6 px), piccole (h < 11 px o w < 45 px); |dy| fra A e B dopo la correzione > 3 px.
+V2 (08/12, --metodo sam, default): maschera SAM 3 (prompt = riquadro YOLO) + quad sub-pixel + LARGHEZZA. d = (B/W_i) w + d0 su tutte le osservazioni (peso 1/n per traccia: la targa conta una volta,
+  il rumore per fotogramma si media); tipo W_i = 520 (IT/UE) o 500 (CH) come variabile con miscela a due componenti sul rapporto w/h (forbice tutto-IT / tutto-CH = bias sistematico +-2% se meta' CH);
+  solo targhe vicine (3-10 m) e frontali (rapporto 4,3-5,0), tracce con >= 3 osservazioni. SOGLIA PRE-REGISTRATA: baseline entro +-1% dalla calibrazione verde con >= 8 targhe distinte su un giro.
 PRIVACY: nessuna immagine/ritaglio/OCR di targhe salvata; l'uscita contiene solo misure geometriche. Niente IP.
 
 Uso (logger nuovo):  controllo_montaggio.py --unita logger03 --dir <cartella con clip_*_A_*.h264 e clip_*_B_*.h264> --baseline-mm 150 --out controllo_logger03.json
@@ -38,6 +41,8 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "calib_rock"))
 from stereo_common import Calib  # noqa: E402
 import targhe as T  # noqa: E402
+import targhe_sam as TS  # noqa: E402
+import targhe_3d as T3  # noqa: E402
 import nuovo_online as NO  # noqa: E402
 import nuovo_acquisisci as NA  # noqa: E402
 
@@ -192,6 +197,84 @@ def stima_targhe(tr_meas, B_uso_mm, f_rect, H_mm=H_TARGA_MM, boot=400, seed=1, B
     return out
 
 
+
+# ---------------------------------------------------------------------------------------------- stima dalla LARGHEZZA (v2)
+W_IT, W_CH = 0.520, 0.500
+SOGLIE_V2 = dict(vicine_m=(3.0, 10.0), rapporto=(4.3, 5.0), min_obs_traccia=3, n_targhe=8, scala_pre_registrata=0.01, d0_px=0.5)
+
+
+def tracce_v2(obs, gap=45, dist_px=90.0):
+    """Stessa targa su molti fotogrammi: osservazioni vicine nel tempo, nel centro e nella larghezza = una traccia."""
+    tr = []
+    for m in sorted(obs, key=lambda m: m["frame"]):
+        for t in tr:
+            u = t[-1]
+            if m["frame"] - u["frame"] <= gap and np.hypot(m["cx_raw"] - u["cx_raw"], m["cy_raw"] - u["cy_raw"]) < dist_px and 0.7 < m["w"] / u["w"] < 1.4:
+                t.append(m); break
+        else:
+            tr.append([m])
+    return tr
+
+
+def stima_larghezza(tr, B_uso_mm, f_rect, boot=300, seed=1, pesi_tipo=None):
+    """d = (B / W_i) w + d0 su TUTTE le osservazioni di tutte le targhe; ogni targa pesa 1 (peso 1/n_i per osservazione) cosi' il rumore per fotogramma si media ma la targa conta una volta.
+    Il tipo (W_i = 520 IT/UE o 500 CH) e' una VARIABILE: W_eff,i = 1/E[1/W_i] con probabilita' dal rapporto w/h medio della traccia (miscela a due componenti, EM sul rapporto con
+    fattore di forma c libero); si riportano anche tutto-IT e tutto-CH (la forbice e' il +-2% di bias sistematico se meta' fossero CH)."""
+    out = dict(n_targhe=len(tr), n_osservazioni=int(sum(len(t) for t in tr)))
+    if not tr:
+        return out
+    r_t = np.array([np.mean([m["rapporto"] for m in t]) for t in tr])
+    n_t = np.array([len(t) for t in tr])
+    sr = np.array([max(0.04, np.std([m["rapporto"] for m in t]) / np.sqrt(len(t))) for t in tr]) if len(tr) else None
+    # EM sul rapporto: mu_IT = c*4.7308, mu_CH = c*4.5455 ; sigma = sqrt(sr^2 + 0.05^2)
+    sig = np.sqrt(sr ** 2 + 0.05 ** 2)
+    best = None
+    for c in np.arange(0.88, 1.011, 0.01):
+        pi = 0.3
+        for _ in range(60):
+            lIT = (1 - pi) * np.exp(-0.5 * ((r_t - c * 520 / 110) / sig) ** 2) / sig
+            lCH = pi * np.exp(-0.5 * ((r_t - c * 500 / 110) / sig) ** 2) / sig
+            g = lCH / (lIT + lCH + 1e-12)
+            pi = float(np.clip(g.mean(), 0.02, 0.98))
+        ll = float(np.sum(np.log((1 - pi) * np.exp(-0.5 * ((r_t - c * 520 / 110) / sig) ** 2) / sig + pi * np.exp(-0.5 * ((r_t - c * 500 / 110) / sig) ** 2) / sig + 1e-12)))
+        if best is None or ll > best[0]:
+            best = (ll, c, pi, g.copy())
+    _, c_hat, pi_hat, g = best
+    out.update(rapporto_mediano=float(np.median(r_t)), pi_CH_stimato=pi_hat, c_forma=float(c_hat))
+    def fit(ix, invW):
+        xs, ys, ws = [], [], []
+        for i in ix:
+            for m in tr[i]:
+                xs.append(m["w"] * invW[i]); ys.append(m["d"]); ws.append(1.0 / len(tr[i]))
+        xs, ys, ws = np.array(xs), np.array(ys), np.array(ws)
+        A = np.c_[xs, np.ones(len(xs))]
+        w = ws.copy()
+        for _ in range(6):
+            s, c0 = np.linalg.lstsq(A * np.sqrt(w)[:, None], ys * np.sqrt(w), rcond=None)[0]
+            r = ys - (s * xs + c0)
+            sc = 1.4826 * np.median(np.abs(r)) + 0.15
+            w = ws / np.maximum(1, np.abs(r) / (2 * sc))
+        return s, c0
+    variants = dict(tutto_IT=np.full(len(tr), 1 / W_IT), tutto_CH=np.full(len(tr), 1 / W_CH), miscela=(1 - g) / W_IT + g / W_CH)
+    rng = np.random.default_rng(seed)
+    allx = np.arange(len(tr))
+    for nome, invW in variants.items():
+        if len(tr) < 3:
+            continue
+        s, c0 = fit(allx, invW)
+        bs = []
+        for _ in range(boot):
+            ix = rng.integers(0, len(tr), len(tr))
+            try:
+                bs.append(fit(ix, invW))
+            except Exception:
+                pass
+        bs = np.array(bs)
+        out[nome] = dict(B_mm=float(s * 1000), B_sigma_mm=float(np.std(bs[:, 0]) * 1000), d0_px=float(c0), d0_sigma_px=float(np.std(bs[:, 1])))
+    return out
+
+
+
 def esegui(a):
     # calibrazione in uso
     if a.calib:
@@ -218,9 +301,21 @@ def esegui(a):
         if k % a.passo_naturali == 0 and len(nat) < a.max_naturali:
             kA, dA = sift(gA); kB, dB = sift(gB)
             nat.append(dict(frame=fr, kA=kA, dA=dA, kB=kB, dB=dB))
-        for m in T.misura_coppia(gA, gB, rt_uso, conf=a.conf, y_tol=a.y_tol):
-            m["frame"] = fr
-            grezze.append(m)
+        if a.metodo == "3d":
+            bx = [b for b in T.rileva(gA, a.conf) if (b[3] - b[1]) >= 12 and (b[2] - b[0]) >= 40]
+            for m in T3.misura_coppia_3d(gA, gB, rt_uso, bx):
+                m["frame"] = fr
+                m["w"] = float(0.5 * (np.linalg.norm(m["A"][1] - m["A"][0]) + np.linalg.norm(m["A"][2] - m["A"][3])))
+                grezze.append(m)
+        elif a.metodo == "sam":
+            bx = [b for b in T.rileva(gA, a.conf) if (b[3] - b[1]) >= 12 and (b[2] - b[0]) >= 40]
+            for m in TS.misura_coppia_sam(gA, gB, rt_uso, bx):
+                m["frame"] = fr
+                grezze.append(m)
+        else:
+            for m in T.misura_coppia(gA, gB, rt_uso, conf=a.conf, y_tol=a.y_tol):
+                m["frame"] = fr
+                grezze.append(m)
         if a.max_coppie and n_coppie >= a.max_coppie:
             break
     out = dict(unita=a.unita, calibrazione_in_uso=origine, B_in_uso_mm=B_uso, coppie_elaborate=n_coppie, soglie=SOGLIE,
@@ -245,6 +340,123 @@ def esegui(a):
             out["dy"].update(pitch_residuo_gradi=float(np.degrees(th["wx"])), roll_residuo_gradi=float(np.degrees(th["wz"])), ty=float(th["ty"]), tz=float(th["tz"]),
                              dy_zone_in_uso_tenuti_fuori=z(v0), dy_zone_dopo_tenuti_fuori=z(v1), punti=int(nn),
                              theta={k: float(v) for k, v in th.items() if v})
+    # --- v3 (3D): angoli A/B -> lunghezze 3D dei lati; B e d0 da larghezza e altezza 110 mm; tipo dal rapporto 3D; targhe anche di traverso
+    if a.metodo == "3d":
+        rt = rt_uso
+        lo, hi = SOGLIE_V2["vicine_m"]
+        obs = []
+        for m in grezze:
+            dm = float((m["A"][:, 0] - m["B"][:, 0]).mean())
+            Zc = rt.f * B_uso / 1000.0 / dm
+            wt, wb, hl, hr, P = T3.lati3d(m, rt.f, rt.cx, rt.cy, B_uso / 1000.0, 0.0)
+            yaw = float(np.degrees(np.arctan2(abs(P[1, 2] - P[0, 2]), abs(P[1, 0] - P[0, 0]) + 1e-9)))
+            ratio = 0.5 * (wt + wb) / (0.5 * (hl + hr))
+            m["Zc"], m["yaw_deg"], m["ratio3d"] = Zc, yaw, float(ratio)
+            if not (lo <= Zc <= hi) or yaw > 60.0 or not (3.9 <= ratio <= 5.4):
+                continue
+            obs.append(m)
+        trc2 = [t for t in tracce_v2(obs) if len(t) >= SOGLIE_V2["min_obs_traccia"]]
+        out["targhe"] = dict(osservazioni_grezze=len(grezze), osservazioni_vicine_e_rapporto3d_ok=len(obs), targhe_distinte=len(trc2), imbuto=dict(T.STATS),
+                             osservazioni_per_targa=[len(t) for t in trc2], distanza_mediana_m=[round(float(np.median([m["Zc"] for m in t])), 1) for t in trc2],
+                             imbardata_mediana_gradi=[round(float(np.median([m["yaw_deg"] for m in t])), 0) for t in trc2])
+        est = T3.stima_3d(trc2, B_uso, rt.f, rt.cx, rt.cy)
+        out["stima"] = est
+        out["targhe"]["distinte"] = len(trc2)
+        n = est.get("n_targhe", 0)
+        motivi, verde = [], True
+        d = out["dy"]
+        if "pitch_residuo_gradi" in d:
+            if max(abs(d["pitch_residuo_gradi"]), abs(d["roll_residuo_gradi"])) > SOGLIE["rot_deg"]:
+                verde = False
+                motivi.append(f"montaggio: rotazione residua pitch {d['pitch_residuo_gradi']:+.2f} / roll {d['roll_residuo_gradi']:+.2f} gradi (> {SOGLIE['rot_deg']}): correggibile in corsa")
+            zs = [x for x in d["dy_zone_dopo_tenuti_fuori"] if x is not None]
+            if zs and max(zs) > SOGLIE["dy_px"]:
+                verde = False
+                motivi.append(f"dy dopo la correzione fino a {max(zs):.2f} px sui fotogrammi mai usati (> {SOGLIE['dy_px']})")
+        else:
+            verde = False
+            motivi.append("dy: troppo pochi punti naturali per la stima")
+        if n < SOGLIE_V2["n_targhe"] or "varianti" not in est:
+            verde = False
+            motivi.append(f"targhe distinte vicine con rapporto 3D di targa {n} < {SOGLIE_V2['n_targhe']}: scala e d0 NON valutabili")
+            out["scala"] = dict(nota="non valutabile") if "varianti" not in est else dict(valore_indicativo=est["varianti"]["tipo_dal_rapporto"])
+        else:
+            m_ = est["varianti"]["tipo_dal_rapporto"]
+            rel, sg = m_["B_mm"] / B_uso - 1, (m_["B_sigma_mm"] or 0) / B_uso
+            out["scala"] = dict(B_mm=m_["B_mm"], sigma_pct=100 * sg, scarto_dalla_calib_in_uso_pct=100 * rel, forbice_IT_CH_pct=[est["varianti"]["tutto_IT"]["scarto_da_B_in_uso_pct"], est["varianti"]["tutto_CH"]["scarto_da_B_in_uso_pct"]],
+                                d0_px=m_["d0_px"], d0_sigma_px=m_["d0_sigma_px"])
+            if abs(rel) > max(SOGLIE_V2["scala_pre_registrata"], 2 * sg):
+                verde = False
+                motivi.append(f"scala: baseline dalle targhe 3D {m_['B_mm']:.1f} mm ({100*rel:+.1f}% +- {100*sg:.1f}%) contro {B_uso:.1f} mm in uso (limite +-{100*SOGLIE_V2['scala_pre_registrata']:.0f}%)")
+            if abs(m_["d0_px"]) > max(SOGLIE_V2["d0_px"], 2 * (m_["d0_sigma_px"] or 0)):
+                verde = False
+                motivi.append(f"d0/yaw: {m_['d0_px']:+.2f} +- {m_['d0_sigma_px']} px (limite {SOGLIE_V2['d0_px']})")
+        out["verdetto"] = "VERDE" if verde else "ROSSO"
+        out["motivi"] = motivi
+        return out, cand
+    # --- v2 (SAM 3 + larghezza): osservazioni filtrate (vicine 3-10 m, rapporto 4,3-5,0), tracce, regressione d = (B/W) w + d0 con il tipo come variabile
+    if a.metodo == "sam":
+        rt = rt_uso
+        lo, hi = SOGLIE_V2["vicine_m"]
+        obs = []
+        for m in grezze:
+            Zw = rt.f * 0.51 / m["w"]
+            if not (lo <= Zw <= hi) or not (SOGLIE_V2["rapporto"][0] <= m["rapporto"] <= SOGLIE_V2["rapporto"][1]) or not (1.5 < m["d"] < 200):
+                continue
+            obs.append(m)
+        trc2 = [t for t in tracce_v2(obs) if len(t) >= SOGLIE_V2["min_obs_traccia"]]
+        out["targhe"] = dict(osservazioni_grezze=len(grezze), osservazioni_vicine_e_frontali=len(obs), targhe_distinte=len(trc2), imbuto=dict(T.STATS),
+                             osservazioni_per_targa=[len(t) for t in trc2], intervallo_larghezza_px=[[round(min(m["w"] for m in t), 1), round(max(m["w"] for m in t), 1)] for t in trc2])
+        est = stima_larghezza(trc2, B_uso, rt.f)
+        out["stima"] = est
+        # NUMERI per targa (nessun dato di targa): osservazioni (frame, w, h, d) e baseline per targa col d0 della calibrazione in uso (0) e, se la larghezza varia >= 40%, dalla pendenza interna
+        pt = []
+        for t in trc2:
+            w_ = np.array([m["w"] for m in t]); d_ = np.array([m["d"] for m in t]); r_ = np.array([m["rapporto"] for m in t])
+            e = dict(n_osservazioni=len(t), larghezza_px=[float(w_.min()), float(w_.max())], rapporto_mediano=float(np.median(r_)),
+                     B_IT_mm_d0_zero=float(1000 * W_IT * np.median(d_ / w_)), B_CH_mm_d0_zero=float(1000 * W_CH * np.median(d_ / w_)))
+            if w_.max() / w_.min() > 1.4 and len(t) >= 6:
+                s_, c_ = np.polyfit(w_, d_, 1)
+                e.update(B_IT_mm_pendenza_interna=float(1000 * W_IT * s_), B_CH_mm_pendenza_interna=float(1000 * W_CH * s_), d0_px_interno=float(c_))
+            pt.append(e)
+        out["targhe"]["per_targa"] = pt
+        out["targhe"]["distinte"] = len(trc2)
+        n = est.get("n_targhe", 0)
+        if "miscela" in est:
+            for k in ("tutto_IT", "tutto_CH", "miscela"):
+                est[k]["scarto_da_B_in_uso_pct"] = 100 * (est[k]["B_mm"] / B_uso - 1)
+            out["scala"] = dict(B_miscela_mm=est["miscela"]["B_mm"], sigma_pct=100 * est["miscela"]["B_sigma_mm"] / B_uso, scarto_dalla_calib_in_uso_pct=est["miscela"]["scarto_da_B_in_uso_pct"],
+                                forbice_tipo_pct=[est["tutto_IT"]["scarto_da_B_in_uso_pct"], est["tutto_CH"]["scarto_da_B_in_uso_pct"]], pi_CH=est["pi_CH_stimato"])
+        else:
+            out["scala"] = dict(nota=f"targhe distinte {n} < 3: non valutabile")
+        motivi, verde = [], True
+        d = out["dy"]
+        if "pitch_residuo_gradi" in d:
+            if max(abs(d["pitch_residuo_gradi"]), abs(d["roll_residuo_gradi"])) > SOGLIE["rot_deg"]:
+                verde = False
+                motivi.append(f"montaggio: rotazione residua pitch {d['pitch_residuo_gradi']:+.2f} / roll {d['roll_residuo_gradi']:+.2f} gradi (> {SOGLIE['rot_deg']}): correggibile in corsa")
+            zs = [x for x in d["dy_zone_dopo_tenuti_fuori"] if x is not None]
+            if zs and max(zs) > SOGLIE["dy_px"]:
+                verde = False
+                motivi.append(f"dy dopo la correzione fino a {max(zs):.2f} px sui fotogrammi mai usati (> {SOGLIE['dy_px']})")
+        else:
+            verde = False
+            motivi.append("dy: troppo pochi punti naturali per la stima")
+        if n < SOGLIE_V2["n_targhe"] or "miscela" not in est:
+            verde = False
+            motivi.append(f"targhe distinte vicine e frontali {n} < {SOGLIE_V2['n_targhe']}: scala e d0 NON valutabili")
+        else:
+            m_ = est["miscela"]
+            rel, sg = m_["B_mm"] / B_uso - 1, m_["B_sigma_mm"] / B_uso
+            if abs(rel) > max(SOGLIE_V2["scala_pre_registrata"], 2 * sg):
+                verde = False
+                motivi.append(f"scala: baseline dalle larghezze {m_['B_mm']:.1f} mm ({100*rel:+.1f}% +- {100*sg:.1f}%) contro {B_uso:.1f} mm in uso (limite +-{100*SOGLIE_V2['scala_pre_registrata']:.0f}%; forbice IT/CH {out['scala']['forbice_tipo_pct'][1]:+.1f}..{out['scala']['forbice_tipo_pct'][0]:+.1f}%)")
+            if abs(m_["d0_px"]) > max(SOGLIE_V2["d0_px"], 2 * m_["d0_sigma_px"]):
+                verde = False
+                motivi.append(f"d0/yaw: {m_['d0_px']:+.2f} +- {m_['d0_sigma_px']:.2f} px (limite {SOGLIE_V2['d0_px']})")
+        out["verdetto"] = "VERDE" if verde else "ROSSO"
+        out["motivi"] = motivi
+        return out, cand
     # targhe: altezza e disparita' sono GIA' misurate nelle immagini rettificate della calibrazione in uso; il dy corretto dal passo naturale sposta la B di una costante
     # verticale/inclinazione che non tocca la disparita' orizzontale: si tengono le misure con altezza coerente A/B.
     buone = []
@@ -317,6 +529,7 @@ def main():
     ap.add_argument("--max-coppie", type=int, default=0)
     ap.add_argument("--conf", type=float, default=0.3)
     ap.add_argument("--y-tol", type=float, default=150.0)
+    ap.add_argument("--metodo", choices=["3d", "sam", "linee"], default="sam", help="3d = SAM 3 + quad prospettico + larghezza/altezza 3D (anche targhe di traverso); sam = maschera SAM 3 + quad + LARGHEZZA (v2); linee = v1 (altezza, bordi sup/inf)")
     ap.add_argument("--nuovo", action="store_true", help="set nuovo: centro ottico/focale/k1k2 liberi nel dy (altrimenti solo pitch/roll/ty/tz)")
     ap.add_argument("--no-scambio", action="store_true")
     ap.add_argument("--out", required=True)

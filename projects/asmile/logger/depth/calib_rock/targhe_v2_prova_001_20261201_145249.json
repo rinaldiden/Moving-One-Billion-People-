@@ -1,0 +1,93 @@
+{
+ "unita": "asmile-001",
+ "calibrazione_in_uso": "calib_asmile-001.fino_20261201.json",
+ "B_in_uso_mm": 196.56132417315123,
+ "coppie_elaborate": 3687,
+ "soglie": {
+  "n_scala": 8,
+  "n_d0": 3,
+  "d0_px": 0.5,
+  "d0_sigma_max": 0.6,
+  "scala": 0.03,
+  "scala_sigma_max": 0.08,
+  "rot_deg": 0.1,
+  "dy_px": 1.0
+ },
+ "rilevatore": {
+  "modello": "Koushim/yolov8-license-plate-detection",
+  "licenza": "MIT (tag HF); inferenza con ultralytics AGPL-3.0, uso locale, pesi non redistribuiti"
+ },
+ "privacy": "solo misure geometriche; nessuna immagine/ritaglio/OCR salvati",
+ "dy": {
+  "segmenti": 70,
+  "pitch_residuo_gradi": 0.04907811754543313,
+  "roll_residuo_gradi": 0.025802128863100123,
+  "ty": -0.0037155535945893967,
+  "tz": 0.005336763303334943,
+  "dy_zone_in_uso_tenuti_fuori": [
+   3.54,
+   3.27,
+   1.85,
+   2.85,
+   2.71,
+   2.51,
+   3.2,
+   3.04,
+   3.02
+  ],
+  "dy_zone_dopo_tenuti_fuori": [
+   2.25,
+   0.91,
+   1.54,
+   1.02,
+   1.13,
+   1.43,
+   1.62,
+   1.6,
+   1.91
+  ],
+  "punti": 7000,
+  "theta": {
+   "wx": 0.0008565747418486058,
+   "wz": 0.00045033210268495837,
+   "ty": -0.0037155535945893967,
+   "tz": 0.005336763303334943
+  }
+ },
+ "targhe": {
+  "osservazioni_grezze": 3,
+  "osservazioni_vicine_e_frontali": 1,
+  "targhe_distinte": 0,
+  "imbuto": {
+   "1_riquadri_YOLO": 393,
+   "2_maschera_SAM3_ok": 341,
+   "2b_regione_interna": 119,
+   "x_quad_bordi non paralleli": 130,
+   "x_nessuna_maschera_rettangolare": 52,
+   "2b_maschera_intera": 222,
+   "x_quad_bordi mal fittati": 113,
+   "x_quad_inclinata": 1,
+   "x_quad_rapporto fuori 3,9-5,0 (paraurti/portatarga/non targa)": 59,
+   "x_quad_fit rette": 29,
+   "3_quad_sub_pixel_ok_rapporto_ok": 8,
+   "x_ncc_non_affidabile": 5,
+   "4_disparita_NCC_ok": 3,
+   "x_quad_piccola": 1
+  },
+  "osservazioni_per_targa": [],
+  "intervallo_larghezza_px": [],
+  "distinte": 0
+ },
+ "stima": {
+  "n_targhe": 0,
+  "n_osservazioni": 0
+ },
+ "scala": {
+  "nota": "targhe distinte 0 < 3: non valutabile"
+ },
+ "verdetto": "ROSSO",
+ "motivi": [
+  "dy dopo la correzione fino a 2.25 px sui fotogrammi mai usati (> 1.0)",
+  "targhe distinte vicine e frontali 0 < 8: scala e d0 NON valutabili"
+ ]
+}

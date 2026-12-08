@@ -1,0 +1,89 @@
+{
+ "unita": "asmile-001",
+ "calibrazione_in_uso": "calib_asmile-001.20261202.json",
+ "B_in_uso_mm": 196.56132417315123,
+ "coppie_elaborate": 2535,
+ "soglie": {
+  "n_scala": 8,
+  "n_d0": 3,
+  "d0_px": 0.5,
+  "d0_sigma_max": 0.6,
+  "scala": 0.03,
+  "scala_sigma_max": 0.08,
+  "rot_deg": 0.1,
+  "dy_px": 1.0
+ },
+ "rilevatore": {
+  "modello": "Koushim/yolov8-license-plate-detection",
+  "licenza": "MIT (tag HF); inferenza con ultralytics AGPL-3.0, uso locale, pesi non redistribuiti"
+ },
+ "privacy": "solo misure geometriche; nessuna immagine/ritaglio/OCR salvati",
+ "dy": {
+  "segmenti": 70,
+  "pitch_residuo_gradi": 0.011485148154970254,
+  "roll_residuo_gradi": -0.07285575125201196,
+  "ty": -0.000265739373983695,
+  "tz": 0.025950626801012844,
+  "dy_zone_in_uso_tenuti_fuori": [
+   2.39,
+   1.48,
+   1.06,
+   1.34,
+   1.01,
+   1.35,
+   1.05,
+   1.58,
+   1.95
+  ],
+  "dy_zone_dopo_tenuti_fuori": [
+   1.52,
+   0.89,
+   0.87,
+   0.65,
+   0.61,
+   0.66,
+   0.85,
+   0.91,
+   1.1
+  ],
+  "punti": 7000,
+  "theta": {
+   "wx": 0.0002004536503835829,
+   "wz": -0.0012715727383615896,
+   "ty": -0.000265739373983695,
+   "tz": 0.025950626801012844
+  }
+ },
+ "targhe": {
+  "osservazioni_grezze": 0,
+  "osservazioni_vicine_e_frontali": 0,
+  "targhe_distinte": 0,
+  "imbuto": {
+   "1_riquadri_YOLO": 218,
+   "x_nessuna_maschera_rettangolare": 6,
+   "2_maschera_SAM3_ok": 212,
+   "2b_maschera_intera": 169,
+   "x_quad_bordi mal fittati": 32,
+   "2b_regione_interna": 43,
+   "x_quad_rapporto fuori 3,9-5,0 (paraurti/portatarga/non targa)": 63,
+   "x_quad_bordi non paralleli": 107,
+   "x_quad_fit rette": 7,
+   "x_quad_inclinata": 3
+  },
+  "osservazioni_per_targa": [],
+  "intervallo_larghezza_px": [],
+  "distinte": 0
+ },
+ "stima": {
+  "n_targhe": 0,
+  "n_osservazioni": 0
+ },
+ "scala": {
+  "nota": "targhe distinte 0 < 3: non valutabile"
+ },
+ "verdetto": "ROSSO",
+ "motivi": [
+  "dy dopo la correzione fino a 1.52 px sui fotogrammi mai usati (> 1.0)",
+  "targhe distinte vicine e frontali 0 < 8: scala e d0 NON valutabili"
+ ]
+}

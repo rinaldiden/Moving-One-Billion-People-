@@ -1,0 +1,115 @@
+{
+ "unita": "asmile-001",
+ "calibrazione_in_uso": "calib_asmile-001.fino_20261201.json",
+ "B_in_uso_mm": 196.56132417315123,
+ "coppie_elaborate": 2685,
+ "soglie": {
+  "n_scala": 8,
+  "n_d0": 3,
+  "d0_px": 0.5,
+  "d0_sigma_max": 0.6,
+  "scala": 0.03,
+  "scala_sigma_max": 0.08,
+  "rot_deg": 0.1,
+  "dy_px": 1.0
+ },
+ "rilevatore": {
+  "modello": "Koushim/yolov8-license-plate-detection",
+  "licenza": "MIT (tag HF); inferenza con ultralytics AGPL-3.0, uso locale, pesi non redistribuiti"
+ },
+ "privacy": "solo misure geometriche; nessuna immagine/ritaglio/OCR salvati",
+ "dy": {
+  "segmenti": 70,
+  "pitch_residuo_gradi": 0.009348898723433134,
+  "roll_residuo_gradi": 0.04827367074884697,
+  "ty": -0.009834881273567667,
+  "tz": 0.06638284859396801,
+  "dy_zone_in_uso_tenuti_fuori": [
+   1.99,
+   1.8,
+   2.22,
+   2.32,
+   2.17,
+   1.97,
+   3.33,
+   3.63,
+   2.8
+  ],
+  "dy_zone_dopo_tenuti_fuori": [
+   2.04,
+   1.58,
+   1.94,
+   1.46,
+   1.83,
+   1.86,
+   2.06,
+   1.85,
+   2.05
+  ],
+  "punti": 7000,
+  "theta": {
+   "wx": 0.00016316906415940295,
+   "wz": 0.0008425344965910563,
+   "ty": -0.009834881273567667,
+   "tz": 0.06638284859396801
+  }
+ },
+ "targhe": {
+  "osservazioni_grezze": 19,
+  "osservazioni_vicine_e_frontali": 14,
+  "targhe_distinte": 1,
+  "imbuto": {
+   "1_riquadri_YOLO": 364,
+   "2_maschera_SAM3_ok": 332,
+   "2b_regione_interna": 116,
+   "x_quad_bordi non paralleli": 120,
+   "2b_maschera_intera": 216,
+   "x_quad_bordi mal fittati": 71,
+   "x_quad_rapporto fuori 3,9-5,0 (paraurti/portatarga/non targa)": 87,
+   "3_quad_sub_pixel_ok_rapporto_ok": 28,
+   "4_disparita_NCC_ok": 19,
+   "x_quad_fit rette": 23,
+   "x_nessuna_maschera_rettangolare": 32,
+   "x_ncc_non_affidabile": 9,
+   "x_quad_piccola": 2,
+   "x_quad_inclinata": 1
+  },
+  "osservazioni_per_targa": [
+   8
+  ],
+  "intervallo_larghezza_px": [
+   [
+    70.9,
+    82.9
+   ]
+  ],
+  "per_targa": [
+   {
+    "n_osservazioni": 8,
+    "larghezza_px": [
+     70.8890115041961,
+     82.87348460801198
+    ],
+    "rapporto_mediano": 4.680777758227888,
+    "B_IT_mm_d0_zero": 195.92220475630097,
+    "B_CH_mm_d0_zero": 188.3867353425971
+   }
+  ],
+  "distinte": 1
+ },
+ "stima": {
+  "n_targhe": 1,
+  "n_osservazioni": 8,
+  "rapporto_mediano": 4.624888138313661,
+  "pi_CH_stimato": 0.02,
+  "c_forma": 0.9800000000000001
+ },
+ "scala": {
+  "nota": "targhe distinte 1 < 3: non valutabile"
+ },
+ "verdetto": "ROSSO",
+ "motivi": [
+  "dy dopo la correzione fino a 2.06 px sui fotogrammi mai usati (> 1.0)",
+  "targhe distinte vicine e frontali 1 < 8: scala e d0 NON valutabili"
+ ]
+}
