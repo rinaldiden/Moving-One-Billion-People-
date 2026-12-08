@@ -66,6 +66,31 @@ def forma_stop(mask):
     return False
 
 
+FESSURA_1152 = 6   # px a 1152x648 (BORDI_REGISTRO.md 06/12): 'ignora' fino a 6 px da un pixel valido = fessura fra due maschere
+
+
+def chiudi_fessure(lab, ego=None, rim=None):
+    """08/12 (BORDI_REGISTRO.md): le maschere di SAM 3 NON si toccano. Fra auto e strada, strada e muro resta una fessura di
+    'ignora' larga 2-12 px (94% dei contorni di persone e veicoli) e il pixel di bordo non entrava MAI nella perdita.
+    Qui, ALLA FONTE e prima del NEAREST: ogni pixel 'ignora' a <= rim px (6 a 1152x648, in scala con la larghezza) da un pixel
+    valido prende la classe valida piu' vicina (il bordo va a meta' fessura). Restano 'ignora': le zone larghe (incerti grandi,
+    con il loro bordo) e SEMPRE i pixel della bici (ego/guaina), anche se sottili."""
+    if rim is None:
+        rim = max(1, int(round(FESSURA_1152 * lab.shape[1] / 1152)))
+    ign = (lab == 255).astype(np.uint8)
+    if not ign.any() or ign.all():
+        return lab
+    d, lb = cv2.distanceTransformWithLabels(ign, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    vals = lab[ign == 0]
+    larga = (cv2.dilate((d > rim).astype(np.uint8), np.ones((2 * rim + 1, 2 * rim + 1), np.uint8)) > 0) & (ign > 0)
+    f = (ign > 0) & ~larga
+    if ego is not None:
+        f &= ~ego
+    out = lab.copy()
+    out[f] = vals[lb[f] - 1]
+    return out
+
+
 def etichetta(pred, img):
     h, w = img.shape[:2]
     pred.set_image(cv2.cvtColor(img, cv2.COLOR_GRAY2BGR))
@@ -147,9 +172,11 @@ def dipingi(dets, h, w, img=None, orizzonte=None):
     for d in seg:
         ok = d["mask"] & np.isin(lab, list(SOTTO_SEGNALETICA))
         lab[ok] = d["id"]
+    ego = np.zeros((h, w), bool)
     for d in dets:                                  # ego e incerti: 255 dove nessuna classe sicura
         if d["ego"]:
-            lab[d["mask"]] = 255
+            lab[d["mask"]] = 255; ego |= d["mask"]
+    lab = chiudi_fessure(lab, ego)
     # conflitti fra macro diverse (due cose sicure sullo stesso posto)
     for i, a in enumerate(cose):
         for b in cose[i + 1:]:

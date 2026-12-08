@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 import video_confronto_v5_regole as VC          # noqa: E402  (GRUPPI, colori, Calib, CROP, PC, RUN)
 from montaggio import montaggio                  # noqa: E402
 import resa_seg_v3 as RS                         # noqa: E402
+import asmile_nuovo as AN                        # noqa: E402  (ricca_di: ASMILE_RICCA = classi di una copia, 08/12)
 
 COL_AZ = {"niente": (0, 160, 0), "allerta": (0, 200, 200), "sterzo_correzione": (255, 200, 0), "rallenta": (0, 170, 255),
           "frena_dolce": (0, 110, 255), "stop_linea": (255, 0, 255), "emergenza": (0, 0, 255)}
@@ -92,18 +93,22 @@ def main():
     stz = [x for x in L if x["tipo"] == "sterzata"]
     nv = json.load(open(os.path.join(VC.RUN, f"nuovo_{sess}_{a.tag}.json")))
     ris = json.load(open(a.ris or os.path.join(HERE, f"risultati_asmile_nuovo_{a.tag}.json")))
-    _rc = np.load(os.path.join(VC.RUN, f"ricca_{sess}.npz")); cls = _rc["classi"]; ZC = _rc["Z"]
+    _rc = np.load(AN.ricca_di(sess)); cls = _rc["classi"]; ZC = _rc["Z"]
     ser = nv["serie"]; viste = nv["viste"]; XC = np.array(nv["XC"]); ts_ = np.array([x[0] for x in ser])
     old = (json.load(open(a.prima_bordo)) if a.prima_bordo else
            json.load(open(os.path.join(VC.RUN, f"regole_{sess}_arancione.json")))["serie"]["bordo_asmile_arancione"]); to_ = np.array([x[0] for x in old])
     nome_prima = "VECCHIA (registro di bordo)" if a.prima_bordo else "PRIMA (policy di oggi)"
     tf = np.array(nv["t_ms"]) / 1000.0; t0v = testa["t0_ms"] / 1000.0
     lut = np.zeros((256, 3), np.uint8); has = np.zeros(256, bool)
-    cl = {c["it"]: c["id"] for c in json.load(open(os.path.join(ROOT, "training", "segmentation", "modello_pi", "classi_pi.json")))["classi"]}
+    # 08/12: in classi_pi.json alcuni nomi "it" sono doppi (persona 0/58, ringhiera 24/55, buca 30/53, bidone 18/60): un dizionario nome->id
+    # teneva solo l'ULTIMO id (persona -> 58, alias che il modello non usa: la persona vera id 0 restava senza colore). Tutti gli id.
+    cl = {}
+    for c in json.load(open(os.path.join(ROOT, "training", "segmentation", "modello_pi", "classi_pi.json")))["classi"]:
+        cl.setdefault(c["it"], []).append(c["id"])
     for _, col, nomi in VC.GRUPPI:
         for nm in nomi:
             if nm in cl:
-                lut[cl[nm]] = col; has[cl[nm]] = True
+                lut[cl[nm]] = col; has[cl[nm]] = True   # cl[nm] = lista di id
     cal = VC.Calib.load(os.path.join(ROOT, testa["calib"])); R = cal.rectify()
     f, cx, cy = R["focal_px"], R["P1"][0, 2], R["P1"][1, 2]
     h_cam, pitch, _ = montaggio("asmile-001", os.path.join(ROOT, testa["montaggio"]))

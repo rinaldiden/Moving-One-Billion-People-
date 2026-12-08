@@ -692,9 +692,16 @@ class CatenaV1:
 
 
 
+def ricca_di(sess):
+    """08/12: ASMILE_RICCA=<tag> -> ricca_<sess>_<tag>.npz (stessa stereo e stessi fotogrammi, classi di una COPIA della
+    segmentazione, rigioca_copia_seg.py). Senza: la catena di bordo vera (round4 c1 INT8)."""
+    t = os.environ.get("ASMILE_RICCA", "")
+    return os.path.join(V5.RUN, f"ricca_{sess}{('_' + t) if t else ''}.npz")
+
+
 def gira(sess, lr=False, corr="NUOVO", ferma=True):
     testa, fot, ev, tf, _, _, Xvero = V5.leggi(sess)
-    R0 = np.load(os.path.join(V5.RUN, f"ricca_{sess}.npz"))
+    R0 = np.load(ricca_di(sess))
     CL, ZZ = R0["classi"], (R0["Zlr"] if lr else R0["Z"]).astype(np.float32)
     # 06/12 (v1): le regole sono tarate a 5 Hz (conferme "2 su 3", "3 su 5", n_centro in FOTOGRAMMI) e a bordo la v1 gira a 5 Hz
     # (asmile_v1_ombra.PASSO_S). Un giro estratto piu' fitto (155957: 10 Hz) si prende un fotogramma ogni >= 0,19 s, come a bordo.
