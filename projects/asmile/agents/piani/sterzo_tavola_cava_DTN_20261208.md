@@ -28,3 +28,10 @@ Verdetto provvisorio: DTN085-10 è sotto ai nostri picchi (22 Nm) e agli urti de
 Tipo di ingranaggi e rendimento (la serie orizzontale è a vite senza fine = NON retro-azionabile: da escludere),
 coppia per girarlo a mano da spento (retro-azionabilità = sterzo manuale della Persona), 1:15 su DTN085/130, coppia d'urto,
 flangia per il 6354 (63 mm, albero 8 mm), prezzo e tempi per 1-2 pezzi.
+
+## Aggiornamento 08/12 mattina (chat con il fornitore, marchio TIKMOMAN)
+- Il fornitore conferma: la piattaforma cava "has no self-locking mechanism" → si gira a mano; chiede ai suoi ingegneri la coppia di retro-azionamento più bassa.
+- Piantone blu Ø 48 mm (dal modello 3D, DA MISURARE sulla bici): esclude DTN085 (foro 33), va bene DTN130 (foro 62).
+- Disegni ricevuti in `hw/sterzo/fornitore_echo_reducer/`: DTN130-10R-14-50-70-M5 (40 Nm, foro 62, 130×157,5, alto 42+, 2,5 kg,
+  ingresso albero 14 / centraggio 50 / PCD 70 M5, flangia 60) e DTN200-10R (90 Nm, foro 100, 7,7 kg: troppo pesante).
+- Scelta di lavoro: DTN130-10. Prossimo passo: STEP nel modello Fusion di #001.
