@@ -20,7 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 
-NEGATIVI = [("yaw +0.15", "yaw", 0.15), ("yaw -0.4", "yaw", -0.4), ("scala +3%", "scala", 0.03), ("scala +6%", "scala", 0.06)]
+NEGATIVI = [("yaw +0.05", "yaw", 0.05), ("yaw -0.1", "yaw", -0.1), ("yaw +0.15", "yaw", 0.15), ("scala +1.5%", "scala", 0.015), ("scala +2%", "scala", 0.02),
+            ("scala +3%", "scala", 0.03)]
 
 
 def _guasta(C0, kind, val):
@@ -43,7 +44,7 @@ def _relmax(A):
     return max(v) if v else None
 
 
-OPZ_NUOVO = dict(libera_e1c=False, griglia_a=30.0)
+OPZ_NUOVO = dict(libera_e1c=False, griglia_a=30.0, kappa_fisso=1.0)      # baseline misurata col calibro (+-0,5 mm): la scala non si stima dal moto
 OPZ_TURNO = dict(forza_k=1.0, forza_a=0.0, liberi=["wx", "wz", "ty", "tz"], libera_e1c=False, griglia_a=15.0, finestra=(0.6, 1.6))
 CACHE = os.environ.get("NUOVO_CACHE", "/private/tmp/claude-501/scratch_nuovo/cache")
 
@@ -53,8 +54,9 @@ def _riassunto(ev):
     import nuovo_online as NO
     ok, bad = NO.vero(ev)
     ok10, bad10 = NO.vero(ev, max_Z=10.0)
+    okc, badc = NO.vero_corridoio(ev)
     cells = {z: [None if ev["depth"][z][str(Z)] is None else round(float(ev["depth"][z][str(Z)]["p95abs"]), 2) for Z in (2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0)] for z in NO.ZNAME}
-    return dict(cells=cells, vero=bool(ok), vero_fino_10m=bool(ok10), n_violazioni=len(bad), peggiori=bad[:4], dy_p95=[None if x is None else round(x, 2) for x in ev["dy_p95"]],
+    return dict(cells=cells, vero_c=bool(okc), peggiori_c=badc[:4], vero=bool(ok), vero_fino_10m=bool(ok10), n_violazioni=len(bad), peggiori=bad[:4], dy_p95=[None if x is None else round(x, 2) for x in ev["dy_p95"]],
                 err5=[None if ev["depth"][z]["5.0"] is None else round(ev["depth"][z]["5.0"]["med"], 2) for z in NO.ZNAME],
                 err20=[None if ev["depth"][z]["20.0"] is None else round(ev["depth"][z]["20.0"]["med"], 2) for z in NO.ZNAME],
                 fuori_dominio=int(sum(ev["fuori_dominio"])))
@@ -130,7 +132,7 @@ def task(args):
             out["turno"]["vero_verde"] = bool(r3["verdetto"] == "VERDE" and out["turno"]["consegnata"]["vero"])
             # ---- con 2 MARKER a distanza nota (6,5 e 13 m): yaw e scala fissati dai marker, verdetto dai controlli del giro (indipendenti)
             mk = NA.marker_emulati(inst2, seed)
-            if r3.get("candidata_stimata") is not None:
+            if r3.get("candidata_stimata") is not None and os.environ.get("NUOVO_NO_MARKER") != "1":
                 cm, im = NO.fit_marker(r3["candidata_stimata"], mk)
                 if cm is not None:
                     vm = NO.verdetto_dopo(cm, d["segs2"], d["h_metro"])
@@ -146,10 +148,10 @@ def task(args):
                 evi = gate.truth_eval(inst2, C0n)
                 A = rn.get("verifica_candidata") or {}
                 hb = rn.get("h_ratio_blocchi") or []
-                row = dict(nome=nome, verdetto=rn["verdetto"], motivi=rn["motivi"][:3], input_vero=_riassunto(evi)["vero"], stimata_vero=None if evn is None else _riassunto(evn)["vero"],
+                row = dict(nome=nome, verdetto=rn["verdetto"], motivi=rn["motivi"][:3], input_vero=_riassunto(evi)["vero"], input_vero_c=_riassunto(evi)["vero_c"], stimata_vero=None if evn is None else _riassunto(evn)["vero"], stimata_vero_c=None if evn is None else _riassunto(evn)["vero_c"],
                            rho_glob=A.get("rho_glob"), h_med=float(np.median(hb)) if hb else None, relmax=_relmax(A))
                 row["falso_verde"] = bool(rn["verdetto"] == "VERDE" and row["stimata_vero"] is False)
-                if rn.get("candidata_stimata") is not None:
+                if rn.get("candidata_stimata") is not None and os.environ.get("NUOVO_NO_MARKER") != "1":
                     cm, im = NO.fit_marker(rn["candidata_stimata"], mk)
                     if cm is not None:
                         vm = NO.verdetto_dopo(cm, d["segs2"], d["h_metro"])
@@ -177,6 +179,7 @@ def main():
     ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--tol", default=None, help='json: override tolleranze, es. {"pp_px":40}')
     ap.add_argument("--out", required=True)
+    ap.add_argument("--no-marker", action="store_true", help="salta i marker emulati (risparmia tempo)")
     ap.add_argument("--solo-t1", action="store_true", help="solo tappa 1: set nuovo da lente tipica + nominale (senza calib precedente)")
     ap.add_argument("--solo-turno", action="store_true", help="salta tappe 1 e 2 (solo la prova centrale: spostamento in corsa)")
     a = ap.parse_args()
@@ -184,6 +187,8 @@ def main():
         os.environ["NUOVO_SOLO_TURNO"] = "1"
     if a.solo_t1:
         os.environ["NUOVO_SOLO_T1"] = "1"
+    if a.no_marker:
+        os.environ["NUOVO_NO_MARKER"] = "1"
     assert a.workers <= 2, "Mac: un lavoro pesante alla volta, workers <= 2"
     tol = json.loads(a.tol) if a.tol else None
     tasks = [(t, a.seed0 + i, a.scale, tol) for t in a.tipi.split(",") for i in range(a.n)]

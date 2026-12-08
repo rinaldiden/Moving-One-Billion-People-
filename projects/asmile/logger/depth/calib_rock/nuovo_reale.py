@@ -3,7 +3,7 @@
 nuovo_reale.py - PROVA SUL GIRO VERO di logger02 (07/12): solo MISURA + spostamento iniettato sulle immagini vere. Nessun logger toccato.
 
 Parte dalla calib verde di logger02 (file NON modificato) e, sui fotogrammi veri A (sinistra) / B (destra), usa lo STESSO stimatore epipolare
-del set nuovo (nuovo_online.stima_epipolare con soli pitch/roll/ty/tz liberi):
+del set nuovo (nuovo_online.stima_epipolare con soli pitch/roll/ty/tz liberi); il dy DOPO si misura sempre su fotogrammi non usati nella stima (coppie dispari):
   - misura: rotazione residua L-R sul giro vero (la calib verde sul rimontato ha +2,8 px = 0,13 gradi non risolti);
   - iniezione: la camera B viene RIPROIETTATA con una rotazione esatta (raggio -> rotazione -> proiezione con la lente della calib, remap)
     di 0,1 / 0,3 / 0,5 gradi su pitch, roll, yaw; lo stimatore deve ritrovare l'iniezione (pitch/roll) senza conoscerla.
@@ -35,7 +35,7 @@ def rot_maps(K, D, R):
     d'ingresso del raggio R^T r; distorsione con la lente della calib. Esatto (nessuna omografia)."""
     u, v = np.meshgrid(np.arange(W, dtype=np.float64), np.arange(H, dtype=np.float64))
     pts = np.stack([u.ravel(), v.ravel()], 1).reshape(-1, 1, 2)
-    xy = cv2.undistortPoints(pts, K, D, None, np.eye(3), np.eye(3), (cv2.TERM_CRITERIA_COUNT + cv2.TERM_CRITERIA_EPS, 100, 1e-10)).reshape(-1, 2)
+    xy = NO.gate._undist(pts.reshape(-1, 2), K, D, np.eye(3), np.eye(3))      # compatibile cv2 4.13 (undistortPointsIter) e 5.0
     r = np.c_[xy, np.ones(len(xy))] @ R           # R^T r (riga): raggio d'ingresso
     p = cv2.projectPoints(r.reshape(-1, 1, 3), np.zeros(3), np.zeros(3), K, D)[0].reshape(-1, 2)
     return p[:, 0].reshape(H, W).astype(np.float32), p[:, 1].reshape(H, W).astype(np.float32)
@@ -77,21 +77,27 @@ def main():
     liberi = ["wx", "wz", "ty", "tz"]
 
     def misura(frB_):
+        """Stima sui segmenti di ADDESTRAMENTO (coppie pari) e misura il dy sui segmenti TENUTI FUORI (coppie dispari, fotogrammi mai usati nella stima)."""
         segs = segmento(frA, frB_, pairs)
+        tr, te = segs[0::2], segs[1::2]
         rt = NO.Rett(cal)
-        rs = [NO.rett_seg(rt, s, catene=False) for s in segs]
-        th, n = NO.stima_epipolare(cal, rt, rs, segs, liberi)
+        rs = [NO.rett_seg(rt, s, catene=False) for s in tr]
+        th, n = NO.stima_epipolare(cal, rt, rs, tr, liberi)
         cand = NO.cand_da_theta(cal, th)
-        v0 = NO.verifica_zone(cal, segs, 0.712)
-        v1 = NO.verifica_zone(cand, segs, 0.712)
+        v0 = NO.verifica_zone(cal, te, 0.712)
+        v1 = NO.verifica_zone(cand, te, 0.712)
         return dict(wx_deg=float(np.degrees(th["wx"])), wz_deg=float(np.degrees(th["wz"])), ty=float(th["ty"]), tz=float(th["tz"]), n_punti=n,
-                    dy_zona_prima=[None if len(x) < 40 else round(NO.robusto_dy(x), 2) for x in v0["dy"]],
-                    dy_zona_dopo=[None if len(x) < 40 else round(NO.robusto_dy(x), 2) for x in v1["dy"]],
-                    mediana_dy_prima=[None if len(x) < 40 else round(float(np.median(x)), 2) for x in v0["dy"]])
+                    segmenti_addestramento=len(tr), segmenti_tenuti_fuori=len(te),
+                    dy_zona_prima_tenuti_fuori=[None if len(x) < 40 else round(NO.robusto_dy(x), 2) for x in v0["dy"]],
+                    dy_zona_dopo_tenuti_fuori=[None if len(x) < 40 else round(NO.robusto_dy(x), 2) for x in v1["dy"]],
+                    dy_p95_semplice_dopo=[None if len(x) < 40 else round(float(np.percentile(np.abs(x), 95)), 2) for x in v1["dy"]],
+                    dy_p95_semplice_prima=[None if len(x) < 40 else round(float(np.percentile(np.abs(x), 95)), 2) for x in v0["dy"]],
+                    n_coppie_per_zona=[int(len(x)) for x in v1["dy"]])
 
     r0 = misura(frB)
     out["senza_iniezione"] = r0
-    print("calib verde sul giro vero:", {k: v for k, v in r0.items() if k in ("wx_deg", "wz_deg", "n_punti")}, "dy prima", r0["dy_zona_prima"], "dopo", r0["dy_zona_dopo"], flush=True)
+    print("p95 semplice |dy| (stessa definizione del critico) prima", r0["dy_p95_semplice_prima"], "dopo", r0["dy_p95_semplice_dopo"], flush=True)
+    print("calib verde sul giro vero:", {k: v for k, v in r0.items() if k in ("wx_deg", "wz_deg", "n_punti")}, "dy prima", r0["dy_zona_prima_tenuti_fuori"], "dopo (fotogrammi MAI usati)", r0["dy_zona_dopo_tenuti_fuori"], flush=True)
     casi = [("pitch +0.1", (0.1, 0, 0)), ("pitch +0.3", (0.3, 0, 0)), ("pitch -0.5", (-0.5, 0, 0)), ("roll +0.1", (0, 0, 0.1)), ("roll -0.3", (0, 0, -0.3)),
             ("roll +0.5", (0, 0, 0.5)), ("yaw +0.3", (0, 0.3, 0)), ("insieme +0.3/-0.3/+0.3", (0.3, -0.3, 0.3))]
     for nome, rot in casi:
@@ -101,7 +107,7 @@ def main():
         r = misura(frBr)
         r.update(nome=nome, iniettata_deg=rot, delta_wx_deg=r["wx_deg"] - r0["wx_deg"], delta_wz_deg=r["wz_deg"] - r0["wz_deg"])
         out["casi"].append(r)
-        print(nome, "delta wx %.3f wz %.3f" % (r["delta_wx_deg"], r["delta_wz_deg"]), "dy dopo", r["dy_zona_dopo"], flush=True)
+        print(nome, "delta wx %.3f wz %.3f" % (r["delta_wx_deg"], r["delta_wz_deg"]), "dy dopo(tenuti fuori)", r["dy_zona_dopo_tenuti_fuori"], flush=True)
         json.dump(out, open(a.out, "w"), indent=1, default=float)
     json.dump(out, open(a.out, "w"), indent=1, default=float)
 
