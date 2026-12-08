@@ -255,3 +255,27 @@ inversione a 5 iterazioni. Nessuna lente inventata, nessuna soglia toccata.
 **esito.json**: ogni gate ha `classe`: `evidenza` (n_eff >= 30 per scala: il gate poteva fallire, con `ub95_fail_pct`), `senza_potenza`
 (vuoto: non conta; es. B-lenti che accettano 0-1/40, A con pochi candidati), `controllo` (deterministici), `guardia`.
 `riepilogo_potenza` separa i quattro gruppi.
+
+---
+
+## SET NUOVO SENZA SCACCHIERA (08/12/2026) - correzione in corsa (nuovo_acquisisci.py, nuovo_online.py, nuovo_run.py, nuovo_reale.py)
+
+Obiettivo di Daniele: stesso modello/lente/fuoco di logger02 -> niente tabellone per i set nuovi; la depth si verifica e si corregge in corsa dal giro.
+**PRE-REGISTRAZIONE (scritta PRIMA del run di prova, seed 8000+, N=30 per profilo 200 mm e 150 mm, `--solo-turno`):**
+- tolleranza realistica fra unita' (da 4 camere vere #001 L/R + logger02 A/B): f +-0,5%, centro ottico cx +-80 px / cy +-80 px (osservato cx 645-692, cy 368-496), curva di distorsione +-0,004 su r_d
+  (`lens_rel` 0,004: spostamento massimo al bordo mediano 3,4 px contro 3,1 px osservato), rotazione fra le camere +-1 grado, baseline +-2,5 mm, altezza camere +-12%; ruota: bias 0,4% + rumore 0,3%; metro altezza +-7 mm.
+- prova CENTRALE ("turno"): l'unita' ha una calib buona fatta una volta (lente vera riadattata col modello OpenCV); le camere si spostano di 0,1-0,5 gradi su UN asse a caso (pitch/yaw/roll);
+  la correzione in corsa stima pitch, roll, ty, tz dal dy sui punti naturali (tutta l'immagine); scala e yaw NON si stimano dal moto (bias del tracciamento 1-2% = ordine della tolleranza): si VERIFICANO.
+- VERDE solo se: dy robusto < 1,0 px in OGNI zona (9), |scala del moto con la ruota - 1| <= 1,5%, |altezza dal piano / metro - 1| <= 2,0%. Altrimenti si restituisce la calib di partenza (rifiuto sicuro).
+- VERO (giudice, verita' del gemello): per ogni zona (9) p95 assoluto dell'errore % <= 2% a 2-3 m, <= 5% a 5-10 m, <= 10% a 15-20 m, dy p95 < 1 px (punti 3D veri 2-20 m).
+- Gate dichiarati: ZERO falsi VERDE sui negativi (yaw +0,15 e -0,4 gradi, scala +3% e +6% sulla calib di partenza: errori invisibili al dy); resa VERDE >= 55% dei casi con partenza dentro l'uscita; ripristino
+  (consegnata VERO | partenza VERO) >= 85%. Soglie fissate sul set di sviluppo (seed 7000-7011, 24 istanze) e non toccate dopo.
+
+**ESITO del run pre-registrato (esito_nuovo_turno_test.json, N=60, seed 8000-8029, soglie dy 1,0 / ruota 1,5% / altezza 2,0%):** gate MANCATI.
+Partenza dentro l'uscita 40/60; dopo lo spostamento senza correzione 0/60; ripristino (consegnata VERO | partenza VERO) 25/40 = 62% (dichiarato >= 85%); resa 14/40 = 35% (dichiarata >= 55%);
+falsi VERDE strict 5 (tutti con partenza NON dentro l'uscita; 1 relativo alla partenza); negativi in corsa: 1 falso VERDE su 240 (yaw +0,15 gradi).
+Per asse: pitch 14/14 ripristinati, roll 11/12, **yaw 0/14: il dy non vede lo yaw e la correzione in corsa non lo stima (a=0 forzato), ma il controllo ruota+altezza li ha rifiutati TUTTI (14/14 ROSSO)**.
+Causa della resa bassa: il controllo altezza (metro +-1% + piano) con limite 2% rifiuta il 32% dei casi buoni. **POST-HOC (non e' un gate): h 3% da' resa 24/40 (60%)**; richiede un run di conferma
+su seed nuovi (9000+, N=15 per profilo), soglie h 3,0% / ruota 1,5% / dy 1,0 fissate PRIMA di quel run.
+**Set NUOVO da lente tipica + nominale (senza calib precedente), N=20 (esito_nuovo_nominale_N10.json): VERO 0/20 (nominale 0/20), falsi VERDE 3 (7 con 2 marker): NON dimostrato.** Anche con K, R, T VERI e la distorsione tipica
+la peggior zona ha p95 13% mediano a 2-10 m (2/10 dentro il 5%): la differenza di CURVA di distorsione fra unita' (+-0,004, quella osservata fra le 4 camere vere) basta a rompere gli angoli.
