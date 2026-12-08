@@ -31,6 +31,11 @@ SESSIONI = ["session_20261203_114254", "session_20261203_171330", "session_20261
 OUT = os.path.join(HERE, "risultati_asmile_nuovo.json")
 MUSO, ZG, HW = PC.MUSO, PC.ZG, PC.HW
 FASCIA = 1.35                         # oggetti fino a 2 m dal centro del corridoio (varco e margini; avoid ne guarda 0,8)
+# 08/12 (Daniele, correzione 2): sotto D_CONO tutto il cono dell'immagine (FASCIA_CONO = oltre il bordo immagine anche a 5 m: f ~700 px,
+# mezza immagine 576 px -> 4,1 m a 5 m), fra D_CONO e D_SOLO_CORRIDOIO la fascia di 1,35 m, oltre solo il corridoio 1,30 m
+D_CONO, FASCIA_CONO, D_SOLO_CORRIDOIO = 5.0, 6.0, 10.0
+MOBILI = ("persona", "bici", "animale", "veicolo")
+W_IN = 512
 FRENA = ("rallenta", "frena_dolce", "stop_linea", "emergenza")
 PASSO_S = 0.19                        # 5 Hz come a bordo (asmile_v1_ombra.PASSO_S)
 CORREZIONI = json.load(open(os.path.join(HERE, "correzioni_114254.json")))
@@ -80,64 +85,145 @@ class OggettiRicchi:
             self.n_libero = int(smentita.sum())
             ok = ok & ~smentita
         out = []
-        # larghezza dell'oggetto INTERO (06/12, controllo a occhio delle 125 persone/auto tolte: F3 misurava solo il pezzo dentro il
-        # corridoio o a lato, e una persona a cavallo del bordo diventava una striscia "troppo stretta")
+        # 08/12 (Daniele, video v1.1 165941, correzione 2 "allargare la visuale vicino"): quanto guardare ai lati dipende dalla distanza.
+        # Sotto 5 m tutto il cono dell'immagine (chi si muove verso il corridoio va tenuto d'occhio); 5-10 m la fascia di 1,35 m ai lati;
+        # oltre 10 m solo il corridoio 1,30 m. (Valori e verifica: training/virtuale/studia_ingressi.py.)
+        Zd = np.nan_to_num(Z, nan=99.0) - MUSO
+        fz = np.where(Zd < D_CONO, FASCIA_CONO, np.where(Zd <= D_SOLO_CORRIDOIO, FASCIA, 0.0))
+        # 08/12 (correzione 3, identita' stabile): persona/bici/animale/veicolo sono UN gruppo (la segmentazione spezza la stessa persona in
+        # pezzi persona/veicolo/animale); i fermi restano per classe. (correzione 6, distanza per oggetto): ogni macchia si divide nei suoi
+        # GRUPPI DI PROFONDITA' (salto > 0,6 m + 12% della distanza): una persona davanti a un'auto non prende piu' la distanza dell'auto ne'
+        # viceversa; le celle di bordo che la stereo "allarga" dal vicino (gruppo piccolo, < 25% delle celle e tutto sul bordo) si scartano.
+        mob_k = [o.nomi.index(q) for q in MOBILI]
+        gruppi = [("mob", np.isin(cel, mob_k))] + [(k, cel == k) for k in o.contano if k not in mob_k]
         tutto = {}
-        for k in o.contano:
-            m = (ok & (dx <= HW + FASCIA) & (cel == k)).astype(np.uint8)
+        for g, mg in gruppi:
+            m = (ok & (dx <= HW + fz) & mg).astype(np.uint8)
             if m.sum() >= 2:
                 n_, lab_ = cv2.connectedComponents(m, connectivity=8)
-                tutto[k] = lab_
-        for zona, mz in (("dentro", ok & (dx <= HW)), ("lato", ok & (dx > HW) & (dx <= HW + FASCIA))):
-            for k in o.contano:
-                m = (mz & (cel == k)).astype(np.uint8)
+                tutto[g] = lab_
+        croce = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], np.uint8)
+        self.n_bordo = self.n_divisi = self.n_fusi = 0
+        for zona, mz in (("dentro", ok & (dx <= HW)), ("lato", ok & (dx > HW) & (dx <= HW + fz))):
+            for g, mg in gruppi:
+                m = (mz & mg).astype(np.uint8)
                 if m.sum() < 2:
                     continue
                 n, lab = cv2.connectedComponents(m, connectivity=8)
                 for j in range(1, n):
-                    mk = lab == j
-                    if mk.sum() < 2:
+                    mc = lab == j
+                    if mc.sum() < 2:
                         continue
-                    rr, cc = np.nonzero(mk)
-                    zz, xx, hh = Z[mk], X[mk], h[mk]
-                    z20, z50 = np.percentile(zz, [20, 50])
-                    xr = xx - cor(np.clip(zz, MUSO, 15.0))
-                    macro = o.nomi[k]; fr_strut = strut[mk].mean()
-                    vals, cnt = np.unique(fine[mk], return_counts=True); fn = self.nome.get(int(vals[np.argmax(cnt)]), macro)
-                    cat = {"persona": "vulnerabile", "bici": "vulnerabile", "animale": "vulnerabile", "veicolo": "veicolo", "vetro": "vetro"}.get(macro)
-                    if cat is None:
-                        cat = "struttura" if fr_strut >= 0.5 else "statico"
-                    classe = {"vulnerabile": macro, "veicolo": "veicolo"}.get(cat, fn)
-                    # occlusione: per ogni colonna, la prima cella di STRADA sotto l'oggetto (entro 3 righe): la sua distanza sul piano
-                    # strada non puo' essere molto piu' lunga della distanza STEREO dell'oggetto (l'oggetto la coprirebbe)
-                    imp = tot = imp80 = 0
-                    z80 = float(np.percentile(zz, 80))
-                    for c in np.unique(cc):
-                        rb = rr[cc == c].max()
-                        for r in range(rb + 1, min(rb + 4, o.hc)):
-                            if suolo[r, c]:
-                                zg = self.zrow_cell[r]
-                                if np.isfinite(zg):
-                                    tot += 1; imp += z50 < (zg - 0.5) / 1.6; imp80 += z80 < (zg - 0.5) / 1.6
-                                break
-                    dil = cv2.dilate(mk.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
-                    ring = dil & ~mk
-                    largo = (cc.max() - cc.min() + 1) * 8 / o.sc * z50 / o.f
-                    lt = largo
-                    if k in tutto:
-                        ids_ = np.unique(tutto[k][mk]); ids_ = ids_[ids_ > 0]
-                        if len(ids_):
-                            _, cc2 = np.nonzero(np.isin(tutto[k], ids_))
-                            lt = max(largo, (cc2.max() - cc2.min() + 1) * 8 / o.sc * z50 / o.f)
-                    out.append(dict(z=round(float(z20), 2), d=round(float(z20 - MUSO), 2), x=round(float(np.median(xx)), 2),
-                                    xr0=round(float(np.percentile(xr, 5)), 2), xr1=round(float(np.percentile(xr, 95)), 2),
-                                    x0c=round(float(np.percentile(xx, 5)), 2), x1c=round(float(np.percentile(xx, 95)), 2),
-                                    h_top=round(float(hh.max()), 2), alto_fis=round(float(hh.max() - hh.min()) + 0.05, 2),
-                                    largo_fis=round(float(largo), 2), largo_tot=round(float(lt), 2), d50=round(float(z50 - MUSO), 2),
-                                    occl80_ok=not (tot >= 1 and imp80 / tot >= 0.5), tocca_fondo=bool(rr.max() >= o.hc - 1), celle=int(mk.sum()),
-                                    occlusione_ok=not (tot >= 1 and imp / tot >= 0.5), frac_muro=round(float(strut[ring].mean()) if ring.any() else 0.0, 2),
-                                    classe=classe, cat=cat, zona=zona, fonte="sfondo" if fr_strut >= 0.5 else "piccolino"))
+                    for mk in self._gruppi_profondita(mc, Z, croce):
+                        if g != "mob":
+                            out.append(self._blob(mk, g, zona, Z, X, h, cor, strut, suolo, fine, tutto.get(g)))
+                            continue
+                        # classe del pezzo mobile (stesso gruppo di profondita'): voto delle celle; vulnerabili >= 30% -> tutto vulnerabile
+                        # (prudenza: alla stessa distanza, attaccato a una persona, il pezzo "veicolo" e' quasi sempre la persona stessa o la
+                        # stereo che la allarga: 165941 02:43.3 'veicolo 6,5 m' accanto alle persone sulle strisce)
+                        cnt = {k: int((mk & (cel == k)).sum()) for k in mob_k}
+                        nt = sum(cnt.values()); kv = max(mob_k[:3], key=lambda k: cnt[k]); vul = sum(cnt[k] for k in mob_k[:3])
+                        kveic = mob_k[3]
+                        kk = kv if vul >= 0.3 * nt else kveic
+                        if len([k for k in mob_k if cnt[k]]) > 1:
+                            self.n_fusi += 1
+                        out.append(self._blob(mk, kk, zona, Z, X, h, cor, strut, suolo, fine, tutto.get(g)))
         out.sort(key=lambda b: b["d"])
+        return out
+
+    def _gruppi_profondita(self, mc, Z, croce):
+        """08/12 (correzione 6): divide una macchia (celle) nei gruppi di profondita'. -> lista di maschere."""
+        zz = np.sort(Z[mc]); tagli = [zz[0]]
+        for a_, b_ in zip(zz[:-1], zz[1:]):
+            if b_ - a_ > 0.6 + 0.12 * a_:
+                tagli.append(b_)
+        if len(tagli) == 1:
+            return [mc]
+        bordi = list(tagli) + [np.inf]; out = []; tot = mc.sum()
+        inter = (self.cv2.erode(mc.astype(np.uint8), croce) > 0)
+        for z0, z1 in zip(bordi[:-1], bordi[1:]):
+            mk = mc & (Z >= z0) & (Z < z1)
+            nk = int(mk.sum())
+            if nk < 2:
+                continue
+            if nk < 0.25 * tot and not (mk & inter).any():
+                self.n_bordo += 1; continue                 # celle di bordo "allargate" dalla stereo da un oggetto vicino
+            out.append(mk)
+        if not out:
+            out = [mc]
+        else:
+            self.n_divisi += len(out) > 1
+        return out
+
+    def _blob(self, mk, k, zona, Z, X, h, cor, strut, suolo, fine, lab_tutto):
+        cv2, o = self.cv2, self.o
+        rr, cc = np.nonzero(mk)
+        zz, xx, hh = Z[mk], X[mk], h[mk]
+        # distanza: 20mo percentile delle celle INTERNE (se ce ne sono >= 3): il bordo della macchia prende la distanza di cio' che sta
+        # davanti/dietro (08/12, correzione 6)
+        mi = (cv2.erode(mk.astype(np.uint8), np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], np.uint8)) > 0) & mk
+        zd = Z[mi] if mi.sum() >= 3 else zz
+        z20 = float(np.percentile(zd, 20)); z50 = float(np.percentile(zz, 50))
+        xr = xx - cor(np.clip(zz, MUSO, 15.0))
+        macro = o.nomi[k]; fr_strut = strut[mk].mean()
+        vals, cnt = np.unique(fine[mk], return_counts=True); fn = self.nome.get(int(vals[np.argmax(cnt)]), macro)
+        cat = {"persona": "vulnerabile", "bici": "vulnerabile", "animale": "vulnerabile", "veicolo": "veicolo", "vetro": "vetro"}.get(macro)
+        if cat is None:
+            cat = "struttura" if fr_strut >= 0.5 else "statico"
+        classe = {"vulnerabile": macro, "veicolo": "veicolo"}.get(cat, fn)
+        # occlusione: per ogni colonna, la prima cella di STRADA sotto l'oggetto (entro 3 righe): la sua distanza sul piano
+        # strada non puo' essere molto piu' lunga della distanza STEREO dell'oggetto (l'oggetto la coprirebbe)
+        imp = tot = imp80 = 0
+        z80 = float(np.percentile(zz, 80))
+        for c in np.unique(cc):
+            rb = rr[cc == c].max()
+            for r in range(rb + 1, min(rb + 4, o.hc)):
+                if suolo[r, c]:
+                    zg = self.zrow_cell[r]
+                    if np.isfinite(zg):
+                        tot += 1; imp += z50 < (zg - 0.5) / 1.6; imp80 += z80 < (zg - 0.5) / 1.6
+                    break
+        dil = cv2.dilate(mk.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        ring = dil & ~mk
+        largo = (cc.max() - cc.min() + 1) * 8 / o.sc * z50 / o.f
+        lt = largo
+        if lab_tutto is not None:
+            ids_ = np.unique(lab_tutto[mk]); ids_ = ids_[ids_ > 0]
+            if len(ids_):
+                _, cc2 = np.nonzero(np.isin(lab_tutto, ids_))
+                lt = max(largo, (cc2.max() - cc2.min() + 1) * 8 / o.sc * z50 / o.f)
+        return dict(z=round(z20, 2), d=round(z20 - MUSO, 2), x=round(float(np.median(xx)), 2),
+                    xr0=round(float(np.percentile(xr, 5)), 2), xr1=round(float(np.percentile(xr, 95)), 2),
+                    x0c=round(float(np.percentile(xx, 5)), 2), x1c=round(float(np.percentile(xx, 95)), 2),
+                    h_top=round(float(hh.max()), 2), alto_fis=round(float(hh.max() - hh.min()) + 0.05, 2),
+                    largo_fis=round(float(largo), 2), largo_tot=round(float(lt), 2), d50=round(float(z50 - MUSO), 2),
+                    occl80_ok=not (tot >= 1 and imp80 / tot >= 0.5), tocca_fondo=bool(rr.max() >= o.hc - 1), celle=int(mk.sum()),
+                    occlusione_ok=not (tot >= 1 and imp / tot >= 0.5), frac_muro=round(float(strut[ring].mean()) if ring.any() else 0.0, 2),
+                    classe=classe, cat=cat, zona=zona, fonte="sfondo" if fr_strut >= 0.5 else "piccolino")
+
+    def veicoli_lontani(self, classi, Z, xcor, z0=15.0, z1=30.0, lat=1.0):
+        """08/12 (Daniele #7, 165941 02:38.3 f2374: auto che entra nella via stretta davanti, a 20-27 m): veicoli OLTRE la portata degli
+        oggetti (15 m) fino a 30 m, solo davanti (corridoio + 1 m per lato; oltre 10 m conta solo il corridoio), per vedere chi viene
+        contro in tempo (a 12 km/h contro un'auto a 18 km/h ci si avvicina di 8 m/s). Distanza stereo per cella (a 25 m +-1 m)."""
+        cv2, o = self.cv2, self.o
+        cel = o.celle(classi)
+        X = (o.u[None, :] - o.cx) * Z / o.f
+        h = o.h_cam - Z * np.tan(o.ang)[:, None]
+        kv = o.nomi.index("veicolo")
+        ok = (cel == kv) & np.isfinite(Z) & (Z > z0) & (Z <= z1) & (h >= 0.10) & (h <= 2.5)
+        if ok.sum() < 3:
+            return []
+        dx = np.abs(X - np.interp(np.clip(np.nan_to_num(Z, nan=1.0), ZG[0], ZG[-1]), ZG, xcor))
+        m = (ok & (dx <= HW + lat)).astype(np.uint8)
+        n, lab = cv2.connectedComponents(m, connectivity=8)
+        out = []
+        for j in range(1, n):
+            mk = lab == j
+            if mk.sum() < 3:
+                continue
+            zz, xx = Z[mk], X[mk]
+            out.append(dict(z=round(float(np.percentile(zz, 20)), 2), d=round(float(np.percentile(zz, 20)) - MUSO, 2), x=round(float(np.median(xx)), 2),
+                            classe="veicolo", cat="veicolo", zona="lontano", celle=int(mk.sum())))
         return out
 
     def riga_trasversale(self, classi, Z, xcor):
@@ -255,6 +341,57 @@ def incrocio(R, classi, d_cam, xcor):
     return (ol[0] - pr[0] >= 1.5 or ol[1] - pr[1] >= 1.5), dict(prima=pr, oltre=ol)
 
 
+def strada_lati(R, classi, xcor, fasce=((1.5, 3.0), (3.0, 5.0), (5.0, 8.0))):
+    """08/12 (Daniele #5, f2266: "se sterzi devi sterzare a DX verso la strada, non a SX verso il muretto"): per fasce di distanza sul
+    piano strada, fin dove la STRADA (strada + segni a terra) continua a sinistra e a destra del centro del corridoio, partendo dalla
+    colonna del centro e senza buchi. -> [(z centro fascia, sx m, dx m)] (fascia senza strada al centro: non c'e')."""
+    o = R.o; c2 = classi[::2, ::2]
+    rows = np.arange(c2.shape[0]) * 2 + 1; zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+    u = o.x0 + (np.arange(c2.shape[1]) * 2 + 1) / o.sc
+    # la strada vista a pezzi (porfido, ombre, tombini, segni a terra con classi diverse) non e' un bordo: si chiudono i buchi
+    # orizzontali fino a 9 px (144x256: ~0,4 m a 5 m) e per ogni fascia si prende il 75mo percentile (la riga piu' "aperta" vince
+    # sulle righe tagliate da una macchia)
+    import cv2
+    strada = cv2.morphologyEx(np.isin(c2, R.id_strada).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((1, 9), np.uint8)) > 0
+    out = []
+    for z0, z1 in fasce:
+        sx, dx = [], []
+        for r in np.nonzero(np.isfinite(zr) & (zr >= z0) & (zr <= z1))[0]:
+            X = (u - o.cx) * zr[r] / o.f; xp = float(np.interp(np.clip(zr[r], ZG[0], ZG[-1]), ZG, xcor))
+            m = strada[r]; j = int(np.argmin(np.abs(X - xp)))
+            if not m[j]:
+                continue
+            a_ = j
+            while a_ > 0 and m[a_ - 1]:
+                a_ -= 1
+            b_ = j
+            while b_ < len(m) - 1 and m[b_ + 1]:
+                b_ += 1
+            sx.append(xp - X[a_]); dx.append(X[b_] - xp)
+        if len(sx) >= 2:
+            out.append((round(0.5 * (z0 + z1), 2), round(float(np.percentile(sx, 75)), 2), round(float(np.percentile(dx, 75)), 2)))
+    return out
+
+
+def strisce_davanti(R, classi, xcor, lat=1.5, min_px=30):
+    """08/12 (Daniele #6, 165941 02:43.3 f2450: persone sulle strisce, Daniele frena): STRISCE PEDONALI davanti (classe 'strisce' nel
+    corridoio + 1,5 m per lato, sul piano strada): -> dict(d (bordo vicino, m dal muso), d_lontano) o None."""
+    o = R.o; c2 = classi[::2, ::2]
+    rows = np.arange(c2.shape[0]) * 2 + 1; zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+    u = o.x0 + (np.arange(c2.shape[1]) * 2 + 1) / o.sc
+    m = c2 == R.id["strisce"]
+    rr = np.nonzero(m.any(1) & np.isfinite(zr) & (zr <= 20.0))[0]
+    zs, n = [], 0
+    for r in rr:
+        X = (u - o.cx) * zr[r] / o.f; xp = float(np.interp(np.clip(zr[r], ZG[0], ZG[-1]), ZG, xcor))
+        k = int((m[r] & (np.abs(X - xp) <= HW + lat)).sum())
+        if k >= 3:
+            zs.append(zr[r]); n += k
+    if n < min_px or len(zs) < 3:
+        return None
+    return dict(d=round(float(min(zs)) - MUSO, 2), d_lontano=round(float(max(zs)) - MUSO, 2))
+
+
 def fondo(R, classi, xcor):
     """06/12 (#23): su cosa si va? classe a terra dentro il corridoio a 1,5-5 m: 'marciapiede' se il marciapiede e' piu' della meta'
     di (strada + marciapiede), altrimenti 'strada' (la pista ciclabile la segmentazione non la ha: vale strada, la scelta prudente)."""
@@ -330,7 +467,7 @@ class CatenaV1:
         self.T = TA.Tracce(); self.ser, self.viste = [], []
         self.linee, self.fermo_da, self.ignora_fino, self.mem, self.kst, self.frena_per, self.n_centro = [], None, -1.0, None, [], set(), {}
         self.odo, self.t_cart, self.storia, self.conta_linee, self.varchi, self.frenando = 0.0, -99.0, [], dict(strisce=0, senza_incrocio=0, mai_vista_lontano=0), [], False
-        self.lontane = []; self.c6_t = {}
+        self.lontane = []; self.c6_t = {}; self.t_riga = -99.0; self.TL = TA.Tracce(); self.v3_prima = set()     # 08/12 #7: tracce dei veicoli lontani (15-30 m)
         self.us = []; self.conta = dict(blob=0, vicini_dentro=0, vicini_tenuti=0, scarti={}, salti=0)
         self.prec_deg = None; self.t_prec = None
 
@@ -338,6 +475,10 @@ class CatenaV1:
         ferma_vista = ferma if ferma_vista is None else ferma_vista
         bl = self.R.misura(classi, Z, xc)
         self.T.aggiorna(t, v, bl, MUSO, imbardata_dps)
+        vl = self.R.veicoli_lontani(classi, Z, xc)
+        self.TL.aggiorna(t, v, vl, MUSO, imbardata_dps)
+        for b in vl:
+            b["xc"] = float(np.interp(b["z"], ZG, xc))
         # linea di stop: classi stop + riga trasversale; vista in 2 degli ultimi 3
         s1 = stop_classi(self.R, classi, Z, xc); s2 = self.R.riga_trasversale(classi, Z, xc)
         # 06/12 PLAUSIBILITA' della linea (Daniele: linea larga, di traverso alla via, a un incrocio e/o col cartello/scritta STOP;
@@ -345,20 +486,28 @@ class CatenaV1:
         # se non e' una striscia pedonale E (la strada si apre oltre la linea = incrocio, o un cartello STOP visto negli ultimi 3 s)
         dt_ = 0.2 if self.t_prec is None else t - self.t_prec
         self.odo += v * dt_
-        if cartello_stop_visto(self.R, classi):
+        if cartello_stop_visto(self.R, classi) and (s1 is None or s1.get("da") != "cartello"
+                                                    or incrocio(self.R, classi, s1["d"] + MUSO, xc)[0]):
             self.t_cart = t
         acc = []
         for q in (s1, s2):
-            if q is None:
+            if q is None or q.get("da") == "cartello":
                 continue
-            if q.get("da") == "cartello":
-                acc.append(q); continue
             dc = q["d"] + MUSO
             if strisce_pedonali(self.R, classi, dc, xc):
                 self.conta_linee["strisce"] += 1; continue
+            self.t_riga = t                                   # una riga/linea vista (non strisce): conferma un cartello per 3 s
             if not (incrocio(self.R, classi, dc, xc)[0] or t - self.t_cart <= 3.0):
                 self.conta_linee["senza_incrocio"] += 1; continue
             acc.append(q)
+        # 08/12 (Daniele #4, 165941 02:29.7 f2246: "cartello di senso unico letto come STOP"): la forma non basta a distinguerli a 10-15 m
+        # (riempimento 0,4-0,85 sia per gli stop veri sia per i falsi, 7 giri); un CARTELLO vale come stop solo se alla sua distanza c'e'
+        # un INCROCIO (la strada si apre di lato) o se negli ultimi 3 s si e' vista una linea/riga trasversale
+        if s1 is not None and s1.get("da") == "cartello":
+            if incrocio(self.R, classi, s1["d"] + MUSO, xc)[0] or t - self.t_riga <= 3.0:
+                acc.append(s1)
+            else:
+                self.conta_linee["cartello_senza_incrocio"] = self.conta_linee.get("cartello_senza_incrocio", 0) + 1
         sl = min(acc, key=lambda q: q["d"], default=None)
         self.storia = (self.storia + [(self.odo + sl["d"]) if sl else None])[-5:]
         # conferma: >= 3 degli ultimi 5 fotogrammi con la linea FERMA nel mondo (odometro + distanza) entro max(1 m, 15% d)
@@ -412,7 +561,8 @@ class CatenaV1:
         st = dict(v=v, k=s_row[0], dk=s_row[1], dsterzo_dps=dsdt, oggetti=ogg, linea_stop=L, varco=None, margini=(None, None), fondo=fondo(self.R, classi, xc),
                   c6_n={i: sum(1 for x in tt if t - x <= RA.P["C6_RICORDA_S"]) for i, tt in self.c6_t.items()},
                   k_recente=max(kk for _, kk in self.kst), a_mis=max(-acc_mis, 0.0), frena_per=self.frena_per, frenando=self.frenando,
-                  ferma=bool(ferma))
+                  ferma=bool(ferma), strada=strada_lati(self.R, classi, xc), lontani=vl, v3_prima=self.v3_prima,
+                  strisce=self.strisce_mem(t, v, strisce_davanti(self.R, classi, xc)), cieca=self.zona_cieca(t, classi, Z, xc))
         # varco e margini dagli oggetti TENUTI (filtri F*) e non a terra
         ten = [b for b in ogg if RA.filtra(b, st)[0]]
         sx, dx, dsx, ddx, csx, cdx = -2.0, 2.0, None, None, None, None
@@ -442,6 +592,7 @@ class CatenaV1:
         st["varco"] = W; st["margini"] = (msx, mdx)
         t0c = time.perf_counter(); dec = RA.decidi(st); self.us.append((time.perf_counter() - t0c) * 1e6)
         self.frenando = dec["azione"] in FRENA
+        self.v3_prima = dec.get("v3_ids", set())
         self.frena_per = {dec['oid']} if dec['regola'] in ('P1', 'P2') else set()     # isteresi: si continua a frenare per lo stesso oggetto finche' e' dentro
         # conteggi per il punto C
         self.conta["blob"] += len(bl)
@@ -464,13 +615,79 @@ class CatenaV1:
         self.conta["c6_occhio"] = self.conta.get("c6_occhio", 0) + len(occ); self.conta["c6_entra"] = self.conta.get("c6_entra", 0) + sum(q["entra"] for q in occ.values())
         self.viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "vp_sig", "vx", "vx_p", "vx_psig", "vx0", "sx0", "vx1", "sx1", "eta_s", "da_lato", "largo_fis", "largo_tot", "d50", "occl80_ok", "tocca_fondo", "occlusione_ok")},
                            tenuto=RA.filtra(b, st)[0], perche=RA.filtra(b, st)[1], occhio=occ.get(b["id"])) for b in bl[:14]] +
+                     [dict(lontano=True, d=b["d"], x=b["x"], id=b["id"], n=b["n"], vp=b["vp"], eta_s=b["eta_s"]) for b in vl[:3]] +
                      ([dict(stop=True, d=L["d"], viste=L["viste"], da=L["da"])] if L else []) +
                      ([dict(varco=True, **W)] if W else []) + [dict(fondo=st["fondo"])])
         self.t_prec = t
         return dec
 
+    def zona_cieca(self, t, classi, Z, xc):
+        """08/12 (Daniele C, 171444 00:35.6 f535: persona vicina a sinistra che entra, Daniele si ferma, v1.1 NIENTE). Le prime ~14
+        colonne di celle a SINISTRA (e a volte a destra) non hanno stereo: le vede una camera sola. Li' NON si stima la distanza (regola
+        DUE CAMERE SEMPRE): si dice solo "persona/bici VICINA" quando la sua macchia e' grande (>= 2000 px a 288x512) e arriva in basso
+        (riga >= 230: piedi entro pochi metri), e si misura in PIXEL quanto il suo bordo interno va verso il centro (px/s, ultimi 1,5 s).
+        -> lista dict(lato, bordo_px, banda_px, v_px, eta_s, nel_corridoio)"""
+        R = self.R; o = R.o
+        mac = o.lut[classi]; vul = np.isin(mac, [o.nomi.index(q) for q in ("persona", "bici", "animale")]).astype(np.uint8)
+        nanc = np.all(~np.isfinite(Z), axis=0)
+        bande = {}
+        if nanc[0]:
+            bande["sx"] = int(np.argmin(nanc)) * 8
+        if nanc[-1]:
+            bande["dx"] = W_IN - int(np.argmin(nanc[::-1])) * 8
+        out = []
+        st_ = getattr(self, "_cieca", {})
+        if bande:
+            n, lab, stt, _ = self.R.cv2.connectedComponentsWithStats(vul, connectivity=8)
+            # colonna (512 px) del bordo del corridoio a 2,5 m: oltre quella il bordo della persona e' "dentro il corridoio vicino"
+            zc = MUSO + 2.5; xp = float(np.interp(zc, ZG, xc))
+            col = lambda X: (o.cx + o.f * X / zc - o.x0) * o.sc
+            for lato, b in bande.items():
+                best = None
+                for k in range(1, n):
+                    x0, y0, w, h, a = stt[k]
+                    if a < 2000 or y0 + h < 230:
+                        continue
+                    if (lato == "sx" and x0 < b) or (lato == "dx" and x0 + w > b):
+                        if best is None or a > best[4]:
+                            best = (x0, y0, w, h, a)
+                if best is None:
+                    continue
+                bordo = best[0] + best[2] if lato == "sx" else best[0]
+                h_ = [q for q in st_.get(lato, []) if t - q[0] <= 1.5] + [(t, bordo)]
+                st_[lato] = h_
+                v_px = 0.0
+                if len(h_) >= 3 and h_[-1][0] - h_[0][0] >= 0.4:
+                    tt = np.array([q[0] for q in h_]); xx = np.array([q[1] for q in h_], float)
+                    v_px = float(np.polyfit(tt - tt[0], xx, 1)[0]) * (1 if lato == "sx" else -1)
+                ced = col(xp - HW) if lato == "sx" else col(xp + HW)
+                out.append(dict(lato=lato, bordo_px=int(bordo), banda_px=int(b), v_px=round(v_px, 1), eta_s=round(h_[-1][0] - h_[0][0], 2),
+                                nel_corridoio=bool(bordo >= ced) if lato == "sx" else bool(bordo <= ced)))
+        for lato in list(st_):
+            if not any(q["lato"] == lato for q in out):
+                st_[lato] = [q for q in st_[lato] if t - q[0] <= 0.6]
+        self._cieca = st_
+        return out
+
+    def strisce_mem(self, t, v, sp):
+        """strisce viste -> memoria; non viste (le persone sopra le coprono) -> portate avanti con l'odometro per 3 s (08/12 #6)."""
+        m = getattr(self, "_strisce", None)
+        if sp is not None:
+            self._strisce = dict(sp, t=t)
+            return sp
+        if m is None or t - m["t"] > 3.0:
+            self._strisce = None
+            return None
+        dt = 0.2 if self.t_prec is None else t - self.t_prec
+        m["d"] -= v * dt; m["d_lontano"] -= v * dt
+        if m["d_lontano"] < -1.0:
+            self._strisce = None
+            return None
+        return dict(d=round(m["d"], 2), d_lontano=round(m["d_lontano"], 2), memoria=True)
+
     def chiudi(self):
         self.conta["salti"] = self.T.salti; self.conta["linee_scartate"] = self.conta_linee
+        self.conta["classe_cambi_misurati"] = self.T.cambi_grezzi; self.conta["classe_cambi_tenuti"] = self.T.cambi_tenuti
         return self.conta
 
 
