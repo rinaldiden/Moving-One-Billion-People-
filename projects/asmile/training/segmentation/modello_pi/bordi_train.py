@@ -19,6 +19,14 @@ Varianti (una alla volta):
   --kd w            distillazione da c1 (congelata) LONTANO dai bordi (oltre --kd-banda px): tiene fermo l'interno, lascia
                     imparare il bordo (protegge il cancello)
   --maestro-hr w    distillazione ai BORDI dalla stessa c1 con ingresso 1152x648 (solo Mac), probabilita' ridotte a 512 per area
+08/12 (Daniele: VIA alla copia con una testa piu' fine ai bordi, ~+10% di calcolo sul Pi):
+  --rete ddrnet23slim_r2   rete con la seconda rifinitura a 1/2 (reti.py: ramo dall'immagine 1->16->16 + conv1x1, ultima a ZERO):
+                    si caricano i pesi di c1 (r4) e al primo passo la rete e' IDENTICA a c1
+  --lr-nuova m      lr x m per i pezzi nuovi (r2_feat, r2_out), che partono da zero
+  --loss-hr w       perdita sui BORDI a 1152x648: per i fotogrammi con l'etichetta SAM 3 piena (fessure chiuse, classi allineate
+                    al 512 in uso), fino a 4000 punti entro 4 px da un cambio di classe + 1000 a caso; i logit a 512x288 si leggono
+                    nei punti 1152 con grid_sample bilineare (= stesso ricampionamento dell'uscita). logger02 (932x524) portato a 1152x648.
+  --extra f.jsonl   fotogrammi in piu' (correzioni di Daniele sui video, bordi_extra_0812.py) con la loro radice, peso --peso-extra
 Uso: PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.4 nice -n 10 ~/.asmile_depth_venv/bin/python bordi_train.py --tag k0_controllo [--soft] ...
 """
 import argparse, json, math, os, random, sys, time
@@ -66,21 +74,45 @@ def morbida(lab_hr, k=3):
     return idx, val
 
 
+NPT_B, NPT_R = 4000, 1000      # punti per la perdita a 1152x648: vicino ai bordi + a caso
+
+
+def punti_hr(lh):
+    """punti (x, y normalizzati -1..1 come grid_sample align_corners=False) e classi vere sull'etichetta 1152x648 (255 = niente)."""
+    v = lh != 255
+    b = BM.cambio_classe(np.where(v, lh, 255)) & v
+    b = (cv2.dilate(b.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0) & v
+    yb, xb = np.nonzero(b); yv, xv = np.nonzero(v)
+    pts = np.full((NPT_B + NPT_R, 2), 0, np.float32); tg = np.full(NPT_B + NPT_R, -1, np.int64)
+    k = 0
+    for ys, xs, n in ((yb, xb, NPT_B), (yv, xv, NPT_R)):
+        if len(ys):
+            sel = np.random.randint(0, len(ys), min(n, len(ys)))
+            m = len(sel)
+            pts[k:k + m, 0] = (xs[sel] + 0.5) / WH * 2 - 1; pts[k:k + m, 1] = (ys[sel] + 0.5) / HH * 2 - 1
+            tg[k:k + m] = lh[ys[sel], xs[sel]]; k += m
+        k = NPT_B if n == NPT_B else k
+    return pts, tg
+
+
 class BDS(Dataset):
-    def __init__(self, rows, hrmap, soft, hr_img, riempi=0):
-        self.rows, self.hrmap, self.soft, self.hr_img, self.riempi = rows, hrmap, soft, hr_img, riempi
+    def __init__(self, rows, hrmap, soft, hr_img, riempi=0, loss_hr=False):
+        self.rows, self.hrmap, self.soft, self.hr_img, self.riempi, self.loss_hr = rows, hrmap, soft, hr_img, riempi, loss_hr
 
     def __len__(self):
         return len(self.rows)
 
     def __getitem__(self, i):
         r = self.rows[i]
-        img = cv2.imread(os.path.join(D4, r["file"]), 0)
-        lab = metriche.leggi_lab(D4, r)
-        hp = self.hrmap.get(r["file"]) if (self.soft or self.hr_img) else None
+        RD = r.get("_root", D4)
+        img = cv2.imread(os.path.join(RD, r["file"]), 0)
+        lab = metriche.leggi_lab(RD, r)
+        hp = self.hrmap.get(r["file"]) if (self.soft or self.hr_img or self.loss_hr) else None
         lh = None
         if hp:
             lh = cv2.imread(hp, 0)
+            if lh is not None and lh.shape != (HH, WH):          # logger02: ritaglio 932x524 (stesso 16:9) -> 1152x648
+                lh = cv2.resize(lh, (WH, HH), interpolation=cv2.INTER_NEAREST)
             lh = BM.allinea(lh, lab) if lh is not None else None
             if lh is not None and self.riempi:
                 lh = BM.riempi(lh, BM.RIM)[0]
@@ -88,7 +120,7 @@ class BDS(Dataset):
             lab = BM.riempi(lab, self.riempi)[0]
         gi = None
         if self.hr_img:
-            gi = cv2.imread(os.path.join(D4, "hr", r["file"].split(os.sep, 1)[1])[:-4] + ".jpg", 0)
+            gi = cv2.imread(os.path.join(RD, "hr", r["file"].split(os.sep, 1)[1])[:-4] + ".jpg", 0)
         # augment di train.py, stessa trasformazione a 512 e a 1152
         s = random.uniform(0.75, 1.5); a = random.uniform(-5, 5)
         M = cv2.getRotationMatrix2D((W / 2, H / 2), a, s)
@@ -129,6 +161,12 @@ class BDS(Dataset):
             else:
                 si = np.zeros((3, H, W), np.uint8); sv = np.zeros((3, H, W), np.float16)
             out["si"] = torch.from_numpy(si.astype(np.int64)); out["sv"] = torch.from_numpy(sv.astype(np.float32))
+        if self.loss_hr:
+            if lh is not None:
+                pts, tg = punti_hr(lh)
+            else:
+                pts = np.zeros((NPT_B + NPT_R, 2), np.float32); tg = np.full(NPT_B + NPT_R, -1, np.int64)
+            out["pts"] = torch.from_numpy(pts); out["ptg"] = torch.from_numpy(tg)
         if self.hr_img:
             out["xh"] = torch.from_numpy(((foto(gi) * 255) if gi is not None else np.zeros((HH, WH), np.float32)).astype(np.float32))[None]
         return out
@@ -166,6 +204,9 @@ def main():
     ap.add_argument("--da", default="", help="partenza (default c1 in uso); es. una copia gia' allenata")
     ap.add_argument("--solo-hr", action="store_true", help="allena solo sui fotogrammi con l'etichetta SAM 3 a 1152x648")
     ap.add_argument("--maestro-hr", type=float, default=0.0); ap.add_argument("--seme", type=int, default=0)
+    ap.add_argument("--rete", default="", help="es. ddrnet23slim_r2: rete diversa da c1, pesi comuni da c1 (08/12)")
+    ap.add_argument("--lr-nuova", type=float, default=1.0); ap.add_argument("--loss-hr", type=float, default=0.0)
+    ap.add_argument("--extra", default=""); ap.add_argument("--peso-extra", type=float, default=6.0)
     ap.add_argument("--workers", type=int, default=5); ap.add_argument("--device", default="mps"); ap.add_argument("--no-test", action="store_true")
     a = ap.parse_args()
     torch.manual_seed(a.seme); random.seed(a.seme); np.random.seed(a.seme)
@@ -176,6 +217,14 @@ def main():
     esc = set(sp.get("escluse", [])) | {"session_20261203_114254"}
     tr = [r for r in rows if r["sessione"] not in sp["prova"] and r["sessione"] not in sp["val"] and r["sessione"] not in esc]
     hrmap = mappa_hr()
+    n_extra = 0
+    if a.extra:                                       # correzioni di Daniele (08/12): fotogrammi con radice propria
+        for l in open(a.extra):
+            r = json.loads(l)
+            if os.path.exists(os.path.join(r["_root"], "lab", r["file"].split(os.sep, 1)[1])):
+                r["_extra"] = True; tr.append(r); n_extra += 1
+                if r.get("lab_hr"):
+                    hrmap[r["file"]] = r["lab_hr"]
     if a.solo_hr:                                     # distillazione pura: solo i fotogrammi con l'etichetta SAM 3 a 1152x648
         tr = [r for r in tr if r["file"] in hrmap]
     # campionamento come c1 (rare, linea di stop, sovra_classi di c1) + fotogrammi con etichetta hr x2 (uguale per tutte le varianti)
@@ -185,7 +234,8 @@ def main():
     for kv in C1_SOVRA.split(";"):
         k, v = kv.rsplit("=", 1); extra[[c["id"] for c in CL if c["chiave"] == k][0]] = float(v)
     w = np.array([(1.0 + 2.0 * sum(1 for k in r["pixel"] if int(k) in rare) + (6.0 if str(stop_id) in r["pixel"] else 0)
-                   + sum(extra.get(int(k), 0.0) for k in r["pixel"])) * (2.0 if r["file"] in hrmap else 1.0) for r in tr])
+                   + sum(extra.get(int(k), 0.0) for k in r["pixel"])) * (2.0 if r["file"] in hrmap else 1.0)
+                  * (a.peso_extra if r.get("_extra") else 1.0) for r in tr])
     px = np.zeros(NC)
     for r in tr:
         for k, v in r["pixel"].items():
@@ -194,22 +244,28 @@ def main():
     wcl = np.where(fr > 0, np.clip(np.sqrt(med / np.maximum(fr, 1e-12)), 0.3, 10.0), 1.0)
     wt = torch.tensor(wcl, dtype=torch.float32, device=dev)
     n_hr = sum(1 for r in tr if r["file"] in hrmap)
-    print(f"{a.tag}: train {len(tr)} (con etichetta 1152x648: {n_hr}), {a.passi} passi x {a.batch}, varianti "
-          + json.dumps({k: v for k, v in vars(a).items() if k in ("da", "solo_hr", "solo_testa", "riempi", "soft", "banda_ignora", "peso_bordi", "banda_bordi", "lovasz", "kd", "kd_banda", "maestro_hr", "lr")}), flush=True)
+    print(f"{a.tag}: train {len(tr)} (con etichetta 1152x648: {n_hr}, extra {n_extra}), {a.passi} passi x {a.batch}, varianti "
+          + json.dumps({k: v for k, v in vars(a).items() if k in ("rete", "lr_nuova", "loss_hr", "extra", "peso_extra", "seme", "passi", "da", "solo_hr", "solo_testa", "riempi", "soft", "banda_ignora", "peso_bordi", "banda_bordi", "lovasz", "kd", "kd_banda", "maestro_hr", "lr")}), flush=True)
     if dev.type == "mps":     # MPS e SAM 3 mai insieme (Mac: panic): tengo il lucchetto di SAM 3 per tutto l'allenamento
         import fcntl
         ASM = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
         _lk = open(os.path.join(ASM, "training", "perception_pipeline", "coda_maestro", ".lock"), "w")
         print("aspetto il lucchetto SAM 3 (coda_maestro/.lock)...", flush=True); fcntl.flock(_lk, fcntl.LOCK_EX)
     ck = torch.load(a.da or C1, map_location="cpu", weights_only=False)
-    net = RETI[ck["rete"]](NC); net.load_state_dict(ck["modello"]); net.to(dev).train()
-    ck = torch.load(C1, map_location="cpu", weights_only=False)      # la maestra della kd resta c1
+    rete = a.rete or ck["rete"]
+    net = RETI[rete](NC)
+    mancanti, inattesi = net.load_state_dict(ck["modello"], strict=False)
+    assert not inattesi and all(k.startswith("r2_") for k in mancanti), (mancanti, inattesi)
+    if mancanti:
+        print(f"rete {rete}: pesi da {ck['rete']}, nuovi (da zero, ultima conv a 0 = uscita identica): {len(mancanti)} tensori", flush=True)
+    net.to(dev).train()
+    ck = torch.load(C1, map_location="cpu", weights_only=False)      # la maestra della kd resta c1 (rete r4)
     tm = None
     if a.kd > 0 or a.maestro_hr > 0:
         tm = RETI[ck["rete"]](NC); tm.load_state_dict(ck["modello"]); tm.to(dev).eval()
         for p in tm.parameters():
             p.requires_grad_(False)
-    dl = DataLoader(BDS(tr, hrmap, a.soft, a.maestro_hr > 0, a.riempi), batch_size=a.batch,
+    dl = DataLoader(BDS(tr, hrmap, a.soft, a.maestro_hr > 0, a.riempi, a.loss_hr > 0), batch_size=a.batch,
                     sampler=WeightedRandomSampler(torch.as_tensor(w, dtype=torch.double), a.passi * a.batch, replacement=True,
                                                   generator=torch.Generator().manual_seed(a.seme)),
                     num_workers=a.workers, drop_last=True, persistent_workers=False)
@@ -226,13 +282,16 @@ def main():
         opt = torch.optim.AdamW(allena, lr=a.lr, weight_decay=1e-4)
         print(f"solo {a.solo_testa}: {sum(p_.numel() for p_ in allena)} parametri allenati", flush=True)
     else:
-        opt = torch.optim.SGD(net.parameters(), lr=a.lr, momentum=0.9, weight_decay=5e-4)
+        nuovi = [p_ for n_, p_ in net.named_parameters() if n_.startswith("r2_")]
+        vecchi = [p_ for n_, p_ in net.named_parameters() if not n_.startswith("r2_")]
+        gruppi = [dict(params=vecchi, m=1.0)] + ([dict(params=nuovi, m=a.lr_nuova)] if nuovi else [])
+        opt = torch.optim.SGD(gruppi, lr=a.lr, momentum=0.9, weight_decay=5e-4)
     t0 = time.time(); it = 0; tl = 0.0
     for b in dl:
         x, y = b["x"].to(dev), b["y"].to(dev)
         lr = a.lr * (1 - it / a.passi) ** 0.9
         for g in opt.param_groups:
-            g["lr"] = lr
+            g["lr"] = lr * g.get("m", 1.0)
         outs = net(x)
         if not isinstance(outs, (list, tuple)):          # corpo in eval: niente testa ausiliaria
             outs = [outs, outs]
@@ -272,6 +331,13 @@ def main():
             kl = (F.softmax(to, 1) * (F.log_softmax(to, 1) - F.log_softmax(o, 1))).sum(1)
             mk = (~bordi_lab(y, a.kd_banda)).float()
             loss = loss + a.kd * (kl * mk).sum() / mk.sum().clamp(min=1)
+        if a.loss_hr > 0:
+            pts, ptg = b["pts"].to(dev), b["ptg"].to(dev)
+            if (ptg >= 0).any():
+                lg = F.grid_sample(o, pts[:, None], mode="bilinear", align_corners=False)[:, :, 0]     # (B, C, N)
+                lh_ = F.cross_entropy(lg, ptg.clamp(min=0), weight=wt, reduction="none")
+                mv = (ptg >= 0).float()
+                loss = loss + a.loss_hr * (lh_ * mv).sum() / mv.sum().clamp(min=1)
         if a.maestro_hr > 0:
             with torch.no_grad():
                 th = F.softmax(tm(b["xh"].to(dev)), 1)                        # 1/4 di 1152x648 = 288x162
@@ -287,8 +353,8 @@ def main():
                 torch.mps.empty_cache()
     min_all = round((time.time() - t0) / 60, 2)
     net.cpu().eval()
-    torch.save({"modello": net.state_dict(), "rete": ck["rete"], "w": W, "h": H, "nc": NC, "ep": 0, "bordi": vars(a)}, os.path.join(od, "migliore.pt"))
-    json.dump(dict(rete=ck["rete"], bordi=vars(a), minuti_allenamento=min_all, n_train=len(tr), n_hr=n_hr), open(os.path.join(od, "allenamento.json"), "w"), indent=1)
+    torch.save({"modello": net.state_dict(), "rete": rete, "w": W, "h": H, "nc": NC, "ep": 0, "bordi": vars(a)}, os.path.join(od, "migliore.pt"))
+    json.dump(dict(rete=rete, bordi=vars(a), minuti_allenamento=min_all, n_train=len(tr), n_hr=n_hr), open(os.path.join(od, "allenamento.json"), "w"), indent=1)
     print(f"ALLENATO {a.tag} in {min_all} min", flush=True)
     if not a.no_test:
         valuta(od, dev)

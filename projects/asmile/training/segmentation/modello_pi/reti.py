@@ -379,7 +379,25 @@ class DDRNet23SlimR2(DDRNet23SlimR4):
         return out
 
 
-RETI = {"ddrnet23slim": DDRNet23Slim, "pidnet_s": PIDNetS, "ddrnet23slim_r4": DDRNet23SlimR4, "ddrnet23slim_r2": DDRNet23SlimR2}
+class DDRNet23SlimR2B(DDRNet23SlimR2):
+    """08/12 (Daniele: copia con testa piu' fine ai bordi, ~+10% di calcolo): la r2 ha la correzione a 1/2 fatta da UNA conv 1x1
+    (vede solo il proprio pixel: sposta poco il bordo; prova r2a_k3 08/12 BF3 'tutte' 0,457 -> 0,472). Qui stesso ramo
+    dall'immagine (1->16->16) ma la correzione e' una piccola rete con contesto, a strozzatura per stare nello stesso costo:
+    conv1x1 (61+16 -> 16) + BN + ReLU, conv3x3 (16 -> 16) + BN + ReLU, conv1x1 (16 -> 61) con l'ultima a ZERO (parte identica
+    a c1). MAC a 256x144: ~0,26 G come la r2 (0,05 + 0,08 + 0,04 + ramo 0,09). Stessi operatori (Conv, Relu, Resize, Concat,
+    Add) -> stesso export ONNX/int8."""
+    nome = "ddrnet23slim_r2b"
+
+    def __init__(self, num_classes, planes=32, spp_planes=128, head_planes=64, canali_rif=32, canali_r2=16, mid=16):
+        super().__init__(num_classes, planes, spp_planes, head_planes, canali_rif, canali_r2)
+        self.r2_out = nn.Sequential(nn.Conv2d(canali_r2 + num_classes, mid, 1, bias=False), nn.BatchNorm2d(mid, momentum=BN_MOM), nn.ReLU(inplace=True),
+                                    nn.Conv2d(mid, mid, 3, 1, 1, bias=False), nn.BatchNorm2d(mid, momentum=BN_MOM), nn.ReLU(inplace=True),
+                                    nn.Conv2d(mid, num_classes, 1))
+        nn.init.zeros_(self.r2_out[-1].weight); nn.init.zeros_(self.r2_out[-1].bias)
+
+
+RETI = {"ddrnet23slim": DDRNet23Slim, "pidnet_s": PIDNetS, "ddrnet23slim_r4": DDRNet23SlimR4, "ddrnet23slim_r2": DDRNet23SlimR2,
+        "ddrnet23slim_r2b": DDRNet23SlimR2B}
 
 
 def teste(model):

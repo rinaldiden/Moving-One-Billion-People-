@@ -59,9 +59,19 @@ persona cambia con le macchie nuove, rumore). File: `training/virtuale/risultati
 - STOP A TERRA NON nella nostra direzione (negativo per la regola: non frenare; positivo per la classe): session_20261207_171444 f830-f860.
 - fioriera: 171444 f680 (+-15); tronchi/pali scambiati per auto: 171444 f339 (+-15); persona -> auto: 171444 f770 (+-15).
 - muretto/cielo scambiati per 'veicolo' di notte (165941 f2246-f2374): da etichettare (la segmentazione notturna sbaglia molto).
-Non avviato in questa sessione: un allenamento della copia e' un lavoro pesante (ore di MPS) e prima serve SAM 3 su questi
-fotogrammi (un SAM 3 alla volta). Proposta: riscaricare i 2 giri da TeraBox, SAM 3 sui fotogrammi sopra, copia round4 + classe
-pesata fioriera/linea di stop, misura sulle stesse scene + banco; nuovo modello solo se migliora senza peggiorare.
+08/12 pomeriggio (Daniele: VIA alla copia con la testa r2 a 1/2): FATTO, dettagli e numeri in
+`training/segmentation/modello_pi/BORDI_REGISTRO.md` sezione 7. 82 fotogrammi (sopra, uno ogni 3; notte uno ogni 8) con SAM 3
+(`bordi_extra_0812.py`; i .h264 sono su TeraBox e lo scarico non e' finito: ingresso 512x288 dalla colonna del video v11) insegnati
+alla copia x6, insieme a SAM 3 a 1152x648 su tutto il train. Copia migliore f1s1: bordi BF3 0,457 -> 0,495, cancello MEGLIO, ma
+**candidato NO** (bordi non nettamente meglio, cancello fragile col seme, rigioco senza guadagno, +15,6% ms sul Mac).
+Video della copia: `asmile-loggers/_confronti_v11/<giro>_v11d.mp4` (+ .md). Cosa cambia nei punti (copia f1s1, v11d):
+- 165941 #1 stop a terra f1116: la segmentazione della copia ORA vede la linea (da f1116, 149 -> 5055 px; c1 0 px) ma la regola
+  dello stop non scatta (S8 come prima): resta **no**; prossimo passo = geometria/distanza della riga, non la segmentazione.
+- 165941 #4/#5 (02:29.7-02:31.1): torna l'emergenza E1 'veicolo 3,4-5,4 m' (muretto di notte): PEGGIO con la copia.
+- 171444 A tronchi f339: ancora B1 'veicolo 1,6 m' nel +-1 s; D fioriera f680, E persona->auto f770, F STOP non nostri f845:
+  niente come prima. Fioriera su prova+val (mai viste): IoU 0,225 -> 0,259 (f1s1), 0,195 (f1): non risolta.
+Numeri del giro (prese / falsi / emergenze, base c1 sullo stesso ingresso del video v11): 165941 4/14/1 -> 4/11/2; 171444
+5/14/0 -> 4/11/0; banco 5 giri 31/78/8 -> 32/82/7. Su 165941/171444 la copia ha visto i fotogrammi insegnati (non tenuti da parte).
 
 ## Proposte annotate, NON attive
 
@@ -70,8 +80,11 @@ pesata fioriera/linea di stop, misura sulle stesse scene + banco; nuovo modello 
 
 ## Altro trovato strada facendo
 
-- `classi_pi.json` ha DUE id con nome 'persona' (0 e 58): chi costruisce un dizionario nome->id prende 58 (che il modello non
-  usa). `asmile_nuovo` usa le macro (macro_avoid.json) e non e' toccato; `zona_cieca` usa le macro. Da sistemare a parte.
+- `classi_pi.json` ha nomi 'it' DOPPI: persona (0 e 58), ringhiera (24 e 55), buca (30 e 53), bidone (18 e 60); 53/56/58/59/60 sono
+  alias senza frase SAM 3. Etichette: NESSUN bug (etichetta_sam3 usa la chiave 'cose:person'/'sfondo:...'; 0 pixel di alias in
+  dati_round4). Bug VERO nei video (08/12, sistemato): video_asmile_nuovo.py e video_confronto_v5_regole.py facevano {it: id} e
+  coloravano solo l'ULTIMO id -> la persona vera (id 0) e la ringhiera 24 restavano SENZA colore nei video v3/v11/v11c. Ora
+  nome -> lista di id. asmile_nuovo/regole usano nomi unici (strisce, linea di stop a terra, cartello stop...): non toccati.
 - F11 (nuovo filtro): sotto 1,5 m, basso (< 1,2 m), seguito >= 1 s alla NOSTRA velocita' = pezzo della bici/riflesso (165941
   01:26.6, 02:22.4: "veicolo 1,1-1,6 m al centro" frenate false).
 - 'taglia verso il centro' ora con la velocita' laterale robusta (2 sigma) e non col Kalman: 114254 05:47.6 (correzione 16 del 05/12).

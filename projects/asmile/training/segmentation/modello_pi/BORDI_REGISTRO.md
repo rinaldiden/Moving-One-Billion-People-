@@ -125,3 +125,109 @@ fotogrammi dei giri 151327 e 114254): `~/Desktop/asmile_bordi_prima_dopo/`. ONNX
   non promette di piu' (k5 = k3), servirebbe con una testa piu' capace.
 - k3 come copia per la segnaletica (linea di stop 0,316 -> 0,396, falsi allarmi giu') va guardato a parte: stop di Daniele
   0,59 -> 0,564 (1 evento su 39) e pericolo 0,713 -> 0,731.
+
+## 7. 08/12 — COPIA con la testa r2 a 1/2 (Daniele: VIA, ~+10% di calcolo sul Pi accettato)
+Obiettivo: contorni esatti come SAM 3 e insieme i casi visti da Daniele nei video v1.1 (registro_correzioni_video.md). Solo Mac,
+c1 in uso e il suo export mai toccati; copie in `~/.asmile_seg_models/pi/bordi/runs/`, ONNX di prova in `bordi/onnx/`.
+
+### Cosa e' cambiato nel codice
+- `etichetta_sam3.py`: **fessure chiuse alla fonte** (`chiudi_fessure`, prima del NEAREST): 'ignora' a <= 6 px (a 1152x648) da un
+  pixel valido -> classe valida piu' vicina; restano 'ignora' le zone larghe e SEMPRE la bici (ego/guaina). Stesso risultato di
+  `bordi_misura.riempi` (accordo 1,000). Vale per tutte le etichette future (e per bordi_etichetta_hr.py che importa dipingi).
+- SAM 3 a 1152x648 su **tutto il train**: 5012/5012 (prima 802), 4030 nuovi in 4 h 39 min (4,16 s/fotogramma), lucchetto comune.
+  Accordo grezzo col 512 in uso < 0,9 nel 38% dei fotogrammi nuovi come nei vecchi (36%): sono le correzioni di Daniele del
+  512 (pavimento percorribile = strada...), che `allinea` riporta (classi dal 512, bordi dal 1152).
+- `bordi_extra_0812.py`: 82 fotogrammi delle correzioni di Daniele (165941 stop a terra f1086-1161 e notte f2246-2374; 171444
+  STOP dipinti f830-860, fioriera f665-695, tronchi f324-354, persona f755-785) con SAM 3 (+ frase della linea di stop). I .h264
+  sono su TeraBox e lo scarico va a ~5,8 MB/min (pacco p02 da 3 GB = ~9 h, vedi 'Cosa resta'): ingresso VERO della rete (512x288) preso dalla colonna
+  destra del video v11 (fatto dal grezzo, h264 crf 18), ingrandito a 1152x648 per SAM 3. Controllo a occhio: SAM 3 giusto (auto vere,
+  fioriera, pali, linea di stop da f1128).
+- `reti.py`: `ddrnet23slim_r2b` (correzione a 1/2 con contesto 1x1-3x3-1x1, stesso costo). `bordi_train.py`: `--rete`, `--lr-nuova`,
+  `--loss-hr` (perdita sui bordi a 1152x648 con grid_sample: 4000 punti vicino ai bordi + 1000 a caso), `--extra`; logger02 hr
+  (932x524) portato a 1152x648. `bordi_classi.py` (fioriera, linea di stop, cartello stop, persona su prova+val).
+  `esporta.py`: ASMILE_ESPORTA_DIR (copie di prova mai accanto all'export in uso).
+- Rigioco: `training/virtuale/rigioca_copia_seg.py` (classi della copia sugli stessi fotogrammi e stessa stereo; dal grezzo o, se
+  il .h264 manca, dalla colonna del video v11/v4) + `ASMILE_RICCA=<tag>` in asmile_nuovo.py / video_asmile_nuovo.py.
+  Controllo: c1 dal grezzo = catena di bordo 1,0000; c1 dal video v11 0,948 (165941), 0,949 (171444), dal v4 0,981 (155957).
+
+### Prove (una alla volta, MPS, ricetta k3: riempi 3, peso bordi 6 banda 2, lr 0,005, kd 1 da c1 lontano dai bordi)
+| prova | cosa |
+|---|---|
+| r2a_k3 | r2 (reti.py), lr nuova x5, 3000 passi, etichette hr solo dove c'erano (982) |
+| r2b_k3 | r2b (correzione con contesto), resto come r2a |
+| r2c_hr_lungo | r2, 6000 passi, + loss-hr 1 + 82 fotogrammi di Daniele x6 (hr 982 + extra) |
+| f1_r2_hrpieno | r2, 10000 passi (47 min), loss-hr 1 + extra, **hr su tutto il train (5094)**, seme 0 |
+| f1s1_r2_hrpieno | f1 con seme 1 (rumore) |
+
+| prova | persona | veicolo | bici | palo_ostacolo | marciapiede_cordolo | strada | muro | tutte | BF3 presi persona/veicolo/palo |
+|---|---|---|---|---|---|---|---|---|---|
+| c1_rif | 0.308 / 0.194 | 0.406 / 0.235 | 0.162 / 0.054 | 0.282 / 0.144 | 0.270 / 0.126 | 0.300 / 0.205 | 0.330 / 0.221 | 0.457 | 0.466/0.516/0.502 |
+| r2a_k3 | 0.324 / 0.205 | 0.417 / 0.241 | 0.181 / 0.070 | 0.295 / 0.153 | 0.254 / 0.125 | 0.322 / 0.219 | 0.343 / 0.231 | 0.472 | 0.481/0.534/0.529 |
+| r2b_k3 | 0.300 / 0.195 | 0.423 / 0.243 | 0.178 / 0.067 | 0.287 / 0.150 | 0.256 / 0.125 | 0.321 / 0.220 | 0.336 / 0.230 | 0.465 | 0.473/0.534/0.522 |
+| r2c_hr_lungo | 0.324 / 0.197 | 0.443 / 0.242 | 0.176 / 0.061 | 0.316 / 0.166 | 0.263 / 0.129 | 0.337 / 0.226 | 0.352 / 0.237 | 0.486 | 0.494/0.573/0.556 |
+| f1_r2_hrpieno | 0.352 / 0.215 | 0.474 / 0.262 | 0.200 / 0.076 | 0.324 / 0.168 | 0.271 / 0.132 | 0.348 / 0.229 | 0.365 / 0.238 | 0.497 | 0.523/0.593/0.571 |
+| f1s1_r2_hrpieno | 0.335 / 0.203 | 0.468 / 0.261 | 0.202 / 0.075 | 0.317 / 0.165 | 0.276 / 0.133 | 0.351 / 0.234 | 0.364 / 0.240 | 0.495 | 0.505/0.577/0.572 |
+
+| prova | media macro | persona | linea_stop | ostacolo | veicolo | strada | marc/cordolo | pericolo corridoio | stop Daniele | falsi allarmi | persona t.vero g/s | linea a occhio g/s (falsi/img) | edifici->veicolo | panchina IoU | cancello |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| c1_rif | 0.468 | 0.247 | 0.316 | 0.927 | 0.880 | 0.804 | 0.438 | 0.713 | 0.59 | 0.1811 | 0.672/0.5086 | 7/8 (0.0545) 3/3 (0.1193) | 0.0054 | 0.3527 | riferimento |
+| r2a_k3 | 0.466 | 0.251 | 0.286 | 0.930 | 0.877 | 0.804 | 0.435 | 0.7407 | 0.564 | 0.1748 | 0.681/0.5482 | 7/8 (0.0418) 3/3 (0.1149) | 0.0071 | 0.3547 | PEGGIO |
+| r2b_k3 | 0.475 | 0.249 | 0.351 | 0.930 | 0.884 | 0.808 | 0.430 | 0.713 | 0.59 | 0.178 | 0.6779/0.5083 | 7/8 (0.0509) 3/3 (0.0891) | 0.0054 | 0.3703 | MEGLIO |
+| r2c_hr_lungo | 0.487 | 0.269 | 0.377 | 0.930 | 0.894 | 0.808 | 0.455 | 0.75 | 0.59 | 0.1701 | 0.676/0.5055 | 7/8 (0.0473) 3/3 (0.1724) | 0.0062 | 0.3615 | MEGLIO |
+| f1_r2_hrpieno | 0.486 | 0.257 | 0.379 | 0.930 | 0.901 | 0.806 | 0.446 | 0.7593 | 0.564 | 0.1449 | 0.6967/0.5669 | 7/8 (0.0473) 3/3 (0.1178) | 0.0055 | 0.4021 | MEGLIO |
+| f1s1_r2_hrpieno | 0.476 | 0.252 | 0.328 | 0.930 | 0.902 | 0.812 | 0.444 | 0.713 | 0.59 | 0.1575 | 0.6823/0.5311 | 7/8 (0.0364) 3/3 (0.1006) | 0.0046 | 0.3648 | MEGLIO |
+
+Altre misure (fp32 salvo dove detto):
+| | c1 | r2c | f1 | f1s1 |
+|---|---|---|---|---|
+| fioriera IoU (212 img prova+val con fioriera) / su tutte 1393 | 0,225 / 0,180 | 0,255 / 0,205 | 0,195 / 0,160 | 0,259 / 0,212 |
+| linea di stop a terra IoU (5 img) / su tutte | 0,492 / 0,315 | 0,524 / 0,376 | 0,536 / 0,379 | 0,468 / 0,328 |
+| cartello stop IoU (4 img) | 0,017 | 0,094 | 0,196 | 0,040 |
+| test vero persona giorno / sera | 0,672 / 0,509 | 0,676 / 0,506 | 0,697 / 0,567 | 0,682 / 0,531 |
+| 24 fotogrammi del coordinatore (mai nel train, int8) BF3 tutte / veicolo / persona | 0,475 / 0,336 / 0,434 | 0,507 / 0,378 / 0,459 | 0,519 / 0,398 / 0,487 | 0,516 / 0,387 / 0,478 |
+| accordo int8 / fp32 | 0,939 | 0,957 | 0,956 | 0,958 |
+(lo 0,118 della fioriera nel registro delle correzioni non si rifa': stesso richiamo 0,276 = 26,9%, IoU 0,225 / 0,180.)
+
+Latenza (bordi_tempo.py, Mac CPU 4 thread, int8, blocchi alterni, 300 corse, Mac fermo): c1 p50 12,63 ms (p95 13,33),
+r2 f1s1 14,60 (15,88), f1 14,54 (15,71) = **+15,6%** (oltre il +10% accettato). MAC delle Conv 2,701 G -> 2,975 G (+10,1%),
+parametri 5 715 777 -> 5 723 307, nodi 163 -> 171, stessi operatori. Il di piu' rispetto alle MAC viene da Resize/Concat a 256x144
+(61 canali). Pi 5: NON VERIFICATO (niente ssh).
+
+Rigioco v1.1c (catena di bordo, stesse regole; frenate di Daniele prese / falsi allarmi / emergenze). Banco 5 giri (114254, 171330,
+173452, 151327 dal grezzo; 155957 dalla colonna del video v4) e i due giri corretti (dalla colonna del video v11: base = c1 sullo
+STESSO ingresso compresso; i fotogrammi di Daniele sono nell'allenamento della copia: su questi giri la copia NON e' tenuta da parte):
+| | c1 | r2c | f1 | f1s1 |
+|---|---|---|---|---|
+| banco 5 giri (60 frenate) | 31 / 78 / 8 | 28 / 78 / 7 | 32 / 78 / 8 | 32 / 82 / 7 |
+| 165941 (8 frenate) | 4 / 14 / 1 | 4 / 7 / 0 | 4 / 12 / 2 | 4 / 11 / 2 |
+| 171444 (6 frenate) | 5 / 14 / 0 | 4 / 11 / 0 | 5 / 11 / 0 | 4 / 11 / 0 |
+Nei punti di Daniele (video v11d = f1s1): la linea di stop a terra di 165941 ora c'e' nella segmentazione da f1116 (149 -> 5055 px,
+c1: 0) ma la regola dello stop NON scatta (resta S8); 02:29.7 torna l'emergenza E1 'veicolo 3,4 m' (muretto di notte); tronchi f339
+ancora 'veicolo 1,6 m' (B1); fioriera, persona->auto, STOP non nostri: niente come prima.
+
+Lettura:
+- La r2 come scritta (correzione 1x1) da' poco in 3000 passi (+0,015); la r2b con contesto quasi non si usa (delta 1%). Conta
+  ALLENARE PIU' A LUNGO con la perdita a 1152 e le etichette SAM 3 piene: 0,457 -> 0,486 (6000 passi, hr parziali) -> 0,497 /
+  0,495 (10000 passi, hr piene, due semi). Veicolo +0,06-0,07, persona +0,03-0,04, oggetti presi persona/veicolo +0,04-0,08.
+- I bordi si ripetono col seme; il CANCELLO no: f1 perde uno stop di Daniele (0,59 -> 0,564, 1 su 39) e guadagna linea di stop
+  (0,379) e pericolo (0,759); f1s1 tiene tutto (stop 0,59, pericolo 0,713) con linea di stop solo +0,012.
+- A occhio (immagini): contorni un po' meno a onde e meno macchie isolate, ma restano le macchie e i pezzi sbagliati (maniglia/vetrina
+  come persona/veicolo, serranda persa): lontanissimi da SAM 3 (BF3 0,50 contro 0,998 dell'oracolo 512).
+
+### Candidato: NO
+Bordi meglio ma non "nettamente" (+0,04 BF3, ~8%; a occhio piccolo), cancello fragile col seme (stesso allenamento: seme 0 perde
+uno stop di Daniele), rigioco senza guadagno sulle frenate (banco 31 -> 32 prese, falsi 78 -> 78/82; 165941 emergenze 1 -> 2,
+171444 prese 5 -> 4 con f1s1), +15,6% di ms sul Mac (MAC +10%). Asmile resta round4 c1. La copia migliore da guardare e' f1s1
+(`bordi/runs/f1s1_r2_hrpieno`, `bordi/onnx/asmile_seg_ddrnet23slim_r2_512x288_61cl_f1s1_r2_hrpieno_int8.onnx`, solo prova).
+Immagini prima/dopo: `~/Desktop/asmile_bordi_prima_dopo_0812/` (coordinatore_mai_visti: SAM 3 | c1 | f1s1 | f1; correzioni_daniele:
+SAM 3 | c1 | f1s1, fotogrammi allenati). Video: `asmile-loggers/_confronti_v11/<giro>_v11d.mp4` (+ .md con le correzioni prima/dopo).
+
+### Cosa resta
+- Bordi "come SAM 3": con questa rete + testa a 1/2 il margine misurato e' ~+0,04. Il prossimo passo vero e' un'altra rete o una
+  testa a 1/2 con caratteristiche piu' ricche (non solo 16 canali dall'immagine): costa ms, decide Daniele.
+- Linea di stop a terra di 165941: la copia la segmenta (sui fotogrammi insegnati) ma la geometria dello stop (>= 1 m sul piano,
+  distanza) non la prende: e' la regola/la distanza, da guardare in asmile_nuovo.riga_trasversale, non la segmentazione.
+- I .h264 di 165941/171444 restano solo su TeraBox (pacco p02, 3055 MB). Lo scarico (6 connessioni, ~5,8 MB/min in tutto) era
+  arrivato a 2718 MB in 7 h 50 min quando l'ho fermato e cancellato il file parziale per ERRORE (stima sbagliata del tempo che
+  restava): da rifare da zero (terabox/riscarica.py sessioni asmile-001 20261207 ...). Per questo rigioco e fotogrammi insegnati di
+  quei giri vengono dal video v11 compresso.

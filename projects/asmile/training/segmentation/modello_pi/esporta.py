@@ -20,7 +20,7 @@ from reti import RETI, ConArgmax  # noqa: E402
 import train as T  # noqa: E402
 import metriche  # noqa: E402
 
-OUTD = os.path.expanduser("~/.asmile_seg_models/pi")
+OUTD = os.environ.get("ASMILE_ESPORTA_DIR") or os.path.expanduser("~/.asmile_seg_models/pi")   # 08/12: copie di prova -> bordi/onnx (mai accanto all'export in uso)
 
 
 def leggi(r, w, h):

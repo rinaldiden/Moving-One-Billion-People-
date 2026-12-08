@@ -94,6 +94,9 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--etichetta", action="store_true"); ap.add_argument("--device", default="mps")
     ap.add_argument("--modelli", default=""); ap.add_argument("--out", default=""); ap.add_argument("--json", default="")
     ap.add_argument("--scegli", type=int, default=8, help="quanti fotogrammi disegnare (i piu' ricchi di oggetti)")
+    ap.add_argument("--extra", default="", help="08/12: fotogrammi delle correzioni di Daniele (bordi_extra_0812.py, extra.jsonl) al posto dei 24; "
+                    "disegna tutti quelli elencati in --frame (sess6:frame,...) o, senza, i primi --scegli")
+    ap.add_argument("--frame", default="")
     a = ap.parse_args()
     if a.etichetta:
         etichetta(a.device); return
@@ -103,8 +106,14 @@ def main():
     sess = {n: ort.InferenceSession(p, providers=["CPUExecutionProvider"]) for n, p in mod}
     C = {n: BM.Conti() for n, _ in mod}
     righe = []
-    for s, f in fotogrammi():
-        cp, sp = os.path.join(CACHE, f"crop_{s}_f{f}.png"), os.path.join(CACHE, f"sam_{s}_f{f}.png")
+    if a.extra:
+        ex = [json.loads(l) for l in open(a.extra)]
+        vog = {tuple(x.split(":")) for x in a.frame.split(",") if x}
+        ex = [r for r in ex if not vog or (r["sessione"][-6:], str(r["frame"])) in vog]
+        sorg = [(r["sessione"], r["frame"], os.path.join(r["_root"], "hr", r["file"].split(os.sep, 1)[1])[:-4] + ".jpg", r["lab_hr"]) for r in ex]
+    else:
+        sorg = [(s, f, os.path.join(CACHE, f"crop_{s}_f{f}.png"), os.path.join(CACHE, f"sam_{s}_f{f}.png")) for s, f in fotogrammi()]
+    for s, f, cp, sp in sorg:
         if not (os.path.exists(cp) and os.path.exists(sp)):
             continue
         crop = cv2.imread(cp, 0); sam = cv2.imread(sp, 0)
@@ -119,7 +128,7 @@ def main():
     res["_n"] = len(righe)
     for n in C:
         t = res[n]["tutti"]
-        print(f"== {n} (24 fotogrammi del coordinatore)  errori: edifici->veicolo {res[n]['_errori_grossi']['edifici_muri_come_veicolo']}  "
+        print(f"== {n} ({len(righe)} fotogrammi)  errori: edifici->veicolo {res[n]['_errori_grossi']['edifici_muri_come_veicolo']}  "
               f"panchina IoU {res[n]['_errori_grossi']['iou_classi']['panchina']}")
         for g, o in t.items():
             print(f"    {g:20s} BF3 {o['bf3']:.3f} BF6 {o['bf6']:.3f}" + ("" if g == "tutte" else f"  bIoU {o['biou']:.3f} IoU {o['iou']:.3f}"))
@@ -127,7 +136,7 @@ def main():
         json.dump(res, open(a.json, "w"), indent=1)
     if a.out:
         os.makedirs(a.out, exist_ok=True)
-        sel = sorted(righe, key=lambda r: -r[5])[:a.scegli]
+        sel = righe if (a.extra and a.frame) else sorted(righe, key=lambda r: -r[5])[:a.scegli]
         for s, f, crop, sam, P, _ in sel:
             pann = [("SAM 3 (maestro, 1152x648)", disegna(crop, BM.riempi(sam)[0]))] + [(f"{n} (512x288, int8 come a bordo)", disegna(crop, P[n])) for n in P]
             out = []

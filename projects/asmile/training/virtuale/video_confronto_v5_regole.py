@@ -98,11 +98,15 @@ def main():
     ta_ = np.array([x[0] for x in ser_a]); tb_ = np.array([x[0] for x in ser_b])
     tf = rg["t_ms"] / 1000.0; t0v = testa["t0_ms"] / 1000.0
     lut = np.zeros((256, 3), np.uint8); has = np.zeros(256, bool)
-    cl = {c["it"]: c["id"] for c in json.load(open(os.path.join(ROOT, "training", "segmentation", "modello_pi", "classi_pi.json")))["classi"]}
+    # 08/12: in classi_pi.json alcuni nomi "it" sono doppi (persona 0/58, ringhiera 24/55, buca 30/53, bidone 18/60): un dizionario nome->id
+    # teneva solo l'ULTIMO id (persona -> 58, alias che il modello non usa: la persona vera id 0 restava senza colore). Tutti gli id.
+    cl = {}
+    for c in json.load(open(os.path.join(ROOT, "training", "segmentation", "modello_pi", "classi_pi.json")))["classi"]:
+        cl.setdefault(c["it"], []).append(c["id"])
     for _, col, nomi in GRUPPI:
         for n in nomi:
             if n in cl:
-                lut[cl[n]] = col; has[cl[n]] = True
+                lut[cl[n]] = col; has[cl[n]] = True   # cl[n] = lista di id
     cal = Calib.load(os.path.join(ROOT, testa["calib"])); R = cal.rectify()
     f, cx, cy = R["focal_px"], R["P1"][0, 2], R["P1"][1, 2]
     from montaggio import montaggio
