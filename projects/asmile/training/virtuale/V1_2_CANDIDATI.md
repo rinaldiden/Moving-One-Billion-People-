@@ -18,7 +18,7 @@ La v1.2 si congela come la v1.1 (`congela_v1_1.py` → `asmile_v1_2.json`, con l
 
 ## Lista (stato vero, 09/12 sera — agente rilascio)
 
-Congelata in `asmile_v1_2.json` (`congela_v1_2.py`, commit 9e813c10): 55 file con sha256 (pesi solo sha256, mai su git) e i numeri rifatti.
+Congelata in `asmile_v1_2.json` (`congela_v1_2.py`, rifatta il 10/12 sulla v1.2 corretta): 55 file con sha256 (pesi solo sha256, mai su git) e i numeri rifatti.
 Pacchetto per il Pi pronto sul Mac, **non firmato** e **non installato**: `~/asmile_rilasci/asmile-v1.2` (181 file, 14,3 MB, controllo ok).
 
 | # | cosa | perché migliora (numeri) | stato | manca | commit / file |
