@@ -1,0 +1,750 @@
+{
+ "nome": "Asmile",
+ "versione": "1.2",
+ "data": "2026-12-09",
+ "commit_codice": "c98c22dadd458ad3b23fcf7c0952f815045f53e9",
+ "deriva_da": "training/virtuale/asmile_v1_1.json (1.1)",
+ "cosa": "Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del veicolo VF) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
+ "stato": "FISSATA sul Mac, da firmare da Daniele. Non installata. Non caricata su Hugging Face.",
+ "cambiato_dalla_v1_1": [
+  "regole_asmile.py / asmile_nuovo.py: v1.1c (e8d1845b) e v1.1e (3e5a0567); ASMILE_REGOLE=v11c rifa' la v1.1c",
+  "asmile_v1_ombra.py: VERSIONE 1.2 (solo la scritta)",
+  "visione: nhwc_rs nel pacchetto come CANDIDATO; si usa solo se /data/asmile_seg_candidato contiene 'nhwc_rs' (aggancio in __main__.py nella copia, deploy/rilascio_v1/crea_sorgente_v1_2.py); il registro scrive 'seg_modello' con lo sha256 caricato",
+  "pi/autonomous/requisiti_venv_seg.txt: onnxruntime==1.31.1 (il venv di #001 NON si cambia da solo: decide Daniele dopo banco_pi)",
+  "sterzo: amt22_spi_sterzo.py, sterzo_posizione.py, sterzo_calib.py (sorgente_angolo, rapporto_encoder_manubrio 2,25), epoca '08/12 encoder su 1:5' in config/epoche_sterzo_001.json con dal/al ancora null",
+  "pacchetto: file_extra_v1_2.txt + prova da cartella vuota con python -I che COSTRUISCE AsmileV1Ombra (07/12 la v1.1 non partiva: copia a mano nel git del Pi senza training/perception_pipeline/maestro_video.py)"
+ ],
+ "file": {
+  "~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx": {
+   "gruppo": "modello",
+   "sha256": "0c24477e35fafacf3dd436e289a9cb52833effeaf0ce8ea24e3f1fdeae763388",
+   "byte": 6044548,
+   "dalla_v1_1": "uguale"
+  },
+  "~/.asmile_seg_models/pi/asmile_piccolino_stereo_fine4_v3d.onnx": {
+   "gruppo": "modello",
+   "sha256": "b1259ce5b42afe7917915190ea9fe29bda5967659ecfe01d32e9f9856dca6a2b",
+   "byte": 592101,
+   "dalla_v1_1": "nuovo"
+  },
+  "training/virtuale/asmile_nuovo.py": {
+   "gruppo": "catena",
+   "sha256": "f5b5e5de29bd122181d60d17c02b169378c0e64f57f98003790903980a9df4ac",
+   "byte": 60855,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/asmile_v1_ombra.py": {
+   "gruppo": "catena",
+   "sha256": "e7d8f6b873e1955e06a44ce8870d7a3350c332dade4d353a5752812d928f2ae7",
+   "byte": 8995,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/rigioca_corridoio_v5.py": {
+   "gruppo": "catena",
+   "sha256": "35254982d5a114ed9669f215eab4bde74279f20c6162005b8682f5f0be99e3ee",
+   "byte": 32028,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/rigioca_moto_relativo.py": {
+   "gruppo": "catena",
+   "sha256": "0b1ae7e8b3c56fcb46b59d0340a214cddf9d28fc378af5abf37471ca44584fca",
+   "byte": 10435,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/perception_pipeline/maestro_video.py": {
+   "gruppo": "catena",
+   "sha256": "7bf875fddf72dd71ff651cf401366bfd43e2a0a08080bb9a9e69c2d2fd15a65d",
+   "byte": 35915,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "logger/depth/stereo_common.py": {
+   "gruppo": "catena",
+   "sha256": "a709880011b41862a01ef71b0149a375f0f9c78e8d78eadd14cd7ffc1bd5ca2e",
+   "byte": 5613,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/regole_asmile.py": {
+   "gruppo": "regole",
+   "sha256": "18e8966c682873783f718fa385d34e2b3f46422d63790ce2ea5c59b36666b4d1",
+   "byte": 66110,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/parametri_congelati_20261206_sera.json": {
+   "gruppo": "regole",
+   "sha256": "b50bc1e0752564fcde44ba30e85e8f874599649557c7632f0a3c209f245f75ab",
+   "byte": 13491,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/correzioni_114254.json": {
+   "gruppo": "regole",
+   "sha256": "747d06c66f930bb1565963b4308dc7f97be10e8f04121f3b92590bcb9e1536fa",
+   "byte": 4516,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/tracce_asmile.py": {
+   "gruppo": "tracce",
+   "sha256": "417c1c498abec20b04e96dd72c8dadfd14dff0f3316636340350eb607492096d",
+   "byte": 10649,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/ferma_asmile.py": {
+   "gruppo": "bici_ferma",
+   "sha256": "945200b292a0f1de3fafd82023356dd15dce5d32dc9333fa1357125c2c579134",
+   "byte": 8119,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/corridoio_curva.py": {
+   "gruppo": "corridoio",
+   "sha256": "17edc2d8fb0746f4f0e3b80e99ad47998fde6984f50c8ff2d89fedea114d83be",
+   "byte": 4427,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/corridoio_due_letture.py": {
+   "gruppo": "corridoio",
+   "sha256": "6c43b7f9ef59589cd6dfa6b1f5b0ae6526ce16299b1dd3a76c46e86b4f4a3516",
+   "byte": 16502,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/prove_corridoio.py": {
+   "gruppo": "corridoio",
+   "sha256": "a9ba34fa33229f40920fca274808a9b0767e911006c577f9d101c44463951183",
+   "byte": 21660,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/sterzo_curvatura_001.json": {
+   "gruppo": "corridoio",
+   "sha256": "4b2c81553db0297cbe3e9611942c8c07e1c7da0b93945527b1b9488d8b788210",
+   "byte": 9710,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/risultati_linea_tesla.json": {
+   "gruppo": "corridoio",
+   "sha256": "b08e33f03b172aa8b43c263cebe897a02f54d8703abef2fa4b52dc2f45a8f3a6",
+   "byte": 57600,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "config/soglie_attuazione_001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "30d87512927e138268b780849ee6bba2056656aef44d7e21d710825c35dea7b3",
+   "byte": 6556,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "config/corridoio_001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "a99cc0f54990a8cb0ac013fe6da5f0177ff600a0eadfe006f94fede01dff2936",
+   "byte": 1960,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "config/montaggio_camera_001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "542bef3352f6d8c7fc68da304c8e48b049916a1bdec845850c262039fdee2772",
+   "byte": 612,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "config/avoid_collision_001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "8a88c4c86d838d0548c9554b8af9cf8f7f28e0b020fc282157d9de3b96e2a835",
+   "byte": 9749,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "logger/depth/calib_asmile-001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "cbf2406a38afe84cd4a96f0a5d7ca26fb776a35c8c47650818c68fbc47abe1fb",
+   "byte": 1122,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "fleet/001/data/steering_limits_asmile-001.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "839c697d3a157d311b7ea43ec57235ee20ef1d45eabbb0c13fc3dc1f6428e649",
+   "byte": 1262,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/segmentation/modello_pi/classi_pi.json": {
+   "gruppo": "config_di_bordo",
+   "sha256": "c37733f394dd63d22683be558bc1c7eecf70dd6333419d877722835fc0fae1af",
+   "byte": 8742,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "pi/autonomous/piccolino/oggetti.py": {
+   "gruppo": "percezione_di_bordo_usata_dal_rigioco",
+   "sha256": "42f988a006456da814fae7bd49441f40154cc8cacaa16ce621339a260ca644d4",
+   "byte": 16205,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "pi/autonomous/avoid_collision/percezione.py": {
+   "gruppo": "percezione_di_bordo_usata_dal_rigioco",
+   "sha256": "5ab9bee47f4593504136bcb655155f4d9b33a3adc1e50e9b4baf9c6797ac882f",
+   "byte": 22696,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "pi/autonomous/corridoio.py": {
+   "gruppo": "percezione_di_bordo_usata_dal_rigioco",
+   "sha256": "9c53425c3fce7f23e45c00fd16fc752e864e6bd86c1d5af468c8672d7af7edb2",
+   "byte": 15570,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/esclusioni_daniele.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "dd5b7b5dfe3804c894e83de5d6ae70f9a04885bca9797799502d2dc04f6bead2",
+   "byte": 2491,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/frenate_sospette.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "0842692941c4a0417256f4d37610e44b9f9254d0ddcf114d23da5c99e6dea9d4",
+   "byte": 6316,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "training/virtuale/prova_banco_v1_ombra.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "ebc0a3fc16f8709076d4ccf46358941d6dffbcd7a141137cb59a52d917f8d41f",
+   "byte": 5509,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/test_vesc_001_rifiuti.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "ecfa19056caa49e6f9bf75f0659a2d793acf3a112d77254500e807904c8b6dc0",
+   "byte": 20726,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/autonomous/test_corridoio.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "739c9e45531b6d001cb995b8d1bef1b0906cadacbbe82d2bce7cacf36c71c3d0",
+   "byte": 8432,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "training/traiettoria/test_corridoio_due_letture.py": {
+   "gruppo": "esclusioni_e_controlli",
+   "sha256": "090e2c45b3d088412c36c2e2acc03d56848bd72f1925a644ddc64916c5db53d9",
+   "byte": 5840,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "config/epoche_sterzo_001.json": {
+   "gruppo": "sterzo_per_epoca",
+   "sha256": "495d84659d55fe197181b3a79a157b6f5f88da0fc9abd36e8d24cdf2ea981e9f",
+   "byte": 9954,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/sterzo_calib.py": {
+   "gruppo": "sterzo_per_epoca",
+   "sha256": "1015cf3ff13ce78c0ee18c2b8271d36b463625b3254bc82b95743a8378e1ae81",
+   "byte": 25948,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "config/zeri_sterzo_001.json": {
+   "gruppo": "sterzo_per_epoca",
+   "sha256": "46155d8bfe074eac99f4f987e5963f514c43970f2e4de7df686927a5117d1d1b",
+   "byte": 1429,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/vesc_return_centro_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "f6525729eafe91a04bcd1ee202252a01c9a49414a36d40889308f1cf7f98e697",
+   "byte": 10702,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/sterzo_fluido_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "5c9ed2a4adc7aba0d0fbb3154042fd6659b800ed4353b59fd597dbbc593ca0ee",
+   "byte": 36038,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/sterzo_vel_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "7d4a439ecb2e2a3e6124b562149ffd5a84b82595ba76f136111f0770c1cdde29",
+   "byte": 10663,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/sterzo_campo_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "5fbd3a71c0cc323b64d3fc1300e65469f85847bd32b1a9d95805daa51ead2999",
+   "byte": 13213,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/sterzo_rpm_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "00709303bdbeceaa67afdfeca0b219c093458a24870704c4ba247d3d95aad6be",
+   "byte": 7890,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/sterzo_vel_daniele_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "9e7eb7d46538c73947e183fc7b7d8469af1475db00c13f04e205b0c0e7f09c55",
+   "byte": 7440,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/sterzo_vel_semplice.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "77573dc56ea3511ba0be6fac72f8275a4faf2c3c828ef5cedfbb8003f121bfe3",
+   "byte": 9672,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/tieni_handbrake_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "63a5f92f77ec8955df7b3806e90c054b3f63b4a1d7a4107ebb085755b87d708d",
+   "byte": 3507,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/tach_encoder_map.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "57cf99ee4cc264da807119109f2d9eee0026cb33789a9bc7652e32218eb8b10e",
+   "byte": 6153,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/calibrate_steering_limits.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "2694165bafeaf2ce294964f6a16f569f78c925b1da3dfc1c7002cd566400fbac",
+   "byte": 9120,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/safety_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "598b63e4204b31a97232ea405df11eb1b7730a0bcf4fb4c883366500e1c6beb3",
+   "byte": 1612,
+   "dalla_v1_1": "uguale",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/vesc_mcconf_limiti_001.py": {
+   "gruppo": "script_vesc_corretti",
+   "sha256": "e169cdd05530770caadde00fddd35cf729f0ea8e5a7d79f3b3325b34969f8148",
+   "byte": 15278,
+   "dalla_v1_1": "cambiato",
+   "diverso_dal_commit": false
+  },
+  "~/.asmile_seg_models/pi/bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8_nhwc_rs.onnx": {
+   "gruppo": "visione_candidata_con_interruttore",
+   "sha256": "1ac8cb9ba436ed0832d26a84e2b0fc27975a2c724ae6c66857518dfd95d81b2b",
+   "byte": 6044501,
+   "dalla_v1_1": "nuovo"
+  },
+  "pi/autonomous/requisiti_venv_seg.txt": {
+   "gruppo": "onnxruntime_fisso",
+   "sha256": "523cb7a58c793c5837b844d47657082a6470ea7779e748ca306374ba69d1ead2",
+   "byte": 739,
+   "dalla_v1_1": "nuovo",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/amt22_spi_sterzo.py": {
+   "gruppo": "sterzo_encoder_1a5",
+   "sha256": "86494a6287bb5973e1d0139f9aa0d89ed697721b4701b57fa6e329fcb8da6ff8",
+   "byte": 16695,
+   "dalla_v1_1": "nuovo",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/sterzo_posizione.py": {
+   "gruppo": "sterzo_encoder_1a5",
+   "sha256": "3ca4efb33ea09acb14bf21c8b80c6d42d5ca9df936a500b044e8b9c2b3d739cd",
+   "byte": 8840,
+   "dalla_v1_1": "nuovo",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/test_amt22_spi_sterzo.py": {
+   "gruppo": "sterzo_encoder_1a5",
+   "sha256": "abe556d509516e07f9af867dd9a908329fc8ee974127270a46ddf132d3bcdb01",
+   "byte": 16012,
+   "dalla_v1_1": "nuovo",
+   "diverso_dal_commit": false
+  },
+  "pi/steering/test_sterzo_calib_epoche.py": {
+   "gruppo": "sterzo_encoder_1a5",
+   "sha256": "3d6983498b088c78a01189b0886e435496be879913234c15cf2ea98926a2cd58",
+   "byte": 10883,
+   "dalla_v1_1": "nuovo",
+   "diverso_dal_commit": false
+  }
+ },
+ "numeri_di_prova": {
+  "come": "rigioco sul Mac (asmile_nuovo.py --tag v1_2) sugli stessi 5 giri della v1.1, stessa catena ricca (ricca_<sess>.npz, la stessa della v1.1), stesse esclusioni del registro. Presa = Asmile frena da 2 s prima a 0,5 s dopo l'inizio della frenata di Daniele; in piu' = episodi di frenata in moto lontani da Daniele. Banco ombra: prova_banco_v1_ombra.py --tag v1_2. Giri 07/12: confronto_v11.py --tag v12 (catena ricca dai video grezzi). Visione nhwc_rs: classi di ricca_<sess>_snnhwc.npz contro c1 sugli stessi ingressi e rigioco ASMILE_RICCA=snnhwc vs c1v su 114254 e 173452.",
+  "totale": {
+   "frenate_daniele": 60,
+   "v1_1": {
+    "prese": 33,
+    "emergenze": 9,
+    "in_piu": 89,
+    "in_piu_al_minuto": 3.2
+   },
+   "v1_2": {
+    "prese": 31,
+    "emergenze": 8,
+    "in_piu": 76,
+    "in_piu_al_minuto": 2.73
+   },
+   "policy_vecchia": {
+    "prese": 44,
+    "emergenze": 146,
+    "in_piu": 116
+   },
+   "minuti_in_moto": 27.8
+  },
+  "frenate_di_daniele_cambiate": [
+   {
+    "giro": "session_20261203_171330",
+    "video": "07:13.0",
+    "v0_kmh": 15.2,
+    "causa_daniele": "stretto",
+    "esito": "IN PIU' (presa dalla v1.2)",
+    "v1_1": "",
+    "v1_2": "rallenta [V2] varco 2.49 m a 5.6 m: a 14 km/h",
+    "perche": "V2 varco 2,49 m a 5,6 m a 14 km/h (correzioni v1.1c: fascia vicina allargata)"
+   },
+   {
+    "giro": "session_20261203_171330",
+    "video": "07:57.9",
+    "v0_kmh": 12.3,
+    "causa_daniele": "stop",
+    "esito": "IN MENO (persa dalla v1.2)",
+    "v1_1": "rallenta [C6] persona 13.4 m si muove verso di noi (0.7 m/s di lato), entr",
+    "v1_2": "",
+    "perche": "la v1.1 frenava per C6 su una persona a 13,4 m fuori corridoio; regola di Daniele #2 (08/12): oltre 10 m conta solo il corridoio. Daniele frenava per uno stop: la v1.2 non vede il motivo vero"
+   },
+   {
+    "giro": "session_20261203_171330",
+    "video": "09:20.6",
+    "v0_kmh": 10.3,
+    "causa_daniele": "persona_bici",
+    "esito": "IN MENO (persa dalla v1.2)",
+    "v1_1": "rallenta [P6] persona 8.7 m viene contro a lato (2.1 m/s) a 0.30 m dal cor",
+    "v1_2": "",
+    "perche": "la v1.2 rallenta (P5 persona 7,8 m a 0,13 m dal corridoio) esattamente 2,0 s prima: sul filo della finestra di 2 s; poi solo allerta A2/C7. Con la v1.1 P6 (persona 8,7 m che viene contro a 2,1 m/s): la velocita' laterale cambia con l'identita' unica persona/bici (correzione 3 v1.1c)"
+   },
+   {
+    "giro": "session_20261203_173452",
+    "video": "01:23.4",
+    "v0_kmh": 11.8,
+    "causa_daniele": "persona_bici",
+    "esito": "IN PIU' (presa dalla v1.2)",
+    "v1_1": "",
+    "v1_2": "frena_dolce [X1] persona 8.4 m sulle strisce (2.8 m): precedenza, fermi prima",
+    "perche": "X1 persona 8,4 m sulle strisce: precedenza"
+   },
+   {
+    "giro": "session_20261203_173452",
+    "video": "05:01.7",
+    "v0_kmh": 10.1,
+    "causa_daniele": "veicolo",
+    "esito": "IN MENO (persa dalla v1.2)",
+    "v1_1": "frena_dolce [P1] persona 8.7 m nel corridoio: decel 1.60",
+    "v1_2": "",
+    "perche": "Daniele frena per un veicolo; la v1.1 la prendeva per caso con P1 'persona 8,7 m nel corridoio'. Con la distanza per gruppo di profondita' (correzione 6 v1.1c) la macchia e' 'bici 12,5 m tenuta d'occhio'; il veicolo a 11 m (O1 nella v1.1 a -0,1 s) non scatta. PERSA: da guardare con Daniele"
+   },
+   {
+    "giro": "session_20261201_151327",
+    "video": "08:42.1",
+    "v0_kmh": 7.7,
+    "causa_daniele": "veicolo",
+    "esito": "IN MENO (persa dalla v1.2)",
+    "v1_1": "stop_linea [L1] STOP a 3.5 m: decel 0.70",
+    "v1_2": "",
+    "perche": "la v1.1 la prendeva con uno STOP FALSO (cartello letto come STOP, L1 a 3,5 m); correzione 4 v1.1c: il cartello vale solo con incrocio o riga di stop vista. Giusto non frenare per quel cartello"
+   },
+   {
+    "giro": "session_20261130_155957_39cced83",
+    "video": "27:26.0",
+    "v0_kmh": 2.9,
+    "causa_daniele": "stretto",
+    "esito": "IN PIU' (presa dalla v1.2)",
+    "v1_1": "",
+    "v1_2": "rallenta [X1] persona 1.3 m sulle strisce (2.8 m): precedenza, rallenta",
+    "perche": "X1 persona 1,3 m sulle strisce: precedenza, rallenta"
+   }
+  ],
+  "frenate_in_piu_per_regola": {
+   "v1_1": {
+    "B3": 10,
+    "L1": 2,
+    "V1": 6,
+    "O1": 21,
+    "P5": 10,
+    "C1": 3,
+    "P1": 8,
+    "V2": 3,
+    "S7": 1,
+    "B4": 12,
+    "P4": 3,
+    "C6": 9,
+    "E1": 1
+   },
+   "v1_2": {
+    "B3": 10,
+    "L1": 2,
+    "P1": 7,
+    "X1": 9,
+    "O1": 15,
+    "C1": 3,
+    "V1": 7,
+    "V2": 4,
+    "P5": 4,
+    "S7": 1,
+    "B4": 10,
+    "C6": 2,
+    "P2": 1,
+    "C7": 1
+   }
+  },
+  "correzioni_114254": "21/22 ok",
+  "per_giro": {
+   "session_20261203_114254": {
+    "frenate_daniele": 8,
+    "v1_1": {
+     "prese": 4,
+     "emergenze": 1,
+     "in_piu": 11
+    },
+    "v1_2": {
+     "prese": 4,
+     "emergenze": 1,
+     "in_piu": 11
+    },
+    "minuti_in_moto": 3.7,
+    "regole_us_mac": {
+     "mediana": 12.7,
+     "p99": 42.9,
+     "max": 66.2
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9823,
+     "stesso_frena_si_no": 0.9904,
+     "errori": 0,
+     "ms_passo_mac_mediana": 8.07,
+     "ms_passo_p99": 11.19,
+     "comanda_sempre_false": true,
+     "epoca_sterzo": "13/11-04/12"
+    }
+   },
+   "session_20261203_171330": {
+    "frenate_daniele": 11,
+    "v1_1": {
+     "prese": 6,
+     "emergenze": 1,
+     "in_piu": 25
+    },
+    "v1_2": {
+     "prese": 5,
+     "emergenze": 0,
+     "in_piu": 23
+    },
+    "minuti_in_moto": 3.6,
+    "regole_us_mac": {
+     "mediana": 12.1,
+     "p99": 58.2,
+     "max": 95.0
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9765,
+     "stesso_frena_si_no": 0.987,
+     "errori": 0,
+     "ms_passo_mac_mediana": 8.24,
+     "ms_passo_p99": 13.0,
+     "comanda_sempre_false": true,
+     "epoca_sterzo": "13/11-04/12"
+    }
+   },
+   "session_20261203_173452": {
+    "frenate_daniele": 12,
+    "v1_1": {
+     "prese": 6,
+     "emergenze": 1,
+     "in_piu": 17
+    },
+    "v1_2": {
+     "prese": 6,
+     "emergenze": 2,
+     "in_piu": 12
+    },
+    "minuti_in_moto": 4.7,
+    "regole_us_mac": {
+     "mediana": 14.0,
+     "p99": 53.1,
+     "max": 111.4
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9728,
+     "stesso_frena_si_no": 0.9901,
+     "errori": 0,
+     "ms_passo_mac_mediana": 8.48,
+     "ms_passo_p99": 12.02,
+     "comanda_sempre_false": true,
+     "epoca_sterzo": "13/11-04/12"
+    }
+   },
+   "session_20261201_151327": {
+    "frenate_daniele": 10,
+    "v1_1": {
+     "prese": 7,
+     "emergenze": 2,
+     "in_piu": 31
+    },
+    "v1_2": {
+     "prese": 6,
+     "emergenze": 1,
+     "in_piu": 26
+    },
+    "minuti_in_moto": 4.2,
+    "regole_us_mac": {
+     "mediana": 12.3,
+     "p99": 52.6,
+     "max": 94.5
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9726,
+     "stesso_frena_si_no": 0.9867,
+     "errori": 0,
+     "ms_passo_mac_mediana": 8.26,
+     "ms_passo_p99": 12.28,
+     "comanda_sempre_false": true,
+     "epoca_sterzo": "13/11-04/12"
+    }
+   },
+   "session_20261130_155957_39cced83": {
+    "frenate_daniele": 19,
+    "v1_1": {
+     "prese": 10,
+     "emergenze": 4,
+     "in_piu": 5
+    },
+    "v1_2": {
+     "prese": 10,
+     "emergenze": 4,
+     "in_piu": 4
+    },
+    "minuti_in_moto": 3.6,
+    "regole_us_mac": {
+     "mediana": 17.5,
+     "p99": 125.0,
+     "max": 167.6
+    },
+    "banco_ombra": {
+     "stessa_azione": 0.9851,
+     "stesso_frena_si_no": 0.9944,
+     "errori": 0,
+     "ms_passo_mac_mediana": 7.79,
+     "ms_passo_p99": 16.3,
+     "comanda_sempre_false": true,
+     "epoca_sterzo": "13/11-04/12"
+    }
+   }
+  },
+  "giri_0712": {
+   "session_20261207_165941": {
+    "frenate_daniele": 8,
+    "v1_1": {
+     "prese": 4,
+     "in_piu": 12,
+     "emergenze": 2
+    },
+    "v1_2": {
+     "prese": 4,
+     "in_piu": 11,
+     "emergenze": 0
+    },
+    "vecchia_a_bordo": {
+     "prese": 7,
+     "in_piu": 15,
+     "emergenze": 18
+    },
+    "frenate_cambiate": [
+     {
+      "video": "02:26.6",
+      "causa": "persona_bici",
+      "v1_1": "SI stop_linea [L1] STOP a 4.0 m: decel 1.60 + sterzo dx 0.71 m (B4)",
+      "v1_2": "SI frena_dolce [P1] persona 9.3 m nel corridoio: decel 1.60"
+     },
+     {
+      "video": "02:59.8",
+      "causa": "persona_bici",
+      "v1_1": "SI rallenta [P5] persona 2.0 m a lato a 0.03 m dal corridoio + sterzo dx ",
+      "v1_2": "SI rallenta [C7] persona vicina a sx (zona senza stereo) che entra (35 px"
+     }
+    ]
+   },
+   "session_20261207_171444": {
+    "frenate_daniele": 6,
+    "v1_1": {
+     "prese": 4,
+     "in_piu": 18,
+     "emergenze": 1
+    },
+    "v1_2": {
+     "prese": 4,
+     "in_piu": 13,
+     "emergenze": 0
+    },
+    "vecchia_a_bordo": {
+     "prese": 5,
+     "in_piu": 16,
+     "emergenze": 19
+    },
+    "frenate_cambiate": []
+   }
+  },
+  "visione_nhwc_rs": {
+   "pixel_diversi_da_c1": "0 su 6 giri (114254, 171330, 173452, 151327 contro c1v; 165941, 171444 contro c1 dai grezzi); 155957 non estratto",
+   "rigioco": "serie di azioni IDENTICHE a c1 su 114254 (1245 passi) e 173452 (1619 passi)",
+   "ms": "Mac 1 thread p50 34,4 -> 21,7 ms, p99 36,1 -> 22,2 (asmile-bordo-misura). Pi: NON MISURATO"
+  },
+  "giri_non_visti": "02/12 (113802, 115849, 144304, 154213, 154400) e 07/12 145707: video NON sul Mac (pacco TeraBox 02/12 in scarico): non rigiocati"
+ },
+ "limiti": [
+  "segmentazione a macchie (bordi a blocchi, classi che saltano fra fotogrammi)",
+  "stop debole: linee di stop viste tardi o non viste",
+  "giro nuovo pulito ancora da fare (155957 e' semi-pulito e con frenate sospette)",
+  "a bordo la distanza viene dal modello depth (fine4-v3d), nel rigioco dallo stereo SGBM: in ombra va confrontato",
+  "frenate di Daniele prese 33/60 (prima 44/60): la v1 frena meno spesso ma ne perde di piu' (155957: le 4 perse sono tutte fra le frenate sospette del primo modello); in ombra si misura, non si comanda",
+  "regole tarate a 5 Hz (conferme in fotogrammi): rigioco e bordo a 5 Hz; il giro 155957 era estratto a 10 Hz ed e' preso a 5 Hz",
+  "sterzo solo come numero nel registro (zeri sterzo da rifare, motore solo con Daniele alla bici)",
+  "tempo per passo sul Pi 5 NON VERIFICATO (sul Mac ~5-6 ms la catena sopra la percezione, 13-18 us le sole regole)",
+  "epoca sterzo nuova (dal 04/12) MAI vista dal rigioco: nessun giro registrato con l'encoder rimontato. Il dritto vero dell'epoca nuova e' da rimisurare (fino ad allora 0 = centro segnato da Daniele): il primo giro va guardato col corridoio (manubrio dritto ~0 gradi, a destra gradi positivi)",
+  "giri elettrici per giro di piantone dell'epoca nuova = STIMA (36,5 x 3,75 = 136,9): da rimisurare col tach del VESC prima di usare erpm/angolo elettrico",
+  "guadagni e tetti di corrente degli script VESC ancora tarati per 1:5: con 1:18,75 la coppia al manubrio e' x3,75 a pari corrente",
+  "rispetto alla v1.1: -2 frenate di Daniele prese (33 -> 31 su 60), -13 frenate in piu' (89 -> 76), -1 emergenza (9 -> 8). Delle 4 perse, 2 erano prese per un motivo sbagliato (persona a 13,4 m fuori corridoio, cartello letto come STOP); 173452 05:01.7 (veicolo) e' persa davvero; 171330 09:20.6 e' sul filo dei 2 s",
+  "X1 (persona sulle strisce, precedenza) fa 9 frenate in piu' nuove sui 5 giri (0 nella v1.1): prende 2 frenate vere ma va guardata",
+  "nhwc_rs: ms e 0 pixel diversi verificati solo sul Mac. Resta SPENTA finche' asmile-bordo-misura non da' il PASSA con banco_pi.sh",
+  "STERZO: l'epoca '08/12 encoder su 1:5' ha centro 14489, dx 2654, sx 9764 ma dal/al null e la corsa attraversa il salto 16383->0. A bordo Asmile in ombra prende l'ULTIMA epoca (calib=None) e oltre ~18,5 gradi a destra leggerebbe l'angolo sbagliato (passa il salto); il corridoio della guida legge /data/steering_limits_asmile-001.json (zeri del 07/12, encoder sul piantone): con l'encoder spostato quell'angolo e' SBAGLIATO del tutto. Da chiudere prima della strada (vedi V1_2_CANDIDATI.md)",
+  "a bordo oggi (cartella git del Pi) la segmentazione e' round2 (config/asmile_001.json del repo), non round4 c1: il deploy della v1.2 col manifesto del pacchetto la porta a c1, che e' quella su cui la v1.x e' tarata"
+ ]
+}
