@@ -93,7 +93,7 @@ logit salgono a 512x288 e competono col massimo delle altre classi (preso a 256x
 Rigioco con le regole COSI' COME SONO (`rigioco_code.sh`), 7 giri, 74 frenate di Daniele:
 | | in uso | q2 | q2p | q2pl | q2pv |
 |---|---|---|---|---|---|
-| prese | 42 | 40 | 42 | 42 | **44** |
+| prese (CONTEGGIO SBAGLIATO, vedi P8: ufficiali 40 / 38 / - / - / 42) | 42 | 40 | 42 | 42 | **44** |
 | perse rispetto all'in uso | - | 173452 01:23.4, 171444 01:35.5 | 171444 01:35.5 | 171444 01:35.5 | **nessuna** |
 | prese in più | - | - | 171330 09:20.6 | 171330 09:20.6 | 171330 09:20.6, 173452 05:01.7 |
 | falsi allarmi / emergenze | 105 / 9 | 102 / 9 | 101 / 9 | 101 / 9 | 101 / 9 |
@@ -136,6 +136,62 @@ di bash, `pgrep -f` troverebbe bash stesso: errore visto nella prova a secco sul
 ombra_giro / avoid_collision / asmile-main o processi della visione, carico > 2,5, > 70 °C, throttled != 0x0; guardia a ogni
 blocco (registra / > 75 °C / throttled → si ferma e salva); stereo e segmentazione riportate separate. Provato a secco sul Mac.
 
+## 09/12 sera — P8. Secondo PASSA parziale (su q2pv): conteggio corretto, fari presi per persona
+**Conteggio.** In P5 avevo contato a mano le frenate "SI" della lista per frenata: dà 2 in più di quello che misura il rigioco
+(V5.misura). I numeri UFFICIALI (righe DOPO / v1.1, ora sommate da `conta_rigioco.py`) sono: in uso 40 prese su 74, q2 38,
+q2pv 42. Delle 2 in più di q2pv solo una è vera (171330 09:20.6). L'altra (173452 05:01.7) era presa per il motivo sbagliato.
+**I fari presi per "persona" (173452 05:01.7, fotogramma 1500, notte).** Una macchia bassa (27 cm) a 9,9 m sui fari di un'auto.
+Guardando i pixel: anche Asmile IN USO dipinge lì 1 041 pixel di 'passeggino' (classe del gruppo persona) e 1 278 di 'moto'; la
+macchia diventa l'oggetto della classe con più pixel. q2pv: 1 074 passeggino e 1 311 moto, e l'oggetto passava a 'persona'. In
+parole semplici: l'errore (fari = passeggino) c'è già nella rete in uso, ed è sul filo; la coda a piena risoluzione lo spostava
+di poche decine di pixel. Ho cercato perché le varianti aggiungono pixel di sicurezza: nella parte "classi grandi" la coda q2
+poteva comunque uscire con una classe di sicurezza scelta a 256x144 (fuori dalla gara a piena risoluzione). Varianti nuove:
+| | in uso | q2pv | q2px (q2pv + le classi grandi escono solo fra le grandi) | q2pw (q2px + massimo delle grandi da 1/4) | u8 (tutto come in uso ma su uint8) |
+|---|---|---|---|---|---|
+| ms Mac 1 thread p50 / p99 | 39,8-40,3 / 44-47 | 34,1 / 40,2 | 35,4 / 41,7 (-12%) | 34,8 / 41,6 | 34,8 / 37,8 |
+| richiamo / precisione classi di sicurezza | 1 / 1 | 0,996 / 0,979 | 0,993 / 0,996 | 0,985 / 1,000 | 0,993 / 0,963 |
+| pixel 'persona' in più (sul totale dell'in uso) | 0 | 1,1% | 0,23% | 0 | 4,1% |
+| fari 173452 f1500: passeggino / moto | 1041 / 1278 | 1074 / 1311 | 1041 / 1266 | 1023 / 1233 | - |
+| rigioco ufficiale 7 giri: prese / falsi / emergenze | 40 / 105 / 9 | 42 / 101 / 9 | **40 / 101 / 9** | 38 / 98 / 9 | - |
+| frenate perse / nuove rispetto all'in uso | - | 0 / 2 | **0 / 0** | 2 / 0 | - |
+| test A persona sulle strisce / test B fari non persona | sì / sì | sì / NO | sì / NO | NO / sì | - |
+Lettura: q2pw toglie ogni pixel di sicurezza in più (precisione 1,000) ma perde la persona vera di 9 px: no. u8 sembra
+perfetto (accordo 0,988) ma sui pareggi dell'uint8 l'argmax prende la prima classe, cioè 'persona' (+4%): scartato. q2px fa le
+STESSE frenate dell'in uso (0 perse, 0 nuove, 4 falsi allarmi in meno), stessi pixel di passeggino sui fari, -12% ms; il test B
+non passa perché la macchia dei fari è sul filo già nell'in uso (12 pixel di moto in meno bastano a farla passare a 'persona').
+Correggere davvero i fari = correggere la RETE (nei dati: fari di notte non sono passeggini), non la coda: va nel prossimo
+allenamento (studente / strada 3), come caso negativo. La coda NON crea persone sui fari: le prende dalla rete in uso.
+**banco_pi v3.** throttled: solo i bit correnti (& 0xF) fermano; i bit storici (16-19) diventano un avviso. Servizi: non più
+nomi presi dal repo; `controllo_pi.sh` elenca i servizi attivi sul Pi e si rifiuta se uno somiglia a visione/guida/registrazione.
+**Giri mai visti.** I giri non usati per tarare (02/12 113802, 115849, 144304, 154213, 154400; 07/12 145707, 172042) si rigiocano
+appena i loro .h264 tornano da TeraBox (oggi solo lì); in coda.
+
+## 09/12 sera — P9. Visione fusa: dati per la prova minima
+Coppie stereo del dataset (dataset_distanza_v2): 9 899 fotogrammi in 24 sessioni. Fotogrammi con etichetta SAM 3 a 1152:
+4 830. Con la coppia stereo ESATTA: train 223, test vero 8, test fisso 0 (entro 2 fotogrammi: 1 104 / 39 / 3). In parole
+semplici: per allenare e misurare la rete fusa servono le seconde immagini (camera sinistra) dei fotogrammi etichettati;
+`aggiungi_coppia.py` le prende dal video sinistro, che per molti giri è su TeraBox. Prova minima, in ordine: (1) seconde immagini
+per i 220+312 fotogrammi di test e per il train dai giri con video sul Mac; (2) fase A con la stereo fine4 congelata (esame del
+metro identico per costruzione), tronco seg sulle feature 1/4 della stereo + disparità, kd da c1 sulle 9 899 coppie + SAM 3 dove
+c'è; (3) cancello seg + rigioco; (4) fase B solo se A non peggiora.
+
+## 09/12 sera — P10. Studente snello, prova lunga (12 000 passi, 47 min MPS, partita da sola alle 11:31)
+| | c1 in uso | s1 3 000 passi | **s2 12 000 passi** |
+|---|---|---|---|
+| media 12 macro (test fisso) | 0,468 | 0,370 | **0,447** |
+| persona / veicolo / ostacolo | 0,247 / 0,880 / 0,927 | 0,110 / 0,746 / 0,901 | 0,203 / 0,852 / 0,920 |
+| linea di stop / marciapiede-cordolo / strisce | 0,316 / 0,438 / 0,098 | 0,178 / 0,304 / 0,032 | **0,355** / 0,415 / 0,018 |
+| test vero persona giorno / sera | 0,672 / 0,509 | 0,453 / 0,269 | 0,493 / 0,355 |
+| linea a occhio giorno / sera | 7/8, 3/3 | 8/8, 3/3 | 8/8, 3/3 |
+| BF3 tutte / persona | 0,457 / 0,308 | 0,363 / 0,145 | 0,423 / 0,197 |
+| perdita a fine allenamento | (1,36 a 3 000 della copia da c1) | 2,26 | 1,53 (scende ancora) |
+| GMAC | 2,70 | 0,91 | 0,91 |
+Cancello: PEGGIO (macro 0,468 -> 0,447, persona 0,247 -> 0,203). In parole semplici: con un terzo dei calcoli, in 47 minuti, lo
+studente arriva al 95% di c1 in media e la supera sulla linea di stop, ma vede ancora peggio le persone (soprattutto di sera) e
+le strisce. Il criterio scritto prima (macro >= 0,44 E persona >= 0,22) non è passato per la persona: non lo allungo da solo.
+Diventa lo studente della strada 3 (pseudo-etichette del maestro su tutto il video: più persone, più sera), che è dove la
+letteratura mette il guadagno per le reti piccole. ms sul Pi della rete snella: NON VERIFICATO (banco_pi la misura).
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
@@ -152,5 +208,6 @@ ncnn su Pi 5 (openbenchmarking 2404281-NE-TESTNCNNC38).
 - `banco_pi.sh` / `banco_pi.py` — ms sul Pi in sola lettura (vedi PIANO).
 - `allena_snella.py` — studente snello con bordi_train.py (punto di partenza ImageNet come --da); si rifiuta se il Mac è occupato.
 - `attendi_e_allena.sh` — attende in background il Mac libero (2 controlli di fila a 60 s) e poi allena + misura + cancello.
-- `chirurgia_uscita.py`, `misura_code.py`, `rigioco_code.sh`, `test_persona_strisce.py` — varianti di coda, misure, rigioco, test.
+- `chirurgia_uscita.py`, `misura_code.py`, `rigioco_code.sh`, `conta_rigioco.py`, `test_persona_strisce.py` (casi A strisce, B fari)
+  — varianti di coda, misure, rigioco, conteggio ufficiale, test.
 - `fusa_ms.py` — ms della visione fusa contro le due reti separate.
