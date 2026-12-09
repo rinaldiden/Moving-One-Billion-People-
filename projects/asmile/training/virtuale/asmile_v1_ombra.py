@@ -28,7 +28,7 @@ for _p in (QUI, os.path.join(ASM, "training", "traiettoria"), os.path.join(ASM, 
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-VERSIONE = "1.1"           # 07/12: sterzo per epoca (sterzo_calib), stesso comportamento della 1.0 sui giri vecchi
+VERSIONE = "1.2"           # 09/12: regole v1.1e (linea di stop a terra, forma del veicolo) + correzioni v1.1c. (1.1 = 07/12 sterzo per epoca)
 MAX_ERRORI = 20
 PASSO_S = 0.19          # la v1 e' tarata a 5 Hz (conferme "2 su 3", "3 su 5", n_centro >= 3 sono in fotogrammi): a bordo la guida
                         # gira a 15 Hz, qui si prende un fotogramma ogni >= 0,19 s
