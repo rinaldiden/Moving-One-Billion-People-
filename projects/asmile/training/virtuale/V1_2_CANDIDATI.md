@@ -16,15 +16,65 @@ La v1.2 si congela come la v1.1 (`congela_v1_1.py` → `asmile_v1_2.json`, con l
 | MANCA PASSO | migliora, ma manca un controllo, scritto nella riga |
 | IN PROVA | promette, ma non ha ancora passato il criterio fissato prima |
 
-## Lista
+## Lista (stato vero, 09/12 sera — agente rilascio)
+
+Congelata in `asmile_v1_2.json` (`congela_v1_2.py`, commit 9e813c10): 55 file con sha256 (pesi solo sha256, mai su git) e i numeri rifatti.
+Pacchetto per il Pi pronto sul Mac, **non firmato** e **non installato**: `~/asmile_rilasci/asmile-v1.2` (181 file, 14,3 MB, controllo ok).
 
 | # | cosa | perché migliora (numeri) | stato | manca | commit / file |
 |---|---|---|---|---|---|
-| 1 | **Visione di bordo nhwc_rs**: stessa rete c1, uscita riscritta (classi contigue per pixel prima di Resize/ArgMax) | 0 pixel diversi su 6.789 fotogrammi. Mac 1 thread: p50 da 34,4 a 21,7 ms (−37%), p99 da 36,1 a 22,2 ms | MANCA PASSO | misura sul Pi con `banco_pi.sh` (0 pixel diversi anche sul Pi, p50/p99 a pieno carico) | 9e51a80e, 58891b06; `agents/ricerche/bordo_snello/` |
-| 2 | **onnxruntime fisso a 1.31.1** nel venv della visione | stessa versione di tutte le misure; niente sorprese da aggiornamenti | MANCA PASSO | `banco_pi` dice quale versione c'è oggi su #001; se è diversa decide Daniele | 58891b06; `pi/autonomous/requisiti_venv_seg.txt` |
-| 3 | **Regole v1.1e**: frenata alla linea di stop a terra + forma del veicolo sotto 8 m (tronchi, muretto non più "veicolo") | rigiocate sui video dei giri (`_confronti_v11/*_v11e.mp4`); `ASMILE_REGOLE=v11c` rifà la v1.1c identica | MANCA PASSO | via di Daniele. Limite: c1 non vede ancora la linea a 165941, quindi lì non frena | 3e5a0567, c05f95b7; `training/virtuale/regole_asmile.py`, `asmile_nuovo.py` |
-| 4 | **Sterzo con l'encoder sulla 1:5**: epoca nuova, daemon SPI 1 kHz, set-zero, ricontrollo della posizione all'avvio | gradi di manubrio giusti col rapporto 2,25; le epoche vecchie restano identiche al bit (test) | MANCA PASSO | AMT22 nuovo: centro 14489, DX 2654, SX 9764, ma il salto 16383→0 cade dentro la corsa: cinghia da spostare di circa 8 denti, poi rilettura e prova con Daniele (PROTOCOLLO) | 248efc3e, 46ee0a3a, 38ac2d0e; `agents/prove/sterzo_001/encoder_1a5_20261209/PROTOCOLLO.md` |
-| 5 | **v1.1 a bordo senza il modulo `maestro_video`** (la visione non partiva) | ripara la v1.1 | MANCA PASSO | controllo del pacchetto col rigioco dal pacchetto stesso, poi nuova firma | `deploy/rilascio_v1/file_extra_v1_1.txt` |
+| 1 | **Visione di bordo nhwc_rs** con INTERRUTTORE | stessa rete c1: 0 pixel diversi su 6 giri, serie di azioni identiche nel rigioco (114254, 173452). Dal pacchetto sul Mac: seg 35,5 -> 22,6 ms | MANCA PASSO (nel pacchetto ma SPENTA) | misura sul Pi con `banco_pi.sh` e PASSA di asmile-bordo-misura. Default = c1; si accende solo con un file di scelta sul Pi (da fermo), il registro scrive `seg_modello` con lo sha256 caricato | `deploy/rilascio_v1/crea_sorgente_v1_2.py` |
+| 2 | **onnxruntime fisso a 1.31.1** | stessa versione di tutte le misure | MANCA PASSO | il controllo del deploy stampa la versione del venv di #001; se diversa decide Daniele (il venv non si cambia da solo) | 58891b06; `pi/autonomous/requisiti_venv_seg.txt` |
+| 3 | **Regole v1.1c + v1.1e** | 5 giri: v1.1 33/60 prese, 89 in più, 9 emergenze -> v1.2 **31/60, 76 in più, 8 emergenze**. 07/12: 165941 4/12/2 -> 4/11/0, 171444 4/18/1 -> 4/13/0. Correzioni 114254: 21/22 | PRONTO (da firmare) | vedi sotto "frenate cambiate": 1 frenata vera persa da guardare con Daniele (173452 05:01.7) e X1 che fa 9 frenate in più nuove | e8d1845b, 3e5a0567; `asmile_v1_2.json` |
+| 4 | **Sterzo con l'encoder sulla 1:5** (codice) | codice e test nel pacchetto | **NON PRONTO PER LA STRADA** | epoca "08/12 encoder su 1:5" senza dal/al e corsa che passa il salto 16383->0; angolo letto a bordo sbagliato (sotto) | 248efc3e, 46ee0a3a, 38ac2d0e |
+| 5 | **Catena di bordo completa (fix `maestro_video`)** | dal pacchetto, cartella vuota, `python -I`: AsmileV1Ombra scrive `asmile_v1_avvio` (anche con l'epoca di bordo); rigioco corto dal pacchetto (173452) uguale al Mac; `--prova` di Asmile dal pacchetto 0 errori | PRONTO (da firmare) | — | `file_extra_v1_2.txt`, `crea_sorgente_v1_2.py` |
+
+**Perché la v1.1 a bordo non partiva (trovato 09/12).** Il pacchetto v1.1 conteneva `maestro_video.py`, ma i servizi di #001 partono ancora dalla
+cartella git del Pi e lì l'aggancio in ombra è stato copiato a mano prendendo solo `training/virtuale/*` e `training/traiettoria/*`:
+`training/perception_pipeline/maestro_video.py` non c'era. La prova di allora importava solo la classe (gli import veri sono dentro
+`__init__`), quindi diceva OK. Rifatto sul Mac: togliendo quella cartella dal pacchetto esce lo stesso errore del registro di bordo
+(`No module named 'maestro_video'`). Dalla v1.2: si copiano tutti i file della catena presi dal manifest e la prova COSTRUISCE Asmile.
+Trovato strada facendo: a bordo la segmentazione era ancora **round2** (manifesto della cartella git), non round4 c1 su cui la v1.x è
+tarata. Il deploy della v1.2 porta c1.
+
+### Frenate di Daniele cambiate (5 giri, v1.1 -> v1.2)
+
+| giro | secondo | Daniele | | perché |
+|---|---|---|---|---|
+| 171330 | 07:13.0 | stretto | presa in più | V2 varco 2,49 m a 5,6 m |
+| 173452 | 01:23.4 | persona/bici | presa in più | X1 persona 8,4 m sulle strisce: precedenza |
+| 155957 | 27:26.0 | stretto | presa in più | X1 persona 1,3 m sulle strisce |
+| 171330 | 07:57.9 | stop | persa | la v1.1 frenava per una persona a 13,4 m fuori corridoio (regola di Daniele: oltre 10 m solo il corridoio). Motivo giusto, ma lo stop vero non è visto |
+| 151327 | 08:42.1 | veicolo | persa | la v1.1 la prendeva con uno STOP FALSO (cartello letto come STOP). Giusto |
+| 171330 | 09:20.6 | persona/bici | persa sul filo | la v1.2 rallenta (P5) esattamente 2,0 s prima, al limite della finestra |
+| 173452 | 05:01.7 | veicolo | **persa davvero** | la v1.1 frenava per caso ("persona 8,7 m"); con la distanza per gruppo la macchia è "bici 12,5 m tenuta d'occhio" e il veicolo a 11 m non fa scattare niente. **Da guardare con Daniele** |
+
+Frenate in più per regola (5 giri): C6 9 -> 2, O1 21 -> 15, P5 10 -> 4, P4 3 -> 0, B4 12 -> 10, E1 1 -> 0; nuove **X1 0 -> 9**, V1 6 -> 7, V2 3 -> 4.
+Giri 07/12: 165941 02:26.6 ora presa da P1 (prima da uno STOP L1 a 4 m), 02:59.8 da C7 invece di P5. Giri mai visti (02/12 e 07/12 145707):
+video non sul Mac, non rigiocati.
+
+### Sterzo: cosa legge oggi l'angolo a bordo (il punto da chiudere prima della strada)
+
+- **Asmile v1.2 in ombra** prende la calib dell'ULTIMA epoca di `config/epoche_sterzo_001.json` (anche se `dal` è vuoto): centro 14489, sale
+  verso DX, encoder:manubrio 2,25. Giusto fra il finecorsa SX e circa 18 gradi a destra; **oltre il salto 16383->0 (più di ~18 gradi a
+  destra) legge -115/-137 gradi** (finecorsa DX 2654 -> -115,6).
+- **Il corridoio della guida** (quello che usa la policy) legge `/data/steering_limits_asmile-001.json` sul Pi. Se è ancora quello del 07/12
+  (encoder sul piantone, centro 2440, come la copia nel repo): manubrio dritto (14489) -> **+95 gradi**, tutto sbagliato. Va riletto sul
+  Pi (sola lettura: lo fa `deploy_v1_2_001.sh controlla`).
+- Gli script del motore rifiutano già (calib_bordo: manca `dal`): nessun rischio di muovere il motore con questi numeri.
+- Per chiudere: Daniele sposta la cinghia (salto fuori dalla corsa) **oppure** si srotola l'angolo attorno al centro nel codice; poi si
+  segnano dal, centro, finecorsa e verso con Daniele alla bici, si riscrive `/data/steering_limits` (calibrate_steering_limits.py) e si
+  rifà il pacchetto (l'epoca entra nello sha256). Fino ad allora l'angolo sterzo di bordo NON è affidabile, nemmeno in ombra.
+
+## PRONTO PER LA FIRMA DI DOMATTINA: sì, per la parte "vista e regole" in ombra; NO per la strada con lo sterzo
+
+- **Sì, si può firmare** `~/asmile_rilasci/asmile-v1.2` così com'è: catena completa che parte, regole v1.2, c1 in uso, nhwc_rs spenta,
+  comanda=False, numeri rifatti. Va in ombra come la v1.1.
+- **Prima di andare in strada mancano**:
+  1. lo sterzo (sopra): con l'encoder spostato l'angolo letto a bordo è sbagliato; se la cinghia si sposta, l'epoca cambia e il pacchetto va rifatto (5 minuti: `crea_sorgente_v1_2.py`, `prepara_versione.py`, nuova firma);
+  2. la prova al muro / un giro rigiocato dopo il deploy (regola "rigioca prima del vai");
+  3. guardare con Daniele 173452 05:01.7 (veicolo perso) e le 9 frenate X1 nuove;
+  4. per accendere nhwc_rs: `banco_pi.sh` sul Pi e PASSA di asmile-bordo-misura (non blocca la v1.2: resta spenta).
 
 ## Non va a bordo, ma rende migliore la prossima v1.2
 
