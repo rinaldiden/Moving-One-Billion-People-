@@ -12,6 +12,8 @@ import argparse, csv, json, os, sys
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from depth_seg_001 import Rect, gray_frames, mask_depth, read_t, enc_interp, iou, LOGS, W, H
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 C = np.cos(np.radians(7.4))
 COMPACT = ("pole", "bollard", "trash can", "traffic cone")
 
@@ -71,13 +73,15 @@ def main():
     rc = Rect(); tL = read_t(a.session, "right")
     Sf = enc_interp(tL[a.f0], tL[min(len(tL) - 1, a.f1 + a.maxlen)])
     teacher = ThingsTeacher(a.device); teacher.pred.args.save = False
-    gl = gray_frames(os.path.join(LOGS, f"{a.session}_right.h264")); gr = gray_frames(os.path.join(LOGS, f"{a.session}_left.h264"))
+    gl = CS.zip_coppie(os.path.join(LOGS, f"{a.session}_right.h264"), os.path.join(LOGS, f"{a.session}_left.h264")); gr = None   # 09/12 coppie per orario di scatto
     starts = {}
     for s in sel: starts.setdefault(s[0], []).append(s)
     active, done = [], []
     last = max(starts) + a.maxlen
     prevL = None
-    for i, (Lr, Rr) in enumerate(zip(gl, gr)):
+    for i, (Lr, Rr) in enumerate(gl):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i < min(starts):
             continue
         if i > last or (not active and i > max(starts)):

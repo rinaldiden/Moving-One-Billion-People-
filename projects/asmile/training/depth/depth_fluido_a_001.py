@@ -15,6 +15,8 @@ import depth_video_001 as V
 from ego_001 import Ego, x_path
 from depth_video_001 import (disparity, disparity_near, zncc_map, segnale_oltre_zmin, depth_components, sam_objects, _iou, _cont,
                              FILL_MIN_AREA, ZNEAR, ZN_OK, SUP_MIN, DENS_NEAR, N_VALID_MIN, AREA_ANGOLO, GHOST_WMAX, ZSPLIT, SAM_DIR)
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 cv2.setNumThreads(2)
 OUT = os.environ.get("VFA_OUT", os.path.join(D.HERE, "out_20261112_v6"))
 
@@ -40,10 +42,12 @@ def main():
     samfn = os.path.join(SAM_DIR, sess + "_001_fluido", "index.jsonl"); cache = {}
     from ultralytics import YOLO
     yolo = YOLO(os.path.join(D.HERE, "yolo11n-seg.pt"))
-    gl = D.gray_frames(os.path.join(D.LOGS, sess + "_right.h264")); gr = D.gray_frames(os.path.join(D.LOGS, sess + "_left.h264"))
+    gl = CS.zip_coppie(os.path.join(D.LOGS, sess + "_right.h264"), os.path.join(D.LOGS, sess + "_left.h264")); gr = None   # 09/12 coppie per orario di scatto
     H_perp = D.CAM_H * np.cos(D.PITCH); t0 = time.time(); res = []; ZM = {}; SC = []
     t_ms = D.read_t(sess, "right"); ego = Ego(sess)
-    for i, (Lr, Rr) in enumerate(zip(gl, gr)):
+    for i, (Lr, Rr) in enumerate(gl):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i >= fb: break
         if i < fa: continue
         sam = sam_get(samfn, cache, i)

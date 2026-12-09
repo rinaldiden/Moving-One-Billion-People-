@@ -16,6 +16,8 @@ import numpy as np, cv2
 import depth_seg_001 as D
 from obstacles_v2 import ground_plane
 from depth_ncc_patch_001 import picco_vicino
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 cv2.setNumThreads(2)
 PAD = NDISP = 224
@@ -198,10 +200,12 @@ def main():
     if not a.noyolo:
         from ultralytics import YOLO
         yolo = YOLO(os.path.join(D.HERE, "yolo11n-seg.pt"))
-    gl = D.gray_frames(os.path.join(D.LOGS, sess + "_right.h264")); gr = D.gray_frames(os.path.join(D.LOGS, sess + "_left.h264"))
+    gl = CS.zip_coppie(os.path.join(D.LOGS, sess + "_right.h264"), os.path.join(D.LOGS, sess + "_left.h264")); gr = None   # 09/12 coppie per orario di scatto
     vw = None; rows_o, rows_f = [], []; tracks, prevL, prev_t = [], None, None; done = []
     H_perp = D.CAM_H * np.cos(D.PITCH); t0 = time.time()
-    for i, (Lr, Rr) in enumerate(zip(gl, gr)):
+    for i, (Lr, Rr) in enumerate(gl):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i > sel[-1]: break
         if i not in selset: continue
         L, R = rc(Lr, Rr); tt0 = time.time(); disp = disparity(L, R); t_full = time.time() - tt0

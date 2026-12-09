@@ -25,6 +25,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, "training", "depth")); sys.path.insert(0, os.path.join(ROOT, "training", "perception_pipeline"))
 import depth_seg_001 as D
 import frenate_estrai_001 as FE
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 NOTE_SFONDO_OLD = {"edifici", "muri", "alberi", "cielo"}          # mappa sfondo salvata con le classi pre-25/11 (indici 0-10)
 STUFF_OLD = ["strada", "strisce", "marciapiede", "cordolo", "prato", "alberi", "edifici", "muri", "cielo", "tombino", "buca"]
@@ -131,7 +133,9 @@ def main():
     a_pl, vh = FE.PLANE_FISSO[0], FE.PLANE_FISSO[1]
     regioni = []
     k = 0
-    for i, (Lr, Rr) in enumerate(zip(D.gray_frames(vL), D.gray_frames(vR))):
+    for i, (Lr, Rr) in enumerate(CS.zip_coppie(vL, vR)):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if k >= len(want): break
         if i != want[k]: continue
         k += 1

@@ -27,6 +27,8 @@ ASM = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ASM, "pi", "autonomous")); sys.path.insert(0, os.path.join(ASM, "logger", "depth"))
 from avoid_collision.percezione import Percezione, carica_config   # noqa: E402
 from stereo_common import Calib                                     # noqa: E402
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 MAN = os.path.join(ASM, "training", "segmentation", "dataset_corridoio", "manifest.csv")
 LOG = os.path.join(ASM, "asmile-loggers", "asmile-001")
@@ -107,7 +109,9 @@ def main():
         if not (vR and vL):
             print(f"{sess}: video mancanti ({vR}, {vL}), salto {len(manca)}", flush=True); continue
         ultimo = max(manca)
-        for i, (gR, gL) in enumerate(zip(fotogrammi(vR), fotogrammi(vL))):
+        for i, (gR, gL) in enumerate(CS.zip_coppie(vR, vL)):
+            if gL is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+                continue
             if i > ultimo:
                 break
             if i not in manca:

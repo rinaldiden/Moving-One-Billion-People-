@@ -23,6 +23,8 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "logger", "depth"))
 sys.path.insert(0, os.path.join(ROOT, "training", "segmentation"))
 from stereo_common import Calib  # noqa: E402
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 W, H, B = 1280, 800, 0.2
 CALIB = os.path.join(ROOT, "logger", "depth", "calib_asmile-001.json")
@@ -284,8 +286,10 @@ def cmd_run(a):
     cur, seen, total = [], defaultdict(int), defaultdict(float)
     t_sam = []
     end = a.start + a.n
-    gl, gr = gray_frames(vL), gray_frames(vR)
-    for i, (Lr, Rr) in enumerate(zip(gl, gr)):
+    gl, gr = CS.zip_coppie(vL, vR), None   # 09/12 coppie per orario di scatto
+    for i, (Lr, Rr) in enumerate(gl):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i < a.start:
             continue
         if i >= end:
@@ -396,10 +400,12 @@ def cmd_banco(a):
         for t, ok in zip(m["t"], m["ok"]):
             if ok:
                 want.setdefault(int(round(t * 15)), []).append(mi)
-    gl = gray_frames(os.path.join(LOGS, f"{sess}_right.h264")); gr = gray_frames(os.path.join(LOGS, f"{sess}_left.h264"))
+    gl = CS.zip_coppie(os.path.join(LOGS, f"{sess}_right.h264"), os.path.join(LOGS, f"{sess}_left.h264")); gr = None   # 09/12 coppie per orario di scatto
     res = defaultdict(list)
     last = max(want)
-    for i, (Lr, Rr) in enumerate(zip(gl, gr)):
+    for i, (Lr, Rr) in enumerate(gl):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i > last:
             break
         if i not in want:

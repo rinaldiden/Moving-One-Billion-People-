@@ -1,0 +1,74 @@
+{
+ "data": "2026-12-09",
+ "regola": "coppia valida se gli scatti distano < 5 ms (camere.py SYNC_MAX_NS). Funzione comune: training/coppie_stereo.py",
+ "sessioni": "indice_sessioni.json/.csv: 71 sessioni di #001 con frames_*.csv sul Mac, 21 sfasate (oltre alle 6 note del 03/12 e alle 3 del 07/12 anche: 30/10-finta 180022_456de0cf, 180024_c6c92fb4 (11%), 180026, 180026_94c9104a, 180026_c76097dc; 30/11 giro_avoid_1626; 02/12 165352 (93%); 03/12 174229; 07/12 145707 (85%, off -2..+1) e 172042); 3 sessioni 30/10-finta col CSV che non indicizza il video (580525cc, 73a4968b, a9c72ffa) + 25/11 120812: coppie non fattibili",
+ "controllo_sui_video": "coppie_stereo_verifica_video.py: offset del CSV = offset vero del video in 158/158 fotogrammi chiari (6 sessioni)",
+ "test_flusso_radiale": "flusso_radiale.py: sulla coppia salvata, componente verticale proporzionale a (y-cy)*disparita' = istanti diversi. Taratura 173452: per indice 44/83 rilevate, per orario 1/83",
+ "derivati": [
+  {
+   "nome": "dataset_distanza_v2 img/imgB + dist_piena + dist_lontano",
+   "fotogrammi": 9899,
+   "stato": "BUONO. Le 6 sessioni 30/11 pomeriggio (2482 fotogrammi) erano state rifatte per orario il 03/12 14:05-14:38 (ramo worktree-agent-ad5720b57f75a86dc, mai fuso in main). Test flusso radiale su 1894 coppie salvate: nessuna sessione sfasata (rilevate 0-10% = livello del rumore, contro 53% delle coppie per indice in taratura). Le sessioni 30/10-finta (470 fotogrammi, CSV non sul Mac) passano il test.",
+   "rifare": "no"
+  },
+  {
+   "nome": "dataset_distanza_v2 dist (etichette v1 del 02/12)",
+   "fotogrammi_sbagliati": 800,
+   "stato": "SBAGLIATE per le 5 sessioni 30/11 155957* (5x160, per indice, mai rifatte). Usate solo dai modelli mono B/B3/B4/C e dagli stereo leggero/fine4 del 02-03/12: nessuno e' a bordo.",
+   "rifare": "no (video non piu' sul Mac; non usarle: train_stereo usa dist_piena)"
+  },
+  {
+   "nome": "distanza_sgbm (etichetta_distanza.py sul manifest del corridoio, 01/12)",
+   "fotogrammi_sbagliati": 58,
+   "stato": "session_20261130_155957_39cced83: 58 etichette per indice, sbagliate. 30/10 180025/180029 non verificabili. Usate solo da train_distanza (mono, non a bordo).",
+   "rifare": "no (video non sul Mac); escluse di fatto"
+  },
+  {
+   "nome": "split_distanza.json",
+   "stato": "giusto: train = sessioni buone; scartate_sfasate gia' fuori dal 03/12 (e rientrate in v3d solo dopo il rifacimento per orario).",
+   "rifare": "no"
+  },
+  {
+   "nome": "dataset_corridoio (manifest)",
+   "stato": "immagini di UNA camera ('right'), nessuna stereo: non toccato. Le righe 03/12 e 07/12 non hanno etichette di distanza.",
+   "rifare": "no"
+  },
+  {
+   "nome": "coppie del test vero (bordo_snello fusa_dati/test_vero)",
+   "fotogrammi_sbagliati": 114,
+   "su": 215,
+   "stato": "114 sbagliate (114254: 26/41, 173452: 88/88). RIFATTE oggi per orario (copia vecchia: test_vero.prima_coppie_per_orario_20261209). Flusso radiale: 85 rilevate prima, 5 dopo (rumore).",
+   "effetto": "fusa A1 rimisurata: persona 0,376 contro c1 0,476 (prima 0,379): verdetto 'A1 scartata' invariato."
+  },
+  {
+   "nome": "rigiochi v11/v11c/v11d/v11e, video_asmile_nuovo, confronto_v11, asmile_nuovo",
+   "stato": "GIUSTI: la stereo passa da rigioca_corridoio_v5.misura che abbina per t_ms piu' vicino e t_ms = sensor_ts troncato al ms (verificato: identico su tutte le righe). Unico scarto: nessun filtro a 5 ms sui ~27 fotogrammi iniziali (riscaldamento).",
+   "rifare": "no"
+  },
+  {
+   "nome": "esame del metro (1,9% fine4, 1,7% fine4_v3d)",
+   "stato": "GIUSTO: 3 coppie di fotogrammi da fermo, scena ferma; scarto verticale 0,5-1,9 px e nessun flusso radiale. Non serve rimisurare.",
+   "rifare": "no"
+  },
+  {
+   "nome": "epoca_sessione (cache ~/.asmile_seg_models/epoca_sessioni.json)",
+   "stato": "dy misurato per indice: 03/12 173452 -1,58 -> 0,00; 07/12 171444 2,99 (fuori da DY_MAX, niente etichette) -> 0,00; 07/12 165941 n.d. -> 0,51. Epoca scelta invariata. RICALCOLATA (copia: epoca_sessioni.prima_coppie_per_orario_20261209.json).",
+   "rifare": "fatto"
+  },
+  {
+   "nome": "registro cose nuove (training/segmentation/classi_nuove.jsonl)",
+   "stato": "12 gruppi su 41 hanno esempi da sessioni sfasate (cose_nuove.py abbinava per indice): distanza e 'sporge dal piano' di quegli esempi non affidabili. Non toccato (registro di altri agenti).",
+   "rifare": "si', con cose_nuove.py corretto, sulle sessioni coi video (03/12, 07/12): leggero ma tocca il registro condiviso -> chi lo gestisce"
+  },
+  {
+   "nome": "_ombra_freno",
+   "stato": "le sessioni sfasate erano gia' saltate (.salto).",
+   "rifare": "no"
+  },
+  {
+   "nome": "modello di distanza A BORDO asmile_piccolino_stereo_fine4_v3d",
+   "stato": "GIUSTO: allenato il 03/12 15:21-15:54 su dataset_distanza_v2 con le sfasate gia' rifatte per orario (input e etichetta sempre dalla stessa coppia), esame del metro 1,7% su foto da fermo; a bordo camere.py abbina per orario. Parte da v3c (allenato con le coppie per indice del 30/11, ~25% del train), ma anche li' immagine e etichetta venivano dalla stessa coppia: dato rumoroso, non distanza sbagliata.",
+   "rifare": "no"
+  }
+ ]
+}

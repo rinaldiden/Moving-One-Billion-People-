@@ -1,0 +1,72 @@
+sessione,stato,sinistri,destri,coppie_valide,scartate_oltre_5ms,sfasate,pct_sfasate,offset_visti,scarto_ms_mediana,video_sul_mac,csv_indicizza_video,n_tratti_sfasati,cartella
+giro_avoid_20261130_1626,SFASATA,55841,55844,55812,29,55812,99.9,"{""1"": 46215, ""2"": 16, ""3"": 9581}",0.024,False,,3,asmile-loggers/asmile-001/giro_avoid_20261130_1626
+session_20261030_180022_456de0cf,SFASATA,6334,6347,6307,27,6307,99.6,"{""1"": 6307}",0.026,False,dubbio (righe L/R molto diverse),1,asmile-loggers/asmile-001/session_20261030_180022_456de0cf
+session_20261030_180024_c6c92fb4,SFASATA,1417,1416,1416,1,163,11.5,"{""-1"": 163, ""0"": 1253}",0.025,False,,1,asmile-loggers/asmile-001/session_20261030_180024_c6c92fb4
+session_20261030_180026,SFASATA,14606,14618,14579,27,14579,99.8,"{""1"": 14579}",0.025,False,dubbio (righe L/R molto diverse),1,asmile-loggers/asmile-001/session_20261030_180026
+session_20261030_180026_580525cc,CSV NON INDICIZZA IL VIDEO,24726,24737,24699,27,24699,99.9,"{""1"": 24699}",0.026,True,False,1,asmile-loggers/asmile-001/session_20261030_180026_580525cc
+session_20261030_180026_73a4968b,CSV NON INDICIZZA IL VIDEO,5643,5660,5616,27,5616,99.5,"{""1"": 5616}",0.027,True,False,1,asmile-loggers/asmile-001/session_20261030_180026_73a4968b
+session_20261030_180026_94c9104a,SFASATA,22289,22301,22262,27,22262,99.9,"{""1"": 22262}",0.026,False,dubbio (righe L/R molto diverse),1,asmile-loggers/asmile-001/session_20261030_180026_94c9104a
+session_20261030_180026_a9c72ffa,CSV NON INDICIZZA IL VIDEO,30547,30699,30519,28,30334,99.3,"{""0"": 185, ""1"": 30334}",0.026,True,False,1,asmile-loggers/asmile-001/session_20261030_180026_a9c72ffa
+session_20261030_180026_c76097dc,SFASATA,18161,18173,18134,27,18134,99.9,"{""1"": 18134}",0.025,False,dubbio (righe L/R molto diverse),1,asmile-loggers/asmile-001/session_20261030_180026_c76097dc
+session_20261109_094146,ok,9702,9702,9702,0,0,0.0,"{""0"": 9702}",0.022,False,,0,asmile-loggers/_solo_movimento/asmile-001/session_20261109_094146
+session_20261125_091354,ok,103,103,103,0,0,0.0,"{""0"": 103}",0.019,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_091354
+session_20261125_091414,ok,9819,9819,9819,0,0,0.0,"{""0"": 9819}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_091414
+session_20261125_092522,ok,5359,5359,5359,0,0,0.0,"{""0"": 5359}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_092522
+session_20261125_093152,ok,11744,11744,11744,0,0,0.0,"{""0"": 11744}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_093152
+session_20261125_094509,ok,4653,4653,4653,0,0,0.0,"{""0"": 4653}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_094509
+session_20261125_095037,ok,5472,5472,5472,0,0,0.0,"{""0"": 5472}",0.026,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_095037
+session_20261125_100604,ok,48,48,48,0,0,0.0,"{""0"": 48}",0.018,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_100604
+session_20261125_100620,ok,645,645,645,0,0,0.0,"{""0"": 645}",0.024,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_100620
+session_20261125_100852,ok,4361,4361,4361,0,0,0.0,"{""0"": 4361}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_100852
+session_20261125_101652,ok,13,13,13,0,0,0.0,"{""0"": 13}",0.018,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_101652
+session_20261125_101706,ok,1477,1477,1477,0,0,0.0,"{""0"": 1477}",0.022,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_101706
+session_20261125_102318,ok,13,13,13,0,0,0.0,"{""0"": 13}",0.019,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_102318
+session_20261125_102332,ok,8568,8568,8568,0,0,0.0,"{""0"": 8568}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_102332
+session_20261125_103316,ok,2589,2589,2589,0,0,0.0,"{""0"": 2589}",0.026,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_103316
+session_20261125_103622,ok,3942,3942,3942,0,0,0.0,"{""0"": 3942}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_103622
+session_20261125_104101,ok,11930,11930,11930,0,0,0.0,"{""0"": 11930}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_104101
+session_20261125_105430,ok,3107,3107,3107,0,0,0.0,"{""0"": 3107}",0.026,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_105430
+session_20261125_105810,ok,1133,1133,1133,0,0,0.0,"{""0"": 1133}",0.023,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_105810
+session_20261125_105939,ok,51068,51068,51068,0,0,0.0,"{""0"": 51068}",0.025,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_105939
+session_20261125_120750,ok,116,116,116,0,0,0.0,"{""0"": 116}",0.018,True,True,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_120750
+session_20261125_120812,CSV NON INDICIZZA IL VIDEO,6465,6465,6465,0,0,0.0,"{""0"": 6465}",0.026,True,False,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261125_120812
+session_20261126_174328,ok,10857,10857,10857,0,0,0.0,"{""0"": 10857}",0.026,False,,0,asmile-loggers/_terabox/streaming/asmile-001/session_20261126_174328
+session_20261129_171956,ok,3880,3880,3880,0,0,0.0,"{""0"": 3880}",0.025,False,,0,asmile-loggers/asmile-001/session_20261129_171956
+session_20261130_090751,ok,6384,6384,6384,0,0,0.0,"{""0"": 6384}",0.025,False,,0,asmile-loggers/asmile-001/session_20261130_090751
+session_20261130_105430,ok,2257,2257,2257,0,0,0.0,"{""0"": 2257}",0.027,False,,0,asmile-loggers/asmile-001/session_20261130_105430
+session_20261130_110109,ok,3307,3307,3307,0,0,0.0,"{""0"": 3307}",0.026,False,,0,asmile-loggers/asmile-001/session_20261130_110109
+session_20261130_110109_2afecce8,ok,3307,3307,3307,0,0,0.0,"{""0"": 3307}",0.026,False,,0,asmile-loggers/asmile-001/session_20261130_110109_2afecce8
+session_20261130_110904,ok,2871,2871,2871,0,0,0.0,"{""0"": 2871}",0.025,False,,0,asmile-loggers/asmile-001/session_20261130_110904
+session_20261130_111229,ok,176,176,176,0,0,0.0,"{""0"": 176}",0.021,False,,0,asmile-loggers/asmile-001/session_20261130_111229
+session_20261130_113232,ok,2487,2489,2487,0,0,0.0,"{""0"": 2487}",0.024,False,,0,asmile-loggers/asmile-001/session_20261130_113232
+session_20261130_143306,ok,27,27,27,0,0,0.0,"{""0"": 27}",0.017,False,,0,asmile-loggers/asmile-001/session_20261130_143306
+session_20261130_143413,ok,2365,2365,2365,0,0,0.0,"{""0"": 2365}",0.026,False,,0,asmile-loggers/asmile-001/session_20261130_143413
+session_20261130_143711,ok,12413,12413,12413,0,0,0.0,"{""0"": 12413}",0.025,False,,0,asmile-loggers/asmile-001/session_20261130_143711
+session_20261130_155957,SFASATA,15813,15842,15785,28,15785,99.8,"{""1"": 15785}",0.026,False,dubbio (righe L/R molto diverse),1,asmile-loggers/asmile-001/session_20261130_155957
+session_20261130_155957_39ae9434,SFASATA,46195,46233,46167,28,46167,99.9,"{""1"": 46167}",0.025,False,dubbio (righe L/R molto diverse),1,asmile-loggers/asmile-001/session_20261130_155957_39ae9434
+session_20261130_155957_39cced83,SFASATA,55841,55844,55812,29,55812,99.9,"{""1"": 46215, ""2"": 16, ""3"": 9581}",0.024,False,,3,asmile-loggers/asmile-001/session_20261130_155957_39cced83
+session_20261130_155957_9e785f35,SFASATA,33536,33563,33508,28,33508,99.9,"{""1"": 33508}",0.025,False,dubbio (righe L/R molto diverse),1,asmile-loggers/asmile-001/session_20261130_155957_9e785f35
+session_20261130_155957_eacb3925,SFASATA,24759,24786,24731,28,24731,99.9,"{""1"": 24731}",0.025,False,dubbio (righe L/R molto diverse),1,asmile-loggers/asmile-001/session_20261130_155957_eacb3925
+session_20261130_163106,SFASATA,1767,1768,1740,27,1740,98.5,"{""1"": 1740}",0.023,False,,1,asmile-loggers/asmile-001/session_20261130_163106
+session_20261201_145249,ok,11061,11061,11061,0,0,0.0,"{""0"": 11061}",0.023,True,True,0,asmile-loggers/asmile-001/session_20261201_145249
+session_20261201_151327,ok,8053,8054,8053,0,0,0.0,"{""0"": 8053}",0.024,True,True,0,asmile-loggers/asmile-001/session_20261201_151327
+session_20261201_215258,ok,97568,97568,97568,0,0,0.0,"{""0"": 97568}",0.025,False,,0,asmile-loggers/asmile-001/session_20261201_215258
+session_20261201_215258_fe73ac28,ok,97568,97568,97568,0,0,0.0,"{""0"": 97568}",0.025,False,,0,asmile-loggers/asmile-001/session_20261201_215258_fe73ac28
+session_20261202_105459,ok,1776,1776,1776,0,0,0.0,"{""0"": 1776}",0.025,False,,0,asmile-loggers/asmile-001/session_20261202_105459
+session_20261202_113802,ok,14558,14558,14558,0,0,0.0,"{""0"": 14558}",0.025,False,,0,asmile-loggers/asmile-001/session_20261202_113802
+session_20261202_115849,ok,8421,8421,8421,0,0,0.0,"{""0"": 8421}",0.025,False,,0,asmile-loggers/asmile-001/session_20261202_115849
+session_20261202_144304,ok,11746,11746,11746,0,0,0.0,"{""0"": 11746}",0.026,False,,0,asmile-loggers/asmile-001/session_20261202_144304
+session_20261202_153230,ok,690,690,690,0,0,0.0,"{""0"": 690}",0.025,False,,0,asmile-loggers/asmile-001/session_20261202_153230
+session_20261202_154213,ok,652,652,652,0,0,0.0,"{""0"": 652}",0.025,False,,0,asmile-loggers/asmile-001/session_20261202_154213
+session_20261202_154400,ok,8966,8966,8966,0,0,0.0,"{""0"": 8966}",0.025,False,,0,asmile-loggers/asmile-001/session_20261202_154400
+session_20261202_163642,ok,72,72,72,0,0,0.0,"{""0"": 72}",0.019,False,,0,asmile-loggers/asmile-001/session_20261202_163642
+session_20261202_165334,ok,71,72,71,0,0,0.0,"{""0"": 71}",0.019,False,,0,asmile-loggers/asmile-001/session_20261202_165334
+session_20261202_165352,SFASATA,8994,8995,8994,0,8340,92.7,"{""0"": 654, ""1"": 8340}",0.026,False,,1,asmile-loggers/asmile-001/session_20261202_165352
+session_20261203_114254,SFASATA,7637,7637,7609,28,5581,73.1,"{""0"": 2028, ""1"": 5581}",0.029,True,True,1,asmile-loggers/asmile-001/session_20261203_114254
+session_20261203_171330,SFASATA,9247,9247,9219,28,862,9.3,"{""0"": 8357, ""1"": 862}",0.028,True,True,1,asmile-loggers/asmile-001/session_20261203_171330
+session_20261203_173452,SFASATA,4986,4987,4959,27,4959,99.5,"{""1"": 4959}",0.026,True,True,1,asmile-loggers/asmile-001/session_20261203_173452
+session_20261203_174229,SFASATA,57401,57402,57374,27,57374,100.0,"{""1"": 57374}",0.027,False,,1,asmile-loggers/asmile-001/session_20261203_174229
+session_20261207_145707,SFASATA,109361,109360,109330,31,93028,85.1,"{""-2"": 41495, ""-1"": 23994, ""0"": 16302, ""1"": 27539}",0.027,False,,5,asmile-loggers/asmile-001/session_20261207_145707
+session_20261207_165941,SFASATA,2917,2918,2890,27,2890,99.1,"{""1"": 2890}",0.027,True,True,1,asmile-loggers/asmile-001/session_20261207_165941
+session_20261207_171444,SFASATA,2797,2799,2770,27,2770,99.0,"{""1"": 2770}",0.027,True,True,1,asmile-loggers/asmile-001/session_20261207_171444
+session_20261207_172042,SFASATA,7319,7320,7292,27,7292,99.6,"{""1"": 7292}",0.025,False,,1,asmile-loggers/asmile-001/session_20261207_172042

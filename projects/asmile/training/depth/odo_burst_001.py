@@ -8,6 +8,8 @@ import os, sys, json, argparse
 import numpy as np, cv2
 import depth_seg_001 as D
 from depth_video_001 import disparity, enc_session
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 ap = argparse.ArgumentParser(); ap.add_argument("session"); ap.add_argument("--every", type=int, default=150)
 ap.add_argument("--vmin", type=float, default=1.5); ap.add_argument("--len", type=int, default=10); a = ap.parse_args()
@@ -21,7 +23,7 @@ for i in range(len(t) - a.len):
         starts.append(i); last = i
 sset = {j: k for k, i in enumerate(starts) for j in range(i, i + a.len)}
 print(sess, "raffiche", len(starts), flush=True)
-gl = D.gray_frames(os.path.join(D.LOGS, sess + "_right.h264")); gr = D.gray_frames(os.path.join(D.LOGS, sess + "_left.h264"))
+gl = CS.zip_coppie(os.path.join(D.LOGS, sess + "_right.h264"), os.path.join(D.LOGS, sess + "_left.h264")); gr = None   # 09/12 coppie per orario di scatto
 tracks, prev, cur_b, res = [], None, -1, []
 
 
@@ -37,7 +39,9 @@ def close(tracks):
             res.append((-sl, float(np.mean(tr["z"])), cur_b))
 
 
-for i, (Lr, Rr) in enumerate(zip(gl, gr)):
+for i, (Lr, Rr) in enumerate(gl):
+    if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+        continue
     if i > starts[-1] + a.len: break
     if i not in sset: continue
     b = sset[i]

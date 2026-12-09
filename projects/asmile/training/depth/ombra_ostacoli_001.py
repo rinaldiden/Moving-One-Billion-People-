@@ -8,6 +8,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import depth_seg_001 as D
 CAL = os.path.join(D.ROOT, "logger", "depth", "calib_asmile-001.json")      # VALIDATA (Daniele 2026-11-25); v1 usava per errore la CANDIDATO_v2_B30
 sys.path.insert(0, os.path.join(D.ROOT, "pi", "autonomous"))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 SENS_DIR = os.path.join(D.LOGS, "_sensors")
 def load_sens():
     """sensor_hub: parte dal Pi (sensors_t3290-3618_dalPi.csv, file 20261030_180028 con nome-data sbagliato) + file locale 20261125_095548 (t_ms>=3618156). Chiave = t_ms (boottime, come i fotogrammi)."""
@@ -123,7 +125,9 @@ def main():
     meta = json.load(open(os.path.join(sd, "metadata.json"))); off = meta["clock_map_start"]["wall_minus_boottime_s"]
     vL = os.path.join(D.LOGS, f"{SESS}_right.h264"); vR = os.path.join(D.LOGS, f"{SESS}_left.h264")
     cor, vr = make_corridor(); sens = load_sens(); si = 0; hw = cor.hw; rows = []; t0 = time.time()
-    for i, (Lr, Rr) in enumerate(zip(D.gray_frames(vL), D.gray_frames(vR))):
+    for i, (Lr, Rr) in enumerate(CS.zip_coppie(vL, vR)):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i >= a.start + a.n: break
         if i < a.start or (i - a.start) % a.step: continue
         L, R = rc(Lr, Rr)

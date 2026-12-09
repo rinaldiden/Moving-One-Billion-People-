@@ -10,9 +10,13 @@ want = [int(x) for x in a.frames.split(",")]
 run = json.load(open(a.json)); rows = {r["frame"]: r for r in run["rows"]}
 extra = json.load(open(a.info)) if a.info else {}
 import ombra_ostacoli_001 as O
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 rc = D.Rect(O.CAL); cor, _ = O.make_corridor(); hw = cor.hw
 SESS = "session_20261125_095037"; got = {}
-for i, (l, r) in enumerate(zip(D.gray_frames(os.path.join(D.LOGS, SESS + "_right.h264")), D.gray_frames(os.path.join(D.LOGS, SESS + "_left.h264")))):
+for i, (l, r) in enumerate(CS.zip_coppie(os.path.join(D.LOGS, SESS + "_right.h264"), os.path.join(D.LOGS, SESS + "_left.h264"))):
+    if r is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+        continue
     if i in want: got[i] = rc(l, r)[0]
     if i >= max(want): break
 f, cx, cy = run["f"], rc.cx, rc.cy; tiles = []

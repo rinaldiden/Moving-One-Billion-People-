@@ -11,6 +11,8 @@ import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "logger", "depth"))
 from stereo_common import Calib   # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "training"))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 DY_MAX = 2.0
 
@@ -22,21 +24,27 @@ def _video(sd, cam):
 
 def dy_sessione(sd, R, n=20, passo=200, salta=300):
     """-> (dy mediana px, n fotogrammi usati) oppure (None, 0)."""
-    dec = lambda c: subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "quiet", "-f", "h264", "-i", _video(sd, c), "-fps_mode", "passthrough",
-                                      "-pix_fmt", "gray", "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
-    pR, pL = dec("right"), dec("left")
+    # 09/12: coppie per orario di scatto (coppie_stereo). Per indice, sulle sessioni con la destra partita prima, il moto in
+    # avanti spostava la mediana di dy (03/12 173452: -1,58 px invece di ~0) e poteva far scegliere l'epoca sbagliata.
+    gen = CS.zip_coppie(_video(sd, "right"), _video(sd, "left"))
+    try:
+        primo = next(gen)                                  # qui si vede se i frames_*.csv ci sono e indicizzano i video
+    except (FileNotFoundError, ValueError, StopIteration) as e:
+        print(f"{os.path.basename(sd.rstrip('/'))}: dy non misurabile senza coppie per orario ({e})", file=sys.stderr)
+        return None, 0
+    import itertools
+    gen_tutto = itertools.chain([primo], gen)
     orb = cv2.ORB_create(3000); bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
     i, dys = -1, []
     try:
-        while len(dys) < n:
-            bR, bL = pR.stdout.read(1024000), pL.stdout.read(1024000)
-            if len(bR) < 1024000 or len(bL) < 1024000:
+        for gR, gL in gen_tutto:
+            if len(dys) >= n:
                 break
             i += 1
-            if i < salta or i % passo:
+            if i < salta or i % passo or gL is None:
                 continue
-            a = cv2.remap(np.frombuffer(bR, np.uint8).reshape(800, 1280), R["m1x"], R["m1y"], cv2.INTER_LINEAR)
-            b = cv2.remap(np.frombuffer(bL, np.uint8).reshape(800, 1280), R["m2x"], R["m2y"], cv2.INTER_LINEAR)
+            a = cv2.remap(gR, R["m1x"], R["m1y"], cv2.INTER_LINEAR)
+            b = cv2.remap(gL, R["m2x"], R["m2y"], cv2.INTER_LINEAR)
             k1, d1 = orb.detectAndCompute(a, None); k2, d2 = orb.detectAndCompute(b, None)
             if d1 is None or d2 is None:
                 continue
@@ -49,7 +57,7 @@ def dy_sessione(sd, R, n=20, passo=200, salta=300):
             if ok.sum() > 30:
                 dys.append(float(np.median(dy[ok])))
     finally:
-        pR.kill(); pL.kill()
+        gen.close()
     return (float(np.median(dys)), len(dys)) if dys else (None, 0)
 
 

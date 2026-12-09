@@ -16,6 +16,8 @@ import etichetta_stereo_piena as ESP  # noqa: E402
 ED = ESP.ED
 sys.path.insert(0, os.path.join(ED.ASM, "pi", "autonomous"))
 from montaggio import epoca_sessione  # noqa: E402
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../training")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 OUT = os.path.expanduser("~/.asmile_seg_models/pi/bordo_snello/fusa_dati/test_vero")
 
@@ -39,7 +41,9 @@ def main():
         for c in ("img", "imgB", "dist_piena"):
             os.makedirs(os.path.join(OUT, c, n), exist_ok=True)
         ultimo, t0, scarti = max(fr), time.time(), []
-        for i, (gR, gL) in enumerate(zip(ED.fotogrammi(r_), ED.fotogrammi(l_))):
+        for i, (gR, gL) in enumerate(CS.zip_coppie(r_, l_)):
+            if gL is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+                continue
             if i > ultimo:
                 break
             if i not in fr:
