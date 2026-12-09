@@ -159,6 +159,12 @@ static void c6_reset_task(void *arg)
         esp_err_t e6 = esp_wifi_connect();
         ESP_LOGW(TEV, "reset C6: init %s, storage %s, mode %s, config %s, start %s, connect %s", NOME(e1), NOME(e2),
                  NOME(e3), NOME(e4), NOME(e5), NOME(e6));
+        if (logger02_ruolo()->is_a) {
+            /* 09/12 logger03: dopo il reset il controller BT del C6 riparte spento (esp_hosted >= 2.5.2) e NimBLE
+             * resta in "controller unresponsive" per sempre: lo riaccendo, NimBLE si risincronizza da solo */
+            esp_err_t b1 = esp_hosted_bt_controller_init(), b2 = esp_hosted_bt_controller_enable();
+            ESP_LOGW(TEV, "reset C6: controller BT init %s, enable %s", NOME(b1), NOME(b2));
+        }
     }
     s_c6_in_corso = false;
     vTaskDelete(NULL);
