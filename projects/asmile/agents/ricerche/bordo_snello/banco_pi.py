@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""banco_pi.py — asmile-bordo-snello, 09/12. Banco ms SUL Pi 5 in SOLA LETTURA (lanciato da banco_pi.sh).
+
+Gira con il venv gia' presente /data/seg/venv (solo lettura, non installa niente), i modelli copiati in /tmp/bordo_snello,
+a bassa priorita' (nice 19) sui core 2,3. Non tocca servizi, config, freno, sterzo ne' il modello in uso.
+Per ogni modello e per ogni impostazione (thread 1/2/3, spinning on/off) misura p50/p95/p99 a regime a blocchi alterni,
+temperatura e throttling a inizio/fine.
+Uso (sul Pi): /data/seg/venv/bin/python banco_pi.py /tmp/bordo_snello [secondi_per_blocco=20]"""
+import glob, json, os, subprocess, sys, time
+import numpy as np, onnxruntime as ort
+
+D = sys.argv[1]; SEC = float(sys.argv[2]) if len(sys.argv) > 2 else 20.0
+X = np.load(os.path.join(D, "fotogrammi_32.npy"))
+mods = sorted(glob.glob(os.path.join(D, "[0-9]*.onnx")))     # st_*.onnx = stereo, misurato a parte nella catena
+
+
+def stato():
+    def f(*a):
+        try:
+            return subprocess.run(["vcgencmd", *a], capture_output=True, text=True).stdout.strip().split("=")[-1]
+        except Exception:
+            return "?"
+    if not os.path.exists("/proc/loadavg"):
+        return dict(temp=f("measure_temp"), throttled="?", load=os.getloadavg())
+    return dict(temp=f("measure_temp"), throttled=f("get_throttled"), load=open("/proc/loadavg").read().split()[:3])
+
+
+IMPOST = [dict(thr=2, spin=1), dict(thr=2, spin=0), dict(thr=1, spin=0)]   # core 2,3: 3 thread non ha senso
+res = dict(data=time.strftime("%Y-%m-%d %H:%M"), ort=ort.__version__, providers=ort.get_available_providers(), inizio=stato(), misure={})
+print(json.dumps(res), flush=True)
+for imp in IMPOST:
+    S = {}
+    for m in mods:
+        so = ort.SessionOptions(); so.intra_op_num_threads = imp["thr"]; so.inter_op_num_threads = 1
+        so.add_session_config_entry("session.intra_op.allow_spinning", str(imp["spin"]))
+        S[os.path.basename(m)] = ort.InferenceSession(m, so, providers=["CPUExecutionProvider"])
+    T = {k: [] for k in S}
+    for k, s in S.items():                              # riscaldamento
+        nm = s.get_inputs()[0].name
+        for i in range(5):
+            s.run(None, {nm: X[i][None, None].astype(np.float32)})
+    ks = list(S)
+    for giro in range(2):                               # due blocchi alterni per modello
+        for k in (ks if giro == 0 else ks[::-1]):
+            s = S[k]; nm = s.get_inputs()[0].name; t0 = time.time(); i = 0
+            while time.time() - t0 < SEC / 2:
+                inp = {nm: X[i % len(X)][None, None].astype(np.float32)}
+                a = time.perf_counter(); s.run(None, inp); T[k].append((time.perf_counter() - a) * 1000); i += 1
+    tag = f"thr{imp['thr']}_spin{imp['spin']}"
+    res["misure"][tag] = {k: dict(n=len(t), p50=round(float(np.percentile(t, 50)), 1), p95=round(float(np.percentile(t, 95)), 1),
+                                  p99=round(float(np.percentile(t, 99)), 1)) for k, t in T.items()}
+    print(tag, json.dumps(res["misure"][tag]), stato(), flush=True)
+# CATENA VISIONE (come a bordo, config/asmile_001.json: stereo 2 thread, segmentazione 1 thread): per ogni coppia stereo +
+# segmentazione in sequenza, per la segmentazione in uso e per le varianti 1x (00_, 10_). Senza spinning, come depth.py.
+st = sorted(glob.glob(os.path.join(D, "st_*.onnx")))
+if st:
+    def sess(p, thr):
+        so = ort.SessionOptions(); so.intra_op_num_threads = thr; so.inter_op_num_threads = 1
+        so.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        return ort.InferenceSession(p, so, providers=["CPUExecutionProvider"])
+    sst = sess(st[0], 2); ni = [i.name for i in sst.get_inputs()]
+    res["catena"] = {}
+    for m in [m for m in mods if os.path.basename(m)[:2] in ("00", "10")]:
+        sg = sess(m, 1); nm = sg.get_inputs()[0].name; Ts, Tg, Tt = [], [], []; t0 = time.time(); i = 0
+        while time.time() - t0 < SEC:
+            a = time.perf_counter(); sst.run(None, {ni[0]: X[i % len(X)][None, None].astype(np.float32), ni[1]: X[(i + 1) % len(X)][None, None].astype(np.float32)})
+            b = time.perf_counter(); sg.run(None, {nm: X[i % len(X)][None, None].astype(np.float32)}); c = time.perf_counter()
+            Ts.append((b - a) * 1000); Tg.append((c - b) * 1000); Tt.append((c - a) * 1000); i += 1
+        pc = lambda t: dict(p50=round(float(np.percentile(t, 50)), 1), p95=round(float(np.percentile(t, 95)), 1), p99=round(float(np.percentile(t, 99)), 1))
+        res["catena"][os.path.basename(m)] = dict(stereo=pc(Ts), seg_1thread=pc(Tg), totale=pc(Tt), n=len(Tt))
+        print("catena", os.path.basename(m), json.dumps(res["catena"][os.path.basename(m)]), flush=True)
+res["fine"] = stato()
+json.dump(res, open(os.path.join(D, "risultati_banco_pi.json"), "w"), indent=1)
+print("FINE", json.dumps(res["fine"]))

@@ -1,0 +1,16 @@
+{
+ "ddrnet23slim_r4": 2.701,
+ "ddrnet23slim_r4_p24": 1.566,
+ "ddrnet23slim_r4_p40": 4.152,
+ "pidnet_s": 3.34,
+ "lraspp_mnv3l": 1.127,
+ "segformer_b0": 3.923,
+ "fpn_mobileone_s0": 3.529,
+ "fpn_repvit_m0_9": 2.821,
+ "fpn_efficientvit_b0": 0.572,
+ "fpn_efficientvit_b1": 1.799,
+ "fpn_fastvit_t8": 1.971,
+ "fpn_mobilenetv4_conv_small": 0.914,
+ "fpn_regnetx_004": 1.538,
+ "fpn_resnet18": 5.806
+}
