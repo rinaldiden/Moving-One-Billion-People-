@@ -52,6 +52,6 @@ Flash di un logger JC nuovo: `JC=1 bash logger02/flasha_nuovo.sh` (o `PORTA_A=�
 ## 09/12 pomeriggio — B
 - B in crash continuo al boot: `logger02_web.c` stampava l'IP del ruolo, che per la B in DHCP è NULL → strlen in printf.
   Corretto (firmware 396aabea, vale per ogni B nuova anche Waveshare), set HW3_JC_20261209 ricongelato, B riflashata: arriva a "pronto".
-- Aperto: le due schede si agganciano a un AP "EOLO_378899" che dà 172.25.209.x (non la LAN 192.168.1.x del Mac): A col suo IP fisso
+- Aperto: le due schede si agganciano a un AP "EOLO_378899" che dà un'altra sottorete (non la LAN del Mac): A col suo IP fisso
   resta senza DNS, la B non è raggiungibile. Formattazione SD B e C6 2.13.1 della B in attesa di rete.
 - A: col C6 2.13.1 il BLE non risponde (NimBLE HCI timeout ogni 2 s, "ruota: stack BLE resettato"): da guardare prima del giro.
