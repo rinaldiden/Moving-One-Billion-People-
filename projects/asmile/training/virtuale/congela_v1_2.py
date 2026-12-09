@@ -80,13 +80,17 @@ def main():
         ("session_20261203_171330", "09:20.6"): "la v1.2 rallenta (P5 persona 7,8 m a 0,13 m dal corridoio) esattamente 2,0 s prima: sul filo della "
                                                 "finestra di 2 s; poi solo allerta A2/C7. Con la v1.1 P6 (persona 8,7 m che viene contro a 2,1 m/s): "
                                                 "la velocita' laterale cambia con l'identita' unica persona/bici (correzione 3 v1.1c)",
-        ("session_20261203_173452", "01:23.4"): "X1 persona 8,4 m sulle strisce: precedenza",
+        ("session_20261203_173452", "01:23.4"): "X1 'persona 8,4 m sulle strisce': ATTENZIONE presa per il motivo sbagliato (10/12, fotogramma "
+                                                "guardato): la 'persona' a 8,4 m e' un pezzo dell'auto parcheggiata a SINISTRA (classe fine 'auto', "
+                                                "classe tenuta dalla traccia); le persone vere sono a 13-15 m a destra, OLTRE le strisce (P1 le tiene "
+                                                "d'occhio, non frena a 13 m). Da guardare con Daniele",
         ("session_20261203_173452", "05:01.7"): "Daniele frena per un veicolo; la v1.1 la prendeva per caso con P1 'persona 8,7 m nel corridoio'. "
                                                 "Con la distanza per gruppo di profondita' (correzione 6 v1.1c) la macchia e' 'bici 12,5 m tenuta "
                                                 "d'occhio'; il veicolo a 11 m (O1 nella v1.1 a -0,1 s) non scatta. PERSA: da guardare con Daniele",
         ("session_20261201_151327", "08:42.1"): "la v1.1 la prendeva con uno STOP FALSO (cartello letto come STOP, L1 a 3,5 m); correzione 4 "
                                                 "v1.1c: il cartello vale solo con incrocio o riga di stop vista. Giusto non frenare per quel cartello",
-        ("session_20261130_155957_39cced83", "27:26.0"): "X1 persona 1,3 m sulle strisce: precedenza, rallenta",
+        ("session_20261130_155957_39cced83", "27:26.0"): "X1 persona 1,3 m sulle strisce: precedenza, rallenta (a 2,9 km/h: sotto 1 m/s "
+                                                         "non conta nel numero ufficiale delle prese)",
     }
     for c in cambi:
         c["perche"] = PERCHE.get((c["giro"], c["video"]), "DA SPIEGARE")
@@ -103,14 +107,21 @@ def main():
                                           for x, y in zip(a["frenate_daniele"], b["frenate_daniele"])
                                           if x["v11"] != y["v11"] or x["v11_regola"][:20] != y["v11_regola"][:20]])
     T, T11 = R["totale"], R11["totale"]
+    RP = json.load(open(os.path.join(QUI, "risultati_asmile_nuovo_v1_2_prima.json")))["totale"]["dopo"]   # v1.2 fissata il 09/12 sera
     out = dict(
         nome="Asmile", versione="1.2", data=datetime.date.today().isoformat(), commit_codice=commit, deriva_da="training/virtuale/asmile_v1_1.json (1.1)",
         cosa="Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del "
-             "veicolo VF) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della "
+             "veicolo VF) + v1.2c del 10/12 (macchia mista persona/veicolo frena anche come veicolo, X1 ristretta, emergenza solo su oggetto "
+             "tenuto anche al fotogramma prima) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della "
              "visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
         stato="FISSATA sul Mac, da firmare da Daniele. Non installata. Non caricata su Hugging Face.",
         cambiato_dalla_v1_1=[
             "regole_asmile.py / asmile_nuovo.py: v1.1c (e8d1845b) e v1.1e (3e5a0567); ASMILE_REGOLE=v11c rifa' la v1.1c",
+            "10/12 v1.2 corretta (ASMILE_REGOLE di default = v12c; v11e rifa' la v1.2 del 09/12 sera, v11c la v1.1c, serie identiche): "
+            "(1) MACCHIA MISTA: persona/bici votata ma con >= 30% di celle veicolo, larga >= 1,0 m, ad almeno 5 m, al centro -> anche la "
+            "frenata del veicolo P2 (173452 05:01.7 auto coi fari di notte: ripresa); (2) X1 solo persona/bici, strisce viste con >= 200 px, "
+            "traccia matura solo se attraversa (9 frenate in piu' X1 -> 3); (3) E1 solo su oggetto tenuto anche al fotogramma prima "
+            "(151327 08:39.2 fianco del furgone dato per falso da F4 0,2 s prima: frena dolce O1, non emergenza)",
             "asmile_v1_ombra.py: VERSIONE 1.2 (solo la scritta)",
             "visione: nhwc_rs nel pacchetto come CANDIDATO; si usa solo se /data/asmile_seg_candidato contiene 'nhwc_rs' (aggancio in "
             "__main__.py nella copia, deploy/rilascio_v1/crea_sorgente_v1_2.py); il registro scrive 'seg_modello' con lo sha256 caricato",
@@ -130,6 +141,8 @@ def main():
             totale=dict(frenate_daniele=T["dopo"]["frenate_daniele"],
                         v1_1=dict(prese=T11["dopo"]["prese"], emergenze=T11["dopo"]["emergenze"], in_piu=T11["dopo"]["in_piu"],
                                   in_piu_al_minuto=T11["dopo"]["in_piu_al_minuto"]),
+                        v1_2_prima_0912=dict(prese=RP["prese"], emergenze=RP["emergenze"], in_piu=RP["in_piu"],
+                                             in_piu_al_minuto=RP["in_piu_al_minuto"]),
                         v1_2=dict(prese=T["dopo"]["prese"], emergenze=T["dopo"]["emergenze"], in_piu=T["dopo"]["in_piu"],
                                   in_piu_al_minuto=T["dopo"]["in_piu_al_minuto"]),
                         policy_vecchia=dict(prese=T["prima"]["prese"], emergenze=T["prima"]["emergenze"], in_piu=T["prima"]["in_piu"]),
@@ -146,10 +159,15 @@ def main():
             giri_non_visti="02/12 (113802, 115849, 144304, 154213, 154400) e 07/12 145707: video NON sul Mac (pacco TeraBox 02/12 in scarico): "
                            "non rigiocati"),
         limiti=V11["limiti"] + [
-            "rispetto alla v1.1: -2 frenate di Daniele prese (33 -> 31 su 60), -13 frenate in piu' (89 -> 76), -1 emergenza (9 -> 8). Delle 4 "
-            "perse, 2 erano prese per un motivo sbagliato (persona a 13,4 m fuori corridoio, cartello letto come STOP); 173452 05:01.7 "
-            "(veicolo) e' persa davvero; 171330 09:20.6 e' sul filo dei 2 s",
-            "X1 (persona sulle strisce, precedenza) fa 9 frenate in piu' nuove sui 5 giri (0 nella v1.1): prende 2 frenate vere ma va guardata",
+            f"rispetto alla v1.1: prese {T11['dopo']['prese']} -> {T['dopo']['prese']} su 60 (CRITERIO >= 33 NON RAGGIUNTO), frenate in piu' "
+            f"{T11['dopo']['in_piu']} -> {T['dopo']['in_piu']}, emergenze {T11['dopo']['emergenze']} -> {T['dopo']['emergenze']}. Le 3 perse: "
+            "151327 08:42.1 (la v1.1 la prendeva con uno STOP falso), 171330 07:57.9 (la v1.1 frenava per una persona a 13,4 m fuori "
+            "corridoio: regola di Daniele; lo stop vero non e' visto), 171330 09:20.6 (P5 parte 2,018 s prima: 18 ms fuori dalla finestra; "
+            "la v1.1 la prendeva con P6 per una velocita' del pedone sovrastimata, 4 m/s). Delle prese nuove, 173452 01:23.4 e' per il "
+            "motivo sbagliato (pezzo d'auto a sinistra letto 'persona')",
+            "X1 ristretta: 3 frenate in piu' restano (171330 07:21.6 riflessi di notte presi per strisce con persone che camminano; 171330 "
+            "09:41.4 pezzo di auto parcheggiata 'bici' accanto a strisce vere; 151327 07:13.2 due persone che camminano nel nostro verso "
+            "sulle strisce, traccia appena nata): da guardare con Daniele",
             "nhwc_rs: ms e 0 pixel diversi verificati solo sul Mac. Resta SPENTA finche' asmile-bordo-misura non da' il PASSA con banco_pi.sh",
             "STERZO: l'epoca '08/12 encoder su 1:5' ha centro 14489, dx 2654, sx 9764 ma dal/al null e la corsa attraversa il salto 16383->0. "
             "A bordo Asmile in ombra prende l'ULTIMA epoca (calib=None) e oltre ~18,5 gradi a destra leggerebbe l'angolo sbagliato "
