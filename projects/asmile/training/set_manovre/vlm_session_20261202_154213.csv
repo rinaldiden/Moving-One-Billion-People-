@@ -1,0 +1,2 @@
+n,frame,t_ms,v0_kmh,v1_kmh,perche_regola,motivo_vlm_v2,conf_vlm_v2,accordo_vlm_regola,perche_vlm_v2,scena_vlm,oggetti_vlm,cose_nuove_vlm,fotogrammi,secondi
+1,51,4635872,9.4,0.04,curva,auto_ferma_laterale,alta,False,"L'auto ferma a lato stringe il passaggio, impedendo la guida sicura.","Bici si avvicina a un cancello di un edificio, con un'auto ferma a lato e un'area ristretta.",auto ferma dx medio 5-15 m,,6 21 36 51 66,10.0

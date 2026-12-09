@@ -25,7 +25,7 @@ STATO st (dict):
 Fonti dei numeri: training/freno/regole_da_daniele.json (stop, veicolo, persona, varchi, curve), margini_guide_daniele.json,
 config/soglie_attuazione_001.json (profili frenata/emergenza, firmati 30/11), agents/rapporti/correzioni_daniele_114254/README.md.
 """
-import math
+import math, os
 
 # ------------------------------------------------------------------------------------------------ numeri (ognuno con la fonte)
 P = dict(
@@ -139,7 +139,22 @@ P = dict(
                               # 1,30 m) e accosta a DESTRA lasciando dal bordo il margine S8
     D_LINEA_LONTANO=3.5,      # 06/12 (#25): una linea di stop vale (anche in memoria) solo se e' stata CONFERMATA almeno una volta a
                               # >= 3,5 m (una linea vera si vede da lontano; 151327 07:55 'riga' nata a 2,8 m sotto un camion = non c'e')
+    # 09/12 (Daniele, v1.1e "insegna alla regola la linea di stop a terra", 165941 01:14.4 f1116 / 171444 00:56.3 f845): la classe
+    # 'linea di stop a terra' della segmentazione vale come STOP (L1, senza chiedere l'incrocio) solo se sul PIANO STRADA e' una riga
+    # TRASVERSALE alla nostra direzione (nel riferimento del corridoio: larga di lato >= LS_LARGO, corta lungo la via, inclinata
+    # <= LS_ANGOLO dalla perpendicolare), DENTRO il corridoio (allungato di LS_DESTRA verso destra: la nostra corsia) per >= LS_DENTRO, a MUSO+0,5..LS_D_MAX m con distanza STEREO d'accordo col
+    # piano; poi le conferme di sempre (ferma nel mondo in 3 dei 5 ultimi fotogrammi = ~0,6-1 s a 5 Hz, vista una volta a >= 3,5 m),
+    # frenata progressiva L1 (decel necessaria per fermare il muso a 0,05 m dalla linea, da 0,68 a 1,6 m/s2, latenza 0,6 s).
+    LS_LARGO=0.8, LS_ANGOLO=35.0, LS_DENTRO=0.3, LS_DESTRA=0.5, LS_D_MAX=15.0, LS_PX_MIN=25,
+    # 09/12 (Daniele: tronchi 171444 00:22.6 f339 e muretto di notte 165941 02:29.7 f2246 letti come VEICOLO): un 'veicolo' vicino
+    # (< VF_D m) vale come veicolo solo se la stereo ne conferma la FORMA: largo >= VF_LARGO m o con la cima >= VF_ALTO m dal piano
+    # strada, o tagliato dal bordo della stereo/immagine (se ne vede solo un pezzo), o col moto proprio confermato (>= 2 s, |vp| - 2 sigma
+    # >= 0,5 m/s). Altrimenti NON sparisce: diventa un ostacolo fermo con le regole del MURO ('struttura': E1/O1 se resta davanti
+    # >= 1 s e non in curva), classe 'ostacolo (non auto: forma)'.
+    VF_D=8.0, VF_LARGO=0.8, VF_ALTO=1.2,
 )
+# 09/12: ASMILE_REGOLE=v11c -> regole come la v1.1c (senza linea a terra trasversale e senza forma del veicolo), per il confronto prima/dopo
+V11E = os.environ.get("ASMILE_REGOLE", "v11e") != "v11c"
 
 GRAVITA = {"niente": 0, "allerta": 1, "sterzo_correzione": 2, "rallenta": 3, "frena_dolce": 4, "stop_linea": 5, "emergenza": 6}
 

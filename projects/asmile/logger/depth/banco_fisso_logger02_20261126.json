@@ -1,0 +1,109 @@
+{
+ "unita": "logger02",
+ "giro": "20261126",
+ "candidato": "calib_logger02.CANDIDATO_v7_20261126.json",
+ "stato": "NON VERDE: dy mediano per zona <0.5 px fuori fit nel vicolo ma p95 1.4 px (vicolo) e 2.4 px (strada al tramonto); scala 2-4 m dal metro 25/11 +-5% (non indipendente); nessun punto metro a 5-10 m; d0 -2.55 NON rimisurato",
+ "dy_fuori_campione": {
+  "metodo": "flusso ottico denso DIS su coppie rettificate, solo pixel con controllo L-R <0.7 px e texture; dy=yB-yA",
+  "vicolo_tenuto": {
+   "v6": {
+    "med": -2.07,
+    "p50": 2.08,
+    "p95": 3.14
+   },
+   "v7": {
+    "med": 0.02,
+    "p50": 0.31,
+    "p95": 1.37,
+    "zone_4x3_mediane_px": "da -0.43 a +0.19"
+   }
+  },
+  "garage_fermo": {
+   "v6": {
+    "med": -2.01,
+    "p95": 3.22
+   },
+   "v7": "(modello full; r2 non rimisurato) vedi rapporto"
+  },
+  "strada_tramonto": {
+   "v6": {
+    "med": -2.16,
+    "p95": 3.8
+   },
+   "v7": {
+    "med": -0.18,
+    "p50": 0.59,
+    "p95": 2.72,
+    "zone": "top-dx -1.30, top-sx +0.59, resto <0.4"
+   }
+  },
+  "sift_indipendente_json_ricaricato": {
+   "vicolo_fuori_fit": {
+    "med": -0.03,
+    "frac_sotto_1px": 0.76
+   },
+   "strada": {
+    "med": -0.35,
+    "frac_sotto_1px": 0.59
+   }
+  }
+ },
+ "stabilita_nel_tempo_v7_dy_mediano": {
+  "vicolo_289_647s": "da -0.16 a +0.08 (11 punti)",
+  "strada_1785_1880s": "da -0.41 a -0.00 (19 punti, ~100 s in moto con buche): deriva ~0.3 px senza salti"
+ },
+ "deriva_tra_sessioni_v6_dy_mediano": {
+  "24/11 14:57": 1.69,
+  "25/11 09:45": 0.39,
+  "25/11 09:58": 0.52,
+  "25/11 10:23": 1.14,
+  "26/11 16:09": -2.31,
+  "26/11 16:11": -2.0,
+  "26/11 16:30-16:40": -2.07,
+  "26/11 ~17:00": -2.16
+ },
+ "metro_25_11_ritrasportato": {
+  "nota": "6 punti di Daniele 25/11, offset verticale del 25/11 (+2.1 px) compensato; scala k=1.0056 fittata su pt 2-6 (NON indipendente)",
+  "punti": [
+   {
+    "n": 1,
+    "metro": 1.95,
+    "err_pct": 5.5,
+    "nota": "bordo sx, escluso dalla scala"
+   },
+   {
+    "n": 2,
+    "metro": 2.3,
+    "err_pct": 2.5
+   },
+   {
+    "n": 3,
+    "metro": 3.09,
+    "err_pct": 1.9
+   },
+   {
+    "n": 4,
+    "metro": 3.2,
+    "err_pct": 0.0
+   },
+   {
+    "n": 5,
+    "metro": 4.0,
+    "err_pct": -1.6,
+    "nota": "circa"
+   },
+   {
+    "n": 6,
+    "metro": 4.1,
+    "err_pct": -1.6
+   }
+  ],
+  "d0_ambiguo": "regressione d vs 1/Z_metro: d0=+2.35 (pt2,3,4,6) o +4.6 (tutti) contro -2.55 assunto: a 2-4 m non distinguibile dalla scala"
+ },
+ "errore_per_distanza": "NON dimostrabile oltre ~4 m: manca il metro a 5/10 m (preparato metro_finale_logger02_20261126/)",
+ "gate": {
+  "dy_p95_lt_1px": "NO (1.37 vicolo, 2.72 strada)",
+  "stabile_prima_dopo_giro": "SI entro 0.4 px dentro la sessione, NO fra sessioni (fino a 4.5 px)",
+  "metro_6_punti_3_5_10": "NO (mancano)"
+ }
+}

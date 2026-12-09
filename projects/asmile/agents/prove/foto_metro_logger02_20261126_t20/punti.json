@@ -1,0 +1,77 @@
+{
+ "calib": "calib_logger02.CANDIDATO_v6_20261125.json",
+ "f_px": 1178.8223245319823,
+ "B_m": 0.18740019406936181,
+ "d0_px": -2.55,
+ "righe": 800,
+ "quando": "2026-11-26 16:11:12",
+ "nota": "distanza diretta = dal punto di mezzo fra le due lenti",
+ "punti": [
+  {
+   "x": 642,
+   "y": 798,
+   "d_px": 55.0,
+   "Z_m": 3.84,
+   "dist_diretta_m": 4.06,
+   "lato_m": 0.04,
+   "alto_m": -1.31,
+   "sd_px": 0.06,
+   "n": 1
+  },
+  {
+   "x": 988,
+   "y": 103,
+   "d_px": 40.0,
+   "Z_m": 5.19,
+   "dist_diretta_m": 5.58,
+   "lato_m": 1.58,
+   "alto_m": 1.29,
+   "sd_px": 0.08,
+   "n": 2
+  },
+  {
+   "x": 283,
+   "y": 218,
+   "d_px": 29.88,
+   "Z_m": 6.81,
+   "dist_diretta_m": 7.17,
+   "lato_m": -2.0,
+   "alto_m": 1.03,
+   "sd_px": 0.12,
+   "n": 3
+  },
+  {
+   "x": 900,
+   "y": 547,
+   "d_px": 25.0,
+   "Z_m": 8.02,
+   "dist_diretta_m": 8.29,
+   "lato_m": 1.85,
+   "alto_m": -1.03,
+   "sd_px": 0.06,
+   "n": 4
+  },
+  {
+   "x": 352,
+   "y": 396,
+   "d_px": 21.25,
+   "Z_m": 9.28,
+   "dist_diretta_m": 9.53,
+   "lato_m": -2.18,
+   "alto_m": -0.0,
+   "sd_px": 0.12,
+   "n": 5
+  },
+  {
+   "x": 850,
+   "y": 325,
+   "d_px": 20.0,
+   "Z_m": 9.8,
+   "dist_diretta_m": 9.99,
+   "lato_m": 1.84,
+   "alto_m": 0.59,
+   "sd_px": 0.05,
+   "n": 6
+  }
+ ]
+}

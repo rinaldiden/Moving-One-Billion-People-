@@ -1,0 +1,80 @@
+{
+ "calib": "calib_logger02.CANDIDATO_v8_20261127.json",
+ "f_px": 1176.921475887759,
+ "B_m": 0.1949711404420166,
+ "d0_px": -2.5,
+ "fotogramma": "stesso della v7: sessione A clip_20261126_162843 fotogramma 8850, vicolo fermo (grezzo A_grezza/B_grezza in ../metro_finale_logger02_20261126)",
+ "nota": "Distanze CALCOLATE (non misure): da verificare col metro. Distanza diretta dal punto di mezzo fra le lenti; stessi 7 punti della v7.",
+ "punti": [
+  {
+   "n": 1,
+   "x": 1073,
+   "y": 707,
+   "d_px": 52.32,
+   "sd_px": 0.26,
+   "Z_m": 4.19,
+   "dist_diretta_m_approx": 4.56,
+   "v7_dist_diretta_m": 4.84
+  },
+  {
+   "n": 2,
+   "x": 1024,
+   "y": 262,
+   "d_px": 47.88,
+   "sd_px": 0.04,
+   "Z_m": 4.55,
+   "dist_diretta_m_approx": 4.8,
+   "v7_dist_diretta_m": 5.05
+  },
+  {
+   "n": 3,
+   "x": 472,
+   "y": 738,
+   "d_px": 45.24,
+   "sd_px": 0.59,
+   "Z_m": 4.81,
+   "dist_diretta_m_approx": 5.05,
+   "v7_dist_diretta_m": 5.43
+  },
+  {
+   "n": 4,
+   "x": 288,
+   "y": 216,
+   "d_px": 37.17,
+   "sd_px": 0.15,
+   "Z_m": 5.78,
+   "dist_diretta_m_approx": 6.13,
+   "v7_dist_diretta_m": 7.05
+  },
+  {
+   "n": 5,
+   "x": 958,
+   "y": 515,
+   "d_px": 34.15,
+   "sd_px": 0.04,
+   "Z_m": 6.26,
+   "dist_diretta_m_approx": 6.49,
+   "v7_dist_diretta_m": 7.14
+  },
+  {
+   "n": 6,
+   "x": 349,
+   "y": 505,
+   "d_px": 29.71,
+   "sd_px": 0.15,
+   "Z_m": 7.12,
+   "dist_diretta_m_approx": 7.38,
+   "v7_dist_diretta_m": 8.57
+  },
+  {
+   "n": 7,
+   "x": 826,
+   "y": 576,
+   "d_px": 19.86,
+   "sd_px": 0.13,
+   "Z_m": 10.26,
+   "dist_diretta_m_approx": 10.48,
+   "v7_dist_diretta_m": 12.24
+  }
+ ]
+}

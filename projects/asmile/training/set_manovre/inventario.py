@@ -25,6 +25,8 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASMILE = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ASMILE, "logger", "depth"))
+from registro_calib import calib_per_sessione, sessione_di_calibrazione   # Daniele 05/12: calib per data, tabellone != giro
 LOG = os.path.join(ASMILE, "asmile-loggers")
 D001 = os.path.join(LOG, "asmile-001")
 DLOG = os.path.join(LOG, "asmile-logger")
@@ -152,6 +154,12 @@ def calib_for(unit, date):
             out.append("logger/depth/calib_asmile-logger001.CANDIDATO_20261121.json (CANDIDATO, non validata)")
         return " + ".join(out)
     return "non definitiva (solo CANDIDATI logger/depth/calib_logger02.CANDIDATO_*)"
+
+
+def calib_sessione(unit, sess):
+    """Daniele 05/12: la calibrazione valida quando la sessione e' stata girata, dal registro con le date."""
+    p, v = calib_per_sessione(unit, sess)
+    return f"{rel(p)} ({v['nota']})" if p else f"nessuna ({v})"
 
 
 # ================================================================================================ asmile #001
@@ -800,7 +808,10 @@ def do_logger02(luma_on):
             lum = float(np.mean(vals)) if vals else None
         if batt:
             note.append(f"batt_v mediana {r1(batt, 2)} V")
-        if not dur or dur < 60:
+        cal_s = sessione_di_calibrazione("logger02", pref)
+        if cal_s:
+            us, mot = "no", "sessione di CALIBRAZIONE (tabellone), non un giro: " + cal_s["nota"]
+        elif not dur or dur < 60:
             us, mot = "no", "video corto <60 s" if dur else "durata mancante (frames.csv assenti)"
         elif lum is not None and lum < DARK:
             us, mot = "no", f"video nero/troppo buio (luma {r1(lum)})"
@@ -821,7 +832,7 @@ def do_logger02(luma_on):
                          luminosita_media=r1(lum), esposizione_us_mediana="", sensori_presenti=sp,
                          file_sensori=(rel(os.path.join(D02, f"sensors_{spref}_*.csv")) + f" ({len(sfiles)} file)") if sfiles else "mancante",
                          in_movimento_s="non misurato (nessun metodo nel repo per logger02)", movimento_fonte="",
-                         dist_m="", freno_auto_s="", brake_out_max_deg="", limiter="", calib=calib_for("logger02", data),
+                         dist_m="", freno_auto_s="", brake_out_max_deg="", limiter="", calib=calib_sessione("logger02", pref),
                          usabile_manovre=us, motivo=mot, note="; ".join(note)))
     return rows
 

@@ -14,3 +14,7 @@ Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima
 - 2026-11-24 SBAGLIATO (`agents/rapporti/scarico_affidabile_logger02_20261124.md`): Non ho potuto eseguire il firmware: la verifica del proxy B e' solo da lettura codice
 - 2026-11-24 GIUSTO (`agents/rapporti/scarico_affidabile_logger02_20261124.md`): Letto il codice vero di dormi/wake_task invece del rapporto: timing 200ms vs 3s e A>=120s chiudono le gare
 - 2026-11-24 SBAGLIATO (`agents/rapporti/scarico_affidabile_logger02_20261124.md`): Non ho potuto provare su hardware il loop del timer 30 s; avrei dovuto chiedere un log di B con dormi forzato
+- 2026-12-02 GIUSTO (`deploy/deploy_giro_001_20261202.sh`): letto script+supervisore+servizio, trovati i buchi del rollback e del remount rw
+- 2026-12-02 SBAGLIATO (`deploy/deploy_giro_001_20261202.sh`): non potuto provare dal vivo (Pi spento)
+- 2026-12-02 GIUSTO (`deploy/giro_001/ombra_giro.sh`): bug riga 38 trovato rileggendo la logica dopo la correzione
+- 2026-12-02 SBAGLIATO (`deploy/giro_001/ombra_giro.sh`): avrei dovuto notare al primo giro che corrente vuota dopo crash fa scattare il reset

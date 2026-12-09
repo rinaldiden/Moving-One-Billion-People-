@@ -10,7 +10,7 @@ Formato (firmware HW3):
 Sessione = prefisso <ts> della A. La B ha un suo <ts> (orologio suo): la abbino per nome vicino (<30 min) e
 sovrapposizione degli intervalli t_a_us, MAI mescolando sessioni (tutte ripartono da t~9 s).
 """
-import csv, datetime, functools, glob, json, os, re, subprocess
+import csv, datetime, functools, glob, json, os, re, subprocess, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -115,20 +115,17 @@ def coppie(FA, FB, tol_us=5000):
 
 # --------------------------------------------------------------------------- calibrazione per data (SOLO logger02)
 # Le camere si sono mosse nel case fra un giro e l'altro (rapporti calib_logger02_20261123/24.md): una calib per periodo.
-CALIBS = [  # (da epoch inclusa, file, nota)
-    ("2026-11-17T00:00", "calib_logger02.CANDIDATO_v2_20261123.json", "v2 (giro 23/11 mattina); prima del 23/11 montaggio NON verificato"),
-    ("2026-11-23T13:00", "calib_logger02.CANDIDATO_v3_giro2_20261123.json", "v3 (giro2 23/11 13:46, rosso nei primi 6 min)"),
-    ("2026-11-23T19:47", "calib_logger02.CANDIDATO_v4_20261124.json", "v4 (case fissato 24/11, metro +-3% a 1.2-1.9 m)"),
-    ("2026-11-24T15:30", "calib_logger02.CANDIDATO_v6_20261125.json", "v6 (dopo rimessa a fuoco 24/11 ~15:30, metro 25/11)"),
-]
+# Daniele 05/12: il periodo di ogni calibrazione sta in UN registro con le date (logger/depth/registro_calib.json);
+# la tabella che era qui (si fermava alla v6) e' passata li'.
+sys.path.insert(0, DEPTH)
+from registro_calib import calib_per_sessione, sessione_di_calibrazione   # noqa: E402
 
 
 def calib_per(pref):
-    ep = name_ep(pref)
-    sel = None
-    for da, f, nota in CALIBS:
-        if ep >= datetime.datetime.fromisoformat(da).timestamp(): sel = (f, nota)
-    return os.path.join(DEPTH, sel[0]), sel[1]
+    p, v = calib_per_sessione("logger02", pref)
+    if p is None:
+        raise ValueError(v)
+    return p, v["nota"]
 
 
 def probe_size(path):

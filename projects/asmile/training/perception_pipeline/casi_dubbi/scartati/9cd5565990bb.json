@@ -1,0 +1,59 @@
+{
+ "id": "9cd5565990bb",
+ "session": "session_20261030_180025",
+ "frame_range": [
+  "12948",
+  "13128"
+ ],
+ "stage": "perche",
+ "created": "2026-11-30",
+ "scene_summary": {
+  "classes": [],
+  "sensors": {
+   "v0_kmh": 12.54,
+   "v1_kmh": 0.78,
+   "durata_s": 5.52,
+   "dec_media": 0.592,
+   "dec_picco": 1.472
+  }
+ },
+ "frame_ref": null,
+ "candidate_interpretations": [
+  {
+   "reading": "regola: None (nessuna)",
+   "confidence": 0.3
+  },
+  {
+   "reading": "VLM: nessun_motivo_visibile - Nessun ostacolo, veicolo, segnale o pericolo visibile sulla traiettoria. L'immagine mostra un garage vuoto.",
+   "confidence": 0.5
+  }
+ ],
+ "question": "Giro #001 del 30/10, frenata 5 (fotogramma 13038): perche' hai frenato?",
+ "options": [
+  "curva / svolta",
+  "curva cieca",
+  "incrocio o immissione",
+  "auto in arrivo",
+  "auto ferma davanti",
+  "auto ferma di lato",
+  "persona o bici",
+  "ostacolo sulla traiettoria",
+  "passaggio stretto",
+  "linea di stop a terra",
+  "stop / semaforo",
+  "veicolo in manovra",
+  "arrivo a destinazione",
+  "frenata di prova (senza motivo)",
+  "non so"
+ ],
+ "is_general": false,
+ "status": "scartato",
+ "contesto": {
+  "unita": "asmile-001",
+  "frenata": 5,
+  "video": "asmile-loggers/asmile-001/session_20261030_180025_left.h264",
+  "clip": "asmile-loggers/_clip_casi_001/session_20261030_180025/frenata_05.mp4",
+  "pagina": "http://localhost:8765/casi/session_20261030_180025/"
+ },
+ "motivo_scarto": "30/11 capo: video = bici ferma in garage; frenate dal file sensori 180025 (giro 27/11 17:20) agganciato solo per orologio finto uguale. Aggancio non verificato (ombra: ambiguo per contenuto)."
+}

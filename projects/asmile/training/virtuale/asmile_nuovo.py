@@ -66,6 +66,9 @@ class OggettiRicchi:
         X = (o.u[None, :] - o.cx) * Z / o.f
         h = o.h_cam - Z * np.tan(o.ang)[:, None]
         ok = (cel != 255) & np.isfinite(Z) & (Z >= MUSO) & (Z <= 15.0) & (h >= 0.10) & (h <= 2.0)
+        # 09/12 (forma del veicolo): prima e ultima colonna di celle con la stereo (oltre: una camera sola) = bordo di cio' che si misura
+        colv = np.nonzero(np.isfinite(Z).any(axis=0))[0]
+        self._c_sx, self._c_dx = (int(colv[0]), int(colv[-1])) if len(colv) else (0, o.wc - 1)
         dx = np.abs(X - cor(np.clip(np.nan_to_num(Z, nan=1.0), MUSO, 15.0)))
         strut = cv2.resize(o.is_strut[classi].astype(np.float32), (o.wc, o.hc), interpolation=cv2.INTER_AREA) >= 0.5
         suolo = cv2.resize(o.is_suolo[classi].astype(np.float32), (o.wc, o.hc), interpolation=cv2.INTER_AREA) >= 0.5
@@ -199,7 +202,8 @@ class OggettiRicchi:
                     largo_fis=round(float(largo), 2), largo_tot=round(float(lt), 2), d50=round(float(z50 - MUSO), 2),
                     occl80_ok=not (tot >= 1 and imp80 / tot >= 0.5), tocca_fondo=bool(rr.max() >= o.hc - 1), celle=int(mk.sum()),
                     occlusione_ok=not (tot >= 1 and imp / tot >= 0.5), frac_muro=round(float(strut[ring].mean()) if ring.any() else 0.0, 2),
-                    classe=classe, cat=cat, zona=zona, fonte="sfondo" if fr_strut >= 0.5 else "piccolino")
+                    classe=classe, cat=cat, zona=zona, fonte="sfondo" if fr_strut >= 0.5 else "piccolino", classe_fine=fn,
+                    bordo=bool(cc.min() <= getattr(self, "_c_sx", 0) + 1 or cc.max() >= getattr(self, "_c_dx", o.wc - 1) - 1 or rr.min() == 0))
 
     def veicoli_lontani(self, classi, Z, xcor, z0=15.0, z1=30.0, lat=1.0):
         """08/12 (Daniele #7, 165941 02:38.3 f2374: auto che entra nella via stretta davanti, a 20-27 m): veicoli OLTRE la portata degli
@@ -275,6 +279,84 @@ class OggettiRicchi:
             if best is None or zst < best["z"]:
                 best = dict(z=zst, d=round(zst - MUSO, 2), da="riga trasversale", largo=round(float(dxr), 1), lungo=round(float(dzr), 1))
         return best
+
+    def linea_stop_terra(self, classi, Z, xcor):
+        """09/12 (Daniele, v1.1e): la classe 'linea di stop a terra' vale come STOP solo se e' una riga TRASVERSALE alla nostra
+        direzione e DENTRO il corridoio, con la distanza STEREO. Maschera a 144x256 (tratti uniti di lato, chiusura 1x7) -> piano
+        strada -> riferimento del CORRIDOIO (scarto laterale Xl = X - x_corridoio(z)): larga di lato >= LS_LARGO, corta lungo la via
+        (come la riga trasversale), retta z = a + b Xl con |atan b| <= LS_ANGOLO (riga perpendicolare alla via, non lungo la via: la
+        scritta STOP / la linea della via che si incrocia a 171444 f845 corre lungo la via, a lato), dentro il corridoio per >= LS_DENTRO.
+        -> dict(z, d, da='linea a terra', largo, lungo, angolo, dentro) o None. Nei conteggi: perche' e' stata scartata."""
+        cv2, o, P = self.cv2, self.o, RA.P
+        self.ls_scarto = None
+        m = (classi[::2, ::2] == self.id["linea di stop a terra"]).astype(np.uint8)
+        if m.sum() < P["LS_PX_MIN"]:
+            return None
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((1, 7), np.uint8))
+        rows = np.arange(m.shape[0]) * 2 + 1
+        zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+        n, lab, stt, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+        best = None; self.ls_scarto = None
+        for j in range(1, n):
+            if stt[j, cv2.CC_STAT_AREA] < P["LS_PX_MIN"]:
+                continue
+            r, c = np.nonzero(lab == j)
+            zg = zr[r]
+            okz = np.isfinite(zg) & (zg > MUSO + 0.5) & (zg < P["LS_D_MAX"])
+            if okz.sum() < 10:
+                self.ls_scarto = "distanza"; continue
+            r, c, zg = r[okz], c[okz], zg[okz]
+            u = o.x0 + (c * 2 + 1) / o.sc
+            Xg = (u - o.cx) * zg / o.f
+            Xl = Xg - np.interp(zg, ZG, xcor)
+            dxl = float(np.percentile(Xl, 95) - np.percentile(Xl, 5)); dz = float(np.percentile(zg, 95) - np.percentile(zg, 5))
+            zm = float(np.median(zg))
+            if dxl < P["LS_LARGO"] or dz > min(max(1.2, 0.5 * dxl), 0.6 + 0.08 * zm):
+                self.ls_scarto = "forma"; continue
+            b = np.polyfit(Xl, zg, 1)[0] if np.ptp(Xl) > 0.2 else 99.0
+            ang = math.degrees(math.atan(abs(b)))
+            if ang > P["LS_ANGOLO"]:
+                self.ls_scarto = "non trasversale"; continue
+            a0, a1 = np.percentile(Xl, 5), np.percentile(Xl, 95)
+            # la nostra corsia e' a DESTRA (si tiene la destra): la linea di stop nostra copre la meta' destra della via e la segmentazione
+            # spesso ne vede solo il pezzo a destra (165941 f1119-f1143: da +0,44 a +1,7 m dal centro del corridoio) -> il corridoio si
+            # allunga a destra di LS_DESTRA; a sinistra no (una linea trasversale a sinistra e staccata e' quella di chi viene contro)
+            dentro = min(a1, HW + P["LS_DESTRA"]) - max(a0, -HW)
+            if dentro < P["LS_DENTRO"]:
+                self.ls_scarto = "fuori corridoio"; self.ls_dentro = (round(float(dentro), 2), round(float(a0), 2), round(float(a1), 2), round(zm, 1)); continue
+            ci = np.clip(r * 2 // 8, 0, o.hc - 1); cj = np.clip((c * 2) // 8, 0, o.wc - 1)
+            zs = Z[ci, cj]; zs = zs[np.isfinite(zs)]
+            if len(zs) < 3:
+                self.ls_scarto = "senza stereo"; continue
+            zst = float(np.median(zs))
+            if abs(zst - zm) > 0.35 * zm + 0.5:
+                self.ls_scarto = "stereo e piano non d'accordo"; continue
+            if best is None or zst < best["z"]:
+                best = dict(z=zst, d=round(zst - MUSO, 2), da="linea a terra", largo=round(dxl, 1), lungo=round(dz, 1),
+                            angolo=round(ang, 0), dentro=round(float(dentro), 2))
+        return best
+
+
+def forma_veicolo(b, conta=None):
+    """09/12 (Daniele: tronchi 171444 f339, muretto di notte 165941 f2246 = 'veicolo'; la segmentazione li sbaglia, SAM 3 no): un
+    'veicolo' vicino (< VF_D) resta veicolo solo se la stereo ne conferma la FORMA (largo >= VF_LARGO o cima >= VF_ALTO dal piano strada),
+    o se e' tagliato dal bordo di cio' che la stereo vede, o se il suo moto proprio e' confermato. Altrimenti diventa un ostacolo FERMO
+    (non sparisce) con le regole del MURO ('struttura': si frena se resta davanti >= 1 s)."""
+    P = RA.P
+    if b["cat"] != "veicolo" or b["d"] >= P["VF_D"]:
+        return
+    mosso = b.get("eta_s", 0.0) >= P["VP_ETA_VEICOLO_S"] and abs(b.get("vp", 0.0)) - 2 * b.get("vp_sig", 0.0) >= 0.5
+    if b.get("largo_tot", b["largo_fis"]) >= P["VF_LARGO"] or b["h_top"] >= P["VF_ALTO"] or b.get("bordo") or mosso:
+        return
+    # struttura = le regole del MURO (E1/O1 solo se resta davanti >= 1 s, non in curva): un 'veicolo' che non ha la forma di un veicolo
+    # e' quasi sempre un pezzo dello sfondo che la rete scambia (muretto nero di notte = 'camion', tronchi, facciate): se resta davanti
+    # si frena comunque come per un muro
+    b["cat"] = "struttura"
+    fn = b.get("classe_fine") or "veicolo"
+    b["classe"] = (fn if fn not in ("auto", "furgone", "camion", "autobus", "trattore", "veicolo") else "ostacolo") + " (non auto: forma)"
+    b["forma_no"] = True
+    if conta is not None:
+        conta["veicolo_forma_no"] = conta.get("veicolo_forma_no", 0) + 1
 
 
 def strisce_pedonali(R, classi, d_cam, xcor):
@@ -415,6 +497,8 @@ def stop_classi(R, classi, Z, xcor):
     import maestro_video as M
     cv_ = M.CorVero(np.asarray(xcor, float), MUSO)
     s = V5.stop_dalle_maschere(classi, Z, cv_, R.o, R.id["linea di stop a terra"], R.id["cartello stop"], MUSO)
+    if RA.V11E:                                   # 09/12 v1.1e: la classe linea di stop passa da linea_stop_terra (trasversale, nel corridoio)
+        s = [q for q in s if q.get("da") == "cartello"]
     return min(s, key=lambda q: q["d"]) if s else None
 
 
@@ -475,12 +559,18 @@ class CatenaV1:
         ferma_vista = ferma if ferma_vista is None else ferma_vista
         bl = self.R.misura(classi, Z, xc)
         self.T.aggiorna(t, v, bl, MUSO, imbardata_dps)
+        if RA.V11E:
+            for b in bl:
+                forma_veicolo(b, self.conta)
         vl = self.R.veicoli_lontani(classi, Z, xc)
         self.TL.aggiorna(t, v, vl, MUSO, imbardata_dps)
         for b in vl:
             b["xc"] = float(np.interp(b["z"], ZG, xc))
         # linea di stop: classi stop + riga trasversale; vista in 2 degli ultimi 3
         s1 = stop_classi(self.R, classi, Z, xc); s2 = self.R.riga_trasversale(classi, Z, xc)
+        s3 = self.R.linea_stop_terra(classi, Z, xc) if RA.V11E else None
+        if RA.V11E and s3 is None and getattr(self.R, "ls_scarto", None):
+            k_ = "linea_terra_" + self.R.ls_scarto.replace(" ", "_"); self.conta_linee[k_] = self.conta_linee.get(k_, 0) + 1
         # 06/12 PLAUSIBILITA' della linea (Daniele: linea larga, di traverso alla via, a un incrocio e/o col cartello/scritta STOP;
         # niente strisce pedonali ne' self.linee lungo la via; confermata su piu' fotogrammi): il cartello vale da solo; una linea/riga vale
         # se non e' una striscia pedonale E (la strada si apre oltre la linea = incrocio, o un cartello STOP visto negli ultimi 3 s)
@@ -490,13 +580,18 @@ class CatenaV1:
                                                     or incrocio(self.R, classi, s1["d"] + MUSO, xc)[0]):
             self.t_cart = t
         acc = []
-        for q in (s1, s2):
+        for q in (s1, s2, s3):
             if q is None or q.get("da") == "cartello":
                 continue
             dc = q["d"] + MUSO
             if strisce_pedonali(self.R, classi, dc, xc):
                 self.conta_linee["strisce"] += 1; continue
             self.t_riga = t                                   # una riga/linea vista (non strisce): conferma un cartello per 3 s
+            # 09/12 (v1.1e): la LINEA DI STOP A TERRA della segmentazione, trasversale e nel corridoio (linea_stop_terra), vale da sola:
+            # e' gia' la cosa che la regola di Daniele chiede (165941 01:14.4: l'incrocio largo non si vede dalla via stretta)
+            if q.get("da") == "linea a terra":
+                self.conta_linee["linea_terra_ok"] = self.conta_linee.get("linea_terra_ok", 0) + 1
+                acc.append(q); continue
             if not (incrocio(self.R, classi, dc, xc)[0] or t - self.t_cart <= 3.0):
                 self.conta_linee["senza_incrocio"] += 1; continue
             acc.append(q)

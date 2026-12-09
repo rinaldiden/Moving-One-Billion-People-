@@ -1,0 +1,33 @@
+/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/agents/prove/encoder_001_20261130/b_velocita_scala.py:46: RuntimeWarning: Mean of empty slice.
+  rl=[t for t in tratti if t[2]>=100]; rr=np.array([t[5] for t in rl]); print("tratti >=100 s: n=%d media %.4f mediana %.4f std %.4f; media pesata %.4f"%(len(rr),rr.mean(),np.median(rr),rr.std(),sum(t[4] for t in rl)/sum(t[3] for t in rl)))
+/Users/danielerinaldi/Library/Python/3.9/lib/python/site-packages/numpy/_core/_methods.py:138: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/danielerinaldi/Library/Python/3.9/lib/python/site-packages/numpy/_core/fromnumeric.py:3596: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/Users/danielerinaldi/Library/Python/3.9/lib/python/site-packages/numpy/_core/_methods.py:218: RuntimeWarning: Degrees of freedom <= 0 for slice
+  ret = _var(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/Users/danielerinaldi/Library/Python/3.9/lib/python/site-packages/numpy/_core/_methods.py:175: RuntimeWarning: invalid value encountered in divide
+  arrmean = um.true_divide(arrmean, div, out=arrmean,
+/Users/danielerinaldi/Library/Python/3.9/lib/python/site-packages/numpy/_core/_methods.py:210: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+== per file: distanza (tratti in moto GPS>1.5 m/s)
+tratto | t_inizio s | durata s | GPS m | enc m | enc/GPS | v media km/h
+20261113_145727     498     50    150.0    168.4 1.123  10.7
+20261113_145727     617     41    110.1    113.0 1.027   9.7
+20261113_145727    1031     49    159.3    172.8 1.085  11.7
+20261113_145727    1121     76    219.5    223.9 1.020  10.4
+20261113_145727    1346     31    106.9    112.0 1.048  12.6
+20261125_095548    1666     86    204.3    223.5 1.094   8.6
+20261125_095548    2255     42     99.8    107.7 1.080   8.5
+20261125_095548    2305     42    106.4    112.9 1.061   9.1
+20261125_095548    2436     69    197.1    212.1 1.076  10.2
+20261125_095548    2857     69    170.8    185.2 1.085   9.0
+20261125_095548    3538     62    130.1    150.0 1.154   7.6
+20261125_115548     745     70    199.8    222.0 1.111  10.3
+20261125_145936      38     78    207.8    225.2 1.084   9.5
+
+Tutti i tratti: n=13 dist GPS 2062 m enc 2229 m rapporto totale 1.0811 | rapporti: media 1.0805 mediana 1.0838 dev.std 0.0354 min 1.020 max 1.154
+Traceback (most recent call last):
+  File "/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/agents/prove/encoder_001_20261130/b_velocita_scala.py", line 46, in <module>
+    rl=[t for t in tratti if t[2]>=100]; rr=np.array([t[5] for t in rl]); print("tratti >=100 s: n=%d media %.4f mediana %.4f std %.4f; media pesata %.4f"%(len(rr),rr.mean(),np.median(rr),rr.std(),sum(t[4] for t in rl)/sum(t[3] for t in rl)))
+ZeroDivisionError: division by zero

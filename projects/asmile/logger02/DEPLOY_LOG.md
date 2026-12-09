@@ -78,3 +78,16 @@
 | 2026-12-03 09:23 | logger02 A | hw3-def-20261203-traccia2 Dec  3 2026 08:27:26 | hw3-def-20261203-traccia3 Dec  3 2026 09:17:59 | ok (freno-001-valida-20261125-1500-180-g99fbfb3e-dirty) |
 | 2026-12-03 09:40 | logger02 A | hw3-def-20261203-traccia3 Dec  3 2026 09:17:59 | hw3-def-20261203-traccia4 Dec  3 2026 09:33:58 | ok (freno-001-valida-20261125-1500-180-g99fbfb3e-dirty) |
 | 2026-12-03 10:33 | logger02 B | hw3-def-20261203-traccia Dec  3 2026 08:04:19 | hw3-def-20261203-traccia4 Dec  3 2026 09:33:58 | ok (freno-001-valida-20261125-1500-180-g99fbfb3e-dirty) |
+| 2026-12-06 17:27 | logger02 A | hw3-def-20261203-traccia4 Dec  3 2026 09:33:58 | hw3-def-20261206-scarica Dec  6 2026 17:03:16 | ok (freno-001-valida-20261125-1500-319-g6f401912-dirty) |
+| 2026-12-06 17:32 | logger02 B | hw3-def-20261203-traccia4 Dec  3 2026 09:33:58 | hw3-def-20261206-scarica Dec  6 2026 17:03:16 | ok (freno-001-valida-20261125-1500-319-g6f401912-dirty) |
+| 2026-12-07 10:17 | logger02 A | hw3-def-20261206-scarica Dec  6 2026 17:03:16 | hw3-def-20261207-batt32 Dec  7 2026 10:11:14 | ok (freno-001-valida-20261125-1500-320-g7c0875f5-dirty) |
+| 2026-12-07 10:22 | logger02 B | hw3-def-20261206-scarica Dec  6 2026 17:03:16 | hw3-def-20261207-batt32 Dec  7 2026 10:11:14 | ok (freno-001-valida-20261125-1500-320-g7c0875f5-dirty) |
+| 2026-12-07 11:26 | logger02 A | hw3-def-20261207-batt32 Dec  7 2026 10:11:14 | hw3-def-20261207-batt32b Dec  7 2026 11:12:45 | ok (freno-001-valida-20261125-1500-320-g7c0875f5-dirty) |
+| 2026-12-07 11:32 | logger02 B | hw3-def-20261207-batt32 Dec  7 2026 10:11:14 | hw3-def-20261207-batt32b Dec  7 2026 11:12:45 | ok (freno-001-valida-20261125-1500-320-g7c0875f5-dirty) |
+| 2026-12-07 11:37 | logger02 A | hw3-def-20261207-batt32b Dec  7 2026 11:12:45 | hw3-def-20261207-batt32c Dec  7 2026 11:23:32 | ok (freno-001-valida-20261125-1500-320-g7c0875f5-dirty) |
+| 2026-12-07 11:42 | logger02 B | hw3-def-20261207-batt32b Dec  7 2026 11:12:45 | hw3-def-20261207-batt32c Dec  7 2026 11:23:32 | ok (freno-001-valida-20261125-1500-320-g7c0875f5-dirty) |
+| 2026-12-07 12:48 | logger02 A | hw3-def-20261207-batt32c Dec  7 2026 11:23:32 | hw3-def-20261207-batt32d Dec  7 2026 12:43:22 | ok (freno-001-valida-20261125-1500-323-gf5a29e8c-dirty) |
+| 2026-12-07 12:53 | logger02 B | hw3-def-20261207-batt32c Dec  7 2026 11:23:32 | hw3-def-20261207-batt32d Dec  7 2026 12:43:22 | ok (freno-001-valida-20261125-1500-323-gf5a29e8c-dirty) |
+| 2026-12-07 15:23 | logger02 A | hw3-def-20261207-batt32d Dec  7 2026 12:43:22 |  | TORNATO INDIETRO dopo 4 min (freno-001-valida-20261125-1500-327-g99bffa9d-dirty) |
+| 2026-12-07 15:42 | logger02 A | hw3-def-20261207-batt32d Dec  7 2026 12:43:22 | hw3-def-20261207-batt32e Dec  7 2026 15:10:34 | ok (freno-001-valida-20261125-1500-328-gc754f9b4-dirty) |
+| 2026-12-07 16:04 | logger02 B | hw3-def-20261207-batt32d Dec  7 2026 12:43:22 | hw3-def-20261207-batt32e Dec  7 2026 15:10:34 | ok (freno-001-valida-20261125-1500-330-g142e72e3-dirty) |

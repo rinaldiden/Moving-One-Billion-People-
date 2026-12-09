@@ -5,7 +5,8 @@ dalla sola visione sara' stimabile, qui si aggiungera' anche quella.
 
 Per ogni video nuovo dei logger (logger02: camera A, clip_<data>_A_<n>.h264; logger001: *.h264) fa girare la segmentazione
 del maestro (training/segmentation/seg_teacher_student.py: SAM 3 cose + sfondo Mapillary, classi di classi.json) a 3 fotogrammi al secondo (Daniele 30/11: sempre 3 Hz) e scrive il segno di fatto
-asmile-loggers/_seg_auto/loggers/<unita>/<video>.fatto. TeraBox (terabox/carica.py) carica un giorno di un logger solo
+asmile-loggers/_seg_auto/loggers/<unita>/<video>.fatto. Le sessioni di calibrazione (logger/depth/registro_calib.json) non si segmentano: hanno
+solo il segno di fatto, con scritto perche'. TeraBox (terabox/carica.py) carica un giorno di un logger solo
 quando tutti i suoi video hanno il segno di fatto. Uno alla volta (lock), un video che fallisce lascia .fallito col motivo.
 Uso: maestro_logger.py [--una-volta]     (launchd: gira sempre, controllo ogni 60 s)"""
 import glob, os, subprocess, sys, time, fcntl
@@ -66,6 +67,9 @@ def segmenta(unita, v):
     return r.returncode == 0
 
 
+sys.path.insert(0, os.path.join(ROOT, "logger", "depth"))
+from registro_calib import sessione_di_calibrazione   # noqa: E402  (Daniele 05/12: sessioni del tabellone = calibrazione)
+
 LOCK_SAM3 = os.path.join(HERE, "coda_maestro", ".lock")     # lo stesso del maestro automatico: mai due SAM 3 insieme (RAM)
 
 
@@ -73,6 +77,13 @@ def giro():
     fatti = 0
     for u in UNITA:
         for v in video_da_fare(u):
+            cal = sessione_di_calibrazione(u, v)
+            if cal:                                       # Daniele 05/12: il tabellone e' calibrazione, non un giro
+                os.makedirs(os.path.join(OUT, u), exist_ok=True)
+                open(os.path.join(OUT, u, os.path.basename(v)[:-5] + ".fatto"), "w").write(
+                    "sessione di CALIBRAZIONE, non segmentata (non e' un giro): " + cal["nota"] + "\n")
+                print(time.strftime("%H:%M:%S"), u, os.path.basename(v), "calibrazione: saltato", flush=True)
+                continue
             if glob.glob(os.path.join(HERE, "coda_maestro", "*.json")):
                 return fatti                              # prima le sessioni di #001 (il maestro impara a guidare da li')
             lk = open(LOCK_SAM3, "w")
