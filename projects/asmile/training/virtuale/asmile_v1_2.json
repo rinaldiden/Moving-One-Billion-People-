@@ -2,12 +2,13 @@
  "nome": "Asmile",
  "versione": "1.2",
  "data": "2026-12-09",
- "commit_codice": "c98c22dadd458ad3b23fcf7c0952f815045f53e9",
+ "commit_codice": "c259ef5a821461f624584c3a9c7de44e0f59e7c9",
  "deriva_da": "training/virtuale/asmile_v1_1.json (1.1)",
- "cosa": "Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del veicolo VF) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
+ "cosa": "Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del veicolo VF) + v1.2c del 10/12 (macchia mista persona/veicolo frena anche come veicolo, X1 ristretta, emergenza solo su oggetto tenuto anche al fotogramma prima) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
  "stato": "FISSATA sul Mac, da firmare da Daniele. Non installata. Non caricata su Hugging Face.",
  "cambiato_dalla_v1_1": [
   "regole_asmile.py / asmile_nuovo.py: v1.1c (e8d1845b) e v1.1e (3e5a0567); ASMILE_REGOLE=v11c rifa' la v1.1c",
+  "10/12 v1.2 corretta (ASMILE_REGOLE di default = v12c; v11e rifa' la v1.2 del 09/12 sera, v11c la v1.1c, serie identiche): (1) MACCHIA MISTA: persona/bici votata ma con >= 30% di celle veicolo, larga >= 1,0 m, ad almeno 5 m, al centro -> anche la frenata del veicolo P2 (173452 05:01.7 auto coi fari di notte: ripresa); (2) X1 solo persona/bici, strisce viste con >= 200 px, traccia matura solo se attraversa (9 frenate in piu' X1 -> 3); (3) E1 solo su oggetto tenuto anche al fotogramma prima (151327 08:39.2 fianco del furgone dato per falso da F4 0,2 s prima: frena dolce O1, non emergenza)",
   "asmile_v1_ombra.py: VERSIONE 1.2 (solo la scritta)",
   "visione: nhwc_rs nel pacchetto come CANDIDATO; si usa solo se /data/asmile_seg_candidato contiene 'nhwc_rs' (aggancio in __main__.py nella copia, deploy/rilascio_v1/crea_sorgente_v1_2.py); il registro scrive 'seg_modello' con lo sha256 caricato",
   "pi/autonomous/requisiti_venv_seg.txt: onnxruntime==1.31.1 (il venv di #001 NON si cambia da solo: decide Daniele dopo banco_pi)",
@@ -29,8 +30,8 @@
   },
   "training/virtuale/asmile_nuovo.py": {
    "gruppo": "catena",
-   "sha256": "f5b5e5de29bd122181d60d17c02b169378c0e64f57f98003790903980a9df4ac",
-   "byte": 60855,
+   "sha256": "e8fcbf2c53c2fe912a1b4e124ebcace9c36951e91f897728100287e20ce0a4b0",
+   "byte": 61590,
    "dalla_v1_1": "cambiato",
    "diverso_dal_commit": false
   },
@@ -71,8 +72,8 @@
   },
   "training/virtuale/regole_asmile.py": {
    "gruppo": "regole",
-   "sha256": "18e8966c682873783f718fa385d34e2b3f46422d63790ce2ea5c59b36666b4d1",
-   "byte": 66110,
+   "sha256": "89555a45353d03b4ac9187d763e8d92eb295aace15fb47289b1b3259b230abad",
+   "byte": 70513,
    "dalla_v1_1": "cambiato",
    "diverso_dal_commit": false
   },
@@ -408,11 +409,17 @@
     "in_piu": 89,
     "in_piu_al_minuto": 3.2
    },
-   "v1_2": {
+   "v1_2_prima_0912": {
     "prese": 31,
     "emergenze": 8,
     "in_piu": 76,
     "in_piu_al_minuto": 2.73
+   },
+   "v1_2": {
+    "prese": 32,
+    "emergenze": 6,
+    "in_piu": 75,
+    "in_piu_al_minuto": 2.7
    },
    "policy_vecchia": {
     "prese": 44,
@@ -450,7 +457,7 @@
     "esito": "IN MENO (persa dalla v1.2)",
     "v1_1": "rallenta [P6] persona 8.7 m viene contro a lato (2.1 m/s) a 0.30 m dal cor",
     "v1_2": "",
-    "perche": "la v1.2 rallenta (P5 persona 7,8 m a 0,13 m dal corridoio) esattamente 2,0 s prima: sul filo della finestra di 2 s; poi solo allerta A2/C7. Con la v1.1 P6 (persona 8,7 m che viene contro a 2,1 m/s): la velocita' laterale cambia con l'identita' unica persona/bici (correzione 3 v1.1c)"
+    "perche": "la v1.2 rallenta (P5 persona 7,8 m a 0,13 m dal corridoio) 2,018 s prima: 18 ms fuori dalla finestra di 2 s; poi solo allerta A2/C7. Con la v1.1 P6 (persona 8,7 m che viene contro a 2,1 m/s): la velocita' laterale cambia con l'identita' unica persona/bici (correzione 3 v1.1c)"
    },
    {
     "giro": "session_20261203_173452",
@@ -460,17 +467,7 @@
     "esito": "IN PIU' (presa dalla v1.2)",
     "v1_1": "",
     "v1_2": "frena_dolce [X1] persona 8.4 m sulle strisce (2.8 m): precedenza, fermi prima",
-    "perche": "X1 persona 8,4 m sulle strisce: precedenza"
-   },
-   {
-    "giro": "session_20261203_173452",
-    "video": "05:01.7",
-    "v0_kmh": 10.1,
-    "causa_daniele": "veicolo",
-    "esito": "IN MENO (persa dalla v1.2)",
-    "v1_1": "frena_dolce [P1] persona 8.7 m nel corridoio: decel 1.60",
-    "v1_2": "",
-    "perche": "Daniele frena per un veicolo; la v1.1 la prendeva per caso con P1 'persona 8,7 m nel corridoio'. Con la distanza per gruppo di profondita' (correzione 6 v1.1c) la macchia e' 'bici 12,5 m tenuta d'occhio'; il veicolo a 11 m (O1 nella v1.1 a -0,1 s) non scatta. PERSA: da guardare con Daniele"
+    "perche": "X1 'persona 8,4 m sulle strisce': ATTENZIONE presa per il motivo sbagliato (10/12, fotogramma guardato): la 'persona' a 8,4 m e' un pezzo dell'auto parcheggiata a SINISTRA (classe fine 'auto', classe tenuta dalla traccia); le persone vere sono a 13-15 m a destra, OLTRE le strisce (P1 le tiene d'occhio, non frena a 13 m). Da guardare con Daniele"
    },
    {
     "giro": "session_20261201_151327",
@@ -490,7 +487,7 @@
     "esito": "IN PIU' (presa dalla v1.2)",
     "v1_1": "",
     "v1_2": "rallenta [X1] persona 1.3 m sulle strisce (2.8 m): precedenza, rallenta",
-    "perche": "X1 persona 1,3 m sulle strisce: precedenza, rallenta"
+    "perche": "X1 persona 1,3 m sulle strisce: precedenza, rallenta (a 2,9 km/h: sotto 1 m/s non conta nel numero ufficiale delle prese)"
    }
   ],
   "frenate_in_piu_per_regola": {
@@ -512,15 +509,15 @@
    "v1_2": {
     "B3": 10,
     "L1": 2,
-    "P1": 7,
-    "X1": 9,
+    "P1": 9,
     "O1": 15,
     "C1": 3,
-    "V1": 7,
+    "V1": 9,
+    "X1": 3,
     "V2": 4,
     "P5": 4,
     "S7": 1,
-    "B4": 10,
+    "B4": 11,
     "C6": 2,
     "P2": 1,
     "C7": 1
@@ -537,21 +534,21 @@
     },
     "v1_2": {
      "prese": 4,
-     "emergenze": 1,
-     "in_piu": 11
+     "emergenze": 0,
+     "in_piu": 9
     },
     "minuti_in_moto": 3.7,
     "regole_us_mac": {
-     "mediana": 12.7,
-     "p99": 42.9,
-     "max": 66.2
+     "mediana": 25.0,
+     "p99": 77.4,
+     "max": 109.5
     },
     "banco_ombra": {
      "stessa_azione": 0.9823,
-     "stesso_frena_si_no": 0.9904,
+     "stesso_frena_si_no": 0.9912,
      "errori": 0,
-     "ms_passo_mac_mediana": 8.07,
-     "ms_passo_p99": 11.19,
+     "ms_passo_mac_mediana": 10.11,
+     "ms_passo_p99": 14.53,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -570,16 +567,16 @@
     },
     "minuti_in_moto": 3.6,
     "regole_us_mac": {
-     "mediana": 12.1,
-     "p99": 58.2,
-     "max": 95.0
+     "mediana": 20.7,
+     "p99": 80.9,
+     "max": 133.6
     },
     "banco_ombra": {
-     "stessa_azione": 0.9765,
-     "stesso_frena_si_no": 0.987,
+     "stessa_azione": 0.9748,
+     "stesso_frena_si_no": 0.9861,
      "errori": 0,
-     "ms_passo_mac_mediana": 8.24,
-     "ms_passo_p99": 13.0,
+     "ms_passo_mac_mediana": 10.69,
+     "ms_passo_p99": 17.89,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -592,22 +589,22 @@
      "in_piu": 17
     },
     "v1_2": {
-     "prese": 6,
-     "emergenze": 2,
+     "prese": 7,
+     "emergenze": 1,
      "in_piu": 12
     },
     "minuti_in_moto": 4.7,
     "regole_us_mac": {
-     "mediana": 14.0,
-     "p99": 53.1,
-     "max": 111.4
+     "mediana": 25.9,
+     "p99": 82.3,
+     "max": 136.1
     },
     "banco_ombra": {
-     "stessa_azione": 0.9728,
-     "stesso_frena_si_no": 0.9901,
+     "stessa_azione": 0.9722,
+     "stesso_frena_si_no": 0.9895,
      "errori": 0,
-     "ms_passo_mac_mediana": 8.48,
-     "ms_passo_p99": 12.02,
+     "ms_passo_mac_mediana": 10.8,
+     "ms_passo_p99": 15.32,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -622,20 +619,20 @@
     "v1_2": {
      "prese": 6,
      "emergenze": 1,
-     "in_piu": 26
+     "in_piu": 27
     },
     "minuti_in_moto": 4.2,
     "regole_us_mac": {
-     "mediana": 12.3,
-     "p99": 52.6,
-     "max": 94.5
+     "mediana": 23.6,
+     "p99": 82.2,
+     "max": 147.0
     },
     "banco_ombra": {
-     "stessa_azione": 0.9726,
-     "stesso_frena_si_no": 0.9867,
+     "stessa_azione": 0.9687,
+     "stesso_frena_si_no": 0.9828,
      "errori": 0,
-     "ms_passo_mac_mediana": 8.26,
-     "ms_passo_p99": 12.28,
+     "ms_passo_mac_mediana": 10.95,
+     "ms_passo_p99": 16.93,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -654,16 +651,16 @@
     },
     "minuti_in_moto": 3.6,
     "regole_us_mac": {
-     "mediana": 17.5,
-     "p99": 125.0,
-     "max": 167.6
+     "mediana": 31.5,
+     "p99": 163.7,
+     "max": 262.1
     },
     "banco_ombra": {
-     "stessa_azione": 0.9851,
-     "stesso_frena_si_no": 0.9944,
+     "stessa_azione": 0.9858,
+     "stesso_frena_si_no": 0.9937,
      "errori": 0,
-     "ms_passo_mac_mediana": 7.79,
-     "ms_passo_p99": 16.3,
+     "ms_passo_mac_mediana": 10.61,
+     "ms_passo_p99": 22.57,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -741,8 +738,8 @@
   "epoca sterzo nuova (dal 04/12) MAI vista dal rigioco: nessun giro registrato con l'encoder rimontato. Il dritto vero dell'epoca nuova e' da rimisurare (fino ad allora 0 = centro segnato da Daniele): il primo giro va guardato col corridoio (manubrio dritto ~0 gradi, a destra gradi positivi)",
   "giri elettrici per giro di piantone dell'epoca nuova = STIMA (36,5 x 3,75 = 136,9): da rimisurare col tach del VESC prima di usare erpm/angolo elettrico",
   "guadagni e tetti di corrente degli script VESC ancora tarati per 1:5: con 1:18,75 la coppia al manubrio e' x3,75 a pari corrente",
-  "rispetto alla v1.1: -2 frenate di Daniele prese (33 -> 31 su 60), -13 frenate in piu' (89 -> 76), -1 emergenza (9 -> 8). Delle 4 perse, 2 erano prese per un motivo sbagliato (persona a 13,4 m fuori corridoio, cartello letto come STOP); 173452 05:01.7 (veicolo) e' persa davvero; 171330 09:20.6 e' sul filo dei 2 s",
-  "X1 (persona sulle strisce, precedenza) fa 9 frenate in piu' nuove sui 5 giri (0 nella v1.1): prende 2 frenate vere ma va guardata",
+  "rispetto alla v1.1: prese 33 -> 32 su 60 (CRITERIO >= 33 NON RAGGIUNTO), frenate in piu' 89 -> 75, emergenze 9 -> 6. Le 3 perse: 151327 08:42.1 (la v1.1 la prendeva con uno STOP falso), 171330 07:57.9 (la v1.1 frenava per una persona a 13,4 m fuori corridoio: regola di Daniele; lo stop vero non e' visto), 171330 09:20.6 (P5 parte 2,018 s prima: 18 ms fuori dalla finestra; la v1.1 la prendeva con P6 per una velocita' del pedone sovrastimata, 4 m/s). Delle prese nuove, 173452 01:23.4 e' per il motivo sbagliato (pezzo d'auto a sinistra letto 'persona')",
+  "X1 ristretta: 3 frenate in piu' restano (171330 07:21.6 riflessi di notte presi per strisce con persone che camminano; 171330 09:41.4 pezzo di auto parcheggiata 'bici' accanto a strisce vere; 151327 07:13.2 due persone che camminano nel nostro verso sulle strisce, traccia appena nata): da guardare con Daniele",
   "nhwc_rs: ms e 0 pixel diversi verificati solo sul Mac. Resta SPENTA finche' asmile-bordo-misura non da' il PASSA con banco_pi.sh",
   "STERZO: l'epoca '08/12 encoder su 1:5' ha centro 14489, dx 2654, sx 9764 ma dal/al null e la corsa attraversa il salto 16383->0. A bordo Asmile in ombra prende l'ULTIMA epoca (calib=None) e oltre ~18,5 gradi a destra leggerebbe l'angolo sbagliato (passa il salto); il corridoio della guida legge /data/steering_limits_asmile-001.json (zeri del 07/12, encoder sul piantone): con l'encoder spostato quell'angolo e' SBAGLIATO del tutto. Da chiudere prima della strada (vedi V1_2_CANDIDATI.md)",
   "a bordo oggi (cartella git del Pi) la segmentazione e' round2 (config/asmile_001.json del repo), non round4 c1: il deploy della v1.2 col manifesto del pacchetto la porta a c1, che e' quella su cui la v1.x e' tarata"
