@@ -18,6 +18,8 @@ import cv2, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import etichetta_distanza as ED   # noqa: E402
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 OUT = os.path.expanduser("~/.asmile_seg_models/pi/dataset_distanza")
 X0, Y0, CW, CH = 64, 152, 1152, 648
@@ -62,7 +64,9 @@ def main():
         per = ED.Percezione(cfg, R["focal_px"], R["P1"][0, 2], B, fattore=0.5, cy_full=R["P1"][1, 2]); s = per.sgbm
         os.makedirs(di, exist_ok=True); os.makedirs(dd, exist_ok=True)
         gia = len(os.listdir(di)); storia = []; k = 0
-        for i, (gR, gL) in enumerate(zip(ED.fotogrammi(os.path.join(ED.LOG, n + "_right.h264")), ED.fotogrammi(os.path.join(ED.LOG, n + "_left.h264")))):
+        for i, (gR, gL) in enumerate(CS.zip_coppie(os.path.join(ED.LOG, n + "_right.h264"), os.path.join(ED.LOG, n + "_left.h264"))):
+            if gL is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+                continue
             small = cv2.resize(gR, (160, 100), interpolation=cv2.INTER_AREA).astype(np.int16)
             storia.append((i, small)); storia = [x for x in storia if x[0] >= i - 6]
             if i % a.ogni or len(storia) < 6 or float(np.abs(small - storia[0][1]).mean()) < 2.0:

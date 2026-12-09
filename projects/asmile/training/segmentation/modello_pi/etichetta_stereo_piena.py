@@ -18,6 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import etichetta_distanza as ED   # noqa: E402
 sys.path.insert(0, os.path.join(ED.ASM, "pi", "autonomous"))
 from montaggio import epoca_sessione   # noqa: E402
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 X0, Y0, CW, CH = 64, 152, 1152, 648
 WO, HO = 512, 288
@@ -76,7 +78,9 @@ def sessione(args):
     B = float(np.linalg.norm(cal.T)) / (1000.0 if np.linalg.norm(cal.T) > 10 else 1.0)
     per = ED.Percezione(cfg, R["focal_px"], R["P1"][0, 2], B, fattore=1.0, cy_full=R["P1"][1, 2]); s = per.sgbm
     ultimo, k = max(manca), 0
-    for i, (gR, gL) in enumerate(zip(ED.fotogrammi(r_), ED.fotogrammi(l_))):
+    for i, (gR, gL) in enumerate(CS.zip_coppie(r_, l_)):
+        if gL is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i > ultimo:
             break
         if i not in manca:
@@ -105,7 +109,9 @@ def nuovi(args):
     for c in ("img", "imgB", "dist_piena"):
         os.makedirs(os.path.join(dati, c, n), exist_ok=True)
     storia, righe = [], []
-    for i, (gR, gL) in enumerate(zip(ED.fotogrammi(r_), ED.fotogrammi(l_))):
+    for i, (gR, gL) in enumerate(CS.zip_coppie(r_, l_)):
+        if gL is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         small = cv2.resize(gR, (160, 100), interpolation=cv2.INTER_AREA).astype(np.int16)
         storia.append((i, small)); storia = [x for x in storia if x[0] >= i - 6]
         if i % ogni or i in gia or len(storia) < 6 or float(np.abs(small - storia[0][1]).mean()) < 2.0:

@@ -19,6 +19,8 @@ import ombra_ostacoli_001 as O       # noqa: E402  (setup, fit_ground)
 from corridoio import Corridoio, VelRuota   # noqa: E402
 import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 from avoid_collision.percezione import Percezione, carica_config   # noqa: E402  (STESSO codice del Pi)
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 SENS = os.path.join(D.LOGS, "_sensors", "sensors")
 
@@ -157,7 +159,9 @@ def main():
     with open(out, "w") as fo:
         fo.write(json.dumps(dict(meta=True, sessione=sess, n_frame=len(fr), sensori=len(sens), file_sensori=fsens, off=off, metodo="ombra_estrai_001 v1",
                                  calib="calib_asmile-001.json VALIDATA", muso=cor.muso, hw=cor.hw)) + "\n")
-        for i, (Lr, Rr) in enumerate(zip(D.gray_frames(vL), D.gray_frames(vR))):
+        for i, (Lr, Rr) in enumerate(CS.zip_coppie(vL, vR)):
+            if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+                continue
             if i >= len(fr) or n >= a.max:
                 break
             if i % a.step:

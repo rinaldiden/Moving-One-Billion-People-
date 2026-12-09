@@ -48,6 +48,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path.insert(0, os.path.join(ROOT, "training", "depth")); sys.path.insert(0, os.path.join(ROOT, "training", "set_manovre"))
 import depth_seg_001 as D            # Rect (calib VALIDATA #001), gray_frames, LOGS
 import perche_frenate_001 as P       # carica_sensori: encoder ruota C=0.3374, sterzo 4112, gz segno, i 2 file sensori del giro
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 SESS = "session_20261125_095037"
 SEG = os.path.join(ROOT, "asmile-loggers", "_seg_sam3", "frenate_001_20261125")
@@ -635,7 +637,9 @@ def cmd_verifica(a):
     need = set(); [need.update(range(j, j + DT + 1)) for j in starts]
     vL, vR = video_paths(); act = {}; errs = []; tracce = []
     lag = a.lag
-    for i, (Lr, Rr) in enumerate(zip(D.gray_frames(vL), D.gray_frames(vR))):
+    for i, (Lr, Rr) in enumerate(CS.zip_coppie(vL, vR)):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i > max(need): break
         if i not in need: continue
         R = cv2.remap(Rr, rc.r["m2x"], rc.r["m2y"], cv2.INTER_LINEAR)
@@ -700,7 +704,9 @@ def cmd_run(a):
     vL, vR = video_paths(); righe = []; js_prev = None; t_prev = None
     T0 = tf[0]; pend = {}; cams = {}
     os.makedirs(IMG_DIR, exist_ok=True)
-    for i, (Lr, Rr) in enumerate(zip(D.gray_frames(vL), D.gray_frames(vR))):
+    for i, (Lr, Rr) in enumerate(CS.zip_coppie(vL, vR)):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i > max(need): break
         if i not in need: continue
         R = cv2.remap(Rr, rc.r["m2x"], rc.r["m2y"], cv2.INTER_LINEAR)

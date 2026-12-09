@@ -16,6 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path.insert(0, os.path.join(ROOT, "training", "depth")); sys.path.insert(0, os.path.join(ROOT, "training", "segmentation"))
 import depth_seg_001 as D
 import seg_teacher_student as S
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 SESS = "session_20261125_095037"
 STEP = 5
 XOFF_R = 0.098           # camera destra: +9.8 cm dall'asse bici (la sinistra e' -9.8 cm come in ombra_ostacoli_001)
@@ -121,7 +123,9 @@ def main():
     want = set(int(v) for v in a.frames.split(",")) if a.frames else None
     vL = os.path.join(D.LOGS, f"{sess}_right.h264"); vR = os.path.join(D.LOGS, f"{sess}_left.h264")
     n = 0; t0 = time.time(); last_g = [None, 999]
-    for i, (Lr, Rr) in enumerate(zip(D.gray_frames(vL), D.gray_frames(vR))):
+    for i, (Lr, Rr) in enumerate(CS.zip_coppie(vL, vR)):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i >= a.end or n >= a.max or (want is not None and i > max(want)): break
         if i < a.start or (want is None and i % STEP) or (want is not None and i not in want): continue
         jf = os.path.join(a.out, f"f{i:06d}.json")

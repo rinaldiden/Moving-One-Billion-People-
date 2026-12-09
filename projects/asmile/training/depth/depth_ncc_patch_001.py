@@ -9,6 +9,8 @@ Uso: depth_ncc_patch_001.py sera [--frames 40,50,60,70,80] [--out img.jpg]
 import sys, os, json, argparse
 import numpy as np, cv2
 import depth_seg_001 as D
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 PH, NCC_MIN, BACK_PX, DMAX = 11, 0.75, 1.5, 700   # raggio patch 11 -> 23x23
 SESSION = "session_20261111_182602"
@@ -95,9 +97,11 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--frames", default="40,50,60,70,80")
     ap.add_argument("--out", default=None); a = ap.parse_args()
     rc = D.Rect(); fr = [int(v) for v in a.frames.split(",")]
-    gl = D.gray_frames(os.path.join(D.LOGS, SESSION + "_right.h264")); gr = D.gray_frames(os.path.join(D.LOGS, SESSION + "_left.h264"))
+    gl = CS.zip_coppie(os.path.join(D.LOGS, SESSION + "_right.h264"), os.path.join(D.LOGS, SESSION + "_left.h264")); gr = None   # 09/12 coppie per orario di scatto
     Z = {k: [] for k in BOXES}; img = None
-    for i, (Lr, Rr) in enumerate(zip(gl, gr)):
+    for i, (Lr, Rr) in enumerate(gl):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if i > max(fr): break
         if i not in fr: continue
         L, R = rc(Lr, Rr)

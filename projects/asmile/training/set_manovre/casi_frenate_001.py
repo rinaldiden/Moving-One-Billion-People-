@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.join(ROOT, "training", "segmentation"))
 import depth_seg_001 as D
 import casi as C
 import seg_teacher_student as S
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 SESS = "session_20261125_095037"
 CSV = os.path.join(ROOT, "training", "set_manovre", "perche_frenate_001_20261125.csv")
@@ -60,7 +62,9 @@ def main():
     rc = D.Rect(D.CALIB)
     imgs = {}
     k = 0
-    for i, (Lr, Rr) in enumerate(zip(D.gray_frames(os.path.join(D.LOGS, f"{SESS}_right.h264")), D.gray_frames(os.path.join(D.LOGS, f"{SESS}_left.h264")))):
+    for i, (Lr, Rr) in enumerate(CS.zip_coppie(os.path.join(D.LOGS, f"{SESS}_right.h264"), os.path.join(D.LOGS, f"{SESS}_left.h264"))):
+        if Rr is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+            continue
         if k >= len(allf): break
         if i != allf[k]: continue
         k += 1

@@ -12,6 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import etichetta_distanza as ED   # noqa: E402
 sys.path.insert(0, os.path.join(ED.ASM, "pi", "autonomous"))
 from montaggio import epoca_sessione   # noqa: E402
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")))
+import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
 
 X0, Y0, CW, CH = 64, 152, 1152, 648
 
@@ -31,7 +33,9 @@ def main():
         ep = epoca_sessione(os.path.join(ED.LOG, n))
         R = ED.Calib.load(ep["calib"]).rectify()
         ultimo = max(manca)
-        for i, (gR, gL) in enumerate(zip(ED.fotogrammi(os.path.join(ED.LOG, n + "_right.h264")), ED.fotogrammi(os.path.join(ED.LOG, n + "_left.h264")))):
+        for i, (gR, gL) in enumerate(CS.zip_coppie(os.path.join(ED.LOG, n + "_right.h264"), os.path.join(ED.LOG, n + "_left.h264"))):
+            if gL is None:   # coppia oltre 5 ms o senza scatto (coppie_stereo, come a bordo)
+                continue
             if i > ultimo:
                 break
             if i not in manca:
