@@ -300,9 +300,9 @@ PRODUTTORI = [
               "dal maestro (SAM 3 / reti grandi), allenamento su misura per i NOSTRI compiti e la NOSTRA camera, architetture "
               "efficienti, quantizzazione int8 con QAT, pruning, ottimizzazione dell'inferenza a bordo (ONNX Runtime/XNNPACK, "
               "thread, pipeline). Scava repo GitHub e Hugging Face, prova e misura. Usalo per ogni passo che deve far vedere "
-              "meglio Asmile senza perdere ms sul Pi.",
+              "meglio Asmile GUADAGNANDO ms sul Pi (Daniele 09/12: non basta non perderli).",
          tools="Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch", model="opus",
-         missione="Asmile sul Pi vede come il maestro sul Mac: stessa qualita' nei punti che contano per frenare e sterzare, nei ms del Pi.",
+         missione="Asmile sul Pi vede come il maestro sul Mac (stessa qualita' nei punti che contano per frenare e sterzare) e diventa PIU' VELOCE di oggi: meno ms a fotogramma, piu' Hz, piu' margine per stereo e regole (Daniele 09/12: guadagnare ms, non solo non perderli).",
          kb=[f"`{P}/training/segmentation/modello_pi/` (reti.py, bordi_train.py, cancello_sam3.py, quantizza.py, esporta.py, prova_pi.py, BORDI_REGISTRO.md, ROUND4/5_REGISTRO.md)",
              f"`{P}/training/virtuale/` (asmile_nuovo.py, regole_asmile.py, confronto_v11.py, registro_correzioni_video.md)",
              f"`{P}/agents/ricerche/bordo_snello/` (le tue ricerche: repo, articoli, cosa e' stato provato)",
@@ -321,7 +321,7 @@ PRODUTTORI = [
          deliv=[f"`{P}/agents/ricerche/bordo_snello/<tema>.md` con fonti e proposta",
                 f"`{P}/agents/ricerche/bordo_snello/REGISTRO.md` (prove e numeri)",
                 "copia candidata in ~/.asmile_seg_models/pi/ + scheda prima/dopo (mai sostituire Asmile)"],
-         gate="Copia migliore o uguale su tutto (cancello, persona, stop di Daniele, frenate e falsi allarmi nel rigioco) e ms sul Pi entro il budget deciso da Daniele, misurati sul Pi.",
+         gate="Copia migliore o uguale su tutto (cancello, persona, stop di Daniele, frenate e falsi allarmi nel rigioco) e ms sul Pi MINORI di Asmile in uso (p50 e p99, misurati sul Pi con stereo e regole accese).",
          handoff="Ad asmile-bordo-misura, poi al capo che la propone a Daniele; il deploy lo fa asmile-deploy col via di Daniele."),
     dict(nome="asmile-retrofit", vert="conoscenza", crit="asmile-costi-scettico",
          lente="serve davvero? c'è un modo software? quanto costa e cosa sblocca?",
@@ -433,7 +433,7 @@ CRITICI = [
      ["Pretende fonte primaria o riproduzione; stima costo/tempo sul nostro set."]),
     ("asmile-bordo-misura", "percezione", ["asmile-bordo-snello"],
      "misurato sul Pi vero, a pieno carico, p99 e non p50? lo studente fa le STESSE frenate del maestro o solo numeri piu' belli?",
-     "Impedire che una rete 'migliore sulla carta' entri in Asmile se sul Pi e' piu' lenta o se frena peggio.",
+     "Impedire che una rete 'migliore sulla carta' entri in Asmile se sul Pi non e' piu' veloce di quella in uso (obiettivo di Daniele 09/12: guadagnare ms) o se frena peggio.",
      ["Rifa' le misure da solo: cancello, test vero, rigioco banco + giri di Daniele, frenate prese/falsi allarmi/emergenze.",
       "Pretende i ms misurati sul Pi 5 con stereo e regole accese (p50, p99, temperatura), non sul Mac; senza = NON VERIFICATO.",
       "Rumore: almeno due semi; un guadagno sotto il rumore non e' un guadagno.",
