@@ -3,17 +3,33 @@
 stessi pesi, bit per bit) e cambia SOLO la coda: oggi Resize bilineare dei 61 logit a 512x288 -> ArgMax.
   q2: Resize bilineare a 256x144 -> ArgMax (uint8) -> Resize nearest x2 a 512x288   (stessa uscita 1x288x512 uint8)
   q4: ArgMax a 1/4 (128x72) -> Resize nearest x4 a 512x288
+  q2p: come q2 ma le classi PICCOLE/SOTTILI di sicurezza (PROTETTE: persone, bici, animali, pali, paletti, cartelli, sbarre,
+       catene, coni, strisce, linea di stop) si decidono a PIENA risoluzione: i loro logit (K canali) salgono bilineari a
+       512x288 e competono col massimo delle altre classi (preso a 256x144 e salito bilineare). Se vince una protetta esce lei,
+       se no esce la classe di q2. Nato dal PASSA parziale di asmile-bordo-misura (09/12): in 173452 01:23.4 una persona
+       larga 0,23 m a 8,4 m (~9 px) con q2 diventava 'veicolo' (la regola X1 persona sulle strisce non scattava).
 Uscita: ~/.asmile_seg_models/pi/bordo_snello/chirurgia/<nome>_q2.onnx (mai accanto al modello in uso).
 Uso: chirurgia_uscita.py [modello_int8.onnx]"""
 import os, sys
 import numpy as np, onnx
 from onnx import helper, numpy_helper, TensorProto
 
-IN = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx")
+IN = os.path.expanduser("~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx")
 OUT = os.path.expanduser("~/.asmile_seg_models/pi/bordo_snello/chirurgia")
 
 
-def opera(var):
+PROTETTE = [0, 1, 20, 21, 58,            # persona, bambino, passeggino, carrozzina, persona
+            2, 3, 9, 56,                  # bici, moto, cane, animale
+            11, 14, 15, 16, 27, 28, 59,   # cartello stop, cono, paletto, palo, catena, sbarra, palo_cartello
+            33, 44]                       # linea di stop, strisce
+
+
+PROTETTE_V = PROTETTE + [4, 5, 6, 7, 8, 57]   # + veicoli (q2pv): 171444 01:35.5 la traccia del veicolo lontano a 19 m si spezzava
+
+
+def opera(var, prot=PROTETTE):
+    if var == "q2pv":
+        prot = PROTETTE_V
     m = onnx.load(IN); g = m.graph
     nodi = list(g.node)
     rs = [n for n in nodi if n.op_type == "Resize" and n.output[0] == "/Resize_output_0"][0]
@@ -24,7 +40,7 @@ def opera(var):
         g.node.remove(n)
     H, W = 288, 512
     new = []
-    if var == "q2":
+    if var in ("q2", "q2p", "q2pl", "q2pv"):
         g.initializer.append(numpy_helper.from_array(np.array([1, 61, H // 2, W // 2], np.int64), "sn_sz_mezza"))
         new.append(helper.make_node("Resize", [logit, "", "", "sn_sz_mezza"], ["sn_logit_mezza"], mode="linear",
                                     coordinate_transformation_mode="half_pixel"))
@@ -37,7 +53,59 @@ def opera(var):
     new.append(helper.make_node("Resize", ["sn_am_u8", "", "", "sn_sz_piena"], ["sn_piena"], mode="nearest",
                                 coordinate_transformation_mode="asymmetric", nearest_mode="floor"))
     g.initializer.append(numpy_helper.from_array(np.array([1], np.int64), "sn_ax1"))
-    new.append(helper.make_node("Squeeze", ["sn_piena", "sn_ax1"], ["classi"]))
+    if var == "q2pl":
+        # leggera: delle protette si porta a piena risoluzione solo il MIGLIOR logit (1 canale, bilineare) e quale classe e'
+        # (nearest da 1/4): 2 canali invece di K.
+        resto = [c for c in range(61) if c not in prot]
+        g.initializer.append(numpy_helper.from_array(np.array(resto, np.int64), "sn_idx_resto"))
+        g.initializer.append(numpy_helper.from_array(np.array(prot, np.int64), "sn_idx_prot"))
+        g.initializer.append(numpy_helper.from_array(np.array([1, 1, H, W], np.int64), "sn_sz_piena1"))
+        g.initializer.append(numpy_helper.from_array(np.array(list(prot), np.uint8), "sn_tab"))
+        new += [
+            helper.make_node("Gather", ["sn_logit_mezza", "sn_idx_resto"], ["sn_resto_m"], axis=1),
+            helper.make_node("ReduceMax", ["sn_resto_m"], ["sn_resto_max_m"], axes=[1], keepdims=1),
+            helper.make_node("Resize", ["sn_resto_max_m", "", "", "sn_sz_piena1"], ["sn_resto_max"], mode="linear",
+                             coordinate_transformation_mode="half_pixel"),
+            helper.make_node("Gather", [logit, "sn_idx_prot"], ["sn_prot_q"], axis=1),
+            helper.make_node("ReduceMax", ["sn_prot_q"], ["sn_pmax_q"], axes=[1], keepdims=1),
+            helper.make_node("ArgMax", ["sn_prot_q"], ["sn_pidx_q"], axis=1, keepdims=1),
+            helper.make_node("Resize", ["sn_pmax_q", "", "", "sn_sz_piena1"], ["sn_pmax"], mode="linear",
+                             coordinate_transformation_mode="half_pixel"),
+            helper.make_node("Cast", ["sn_pidx_q"], ["sn_pidx_qu8"], to=TensorProto.UINT8),
+            helper.make_node("Resize", ["sn_pidx_qu8", "", "", "sn_sz_piena1"], ["sn_pidx_u8"], mode="nearest",
+                             coordinate_transformation_mode="asymmetric", nearest_mode="floor"),
+            helper.make_node("Cast", ["sn_pidx_u8"], ["sn_pidx"], to=TensorProto.INT64),
+            helper.make_node("Gather", ["sn_tab", "sn_pidx"], ["sn_prot_lab"], axis=0),
+            helper.make_node("Greater", ["sn_pmax", "sn_resto_max"], ["sn_vince_p"]),
+            helper.make_node("Where", ["sn_vince_p", "sn_prot_lab", "sn_piena"], ["sn_lab"]),
+            helper.make_node("Squeeze", ["sn_lab", "sn_ax1"], ["classi"]),
+        ]
+    elif var not in ("q2p", "q2pv"):
+        new.append(helper.make_node("Squeeze", ["sn_piena", "sn_ax1"], ["classi"]))
+    else:
+        resto = [c for c in range(61) if c not in prot]
+        K = len(prot)
+        g.initializer.append(numpy_helper.from_array(np.array(resto, np.int64), "sn_idx_resto"))
+        g.initializer.append(numpy_helper.from_array(np.array(prot, np.int64), "sn_idx_prot"))
+        g.initializer.append(numpy_helper.from_array(np.array([1, 1, H, W], np.int64), "sn_sz_piena1"))
+        g.initializer.append(numpy_helper.from_array(np.array([1, K, H, W], np.int64), "sn_sz_pienaK"))
+        g.initializer.append(numpy_helper.from_array(np.array([0] + list(prot), np.uint8), "sn_tab"))
+        g.initializer.append(numpy_helper.from_array(np.array(0, np.int64), "sn_zero"))
+        new += [
+            helper.make_node("Gather", ["sn_logit_mezza", "sn_idx_resto"], ["sn_resto_m"], axis=1),
+            helper.make_node("ReduceMax", ["sn_resto_m"], ["sn_resto_max_m"], axes=[1], keepdims=1),
+            helper.make_node("Resize", ["sn_resto_max_m", "", "", "sn_sz_piena1"], ["sn_resto_max"], mode="linear",
+                             coordinate_transformation_mode="half_pixel"),
+            helper.make_node("Gather", [logit, "sn_idx_prot"], ["sn_prot_q"], axis=1),
+            helper.make_node("Resize", ["sn_prot_q", "", "", "sn_sz_pienaK"], ["sn_prot"], mode="linear",
+                             coordinate_transformation_mode="half_pixel"),
+            helper.make_node("Concat", ["sn_resto_max", "sn_prot"], ["sn_gara"], axis=1),
+            helper.make_node("ArgMax", ["sn_gara"], ["sn_vince"], axis=1, keepdims=1),          # 0 = resto, k = protetta k-1
+            helper.make_node("Gather", ["sn_tab", "sn_vince"], ["sn_prot_lab"], axis=0),
+            helper.make_node("Equal", ["sn_vince", "sn_zero"], ["sn_e_resto"]),
+            helper.make_node("Where", ["sn_e_resto", "sn_piena", "sn_prot_lab"], ["sn_lab"]),
+            helper.make_node("Squeeze", ["sn_lab", "sn_ax1"], ["classi"]),
+        ]
     g.node.extend(new)
     onnx.checker.check_model(m)
     os.makedirs(OUT, exist_ok=True)
@@ -48,10 +116,12 @@ def opera(var):
 
 if __name__ == "__main__":
     import onnxruntime as ort
+    if len(sys.argv) > 1:
+        IN = sys.argv[1]
     X = np.load(os.path.expanduser("~/.asmile_seg_models/pi/prova_pi/fotogrammi_200.npy"))
     s0 = ort.InferenceSession(IN, providers=["CPUExecutionProvider"])
     ref = np.stack([s0.run(None, {"gray": x[None, None].astype(np.float32)})[0][0] for x in X])
-    for v in ("q2", "q4"):
+    for v in ("q2", "q4", "q2p", "q2pl", "q2pv"):
         p = opera(v)
         s = ort.InferenceSession(p, providers=["CPUExecutionProvider"])
         y = np.stack([s.run(None, {"gray": x[None, None].astype(np.float32)})[0][0] for x in X])

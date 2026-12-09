@@ -3,8 +3,11 @@
 
 Gira con il venv gia' presente /data/seg/venv (solo lettura, non installa niente), i modelli copiati in /tmp/bordo_snello,
 a bassa priorita' (nice 19) sui core 2,3. Non tocca servizi, config, freno, sterzo ne' il modello in uso.
-Per ogni modello e per ogni impostazione (thread 1/2/3, spinning on/off) misura p50/p95/p99 a regime a blocchi alterni,
-temperatura e throttling a inizio/fine.
+Per ogni modello e per ogni impostazione (thread 1/2, spinning on/off) misura p50/p95/p99 a regime a blocchi alterni,
+temperatura e throttling a inizio/fine. GUARDIA a ogni blocco (v2, asmile-bordo-misura 09/12): se #001 comincia a registrare
+([d]ual_cam_recorder), se la temperatura supera 75 C o se throttled != 0x0 si ferma subito e salva quello che ha.
+Catena: stereo (2 thread) e segmentazione (1 thread) misurate SEPARATE sugli stessi fotogrammi (a bordo girano su core diversi:
+non si sommano).
 Uso (sul Pi): /data/seg/venv/bin/python banco_pi.py /tmp/bordo_snello [secondi_per_blocco=20]"""
 import glob, json, os, subprocess, sys, time
 import numpy as np, onnxruntime as ort
@@ -25,6 +28,24 @@ def stato():
     return dict(temp=f("measure_temp"), throttled=f("get_throttled"), load=open("/proc/loadavg").read().split()[:3])
 
 
+def guardia(dove):
+    st = stato(); motivo = None
+    if subprocess.run(["pgrep", "-f", "[d]ual_cam_recorder"], capture_output=True).returncode == 0:
+        motivo = "#001 registra (registratore camere)"
+    try:
+        if float(str(st["temp"]).replace("'C", "")) > 75:
+            motivo = f"temperatura {st['temp']}"
+    except ValueError:
+        pass
+    if st["throttled"] not in ("0x0", "?"):
+        motivo = f"throttled {st['throttled']}"
+    if motivo:
+        res["fermato"] = dict(dove=dove, motivo=motivo, stato=st)
+        json.dump(res, open(os.path.join(D, "risultati_banco_pi.json"), "w"), indent=1)
+        print("FERMATO", dove, motivo, flush=True); sys.exit(4)
+    return st
+
+
 IMPOST = [dict(thr=2, spin=1), dict(thr=2, spin=0), dict(thr=1, spin=0)]   # core 2,3: 3 thread non ha senso
 res = dict(data=time.strftime("%Y-%m-%d %H:%M"), ort=ort.__version__, providers=ort.get_available_providers(), inizio=stato(), misure={})
 print(json.dumps(res), flush=True)
@@ -42,6 +63,7 @@ for imp in IMPOST:
     ks = list(S)
     for giro in range(2):                               # due blocchi alterni per modello
         for k in (ks if giro == 0 else ks[::-1]):
+            guardia(f"{imp} {k}")
             s = S[k]; nm = s.get_inputs()[0].name; t0 = time.time(); i = 0
             while time.time() - t0 < SEC / 2:
                 inp = {nm: X[i % len(X)][None, None].astype(np.float32)}
@@ -61,13 +83,14 @@ if st:
     sst = sess(st[0], 2); ni = [i.name for i in sst.get_inputs()]
     res["catena"] = {}
     for m in [m for m in mods if os.path.basename(m)[:2] in ("00", "10")]:
-        sg = sess(m, 1); nm = sg.get_inputs()[0].name; Ts, Tg, Tt = [], [], []; t0 = time.time(); i = 0
+        guardia(f"catena {os.path.basename(m)}")
+        sg = sess(m, 1); nm = sg.get_inputs()[0].name; Ts, Tg = [], []; t0 = time.time(); i = 0
         while time.time() - t0 < SEC:
             a = time.perf_counter(); sst.run(None, {ni[0]: X[i % len(X)][None, None].astype(np.float32), ni[1]: X[(i + 1) % len(X)][None, None].astype(np.float32)})
             b = time.perf_counter(); sg.run(None, {nm: X[i % len(X)][None, None].astype(np.float32)}); c = time.perf_counter()
-            Ts.append((b - a) * 1000); Tg.append((c - b) * 1000); Tt.append((c - a) * 1000); i += 1
+            Ts.append((b - a) * 1000); Tg.append((c - b) * 1000); i += 1
         pc = lambda t: dict(p50=round(float(np.percentile(t, 50)), 1), p95=round(float(np.percentile(t, 95)), 1), p99=round(float(np.percentile(t, 99)), 1))
-        res["catena"][os.path.basename(m)] = dict(stereo=pc(Ts), seg_1thread=pc(Tg), totale=pc(Tt), n=len(Tt))
+        res["catena"][os.path.basename(m)] = dict(stereo_2thread=pc(Ts), seg_1thread=pc(Tg), n=len(Tg))
         print("catena", os.path.basename(m), json.dumps(res["catena"][os.path.basename(m)]), flush=True)
 res["fine"] = stato()
 json.dump(res, open(os.path.join(D, "risultati_banco_pi.json"), "w"), indent=1)

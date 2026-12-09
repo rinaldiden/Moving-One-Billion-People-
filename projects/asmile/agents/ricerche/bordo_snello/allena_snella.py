@@ -69,5 +69,16 @@ if __name__ == "__main__":
     occ = [p for p in occ if p != str(os.getpid())]
     if occ and os.environ.get("ASMILE_SNELLA_FORZA") != "1":
         sys.exit(f"Mac occupato da un altro lavoro pesante (pid {occ}): non parto (un lavoro pesante alla volta).")
+    # bordi_train carica il punto di partenza con strict=False e pretende che manchino solo i tensori r2_*: per una rete NUOVA
+    # gli do come --da un checkpoint di partenza della rete stessa (ImageNet nella dorsale, testa nuova). La maestra della kd
+    # resta c1 (bordi_train la carica a parte).
+    if "--da" not in sys.argv and "--rete" in sys.argv:
+        rete = sys.argv[sys.argv.index("--rete") + 1]
+        if rete in ("snella_mnv4s", "snella_p24"):
+            init = os.path.expanduser(f"~/.asmile_seg_models/pi/bordo_snello/init_{rete}.pt")
+            if not os.path.exists(init):
+                os.makedirs(os.path.dirname(init), exist_ok=True)
+                torch.save({"modello": reti.RETI[rete](61).state_dict(), "rete": rete, "nc": 61}, init)
+            sys.argv += ["--da", init]
     import bordi_train
     bordi_train.main()
