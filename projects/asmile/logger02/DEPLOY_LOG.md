@@ -91,3 +91,6 @@
 | 2026-12-07 15:23 | logger02 A | hw3-def-20261207-batt32d Dec  7 2026 12:43:22 |  | TORNATO INDIETRO dopo 4 min (freno-001-valida-20261125-1500-327-g99bffa9d-dirty) |
 | 2026-12-07 15:42 | logger02 A | hw3-def-20261207-batt32d Dec  7 2026 12:43:22 | hw3-def-20261207-batt32e Dec  7 2026 15:10:34 | ok (freno-001-valida-20261125-1500-328-gc754f9b4-dirty) |
 | 2026-12-07 16:04 | logger02 B | hw3-def-20261207-batt32d Dec  7 2026 12:43:22 | hw3-def-20261207-batt32e Dec  7 2026 15:10:34 | ok (freno-001-valida-20261125-1500-330-g142e72e3-dirty) |
+| 2026-12-09 07:26 | logger03 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
+| 2026-12-09 07:29 | logger03 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
+| 2026-12-09 07:33 | logger03 A | nota | hw3-jc-20261209 (P4 v1.3) | C6 2.3.2→2.13.1 con /c6_ota, SD formattata; B da fare (porta USB non apribile) |

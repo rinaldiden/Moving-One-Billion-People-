@@ -15,6 +15,9 @@
 # Uso:  bash logger02/flasha_nuovo.sh              (nome e IP automatici)
 #       bash logger02/flasha_nuovo.sh logger05     (nome scelto; IP sempre automatico)
 #       SOLO=A bash logger02/flasha_nuovo.sh logger03   (rifà solo una scheda, es. dopo un cambio)
+#       JC=1 bash logger02/flasha_nuovo.sh             (schede Guition JC-ESP32P4-M3-DEV, chip P4 v1.3: logger03, 04...
+#                                                       set rilasci/HW3_JC_20261209, pin in ../logger/hw3/PIN_logger03_JC.md)
+#       PORTA_A=/dev/cu.wchusbserial130 PORTA_B=...   (schede già attaccate: niente attesa della porta nuova)
 set -eu
 QUI="$(cd "$(dirname "$0")" && pwd)"
 FW="$QUI/firmware"
@@ -46,8 +49,14 @@ echo "== $NOME · IP fisso della A: $IP · la B prende il DHCP"
 # Daniele 18/11: "quello che abbiamo finito stamattina consideralo definitivo per hw3" → si flasha il set CONGELATO
 # rilasci/HW3_DEF_20261118 (= 87dd0423-dirty 08:06:46, codice di fa457fc0, tag hw3-def-20261118, sha256 in
 # HW3_DEF_20261118.sha256). Ricompilare solo con REBUILD=1 (firmware nuovo provato prima sul logger di prova).
+# 09/12: python3 di sistema passato a 3.15, il venv di ESP-IDF è per 3.14: uso il venv che esiste
+[ -n "${IDF_PYTHON_ENV_PATH:-}" ] || export IDF_PYTHON_ENV_PATH=$(ls -d "$HOME"/.espressif/python_env/idf5.5_py*_env 2>/dev/null | tail -1)
 . "$IDF/export.sh" >/dev/null
-DEF="${DEF:-$QUI/rilasci/HW3_DEF_20261118}"
+DEF="${DEF:-$QUI/rilasci/HW3_DEF_20261118}"; SHA="$QUI/HW3_DEF_20261118.sha256"
+if [ -n "${JC:-}" ]; then   # 09/12: JC = P4 v1.3, build separata (sdkconfig.defaults.jc); la Waveshare (v3.x) non la avvia
+    DEF="$QUI/rilasci/HW3_JC_20261209"; SHA="$QUI/HW3_JC_20261209.sha256"
+    [ -z "${REBUILD:-}" ] || { echo "JC: ricompila nel ramo del firmware con sdkconfig.defaults.jc, poi congela un set nuovo"; exit 1; }
+fi
 if [ -n "${REBUILD:-}" ]; then
     cd "$FW"
     if [ ! -f sdkconfig.defaults.local ]; then
@@ -61,7 +70,7 @@ if [ -n "${REBUILD:-}" ]; then
     DEF="$FW/build"
 else
     [ -f "$DEF/flash_args" ] || { echo "manca $DEF (set definitivo HW3, solo sul Mac di Daniele): REBUILD=1 per ricompilare"; exit 1; }
-    (cd "$DEF" && shasum -a 256 -c "$QUI/HW3_DEF_20261118.sha256" >/dev/null) || { echo "STOP: $DEF non coincide con HW3_DEF_20261118.sha256"; exit 1; }
+    (cd "$DEF" && shasum -a 256 -c "$SHA" >/dev/null) || { echo "STOP: $DEF non coincide con $(basename "$SHA")"; exit 1; }
 fi
 bash "$QUI/controlla_segreti.sh" "$DEF/logger02.bin"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
@@ -85,7 +94,8 @@ aspetta_scheda() {   # stampa la porta della prima scheda ESP nuova che compare 
 flasha() {   # $1 = A|B
     local R=$1 P MAC ascii csv
     echo; echo ">> attacca al Mac la scheda $R (cavo USB). $( [ "$R" = A ] && echo 'La A è quella con IMU e partitore.' || echo 'Lascia attaccata la A, va bene.')"
-    P=$(aspetta_scheda) || { echo "nessuna scheda nuova in 5 minuti"; exit 1; }
+    eval "P=\${PORTA_$R:-}"
+    [ -n "$P" ] || P=$(aspetta_scheda) || { echo "nessuna scheda nuova in 5 minuti"; exit 1; }
     MAC=$(esptool.py --chip esp32p4 -p "$P" read_mac 2>/dev/null | sed -n 's/^MAC: *//p' | head -1)
     echo "   $R su $P, MAC $MAC"
     csv="$TMP/nvs_$R.csv"
@@ -112,7 +122,7 @@ MAC_A=""; MAC_B=""
 for R in A B; do [ -z "${SOLO:-}" ] || [ "$SOLO" = "$R" ] && flasha "$R"; done
 
 # --- 5. registro ---------------------------------------------------------------------------------------
-GIT=$([ -n "${REBUILD:-}" ] && git -C "$QUI" describe --always --dirty 2>/dev/null || echo hw3-def-20261118)
+GIT=$([ -n "${REBUILD:-}" ] && git -C "$QUI" describe --always --dirty 2>/dev/null || basename "$DEF" | tr 'A-Z_' 'a-z-')
 if [ -z "$riga" ]; then echo "$NOME,$IP,,$MAC_A,$MAC_B,$(date +%F),$GIT," >> "$FLOTTA"
 else
     python3 - "$FLOTTA" "$NOME" "$MAC_A" "$MAC_B" <<'EOF'
