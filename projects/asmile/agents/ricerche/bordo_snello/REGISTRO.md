@@ -70,6 +70,72 @@ Stereo `fine4` (train_stereo.AsmileStereoFine) MAC di conv per blocco (M): f4 74
 r2 92 → 0,70 GMAC; estrattore sulle due immagini (f4+f8) 0,195 GMAC. Mac 2 thread: stereo 8,9 ms, seg in uso 22,7, q2 15,0.
 Condividere il tronco: al massimo ~0,1 GMAC risparmiati (~3% della catena). Conclusione in PIANO.md §5.
 
+## 09/12 pomeriggio — P5. PASSA parziale di asmile-bordo-misura su q2: la frenata persa, spiegata e corretta nella visione
+**Cosa succedeva (in parole semplici).** Giro 173452, 01:23.4, Daniele frena a 11,8 km/h. Con Asmile in uso, in quel fotogramma
+c'è una macchia a 8,4 m, larga 0,23 m (circa 9 pixel), chiamata 'persona' e tenuta: scatta X1 "persona sulle strisce,
+precedenza". Con q2 la STESSA macchia (stessa distanza, stessa posizione) esce 'veicolo', non è tenuta e X1 non scatta. Non
+erano le strisce: era la persona piccola. Scegliendo la classe a 256x144 una cosa di 9 px finisce mangiata dalla classe
+grande vicina (l'auto). Un secondo caso uguale a 171444 01:35.5: un veicolo lontano (19 m) che viene contro; con q2 la sua
+macchia si spezzava in due, la velocità ripartiva da zero e V3 non scattava.
+**Correzione (solo visione, `chirurgia_uscita.py`).** Le classi piccole e di sicurezza si decidono a piena risoluzione: i loro
+logit salgono a 512x288 e competono col massimo delle altre classi (preso a 256x144). Varianti:
+- q2p: persone, bici, moto, animali, cartello stop, cono, paletto, palo, catena, sbarra, palo_cartello, linea di stop, strisce (18).
+- q2pl: come q2p ma solo il miglior logit di quelle classi a piena risoluzione (2 canali invece di 18): più veloce, meno preciso.
+- q2pv: q2p + veicoli (24 classi).
+| | in uso | q2 | q2p | q2pl | q2pv |
+|---|---|---|---|---|---|
+| ms Mac 1 thread p50 | 39,2 | 25,3 | 32,1 | 27,9 | 33,3 |
+| ms Mac 2 thread p50 | 23,5 | 15,7 | 19,7 | 17,5 | 20,9 |
+| richiamo classi di sicurezza / precisione | 1 / 1 | 0,976 / 0,977 | 0,996 / 0,978 | 0,987 / 0,968 | 0,996 / 0,979 |
+| richiamo persona | 1 | 0,984 | 0,997 | 0,991 | 0,998 |
+| BF3 tutte | 0,456 | 0,452 | 0,451 | - | 0,451 |
+| test persona sulle strisce (X1 a 01:23.4) | passa | NO | passa | passa | passa |
+Rigioco con le regole COSI' COME SONO (`rigioco_code.sh`), 7 giri, 74 frenate di Daniele:
+| | in uso | q2 | q2p | q2pl | q2pv |
+|---|---|---|---|---|---|
+| prese | 42 | 40 | 42 | 42 | **44** |
+| perse rispetto all'in uso | - | 173452 01:23.4, 171444 01:35.5 | 171444 01:35.5 | 171444 01:35.5 | **nessuna** |
+| prese in più | - | - | 171330 09:20.6 | 171330 09:20.6 | 171330 09:20.6, 173452 05:01.7 |
+| falsi allarmi / emergenze | 105 / 9 | 102 / 9 | 101 / 9 | 101 / 9 | 101 / 9 |
+Per giro (prese / falsi / emergenze), in uso → q2pv: 114254 4/11/1 → 4/12/1; 171330 5/23/0 → 6/22/0; 173452 6/12/2 → 7/12/2;
+151327 6/26/1 → 6/24/1; 155957 10/6/4 → 10/6/4; 165941 4/13/1 → 4/11/1; 171444 5/14/0 → 5/14/0.
+**Giri non usati per tarare.** I 4 giri del banco sono quelli su cui sono tarate le regole. In più ho rigiocato 155957 (30/11,
+ingresso dalla colonna del video v4) e 165941, 171444 (07/12, dalla colonna del video v11, con confronto_v11.py; la base è
+l'in uso sullo STESSO ingresso compresso). Limite onesto: 165941 e 171444 sono i giri delle correzioni di Daniele dell'08/12 e
+l'altro agente ci sta tarando la linea di stop: non sono del tutto "mai visti". Gli altri giri (02/12, 07/12 145707 e 172042)
+hanno i video solo su TeraBox (scarico lento, già occupato): da aggiungere quando arrivano.
+**Regole non toccate.** `training/virtuale/asmile_nuovo.py` e `regole_asmile.py` hanno modifiche NON committate di un altro agente
+(linea di stop). Non le ho toccate. Durante i miei rigiochi `regole_asmile.py` è cambiato una volta (md5 24b6b5f5… → 0c8a0656…):
+ho buttato i risultati di quel passaggio e rifatto TUTTE le varianti con la stessa versione (md5 0c8a0656…, uguale a inizio e
+fine di ogni variante, scritto in `~/.asmile_seg_models/pi/bordo_snello/rigioco/<tag>.txt`).
+**Verdetto mio:** q2 SCARTATO. q2pv candidato mattone dei ms (vede uguale, rigioco meglio o uguale, -15% Mac). Pi: NON VERIFICATO.
+Test: `test_persona_strisce.py snIU snq2pv` (exit 0 = passa).
+
+## 09/12 — P6. Studente snello, prova corta (partita da sola a Mac libero, `attendi_e_allena.sh`)
+MobileNetV4-conv-small (pesi ImageNet) + testa FPN + rifinitura 1/4, ricetta f1 (perdita a 1152, kd da c1, extra di Daniele),
+3 000 passi, 12,4 min MPS. **PEGGIO** al cancello: media macro 0,370 (c1 0,468), persona 0,110 (0,247), veicolo 0,746 (0,880),
+linea di stop 0,178 (0,316); test vero persona giorno/sera 0,45/0,27 (0,67/0,51); linea a occhio 8/8 e 3/3; BF3 tutte 0,363
+(0,457). Perdita a 3 000 passi 2,26 contro 1,36 della copia partita da c1: lo studente nuovo parte da zero sulle nostre classi.
+In parole semplici: in 12 minuti una rete nuova non recupera le ore di allenamento che ha c1. In coda, parte da sola: 12 000
+passi (~50 min). Se resta sotto macro 0,44 o persona 0,22, smetto di allenarla così e la uso come studente della strada 3.
+
+## 09/12 — P7. Visione fusa, ms misurati (`fusa_ms.py`, pesi casuali, fp32, Mac)
+| | 1 thread p50 / p99 | 2 thread p50 / p99 |
+|---|---|---|
+| segmentazione (c1) | 27,6 / 33,4 | 17,8 / 24,5 |
+| stereo fine4 | 26,0 / 30,9 | 16,0 / 17,7 |
+| separate, una dopo l'altra | 53,6 / 61,1 | 34,0 / 40,2 |
+| **fusa** (tronco seg sulle feature 1/4 della stereo + disparità) | 51,7 / 62,3 | 32,9 / 45,5 |
+In parole semplici: fondere le due reti fa risparmiare circa il 3,5% (come calcolato coi MAC). Non è una strada per i ms; la
+prova di allenamento serve a vedere se la segmentazione, guardando anche la distanza, vede meglio gli ostacoli, e se la distanza
+ha bordi più netti. In coda dopo lo studente.
+
+## banco_pi v2 (dopo asmile-bordo-misura)
+ssh BatchMode; controllo prima di partire in un file a parte sul Pi (`controllo_pi.sh`: se il testo stesse sulla riga di comando
+di bash, `pgrep -f` troverebbe bash stesso: errore visto nella prova a secco sul Mac); rifiuto se registra, se sono attivi
+ombra_giro / avoid_collision / asmile-main o processi della visione, carico > 2,5, > 70 °C, throttled != 0x0; guardia a ogni
+blocco (registra / > 75 °C / throttled → si ferma e salva); stereo e segmentazione riportate separate. Provato a secco sul Mac.
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
@@ -84,4 +150,7 @@ ncnn su Pi 5 (openbenchmarking 2404281-NE-TESTNCNNC38).
 
 ## Script pronti
 - `banco_pi.sh` / `banco_pi.py` — ms sul Pi in sola lettura (vedi PIANO).
-- `allena_snella.py` — prova corta dello studente snello con bordi_train.py; si rifiuta se il Mac ha un altro lavoro pesante.
+- `allena_snella.py` — studente snello con bordi_train.py (punto di partenza ImageNet come --da); si rifiuta se il Mac è occupato.
+- `attendi_e_allena.sh` — attende in background il Mac libero (2 controlli di fila a 60 s) e poi allena + misura + cancello.
+- `chirurgia_uscita.py`, `misura_code.py`, `rigioco_code.sh`, `test_persona_strisce.py` — varianti di coda, misure, rigioco, test.
+- `fusa_ms.py` — ms della visione fusa contro le due reti separate.
