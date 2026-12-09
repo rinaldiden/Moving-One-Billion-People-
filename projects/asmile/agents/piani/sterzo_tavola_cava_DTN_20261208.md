@@ -35,3 +35,19 @@ flangia per il 6354 (63 mm, albero 8 mm), prezzo e tempi per 1-2 pezzi.
 - Disegni ricevuti in `hw/sterzo/fornitore_echo_reducer/`: DTN130-10R-14-50-70-M5 (40 Nm, foro 62, 130×157,5, alto 42+, 2,5 kg,
   ingresso albero 14 / centraggio 50 / PCD 70 M5, flangia 60) e DTN200-10R (90 Nm, foro 100, 7,7 kg: troppo pesante).
 - Scelta di lavoro: DTN130-10. Prossimo passo: STEP nel modello Fusion di #001.
+
+## Aggiornamento 09/12: DTN085-10 nella posizione di Daniele + quale motore (Kt calibrato 0,0516 Nm/A, η 0,9)
+- Posizione (Daniele, Fusion): foro sull'asse sterzo (x 0, y 5,5), scatola z 37-112 mm sopra la traversa. Al posto della conica (Body117).
+  Sfiora i tubi telaio (0,2 cm³ per lato: servono 1-2 mm). Ingresso motore in alto, asse a 41,5 mm dal foro.
+- Spazio motore: raggio libero 41,5 − 14,3 = 27,2 mm verso il cannotto vero 28,6 (nel CAD c'è il piantone 48: non è la bici).
+- Fabbisogno al motore con 1:10: marcia 0,44 Nm, partenza da seduto 1,78 Nm, trattenuto 2,44 Nm; tetto scatola 15 Nm → 1,67 Nm.
+  Velocità: 30°/s al manubrio = 50 rpm motore, 90°/s = 150 rpm (bassissima).
+| motore | ingombro vs 27,2 | coppia | verdetto |
+|---|---|---|---|
+| Flipsky 6354 (attuale) | Ø63 → 31,5: NO | 32 A al tetto 15 Nm, 47 A a 22 Nm | solo con ingresso a 90° |
+| Flipsky 5065 140 KV (Kt ~0,059 da KV, da verificare) | Ø50 → 25: sì, 2 mm | 28 A al tetto, 41 A a 22 Nm | tiene VESC e codice; serve encoder (AS5048A 14/12) e adattatore albero 8 → 14 |
+| NEMA23 (56,4) | 28,2: NO per 1 mm | 1,9-3 Nm tenuta | no; e serve un altro driver, si perde il controllo di coppia del VESC |
+| NEMA17 | 21: sì | 0,5-0,65 Nm | troppo debole (~5 Nm al manubrio) |
+| servo 60 (200/400 W, la flangia nativa 14/50/70) | 30: NO | 400 W: 1,27/3,8 Nm | forte ma non ci sta |
+- Scelta: 1) ingresso a 90° e si tiene il 6354; 2) Flipsky 5065. Il limite vero è la scatola (15 Nm < 22 di picco): VESC a ~30 A con la DTN085.
+- Chiesto al fornitore il 09/12 (WhatsApp): ingresso a 90° o interasse maggiore, coppia di retro-azionamento a mano, adattatore per Ø50 albero 8, coppia di picco breve.
