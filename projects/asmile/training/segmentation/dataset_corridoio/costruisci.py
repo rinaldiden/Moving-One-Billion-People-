@@ -53,6 +53,15 @@ CROP_001 = (1152, 648, 152)    # w, h, y0 sul rettificato 1280x800
 Z_CENTRO = 10.0
 CALIB_001 = os.path.join(ASM, "logger", "depth", "calib_asmile-001.json")
 CALIB_L02 = os.path.join(ASM, "logger", "depth", "calib_logger02.CANDIDATO_v8_20261127.json")
+sys.path.insert(0, os.path.join(ASM, "logger", "depth"))
+from registro_calib import calib_per_sessione, sessione_di_calibrazione   # noqa: E402
+
+
+def calib_di(unita, sess, riserva):
+    """Daniele 05/12: la calibrazione valida quando la sessione e' stata girata (registro con le date). La riserva serve
+    solo per le sessioni senza data vera (#001 con l'orologio finto del 30/10, prima di ogni calibrazione registrata)."""
+    p, _ = calib_per_sessione(unita, sess)
+    return p or riserva
 
 
 def salva_hr(fn, crop):
@@ -198,7 +207,8 @@ def _leggi_uno(path):
 
 def campiona_001(r, W, H, fo_man, fo_cor, n_tot):
     d = os.path.join(ASM, r["dir"])
-    cal = Calib.load(CALIB_001); R = cal.rectify()
+    c001 = calib_di("asmile-001", r["sessione"], CALIB_001)
+    cal = Calib.load(c001); R = cal.rectify()
     f, cx, cy = R["focal_px"], R["P1"][0, 2], R["P1"][1, 2]
     cw, ch, y0 = CROP_001; sc = W / cw
     cal_s = SC.calib_file(os.path.join(ASM, r["sensori"]))   # epoca sterzo del file sensori (non gli zeri di oggi)
@@ -248,7 +258,7 @@ def campiona_001(r, W, H, fo_man, fo_cor, n_tot):
         fo_man.writerow(dict(unita="asmile-001", sessione=r["sessione"], frame=i, t_ms=t[i], file=rel,
                              sorgente_corridoio="vero: corridoio.py rigiocato su " + os.path.basename(r["sensori"]) + " (sterzo+ruota+giroscopio)",
                              v_ms=round(v, 2), k_1m=round(float(cor.k), 5), crop=f"{x0},{y0},{cw},{ch}", luminosita=round(lum, 1),
-                             calib=os.path.basename(CALIB_001)))
+                             calib=os.path.basename(c001)))
         n += 1
     return n
 
@@ -258,13 +268,16 @@ def clip_logger02():
     out = []
     for p in sorted(glob.glob(os.path.join(LOGS, "logger02*", "**", "*_A_*.h264"), recursive=True)):
         fr = p[:-5] + "_frames.csv"
+        if sessione_di_calibrazione("logger02", p):
+            continue                                    # Daniele 05/12: il tabellone e' calibrazione, non un giro
         if os.path.exists(fr) and os.path.getsize(p) > 2_000_000:
             out.append((p, fr))
     return out
 
 
 def campiona_logger02(p, fr, W, H, fo_man, fo_cor):
-    c = json.load(open(CALIB_L02)); K = np.array(c["K_left"]); dd = np.array(c["dist_left"])
+    cl02 = calib_di("logger02", p, CALIB_L02)
+    c = json.load(open(cl02)); K = np.array(c["K_left"]); dd = np.array(c["dist_left"])
     mx, my = cv2.initUndistortRectifyMap(K, dd, None, K, (1280, 720), cv2.CV_32FC1)
     f = K[0, 0]; cx = K[0, 2]; cy = K[1, 2]
     ang = CROP_001[1] / 1379.89                         # stesso angolo verticale del ritaglio di #001
@@ -301,7 +314,7 @@ def campiona_logger02(p, fr, W, H, fo_man, fo_cor):
         fo_cor.write(json.dumps(dict(file=rel, corridoio=pts(HW_CORR), corridoio_margine=pts(HW_CORR + MARGINE))) + "\n")
         fo_man.writerow(dict(unita="logger02", sessione=sess, frame=i, t_ms=int(int(rows[i]["t_us"]) / 1000), file=rel,
                              sorgente_corridoio="dritto_logger_senza_sterzo (nessun encoder; pitch ignoto = 0; moto dal video)",
-                             v_ms="", k_1m=0, crop=f"{x0},{y0},{cw},{ch}", luminosita=round(lum, 1), calib=os.path.basename(CALIB_L02)))
+                             v_ms="", k_1m=0, crop=f"{x0},{y0},{cw},{ch}", luminosita=round(lum, 1), calib=os.path.basename(cl02)))
         n += 1
     return n
 

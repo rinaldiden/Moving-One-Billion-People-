@@ -1,0 +1,93 @@
+{
+ "K_left": [
+  [
+   1114.1334081711461,
+   0.0,
+   643.5900151388031
+  ],
+  [
+   0.0,
+   1112.2566613935107,
+   440.6320620624997
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "dist_left": [
+  -0.45516966737800674,
+  0.21305184292034343,
+  0.0,
+  0.0,
+  -0.001690686000789675
+ ],
+ "K_right": [
+  [
+   1111.3195243861405,
+   0.0,
+   641.7615546975895
+  ],
+  [
+   0.0,
+   1110.2640059972227,
+   376.54487501678767
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "dist_right": [
+  -0.43196989749592546,
+  0.17385821354009698,
+  0.0,
+  0.0,
+  -0.004776030895340189
+ ],
+ "R": [
+  [
+   0.9997252256723788,
+   0.013782327286382975,
+   -0.018961028687353745
+  ],
+  [
+   -0.014071115298920247,
+   0.9997857255367114,
+   -0.015182448000108041
+  ],
+  [
+   0.018747716355762348,
+   0.015445079074013036,
+   0.9997049428025457
+  ]
+ ],
+ "T": [
+  -0.19494370840696087,
+  -0.001445451832839666,
+  -0.0029337393887879366
+ ],
+ "size": [
+  1280,
+  800
+ ],
+ "baseline_mm": 194.9711404420166,
+ "order": "LR",
+ "flip180": false,
+ "d0_px": -2.5,
+ "focal_rect_px": 1176.921475887759,
+ "version": "v8_20261127_CANDIDATO",
+ "valid_for": "SOLO logger02, queste 2 camere. Offset verticale valido per la sessione del 27/11 (video tabellone 16:20): rimisurare dy a inizio sessione (vedi rapporto v7: salti fino a 4.5 px fra sessioni).",
+ "camera_hw": {
+  "model": "Inno-Maker OV9281 x2 su 2 ESP32-P4, A=SINISTRA B=DESTRA",
+  "size": "1280x720 H.264"
+ },
+ "cam_height_m": 0.712,
+ "cam_height_nota": "metro di Daniele 05/12: 712 mm terra-centro lenti (27/11 era 825 mm).",
+ "stato": "CANDIDATO. Passo 1: stereoCalibrate su 72 viste ferme del tabellone ChArUco (34 posizioni, 27/11 16:20), K liberi (focale ~1113 px), k1,k2 per lente. Passo 2: SIFT dello sfondo (169k match, meta per il fit, meta fuori campione), fittati solo Rx,Rz,Ty,Tz,cy dx e delta k1,k2,k3; f, cx, Ry, |T| del passo 1 NON toccati. Metro del 25/11 NON usato nel fit.",
+ "baseline_nota": "|T|=195.4 mm dal fit del tabellone (nominale 200 +-3%: dentro). Non riscalato.",
+ "focal_nota": "focale dal tabellone ~1113 px (rect 1175). Sensibilita: rms tabellone minimo fra 1100 e 1150; a 1000 sale del 31%. Il metro vicino (1.8-3.8 m) da solo darebbe un fB diverso (~195 vs 229): NON risolto, vedi rapporto.",
+ "d0_nota": "d0=-2.5 px dalla coda lontana dei match SIFT (1-3 percentile -2.8/-2.4), coerente con -2.55 della v7. NON confermato col metro: il metro 1.8-3.8 m darebbe d0 +8..+10 con fB 195-205 (incoerente, cfr rapporto)."
+}

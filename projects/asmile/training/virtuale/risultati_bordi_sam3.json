@@ -1,0 +1,659 @@
+{
+ "_nota": "misura_bordi_sam3.py — quanto sono netti i CONTORNI della segmentazione di Asmile (round4 c1 INT8, come a bordo) rispetto",
+ "fotogrammi": [
+  {
+   "sess": "session_20261201_151327",
+   "frame": 4122,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.187,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.747
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 4452,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.202,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.738
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 4782,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.29,
+   "LIMITE_512": 0.992,
+   "LIMITE_128": 0.756
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 5115,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.427,
+   "LIMITE_512": 0.989,
+   "LIMITE_128": 0.632
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 5445,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.256,
+   "LIMITE_512": 0.998,
+   "LIMITE_128": 0.693
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 5775,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.333,
+   "LIMITE_512": 0.996,
+   "LIMITE_128": 0.764
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 6132,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.308,
+   "LIMITE_512": 0.998,
+   "LIMITE_128": 0.71
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 6498,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.274,
+   "LIMITE_512": 0.995,
+   "LIMITE_128": 0.673
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 6861,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.414,
+   "LIMITE_512": 0.999,
+   "LIMITE_128": 0.786
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 7194,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.427,
+   "LIMITE_512": 0.997,
+   "LIMITE_128": 0.737
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 7539,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.228,
+   "LIMITE_512": 0.998,
+   "LIMITE_128": 0.762
+  },
+  {
+   "sess": "session_20261201_151327",
+   "frame": 7872,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.179,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.712
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 3846,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.174,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.653
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 4146,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.193,
+   "LIMITE_512": 0.996,
+   "LIMITE_128": 0.708
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 4380,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.318,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.785
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 4614,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.461,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.761
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 4908,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.204,
+   "LIMITE_512": 0.995,
+   "LIMITE_128": 0.697
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 5142,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.352,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.737
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 5379,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.538,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.784
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 5613,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.408,
+   "LIMITE_512": 0.997,
+   "LIMITE_128": 0.658
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 5859,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.199,
+   "LIMITE_512": 0.997,
+   "LIMITE_128": 0.702
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 6429,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.242,
+   "LIMITE_512": 0.993,
+   "LIMITE_128": 0.701
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 6915,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.407,
+   "LIMITE_512": 1.0,
+   "LIMITE_128": 0.682
+  },
+  {
+   "sess": "session_20261203_114254",
+   "frame": 7344,
+   "accordo_cache": 1.0,
+   "ASMILE": 0.0
+  }
+ ],
+ "risultati": {
+  "ASMILE": {
+   "oggetti": {
+    "iou": 0.572,
+    "iou_bordi": 0.105,
+    "F_bordi_2px": [
+     0.146,
+     0.166,
+     0.155
+    ],
+    "F_bordi_5px": [
+     0.274,
+     0.336,
+     0.302
+    ],
+    "F_bordi_10px": [
+     0.415,
+     0.519,
+     0.461
+    ]
+   },
+   "persona": {
+    "iou": 0.762,
+    "iou_bordi": 0.121,
+    "F_bordi_2px": [
+     0.149,
+     0.187,
+     0.166
+    ],
+    "F_bordi_5px": [
+     0.273,
+     0.375,
+     0.316
+    ],
+    "F_bordi_10px": [
+     0.467,
+     0.578,
+     0.517
+    ]
+   },
+   "veicolo": {
+    "iou": 0.698,
+    "iou_bordi": 0.087,
+    "F_bordi_2px": [
+     0.089,
+     0.137,
+     0.108
+    ],
+    "F_bordi_5px": [
+     0.178,
+     0.328,
+     0.231
+    ],
+    "F_bordi_10px": [
+     0.331,
+     0.52,
+     0.405
+    ]
+   },
+   "bici/moto": {
+    "iou": 0.003,
+    "iou_bordi": 0.004,
+    "F_bordi_2px": [
+     0.007,
+     0.03,
+     0.012
+    ],
+    "F_bordi_5px": [
+     0.014,
+     0.061,
+     0.023
+    ],
+    "F_bordi_10px": [
+     0.023,
+     0.111,
+     0.038
+    ]
+   },
+   "animale": {
+    "iou": 0.0,
+    "iou_bordi": 0.0,
+    "F_bordi_2px": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "F_bordi_5px": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "F_bordi_10px": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "stop": {
+    "iou": 0.0,
+    "iou_bordi": 0.0,
+    "F_bordi_2px": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "F_bordi_5px": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "F_bordi_10px": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ostacolo": {
+    "iou": 0.398,
+    "iou_bordi": 0.103,
+    "F_bordi_2px": [
+     0.137,
+     0.185,
+     0.158
+    ],
+    "F_bordi_5px": [
+     0.262,
+     0.365,
+     0.305
+    ],
+    "F_bordi_10px": [
+     0.379,
+     0.556,
+     0.451
+    ]
+   },
+   "strada": {
+    "iou": 0.383,
+    "iou_bordi": 0.079,
+    "F_bordi_2px": [
+     0.172,
+     0.142,
+     0.156
+    ],
+    "F_bordi_5px": [
+     0.302,
+     0.253,
+     0.275
+    ],
+    "F_bordi_10px": [
+     0.409,
+     0.341,
+     0.372
+    ]
+   }
+  },
+  "LIMITE_512": {
+   "oggetti": {
+    "iou": 0.954,
+    "iou_bordi": 0.64,
+    "F_bordi_2px": [
+     0.959,
+     0.969,
+     0.964
+    ],
+    "F_bordi_5px": [
+     1.0,
+     0.993,
+     0.996
+    ],
+    "F_bordi_10px": [
+     1.0,
+     0.998,
+     0.999
+    ]
+   },
+   "persona": {
+    "iou": 0.966,
+    "iou_bordi": 0.65,
+    "F_bordi_2px": [
+     0.938,
+     0.975,
+     0.956
+    ],
+    "F_bordi_5px": [
+     1.0,
+     0.998,
+     0.999
+    ],
+    "F_bordi_10px": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "veicolo": {
+    "iou": 0.986,
+    "iou_bordi": 0.655,
+    "F_bordi_2px": [
+     0.943,
+     0.97,
+     0.957
+    ],
+    "F_bordi_5px": [
+     1.0,
+     0.997,
+     0.998
+    ],
+    "F_bordi_10px": [
+     1.0,
+     0.997,
+     0.999
+    ]
+   },
+   "bici/moto": {
+    "iou": 0.947,
+    "iou_bordi": 0.657,
+    "F_bordi_2px": [
+     0.956,
+     0.997,
+     0.976
+    ],
+    "F_bordi_5px": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "F_bordi_10px": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "animale": {
+    "iou": 0.895,
+    "iou_bordi": 0.627,
+    "F_bordi_2px": [
+     0.931,
+     0.968,
+     0.949
+    ],
+    "F_bordi_5px": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "F_bordi_10px": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "stop": {
+    "iou": 0.542,
+    "iou_bordi": 0.492,
+    "F_bordi_2px": [
+     0.982,
+     0.935,
+     0.958
+    ],
+    "F_bordi_5px": [
+     1.0,
+     0.984,
+     0.992
+    ],
+    "F_bordi_10px": [
+     1.0,
+     0.999,
+     0.999
+    ]
+   },
+   "ostacolo": {
+    "iou": 0.934,
+    "iou_bordi": 0.648,
+    "F_bordi_2px": [
+     0.96,
+     0.979,
+     0.969
+    ],
+    "F_bordi_5px": [
+     1.0,
+     0.996,
+     0.998
+    ],
+    "F_bordi_10px": [
+     1.0,
+     0.998,
+     0.999
+    ]
+   },
+   "strada": {
+    "iou": 0.975,
+    "iou_bordi": 0.577,
+    "F_bordi_2px": [
+     0.945,
+     0.918,
+     0.932
+    ],
+    "F_bordi_5px": [
+     1.0,
+     0.961,
+     0.98
+    ],
+    "F_bordi_10px": [
+     1.0,
+     0.977,
+     0.988
+    ]
+   }
+  },
+  "LIMITE_128": {
+   "oggetti": {
+    "iou": 0.87,
+    "iou_bordi": 0.275,
+    "F_bordi_2px": [
+     0.399,
+     0.388,
+     0.394
+    ],
+    "F_bordi_5px": [
+     0.716,
+     0.722,
+     0.719
+    ],
+    "F_bordi_10px": [
+     0.998,
+     0.934,
+     0.965
+    ]
+   },
+   "persona": {
+    "iou": 0.896,
+    "iou_bordi": 0.272,
+    "F_bordi_2px": [
+     0.385,
+     0.404,
+     0.394
+    ],
+    "F_bordi_5px": [
+     0.691,
+     0.772,
+     0.729
+    ],
+    "F_bordi_10px": [
+     0.994,
+     0.977,
+     0.986
+    ]
+   },
+   "veicolo": {
+    "iou": 0.954,
+    "iou_bordi": 0.265,
+    "F_bordi_2px": [
+     0.354,
+     0.396,
+     0.374
+    ],
+    "F_bordi_5px": [
+     0.652,
+     0.745,
+     0.695
+    ],
+    "F_bordi_10px": [
+     0.995,
+     0.973,
+     0.984
+    ]
+   },
+   "bici/moto": {
+    "iou": 0.821,
+    "iou_bordi": 0.248,
+    "F_bordi_2px": [
+     0.364,
+     0.296,
+     0.327
+    ],
+    "F_bordi_5px": [
+     0.671,
+     0.761,
+     0.713
+    ],
+    "F_bordi_10px": [
+     0.993,
+     1.0,
+     0.996
+    ]
+   },
+   "animale": {
+    "iou": 0.693,
+    "iou_bordi": 0.267,
+    "F_bordi_2px": [
+     0.381,
+     0.472,
+     0.422
+    ],
+    "F_bordi_5px": [
+     0.7,
+     0.805,
+     0.749
+    ],
+    "F_bordi_10px": [
+     0.998,
+     1.0,
+     0.999
+    ]
+   },
+   "stop": {
+    "iou": 0.302,
+    "iou_bordi": 0.239,
+    "F_bordi_2px": [
+     0.519,
+     0.335,
+     0.407
+    ],
+    "F_bordi_5px": [
+     0.767,
+     0.548,
+     0.639
+    ],
+    "F_bordi_10px": [
+     0.998,
+     0.719,
+     0.836
+    ]
+   },
+   "ostacolo": {
+    "iou": 0.804,
+    "iou_bordi": 0.28,
+    "F_bordi_2px": [
+     0.391,
+     0.397,
+     0.394
+    ],
+    "F_bordi_5px": [
+     0.72,
+     0.742,
+     0.731
+    ],
+    "F_bordi_10px": [
+     0.999,
+     0.965,
+     0.981
+    ]
+   },
+   "strada": {
+    "iou": 0.937,
+    "iou_bordi": 0.205,
+    "F_bordi_2px": [
+     0.384,
+     0.309,
+     0.342
+    ],
+    "F_bordi_5px": [
+     0.706,
+     0.588,
+     0.642
+    ],
+    "F_bordi_10px": [
+     0.996,
+     0.764,
+     0.865
+    ]
+   }
+  }
+ }
+}

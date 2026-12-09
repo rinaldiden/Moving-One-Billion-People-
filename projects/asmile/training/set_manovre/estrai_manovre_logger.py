@@ -17,6 +17,8 @@ Uscita: training/set_manovre/manovre_logger.csv
 import csv, datetime, glob, os, subprocess
 import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+import sys; sys.path.insert(0, os.path.join(ROOT, "logger", "depth"))
+from registro_calib import sessione_di_calibrazione   # Daniele 05/12: il tabellone non e' un giro
 REG = os.path.join(ROOT, "agents", "registro_guide")
 LOG = os.path.join(ROOT, "asmile-loggers", "asmile-logger")
 DATA = {"20261109_ride1050": ("2026-11-09", "clip_20261109_100554"), "20261109_ride1109": ("2026-11-09", "clip_20261109_100554")}
@@ -53,6 +55,7 @@ def logger02():
     rows, scarti = [], {"frenate_v_non_affidabile": 0, "sterzate_v_non_affidabile": 0}
     for f in sorted(glob.glob(os.path.join(WORK, "vel_2*.csv"))):
         pref = os.path.basename(f)[4:-4]
+        if sessione_di_calibrazione("logger02", pref): continue    # Daniele 05/12: il tabellone non e' un giro
         d = pd.read_csv(f)
         if len(d) < 100: continue
         qs = ses.loc[pref] if pref in ses.index else None

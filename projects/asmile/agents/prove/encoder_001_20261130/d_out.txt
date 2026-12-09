@@ -1,0 +1,59 @@
+FILE ESCLUSI (encoder <100 m): 20261113_155727(enc 7.3 m, GPS max 6.6 km/h); 20261124_161844(enc 3.7 m, GPS max 23.3 km/h); 20261124_171844(enc 0.0 m, GPS max 8.8 km/h); 20261124_181844(enc 0.6 m, GPS max 17.1 km/h); 20261125_155937(enc 0.0 m, GPS max 17.8 km/h); 
+
+== per giro (file): lag GPS stimato | corr | s in moto | GPS m | enc m | enc/GPS
+20261109_085334 lag +0.2s corr 0.977   383s  1247.7  1273.8  1.0209 OK
+20261113_145727 lag +0.6s corr 0.937   344s  1010.3  1051.7  1.0410 FUORI 0.97-1.03
+20261124_151844 lag -0.3s corr 0.905    35s    84.2    91.2  1.0829 FUORI 0.97-1.03
+20261125_095548 lag +0.2s corr 0.856   349s   894.7   957.3  1.0699 FUORI 0.97-1.03
+20261125_105548 lag -0.0s corr 0.916    39s   104.3   109.5  1.0499 FUORI 0.97-1.03
+20261125_115548 lag +0.1s corr 0.754    67s   197.3   215.3  1.0912 FUORI 0.97-1.03
+20261125_145936 lag -0.0s corr 0.546   123s   307.3   214.9  0.6995 FUORI 0.97-1.03
+
+== per tratto continuo >=30 s di dati GPS validi
+20261109_085334 t= 3062   47s GPS  150.7 enc  155.8 ratio 1.034 vmedia 11.5   FUORI
+20261109_085334 t= 3255   39s GPS  114.8 enc  115.5 ratio 1.006 vmedia 10.7 
+20261109_085334 t= 3299   62s GPS  243.0 enc  242.1 ratio 0.996 vmedia 14.1 
+20261109_085334 t= 3367  150s GPS  539.2 enc  546.4 ratio 1.013 vmedia 12.9 
+20261109_085334 t= 3529   31s GPS   73.5 enc   80.8 ratio 1.098 vmedia 8.7   FUORI
+20261113_145727 t=  498   49s GPS  147.9 enc  162.6 ratio 1.099 vmedia 10.9   FUORI
+20261113_145727 t=  617   39s GPS  108.0 enc  110.6 ratio 1.024 vmedia 10.0 
+20261113_145727 t= 1031   47s GPS  157.6 enc  166.8 ratio 1.059 vmedia 12.0   FUORI
+20261113_145727 t= 1121   76s GPS  219.4 enc  223.8 ratio 1.020 vmedia 10.4 
+20261113_145727 t= 1346   31s GPS  106.9 enc  111.9 ratio 1.047 vmedia 12.6   FUORI
+20261125_095548 t= 1666   78s GPS  194.9 enc  207.1 ratio 1.063 vmedia 9.0   FUORI
+20261125_095548 t= 2255   41s GPS   98.3 enc  105.4 ratio 1.071 vmedia 8.6   FUORI
+20261125_095548 t= 2305   41s GPS  105.3 enc  111.7 ratio 1.061 vmedia 9.2   FUORI
+20261125_095548 t= 2436   66s GPS  192.7 enc  204.6 ratio 1.062 vmedia 10.5   FUORI
+20261125_095548 t= 2857   64s GPS  165.7 enc  175.8 ratio 1.061 vmedia 9.3   FUORI
+20261125_095548 t= 3538   51s GPS  118.1 enc  129.8 ratio 1.099 vmedia 8.4   FUORI
+20261125_115548 t=  745   67s GPS  197.3 enc  215.3 ratio 1.091 vmedia 10.5   FUORI
+20261125_145936 t=   38   74s GPS  202.2 enc  214.9 ratio 1.063 vmedia 9.9   FUORI
+tratti n=18 nel criterio 0.97-1.03: 5 | rapporto pesato 1.0463 mediana 1.0610 media 1.0537 std 0.0315
+giri (file) n=7 nel criterio: 1
+
+== blocchi 1 s (n=13699), GPS max blocco 18.8 km/h, enc max blocco 421.2 km/h
+fascia | sottoinsieme | n | err abs mediana %% | p90 %% | bias mediano %% | criterio mediana<=5%%
+6-12 | tutti | 692 | 5.96 | 28.4 | +4.28 | NO
+12-18 | tutti | 246 | 1.15 | 6.0 | +0.07 | SI
+18-25 | tutti | 4 | 0.47 | 0.6 | +0.10 | SI
+6-12 | stabili (std GPS<0.3 e std enc<0.5 m/s) | 601 | 5.03 | 20.6 | +3.73 | NO
+12-18 | stabili (std GPS<0.3 e std enc<0.5 m/s) | 241 | 1.10 | 5.7 | +0.08 | SI
+18-25 | stabili (std GPS<0.3 e std enc<0.5 m/s) | 4 | 0.47 | 0.6 | +0.10 | SI
+6-12 | solo giri nuovi 13-25/11 | 523 | 6.93 | 36.9 | +4.51 | NO
+12-18 | solo giri nuovi 13-25/11 | 52 | 3.64 | 11.3 | +2.64 | SI
+18-25 | solo giri nuovi 13-25/11 | n=0 NON VERIFICATO
+6-12 | solo 9/11 (controllo) | 169 | 4.00 | 13.1 | +3.37 | SI
+12-18 | solo 9/11 (controllo) | 194 | 0.90 | 4.3 | -0.06 | SI
+18-25 | solo 9/11 (controllo) | 4 | 0.47 | 0.6 | +0.10 | SI
+6-12 | solo 25/11 | 496 | 7.04 | 35.8 | +4.47 | NO
+12-18 | solo 25/11 | 48 | 3.68 | 11.6 | +2.64 | SI
+18-25 | solo 25/11 | n=0 NON VERIFICATO
+
+bias per fascia 2 km/h (blocchi stabili, giri nuovi):
+ 6-8 n 110 bias mediano +5.46% err abs med 9.58%
+ 8-10 n 176 bias mediano +4.78% err abs med 6.80%
+ 10-12 n 154 bias mediano +2.72% err abs med 3.33%
+ 12-14 n 37 bias mediano +2.82% err abs med 3.27%
+ 14-16 n 11 bias mediano +3.05% err abs med 3.77%
+
+blocchi GPS>=16 km/h: 21  GPS max 18.8

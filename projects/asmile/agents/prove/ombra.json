@@ -1,0 +1,7 @@
+{
+ "gate": "ombra",
+ "artefatto": "/private/tmp/claude-501/-Users-danielerinaldi-progetti-Moving-One-Billion-People-/57d74bc5-efb9-4c60-8db0-9c5474350025/scratchpad/artefatto_redteam_policy_moto_relativo.md",
+ "visto_critico": "asmile-policy-redteam",
+ "nota": "4236e4e5 OMBRA: 38 test rifatti verdi; grid2 1728 casi inseguimento: nuova 20 urti = vecchia 20, regressioni 0; noise2 persona ferma 3 Hz: 0 urti (vecchia 3-5/40); falsi 'segui' con leader a velocita' costante e gap oltre lo spazio: 0 frame STOP fino a rumore 0,6 m (15/10/5 Hz), solo a rumore 1,0 m persona 33-36/1500 frame; pericolosi rigioco 0. Non comanda. Note (non bloccanti in ombra): vedi sotto.",
+ "quando": "2026-12-04T09:48:24"
+}

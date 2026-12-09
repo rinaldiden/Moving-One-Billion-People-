@@ -15,3 +15,16 @@
 - 2026-11-12 14:51 **telegram** — [20261112_142110] inviato
 - 2026-11-24 14:49 **info** — Oggi pomeriggio misuro sul giro di logger02 delle 14:03 se le camere restano ferme (dy a inizio, metà e fine) e se il sync A/B nuovo regge. Non tocco il logger.
 - 2026-11-24 14:49 **chiedi** — Il case di logger02 era già fissato meglio PRIMA del giro di oggi delle 14:03?
+- 2026-11-26 22:46 **info** — Il maestro ha guardato il giro session_20261126_174328 di asmile #001 e ha 12 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261126_174328/
+- 2026-11-27 00:32 **info** — Il maestro ha guardato il giro session_20261126_175653 di asmile #001 e ha 4 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261126_175653/
+- 2026-11-28 16:17 **info** — Il maestro ha guardato il giro session_20261128_145921 di asmile #001 e ha 7 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261128_145921/
+- 2026-11-30 08:46 **info** — Il maestro ha guardato il giro session_20261030_180025 di asmile #001 e ha 5 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261030_180025/
+- 2026-11-30 13:52 **info** — Il maestro ha guardato il giro session_20261130_090751 di asmile #001 e ha 17 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261130_090751/
+- 2026-11-30 15:13 **info** — Il maestro ha guardato il giro session_20261129_171956 di asmile #001 e ha 6 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261129_171956/
+- 2026-12-01 00:39 **info** — Il maestro ha guardato il giro session_20261130_143711 di asmile #001 e ha 5 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261130_143711/
+- 2026-12-02 23:03 **info** — Il maestro ha guardato il giro session_20261201_151327 di asmile #001 e ha 10 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261201_151327/
+- 2026-12-03 14:11 **info** — Mac: swap 6374 MB
+- 2026-12-03 14:11 **info** — Mac: swap 6487 MB
+- 2026-12-03 14:12 **info** — Mac: pressione memoria livello 2 (2=attenzione, 4=critica)
+- 2026-12-03 20:21 **info** — Il maestro ha guardato il giro session_20261203_114254 di asmile #001 e ha 51 dubbi nuovi. Quando puoi rispondi qui: http://localhost:8765/casi/session_20261203_114254/
+- 2026-12-07 18:46 **info** — logger02, giro delle 15:23: le due camere si sono spostate fra loro di 2.5 pixel rispetto al giro prima (da -0.3 a -2.8). Forse il coperchio del case è chiuso diverso.

@@ -1,0 +1,87 @@
+{
+  "K_left": [
+    [
+      1117.0110137546328,
+      0.0,
+      651.2005872794069
+    ],
+    [
+      0.0,
+      1115.4637248878919,
+      433.9010164682749
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_left": [
+    -0.4563711428051335,
+    0.27810402652131627,
+    -0.0008496468021811503,
+    -0.0004972039870141385,
+    -0.10679962137202582
+  ],
+  "K_right": [
+    [
+      1119.474442679931,
+      0.0,
+      645.3709922918708
+    ],
+    [
+      0.0,
+      1118.1785080486222,
+      368.41632768006735
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_right": [
+    -0.48114909301979103,
+    0.3953238636973825,
+    -0.00021191594558370318,
+    -0.0003208887204703912,
+    -0.27385669799887713
+  ],
+  "R": [
+    [
+      0.9998334207022667,
+      0.014279379892227497,
+      -0.011367944259967289
+    ],
+    [
+      -0.014465093942727448,
+      0.9997604520209074,
+      -0.016425578594957278
+    ],
+    [
+      0.011130674015186314,
+      0.0165872808152662,
+      0.9998004651984931
+    ]
+  ],
+  "T": [
+    -0.19760371132997706,
+    -0.00130855615398923,
+    -0.00026711228247847357
+  ],
+  "size": [
+    1280,
+    800
+  ],
+  "baseline_mm": 197.60822452408325,
+  "order": "LR",
+  "flip180": false,
+  "d0_px": 0.0,
+  "focal_rect_px": 1248.1531171310296,
+  "method": "calib_charuco_dual.py: ChArUco 11x8 DICT_5X5_1000 lato 50.0 mm, modello std5, stereo congiunta, T NON riscalata (|T| dal tabellone = 197.6 mm, controllo 200+-3%); modello e stereo scelti su blocco SCELTA (28 viste), gate su blocco mai usato (43 viste)",
+  "valid_for": "SOLO logger02 con QUESTO set di camere come montate al momento della sessione. Mai fallback su altre unit\u00e0.",
+  "camera_hw": "Inno-Maker OV9281 x2 su 2 ESP32-P4 (A=sinistra, B=destra), 1280x800 H.264, case definitivo",
+  "stato": "CANDIDATO \u2014 non in uso finch\u00e9 asmile-calib-critico non d\u00e0 PASSA",
+  "gate_script": "ROSSO",
+  "timestamp": "2026-12-06T18:31:47"
+}

@@ -1,0 +1,641 @@
+{
+ "unit": "logger02",
+ "model": "std5",
+ "stereo_mode": "congiunta",
+ "input": {
+  "frames_decoded": 4263,
+  "pairs_discarded_sync": 0,
+  "views_pkl": "agents/prove/calib_logger02_20261206/viste.pkl",
+  "n_frames_con_tabellone": 3690,
+  "n_frames_in_moto_scartati": 3102,
+  "n_frames_fermi": 588,
+  "n_segmenti_fermi": 141,
+  "still_px": 3.0
+ },
+ "n_views": 141,
+ "n_fit": {
+  "L": 71,
+  "R": 70,
+  "stereo": 52
+ },
+ "n_holdout": 43,
+ "n_holdout_stereo": 14,
+ "holdout": {
+  "n_blocks": 10,
+  "gate_blocks": [
+   1,
+   5,
+   9
+  ],
+  "select_blocks": [
+   3,
+   7
+  ],
+  "guard": 1,
+  "hold_view_ranges": [
+   [
+    14,
+    27
+   ],
+   [
+    70,
+    83
+   ],
+   [
+    126,
+    140
+   ]
+  ],
+  "select_view_ranges": [
+   [
+    42,
+    55
+   ],
+   [
+    98,
+    111
+   ]
+  ],
+  "guard_excluded": 9,
+  "n_views": {
+   "fit": 61,
+   "select": 28,
+   "gate": 43
+  }
+ },
+ "holdout_frames": [
+  19354,
+  19362,
+  19396,
+  19410,
+  19420,
+  19450,
+  19500,
+  19592,
+  19604,
+  19688,
+  19704,
+  19766,
+  19776,
+  19814,
+  21618,
+  21630,
+  21638,
+  21650,
+  21664,
+  21670,
+  21696,
+  21720,
+  21736,
+  21784,
+  21788,
+  21812,
+  21824,
+  21830,
+  25884,
+  25902,
+  25912,
+  25928,
+  25940,
+  25980,
+  25994,
+  26020,
+  26222,
+  26250,
+  26266,
+  27198,
+  27220,
+  27988,
+  28344
+ ],
+ "select_frames": [
+  20636,
+  20680,
+  20716,
+  20726,
+  20804,
+  20842,
+  20876,
+  20900,
+  20928,
+  20958,
+  20976,
+  21040,
+  21054,
+  21112,
+  22904,
+  23048,
+  23212,
+  23218,
+  23280,
+  23388,
+  23486,
+  23570,
+  23674,
+  23876,
+  23886,
+  23894,
+  24148,
+  24216
+ ],
+ "robustezza": {
+  "lati_scartati_meno_di_corner": 0,
+  "min_corners": 12,
+  "prune_pnp_px": 1.5,
+  "scartate_pnp_fit_finale": {
+   "L": 0,
+   "R": 0
+  },
+  "f0_px": 1113.0,
+  "max_fit_rms_px": 2.0,
+  "nota": "scarto PnP SOLO in fit/scelta; il blocco GATE non e' mai filtrato per errore (solo regola geometrica)"
+ },
+ "modelli_scartati": {},
+ "coverage_fit": {
+  "L_corners": [
+   1,
+   188,
+   66,
+   116,
+   345,
+   278,
+   224,
+   154,
+   122
+  ],
+  "R_corners": [
+   93,
+   104,
+   55,
+   217,
+   209,
+   236,
+   405,
+   140,
+   334
+  ],
+  "L_views": [
+   0,
+   16,
+   13,
+   6,
+   16,
+   16,
+   17,
+   14,
+   10
+  ],
+  "R_views": [
+   10,
+   10,
+   6,
+   14,
+   13,
+   11,
+   16,
+   6,
+   16
+  ]
+ },
+ "models": {
+  "k1k2": {
+   "rms_fit": [
+    0.361190650254719,
+    0.27794243057334544
+   ],
+   "sel_score": 0.49830004496287417,
+   "select_rms": [
+    0.2341909408569336,
+    0.2815273404121399
+   ],
+   "select_zone_rms_L": [
+    null,
+    null,
+    null,
+    0.24184414744377136,
+    0.2658284306526184,
+    0.23970700800418854,
+    0.1481485515832901,
+    0.19942139089107513,
+    0.283508837223053
+   ],
+   "select_zone_rms_R": [
+    0.24103739857673645,
+    0.3611536920070648,
+    0.34592074155807495,
+    0.24459579586982727,
+    0.32338452339172363,
+    0.23350270092487335,
+    0.32321515679359436,
+    0.20308417081832886,
+    null
+   ]
+  },
+  "k1k2k3": {
+   "rms_fit": [
+    0.3574764471937619,
+    0.2769899774381799
+   ],
+   "sel_score": 0.4909057030136518,
+   "select_rms": [
+    0.23166947066783905,
+    0.2773909568786621
+   ],
+   "select_zone_rms_L": [
+    null,
+    null,
+    null,
+    0.24165861308574677,
+    0.26660579442977905,
+    0.22857533395290375,
+    0.14722682535648346,
+    0.1988024264574051,
+    0.27886536717414856
+   ],
+   "select_zone_rms_R": [
+    0.24114032089710236,
+    0.35966062545776367,
+    0.3372306227684021,
+    0.244211807847023,
+    0.32275816798210144,
+    0.2191874384880066,
+    0.32009705901145935,
+    0.2021447718143463,
+    null
+   ]
+  },
+  "std5": {
+   "rms_fit": [
+    0.3560293134645154,
+    0.27650564810817185
+   ],
+   "sel_score": 0.48820496380249156,
+   "select_rms": [
+    0.2291940599679947,
+    0.2773292064666748
+   ],
+   "select_zone_rms_L": [
+    null,
+    null,
+    null,
+    0.2426310032606125,
+    0.267764687538147,
+    0.21698546409606934,
+    0.1480664610862732,
+    0.19905421137809753,
+    0.2559760510921478
+   ],
+   "select_zone_rms_R": [
+    0.2409658432006836,
+    0.35730352997779846,
+    0.3353419601917267,
+    0.2432098090648651,
+    0.3239686191082001,
+    0.2224370539188385,
+    0.31985142827033997,
+    0.20175205171108246,
+    null
+   ]
+  },
+  "rational": {
+   "rms_fit": [
+    0.35562669574584743,
+    0.27645128534748353
+   ],
+   "sel_score": 0.4886578010319951,
+   "select_rms": [
+    0.22908759117126465,
+    0.2776668667793274
+   ],
+   "select_zone_rms_L": [
+    null,
+    null,
+    null,
+    0.24331487715244293,
+    0.2673143744468689,
+    0.21781320869922638,
+    0.14835388958454132,
+    0.19830550253391266,
+    0.2507953643798828
+   ],
+   "select_zone_rms_R": [
+    0.24104557931423187,
+    0.35731106996536255,
+    0.33597779273986816,
+    0.24325527250766754,
+    0.3238304853439331,
+    0.22351008653640747,
+    0.3201400339603424,
+    0.2019123136997223,
+    null
+   ]
+  },
+  "rational+prism": {
+   "rms_fit": [
+    0.31431433808897025,
+    0.27438739948571395
+   ],
+   "sel_score": 0.4942594749681786,
+   "select_rms": [
+    0.23207534849643707,
+    0.2798144817352295
+   ],
+   "select_zone_rms_L": [
+    null,
+    null,
+    null,
+    0.24895013868808746,
+    0.2656114399433136,
+    0.22517675161361694,
+    0.14771637320518494,
+    0.2012999802827835,
+    0.2614094614982605
+   ],
+   "select_zone_rms_R": [
+    0.23611778020858765,
+    0.365949809551239,
+    0.34191715717315674,
+    0.24209649860858917,
+    0.32413557171821594,
+    0.22906740009784698,
+    0.32262346148490906,
+    0.2033509910106659,
+    null
+   ]
+  },
+  "rational+prism+tilted": {
+   "rms_fit": [
+    0.278256341432254,
+    0.2706549235860041
+   ],
+   "sel_score": 0.5035154832618655,
+   "select_rms": [
+    0.235707089304924,
+    0.2851940393447876
+   ],
+   "select_zone_rms_L": [
+    null,
+    null,
+    null,
+    0.25650474429130554,
+    0.2703084647655487,
+    0.22649691998958588,
+    0.14928846061229706,
+    0.20156434178352356,
+    0.26893171668052673
+   ],
+   "select_zone_rms_R": [
+    0.23885303735733032,
+    0.36272427439689636,
+    0.3526626229286194,
+    0.23847666382789612,
+    0.319885790348053,
+    0.24752874672412872,
+    0.3273548483848572,
+    0.209053635597229,
+    null
+   ]
+  }
+ },
+ "stereo_select_rms": {
+  "fissi": 0.391843202393978,
+  "congiunta": 0.2542559554814738
+ },
+ "rms_mono_holdout": [
+  0.3028686046600342,
+  0.32507315278053284
+ ],
+ "rms_stereo_holdout": {
+  "rms": 0.3576979933662838,
+  "rms_L": 0.3660288082410708,
+  "rms_R": 0.34916847001720164,
+  "n_points": 272
+ },
+ "tilt_deg_fit_L": [
+  33.6,
+  33.8,
+  3.8,
+  4.2,
+  2.9,
+  24.3,
+  23.1,
+  29.7,
+  28.7,
+  3.4,
+  4.7,
+  24.6,
+  32.5,
+  3.8,
+  7.5,
+  8.3,
+  6.4,
+  0.4,
+  5.2,
+  5.1,
+  2.9,
+  3.3
+ ],
+ "stereo_rms_fit": 0.2715174834632462,
+ "T_from_board_mm": 197.60822452408325,
+ "T_m": [
+  -0.19760371132997706,
+  -0.00130855615398923,
+  -0.00026711228247847357
+ ],
+ "stereo_holdout": {
+  "dy_median": [
+   0.03191108670115739,
+   -0.004858102245272278,
+   0.11637656670789909,
+   0.22590817148693532,
+   0.10703419703121142,
+   0.02292086360932899,
+   null,
+   -0.09843122957707351,
+   -0.09701709428588856
+  ],
+  "dy_abs_p50": [
+   0.17902854306544214,
+   0.039299097319670295,
+   0.16952409804719082,
+   0.26269434678395953,
+   0.24834441935709606,
+   0.1828177076752553,
+   null,
+   0.21321833048099847,
+   0.25293436557291216
+  ],
+  "dy_abs_p95": [
+   0.7199866553497383,
+   0.4025875656763587,
+   0.6278874094719311,
+   0.7850010082491559,
+   0.5486850855178886,
+   0.5734636276600057,
+   null,
+   0.42141732403298704,
+   0.9242252159432329
+  ],
+  "dy_n": [
+   15,
+   4,
+   19,
+   10,
+   56,
+   70,
+   0,
+   6,
+   92
+  ],
+  "dy_patch_n": [
+   1,
+   0,
+   2,
+   1,
+   5,
+   5,
+   0,
+   0,
+   6
+  ],
+  "dy_patch_abs_p95": [
+   0.16131157770144852,
+   null,
+   0.13344985983600857,
+   0.22724498590940528,
+   0.16263318515873013,
+   0.11387214834186553,
+   null,
+   null,
+   0.24091277650759124
+  ],
+  "dy_patch_abs_p95_boot_hi": [
+   null,
+   null,
+   0.1387474506880375,
+   null,
+   0.1690150716824519,
+   0.11986764258397405,
+   null,
+   null,
+   0.27661874899791883
+  ],
+  "dy_noise_sigma_px": [
+   0.38540614377259225,
+   null,
+   0.311511720434584,
+   0.3717536597191268,
+   0.28901311447836125,
+   0.294386554741046,
+   null,
+   null,
+   0.4215733325889954
+  ],
+  "scale_err_pct_median": [
+   1.0944918759136835,
+   0.39931179211327716,
+   0.3343636826581453,
+   0.2995863668047605,
+   0.08652244727471725,
+   0.048163527387012905,
+   null,
+   -0.10234124219789531,
+   0.5288309493491239
+  ],
+  "scale_n": [
+   22,
+   7,
+   24,
+   17,
+   103,
+   111,
+   0,
+   6,
+   127
+  ],
+  "disp_bias_px_median": [
+   -0.1625244853347283,
+   0.16167518586519236,
+   -0.33024234461419155,
+   -0.27995108880440966,
+   -0.34353393749640304,
+   0.34414223651450015,
+   null,
+   -0.8492162518365944,
+   -0.17690408830839033
+  ],
+  "depth_edge_informativo": {
+   "nota": "INFORMATIVO, non nel gate: bias di disparita' per zona vs posa PnP del tabellone (viste a ~0.65-1.6 m), estrapolato a Z fissa come bias costante in disparita'. NON e' una misura col metro.",
+   "err_pct_1m": [
+    0.06593745582337274,
+    -0.06550672715719408,
+    0.1340731334300127,
+    0.1136324835097069,
+    0.13947683491095653,
+    -0.13933478433979518,
+    null,
+    0.3454962198398359,
+    0.07177556062980539
+   ],
+   "err_pct_10m": [
+    0.6633108911662688,
+    -0.65122788888472,
+    1.3571069769318322,
+    1.1480660184591152,
+    1.412499333379591,
+    -1.3760914765769572,
+    null,
+    3.56584080508191,
+    0.7224223102678673
+   ]
+  },
+  "z_range_m": [
+   0.8399161892125263,
+   2.0045272452896943
+  ],
+  "focal_rect_px": 1248.1531171310296
+ },
+ "zone_names": [
+  "alto-sx",
+  "alto-centro",
+  "alto-dx",
+  "mezzo-sx",
+  "centro",
+  "mezzo-dx",
+  "basso-sx",
+  "basso-centro",
+  "basso-dx"
+ ],
+ "baseline_dev_pct": -1.1958877379583677,
+ "avvisi_margine": [],
+ "gate_problemi": [
+  "copertura L insufficiente (<150 corner) in: alto-sx, alto-dx, mezzo-sx, basso-dx",
+  "copertura R insufficiente (<150 corner) in: alto-sx, alto-centro, alto-dx, basso-centro",
+  "hold-out stereo: zona alto-sx INSUFFICIENTE: 15 punti / 1 viste con >=5 corner nel blocco del gate (servono >= 60 punti e >= 6 viste) -> non verificata: servono piu' viste in zona alto-sx",
+  "scala zona alto-sx con 22 coppie (<30) -> non verificata",
+  "hold-out stereo: zona alto-centro INSUFFICIENTE: 4 punti / 0 viste con >=5 corner nel blocco del gate (servono >= 60 punti e >= 6 viste) -> non verificata: servono piu' viste in zona alto-centro",
+  "scala zona alto-centro con 7 coppie (<30) -> non verificata",
+  "hold-out stereo: zona alto-dx INSUFFICIENTE: 19 punti / 2 viste con >=5 corner nel blocco del gate (servono >= 60 punti e >= 6 viste) -> non verificata: servono piu' viste in zona alto-dx",
+  "scala zona alto-dx con 24 coppie (<30) -> non verificata",
+  "hold-out stereo: zona mezzo-sx INSUFFICIENTE: 10 punti / 1 viste con >=5 corner nel blocco del gate (servono >= 60 punti e >= 6 viste) -> non verificata: servono piu' viste in zona mezzo-sx",
+  "scala zona mezzo-sx con 17 coppie (<30) -> non verificata",
+  "hold-out stereo: zona centro INSUFFICIENTE: 56 punti / 5 viste con >=5 corner nel blocco del gate (servono >= 60 punti e >= 6 viste) -> non verificata: servono piu' viste in zona centro",
+  "hold-out stereo: zona mezzo-dx INSUFFICIENTE: 70 punti / 5 viste con >=5 corner nel blocco del gate (servono >= 60 punti e >= 6 viste) -> non verificata: servono piu' viste in zona mezzo-dx",
+  "hold-out stereo: zona basso-sx VUOTA (dy non misurabile) -> non verificata",
+  "scala zona basso-sx VUOTA (nessuna coppia di corner triangolabile) -> non verificata",
+  "hold-out stereo: zona basso-centro INSUFFICIENTE: 6 punti / 0 viste con >=5 corner nel blocco del gate (servono >= 60 punti e >= 6 viste) -> non verificata: servono piu' viste in zona basso-centro",
+  "scala zona basso-centro con 6 coppie (<30) -> non verificata",
+  "sync L/R non verificabile (mancano i frames_*.csv con sensor_ts_ns)"
+ ],
+ "gate_avvisi": [
+  "|T| dal tabellone 197.6 mm = -1.20% da 200 mm (fra +-1.0% e +-3.0%): calibro + annotazione"
+ ],
+ "gate": "ROSSO",
+ "export": {
+  "yaml": "logger/depth/calib_logger02.CANDIDATO_20261206.yaml",
+  "maps": "logger/depth/calib_logger02.CANDIDATO_20261206.maps.npz",
+  "video_sha256": {
+   "views_pkl": "ec11d0e4a6c5aab9ffedd9cfbe04f55cbb93d2e386cba438018f234c64a47d5e"
+  }
+ }
+}

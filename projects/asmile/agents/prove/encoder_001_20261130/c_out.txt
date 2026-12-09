@@ -1,0 +1,27 @@
+giorno | fascia | n s | GPS m | enc netto/GPS | enc assoluto/GPS
+20261109 5-12 187 454 1.0590 1.0590
+20261109 12-18 194 750 1.0028 1.0028
+20261109 5-18 381 1204 1.0240 1.0240
+20261124 5-12 124 243 0.3203 0.3203
+20261124 5-18 129 261 0.3526 0.3526
+20261125 5-12 544 1310 1.0031 1.0031
+20261125 12-18 50 184 0.9303 0.9303
+20261125 5-18 594 1494 0.9942 0.9942
+
+per bin di 2 km/h (tutti i giorni nuovi 13-25/11, netto/GPS) e controllo 9/11:
+nuovi 4-6 km/h n 79 rapporto 0.4768
+nuovi 6-8 km/h n 184 rapporto 0.7782
+nuovi 8-10 km/h n 223 rapporto 0.9755
+nuovi 10-12 km/h n 182 rapporto 0.9879
+nuovi 12-14 km/h n 39 rapporto 0.9997
+nuovi 14-16 km/h n 14 rapporto 0.8092
+9/11 4-6 km/h n 18 rapporto 1.1888
+9/11 6-8 km/h n 43 rapporto 1.0812
+9/11 8-10 km/h n 60 rapporto 1.0532
+9/11 10-12 km/h n 66 rapporto 1.0357
+9/11 12-14 km/h n 81 rapporto 1.0088
+9/11 14-16 km/h n 97 rapporto 0.9991
+9/11 16-18 km/h n 16 rapporto 0.9990
+
+dispersione rapporto su finestre di 60 s (GPS>=200 m... )
+20261109 n finestre 3 mediana 1.0020 media 1.0042 std 0.0055

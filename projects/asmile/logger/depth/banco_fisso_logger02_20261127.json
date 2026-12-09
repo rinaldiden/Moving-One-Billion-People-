@@ -1,0 +1,103 @@
+{
+ "unita": "logger02",
+ "giro": "20261127",
+ "candidato": "calib_logger02.CANDIDATO_v8_20261127.json",
+ "stato": "NON VERDE: dy mediana 0.42 px / p95 1.96 px fuori campione (SIFT); metro 25/11 (indipendente dal fit, 1.8-3.8 m) errore -7.9..+5.4% con d0=-2.5; nessun metro a 5-10 m; v8 e v7 differiscono del 10-15% a 7-12 m",
+ "metro_25_11": {
+  "nota": "6 punti, Z dalla distanza col metro; Z stimata = f_rect*|T|/(d-d0), f_rect*|T|=229.5; punti MAI usati nel fit v8",
+  "Z_metro_m": [
+   1.83,
+   2.15,
+   2.98,
+   3.13,
+   3.81,
+   3.83
+  ],
+  "Z_stim_d0_m2p5": [
+   1.93,
+   2.15,
+   2.94,
+   3.03,
+   3.55,
+   3.53
+  ],
+  "errore_pct_d0_m2p5": [
+   5.4,
+   -0.1,
+   -1.5,
+   -3.0,
+   -6.9,
+   -7.9
+  ],
+  "errore_pct_d0_zero": [
+   7.6,
+   2.3,
+   1.7,
+   0.4,
+   -3.1,
+   -4.3
+  ]
+ },
+ "dy_fuori_campione": {
+  "metodo": "match SIFT sfondo 27/11 (169k, meta fit/meta fuori fit)",
+  "mediana_abs": 0.42,
+  "p75": 0.8,
+  "p95": 1.96,
+  "mediana_per_zona_3x3": "da -0.40 a +0.30",
+  "tabellone_reproj_rms_px": 0.35
+ },
+ "sensibilita_focale": {
+  "f0": [
+   1000,
+   1050,
+   1100,
+   1150,
+   1200,
+   1250,
+   1300,
+   "libera 1113"
+  ],
+  "rms_tabellone": [
+   0.458,
+   0.385,
+   0.352,
+   0.359,
+   0.397,
+   0.453,
+   0.518,
+   0.349
+  ],
+  "d_lontano_p3_px": [
+   -14.9,
+   -9.2,
+   -3.7,
+   1.7,
+   7.1,
+   null,
+   null,
+   -2.0
+  ],
+  "metro_d0_ratio_note": "il metro vicino e la coda lontana differiscono di ~13 px di d0 per OGNI focale: non e un problema di focale"
+ },
+ "confronto_v7_v8_punti_vicolo": {
+  "v7_dist_m": [
+   4.84,
+   5.05,
+   5.43,
+   7.05,
+   7.14,
+   8.57,
+   12.24
+  ],
+  "v8_dist_m": [
+   4.56,
+   4.8,
+   5.05,
+   6.13,
+   6.49,
+   7.38,
+   10.48
+  ],
+  "nota": "da misurare col metro: decide fra v7 e v8"
+ }
+}
