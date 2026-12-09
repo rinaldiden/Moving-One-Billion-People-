@@ -155,6 +155,7 @@ poteva comunque uscire con una classe di sicurezza scelta a 256x144 (fuori dalla
 | rigioco ufficiale 7 giri: prese / falsi / emergenze | 40 / 105 / 9 | 42 / 101 / 9 | **40 / 101 / 9** | 38 / 98 / 9 | - |
 | frenate perse / nuove rispetto all'in uso | - | 0 / 2 | **0 / 0** | 2 / 0 | - |
 | test A persona sulle strisce / test B fari non persona | sì / sì | sì / NO | sì / NO | NO / sì | - |
+(09/12 sera, correzione: "sul filo già nell'in uso" era sbagliato, vedi P11: l'in uso passa B, q2px no.)
 Lettura: q2pw toglie ogni pixel di sicurezza in più (precisione 1,000) ma perde la persona vera di 9 px: no. u8 sembra
 perfetto (accordo 0,988) ma sui pareggi dell'uint8 l'argmax prende la prima classe, cioè 'persona' (+4%): scartato. q2px fa le
 STESSE frenate dell'in uso (0 perse, 0 nuove, 4 falsi allarmi in meno), stessi pixel di passeggino sui fari, -12% ms; il test B
@@ -192,6 +193,59 @@ le strisce. Il criterio scritto prima (macro >= 0,44 E persona >= 0,22) non è p
 Diventa lo studente della strada 3 (pseudo-etichette del maestro su tutto il video: più persone, più sera), che è dove la
 letteratura mette il guadagno per le reti piccole. ms sul Pi della rete snella: NON VERIFICATO (banco_pi la misura).
 
+## 09/12 sera — P11. Terzo PASSA parziale (su q2px): correzione onesta, poi la coda ESATTA (nhwc_rs)
+**Correzione (asmile-bordo-misura).** Avevo scritto che q2px sui fari era "sul filo come l'in uso". Non è vero: il test B con
+l'in uso PASSA (la macchia a 9,9 m resta 'bici'); con q2px FALLISCE (oggetti 'persona' a 9,9, 12,5 e 8,2 m). q2px peggiora lì;
+nel rigioco non cambia niente solo perché B1 viene prima di P1. ms rimisurati da lui col Mac poco carico: -8,7% (p50 36,1 ->
+33,0, p99 39,4 -> 36,0), non -12%. Rigioco di q2px dai video GREZZI (tornati da TeraBox) su 165941/171444: in uso 4/11/0 e
+4/13/0, q2px 4/12/0 e 4/13/0 (prese / falsi / emergenze).
+**Perché la famiglia q2 non può essere esatta.** Per decidere una classe di sicurezza come l'in uso serve il massimo VERO delle
+altre classi a piena risoluzione, cioè ingrandire tutte e 61: proprio il costo che si voleva togliere. Ogni stima del massimo
+(a 1/2, a 1/4) sposta qualche pixel ai bordi e, sulle macchie che sono sul filo, cambia l'oggetto.
+**Il profilo dice dove sta il tempo.** ORT, Mac, 1 thread, grafo in uso: QLinearConv 41%, Resize 25%, ArgMax 23%. L'argmax sui
+61 canali in formato NCHW salta in memoria di 147 456 posti a ogni classe.
+**nhwc_rs (chirurgia_uscita.py).** Stessi logit, stesso bilineare, stesso argmax, ma i logit a 1/4 (72x128, piccoli) si girano in
+NHWC prima di ingrandirli: ingrandimento e argmax lavorano sulle classi vicine in memoria. Risultato:
+| | in uso | nhwc_rs |
+|---|---|---|
+| pixel diversi dall'in uso: 200 fotogrammi di prova / 6 789 fotogrammi di 6 giri (4 del banco + 165941, 171444 dai grezzi) | 0 | **0 / 0** |
+| ms Mac 1 thread p50 / p95 / p99 | 36,1 / 36,9 / 37,3 | **22,8 / 23,7 / 24,1 (-37% / -35% al p99)** |
+| ms Mac 2 thread p50 / p99 | 20,7 / 21,8 | 13,5 / 14,5 |
+| test A persona sulle strisce / test B fari non persona | sì / sì | **sì / sì** |
+In parole semplici: è la stessa identica segmentazione, pixel per pixel, fatta in un ordine che la memoria preferisce. Le
+frenate sono le stesse per costruzione (stesse classi, stessa stereo, stesse regole). Altre prove scartate: TopK al posto di
+ArgMax (uguale a 1 thread, peggio a 2), argmax dopo la trasposizione (uguale), massimo + Equal (+30%), coda fp16 (uguale: ORT
+sul CPU non ha i kernel fp16 e torna a float), u8 (vedi P8). Pi: NON VERIFICATO (banco_pi.sh misura nhwc_rs come 10_).
+**Visione fusa, dati dai grezzi.** I giri 165941 e 171444 NON danno coppie: la calib dell'epoca "dal 02/12" non è allineata su
+quei giri (dy 2,99 px su 171444; nessuna misura su 165941; il limite di etichetta_stereo_piena è 2 px). Non invento calib: va ad
+asmile-calib. Coppie fatte invece per i 215 fotogrammi del TEST VERO con l'etichetta SAM 3 (03/12 114254, 171330, 173452):
+`coppie_test_vero.py` ritrova il ritaglio della segmentazione (x0 segue il corridoio) confrontando con l'hr di SAM 3: scarto 0,16
+livelli di grigio (= stesso ingresso, solo JPEG), poi seconda immagine e distanza a risoluzione piena con lo stesso ritaglio.
+Fase A in corso (`fusa_A.py`, parte da sola a Mac libero): stereo v3d congelata, tronco seg di c1 sulle feature stereo +
+disparità, 4 000 passi con c1 come maestra; prova sul test vero contro c1 sugli stessi 215 fotogrammi (c1: media macro 0,364).
+**Giri mai visti.** 172042 non ha video su TeraBox (solo sensori/mosaico). 145707: sinistro in p00+p01, destro in p01+p02 del
+07/12 (6,6 GB da scaricare). 02/12 (113802, 115849, 144304, 154213, 154400 sinistro): pacco 20261202_p00 (3,36 GB) IN
+SCARICO adesso (scarica_parallelo.py, 8 connessioni, niente cancellato su TeraBox); poi p01 (0,38 GB, destro di 154400).
+
+## 09/12 sera — P12. Visione fusa, fase A (A1): risultato
+Stereo v3d congelata (distanza identica, esame del metro identico per costruzione), tronco seg di c1 (342/348 tensori) che parte
+dalle feature 1/4 della stereo + disparità invece che dall'immagine; 4 000 passi, batch 8, c1 come maestra, 6,3 min MPS.
+Prova sui 215 fotogrammi del test vero (etichette SAM 3, mai visti), IoU per macro:
+| | c1 (in uso) | fusa A1 |
+|---|---|---|
+| media 12 macro | 0,364 | 0,352 |
+| persona | **0,476** | 0,379 |
+| veicolo / ostacolo / strada | 0,741 / 0,809 / 0,603 | 0,760 / 0,806 / 0,602 |
+| linea di stop / bici / strisce | 0,369 / 0,044 / 0,150 | 0,398 / 0,070 / 0,130 |
+| marciapiede-cordolo / vetro | 0,134 / 0,369 | 0,091 / 0,336 |
+In parole semplici: la segmentazione che parte da quello che ha già calcolato la stereo vede quasi come c1 (veicoli e linea di
+stop un po' meglio) ma perde molto sulle PERSONE (-0,10): le 24 feature della stereo, fatte per confrontare le due camere, non
+portano i dettagli che servono per una persona. Con la maestra c1 la copia può al massimo arrivare a c1: per vedere se la
+distanza AIUTA la segmentazione servono etichette SAM 3 sui fotogrammi che hanno anche la coppia. ms: -3,5% (P7).
+Verdetto: A1 SCARTATA (persona). Prossima prova (A2), quando il pacco 02/12 è scaricato: c1 intera (col suo conv1 sull'immagine)
++ la disparità aggiunta con una conv 1x1 che parte da zero (all'inizio identica a c1), allenata con le etichette SAM 3 dei
+fotogrammi 02/12 che avranno la coppia. È una prova di QUALITÀ (ms uguali): si tiene solo se la seg migliora sul test vero.
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
@@ -211,3 +265,4 @@ ncnn su Pi 5 (openbenchmarking 2404281-NE-TESTNCNNC38).
 - `chirurgia_uscita.py`, `misura_code.py`, `rigioco_code.sh`, `conta_rigioco.py`, `test_persona_strisce.py` (casi A strisce, B fari)
   — varianti di coda, misure, rigioco, conteggio ufficiale, test.
 - `fusa_ms.py` — ms della visione fusa contro le due reti separate.
+- `coppie_fusa.py`, `coppie_test_vero.py`, `fusa_A.py` — coppie stereo dai grezzi (solo nella mia cartella), fase A della fusa.

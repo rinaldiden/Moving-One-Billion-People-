@@ -40,6 +40,21 @@ def opera(var, prot=PROTETTE):
         g.node.remove(n)
     H, W = 288, 512
     new = []
+    if var == "nhwc_rs":
+        # 09/12 sera: la STESSA decisione dell'in uso, pixel per pixel (0 pixel diversi su 6 789 fotogrammi di 6 giri): i 61 logit
+        # a 1/4 (72x128, piccoli) si girano in NHWC, il bilineare a 512x288 e l'argmax lavorano sull'asse delle classi CONTIGUO
+        # in memoria. Nel grafo in uso Resize (24%) e ArgMax (23%) erano quasi meta' del tempo (profilo ORT, Mac, 1 thread):
+        # l'argmax su 61 canali NCHW salta in memoria di 147 456 posti a ogni classe.
+        g.initializer.append(numpy_helper.from_array(np.array([1, H, W, 61], np.int64), "sn_sz_nhwc"))
+        g.node.extend([helper.make_node("Transpose", [logit], ["sn_lt"], perm=[0, 2, 3, 1]),
+                       helper.make_node("Resize", ["sn_lt", "", "", "sn_sz_nhwc"], ["sn_r"], mode="linear",
+                                        coordinate_transformation_mode="half_pixel"),
+                       helper.make_node("ArgMax", ["sn_r"], ["sn_am"], axis=3, keepdims=0),
+                       helper.make_node("Cast", ["sn_am"], ["classi"], to=TensorProto.UINT8)])
+        onnx.checker.check_model(m)
+        os.makedirs(OUT, exist_ok=True)
+        p = os.path.join(OUT, os.path.basename(IN)[:-5] + f"_{var}.onnx"); onnx.save(m, p)
+        return p
     if var == "u8":
         # 09/12 sera: STESSA decisione dell'in uso (bilineare di TUTTE le 61 classi a 512x288 + argmax), ma fatta sui logit
         # gia' quantizzati uint8 dell'ultimo Add (la rete li porta comunque su quella griglia) invece che sui float dequantizzati:
@@ -148,7 +163,7 @@ if __name__ == "__main__":
     X = np.load(os.path.expanduser("~/.asmile_seg_models/pi/prova_pi/fotogrammi_200.npy"))
     s0 = ort.InferenceSession(IN, providers=["CPUExecutionProvider"])
     ref = np.stack([s0.run(None, {"gray": x[None, None].astype(np.float32)})[0][0] for x in X])
-    for v in (sys.argv[2].split(",") if len(sys.argv) > 2 else ("q2", "q4", "q2p", "q2pl", "q2pv", "q2pw", "q2px", "u8")):
+    for v in (sys.argv[2].split(",") if len(sys.argv) > 2 else ("q2", "q4", "q2p", "q2pl", "q2pv", "q2pw", "q2px", "u8", "nhwc_rs")):
         p = opera(v)
         s = ort.InferenceSession(p, providers=["CPUExecutionProvider"])
         y = np.stack([s.run(None, {"gray": x[None, None].astype(np.float32)})[0][0] for x in X])
