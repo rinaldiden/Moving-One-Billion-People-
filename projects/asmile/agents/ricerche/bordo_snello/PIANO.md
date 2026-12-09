@@ -23,25 +23,19 @@ r4, 2,70 GMAC, 5,7 M parametri, 61 classi) a **1 thread sul core 1, 3 Hz**; ster
 
 ## Le strade, in ordine (prima quelle che danno qualità a costo uguale o MINORE)
 
-### 1. "Coda a metà" con le classi di sicurezza a piena risoluzione (q2px) — FATTA sul Mac, senza allenare. Manca il Pi.
-Stessa rete, stessi pesi, STESSA quantizzazione dell'ONNX in uso (chirurgia del grafo, `chirurgia_uscita.py`). Oggi le 61 classi
-si ingrandiscono tutte a 512x288 prima di scegliere. q2px: le classi "grandi" (strada, muri, edifici...) si scelgono a 256x144;
-24 classi di sicurezza (persone, bici, animali, pali, paletti, cartelli, sbarre, catene, coni, strisce, linea di stop, veicoli) si
-decidono a piena risoluzione contro il massimo delle grandi; dove vincono le grandi esce solo una classe grande.
-Storia (due PASSA parziali di asmile-bordo-misura): q2 perdeva una persona di 9 px (173452 01:23.4) e spezzava un veicolo a 19 m
-(171444 01:35.5); q2pv li riprendeva ma spostava di poche decine di pixel una macchia sui fari (173452 05:01.7) che anche
-l'in uso dipinge come 'passeggino' (1 041 pixel), facendola diventare 'persona'. Dettagli in REGISTRO P5 e P8.
-| misura (Mac M4) | in uso | q2 | q2pv | **q2px** |
-|---|---|---|---|---|
-| ms 1 thread p50 / p99 | ~40 / ~45 | 25,3 / 29 | 34,1 / 40,2 | **35,4 / 41,7 (-12%)** |
-| richiamo / precisione classi di sicurezza | 1 / 1 | 0,976 / 0,977 | 0,996 / 0,979 | 0,993 / 0,996 |
-| rigioco ufficiale 7 giri (74 frenate): prese / falsi / emergenze | 40 / 105 / 9 | 38 / 102 / 9 | 42 / 101 / 9 | **40 / 101 / 9** |
-| frenate perse / nuove rispetto all'in uso | - | 2 / 0 | 0 / 2 (1 per motivo sbagliato) | **0 / 0** |
-| test A persona sulle strisce / B fari non persona | sì / sì | NO / sì | sì / NO | sì / NO (sul filo già nell'in uso) |
-- Lettura: q2px fa le stesse frenate dell'in uso con 4 falsi allarmi in meno e -12% di ms Mac. Non vede meglio: è il mattone dei
-  ms. Il test B lo risolve solo una rete che non scambia i fari per passeggini (prossimo allenamento, caso negativo).
-- Pi 5: **NON VERIFICATO** (`banco_pi.sh` appena #001 è online e fermo). Criterio: p50 E p99 < in uso, stereo e seg separate.
-- Ore di Mac: 0. Rischio: il guadagno sul Pi diverso dal Mac; i giri "non tarati" sono 3 su 7 (gli altri video su TeraBox).
+### 1. Coda ESATTA in NHWC (nhwc_rs) — FATTA sul Mac, senza allenare. Manca il Pi.
+Stessa rete, stessi pesi, stessa quantizzazione, STESSA uscita pixel per pixel (0 pixel diversi su 6 789 fotogrammi di 6 giri):
+i logit a 1/4 si girano in NHWC prima del bilineare e dell'argmax, che nel grafo in uso erano quasi metà del tempo (25% + 23%).
+| | in uso | nhwc_rs |
+|---|---|---|
+| ms Mac 1 thread p50 / p99 | 36,1 / 37,3 | **22,8 / 24,1 (-37% / -35%)** |
+| ms Mac 2 thread p50 / p99 | 20,7 / 21,8 | 13,5 / 14,5 |
+| frenate, falsi allarmi, test A e B | — | identici per costruzione (stesse classi) |
+- La famiglia "coda a metà" (q2, q2p, q2pv, q2px, q2pw) è CHIUSA: dava -9..-36% ma cambiava qualche pixel ai bordi e, sulle
+  macchie sul filo, l'oggetto (persona persa con q2; fari diventati persona con q2pv/q2px). Storia in REGISTRO P5, P8, P11.
+- Pi 5: **NON VERIFICATO** (`banco_pi.sh` appena #001 è online e fermo). Il Resize NHWC di ORT è codice C++ generico: atteso un
+  guadagno simile sul Cortex-A76, ma va misurato. Criterio: p50 E p99 < in uso.
+- Ore di Mac: 0. Rischio: nessuno sulla vista (uscita identica); solo che il Pi guadagni meno del Mac.
 
 ### 2. Rete più piccola allenata con la ricetta che funziona (studente snello)
 Dorsale più efficiente + testa leggera + rifinitura 1/4 come c1, allenata con `bordi_train.py` (perdita a 1152x648 sulle
@@ -115,14 +109,14 @@ spinning sì/no, per: in uso, q2, q2p, q2pl, q2pv, q4, esclusi, fp32, 4 reti sne
 resta da misurare sul giro in ombra: il banco dà il limite inferiore, non il p99 in strada.
 
 ## DECISIONI (prese da me, con numeri e perché)
-1. **Il mattone dei ms è q2px**: stesse frenate dell'in uso (0 perse, 0 nuove), 4 falsi allarmi in meno, -12% ms Mac. Scartati:
-   q2 (perde una persona), q2pv (sposta i fari verso 'persona'), q2pw (perde la persona vera), u8 (pareggi uint8 → 'persona').
+1. **Il mattone dei ms è nhwc_rs**: uscita identica all'in uso (0 pixel diversi su 6 789 fotogrammi), -37% p50 e -35% p99 sul Mac
+   a 1 thread. Chiusa la famiglia q2 (cambiava oggetti sul filo: q2px peggiora il test B dei fari, correzione di asmile-bordo-misura).
    Va sul Pi solo dopo `banco_pi.sh` e PASSA di asmile-bordo-misura; il deploy lo fa asmile-deploy col via di Daniele.
-2. **I fari = passeggino sono un errore della RETE in uso**, non della coda: vanno nei dati del prossimo allenamento come esempio
-   negativo (notte, fari). Il test B resta e deve passare per la prossima copia allenata.
-3. **Studente da ImageNet**: 12 000 passi arrivano a macro 0,447 con 1/3 dei calcoli, ma persona 0,203 < 0,22: non lo
-   allungo da solo, lo uso come studente della strada 3 (pseudo-etichette su tutto il video).
+2. **I fari = passeggino/persona restano un caso per la prossima rete allenata** (test B obbligatorio per ogni copia nuova).
+3. **Studente da ImageNet**: 12 000 passi = macro 0,447, persona 0,203 < 0,22: non lo allungo da solo, va alla strada 3.
 4. **La strada forte per "vedere meglio" resta la 3** (maestro intermedio + pseudo-etichette su tutto il video).
-5. **Visione fusa: -3,5% di ms misurato**; la provo per la QUALITÀ. Primo passo: le seconde immagini dei fotogrammi etichettati
-   (oggi solo 223 su 4 830 hanno la coppia, 0 nel test fisso).
-6. **Niente stime di ms del Pi per reti diverse dal Mac**. Finché #001 non è online e fermo, tutto è NON VERIFICATO sul Pi.
+5. **Visione fusa**: -3,5% di ms misurato. Fase A1 (seg sulle feature della stereo congelata) SCARTATA: media 0,352 contro 0,364,
+   persona 0,379 contro 0,476 sul test vero. Prossima A2 (c1 intera + disparità, prova di qualità) coi fotogrammi 02/12 in scarico.
+   I giri 07/12 non danno coppie senza una calib allineata (dy 2,99 px): ad asmile-calib.
+6. **Giri mai visti**: 02/12 in scarico (pacco p00, poi p01); 145707 dopo (6,6 GB); 172042 non ha video.
+7. **Niente stime di ms del Pi per reti diverse dal Mac**. Finché #001 non è online e fermo, tutto è NON VERIFICATO sul Pi.

@@ -21,7 +21,7 @@ rm -f $L/*.onnx
 IU=~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx        # in uso v1.1 (crea_sorgente_v1_1.py)
 C=$V/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8
 cp $IU $L/00_IN_USO_c1_int8.onnx
-for v in q2 q2pv q2px q2pw q4; do cp ${C}_$v.onnx $L/10_c1_int8_$v.onnx; done
+for v in nhwc_rs q2px q2 q4; do cp ${C}_$v.onnx $L/10_c1_int8_$v.onnx; done
 cp ~/.asmile_seg_models/pi/runs/round4/int8_asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_esclusi_int8.onnx $L/40_c1_esclusi_int8.onnx
 cp ~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_fp32.onnx $L/41_c1_fp32.onnx
 for c in fpn_mobilenetv4_conv_small ddrnet23slim_r4_p24 fpn_efficientvit_b0 fpn_mobileone_s0; do cp $V/ms_candidati/${c}_int8.onnx $L/20_${c}_int8.onnx; cp $V/ms_candidati/${c}_fp32.onnx $L/21_${c}_fp32.onnx; done
