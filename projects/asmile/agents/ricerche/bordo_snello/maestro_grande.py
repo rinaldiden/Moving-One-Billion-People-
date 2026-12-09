@@ -19,6 +19,8 @@ import reti  # noqa: E402
 
 PI = os.path.expanduser("~/.asmile_seg_models/pi")
 IDX = os.path.join(PI, "bordi", "hr_lab", "indice.jsonl")
+IDX_ALL = os.path.join(PI, "bordo_snello", "maestro", "lab_allineate", "indice.jsonl")   # etichette_allineate.py (correzioni di Daniele)
+ALLINEATE = os.environ.get("ASMILE_MAESTRO_GREZZE") != "1"                                   # M1 (09/12) era con le grezze
 C1 = os.path.join(PI, "runs", "ddrnet23slim_r4_512x288_c1_guaina", "migliore.pt")
 OUT = os.path.join(PI, "bordo_snello", "maestro")
 CL = json.load(open(os.path.join(MP, "classi_pi.json")))["classi"]
@@ -53,8 +55,17 @@ class Maestro(nn.Module):
         return o4 + self.rif(torch.cat([o4, st], 1))
 
 
+def indice():
+    return [json.loads(l) for l in open(IDX_ALL if ALLINEATE else IDX)]
+
+
+def etichetta(r):
+    lab = cv2.imread(r["lab_allineata"] if ALLINEATE else r["lab"], -1)
+    return lab if lab.shape == (648, 1152) else cv2.resize(lab, (1152, 648), interpolation=cv2.INTER_NEAREST)
+
+
 def leggi(r):
-    hr = cv2.imread(r["hr"], 0); lab = cv2.imread(r["lab"], -1)
+    hr = cv2.imread(r["hr"], 0); lab = etichetta(r)
     g = cv2.resize(hr, (WI, HI), interpolation=cv2.INTER_AREA)
     y = cv2.resize(lab, (WI, HI), interpolation=cv2.INTER_NEAREST)
     return g, y
@@ -62,10 +73,10 @@ def leggi(r):
 
 @torch.no_grad()
 def prova(net, c1, dev, insieme):
-    rows = [json.loads(l) for l in open(IDX) if json.loads(l)["insieme"] == insieme]
+    rows = [r for r in indice() if r["insieme"] == insieme]
     I = {k: np.zeros(len(MACRO)) for k in ("maestro", "c1")}; U = {k: np.zeros(len(MACRO)) for k in ("maestro", "c1")}
     for r in rows:
-        g, _ = leggi(r); lab = cv2.imread(r["lab"], -1)
+        g, _ = leggi(r); lab = etichetta(r)
         gl = cv2.resize(lab, (512, 288), interpolation=cv2.INTER_NEAREST); v = gl != 255
         gm = torch.from_numpy(g.astype(np.float32))[None, None].to(dev)
         ym = F.interpolate(net(gm), size=(288, 512), mode="bilinear", align_corners=False).argmax(1)[0].cpu().numpy()
@@ -87,6 +98,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--tag", required=True); ap.add_argument("--n", type=int, default=1000)
     ap.add_argument("--passi", type=int, default=2000); ap.add_argument("--batch", type=int, default=4); ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--device", default="mps"); ap.add_argument("--solo-prova", action="store_true"); ap.add_argument("--seme", type=int, default=0)
+    ap.add_argument("--sovra", action="store_true", help="campiona di piu' i fotogrammi con classi rare (come C1_SOVRA di bordi_train)")
     a = ap.parse_args()
     occ = subprocess.run(["pgrep", "-f", "[b]ordi_train.py|[e]tichetta_|[a]llena_snella.py|[s]eg_teacher|[m]aestro_auto|[f]usa_A.py"], capture_output=True, text=True).stdout.split()
     if occ and a.device == "mps" and not a.solo_prova:
@@ -100,14 +112,21 @@ def main():
         if dev.type == "mps":
             import fcntl
             _lk = open(os.path.join(MP, "..", "..", "perception_pipeline", "coda_maestro", ".lock"), "w"); fcntl.flock(_lk, fcntl.LOCK_EX)
-        tr = [json.loads(l) for l in open(IDX) if json.loads(l)["insieme"] == "train"]
+        tr = [r for r in indice() if r["insieme"] == "train"]
         random.Random(1).shuffle(tr); tr = tr[:a.n]
+        pesi = [1.0] * len(tr)
+        if a.sovra:   # stessi pesi di C1_SOVRA (bordi_train.py): persona 3, bambino 3, passeggino 2, linea di stop 6, strisce 3, ...
+            RARE = {0: 3, 1: 3, 20: 2, 33: 6, 44: 3, 52: 1.5, 53: 2, 2: 2, 3: 1, 9: 2, 10: 2, 34: 2, 56: 2, 11: 3}
+            for k, r in enumerate(tr):
+                pres = set(np.unique(etichetta(r)[::4, ::4]).tolist())
+                pesi[k] = 1.0 + sum(w for c, w in RARE.items() if c in pres)
+            print(f"sovracampionamento: peso medio {np.mean(pesi):.2f}, max {max(pesi):.1f}", flush=True)
         par = [p for n, p in net.named_parameters() if not n.startswith("vit.")]
         opt = torch.optim.AdamW(par, lr=a.lr, weight_decay=1e-4)
         print(f"{a.tag}: train {len(tr)} fotogrammi SAM 3 1152, {sum(p.numel() for p in par) / 1e6:.2f} M parametri allenati, ViT congelato", flush=True)
         net.train(); net.vit.eval(); t0 = time.time(); tl = 0.0
         for it in range(a.passi):
-            bt = random.sample(tr, a.batch); G, Y = zip(*[leggi(r) for r in bt])
+            bt = random.choices(tr, weights=pesi, k=a.batch); G, Y = zip(*[leggi(r) for r in bt])
             g = torch.from_numpy(np.stack(G).astype(np.float32))[:, None].to(dev); y = torch.from_numpy(np.stack(Y).astype(np.int64)).to(dev)
             if random.random() < 0.5:
                 g = torch.flip(g, [3]); y = torch.flip(y, [2])
@@ -124,7 +143,8 @@ def main():
     else:
         net.load_state_dict(torch.load(os.path.join(od, "testa.pt"), map_location="cpu"), strict=False)
     net.eval()
-    res = dict(tag=a.tag, fisso=prova(net, c1, dev, "fisso"), vero=prova(net, c1, dev, "vero"))
+    res = dict(tag=a.tag, etichette="allineate alle correzioni di Daniele" if ALLINEATE else "SAM 3 grezze",
+               fisso=prova(net, c1, dev, "fisso"), vero=prova(net, c1, dev, "vero"))
     json.dump(res, open(os.path.join(od, "prova.json"), "w"), indent=1)
     print(json.dumps(res), flush=True)
 
