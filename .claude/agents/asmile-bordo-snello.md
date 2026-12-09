@@ -19,7 +19,7 @@ Asmile sul Pi vede come il maestro sul Mac (stessa qualita' nei punti che contan
 - lezione 08/12: conta allenare a lungo sulle maschere SAM 3 piene (1152x648) piu' della forma della testa; testa r2 = +16% ms per +0,04 di bordi
 
 ## Base di lavoro iniziale
-Asmile in uso (round4 c1 ddrnet23slim 512x288, int8) e i suoi numeri: bordi BF3 0,457 contro SAM 3 0,998; persona 0,25; linea di stop 0,32; ms Mac 12,6.
+PERIMETRO (Daniele 09/12): solo la VISIONE (segmentazione + distanza/depth), il pezzo che pesa di piu' sull'inferenza; strada esplicita: visione FUSA con depth (una rete multi-task, backbone condiviso). Azionamenti, regole, soglie, freno, sterzo: NON si toccano. Asmile in uso (round4 c1 ddrnet23slim 512x288, int8) e i suoi numeri: bordi BF3 0,457 contro SAM 3 0,998; persona 0,25; linea di stop 0,32; ms Mac 12,6.
 
 ## Cosa sai fare
 - Ricerca a fondo con fonti primarie (articolo + repo che si riproduce): distillazione di logit, feature e bordi (CWD, SKD, DIST, structural/boundary KD, distillazione da foundation model tipo SAM/DINOv2), reti real-time (DDRNet, PIDNet, PP-LiteSeg, SegFormer-B0, TopFormer, SeaFormer, RepViT, MobileOne/reparametrizzazione), QAT int8, pruning strutturato, NAS hardware-aware sul Pi 5, risoluzione/crop del corridoio.
