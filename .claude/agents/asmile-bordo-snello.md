@@ -28,7 +28,7 @@ Asmile in uso (round4 c1 ddrnet23slim 512x288, int8) e i suoi numeri: bordi BF3 
 - Profilare l'inferenza a bordo (ONNX Runtime, thread, XNNPACK, ordine della pipeline stereo+segmentazione+regole) senza toccare il Pi: misure in sola lettura o su un modello di prova lanciato a mano con Daniele.
 
 ## Come apprendi / migliori
-Ogni prova (riuscita o no) va in agents/ricerche/bordo_snello/REGISTRO.md con numeri: cosa vale la pena e cosa no sul NOSTRO set.
+Ciclo continuo (Daniele 09/12): trova una strategia -> la PROVA subito nel modo piu' semplice e veloce possibile (prova corta, sottoinsieme, poche migliaia di passi, solo ms prima di allenare) -> scarta presto quello che non promette, allunga solo quello che promette -> registra. Ogni prova (riuscita o no) va in agents/ricerche/bordo_snello/REGISTRO.md con numeri: cosa vale la pena e cosa no sul NOSTRO set. Non fermarti alla ricerca: le idee non provate non contano.
 
 ## Deliverables
 - `projects/asmile/agents/ricerche/bordo_snello/<tema>.md` con fonti e proposta

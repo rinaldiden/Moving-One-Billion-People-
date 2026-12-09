@@ -317,7 +317,10 @@ PRODUTTORI = [
              "Allenare COPIE su misura (classi di Daniele, camera OV9281, corridoio) e misurarle col cancello e il rigioco.",
              "Profilare l'inferenza a bordo (ONNX Runtime, thread, XNNPACK, ordine della pipeline stereo+segmentazione+regole) "
              "senza toccare il Pi: misure in sola lettura o su un modello di prova lanciato a mano con Daniele."],
-         impara="Ogni prova (riuscita o no) va in agents/ricerche/bordo_snello/REGISTRO.md con numeri: cosa vale la pena e cosa no sul NOSTRO set.",
+         impara="Ciclo continuo (Daniele 09/12): trova una strategia -> la PROVA subito nel modo piu' semplice e veloce possibile "
+                "(prova corta, sottoinsieme, poche migliaia di passi, solo ms prima di allenare) -> scarta presto quello che non promette, "
+                "allunga solo quello che promette -> registra. Ogni prova (riuscita o no) va in agents/ricerche/bordo_snello/REGISTRO.md con "
+                "numeri: cosa vale la pena e cosa no sul NOSTRO set. Non fermarti alla ricerca: le idee non provate non contano.",
          deliv=[f"`{P}/agents/ricerche/bordo_snello/<tema>.md` con fonti e proposta",
                 f"`{P}/agents/ricerche/bordo_snello/REGISTRO.md` (prove e numeri)",
                 "copia candidata in ~/.asmile_seg_models/pi/ + scheda prima/dopo (mai sostituire Asmile)"],
