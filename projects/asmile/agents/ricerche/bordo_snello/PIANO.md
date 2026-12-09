@@ -114,7 +114,9 @@ resta da misurare sul giro in ombra: il banco dà il limite inferiore, non il p9
    Va sul Pi solo dopo `banco_pi.sh` e PASSA di asmile-bordo-misura; il deploy lo fa asmile-deploy col via di Daniele.
 2. **I fari = passeggino/persona restano un caso per la prossima rete allenata** (test B obbligatorio per ogni copia nuova).
 3. **Studente da ImageNet**: 12 000 passi = macro 0,447, persona 0,203 < 0,22: non lo allungo da solo, va alla strada 3.
-4. **Strada 3**: M2 (tutto il train, etichette corrette) NON passa il criterio di poco: +0,044 sul fisso (serviva +0,05; crolla la
+4. **Strada 3, M3** (classi rare pesate): fisso 0,539 contro 0,462 (+0,077), persona 0,324/0,794, linea di stop 0,503, test B si',
+   test A NO (persona attaccata alle auto dietro: la regola X1 non parte). Non passa; in corso lo studente = c1 rifinita con i
+   fotogrammi etichettati da M3, col cancello completo per la v1.2. (Prima: M2 (tutto il train, etichette corrette) NON passa il criterio di poco: +0,044 sul fisso (serviva +0,05; crolla la
    linea di stop 0,396 -> 0,113), persona molto meglio (0,356 contro 0,228; vero 0,814 contro 0,586), test B si', test A no
    (persona vista, ma le auto dietro diventano lo stesso oggetto). Prossimo M3 col sovracampionamento delle classi rare.
    (Prima prova M1, PASSATA: maestro DINOv2-B congelato, 36 min su 1 000 fotogrammi, media 0,524 contro 0,422 di c1 sul

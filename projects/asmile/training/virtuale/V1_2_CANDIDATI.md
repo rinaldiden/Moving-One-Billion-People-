@@ -88,7 +88,8 @@ Sono dati e strumenti del Mac: migliorano gli allenamenti da cui nascerà la pro
 
 | cosa | dove è | criterio |
 |---|---|---|
-| **Maestro grande** DINOv2 → etichette per una rete piccola (il maestro resta sul Mac) | M2: test vero 0,517 contro 0,372 di c1, persona 0,81 contro 0,59; test fisso +0,044, linea di stop crollata. M3 coi pesi delle classi rare in corso | fisso ≥ c1 + 0,05, persona non peggiore, test A e test B passati |
+| **Maestro grande** DINOv2 → etichette per la rete (il maestro resta sul Mac) | M3 (classi rare pesate): test fisso 0,539 contro 0,462 di c1 (+0,077), test vero 0,516 contro 0,372, persona 0,32/0,79 contro 0,23/0,59, linea di stop 0,50 contro 0,40, test B sì; **test A no** (la persona a 8,4 m viene unita alle auto dietro e X1 non scatta: 173452 01:23.4 persa). Non passa da solo | fisso ≥ c1 + 0,05 (sì), persona non peggiore (sì), test A (NO) e B (sì) |
+| **c1 rifinita coi fotogrammi del maestro** (stessa rete di Asmile, stessi ms; poi nhwc_rs + int8) | in allenamento (10/12 notte): SAM 3 + correzioni di Daniele + 3 687 fotogrammi etichettati da M3, 10 000 passi | cancello e test fisso/vero meglio di c1, persona e linea di stop non peggiori, test A e B, 0 frenate perse nel rigioco |
 | **Rete piccola** allenata dal maestro | aspetta il maestro | vede come c1 o meglio, **meno ms sul Pi**, stesse frenate nel rigioco |
 | **Visione fusa A2** (c1 + distanza come ingresso) | aspetta il pacco TeraBox del 02/12 | solo qualità: persona e linea di stop migliori senza perdere ms |
 
