@@ -46,6 +46,7 @@ def main():
 
     global ERPM_PER_DEG_S, SIGN_SU
     cal = calib()                            # rifiuto se calib/epoca incompleta, verso o rapporto non dichiarati
+    SC.esci_se_non_piantone(cal, __file__)           # 09/12: soglie in count/gradi 360/16384 scritte qui
     ERPM_PER_DEG_S = SC.erpm_per_deg_s(cal); SIGN_SU = SC.segno_su(cal)
     c, lo, hi, hard_lo, hard_hi = limiti(cal)
     if args.verso: target = target_lato(args.verso, cal, lo, hi)

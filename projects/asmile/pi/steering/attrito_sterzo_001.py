@@ -25,6 +25,7 @@ def main():
     a = ap.parse_args()
     if not 0 < a.imax <= 12: sys.exit("--imax in (0, 12]")
     cal = calib(); c, lo, hi, hard_lo, hard_hi = limiti(cal)
+    SC.esci_se_non_piantone(cal, __file__)           # 09/12: soglie in count/gradi 360/16384 scritte qui
     su = 1 if cal["encoder_pos_increases_to"].upper().startswith("SX") else -1     # +1 = l'encoder sale verso SX
     d = su if a.verso == "sx" else -su                                             # verso in count
     segno = SC.segno_su(cal) * d                                                   # segno della corrente

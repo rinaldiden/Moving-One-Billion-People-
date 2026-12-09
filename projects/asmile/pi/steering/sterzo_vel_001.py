@@ -85,6 +85,7 @@ def main(argv=None):
         cal = SC.calib_bordo("asmile-001", path=CAL, epoche_path=EPOCHE)
     except SC.CalibSterzoErrore as e:
         sys.exit(f"calib sterzo: {e}")
+    SC.esci_se_non_piantone(cal, __file__)           # 09/12: DEG = 360/16384 e soglie in count scritte qui
     c = cal["encoder_center_raw"]
     sw = SC.limiti_raw(cal, 200); fc = SC.limiti_raw(cal, 60)    # 200 count dal finecorsa = limite software, 60 = mai oltre
     lo, hi = sw["lo"], sw["hi"]

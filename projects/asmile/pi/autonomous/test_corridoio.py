@@ -107,7 +107,8 @@ class EpocheSterzo(unittest.TestCase):
     def test_file_del_pi_e_ultima_epoca(self):
         lim = json.load(open(os.path.join(ROOT, "fleet", "001", "data", "steering_limits_asmile-001.json")))
         c = Corridoio("asmile-001", calib=lim); self.assertEqual(c.verso, -1.0)
-        self.assertEqual(self.SC.epoca(None)["centro"], lim["encoder_center_raw"])
+        misurate = [e for e in self.SC.epoche()["epoche"] if e["centro"] is not None]     # 09/12: l'ultima puo' essere da segnare
+        self.assertEqual(misurate[-1]["centro"], lim["encoder_center_raw"])
     def test_verso_mancante(self):
         with self.assertRaises(ValueError): Corridoio("asmile-001", calib=dict(self.n, encoder_pos_increases_to=""))
 

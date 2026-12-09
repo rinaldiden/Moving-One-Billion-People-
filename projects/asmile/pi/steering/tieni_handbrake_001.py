@@ -8,7 +8,8 @@ IMAX = float(sys.argv[1]); DUR = float(sys.argv[2]); ATTESA = float(sys.argv[3])
 # 07/12: finecorsa dall'epoca (erano 4304/8884 del 09/11, scritti qui): rifiuto se calib/epoca incompleta o verso non dichiarato.
 # DA RIVEDERE CON DANIELE: IMAX era pensato con 1:5; con 1:18,75 la coppia al manubrio e' ~x3,75.
 try:
-    _L = SC.limiti_raw(SC.calib_bordo("asmile-001"), 60)
+    _C = SC.calib_bordo("asmile-001"); SC.esci_se_non_piantone(_C, __file__)   # 09/12: dev in 360/16384 scritto qui
+    _L = SC.limiti_raw(_C, 60)
 except SC.CalibSterzoErrore as _e:
     sys.exit(f"calib sterzo: {_e}")
 ENC = "/tmp/encoder_steer"; HARD = (_L["lo"], _L["hi"])

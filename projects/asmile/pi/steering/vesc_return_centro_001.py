@@ -130,6 +130,14 @@ def main(argv=None):
     n = unit()
     cal = carica_calib(n)
     c = cal["encoder_center_raw"]
+    rer = SC.rapporto_encoder(cal)
+    if rer != 1.0:
+        # 09/12: encoder sull'uscita della 1:5 (x2,25): il margine in count resta lo stesso ANGOLO di manubrio di prima, e la
+        # posizione all'avvio deve essere confermata (sterzo_posizione, daemon SPI). Le altre soglie in count restano piu' strette.
+        a.margine = int(round(a.margine * rer))
+        import sterzo_posizione as SP
+        ok_p, why_p = SP.via_libera(cal)
+        if not ok_p: sys.exit(f"posizione sterzo: {why_p}")
     L = SC.limiti_raw(cal); lo, hi = L["lo"], L["hi"]          # finecorsa srotolati attorno al centro; err() gestisce il wrap
     ok_u, why = uart_libera(UART)
     if not ok_u: sys.exit(f"UART VESC non libera ({why}): fermare power_steering/speed_limiter e ripetere")
