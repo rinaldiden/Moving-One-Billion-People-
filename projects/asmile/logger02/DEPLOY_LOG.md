@@ -94,3 +94,9 @@
 | 2026-12-09 07:26 | logger03 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
 | 2026-12-09 07:29 | logger03 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
 | 2026-12-09 07:33 | logger03 A | nota | hw3-jc-20261209 (P4 v1.3) | C6 2.3.2→2.13.1 con /c6_ota, SD formattata; B da fare (porta USB non apribile) |
+| 2026-12-09 07:40 | logger03 B | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
+| 2026-12-09 11:05 | logger03 B | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
+| 2026-12-09 11:15 | logger03 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
+| 2026-12-09 11:16 | logger03 A | riflash (cavo) | hw3-jc-20261209 (fw 396aabea) | stesso set della B: fix B in DHCP |
+| 2026-12-09 11:44 | logger03 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
+| 2026-12-09 11:45 | logger03 B | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |

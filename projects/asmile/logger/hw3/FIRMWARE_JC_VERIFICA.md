@@ -55,3 +55,9 @@ Flash di un logger JC nuovo: `JC=1 bash logger02/flasha_nuovo.sh` (o `PORTA_A=�
 - Aperto: le due schede si agganciano a un AP "EOLO_378899" che dà un'altra sottorete (non la LAN del Mac): A col suo IP fisso
   resta senza DNS, la B non è raggiungibile. Formattazione SD B e C6 2.13.1 della B in attesa di rete.
 - A: col C6 2.13.1 il BLE non risponde (NimBLE HCI timeout ogni 2 s, "ruota: stack BLE resettato"): da guardare prima del giro.
+- Bluetooth della A: non era il C6 2.13.1. Quando la rete resta giù (IP sì, DNS no: le due reti EOLO con lo stesso nome)
+  la A fa ripartire il C6, e dopo la ripartenza il controller BT del C6 restava spento → NimBLE "controller unresponsive" per sempre.
+  Corretto (fw e8d13f92, vale anche per logger02): dopo il reset del C6 la A lo riaccende. Provato con /rete_prova wifi_off:
+  1 solo timeout, poi NimBLE si risincronizza. Set HW3_JC_20261209 ricongelato, A e B riflashate, verify_flash OK su tutte e due.
+- B: dorme 3 s dopo l'avvio finché la A non tiene alto WAKE (pin 15): SD e C6 della B si fanno dopo i fili A↔B, passando da /b/ sulla A.
+- Senza IMU la A non sente il moto e va a dormire: per tenerla sveglia `curl -X POST "http://<A>/calib?min=60"`.
