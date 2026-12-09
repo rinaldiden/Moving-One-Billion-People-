@@ -206,6 +206,16 @@ Casi per Daniele (clip +-6 s con la catena disegnata, training/virtuale/clip_cas
 Nota su 105: a 07:21.4 nessuna versione (v1.1, v1.1c, v1.1e, v1.2) vede una linea di STOP; la v1.2 frena per X1 dalle 07:21.6 (riflessi
 presi per strisce). La domanda chiede a Daniele se li' c'e' una linea di stop.
 
+### 10/12 notte — secondo VETO di asmile-regressione (5a562721)
+
+Il critico conferma i numeri (32/74/6, v11c identica, X1 vede di nuovo oltre 10 m) e da' VETO per: prese 32 < 33 (31 giuste, 104 e'
+per il motivo sbagliato); 3 frenate perse senza decisione di Daniele (casi 101-103 senza risposta); conferma in 2 fotogrammi debole
+(105 e 106 tornano). Suggerimento provato: "persona sovrapposta alle strisce" (quota di pixel 'strisce' attorno ai piedi della persona,
+288x512). NON funziona con la c1: anche le persone vere sulle strisce (165941 02:43.3, il caso #6 da cui nasce X1, giro non usato per
+tarare) hanno quota 0-0,13 (le persone coprono le strisce e la c1 non le dipinge vicino ai piedi), come le false (0-0,08). Non tenuto.
+Fermo qui: per chiudere il gate servono le risposte di Daniele ai casi 101-106 (pagina 8765) e una visione che veda meglio strisce e
+linea di stop (il maestro M3 / lo studente).
+
 ## Proposte annotate, NON attive
 
 - "Nel cassetto" (Daniele 08/12): preferire le frenate a ruote dritte (niente camere laterali/posteriori). Decide Daniele dopo la
