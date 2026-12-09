@@ -29,11 +29,11 @@
    "dopo": {
     "frenate_daniele": 8,
     "prese": 4,
-    "episodi_in_moto": 20,
-    "emergenze": 1,
-    "in_piu": 11,
-    "in_piu_al_minuto": 2.65,
-    "secondi_frena": 15.6
+    "episodi_in_moto": 18,
+    "emergenze": 0,
+    "in_piu": 9,
+    "in_piu_al_minuto": 2.17,
+    "secondi_frena": 15.2
    },
    "frenate_vere_perse_rispetto_a_prima": [
     {
@@ -159,20 +159,6 @@
      "categoria": "B3"
     },
     {
-     "video": "06:58.3",
-     "t": 3318.11,
-     "durata_s": 0.0,
-     "motivo": "X1 persona 0.8 m sulle strisce (2.5 m): precedenza, rallenta",
-     "categoria": "X1"
-    },
-    {
-     "video": "07:17.7",
-     "t": 3337.51,
-     "durata_s": 0.0,
-     "motivo": "X1 animale 4.2 m sulle strisce (2.8 m): precedenza, fermi prima delle strisce",
-     "categoria": "X1"
-    },
-    {
      "video": "07:18.5",
      "t": 3338.31,
      "durata_s": 1.4,
@@ -226,15 +212,14 @@
     "classe_cambi_tenuti": 159
    },
    "regole_us": {
-    "mediana": 12.7,
-    "p99": 42.9,
-    "max": 66.2
+    "mediana": 25.0,
+    "p99": 77.4,
+    "max": 109.5
    },
    "regole_per_frenata": {
     "B3": 3,
     "L1": 1,
     "P1": 1,
-    "X1": 2,
     "O1": 3,
     "C1": 1
    },
@@ -538,11 +523,11 @@
    "dopo": {
     "frenate_daniele": 11,
     "prese": 5,
-    "episodi_in_moto": 31,
+    "episodi_in_moto": 32,
     "emergenze": 0,
     "in_piu": 23,
     "in_piu_al_minuto": 6.0,
-    "secondi_frena": 30.4
+    "secondi_frena": 28.2
    },
    "frenate_vere_perse_rispetto_a_prima": [
     {
@@ -685,9 +670,16 @@
     {
      "video": "07:21.6",
      "t": 5070.28,
-     "durata_s": 4.2,
+     "durata_s": 0.0,
      "motivo": "X1 persona 6.7 m sulle strisce (5.0 m): precedenza, fermi prima delle strisce",
      "categoria": "X1"
+    },
+    {
+     "video": "07:22.2",
+     "t": 5070.88,
+     "durata_s": 3.6,
+     "motivo": "V1 varco 0.98 m < 1,10 a 7.2 m",
+     "categoria": "V1"
     },
     {
      "video": "07:26.4",
@@ -763,8 +755,8 @@
      "video": "09:00.4",
      "t": 5169.08,
      "durata_s": 1.4,
-     "motivo": "X1 persona 12.2 m sulle strisce (10.2 m): precedenza, fermi prima delle strisce",
-     "categoria": "X1"
+     "motivo": "P1 persona 12.2 m davanti: sorpassa a sx (strada) sposta 1.33 m",
+     "categoria": "P1"
     },
     {
      "video": "09:05.2",
@@ -800,13 +792,6 @@
      "durata_s": 0.4,
      "motivo": "C1 curva raggio 4.0 m: max 8 km/h",
      "categoria": "C1"
-    },
-    {
-     "video": "09:46.0",
-     "t": 5214.68,
-     "durata_s": 0.0,
-     "motivo": "X1 persona 11.3 m sulle strisce (9.2 m): precedenza, fermi prima delle strisce",
-     "categoria": "X1"
     }
    ],
    "conteggi": {
@@ -845,16 +830,16 @@
     "classe_cambi_tenuti": 253
    },
    "regole_us": {
-    "mediana": 12.1,
-    "p99": 58.2,
-    "max": 95.0
+    "mediana": 20.7,
+    "p99": 80.9,
+    "max": 133.6
    },
    "regole_per_frenata": {
     "B3": 3,
     "L1": 1,
-    "V1": 1,
-    "P1": 2,
-    "X1": 4,
+    "V1": 2,
+    "P1": 3,
+    "X1": 2,
     "O1": 3,
     "V2": 2,
     "P5": 3,
@@ -886,9 +871,9 @@
    },
    "dopo": {
     "frenate_daniele": 12,
-    "prese": 6,
-    "episodi_in_moto": 26,
-    "emergenze": 2,
+    "prese": 7,
+    "episodi_in_moto": 27,
+    "emergenze": 1,
     "in_piu": 12,
     "in_piu_al_minuto": 2.22,
     "secondi_frena": 19.6
@@ -913,11 +898,6 @@
      "video": "04:46.8",
      "v0_kmh": 9.32,
      "causa": "persona_bici"
-    },
-    {
-     "video": "05:01.7",
-     "v0_kmh": 10.1,
-     "causa": "veicolo"
     }
    ],
    "frenate_daniele": [
@@ -967,7 +947,7 @@
      "causa": "veicolo",
      "prima": "SI",
      "dopo": "SI",
-     "dopo_regola": "frena_dolce [X1] bici 4.4 m sulle strisce (3.3 m): precedenza, fermi prima de"
+     "dopo_regola": "rallenta [P5] bici 4.0 m a lato a 0.29 m dal corridoio + sterzo dx 0.00 m "
     },
     {
      "video": "03:17.3",
@@ -998,8 +978,8 @@
      "v0_kmh": 10.1,
      "causa": "veicolo",
      "prima": "SI",
-     "dopo": "NO",
-     "dopo_regola": ""
+     "dopo": "SI",
+     "dopo_regola": "frena_dolce [P2] bici 12.5 m mista con veicolo (41%) al centro: frena come pe"
     },
     {
      "video": "05:14.1",
@@ -1057,7 +1037,7 @@
     {
      "video": "02:12.6",
      "t": 6042.81,
-     "durata_s": 0.2,
+     "durata_s": 0.0,
      "motivo": "V1 varco 0.67 m < 1,10 a 2.8 m + sterzo dx 0.26 m (S8)",
      "categoria": "V1"
     },
@@ -1065,7 +1045,7 @@
      "video": "02:14.0",
      "t": 6044.21,
      "durata_s": 0.2,
-     "motivo": "O1 veicolo 3.9 m al centro: decel 0.93",
+     "motivo": "O1 veicolo 3.9 m al centro: decel 1.60",
      "categoria": "O1"
     },
     {
@@ -1142,9 +1122,9 @@
     "classe_cambi_tenuti": 289
    },
    "regole_us": {
-    "mediana": 14.0,
-    "p99": 53.1,
-    "max": 111.4
+    "mediana": 25.9,
+    "p99": 82.3,
+    "max": 136.1
    },
    "regole_per_frenata": {
     "B3": 1,
@@ -1181,9 +1161,9 @@
     "prese": 6,
     "episodi_in_moto": 34,
     "emergenze": 1,
-    "in_piu": 26,
-    "in_piu_al_minuto": 6.1,
-    "secondi_frena": 45.0
+    "in_piu": 27,
+    "in_piu_al_minuto": 6.33,
+    "secondi_frena": 40.8
    },
    "frenate_vere_perse_rispetto_a_prima": [
     {
@@ -1337,6 +1317,20 @@
      "categoria": "B4"
     },
     {
+     "video": "05:59.4",
+     "t": 3700.12,
+     "durata_s": 0.0,
+     "motivo": "V1 varco 0.57 m < 1,10 a 3.7 m",
+     "categoria": "V1"
+    },
+    {
+     "video": "06:00.2",
+     "t": 3700.92,
+     "durata_s": 11.8,
+     "motivo": "P1 persona 3.5 m nel corridoio: decel 1.60",
+     "categoria": "P1"
+    },
+    {
      "video": "06:13.4",
      "t": 3714.12,
      "durata_s": 0.0,
@@ -1365,18 +1359,11 @@
      "categoria": "O1"
     },
     {
-     "video": "06:34.0",
-     "t": 3734.72,
-     "durata_s": 0.0,
-     "motivo": "X1 persona 5.7 m sulle strisce (7.5 m): precedenza, rallenta",
-     "categoria": "X1"
-    },
-    {
-     "video": "06:35.2",
-     "t": 3735.92,
-     "durata_s": 3.4,
-     "motivo": "X1 persona 9.4 m sulle strisce (5.0 m): precedenza, fermi prima delle strisce",
-     "categoria": "X1"
+     "video": "06:36.8",
+     "t": 3737.52,
+     "durata_s": 1.8,
+     "motivo": "B4 persona 8.8 m al centro, passaggio a sx: sposta 0.66 m",
+     "categoria": "B4"
     },
     {
      "video": "06:43.6",
@@ -1414,10 +1401,10 @@
      "categoria": "V2"
     },
     {
-     "video": "07:12.2",
-     "t": 3772.92,
-     "durata_s": 2.8,
-     "motivo": "X1 persona 5.0 m sulle strisce (2.8 m): precedenza, rallenta",
+     "video": "07:13.2",
+     "t": 3773.92,
+     "durata_s": 1.8,
+     "motivo": "X1 persona 4.4 m sulle strisce (2.8 m): precedenza, fermi prima delle strisce",
      "categoria": "X1"
     },
     {
@@ -1499,22 +1486,22 @@
     "classe_cambi_tenuti": 289
    },
    "regole_us": {
-    "mediana": 12.3,
-    "p99": 52.6,
-    "max": 94.5
+    "mediana": 23.6,
+    "p99": 82.2,
+    "max": 147.0
    },
    "regole_per_frenata": {
     "B3": 1,
-    "V1": 1,
-    "P1": 3,
+    "V1": 2,
+    "P1": 4,
     "P2": 1,
     "C7": 1,
-    "X1": 3,
+    "X1": 1,
     "C6": 1,
     "O1": 4,
     "V2": 2,
     "P5": 1,
-    "B4": 8
+    "B4": 9
    },
    "correzioni": []
   },
@@ -1817,9 +1804,9 @@
     "classe_cambi_tenuti": 285
    },
    "regole_us": {
-    "mediana": 17.5,
-    "p99": 125.0,
-    "max": 167.6
+    "mediana": 31.5,
+    "p99": 163.7,
+    "max": 262.1
    },
    "regole_per_frenata": {
     "B3": 2,
@@ -1849,13 +1836,13 @@
   },
   "dopo": {
    "frenate_daniele": 60,
-   "prese": 31,
+   "prese": 32,
    "episodi_in_moto": 126,
-   "emergenze": 8,
-   "in_piu": 76,
+   "emergenze": 6,
+   "in_piu": 75,
    "minuti_in_moto": 27.8,
-   "in_piu_al_minuto": 2.73
+   "in_piu_al_minuto": 2.7
   }
  },
- "minuti_mac": 1.3
+ "minuti_mac": 1.7
 }

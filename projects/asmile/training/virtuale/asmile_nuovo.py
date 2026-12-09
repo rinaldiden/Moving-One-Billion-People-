@@ -131,6 +131,10 @@ class OggettiRicchi:
                         if len([k for k in mob_k if cnt[k]]) > 1:
                             self.n_fusi += 1
                         out.append(self._blob(mk, kk, zona, Z, X, h, cor, strut, suolo, fine, tutto.get(g)))
+                        # 10/12 (v1.2 corretta, 173452 05:01.7): quota di celle 'veicolo' della macchia mobile. Una macchia che il voto
+                        # chiama persona/bici ma che e' in maggioranza veicolo (fari di un'auto di notte: passeggino/moto sui fari, auto
+                        # intorno) la usano le regole come MISTA (regole_asmile.MISTO_VEICOLO): vale anche la frenata del veicolo
+                        out[-1]["q_veicolo"] = round(cnt[kveic] / nt, 2) if nt else 0.0
         out.sort(key=lambda b: b["d"])
         return out
 
@@ -485,7 +489,7 @@ def strisce_davanti(R, classi, xcor, lat=1.5, min_px=30):
             zs.append(zr[r]); n += k
     if n < min_px or len(zs) < 3:
         return None
-    return dict(d=round(float(min(zs)) - MUSO, 2), d_lontano=round(float(max(zs)) - MUSO, 2))
+    return dict(d=round(float(min(zs)) - MUSO, 2), d_lontano=round(float(max(zs)) - MUSO, 2), px=int(n), righe=len(zs))
 
 
 def fondo(R, classi, xcor):
@@ -671,7 +675,8 @@ class CatenaV1:
                   c6_n={i: sum(1 for x in tt if t - x <= RA.P["C6_RICORDA_S"]) for i, tt in self.c6_t.items()},
                   k_recente=max(kk for _, kk in self.kst), a_mis=max(-acc_mis, 0.0), frena_per=self.frena_per, frenando=self.frenando,
                   ferma=bool(ferma), strada=strada_lati(self.R, classi, xc), lontani=vl, v3_prima=self.v3_prima,
-                  strisce=self.strisce_mem(t, v, strisce_davanti(self.R, classi, xc)), cieca=self.zona_cieca(t, classi, Z, xc))
+                  strisce=self.strisce_mem(t, v, strisce_davanti(self.R, classi, xc)), cieca=self.zona_cieca(t, classi, Z, xc),
+                  tenuti_prima=getattr(self, "tenuti_prima", set()))
         # varco e margini dagli oggetti TENUTI (filtri F*) e non a terra
         ten = [b for b in ogg if RA.filtra(b, st)[0]]
         sx, dx, dsx, ddx, csx, cdx = -2.0, 2.0, None, None, None, None
@@ -701,6 +706,7 @@ class CatenaV1:
         st["varco"] = W; st["margini"] = (msx, mdx)
         t0c = time.perf_counter(); dec = RA.decidi(st); self.us.append((time.perf_counter() - t0c) * 1e6)
         self.frenando = dec["azione"] in FRENA
+        self.tenuti_prima = {b["id"] for b in bl if RA.filtra(b, st)[0]}       # 10/12: per E1 (tenuto anche al fotogramma prima)
         self.v3_prima = dec.get("v3_ids", set())
         self.frena_per = {dec['oid']} if dec['regola'] in ('P1', 'P2') else set()     # isteresi: si continua a frenare per lo stesso oggetto finche' e' dentro
         # conteggi per il punto C
@@ -792,7 +798,7 @@ class CatenaV1:
         if m["d_lontano"] < -1.0:
             self._strisce = None
             return None
-        return dict(d=round(m["d"], 2), d_lontano=round(m["d_lontano"], 2), memoria=True)
+        return dict(d=round(m["d"], 2), d_lontano=round(m["d_lontano"], 2), memoria=True, px=m.get("px", 0))
 
     def chiudi(self):
         self.conta["salti"] = self.T.salti; self.conta["linee_scartate"] = self.conta_linee

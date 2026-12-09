@@ -133,6 +133,59 @@ Cosa resta: la copia che vede la linea senza perdere l'auto lontana e lo stop de
 di linee di stop vere nel train); E1 sul muro davanti prima della curva (non toccato: e' geometria, non classe); scaricare i .h264 di
 165941/171444 e rifare il rigioco dal grezzo.
 
+## 10/12 — v1.2 corretta (v12c): veicolo coi fari ripreso, X1 ristretta, emergenza confermata
+
+Criterio scritto prima (coordinatore 09/12 notte): sui 5 giri prese >= 33, in piu' <= 76, emergenze <= 8, correzioni 114254 >= 21/22,
+ASMILE_REGOLE=v11c identica alla v1.1c. Rigioco `asmile_nuovo.py --tag v1_2` (nice, CPU), stessa catena ricca c1.
+
+| | v1.1 | v1.2 del 09/12 sera | v1.2 corretta |
+|---|---|---|---|
+| prese (su 60, ufficiali: v > 1 m/s) | 33 | 31 | **32** (criterio >= 33 NON raggiunto) |
+| frenate in piu' | 89 | 76 | **75** |
+| emergenze | 9 | 8 | **6** |
+| correzioni 114254 | 21/22 | 21/22 | 21/22 |
+
+1. **173452 05:01.7 (veicolo) ripresa.** Causa esatta: auto coi fari che arriva di notte nella via stretta. La rete dipinge i fari
+   passeggino/moto e l'auto intorno veicolo; il voto della macchia mobile (correzione 3, vulnerabili >= 30% -> tutto persona/bici) la
+   chiama "bici 12,5 m" (41% veicolo, larga 1,73 m); da persona/bici P1 la tiene solo d'occhio (frena a 1,6 m/s2). La v1.1 frenava per
+   caso su una "persona 8,7 m" falsa (il pezzo dei fari, quella che il test B vieta). Correzione (regole_asmile MISTO_*): macchia
+   persona/bici con >= 30% di celle veicolo, larga >= 1,0 m, ad almeno 5 m, al centro -> resta persona/bici e vale ANCHE la frenata del
+   veicolo (P2, fermi a 3 m). Presa a 05:01.2 (-0,5 s), nessun'altra frenata cambiata, test B passato (nessuna 'persona' a 9-11 m).
+   Con le reti nuove (snM2, snM3) la stessa frenata la prende O1 "veicolo 11 m": la rete che vede l'auto la risolve da sola.
+2. **X1: le 9 frenate in piu' guardate sui fotogrammi** (catena disegnata, +-3 s): 8 false, 1 dubbia.
+   114254 06:58.3 persona ferma accanto da 11 s, strisce solo in memoria; 114254 07:17.7 'animale' = fioriera, la "striscia" e' una linea
+   di stop; 171330 07:21.6 di notte, riflessi presi per strisce, persone che camminano; 171330 09:00.4 persona vera nel corridoio a 12 m
+   che esce a sinistra, Daniele non frena (dubbia), strisce 60 px; 171330 09:41.4 'bici' = pezzo di auto parcheggiata, strisce vere a
+   lato; 171330 09:46.0 persona che cammina nel nostro verso, "strisce" = pozzanghera (35 px); 151327 06:34.0 persone ferme a lato,
+   nessuna striscia (151 px); 151327 06:35.2 persona sul marciapiede che viene contro; 151327 07:12.2 due persone che camminano nel
+   nostro verso SULLE strisce (noi le percorriamo per lungo).
+   Ristretta (regole_asmile X1_VX, X1_PX): solo persona/bici; strisce viste con >= 200 px (le vere 265-2800, le false 35-180); una
+   traccia matura vale solo se attraversa (>= 0,20 m/s di lato tolti 2 sigma, o entra come C6). X1 in piu': 9 -> 3 (restano 171330
+   07:21.6, 171330 09:41.4, 151327 07:13.2). Le 2 prese nuove restano, ma: **173452 01:23.4 e' presa per il motivo sbagliato** (la
+   'persona 8,4 m' e' un pezzo dell'auto parcheggiata a sinistra, classe fine 'auto'; le persone vere sono a 13-15 m OLTRE le strisce,
+   P1 le guarda e non frena a 13 m); **155957 27:26.0** e' a 2,9 km/h: non conta nel numero ufficiale (sotto 1 m/s).
+3. **Emergenza solo su oggetto tenuto anche al fotogramma prima** (E1). Togliere la X1 falsa a 151327 08:39.0 scopriva un'emergenza falsa
+   a 08:39.2 (curva stretta a sinistra, fianco del furgone parcheggiato a 2,8 m; 0,2 s prima F4 lo dava per stereo finto). Ora l'oggetto
+   deve essere tenuto due fotogrammi di fila per l'emergenza; nel primo frena dolce (O1/P2 fino a 1,6 m/s2). Tolte anche 114254 08:09.5
+   ('veicolo 1,4 m' largo 0,34 m, nato dal filtro F3) e 173452 05:03.8 ('bici 0,6 m' larga 0,09 m: frammento; c'e' comunque la frenata
+   dolce V1). Emergenze 8 -> 6.
+
+Le 3 frenate vere perse rispetto alla v1.1, controllate: 151327 08:42.1 (la v1.1 la prendeva con uno STOP falso, cartello letto come
+STOP); 171330 07:57.9 (la v1.1 frenava per una persona a 13,4 m fuori corridoio, regola di Daniele: oltre 10 m solo il corridoio; lo
+stop vero, linea a terra, la c1 non lo vede: solo un cartello a 11 m per un fotogramma); 171330 09:20.6 (verificato: P5 "persona a
+lato a 0,13 m" parte a 2,018 s prima, 18 ms fuori dalla finestra; poi la persona cammina a 0,3-0,5 m dal corridoio, oltre P5_GAP 0,30 di
+Daniele; la v1.1 la prendeva con P6 grazie a una velocita' del pedone sovrastimata, 4 m/s contro 1,6-2,1).
+
+Giri del 07/12 (confronto_v11.py --tag v12, catena dai grezzi): 165941 4/11/0 e 171444 4/13/0, uguali a prima.
+Controlli: ASMILE_REGOLE=v11c rifa' la v1.1c (totali e serie identici sui 5 giri), ASMILE_REGOLE=v11e rifa' la v1.2 del 09/12 sera
+(identica); banco ombra 5 giri 0 errori, comanda sempre False; test A/B (test_persona_strisce.py) con c1: passa. Con snM2/snM3 il
+test A non passa: il test A cerca una 'persona' a 7,5-9,5 m che con c1 e' il pezzo d'auto (vedi sopra): il test va riscritto sulle
+persone vere a 13-15 m.
+
+Provata e NON tenuta: "una persona non si scioglie mai in un oggetto veicolo" (macchia mobile con < 30% di celle persona divisa in
+persona + veicolo): con c1 3 frenate in piu' nuove a 173452 (P4/P5 su pezzi divisi) e non aiuta il test A (le persone vere a 01:22.8
+sono oltre i 15 m della portata degli oggetti, non fuse).
+
 ## Proposte annotate, NON attive
 
 - "Nel cassetto" (Daniele 08/12): preferire le frenate a ruote dritte (niente camere laterali/posteriori). Decide Daniele dopo la
