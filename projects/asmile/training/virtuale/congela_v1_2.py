@@ -77,7 +77,7 @@ def main():
         ("session_20261203_171330", "07:13.0"): "V2 varco 2,49 m a 5,6 m a 14 km/h (correzioni v1.1c: fascia vicina allargata)",
         ("session_20261203_171330", "07:57.9"): "la v1.1 frenava per C6 su una persona a 13,4 m fuori corridoio; regola di Daniele #2 (08/12): "
                                                 "oltre 10 m conta solo il corridoio. Daniele frenava per uno stop: la v1.2 non vede il motivo vero",
-        ("session_20261203_171330", "09:20.6"): "la v1.2 rallenta (P5 persona 7,8 m a 0,13 m dal corridoio) esattamente 2,0 s prima: sul filo della "
+        ("session_20261203_171330", "09:20.6"): "la v1.2 rallenta (P5 persona 7,8 m a 0,13 m dal corridoio) 2,018 s prima: 18 ms fuori dalla "
                                                 "finestra di 2 s; poi solo allerta A2/C7. Con la v1.1 P6 (persona 8,7 m che viene contro a 2,1 m/s): "
                                                 "la velocita' laterale cambia con l'identita' unica persona/bici (correzione 3 v1.1c)",
         ("session_20261203_173452", "01:23.4"): "X1 'persona 8,4 m sulle strisce': ATTENZIONE presa per il motivo sbagliato (10/12, fotogramma "
