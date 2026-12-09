@@ -481,15 +481,25 @@ def strisce_davanti(R, classi, xcor, lat=1.5, min_px=30):
     u = o.x0 + (np.arange(c2.shape[1]) * 2 + 1) / o.sc
     m = c2 == R.id["strisce"]
     rr = np.nonzero(m.any(1) & np.isfinite(zr) & (zr <= 20.0))[0]
-    zs, n = [], 0
+    zs, n, area, bande = [], 0, 0.0, 0
+    # 10/12 (critico asmile-regressione): AREA sul piano strada (m2), che non dipende dalla distanza come i pixel (~1/d2): ogni pixel
+    # della maschera 144x256 copre di lato zr * (2 / sc) / f m e lungo la via la distanza fra le sue righe vicine (dz del piano strada)
+    dz = np.abs(np.gradient(np.where(np.isfinite(zr), zr, np.nan)))
     for r in rr:
         X = (u - o.cx) * zr[r] / o.f; xp = float(np.interp(np.clip(zr[r], ZG[0], ZG[-1]), ZG, xcor))
-        k = int((m[r] & (np.abs(X - xp) <= HW + lat)).sum())
+        mr_ = m[r] & (np.abs(X - xp) <= HW + lat)
+        k = int(mr_.sum())
         if k >= 3:
             zs.append(zr[r]); n += k
+            d_ = np.diff(np.concatenate([[0], mr_.astype(np.int8), [0]]))
+            if int(((np.nonzero(d_ == -1)[0] - np.nonzero(d_ == 1)[0]) >= 2).sum()) >= 2:
+                bande += 1
+            if np.isfinite(dz[r]):
+                area += k * (zr[r] * 2.0 / o.sc / o.f) * float(dz[r])
     if n < min_px or len(zs) < 3:
         return None
-    return dict(d=round(float(min(zs)) - MUSO, 2), d_lontano=round(float(max(zs)) - MUSO, 2), px=int(n), righe=len(zs))
+    return dict(d=round(float(min(zs)) - MUSO, 2), d_lontano=round(float(max(zs)) - MUSO, 2), px=int(n), righe=len(zs),
+                area_m2=round(area, 2), bande=bande)
 
 
 def fondo(R, classi, xcor):
@@ -787,9 +797,11 @@ class CatenaV1:
     def strisce_mem(self, t, v, sp):
         """strisce viste -> memoria; non viste (le persone sopra le coprono) -> portate avanti con l'odometro per 3 s (08/12 #6)."""
         m = getattr(self, "_strisce", None)
+        # 10/12: quante volte le strisce sono state viste negli ultimi 3 s (X1 vuole la CONFERMA: viste in >= 2 fotogrammi)
+        self._sv = [x for x in getattr(self, "_sv", []) if t - x <= 3.0] + ([t] if sp is not None else [])
         if sp is not None:
             self._strisce = dict(sp, t=t)
-            return sp
+            return dict(sp, viste=len(self._sv))
         if m is None or t - m["t"] > 3.0:
             self._strisce = None
             return None
@@ -798,7 +810,7 @@ class CatenaV1:
         if m["d_lontano"] < -1.0:
             self._strisce = None
             return None
-        return dict(d=round(m["d"], 2), d_lontano=round(m["d_lontano"], 2), memoria=True, px=m.get("px", 0))
+        return dict(d=round(m["d"], 2), d_lontano=round(m["d_lontano"], 2), memoria=True, px=m.get("px", 0), viste=len(self._sv))
 
     def chiudi(self):
         self.conta["salti"] = self.T.salti; self.conta["linee_scartate"] = self.conta_linee

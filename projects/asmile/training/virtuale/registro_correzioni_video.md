@@ -186,6 +186,26 @@ Provata e NON tenuta: "una persona non si scioglie mai in un oggetto veicolo" (m
 persona + veicolo): con c1 3 frenate in piu' nuove a 173452 (P4/P5 su pezzi divisi) e non aiuta il test A (le persone vere a 01:22.8
 sono oltre i 15 m della portata degli oggetti, non fuse).
 
+### 10/12 sera — VETO di asmile-regressione (be3a6a8e) e correzione
+
+Il critico: la soglia fissa X1_PX = 200 px rende X1 cieca oltre 8-10 m (sotto 200 px il 66% delle strisce viste a 7-10 m, l'86% a 10-13 m,
+il 100% a 13-16 m) ed e' tarata sugli stessi 5 giri. Vero. Ho misurato anche l'AREA sul piano strada (m2, che non cala con la distanza) e
+le "bande" (righe con 2 o piu' strisce separate): non separano le vere dalle false (strisce vere vicine viste in parte: 0,14-0,5 m2,
+riflessi lontani 2-6 m2). Tolta la soglia in pixel: X1 ora vuole le strisce CONFERMATE, viste in >= 2 fotogrammi negli ultimi 3 s (la
+stessa conferma "2 fotogrammi" di F10 e del varco; non dipende dalla distanza e non e' tarata sui giri). Restano solo persona/bici e
+"traccia matura solo se attraversa". X1 vede di nuovo lontano (171330 09:00.4: strisce a 10,2 m).
+Numeri (5 giri): prese 32 (uguale), in piu' 74 (75 con i pixel), emergenze 6. X1 in piu': 4 (171330 07:21.6, 09:00.4 dubbia, 09:41.4,
+151327 07:13.2). Delle 8 false ne sono tolte 5 e non ne torna nessuna tolta prima; la dubbia 09:00.4 torna. 155957 27:26.0 (strisce
+viste in un solo fotogramma, 2,9 km/h, causa di Daniele "stretto") non e' piu' presa: non contava nel numero ufficiale (sotto 1 m/s).
+173452 01:23.4 resta presa (per il motivo sbagliato, vedi sopra). 07/12: 165941 4/11/0 e 171444 4/13/0, ogni frenata uguale.
+ASMILE_REGOLE=v11c identica alla v1.1c; banco ombra 0 errori.
+Test A riscritto (test_persona_strisce.py): le persone VERE a 12-16 m nel corridoio, >= 2 misure, fra 01:22.4 e 01:23.9. c1: A si', B si';
+snM2 e snM3: A si', B si' (il test vecchio con snM2/snM3 falliva solo perche' cercava il pezzo d'auto).
+Casi per Daniele (clip +-6 s con la catena disegnata, training/virtuale/clip_casi_v1_2.py, pagina http://localhost:8765):
+101 171330 07:57.9, 102 171330 09:20.6, 103 151327 08:42.1, 104 173452 01:23.4, 105 171330 07:21.4, 106 171330 09:00.4.
+Nota su 105: a 07:21.4 nessuna versione (v1.1, v1.1c, v1.1e, v1.2) vede una linea di STOP; la v1.2 frena per X1 dalle 07:21.6 (riflessi
+presi per strisce). La domanda chiede a Daniele se li' c'e' una linea di stop.
+
 ## Proposte annotate, NON attive
 
 - "Nel cassetto" (Daniele 08/12): preferire le frenate a ruote dritte (niente camere laterali/posteriori). Decide Daniele dopo la

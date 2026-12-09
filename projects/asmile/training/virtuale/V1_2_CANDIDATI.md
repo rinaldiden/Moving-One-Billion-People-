@@ -25,7 +25,7 @@ Pacchetto per il Pi pronto sul Mac, **non firmato** e **non installato**: `~/asm
 |---|---|---|---|---|---|
 | 1 | **Visione di bordo nhwc_rs** con INTERRUTTORE | stessa rete c1: 0 pixel diversi su 6 giri, serie di azioni identiche nel rigioco (114254, 173452). Dal pacchetto sul Mac: seg 35,5 -> 22,6 ms | MANCA PASSO (nel pacchetto ma SPENTA) | misura sul Pi con `banco_pi.sh` e PASSA di asmile-bordo-misura. Default = c1; si accende solo con un file di scelta sul Pi (da fermo), il registro scrive `seg_modello` con lo sha256 caricato | `deploy/rilascio_v1/crea_sorgente_v1_2.py` |
 | 2 | **onnxruntime fisso a 1.31.1** | stessa versione di tutte le misure | MANCA PASSO | il controllo del deploy stampa la versione del venv di #001; se diversa decide Daniele (il venv non si cambia da solo) | 58891b06; `pi/autonomous/requisiti_venv_seg.txt` |
-| 3 | **Regole v1.1c + v1.1e + v1.2c (10/12)** | 5 giri: v1.1 33/60 prese, 89 in più, 9 emergenze -> v1.2 del 09/12 31/76/8 -> **v1.2 corretta 32/60, 75 in più, 6 emergenze**. 07/12: 165941 4/11/0, 171444 4/13/0 (uguali). Correzioni 114254: 21/22. ASMILE_REGOLE=v11c rifà la v1.1c, v11e la v1.2 del 09/12 (serie identiche) | PRONTO (da firmare) — **criterio prese >= 33 NON raggiunto (32)**: le 3 perse sono spiegate sotto | v1.2c: veicolo coi fari (macchia mista), X1 ristretta (9 -> 3 in più), emergenza su oggetto tenuto 2 fotogrammi; dettagli in `registro_correzioni_video.md` (10/12) | e8d1845b, 3e5a0567, commit 10/12; `asmile_v1_2.json` |
+| 3 | **Regole v1.1c + v1.1e + v1.2c (10/12)** | 5 giri: v1.1 33/60 prese, 89 in più, 9 emergenze -> v1.2 del 09/12 31/76/8 -> **v1.2 corretta 32/60, 74 in più, 6 emergenze**. 07/12: 165941 4/11/0, 171444 4/13/0 (uguali). Correzioni 114254: 21/22. ASMILE_REGOLE=v11c rifà la v1.1c, v11e la v1.2 del 09/12 (serie identiche) | PRONTO (da firmare) — **criterio prese >= 33 NON raggiunto (32)**: le 3 perse sono spiegate sotto | v1.2c: veicolo coi fari (macchia mista), X1 ristretta (9 -> 4 in più, strisce confermate in 2 fotogrammi, senza soglia in pixel dopo il VETO del critico), emergenza su oggetto tenuto 2 fotogrammi; dettagli in `registro_correzioni_video.md` (10/12) | e8d1845b, 3e5a0567, commit 10/12; `asmile_v1_2.json` |
 | 4 | **Sterzo con l'encoder sulla 1:5** (codice) | codice e test nel pacchetto | **NON PRONTO PER LA STRADA** | epoca "08/12 encoder su 1:5" senza dal/al e corsa che passa il salto 16383->0; angolo letto a bordo sbagliato (sotto) | 248efc3e, 46ee0a3a, 38ac2d0e |
 | 5 | **Catena di bordo completa (fix `maestro_video`)** | dal pacchetto, cartella vuota, `python -I`: AsmileV1Ombra scrive `asmile_v1_avvio` (anche con l'epoca di bordo); rigioco corto dal pacchetto (173452) uguale al Mac; `--prova` di Asmile dal pacchetto 0 errori | PRONTO (da firmare) | — | `file_extra_v1_2.txt`, `crea_sorgente_v1_2.py` |
 
@@ -42,7 +42,11 @@ tarata. Il deploy della v1.2 porta c1.
 - **173452 05:01.7 (veicolo) ripresa**: la macchia dell'auto coi fari (41% celle veicolo, larga 1,73 m) era votata "bici 12,5 m" e P1
   la teneva solo d'occhio. Ora una macchia persona/bici con >= 30% di celle veicolo, larga >= 1 m, ad almeno 5 m, al centro, frena
   ANCHE come un veicolo (P2). Presa 0,5 s prima di Daniele; test B (fari non persona) passato.
-- **X1 ristretta**: 9 frenate in più guardate sui fotogrammi, 8 false e 1 dubbia; ora 3 (171330 07:21.6, 171330 09:41.4, 151327 07:13.2).
+- **X1 ristretta**: 9 frenate in più guardate sui fotogrammi, 8 false e 1 dubbia; ora 4 (171330 07:21.6, 09:00.4 dubbia, 09:41.4,
+  151327 07:13.2). 10/12 sera, VETO di asmile-regressione: tolta la soglia di 200 px (rendeva X1 cieca oltre 8-10 m); ora le strisce
+  devono essere viste in >= 2 fotogrammi negli ultimi 3 s. Test A riscritto sulle persone vere a 13-15 m: passa con c1, snM2, snM3.
+- **Da decidere con Daniele** (clip ±6 s, http://localhost:8765/casi/<giro>/v12_casi.html): 101 171330 07:57.9, 102 171330 09:20.6,
+  103 151327 08:42.1, 104 173452 01:23.4, 105 171330 07:21.4, 106 171330 09:00.4.
 - **Emergenza** solo su oggetto tenuto anche al fotogramma prima: 8 -> 6 (tolte 3 false su frammenti/stereo finto; frena comunque dolce).
 - Ancora da guardare con Daniele: **173452 01:23.4** è presa da X1 per il motivo sbagliato (pezzo d'auto a sinistra letto 'persona'; le
   persone vere sono a 13-15 m oltre le strisce e Asmile non frena per loro); **171330 09:20.6** persa per 18 ms (P5 a 2,018 s prima;
@@ -84,7 +88,7 @@ video non sul Mac, non rigiocati.
 - **Prima di andare in strada mancano**:
   1. lo sterzo (sopra): con l'encoder spostato l'angolo letto a bordo è sbagliato; se la cinghia si sposta, l'epoca cambia e il pacchetto va rifatto (5 minuti: `crea_sorgente_v1_2.py`, `prepara_versione.py`, nuova firma);
   2. la prova al muro / un giro rigiocato dopo il deploy (regola "rigioca prima del vai");
-  3. guardare con Daniele 173452 01:23.4 (presa per il motivo sbagliato), 171330 09:20.6 (persa per 18 ms) e le 3 X1 in più rimaste;
+  3. guardare con Daniele 173452 01:23.4 (presa per il motivo sbagliato), 171330 09:20.6 (persa per 18 ms) e le 4 X1 in più rimaste (casi 101-106 sulla pagina 8765);
   4. per accendere nhwc_rs: `banco_pi.sh` sul Pi e PASSA di asmile-bordo-misura (non blocca la v1.2: resta spenta).
 
 ## Non va a bordo, ma rende migliore la prossima v1.2
