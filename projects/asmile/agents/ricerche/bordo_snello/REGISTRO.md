@@ -246,6 +246,37 @@ Verdetto: A1 SCARTATA (persona). Prossima prova (A2), quando il pacco 02/12 è s
 + la disparità aggiunta con una conv 1x1 che parte da zero (all'inizio identica a c1), allenata con le etichette SAM 3 dei
 fotogrammi 02/12 che avranno la coppia. È una prova di QUALITÀ (ms uguali): si tiene solo se la seg migliora sul test vero.
 
+## 09/12 sera — P13. nhwc_rs: preparazione del Pi (4o PASSA parziale)
+asmile-bordo-misura: 0 pixel diversi anche su 301 fotogrammi suoi (con buio/controluce simulati), ms Mac p50 34,4 -> 21,7, p99
+36,1 -> 22,2. Manca solo il Pi. Fatto: `banco_pi.py` confronta SUL Pi le uscite dell'in uso con ogni variante 10_* sugli stessi
+200 fotogrammi (nhwc_rs deve dare 0 pixel diversi, lo stampa) e l'in uso del Pi con quello del Mac (mac_in_uso.npy); stampa la
+versione di onnxruntime del Pi e quella richiesta dal repo. Versione FISSA `onnxruntime==1.31.1` in
+`pi/autonomous/requisiti_venv_seg.txt` (wheel cp313 aarch64 c'è su PyPI), usata da `prova_pi.sh` dove si crea il venv. Il venv di
+oggi su #001 (creato il 01/12 senza versione) NON si tocca: banco_pi dice se è diverso, poi decide Daniele. Prova a secco sul Mac:
+in uso Pi/Mac 0 pixel, nhwc_rs 0 pixel, q2px 419 895.
+
+## 09/12 sera — P14. Strada 3, maestro grande: prova minima (M1)
+DINOv2 ViT-B/14 (Apache-2.0) CONGELATO + testa leggera (2 M parametri: 4 strati del ViT, rifinitura a 1/4 coi dettagli
+dell'immagine), ingresso 1148x644, 1 000 fotogrammi SAM 3 a 1152, 2 000 passi, 36 min MPS (`maestro_grande.py`).
+IoU per macro contro le etichette SAM 3 (le stesse per tutti e due):
+| | test fisso c1 | test fisso maestro | test vero c1 | test vero maestro |
+|---|---|---|---|---|
+| media 12 macro | 0,422 | **0,524 (+0,10)** | 0,369 | **0,517 (+0,15)** |
+| persona | 0,148 | 0,204 | 0,586 | **0,782** |
+| veicolo / ostacolo | 0,891 / 0,915 | 0,935 / 0,927 | 0,756 / 0,832 | 0,911 / 0,886 |
+| linea di stop / strisce | 0,391 / 0,083 | 0,695 / 0,003 | 0,211 / 0,162 | 0,203 / 0,197 |
+| bici / animale | 0,564 / 0,098 | 0,548 / 0,286 | 0,060 / 0,004 | 0,291 / 0,130 |
+| marciapiede-cordolo | 0,264 | 0,633 | 0,115 | 0,607 |
+Criterio scritto prima (batte c1 di almeno +0,05 sul test fisso): PASSATO. In parole semplici: un maestro grande allenato 36
+minuti su 1 000 fotogrammi vede già molto meglio di Asmile, soprattutto le persone del test vero (0,78 contro 0,59).
+Attenzione onesta: qui le etichette sono quelle di SAM 3 GREZZE, mentre c1 è allenata con le correzioni di Daniele (pavimento
+percorribile = strada, guaina...): su marciapiede/strada/strisce il confronto premia il maestro per la convenzione, non per la
+vista. Persona, veicolo, bici e animale non hanno quelle correzioni: lì il guadagno è vero. Il maestro NON va sul Pi (88 M di
+parametri): serve a fare le etichette per lo studente piccolo.
+Prossimo (uno alla volta): maestro su tutti i 5 012 fotogrammi con le etichette allineate alle correzioni di Daniele (come
+bordi_train: classi dal 512, bordi dal 1152) e test B dei fari; poi logit morbidi su tutti i fotogrammi dei giri; poi lo studente
+MobileNetV4 / c1 allenato su quelli.
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
@@ -266,3 +297,4 @@ ncnn su Pi 5 (openbenchmarking 2404281-NE-TESTNCNNC38).
   — varianti di coda, misure, rigioco, conteggio ufficiale, test.
 - `fusa_ms.py` — ms della visione fusa contro le due reti separate.
 - `coppie_fusa.py`, `coppie_test_vero.py`, `fusa_A.py` — coppie stereo dai grezzi (solo nella mia cartella), fase A della fusa.
+- `maestro_grande.py` — maestro DINOv2 ViT-B congelato + testa, prova contro c1 su test fisso e vero.
