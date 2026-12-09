@@ -51,3 +51,9 @@ Report: agents/rapporti/sterzo_001_vs_asmile2_coppia_20261110.md
 - 2026-11-24 GIUSTO (`agents/protocolli/freno_contatto_001_20261124.md`): Veto 1/3 corretto punto per punto: corrente con PWM attivo, riferimento decel(v) a inizio e fine passata con scarto del rilancio, 2 salite + discesa con mediana e isteresi, Ctrl-C al prompt, sequenza di stop letta dal codice (master senza handler SIGTERM, figlio limiter chiuso da systemd). Test 9/9
 - 2026-11-24 SBAGLIATO (`agents/protocolli/freno_contatto_001_20261124.md`): v1 usava la corrente a pin libero (27 mA nei log reali, inutile) e un solo riferimento a 3,3 m/s: dovevo guardare i log di 24/11 prima di scegliere la grandezza da misurare; v1 aveva anche protocollo con un servizio limiter separato che non esiste
   - 2026-11-24 risolto: PASSA di asmile-banco-critico dopo 1 veto. v2: 5 punti chiusi (corrente PWM-attivo vs aria 1-3 gradi, rif decel(v) inizio+fine passata, 2 salite+discesa con mediana/isteresi, Ctrl-C pre-vai senza pin, stop letto dal codice). Test 9/9 rifatti O
+- 2026-12-09 GIUSTO: fotografia golden PRIMA di toccare sterzo_calib: le epoche vecchie verificate identiche al bit
+- 2026-12-09 GIUSTO: test con bus SPI finto e VESC finta hanno trovato 3 bug prima del Pi (verso dell'impulso invertito, sterzo fermo col salto 16383->0, DEG 0,02197 al posto di 360/16384)
+- 2026-12-09 GIUSTO: pinout del Pi verificato sulla documentazione ufficiale e SPI1 gia' attivo su #001: niente config.txt ne' riavvio
+- 2026-12-09 GIUSTO: --scala resa obbligatoria sulla 1:5 invece di applicare in silenzio il 5/rapporto che c'era gia'
+- 2026-12-09 SBAGLIATO: primo git add con lista in variabile zsh non divisa: niente commit, rifatto con array
+- 2026-12-09 SBAGLIATO: la vecchia lettura Pi (amt22_reader) rialzava il CS fra i due byte: mai funzionata, scoperto solo ora
