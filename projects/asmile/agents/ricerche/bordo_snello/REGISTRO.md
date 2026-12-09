@@ -277,6 +277,34 @@ Prossimo (uno alla volta): maestro su tutti i 5 012 fotogrammi con le etichette 
 bordi_train: classi dal 512, bordi dal 1152) e test B dei fari; poi logit morbidi su tutti i fotogrammi dei giri; poi lo studente
 MobileNetV4 / c1 allenato su quelli.
 
+## 10/12 notte — P15. Maestro grande, passo 1 (M2): tutto il train, etichette CORRETTE
+Etichette: SAM 3 a 1152x648 allineate alle correzioni di Daniele (`etichette_allineate.py`, stessa regola di bordi_train:
+classi dal 512 corretto, bordi dal 1152): cambia il 9,9% dei pixel del train, quasi tutto marciapiede -> strada (pavimento
+percorribile) e guaina -> ignora. Le stesse etichette corrette per train, test fisso e test vero (c1 e maestro misurati uguali).
+M2: DINOv2-B congelato + testa (1,46 M parametri), 5 012 fotogrammi (4 298 #001 + 714 logger02), 6 000 passi x 4, 122 min MPS.
+| IoU per macro (etichette corrette) | fisso c1 | fisso M2 | vero c1 | vero M2 |
+|---|---|---|---|---|
+| media 12 macro | 0,462 | 0,506 (+0,044) | 0,372 | **0,517 (+0,145)** |
+| persona | 0,228 | **0,356** | 0,586 | **0,814** |
+| veicolo / ostacolo | 0,895 / 0,919 | 0,944 / 0,933 | 0,756 / 0,832 | 0,921 / 0,899 |
+| bici / animale | 0,490 / 0,098 | 0,630 / 0,359 | 0,061 / 0,004 | 0,386 / 0,119 |
+| linea di stop | **0,396** | 0,113 | 0,214 | 0,233 |
+| strada / marciapiede-cordolo | 0,794 / 0,425 | 0,795 / 0,415 | 0,592 / 0,118 | 0,613 / 0,160 |
+| strisce / linee / vetro / sfondo | 0,083 / 0,188 / 0,485 / 0,538 | 0,052 / 0,334 / 0,547 / 0,600 | 0,164 / 0,531 / 0,404 / 0,199 | 0,238 / 0,620 / 0,592 / 0,612 |
+Criterio scritto prima: (1) media >= c1 + 0,05 sul test fisso: **NON passato** (+0,044, mancano 0,006; pesa la linea di stop del
+fisso, che e' UNA sola linea in 5 immagini: 0,396 -> 0,113); (2) persona non peggiore: passato (+0,13 fisso, +0,23 vero);
+(3) test B fari non persona: **passato**. Test A persona sulle strisce: **non passato**, e ho guardato il perché sul fotogramma
+(173452 f405, `scratchpad/testA_405.png`): il maestro VEDE la persona (1 447 pixel 'persona' contro 1 103 dell'in uso) ma
+dipinge come 'veicolo' le auto parcheggiate subito dietro di lei; nella cella della stereo (8x8 px, stessa distanza) la maggioranza
+diventa veicolo e l'oggetto a 8,4 m esce 'veicolo'. Non e' una persona persa dalla vista, e' la fusione persona+auto vicine del
+costruttore di oggetti (regole: non le tocco). Va detto: con il maestro come etichettatore lo studente imparerebbe la stessa cosa.
+In parole semplici: il maestro grande vede molto meglio persone, veicoli, bici e animali (sul test vero +0,15 di media), ma sul test
+fisso perde la linea di stop (poche immagini) e manca il criterio di poco; nel caso A le auto dietro la persona "si mangiano"
+l'oggetto. Verdetto: NON passato per il criterio scritto prima.
+Prossima prova (M3, una alla volta): stesso maestro con il sovracampionamento delle classi rare (gli stessi pesi di C1_SOVRA di
+c1: linea di stop 6, persona 3, strisce 3...), che c1 ha e M2 no: e' la differenza piu' probabile sulla linea di stop.
+A2 (visione fusa) aspetta: il pacco TeraBox 02/12 e' a 923 MB su 3 359 (TeraBox in timeout, lo script riprova da solo).
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
@@ -297,4 +325,5 @@ ncnn su Pi 5 (openbenchmarking 2404281-NE-TESTNCNNC38).
   — varianti di coda, misure, rigioco, conteggio ufficiale, test.
 - `fusa_ms.py` — ms della visione fusa contro le due reti separate.
 - `coppie_fusa.py`, `coppie_test_vero.py`, `fusa_A.py` — coppie stereo dai grezzi (solo nella mia cartella), fase A della fusa.
-- `maestro_grande.py` — maestro DINOv2 ViT-B congelato + testa, prova contro c1 su test fisso e vero.
+- `maestro_grande.py` — maestro DINOv2 ViT-B congelato + testa, prova contro c1 su test fisso e vero (--sovra: classi rare).
+- `etichette_allineate.py` — etichette SAM 3 1152 allineate alle correzioni di Daniele; `rigioca_maestro.py` — maestro nel rigioco.
