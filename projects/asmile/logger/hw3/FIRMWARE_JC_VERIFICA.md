@@ -26,3 +26,25 @@ ufficiale p1ngb4ck/unofficial_guition_esp32p4_repo). Scheda NON ancora collegata
 5. **Batteria a bordo** (connettore Li-ion + interruttore): se la usiamo, cambia il partitore su GPIO20.
 
 Fonte che chiude tutto: schema della JC (cartella `schematics` del repo non ufficiale o download Guition).
+
+## ESITO 09/12/2026 — schede collegate, logger03 A flashata e provata
+Differenze vere con la Waveshare (logger02), lette sul chip e sullo schema Guition:
+| | Waveshare (logger02) | JC-ESP32P4-M3-DEV (logger03, 04) |
+|---|---|---|
+| chip P4 | v3.x | **v1.3** → build separata `sdkconfig.defaults.jc` (REV_LESS_V3 + `CONFIG_L02_SCHEDA_JC`), set `rilasci/HW3_JC_20261209` |
+| USB | USB-Serial-JTAG nativo (`cu.usbmodem*`) | **CH340** (`cu.wchusbserial*`), console su GPIO37/38 |
+| pettine | 40 pin | **26 pin** (JP1): 11 GPIO liberi, tabella in `PIN_logger03_JC.md` |
+| seriale A↔B | TX 38 / RX 23 | **TX 46 / RX 47** (38 è la console, 23 la retroilluminazione) |
+| SYNC | A 3 → B 21 | **3 → 3** (21 è il touch) |
+| LED | 33 / 26 / 48 | **33 / 32 / 2** (26 = RS485, 48 = uscita codec) |
+| amplificatore | GPIO53 | **GPIO11** (53 = partitore della batteria di bordo) |
+| SD | GPIO45 basso = alimentata | sempre alimentata (GPIO45 non collegato), stessi pin 39-44 |
+| C6 wifi, SDIO 14-19, reset 54, PHY 51, I2C camera 7/8 | uguali | uguali |
+| C6 di fabbrica | 2.13.1 | 2.3.2 → aggiornato a 2.13.1 con `/c6_ota` |
+| JPEG anteprima | YUV420 | il P4 v1.x non lo prende: **grigio** (camera mono, stessa immagine) |
+| batteria di bordo | — | IP5306 + CN4 + partitore su GPIO53: **non usata** (spegne il booster a basso carico → niente risveglio dal sonno) |
+Prova su logger03 A (scheda nuda, senza camera né IMU): avvio ok (rev v1.3 riconosciuta), wifi ok, C6 2.13.1, SD 64 GB
+formattata (`/formatta?si=cancella`, 59,7 GB liberi) e file scritti. Trovato e corretto: senza camera l'IMU faceva
+`ESP_ERROR_CHECK` sul bus I2C e la scheda si riavviava all'infinito (commit 89ee5947, vale anche per logger02 al prossimo OTA).
+Firmware: ramo logger02-carica-sveglio, commit ea1917e9 + 89ee5947 (stesso codice di batt32e su logger02).
+Flash di un logger JC nuovo: `JC=1 bash logger02/flasha_nuovo.sh` (o `PORTA_A=… PORTA_B=…` se le schede sono già attaccate).

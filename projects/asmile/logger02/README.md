@@ -41,6 +41,8 @@ batteria ADC + avviso Telegram · deep sleep + risveglio da INT IMU + autospegni
   quando Daniele, dopo averlo provato e visto funzionare, lo ordina → `OK_DANIELE="..." bash logger02/ota_flotta.sh`
   (rifiuta se il logger di prova non gira già quel .bin). Firmware che tocca avvio/rete/sonno: prima UNA scheda col cavo.
 - logger02 (montato prima della NVS "ident") resta riconosciuto dal MAC: niente da riflashare.
+- **Schede Guition JC (logger03, 04, 09/12):** chip P4 v1.3, pin diversi: `JC=1 bash logger02/flasha_nuovo.sh`, cablaggio in
+  `../logger/hw3/PIN_logger03_JC.md`, differenze in `../logger/hw3/FIRMWARE_JC_VERIFICA.md`. Dopo il flash: `/c6_ota` (C6 2.13.1) e `/formatta?si=cancella` una scheda alla volta.
 
 ## LED batteria che respira + stato di carica della flotta (26/11/2026, PROPOSTA D016)
 - Firmware: `main/logger02_led.c` + logica pura `main/logger02_led_logic.h` (prova sul Mac: `cc -I../main test_led_logic.c -lm`
