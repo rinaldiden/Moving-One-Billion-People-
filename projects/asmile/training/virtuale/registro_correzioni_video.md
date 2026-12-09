@@ -11,7 +11,7 @@ Rifare la prova di un punto: `asmile-loggers/_confronti_v11/<giro>_v11c.md` (tab
 ## Contatori
 
 - Video visti da Daniele: **2** (session_20261207_165941 v1.1, session_20261207_171444 v1.1)
-- Correzioni totali: **13** (7 + 6) — corrette 6, parziali 4, no 1, nessuna azione richiesta (giusto non fare nulla) 1, risposta/studio 1
+- Correzioni totali: **13** (7 + 6) — corrette 6, parziali 4, no 1 (09/12: #1 stop a terra passa a parziale con la v1.1e + copia; A tronchi corretto come 'veicolo'), nessuna azione richiesta (giusto non fare nulla) 1, risposta/studio 1
 - Proposte annotate e NON attive: 1 ("nel cassetto": frenate a ruote dritte)
 
 ## Numeri per giro (frenate di Daniele prese da 2 s prima, falsi allarmi = frenate di Asmile in moto lontane da Daniele)
@@ -72,6 +72,66 @@ Video della copia: `asmile-loggers/_confronti_v11/<giro>_v11d.mp4` (+ .md). Cosa
   niente come prima. Fioriera su prova+val (mai viste): IoU 0,225 -> 0,259 (f1s1), 0,195 (f1): non risolta.
 Numeri del giro (prese / falsi / emergenze, base c1 sullo stesso ingresso del video v11): 165941 4/14/1 -> 4/11/2; 171444
 5/14/0 -> 4/11/0; banco 5 giri 31/78/8 -> 32/82/7. Su 165941/171444 la copia ha visto i fotogrammi insegnati (non tenuti da parte).
+
+## 09/12 — v1.1e: linea di stop a terra nella regola, tronchi e muretto non piu' "veicolo" (Daniele: "esegui")
+
+Codice (solo Mac, niente Pi): `asmile_nuovo.py` (`linea_stop_terra`, `forma_veicolo`), `regole_asmile.py` (parametri LS_*, VF_*, righe
+L1 e VF della TABELLA). `ASMILE_REGOLE=v11c` rifa' la v1.1c esatta (controllato: banco 31/78/8, 165941 4/14/1, 171444 5/14/0 identici).
+
+**Regola STOP A TERRA (L1, in metri e secondi).** La classe 'linea di stop a terra' della segmentazione vale come STOP, senza chiedere
+l'incrocio, solo se sul piano strada, nel riferimento del corridoio: e' larga di lato >= 0,8 m e almeno 0,6 x la sua profondita'
+(profonda al massimo 3,5 m: la classe prende anche la scritta STOP prima della riga, 114254 05:05); il suo bordo lontano e' entro
+35 gradi dalla perpendicolare alla nostra direzione; sta DENTRO il corridoio 1,30 m (allungato di 0,5 m a DESTRA, la nostra corsia:
+165941 la vede solo da +0,44 a +1,7 m) per >= 0,3 m; fra muso+0,5 e 15 m, con la distanza STEREO d'accordo col piano (|z_stereo - z_piano|
+<= 0,35 z + 0,5); distanza = bordo lontano (la riga). Poi come sempre: non strisce pedonali, ferma nel mondo in 3 degli ultimi 5
+fotogrammi (~0,6-1 s a 5 Hz), vista una volta a >= 3,5 m, memoria con l'odometro sotto i 3 m; frenata PROGRESSIVA dalla velocita':
+decel necessaria per fermare il muso a 0,05 m dalla linea con 0,6 s di latenza, comincia a 0,68 m/s2, al massimo 1,6 m/s2 (mai angoli
+fissi: il servo lo comanda la decel). Il vecchio ingresso della classe senza orientamento e' tolto (era quello che faceva lo STOP falso
+sulle strisce sbiadite di 151327 08:40-08:42, immagine `~/Desktop/asmile_stop_tronchi_0912/diagnosi/151327_f7815.jpg`).
+Prova del NON scattare (171444 f830-860, STOP dipinti per la via laterale): ne' c1 ne' la copia ne' SAM 3 li chiamano 'linea di stop'
+(sono 'segnaletica'); fingendo che TUTTA la segnaletica sia 'linea di stop' la regola li scarta 14 fotogrammi su 14 (forma 11, non
+trasversale 2, fuori corridoio 1).
+
+**Regola FORMA DEL VEICOLO (VF).** Un 'veicolo' a meno di 8 m vale come veicolo solo se largo >= 0,8 m o con la cima >= 1,2 m dal piano
+strada, o tagliato dal bordo della stereo, o col moto proprio confermato (lungo la via >= 2 s e |vp| - 2 sigma >= 0,5 m/s; o di lato
+verso il corridoio come C6). Se no NON sparisce: diventa 'ostacolo (non auto: forma)' con le regole del MURO (E1/O1 se resta davanti
+>= 1 s). Perche': SAM 3 e' giusto (tronchi = alberi/pali, muretto = ringhiera/muri); sbaglia la segmentazione di bordo (pezzetti 'auto'
+larghi 0,02-0,17 m sui tronchi, muretto nero = 'camion').
+
+**Numeri** (frenate di Daniele prese / falsi allarmi / emergenze; banco = 114254, 171330, 173452, 151327 dal grezzo + 155957 dal video v4;
+165941 e 171444 dalla colonna del video v11, base c1 sullo stesso ingresso; g1 = copia della segmentazione con la STESSA rete di c1,
+`modello_pi/BORDI_REGISTRO.md` sezione 8):
+
+| segmentazione + regole | banco 5 giri (60) | 165941 (8) | 171444 (6) | stop di Daniele 165941 01:15.6 | ms |
+|---|---|---|---|---|---|
+| c1 + v1.1c (PRIMA) | 31 / 78 / 8 | 4 / 14 / 1 | 5 / 14 / 0 | NO | 11,08 |
+| **c1 + v1.1e** | **31 / 78 / 8** | **4 / 13 / 1** | **5 / 14 / 0** | NO (c1 non vede la linea) | 11,08 |
+| g1s0 + v1.1c | 32 / 82 / 6 | 4 / 11 / 1 | 4 / 11 / 0 | NO | 10,97 |
+| g1s0 + v1.1e | 31 / 81 / 6 | 5 / 12 / 1 | 4 / 11 / 0 | SI (+0,4 s) | 10,97 |
+| g1s1 + v1.1c | 33 / 77 / 5 | 4 / 9 / 0 | 4 / 11 / 0 | NO | 11,06 |
+| g1s1 + v1.1e | 32 / 76 / 5 | 5 / 10 / 0 | 4 / 11 / 0 | SI (+0,4 s) | 11,06 |
+
+- v1.1e con c1: uguale o meglio su tutto (165941 un falso in meno); nel banco cambia solo chi prende (114254 05:05.7 ora L1 'STOP a 9,3 m'
+  da 05:05.2, prima a 6,2 m; 173452 un falso L1 in meno, sostituito da un V1). Veicoli veri del banco presi: 9/14 prima e dopo.
+- Con la copia g1 la v1.1e perde 1 presa nel banco rispetto alla v1.1c sulla stessa copia: 151327 08:42.1 (frenata per veicolo) era
+  "presa" solo da uno STOP FALSO sulle strisce sbiadite, che la v1.1e non da' piu'. Le prese per veicolo vero restano le stesse.
+- La copia g1 perde l'auto lontana che viene contro a 171444 01:35.5 (V3 a 19 m, con tutti e due i semi) e g1s1 una frenata per persona
+  nel banco: per questo la copia NON e' candidata.
+
+**Punti di Daniele** (video `asmile-loggers/_confronti_v11/<giro>_v11e.mp4` = copia g1s1 + regole v1.1e; `.md` accanto con prima/dopo):
+| punto | prima (c1, v1.1c) | c1 + v1.1e | g1s1 + v1.1e (video) |
+|---|---|---|---|
+| 165941 01:14.4 f1116 stop a terra | niente (S8) | niente: c1 non segmenta la linea (0 px) | **STOP L1 da 01:15.0 a 7,6 m, decel 0,77 -> 1,6, fino alla linea (memoria a 1,4 m)**; frenata di Daniele presa +0,4 s |
+| 171444 00:56.3 f845 STOP non nostri | niente nel punto (X1 per una persona nel +-1 s) | uguale | **niente** nel +-1 s |
+| 171444 00:22.6 f339 tronchi | B1 'fioriera' (+ 'veicolo 1,6 m' nel video) | uguale nel punto | B1 'ostacolo (non auto: forma) 1,6 m': non piu' veicolo |
+| 165941 02:29.7 f2246 muretto di notte | B1 'veicolo 4,2 m' + **E1 'muri 3,8 m'** | 'ostacolo (non auto: forma)' ma **E1 resta** | O1 'ringhiera 4,3 m' frena dolce + sterzo dx, **nessuna emergenza** (giro 1 -> 0) |
+| 165941 02:31.1 f2266 | B1 'veicolo 1,9 m' | B1 'ostacolo (non auto: forma) 1,9 m' | **X1 'persona 1,9 m sulle strisce'** (falsa: peggio) |
+Stato: #1 165941 stop a terra **parziale** (regola fatta e provata; serve la segmentazione che vede la linea: con c1 no, con la copia si');
+A tronchi **corretto** come 'veicolo' (resta un ostacolo fermo a lato, giusto); #4 muretto **parziale** (con c1 resta l'emergenza per il muro
+davanti prima della curva a destra: il muro nero c'e' davvero a 4 m davanti, d < 4 m = non scansabile; con la copia sparisce); F ok.
+Cosa resta: la copia che vede la linea senza perdere l'auto lontana e lo stop del cancello (piu' esempi di auto lontane di sera e
+di linee di stop vere nel train); E1 sul muro davanti prima della curva (non toccato: e' geometria, non classe); scaricare i .h264 di
+165941/171444 e rifare il rigioco dal grezzo.
 
 ## Proposte annotate, NON attive
 

@@ -311,12 +311,20 @@ class OggettiRicchi:
             Xl = Xg - np.interp(zg, ZG, xcor)
             dxl = float(np.percentile(Xl, 95) - np.percentile(Xl, 5)); dz = float(np.percentile(zg, 95) - np.percentile(zg, 5))
             zm = float(np.median(zg))
-            if dxl < P["LS_LARGO"] or dz > min(max(1.2, 0.5 * dxl), 0.6 + 0.08 * zm):
-                self.ls_scarto = "forma"; continue
-            b = np.polyfit(Xl, zg, 1)[0] if np.ptp(Xl) > 0.2 else 99.0
+            # la classe comprende spesso anche la SCRITTA "STOP" prima della riga (114254 05:05: blocco largo 2-2,6 m e profondo 2-3 m sul
+            # piano strada): si accetta un blocco fino a LS_PROF m lungo la via purche' sia piu' largo di lato che LS_RAPP x la sua
+            # profondita' (la scritta per chi viene dalla via laterale, 171444 f845, e' girata: stretta di lato, lunga lungo la via)
+            if dxl < P["LS_LARGO"] or dz > P["LS_PROF"] or dxl < P["LS_RAPP"] * dz:
+                self.ls_scarto = "forma"; self.ls_forma = (round(dxl, 2), round(dz, 2), round(zm, 1)); continue
+            # bordo LONTANO della macchia, colonna per colonna (= la riga, oltre la scritta): retta z = a + b Xl, quasi perpendicolare alla via
+            cs_ = np.unique(c); ftop = np.array([r[c == q].min() for q in cs_])
+            sel = np.isin(r, ftop) & (r == np.array([ftop[np.searchsorted(cs_, q)] for q in c]))
+            zf, Xf = zg[sel], Xl[sel]
+            b = np.polyfit(Xf, zf, 1)[0] if np.ptp(Xf) > 0.3 and len(zf) >= 4 else 99.0
             ang = math.degrees(math.atan(abs(b)))
             if ang > P["LS_ANGOLO"]:
                 self.ls_scarto = "non trasversale"; continue
+            zfar = float(np.median(zf))
             a0, a1 = np.percentile(Xl, 5), np.percentile(Xl, 95)
             # la nostra corsia e' a DESTRA (si tiene la destra): la linea di stop nostra copre la meta' destra della via e la segmentazione
             # spesso ne vede solo il pezzo a destra (165941 f1119-f1143: da +0,44 a +1,7 m dal centro del corridoio) -> il corridoio si
@@ -331,6 +339,8 @@ class OggettiRicchi:
             zst = float(np.median(zs))
             if abs(zst - zm) > 0.35 * zm + 0.5:
                 self.ls_scarto = "stereo e piano non d'accordo"; continue
+            # distanza della RIGA = stereo della macchia + (bordo lontano - mezzo della macchia) sul piano strada (la scritta sta prima)
+            zst = zst + max(zfar - zm, 0.0)
             if best is None or zst < best["z"]:
                 best = dict(z=zst, d=round(zst - MUSO, 2), da="linea a terra", largo=round(dxl, 1), lungo=round(dz, 1),
                             angolo=round(ang, 0), dentro=round(float(dentro), 2))
@@ -340,12 +350,16 @@ class OggettiRicchi:
 def forma_veicolo(b, conta=None):
     """09/12 (Daniele: tronchi 171444 f339, muretto di notte 165941 f2246 = 'veicolo'; la segmentazione li sbaglia, SAM 3 no): un
     'veicolo' vicino (< VF_D) resta veicolo solo se la stereo ne conferma la FORMA (largo >= VF_LARGO o cima >= VF_ALTO dal piano strada),
-    o se e' tagliato dal bordo di cio' che la stereo vede, o se il suo moto proprio e' confermato. Altrimenti diventa un ostacolo FERMO
+    o se e' tagliato dal bordo di cio' che la stereo vede, o se il suo moto proprio e' confermato (lungo la via o di lato verso il
+    corridoio, come C6). Altrimenti diventa un ostacolo FERMO
     (non sparisce) con le regole del MURO ('struttura': si frena se resta davanti >= 1 s)."""
     P = RA.P
     if b["cat"] != "veicolo" or b["d"] >= P["VF_D"]:
         return
     mosso = b.get("eta_s", 0.0) >= P["VP_ETA_VEICOLO_S"] and abs(b.get("vp", 0.0)) - 2 * b.get("vp_sig", 0.0) >= 0.5
+    if b.get("eta_s", 0.0) >= P["C6_ETA"]:                       # o si muove DI LATO verso il corridoio (C6: chi entra si guarda sempre)
+        v_in, sg_in, _ = RA.c6_moto(b)
+        mosso = mosso or v_in - 2 * sg_in >= P["C6_VX"]
     if b.get("largo_tot", b["largo_fis"]) >= P["VF_LARGO"] or b["h_top"] >= P["VF_ALTO"] or b.get("bordo") or mosso:
         return
     # struttura = le regole del MURO (E1/O1 solo se resta davanti >= 1 s, non in curva): un 'veicolo' che non ha la forma di un veicolo
