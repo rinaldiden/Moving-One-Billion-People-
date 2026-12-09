@@ -441,9 +441,23 @@ static void imu_task(void *arg)
 esp_err_t logger02_imu_start(void)
 {
     i2c_master_bus_handle_t bus;
-    ESP_ERROR_CHECK(i2c_master_get_bus_handle(0, &bus));
+    if (i2c_master_get_bus_handle(0, &bus) != ESP_OK) {
+        /* 09/12: il bus I2C 0 lo apre la camera; senza camera (flat staccato, scheda nuova) il vecchio ESP_ERROR_CHECK
+         * faceva riavviare la scheda all'infinito. Lo apro io sugli stessi pin della SCCB. */
+        i2c_master_bus_config_t bc = {.i2c_port = 0, .sda_io_num = CONFIG_EXAMPLE_MIPI_CSI_SCCB_SDA_PIN,
+                                      .scl_io_num = CONFIG_EXAMPLE_MIPI_CSI_SCCB_SCL_PIN, .clk_source = I2C_CLK_SRC_DEFAULT,
+                                      .glitch_ignore_cnt = 7, .flags.enable_internal_pullup = true};
+        if (i2c_new_master_bus(&bc, &bus) != ESP_OK) {
+            ESP_LOGE(TAG, "bus I2C 0 non apribile: niente IMU");
+            return ESP_FAIL;
+        }
+        ESP_LOGW(TAG, "camera assente: bus I2C 0 aperto dall'IMU");
+    }
     i2c_device_config_t dc = {.dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = MPU, .scl_speed_hz = 100000};
-    ESP_ERROR_CHECK(i2c_master_bus_add_device(bus, &dc, &s_mpu));
+    if (i2c_master_bus_add_device(bus, &dc, &s_mpu) != ESP_OK) {
+        ESP_LOGE(TAG, "MPU6050 non aggiungibile al bus");
+        return ESP_FAIL;
+    }
     uint8_t who = 0;
     if (r(0x75, &who, 1) != ESP_OK || who != 0x68) {
         ESP_LOGE(TAG, "MPU6050 non risponde (WHO_AM_I 0x%02x)", who);
