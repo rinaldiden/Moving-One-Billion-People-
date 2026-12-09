@@ -231,3 +231,43 @@ SAM 3 | c1 | f1s1, fotogrammi allenati). Video: `asmile-loggers/_confronti_v11/<
   arrivato a 2718 MB in 7 h 50 min quando l'ho fermato e cancellato il file parziale per ERRORE (stima sbagliata del tempo che
   restava): da rifare da zero (terabox/riscarica.py sessioni asmile-001 20261207 ...). Per questo rigioco e fotogrammi insegnati di
   quei giri vengono dal video v11 compresso.
+
+## 8. 09/12 — COPIA c1-stessa-rete allenata a lungo (g1) + regole v1.1e (linea di stop a terra, forma del veicolo)
+Daniele 09/12 "esegui": insegnare la linea di stop a terra alla regola, tronchi e muretto di notte letti come veicolo. Lezione del 08/12:
+conta allenare a lungo con SAM 3 pieno a 1152x648, non la testa r2. Quindi: STESSA rete di c1 (ddrnet23slim_r4, niente r2), stessa ricetta
+di f1 (riempi 3, peso bordi 6 banda 2, lr 0,005, 10000 passi x 12, kd 1 da c1, loss-hr 1, hr su tutto il train 5094 + 82 fotogrammi di
+Daniele x6; la linea di stop del train e' gia' campionata x6 da C1_SOVRA), due semi. Copie in `bordi/runs/g1s0_c1_hrpieno`,
+`g1s1_c1_hrpieno` (43,5 min ciascuna), ONNX di prova in `bordi/onnx/..._g1s{0,1}_c1_hrpieno_{fp32,int8}.onnx`. c1 e il suo export mai toccati.
+Script: `bordi/g1_due_semi.sh`, `bordi/g1_dopo.sh` (export + classi della copia sui 7 giri con rigioca_copia_seg.py).
+
+### Segmentazione (cancello, bordi, classi; fp32)
+| | c1 | f1s1 (r2, 08/12) | g1s0 | g1s1 |
+|---|---|---|---|---|
+| media 12 macro (test fisso) | 0,468 | 0,476 | 0,484 | 0,489 |
+| persona (fisso) / test vero giorno-sera | 0,247 / 0,672-0,509 | 0,252 / 0,682-0,531 | 0,263 / 0,690-0,541 | 0,281 / 0,688-0,539 |
+| linea_stop macro (fisso) | 0,316 | 0,328 | 0,312 | 0,375 |
+| linea di stop a terra IoU 5 img / su tutte (bordi_classi) | 0,492 / 0,315 | 0,468 / 0,328 | 0,449 / 0,312 | 0,534 / 0,375 |
+| fioriera IoU (212 img prova+val) | 0,225 | 0,259 | 0,244 | 0,230 |
+| pericolo nel corridoio / falsi allarmi | 0,713 / 0,181 | 0,713 / 0,158 | 0,722 / 0,178 | 0,732 / 0,167 |
+| **stop di Daniele visti (39)** | **0,59** | 0,59 | **0,564** | **0,564** |
+| BF3 bordi tutte | 0,457 | 0,495 | 0,482 | 0,485 |
+| cancello confronta.py | rif | MEGLIO | MEGLIO | MEGLIO |
+| ms Mac CPU 4 thread int8 p50 (p95), 300 corse | 11,08 (11,27) | +15,6% | 10,97 (11,09) | 11,06 (11,24) |
+Stessi parametri (5 715 777), stesse MAC (2,701 G), 163 nodi, stessi operatori di c1: **stessi ms** (Pi 5 non verificato, niente ssh).
+Linea di stop nei fotogrammi di Daniele 165941 f1116-f1152 (insegnati: NON tenuti da parte): c1 0 px, g1s0 244 -> 5035 px, g1s1 383 -> 5324 px.
+Muretto di notte f2250: c1 lo dice tutto 'camion/furgone' (68 000 px di veicolo), la copia quasi tutto 'ringhiera' (come SAM 3) con una
+macchia 'camion' rimasta (immagini `~/Desktop/asmile_stop_tronchi_0912/`).
+
+### Tronchi e muretto: perche' diventano "veicolo"
+- SAM 3 e' GIUSTO (controllato a occhio sui fotogrammi di Daniele): tronchi = alberi/pali, muretto = ringhiera/muri; le auto vere dietro
+  sono auto. Non e' l'etichetta ne' una classe mancante (classi_nuove.jsonl non serve).
+- E' la segmentazione di bordo: c1 mette pezzetti 'auto' sui tronchi (171444 f339: macchie larghe 0,02-0,17 m) e chiama 'camion' il
+  muretto nero di notte; la stereo sul muro nero senza tessitura da' 4-5 m (il muro c'e' davvero davanti, la via curva a destra).
+- Correzione alla fonte: la copia allenata (meno 'veicolo' sul muretto); e nella regola la FORMA del veicolo (VF, sotto). Il voto di
+  classe di tracce_asmile.py non c'entra (la traccia vota quello che la segmentazione le da').
+
+### Verdetto copia g1: candidato NO
+Stessi ms e linea di stop vista, ma: stop di Daniele del cancello 0,59 -> 0,564 con tutti e due i semi (1 evento su 39, come f1 ieri);
+nel rigioco perde l'auto lontana che viene contro a 171444 01:35.5 (V3, 19 m: la copia non la chiama veicolo; fotogramma mai insegnato)
+con tutti e due i semi; g1s1 perde 1 frenata per persona nel banco (173452 01:23.4 X1, 01:55.9), g1s0 ha piu' falsi allarmi nel banco
+(78 -> 81). Numeri del rigioco e regole: `training/virtuale/registro_correzioni_video.md` (09/12). Asmile resta round4 c1.
