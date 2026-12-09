@@ -310,6 +310,7 @@ PRODUTTORI = [
              "lezione 08/12: conta allenare a lungo sulle maschere SAM 3 piene (1152x648) piu' della forma della testa; testa r2 = +16% ms per +0,04 di bordi"],
          base="PERIMETRO (Daniele 09/12): solo la VISIONE (segmentazione + distanza/depth), il pezzo che pesa di piu' sull'inferenza; "
               "strada esplicita: visione FUSA con depth (una rete multi-task, backbone condiviso). Azionamenti, regole, soglie, freno, sterzo: NON si toccano. "
+              "STRADA (Daniele 09/12): prima il MAESTRO grande sul Mac deve fare MEGLIO di Asmile in uso (deve per forza migliorare, misurato), poi il maestro insegna a un Asmile PICCOLO e VELOCE che va sul Pi. "
               "Asmile in uso (round4 c1 ddrnet23slim 512x288, int8) e i suoi numeri: bordi BF3 0,457 contro SAM 3 0,998; persona 0,25; linea di stop 0,32; ms Mac 12,6.",
          sa=["Ricerca a fondo con fonti primarie (articolo + repo che si riproduce): distillazione di logit, feature e bordi "
              "(CWD, SKD, DIST, structural/boundary KD, distillazione da foundation model tipo SAM/DINOv2), reti real-time "
@@ -323,7 +324,8 @@ PRODUTTORI = [
                 "(prova corta, sottoinsieme, poche migliaia di passi, solo ms prima di allenare) -> scarta presto quello che non promette, "
                 "allunga solo quello che promette -> registra. Ogni prova (riuscita o no) va in agents/ricerche/bordo_snello/REGISTRO.md con "
                 "numeri: cosa vale la pena e cosa no sul NOSTRO set. Non fermarti alla ricerca: le idee non provate non contano.",
-         deliv=[f"`{P}/agents/ricerche/bordo_snello/<tema>.md` con fonti e proposta",
+         deliv=[f"`{P}/training/virtuale/V1_2_CANDIDATI.md`: ogni miglioria che passa il critico (o a cui manca solo un passo) va qui nello stesso commit, con numeri e stato; scartata = riga tolta col perche' (Daniele 09/12: tenere le cose che migliorano per Asmile v1.2)",
+                f"`{P}/agents/ricerche/bordo_snello/<tema>.md` con fonti e proposta",
                 f"`{P}/agents/ricerche/bordo_snello/REGISTRO.md` (prove e numeri)",
                 "copia candidata in ~/.asmile_seg_models/pi/ + scheda prima/dopo (mai sostituire Asmile)"],
          gate="Copia migliore o uguale su tutto (cancello, persona, stop di Daniele, frenate e falsi allarmi nel rigioco) e ms sul Pi MINORI di Asmile in uso (p50 e p99, misurati sul Pi con stereo e regole accese).",
