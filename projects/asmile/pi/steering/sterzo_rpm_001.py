@@ -53,6 +53,7 @@ def main(argv=None):
     if not 2 <= a.ms <= 50: sys.exit("--ms in [2,50]")
     global ERPM_PER_DEG_S, SIGN
     cal = sf.calib()                         # rifiuto se calib/epoca incompleta, verso o rapporto non dichiarati
+    SC.esci_se_non_piantone(cal, __file__)           # 09/12: soglie in count/gradi 360/16384 scritte qui
     ERPM_PER_DEG_S = SC.erpm_per_deg_s(cal); SIGN = SC.segno_su(cal)
     c, lo, hi, hard_lo, hard_hi = sf.limiti(cal)
     tgt = sf.target_lato(a.verso, cal, lo, hi) if a.verso else (c if a.target is None else a.target)

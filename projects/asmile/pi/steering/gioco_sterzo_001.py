@@ -39,6 +39,7 @@ def main():
     a = ap.parse_args()
     if not 0 < a.i <= 6 or not 20 <= a.ms <= 200: sys.exit("--i in (0,6] A, --ms in [20,200]")
     cal = calib(); c, lo, hi, hard_lo, hard_hi = limiti(cal); su = SC.segno_su(cal)
+    SC.esci_se_non_piantone(cal, __file__)           # 09/12: soglie in count/gradi 360/16384 scritte qui
     ok_u, why = uart_libera(UART)
     if not ok_u: sys.exit(f"UART non libera: {why}")
     rap = float(cal["rapporto_motore_piantone"]); erpm_deg = SC.erpm_per_deg_s(cal)

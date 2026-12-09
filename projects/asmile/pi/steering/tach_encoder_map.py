@@ -35,7 +35,8 @@ class TachMap:
         if cal:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import sterzo_calib as SC
-            self.k_nom = SC.segno_su(cal) * CPR / (float(cal["giri_elettrici_per_giro_piantone"]) * 6)
+            # 09/12: count ENCODER per passo hall: giri elettrici per giro di ENCODER (encoder sulla 1:5 = per giro di manubrio / 2,25)
+            self.k_nom = SC.segno_su(cal) * CPR / (float(cal["giri_elettrici_per_giro_piantone"]) / SC.rapporto_encoder(cal) * 6)
         else:
             self.k_nom = K_NOM
         self.k, self.k_std, self.gioco, self.n = self.k_nom, 4.0, 40.0, 0

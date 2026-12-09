@@ -167,7 +167,8 @@ class Epoche(unittest.TestCase):
         self.assertGreater(SC.gradi(6168, v), 45); self.assertLess(SC.gradi(2028, v), -45)       # 13/11: dx sale
         self.assertGreater(SC.gradi(344, n), 45); self.assertLess(SC.gradi(4520, n), -45)        # 07/12: dx SCENDE
         self.assertAlmostEqual(SC.gradi(2440 - 100, n), 100 * 0.02197)
-        self.assertEqual(SC.epoca(None)["nome"], n["epoca"])
+        # 09/12: l'ultima epoca e' quella dell'encoder sulla 1:5, preparata ma non iniziata: le date dopo il 07/12 restano al 07/12
+        self.assertEqual(SC.calib("2026-12-31T10:00")["epoca"], n["epoca"])
     def test_rapporto_per_epoca(self):
         self.assertEqual(SC.epoca("2026-11-25")["rapporto_motore_piantone"], 5.0)
         self.assertEqual(SC.epoca("2026-12-07T13:00")["rapporto_motore_piantone"], 18.75)
@@ -189,7 +190,15 @@ class Epoche(unittest.TestCase):
     def test_pi_file_vero_coincide_con_ultima_epoca(self):
         """la copia nel repo del file del Pi (fleet/001/data) deve passare calib_bordo con le epoche del repo."""
         p = os.path.join(SC.ROOT, "fleet", "001", "data", "steering_limits_asmile-001.json")
-        c = SC.calib_bordo(path=p, max_ripetibilita_deg=1.0)
+        ultima = SC.epoca(None)
+        if ultima["centro"] is None:     # 09/12: epoca "encoder su 1:5" preparata, da segnare con Daniele -> il Pi rifiuta
+            with self.assertRaises(SC.CalibSterzoErrore): SC.calib_bordo(path=p, max_ripetibilita_deg=1.0)
+            with open(SC.file_epoche()) as fh: e = json.load(fh)
+            e["epoche"] = e["epoche"][:-1]
+            ep = os.path.join(tempfile.mkdtemp(), "ep.json"); json.dump(e, open(ep, "w"))
+            c = SC.calib_bordo(path=p, max_ripetibilita_deg=1.0, epoche_path=ep)
+        else:
+            c = SC.calib_bordo(path=p, max_ripetibilita_deg=1.0)
         self.assertEqual((c["encoder_center_raw"], SC.verso(c), c["rapporto_motore_piantone"]), (2440, -1, 18.75))
     def _scrivi(self, d, cal, suf=""):
         p = os.path.join(d, f"sl{suf}.json"); json.dump(cal, open(p, "w")); return p

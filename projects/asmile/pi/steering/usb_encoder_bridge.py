@@ -48,6 +48,10 @@ BAUD_BYTE_S = 10.0 / BAUD               # 1 byte seriale = 10 bit: la riga finis
 CLOCK_WIN_S = 5.0                       # finestra del fit micros()->Pi
 CLOCK_REFIT_S = 0.5
 HEARTBEAT_S = 0.02                      # sterzo/ruota/posizione invariati: riscritti comunque ogni 20 ms
+# 09/12: dall'08/12 l'AMT22 dello sterzo e' letto in SPI diretto dal Pi (amt22_spi_sterzo.py) e scrive LUI /tmp/encoder_steer e
+# /tmp/encoder_position. Con questo file presente il ponte NON li scrive piu' (resta solo la ruota) e nel campo sterzo di
+# encoder_wheel_cum mette -1 (il sensor_hub prende lo sterzo dal daemon SPI). Senza il file: tutto come prima.
+STEER_SPI_FLAG = "/data/sterzo_encoder_spi_001"
 
 
 # 03/12 (Daniele: "ogni processo registro di decisioni e output"): registro EVENTI persistente (connessione, firmware, watchdog/reset
@@ -187,6 +191,8 @@ def main():
 
         last_wheel, cum = None, 0
         f_steer, f_wheel, f_compat = IntFile(STEER_FILE), IntFile(WHEEL_FILE), IntFile(COMPAT_FILE)
+        sterzo_spi = os.path.exists(STEER_SPI_FLAG)      # 09/12: sterzo dal daemon SPI, qui solo la ruota
+        reg("modo", sterzo_dal_ponte=not sterzo_spi)
         buf = b""
         n_ok, n_scartate, t_riep = 0, 0, time.monotonic()
         clock = ArduinoClock()           # nuova connessione = Arduino resettato = micros() da 0
@@ -211,9 +217,12 @@ def main():
                         wheel = int(f[1])
                         t_meas = clock.to_pi(int(f[2]), t_recv) if len(f) >= 3 else t_recv
                         mono = time.monotonic()
-                        f_steer.put(steer, mono)
+                        if sterzo_spi:
+                            steer = -1
+                        else:
+                            f_steer.put(steer, mono)
+                            f_compat.put(steer, mono)
                         f_wheel.put(wheel, mono)
-                        f_compat.put(steer, mono)
                         if wheel >= 0:
                             if last_wheel is not None:
                                 d = (wheel - last_wheel + WHEEL_CPR // 2) % WHEEL_CPR - WHEEL_CPR // 2

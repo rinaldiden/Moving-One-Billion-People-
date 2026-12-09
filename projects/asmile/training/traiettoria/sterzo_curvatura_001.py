@@ -28,7 +28,7 @@ from misura_due_letture import file_giri, PROVA_FILE   # noqa: E402
 import sterzo_calib as SC                         # noqa: E402
 
 EPOCA = "13/11-04/12"                             # epoca dell'encoder misurata (--epoca per un'altra)
-PASSO = 1.15; DEG_STEP = SC.epoca_nome(EPOCA)["deg_per_step"]
+PASSO = 1.15; DEG_STEP = SC.epoca_nome(EPOCA)["deg_per_step"]   # 09/12: "passi" qui = passi EQUIVALENTI di piantone (vedi carica)
 V_MIN = 1.0
 FASCE_V = [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 6.0), (6.0, 9.0)]
 
@@ -56,7 +56,9 @@ def prepara(f):
     D = PC.prepara(PC.carica(f)); t = D["t"]
     v = PC.vel(t, D["s"], 0.2)
     cal = SC.calib_file(f)                                         # epoca del file (data vera): centro e VERSO giusti
-    D["passi"] = SC.passi(D["st"], cal).astype(float)              # passi dal centro della sua epoca, + = destra
+    # passi dal centro della sua epoca, + = destra. 09/12: divisi per rapporto_encoder_manubrio (2,25 con l'encoder sulla 1:5,
+    # 1.0 prima: identico) = passi EQUIVALENTI di piantone, cosi' soglie (1500), fasce (+-2100) e DEG_STEP restano lo stesso angolo
+    D["passi"] = SC.passi(D["st"], cal).astype(float) / SC.rapporto_encoder(cal)
     D["epoca"] = cal["epoca"]
     D["k_vera"] = np.radians(media(t, D["yaw"], 0.2)) / np.maximum(media(t, v, 0.2), 0.1)
     D["v2"] = media(t, v, 0.2)

@@ -11,7 +11,7 @@ from corridoio_due_letture import CorridoioDueLetture, PARAMETRI, carica_calib, 
 import sterzo_calib as SC   # noqa: E402  (corridoio_due_letture mette pi/steering nel path)
 
 CAL_VECCHIA = carica_calib(quando="2026-11-25T10:00")      # epoca 13/11-04/12
-CAL_NUOVA = carica_calib()                                  # ultima epoca (dal 07/12)
+CAL_NUOVA = carica_calib(quando="2026-12-07T13:00")         # epoca dal 07/12 (09/12: l'ultima, encoder sulla 1:5, e' ancora da segnare)
 EPOCHE = (CAL_VECCHIA, CAL_NUOVA)
 TAB = tabella_misurata()
 MPC = PARAMETRI["m_per_count_ruota"]

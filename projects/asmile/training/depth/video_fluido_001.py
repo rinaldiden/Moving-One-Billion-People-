@@ -30,7 +30,7 @@ def k_causale(ego):
     cal = getattr(ego, "cal", None)                           # 07/12: calib dell'epoca sterzo della sessione (mai gli zeri di oggi)
     cal = CAL_0911 if cal is None or cal["epoca"] == "09/11" else cal
     c = Corridoio("asmile-001", calib=cal); K = np.empty(len(ego.t)); LOG = []
-    gz = ego.bias - ego.yaw_dx; raw = np.rint(ego.center + SC.verso(cal) * ego.steer / DEG_STEP)
+    gz = ego.bias - ego.yaw_dx; raw = np.rint(ego.center + SC.verso(cal) * ego.steer / SC.gradi_per_passo(cal))   # 09/12: passo dell'epoca (encoder sulla 1:5 = /2,25)
     vr = VelRuota(1.0)      # velocita' CAUSALE del modulo (differenza all'indietro 0.2 s sull'odometria in m), non quella centrata +-0.25 s di ego.v
     for i in range(len(ego.t)):
         c.update(ego.t[i] / 1000.0, raw[i], vr.update(ego.t[i] / 1000.0, float(ego.s[i])), gz[i]); K[i] = c.k

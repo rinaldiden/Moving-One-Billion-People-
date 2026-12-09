@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
 """
 sterzo_fluido_001.py — #001: sterzo LENTO e FLUIDO (5-20 deg/s) e "tieni posizione" fino a 30 A.
+
+=== NOTA 09/12 — MONTAGGIO NUOVO (encoder sull'uscita della 1:5, trasmissione 1:11,25) — DA DECIDERE CON DANIELE ALLA PROVA ===
+Motore -> 1:5 -> puleggia 20 denti -> cinghia -> 45 denti sul piantone = 1:11,25. L'AMT22 sta sull'albero della 20 denti:
+angolo manubrio = angolo encoder / 2,25 (sterzo_calib.gradi_per_passo). Qui e' cambiato SOLO questo: tutti i gradi e i gradi/s
+sono gradi di MANUBRIO dalla calib dell'epoca, e le soglie scritte in count (margini dai finecorsa, verso sbagliato, arrivo,
+superamento) sono moltiplicate per 2,25 cosi' restano lo STESSO ANGOLO di manubrio di prima. Guadagni e tetti NON toccati.
+Con 1:11,25 la coppia al manubrio a parita' di corrente e' 2,25 volte quella del 09/11 (1:5 diretto): i guadagni in A/grado
+(KP, KD, KI, I_COUL0, KP_H...) andrebbero RIDIVISI per 2,25 (= --scala 0.444). NON APPLICATO: con l'encoder sulla 1:5 lo script
+RIFIUTA finche' non si scrive --scala a mano (1 = guadagni del 09/11 com'erano, 0.444 = ridivisi): lo decidiamo con Daniele.
+In piu', con l'encoder sulla 1:5: rifiuta se l'ultima posizione salvata non torna (sterzo_posizione.py, vedi il daemon SPI).
 Ricerca: agents/ricerche/vesc_sterzo_fluido_20261109.md
 
 Perche' cosi' (e non SET_RPM / SET_POS del VESC): a 58 ERPM gli hall danno 5.8 transizioni/s (una ogni 172 ms);
@@ -57,6 +67,7 @@ MASK_I_MOTOR = 1 << 2           # avg motor current (float32 * 100)
 MASK_TEL = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 13)
 # + Id, Iq (f32 x100), duty (f16 x1000), ERPM (f32), tachimetro motore (int32): per vedere se il motore gira mentre il piantone e' fermo
 TEL = {"t_fet": 0.0, "t_mot": 0.0, "i_batt": 0.0, "v_batt": 0.0, "id": 0.0, "iq": 0.0, "duty": 0.0, "erpm": 0.0, "tach": 0}
+RER = 1.0                       # 09/12: giri encoder per giro manubrio dell'epoca (1 piantone, 2,25 sulla 1:5), messo da calib()
 HZ = 400                        # comandi al secondo (2.5 ms) — Daniele 2026-11-09: "così è perfetto" a 400 Hz, 15 deg/s
 VEL_MAX_DEG_S = 30.0
 WRONG_COUNTS = 30           # 07/12: 10 count scattava alla partenza per l'assestamento della trasmissione nuova (0,66 gradi)
@@ -184,11 +195,21 @@ class AlfaBeta:
 
 
 def calib():
-    """calib di bordo validata (centro, dx/sx max, VERSO, rapporto): rifiuto se manca qualcosa."""
+    """calib di bordo validata (centro, dx/sx max, VERSO, rapporto): rifiuto se manca qualcosa.
+    09/12: mette DEG = gradi di MANUBRIO per count (encoder sulla 1:5: /2,25), RER e il file della sorgente dell'angolo."""
+    global DEG, RER, ENC
     try:
-        return SC.calib_bordo("asmile-001", path=CAL, epoche_path=EPOCHE)
+        cal = SC.calib_bordo("asmile-001", path=CAL, epoche_path=EPOCHE)
     except SC.CalibSterzoErrore as e:
         sys.exit(f"calib sterzo: {e}")
+    RER = SC.rapporto_encoder(cal); ENC = SC.sorgente(cal)["file"] or ENC
+    DEG = 360.0 / CPR / RER         # RER 1: identico a prima (360/16384, non lo 0,02197 arrotondato dell'epoca)
+    return cal
+
+
+def cnt(n):
+    """soglia scritta in count del piantone -> count dell'encoder dell'epoca, stesso angolo di manubrio (identica con RER 1)."""
+    return n if RER == 1.0 else int(round(n * RER))
 
 
 def limiti(cal=None):
@@ -196,7 +217,7 @@ def limiti(cal=None):
     (con il verso invertito del 07/12 il lato basso e' la DESTRA). Tutto dalla calib dell'epoca, niente numeri fissi."""
     cal = cal or calib()
     c = cal["encoder_center_raw"]
-    sw = SC.limiti_raw(cal, MARGINE_SW); fc = SC.limiti_raw(cal, MARGINE_FC)
+    sw = SC.limiti_raw(cal, cnt(MARGINE_SW)); fc = SC.limiti_raw(cal, cnt(MARGINE_FC))
     lo, hi = sw["lo"], sw["hi"]
     v = SC.verso(cal)
     for k, lato in (("limite_sw_dx_raw", "dx"), ("limite_sw_sx_raw", "sx")):    # limiti piu' stretti dalla calib, mai piu' larghi
@@ -262,6 +283,15 @@ def main(argv=None):
                  f"per salire serve {s_su:+d}): rifiuto")
     a.sign = s_su
     EREV = SC.passi_per_giro_elettrico(cal)
+    if RER != 1.0:
+        # 09/12: encoder sulla 1:5. Guadagni in A/grado: decide Daniele (vedi NOTA in testa), nessun default automatico.
+        if a.scala is None and not a.come_prima:
+            sys.exit(f"epoca {cal['epoca']} (1:{cal['rapporto_motore_piantone']:g}, encoder x{RER:g}): scrivi --scala a mano, deciso con "
+                     f"Daniele: 1 = guadagni del 09/11 com'erano (coppia al manubrio x2,25), {5.0 / float(cal['rapporto_motore_piantone']):.3f} = "
+                     f"ridivisi per 2,25. Rifiuto")
+        import sterzo_posizione as SP
+        ok_p, why_p = SP.via_libera(cal)
+        if not ok_p: sys.exit(f"posizione sterzo: {why_p}")
 
     ok, why = uart_libera(UART)
     if not ok: sys.exit(f"UART non libera: {why}")
@@ -315,7 +345,7 @@ def main(argv=None):
           f"vel={a.vel} deg/s imax={imax} A kp={kp} A/deg dither={a.dither} A")
     if a.modo == "vai":
         print("verso atteso: encoder deve " + ("SALIRE" if d > 0 else "SCENDERE") + f" (manubrio verso {SC.nome_lato(d, cal)})")
-        if abs(e0) < 15: print("gia' al target"); return
+        if abs(e0) < cnt(15): print("gia' al target"); return
     if a.dry_run: print("dry-run: nessun comando"); return
 
     os.makedirs("/data/logging/vesc", exist_ok=True)
@@ -459,10 +489,10 @@ def main(argv=None):
             log.write(f"{tc - t0:.4f},{p},{lag:.3f},{v:.2f},{v_ref:.2f},{sp:.3f},{i_cmd:.2f},{i_mot:.2f},{i_coul:.2f},{i_int:.2f},{TEL['i_batt']:.2f},{TEL['v_batt']:.1f},{TEL['t_fet']:.1f},{TEL['t_mot']:.1f},{TEL['id']:.2f},{TEL['iq']:.2f},{TEL['duty']:.3f},{TEL['erpm']:.0f},{TEL['tach']}\n")
 
             # ---------------- sicurezze ----------------
-            if a.modo == "vai" and (p - p0) * d <= -WRONG_COUNTS: reason = f"VERSO SBAGLIATO: encoder {p - p0:+d} count"; break
+            if a.modo == "vai" and (p - p0) * d <= -cnt(WRONG_COUNTS): reason = f"VERSO SBAGLIATO: encoder {p - p0:+d} count"; break
             if abs(rate_safe) > vel_stop: reason = f"troppo veloce {rate_safe:+.0f} deg/s"; break
             if not hard_lo <= p <= hard_hi:
-                verso_fermo = (p > p0 + 5) if p0 > hard_hi else (p < p0 - 5) if p0 < hard_lo else True
+                verso_fermo = (p > p0 + cnt(5)) if p0 > hard_hi else (p < p0 - cnt(5)) if p0 < hard_lo else True
                 if not fuori or verso_fermo: reason = f"vicino al finecorsa vero: {p}"; break
             if (p < lo and i_cmd < 0) or (p > hi and i_cmd > 0): reason = f"limite software {p} (spinta verso l'esterno)"; break
             if abs(i_mot) > imax + 2.0: reason = f"corrente {i_mot:.1f} A"; break
@@ -476,9 +506,9 @@ def main(argv=None):
                 if tc - t0 > 25: reason = "timeout 25 s"; break
                 # ARRIVO: riferimento al centro -> entro 1 deg e fermo, oppure 0.8 s dopo: corrente a ZERO (Daniele)
                 if abs(v_ref) < 0.1 and sp == tgt_deg: t_arr = t_arr or tc
-                if t_arr and ((abs(tgt - p) < 46 and abs(v) < V_FERMO) or tc - t_arr > 0.8):
+                if t_arr and ((abs(tgt - p) < cnt(46) and abs(v) < V_FERMO) or tc - t_arr > 0.8):
                     print(f"ARRIVATO pos={p} err={(tgt - p) * DEG:+.2f} deg in {tc - t0:.1f} s: corrente rilasciata"); break
-                if (tgt - p) * d < -20: print(f"superato di {(p - tgt) * d * DEG:.2f} deg: mollo"); break
+                if (tgt - p) * d < -cnt(20): print(f"superato di {(p - tgt) * d * DEG:.2f} deg: mollo"); break
                 stuck = abs(v) < V_FERMO and abs(i_cmd) >= 0.95 * cap          # stallo solo AL TETTO di corrente
                 t_stallo = (t_stallo or tc) if stuck else None
                 if t_stallo and tc - t_stallo > 1.5: reason = f"STALLO a {i_cmd:.1f} A"; break

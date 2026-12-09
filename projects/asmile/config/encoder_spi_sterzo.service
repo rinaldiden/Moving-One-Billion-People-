@@ -1,0 +1,22 @@
+[Unit]
+# 09/12: AMT22 dello sterzo (dall'08/12 sull'uscita della 1:5) letto in SPI diretto dal Pi a 1 kHz -> /tmp/encoder_steer(_t).
+# NON abilitato: si installa col deploy (asmile-deploy) dopo la prova a mano con Daniele (PROTOCOLLO passo 3).
+# Con questo servizio attivo serve /data/sterzo_encoder_spi_001 (il ponte Arduino smette di scrivere lo sterzo).
+Description=Asmile encoder sterzo AMT22 SPI diretto (spidev1.0 -> /tmp/encoder_steer)
+After=multi-user.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=asmile
+ExecStart=/usr/bin/python3 /home/asmile/wip/Moving-One-Billion-People-/projects/asmile/pi/steering/amt22_spi_sterzo.py daemon
+Restart=always
+RestartSec=2
+# 1 kHz con poco jitter: priorita' real-time moderata (sotto i kernel thread, sopra il resto)
+CPUSchedulingPolicy=fifo
+CPUSchedulingPriority=40
+LimitRTPRIO=40
+
+[Install]
+WantedBy=multi-user.target

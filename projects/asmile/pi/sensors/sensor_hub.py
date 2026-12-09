@@ -296,13 +296,29 @@ class Vesc(threading.Thread):
             time.sleep(0.02)
 
 
+ENC_STEER_SPI_FILE = "/tmp/encoder_steer_t"   # 09/12: sterzo letto in SPI diretto dal Pi (amt22_spi_sterzo.py), "pos t_mono ..."
+
+
+def steer_spi():
+    """sterzo dal daemon SPI se fresco (encoder sull'uscita della 1:5 dall'08/12), altrimenti None."""
+    try:
+        with open(ENC_STEER_SPI_FILE) as f:
+            x = f.readline().split()
+        if now_ms() - int(float(x[1]) * 1000) <= ENC_FRESH_MS:
+            return int(x[0])
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
 def read_encoders():
     try:
         with open(ENC_CUM_FILE) as f:
             c, t, s, w = f.readline().split()[:4]
         t_ms = int(float(t) * 1000)
         if now_ms() - t_ms <= ENC_FRESH_MS:
-            return t_ms, int(c), int(w), int(s)
+            sp = steer_spi()                   # 09/12: col daemon SPI attivo lo sterzo viene da li' (il ponte da' solo la ruota)
+            return t_ms, int(c), int(w), int(s) if sp is None else sp
     except (OSError, ValueError):
         pass
     try:                                        # bridge vecchio: solo sterzo, senza istante

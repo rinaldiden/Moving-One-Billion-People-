@@ -109,6 +109,7 @@ def main():
     a.vel = min(abs(a.vel), 30.0); a.imax = min(a.imax, I_MAX)
     global EREV
     cal = calib()                                   # rifiuto se calib/epoca incompleta o verso non dichiarato
+    SC.esci_se_non_piantone(cal, __file__)           # 09/12: soglie in count/gradi 360/16384 scritte qui
     EREV = SC.passi_per_giro_elettrico(cal)
     _c, lo, hi, hard_lo, hard_hi = limiti(cal)
     a.lim_sw = (lo, hi)
