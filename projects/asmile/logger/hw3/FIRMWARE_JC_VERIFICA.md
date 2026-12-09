@@ -48,3 +48,10 @@ formattata (`/formatta?si=cancella`, 59,7 GB liberi) e file scritti. Trovato e c
 `ESP_ERROR_CHECK` sul bus I2C e la scheda si riavviava all'infinito (commit 89ee5947, vale anche per logger02 al prossimo OTA).
 Firmware: ramo logger02-carica-sveglio, commit ea1917e9 + 89ee5947 (stesso codice di batt32e su logger02).
 Flash di un logger JC nuovo: `JC=1 bash logger02/flasha_nuovo.sh` (o `PORTA_A=… PORTA_B=…` se le schede sono già attaccate).
+
+## 09/12 pomeriggio — B
+- B in crash continuo al boot: `logger02_web.c` stampava l'IP del ruolo, che per la B in DHCP è NULL → strlen in printf.
+  Corretto (firmware 396aabea, vale per ogni B nuova anche Waveshare), set HW3_JC_20261209 ricongelato, B riflashata: arriva a "pronto".
+- Aperto: le due schede si agganciano a un AP "EOLO_378899" che dà 172.25.209.x (non la LAN 192.168.1.x del Mac): A col suo IP fisso
+  resta senza DNS, la B non è raggiungibile. Formattazione SD B e C6 2.13.1 della B in attesa di rete.
+- A: col C6 2.13.1 il BLE non risponde (NimBLE HCI timeout ogni 2 s, "ruota: stack BLE resettato"): da guardare prima del giro.
