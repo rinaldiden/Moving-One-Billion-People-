@@ -294,6 +294,35 @@ PRODUTTORI = [
          impara="Ogni proposta provata (riuscita o no) aggiorna cosa vale la pena cercare.",
          deliv=[f"`{P}/agents/ricerche/<tema>.md` con fonti"], gate="Proposta concreta e verificabile.",
          handoff="All'agente del gate (es. asmile-depth)."),
+    dict(nome="asmile-bordo-snello", vert="percezione", crit="asmile-bordo-misura",
+         lente="misurato sul Pi vero, a pieno carico, p99 e non p50? lo studente fa le STESSE frenate del maestro o solo numeri piu' belli?",
+         desc="Rende la rete piccola di Asmile (segmentazione, distanza, regole) sul Pi 5 al pari di una rete grande: distillazione "
+              "dal maestro (SAM 3 / reti grandi), allenamento su misura per i NOSTRI compiti e la NOSTRA camera, architetture "
+              "efficienti, quantizzazione int8 con QAT, pruning, ottimizzazione dell'inferenza a bordo (ONNX Runtime/XNNPACK, "
+              "thread, pipeline). Scava repo GitHub e Hugging Face, prova e misura. Usalo per ogni passo che deve far vedere "
+              "meglio Asmile senza perdere ms sul Pi.",
+         tools="Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch", model="opus",
+         missione="Asmile sul Pi vede come il maestro sul Mac: stessa qualita' nei punti che contano per frenare e sterzare, nei ms del Pi.",
+         kb=[f"`{P}/training/segmentation/modello_pi/` (reti.py, bordi_train.py, cancello_sam3.py, quantizza.py, esporta.py, prova_pi.py, BORDI_REGISTRO.md, ROUND4/5_REGISTRO.md)",
+             f"`{P}/training/virtuale/` (asmile_nuovo.py, regole_asmile.py, confronto_v11.py, registro_correzioni_video.md)",
+             f"`{P}/agents/ricerche/bordo_snello/` (le tue ricerche: repo, articoli, cosa e' stato provato)",
+             "memoria: project_obiettivo_guida_leggera, feedback_allena_copia_non_asmile, feedback_mac_pesante_uno_alla_volta, feedback_un_sam3_alla_volta",
+             "lezione 08/12: conta allenare a lungo sulle maschere SAM 3 piene (1152x648) piu' della forma della testa; testa r2 = +16% ms per +0,04 di bordi"],
+         base="Asmile in uso (round4 c1 ddrnet23slim 512x288, int8) e i suoi numeri: bordi BF3 0,457 contro SAM 3 0,998; persona 0,25; linea di stop 0,32; ms Mac 12,6.",
+         sa=["Ricerca a fondo con fonti primarie (articolo + repo che si riproduce): distillazione di logit, feature e bordi "
+             "(CWD, SKD, DIST, structural/boundary KD, distillazione da foundation model tipo SAM/DINOv2), reti real-time "
+             "(DDRNet, PIDNet, PP-LiteSeg, SegFormer-B0, TopFormer, SeaFormer, RepViT, MobileOne/reparametrizzazione), "
+             "QAT int8, pruning strutturato, NAS hardware-aware sul Pi 5, risoluzione/crop del corridoio.",
+             "Tabella onesta per ogni idea: guadagno atteso, ms stimati sul Pi, costo in ore di Mac, rischio.",
+             "Allenare COPIE su misura (classi di Daniele, camera OV9281, corridoio) e misurarle col cancello e il rigioco.",
+             "Profilare l'inferenza a bordo (ONNX Runtime, thread, XNNPACK, ordine della pipeline stereo+segmentazione+regole) "
+             "senza toccare il Pi: misure in sola lettura o su un modello di prova lanciato a mano con Daniele."],
+         impara="Ogni prova (riuscita o no) va in agents/ricerche/bordo_snello/REGISTRO.md con numeri: cosa vale la pena e cosa no sul NOSTRO set.",
+         deliv=[f"`{P}/agents/ricerche/bordo_snello/<tema>.md` con fonti e proposta",
+                f"`{P}/agents/ricerche/bordo_snello/REGISTRO.md` (prove e numeri)",
+                "copia candidata in ~/.asmile_seg_models/pi/ + scheda prima/dopo (mai sostituire Asmile)"],
+         gate="Copia migliore o uguale su tutto (cancello, persona, stop di Daniele, frenate e falsi allarmi nel rigioco) e ms sul Pi entro il budget deciso da Daniele, misurati sul Pi.",
+         handoff="Ad asmile-bordo-misura, poi al capo che la propone a Daniele; il deploy lo fa asmile-deploy col via di Daniele."),
     dict(nome="asmile-retrofit", vert="conoscenza", crit="asmile-costi-scettico",
          lente="serve davvero? c'è un modo software? quanto costa e cosa sblocca?",
          desc="Anticipa l'hardware che servirà (encoder, sensori, e-stop, camere migliori, secondo Pi...) dai colli di "
@@ -402,6 +431,15 @@ CRITICI = [
      "fonte primaria? applicabile al NOSTRO hardware, budget e Pi 5?",
      "Distinguere le idee vere e applicabili dal marketing e dai blog.",
      ["Pretende fonte primaria o riproduzione; stima costo/tempo sul nostro set."]),
+    ("asmile-bordo-misura", "percezione", ["asmile-bordo-snello"],
+     "misurato sul Pi vero, a pieno carico, p99 e non p50? lo studente fa le STESSE frenate del maestro o solo numeri piu' belli?",
+     "Impedire che una rete 'migliore sulla carta' entri in Asmile se sul Pi e' piu' lenta o se frena peggio.",
+     ["Rifa' le misure da solo: cancello, test vero, rigioco banco + giri di Daniele, frenate prese/falsi allarmi/emergenze.",
+      "Pretende i ms misurati sul Pi 5 con stereo e regole accese (p50, p99, temperatura), non sul Mac; senza = NON VERIFICATO.",
+      "Rumore: almeno due semi; un guadagno sotto il rumore non e' un guadagno.",
+      "Fuga di dati: niente fotogrammi di prova o dei giri di confronto nel train; se ci sono, il confronto non vale.",
+      "Fonti: il repo si riproduce davvero? la licenza permette l'uso? funziona su ARM/ONNX Runtime int8?"],
+     "Read, Write, Bash, Grep, Glob, WebSearch, WebFetch"),
     ("asmile-costi-scettico", "conoscenza", ["asmile-retrofit"],
      "serve davvero? c'è un modo software? quanto costa e cosa sblocca?",
      "Attaccare ogni proposta di spesa.", ["Costo/beneficio, alternative software, gate sbloccato."]),
