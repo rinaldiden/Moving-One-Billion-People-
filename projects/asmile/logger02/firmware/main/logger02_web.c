@@ -537,6 +537,6 @@ esp_err_t logger02_web_start(void)
         httpd_register_uri_handler(s, &bg);
         httpd_register_uri_handler(s, &bp);
     }
-    ESP_LOGI(TAG, "server web su http://%s/", logger02_ruolo()->ip);
+    ESP_LOGI(TAG, "server web su http://%s/", logger02_ruolo()->ip ? logger02_ruolo()->ip : "(DHCP)");   /* 09/12: B in DHCP ha ip NULL -> crash in printf */
     return ESP_OK;
 }
