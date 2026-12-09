@@ -5,11 +5,31 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "esp_err.h"
+#include "sdkconfig.h"
 
 #define L02_SD          "/sd"
 #define L02_REC_DIR     L02_SD "/rec"
 
 /* pin (PIN_logger002.md) */
+#if CONFIG_L02_SCHEDA_JC
+/* Guition JC-ESP32P4-M3-DEV (logger03, logger04): pettine JP1 a 26 pin, schema Guition 09/12 (PIN_logger03_JC.md).
+ * Sulla JC GPIO38 = RX della console (CH340), GPIO26 = RS485, GPIO48 = uscita del codec, GPIO53 = partitore batteria
+ * di bordo, GPIO21-23 = touch/retroilluminazione: nessuno di questi va usato. */
+#define L02_PIN_IMU_INT     4       /* JP1 pin 13, LP GPIO */
+#define L02_PIN_WAKE        5       /* JP1 pin 15: A out → B in */
+#define L02_PIN_SYNC_A      3       /* JP1 pin 11: A out → B pin 11 */
+#define L02_PIN_SYNC_B      3
+#define L02_PIN_UART_TX     46      /* JP1 pin 12 → pin 10 dell'altra scheda */
+#define L02_PIN_UART_RX     47      /* JP1 pin 10 */
+#define L02_PIN_BATT_ADC    20      /* JP1 pin 17: partitore 100k/33k esterno, come logger02 */
+#define L02_PIN_C6_EN       54      /* C6_CHIP_PU */
+#define L02_PIN_SD_PWR      45      /* JP1 pin 14: sulla JC NON va alla SD (R10 non montata): pin da lasciare libero */
+#define L02_PIN_ETH_RST     51      /* PHY_RSTN */
+#define L02_PIN_PA          11      /* PA_CTRL */
+#define L02_PIN_LED_R       33      /* JP1 pin 21 */
+#define L02_PIN_LED_G       32      /* JP1 pin 19 */
+#define L02_PIN_LED_B       2       /* JP1 pin 9; "-" del KY-016 su GND pin 5 */
+#else
 #define L02_PIN_IMU_INT     4       /* A: INT MPU6050, LP GPIO → risveglio dal deep sleep */
 #define L02_PIN_WAKE        5       /* A out → B in (LP GPIO su B) */
 #define L02_PIN_SYNC_A      3       /* A out (pin 19) → B GPIO21 (pin 11): impulso ogni secondo per allineare gli orologi */
@@ -27,6 +47,7 @@
 #define L02_PIN_LED_R       33      /* A: KY-016 R (pettine pin 29) — LED che respira, Daniele 26/11 (logger02_led.c) */
 #define L02_PIN_LED_G       26      /* A: KY-016 G (pin 31) */
 #define L02_PIN_LED_B       48      /* A: KY-016 B (pin 33); "-" del KY-016 su GND pin 30 */
+#endif
 
 typedef struct {
     bool is_a;            /* A = master: IMU, batteria, BLE, faccia verso l'esterno; B = slave */

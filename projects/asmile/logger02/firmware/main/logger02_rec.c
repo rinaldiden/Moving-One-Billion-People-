@@ -115,6 +115,10 @@ static jpeg_encoder_handle_t s_jpeg;
 static uint8_t *s_jpg;
 static size_t s_jpg_len, s_jpg_cap;
 static volatile int64_t s_jpg_chiesto;    /* ultimo istante in cui qualcuno ha chiesto un JPEG */
+#if CONFIG_ESP32P4_SELECTS_REV_LESS_V3
+static uint8_t *s_grigio;                 /* P4 v1.x (schede JC): l'encoder JPEG non prende YUV420 → solo la Y, in grigio */
+static size_t s_grigio_cap;
+#endif
 
 /* istanti di fine fotogramma presi nell'ISR della CSI (patch in components/esp_video) */
 extern volatile int64_t l02_frame_t[32];
@@ -320,8 +324,22 @@ static void jpeg_dal_frame(const uint8_t *yuv, uint32_t len)
         return;                                     /* ~6 fps per lo streaming bastano */
     }
     ultimo = esp_timer_get_time();
+#if CONFIG_ESP32P4_SELECTS_REV_LESS_V3
+    if (!s_grigio || len < (uint32_t)W * H * 3 / 2) {
+        return;
+    }
+    for (int i = 0; i < W * H / 2; i++) {          /* righe "U Y Y" / "V Y Y": ogni 3 byte, 2 pixel di Y */
+        s_grigio[2 * i] = yuv[3 * i + 1];
+        s_grigio[2 * i + 1] = yuv[3 * i + 2];
+    }
+    yuv = s_grigio;
+    len = W * H;
+    jpeg_encode_cfg_t cfg = {.height = H, .width = W, .src_type = JPEG_ENCODE_IN_FORMAT_GRAY,
+                             .sub_sample = JPEG_DOWN_SAMPLING_GRAY, .image_quality = 70};
+#else
     jpeg_encode_cfg_t cfg = {.height = H, .width = W, .src_type = JPEG_ENCODE_IN_FORMAT_YUV420,
                              .sub_sample = JPEG_DOWN_SAMPLING_YUV420, .image_quality = 70};
+#endif
     uint32_t out = 0;
     xSemaphoreTake(s_jmux, portMAX_DELAY);
     if (jpeg_encoder_process(s_jpeg, &cfg, yuv, len, s_jpg, s_jpg_cap, &out) == ESP_OK) {
@@ -558,6 +576,10 @@ esp_err_t logger02_rec_start(void)
     if (jpeg_new_encoder_engine(&ec, &s_jpeg) == ESP_OK) {
         jpeg_encode_memory_alloc_cfg_t mc = {.buffer_direction = JPEG_ENC_ALLOC_OUTPUT_BUFFER};
         s_jpg = jpeg_alloc_encoder_mem(W * H / 2, &mc, &s_jpg_cap);
+#if CONFIG_ESP32P4_SELECTS_REV_LESS_V3
+        jpeg_encode_memory_alloc_cfg_t mi = {.buffer_direction = JPEG_ENC_ALLOC_INPUT_BUFFER};
+        s_grigio = jpeg_alloc_encoder_mem(W * H, &mi, &s_grigio_cap);
+#endif
     }
 
     i2c_master_bus_handle_t bus;
