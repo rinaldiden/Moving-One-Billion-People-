@@ -163,8 +163,11 @@ P = dict(
     # X1 vale solo per PERSONA/BICI (non 'animale': 114254 07:17.7 fioriera); una traccia MATURA (>= VP_N misure in >= VP_ETA_S s) vale
     # solo se ATTRAVERSA davvero (velocita' laterale propria >= X1_VX tolti 2 sigma, o entra nel corridoio come C6): chi sta fermo accanto
     # a noi (114254 06:58.3, 11 s ferma) o cammina lungo la via (171330 09:46.0, 151327 06:34.0, 07:12.2) lo guardano P1/P3/P5/C6; e le
-    # strisce devono essere state viste con >= X1_PX pixel (riflessi e pozzanghere di notte: 35-180 px; strisce vere 265-2800 px)
-    X1_VX=0.20, X1_PX=200,
+    # strisce devono essere CONFERMATE: viste in >= X1_VISTE fotogrammi negli ultimi 3 s (la stessa conferma "2 fotogrammi" di F10 e del
+    # varco; non dipende dalla distanza). 10/12 sera, VETO di asmile-regressione: la soglia fissa di 200 px (prima versione) rendeva X1
+    # cieca oltre 8-10 m (i pixel calano con la distanza) ed era tarata sugli stessi giri: tolta. Area metrica e "bande" misurate e
+    # scartate: non separano vere e false (strisce vere vicine viste in parte 0,14-0,5 m2, riflessi lontani 2-6 m2)
+    X1_VX=0.20, X1_VISTE=2,
 )
 # 09/12: ASMILE_REGOLE=v11c -> regole come la v1.1c (senza linea a terra trasversale e senza forma del veicolo), per il confronto prima/dopo
 # 10/12: ASMILE_REGOLE=v11e -> la v1.2 com'era fissata il 09/12 sera (senza macchia mista e senza X1 ristretta); default v12c = v1.2 corretta
@@ -198,7 +201,7 @@ TABELLA = [
     ("P3", "chi ci precede va come noi o si allontana ma e' sotto max(2 m, 1 s)", "frena_dolce", "R3 rete"),
     ("P4", "persona (vx >= 0,6 m/s verso di noi) o veicolo col moto confermato (non parcheggiato) FUORI dal corridoio che ci entra, seguito 0,6 s, prima che ci passiamo (< 2 s)", "frena_dolce", "C6, #18; 06/12 auto parcheggiate (sera 173452 02:33-02:51)"),
     ("C7", "persona/bici VICINA nella zona senza stereo (bordi dell'immagine visti da una camera sola: macchia >= 2000 px che arriva in basso), senza stimare la distanza", "frena_dolce se entra e il suo bordo e' nel corridoio a 2,5 m / rallenta se il bordo va verso il centro >= 15 px/s da 0,4 s / allerta", "C video v1.1 171444 00:35.6 (Daniele 08/12)"),
-    ("X1", "STRISCE PEDONALI a <= 15 m con persona/bici sopra (2 m prima - 1,5 m oltre le strisce, entro 2,5 m dal corridoio) che non se ne sta gia' andando", "frena_dolce per fermarsi 0,5 m prima delle strisce (decel >= 0,68) / rallenta (ci arriviamo entro 6 s) / allerta", "#6 video v1.1 165941 02:43.3 (Daniele 08/12: persone che attraversano davanti vanno prese); 10/12 v1.2 corretta: solo persona/bici, strisce viste con >= 200 px, una traccia matura solo se attraversa (>= 0,20 m/s di lato tolti 2 sigma)"),
+    ("X1", "STRISCE PEDONALI a <= 15 m con persona/bici sopra (2 m prima - 1,5 m oltre le strisce, entro 2,5 m dal corridoio) che non se ne sta gia' andando", "frena_dolce per fermarsi 0,5 m prima delle strisce (decel >= 0,68) / rallenta (ci arriviamo entro 6 s) / allerta", "#6 video v1.1 165941 02:43.3 (Daniele 08/12: persone che attraversano davanti vanno prese); 10/12 v1.2 corretta: solo persona/bici, strisce viste in >= 2 fotogrammi negli ultimi 3 s, una traccia matura solo se attraversa (>= 0,20 m/s di lato tolti 2 sigma)"),
     ("V3", "veicolo che viene CONTRO (moto proprio verso di noi > 1,5 m/s, traccia di 5 misure in 1 s, 2 fotogrammi di fila) DAVANTI fino a 30 m (oltre 15 m nel corridoio + 0,3 m; vicino nel corridoio e confermato a 2 sigma), e la via e' piu' stretta di 5 m (strada vista dalla segmentazione a 3-8 m)", "rallenta a 10 km/h + sterzo a DESTRA (accosta, margine S8 dal bordo strada)", "#7 video v1.1 165941 02:38.3 (Daniele 08/12)"),
     ("C6", "persona/bici/veicolo A LATO o che sta entrando, seguito >= 0,6 s, col bordo verso il corridoio che si muove DA SOLO verso di noi (velocita' laterale propria >= 0,20 m/s tolti 2 sigma e la nostra imbardata col braccio 1,15 m): tempo d'ingresso stimato; se e' gia' dentro o entra prima che passiamo (+0,5 s): come una persona/veicolo nel corridoio (frena_dolce se decel per fermarsi a 3 m >= 0,68 o TTC di Daniele), rallenta se ci arriviamo entro 6 s; altrimenti tenuto d'occhio", "frena_dolce / rallenta / allerta 'da tenere d'occhio'", "C6 (Daniele 05/12 e 06/12 SUPER IMPORTANTE), #18, #25 (151327 07:55 camion); 08/12 #2: quanto si guarda di lato dipende dalla distanza: sotto 5 m tutto il cono dell'immagine, 5-10 m 1,35 m, oltre 10 m solo il corridoio"),
     ("O1", "ostacolo fermo al CENTRO del corridoio (non in curva coerente), decel necessaria per fermarsi a 1 m >= 0,68; se e' un MURO solo se resta >= 1 s ed e' dentro lo spazio di frenata dolce", "frena_dolce", "R9, S2, #4"),
@@ -676,8 +679,8 @@ def decidi(st):
             v_in, sg_in, gap_in = c6_moto(o)
             if gap_in > 0 and o["eta_s"] >= P["C6_ETA"] and v_in + 2 * sg_in < -P["C6_VX"]:
                 continue                                              # fuori dal corridoio e se ne va: ha gia' attraversato
-            if V12C:                                                  # 10/12 X1 ristretta (vedi X1_VX, X1_PX)
-                if o.get("classe") not in ("persona", "bici") or SP.get("px", P["X1_PX"]) < P["X1_PX"]:
+            if V12C:                                                  # 10/12 X1 ristretta (vedi X1_VX, X1_VISTE)
+                if o.get("classe") not in ("persona", "bici") or SP.get("viste", P["X1_VISTE"]) < P["X1_VISTE"]:
                     continue
                 if o["n"] >= P["VP_N"] and o["eta_s"] >= P["VP_ETA_S"] and \
                         abs(o.get("vx_p", 0.0)) - 2 * o.get("vx_psig", 9.0) < P["X1_VX"] and v_in - 2 * sg_in < P["C6_VX"]:
