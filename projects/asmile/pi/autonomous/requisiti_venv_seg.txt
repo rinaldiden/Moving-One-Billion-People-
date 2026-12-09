@@ -1,0 +1,7 @@
+# Venv della visione sul Pi (/data/seg/venv): segmentazione, stereo, Asmile a bordo. VERSIONE FISSA (asmile-bordo-misura 09/12):
+# le uscite int8 possono cambiare da una versione di onnxruntime all'altra (arXiv 2609.16085: 3,5-4,2% di predizioni diverse
+# fra kernel interi diversi), quindi ogni modello si valida con QUESTA versione e si cambia solo con una prova nuova.
+# 1.31.1 = versione con cui sono state fatte tutte le misure sul Mac del 09/12 (accordo, rigioco, nhwc_rs 0 pixel diversi).
+# Il venv che gira OGGI su #001 e' stato creato il 01/12 senza versione: banco_pi.sh legge la versione vera e la confronta con
+# questa; se diverse, NON si cambia il venv da soli: decide Daniele (deploy con asmile-deploy).
+onnxruntime==1.31.1

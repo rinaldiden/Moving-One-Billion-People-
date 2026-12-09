@@ -15,7 +15,9 @@ $=S true 2>/dev/null || { echo "Pi $H NON raggiungibile (BatchMode): NON VERIFIC
 scp -o BatchMode=yes -q $QUI/controllo_pi.sh $H:/tmp/bordo_snello_controllo.sh
 $=S "bash /tmp/bordo_snello_controllo.sh" || { echo "Il Pi non e' libero: non lancio niente."; exit 3; }
 /Users/danielerinaldi/.asmile_depth_venv/bin/python - <<PY
-import numpy as np; X=np.load("$HOME/.asmile_seg_models/pi/prova_pi/fotogrammi_200.npy"); np.save("$L/fotogrammi_32.npy", X[::6][:32])
+import numpy as np, onnxruntime as ort; X=np.load("$HOME/.asmile_seg_models/pi/prova_pi/fotogrammi_200.npy"); np.save("$L/fotogrammi_32.npy", X[::6][:32]); np.save("$L/fotogrammi_conf.npy", X)
+s=ort.InferenceSession("$HOME/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx", providers=["CPUExecutionProvider"])
+np.save("$L/mac_in_uso.npy", np.stack([s.run(None, {"gray": x[None, None].astype(np.float32)})[0][0] for x in X]))   # uscite del Mac (ORT 1.31.1)
 PY
 rm -f $L/*.onnx
 IU=~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx        # in uso v1.1 (crea_sorgente_v1_1.py)
@@ -27,7 +29,8 @@ cp ~/.asmile_seg_models/pi/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_fp3
 for c in fpn_mobilenetv4_conv_small ddrnet23slim_r4_p24 fpn_efficientvit_b0 fpn_mobileone_s0; do cp $V/ms_candidati/${c}_int8.onnx $L/20_${c}_int8.onnx; cp $V/ms_candidati/${c}_fp32.onnx $L/21_${c}_fp32.onnx; done
 cp ~/.asmile_seg_models/pi/asmile_piccolino_stereo_fine4_v3d.onnx $L/st_fine4_v3d.onnx                    # stereo in uso (config/asmile_001.json)
 $=S "mkdir -p /tmp/bordo_snello && test -x /data/seg/venv/bin/python"
-scp -o BatchMode=yes -q $L/*.onnx $L/fotogrammi_32.npy $QUI/banco_pi.py $H:/tmp/bordo_snello/
+cp $QUI/../../../pi/autonomous/requisiti_venv_seg.txt $L/
+scp -o BatchMode=yes -q $L/*.onnx $L/fotogrammi_32.npy $L/fotogrammi_conf.npy $L/mac_in_uso.npy $L/requisiti_venv_seg.txt $QUI/banco_pi.py $H:/tmp/bordo_snello/
 D=$(date +%Y%m%d_%H%M)
 $=S "cd /tmp/bordo_snello && nice -n 19 taskset -c 2,3 /data/seg/venv/bin/python banco_pi.py /tmp/bordo_snello $SEC 2>&1 | grep -v Warning" | tee $L/banco_pi_$D.txt || true
 scp -o BatchMode=yes -q $H:/tmp/bordo_snello/risultati_banco_pi.json $QUI/risultati_banco_pi_$D.json && echo "risultati: $QUI/risultati_banco_pi_$D.json"

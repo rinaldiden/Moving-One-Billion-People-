@@ -54,7 +54,35 @@ def guardia(dove):
 
 IMPOST = [dict(thr=2, spin=1), dict(thr=2, spin=0), dict(thr=1, spin=0)]   # core 2,3: 3 thread non ha senso
 res = dict(data=time.strftime("%Y-%m-%d %H:%M"), ort=ort.__version__, providers=ort.get_available_providers(), inizio=stato(), misure={})
+richiesta = [l.strip() for l in open(os.path.join(D, "requisiti_venv_seg.txt")) if l.startswith("onnxruntime==")] if os.path.exists(os.path.join(D, "requisiti_venv_seg.txt")) else []
+res["ort_richiesta"] = richiesta[0] if richiesta else None
+print(f"onnxruntime sul Pi: {ort.__version__}   richiesta dal repo: {res['ort_richiesta']}"
+      + ("   (DIVERSA: non si cambia il venv da soli, decide Daniele)" if richiesta and richiesta[0].split("==")[1] != ort.__version__ else ""), flush=True)
 print(json.dumps(res), flush=True)
+
+# CONFRONTO DELLE USCITE SUL Pi (asmile-bordo-misura 09/12, prima del deploy): ogni variante 10_* contro il modello in uso
+# (00_*) sugli STESSI fotogrammi, sullo stesso Pi; per nhwc_rs deve dare 0 pixel diversi. In piu': in uso sul Pi contro in uso
+# sul Mac (mac_in_uso.npy), per vedere se la versione di ORT/i kernel ARM cambiano l'uscita.
+XC = np.load(os.path.join(D, "fotogrammi_conf.npy")) if os.path.exists(os.path.join(D, "fotogrammi_conf.npy")) else X
+iu = [m for m in mods if os.path.basename(m).startswith("00_")]
+if iu:
+    def uscite(p):
+        so = ort.SessionOptions(); so.intra_op_num_threads = 2; s = ort.InferenceSession(p, so, providers=["CPUExecutionProvider"])
+        nm = s.get_inputs()[0].name
+        return np.stack([s.run(None, {nm: x[None, None].astype(np.float32)})[0][0] for x in XC])
+    ref = uscite(iu[0]); res["confronto_uscite"] = {"fotogrammi": int(len(XC))}
+    if os.path.exists(os.path.join(D, "mac_in_uso.npy")):
+        mac = np.load(os.path.join(D, "mac_in_uso.npy"))
+        res["confronto_uscite"]["in_uso_Pi_vs_Mac_pixel_diversi"] = int((mac != ref).sum())
+    for m in [m for m in mods if os.path.basename(m).startswith("10_")]:
+        y = uscite(m)
+        if y.shape != ref.shape:
+            res["confronto_uscite"][os.path.basename(m)] = f"forma diversa {y.shape}"; continue
+        res["confronto_uscite"][os.path.basename(m)] = dict(pixel_diversi=int((y != ref).sum()), accordo=round(float((y == ref).mean()), 6))
+    print("CONFRONTO USCITE", json.dumps(res["confronto_uscite"]), flush=True)
+    nh = [v for k, v in res["confronto_uscite"].items() if "nhwc" in k]
+    if nh and isinstance(nh[0], dict):
+        print("nhwc_rs contro in uso SUL Pi:", "0 pixel diversi: OK" if nh[0]["pixel_diversi"] == 0 else f"{nh[0]['pixel_diversi']} pixel diversi: NON identico", flush=True)
 for imp in IMPOST:
     S = {}
     for m in mods:
