@@ -305,6 +305,31 @@ Prossima prova (M3, una alla volta): stesso maestro con il sovracampionamento de
 c1: linea di stop 6, persona 3, strisce 3...), che c1 ha e M2 no: e' la differenza piu' probabile sulla linea di stop.
 A2 (visione fusa) aspetta: il pacco TeraBox 02/12 e' a 923 MB su 3 359 (TeraBox in timeout, lo script riprova da solo).
 
+## 10/12 notte — P16. Maestro M3 (classi rare pesate come c1): criterio
+Come M2 ma i fotogrammi con classi rare escono piu' spesso (pesi di C1_SOVRA: linea di stop 6, persona 3, strisce 3...; peso medio
+4,31), 6 000 passi, ~2 h MPS. Etichette corrette (allineate a Daniele) per tutti.
+| IoU per macro | fisso c1 | fisso M3 | vero c1 | vero M3 |
+|---|---|---|---|---|
+| media 12 macro | 0,462 | **0,539 (+0,077)** | 0,372 | **0,516 (+0,144)** |
+| persona | 0,228 | **0,324** | 0,586 | **0,794** |
+| linea di stop | 0,396 | **0,503** | 0,214 | 0,229 |
+| veicolo / ostacolo | 0,895 / 0,919 | 0,947 / 0,933 | 0,756 / 0,832 | 0,927 / 0,898 |
+| bici / animale | 0,490 / 0,098 | 0,636 / 0,344 | 0,061 / 0,004 | 0,395 / 0,134 |
+| strisce / linee | 0,083 / 0,188 | 0,072 / 0,318 | 0,164 / 0,531 | 0,238 / 0,641 |
+Criterio scritto prima: media fisso >= c1 + 0,05 PASSATO (+0,077); persona non peggiore PASSATO; test B fari non persona
+PASSATO; test A persona sulle strisce **NON passato**, stesso motivo di M2: la persona c'e' (pixel), ma le auto subito dietro
+sono dipinte 'veicolo' e il costruttore di oggetti (regole, non le tocco) fa un oggetto 'veicolo' a 8,4 m: X1 non scatta e nel
+rigioco di 173452 la frenata di Daniele delle 01:23.4 non e' presa (6 prese come l'in uso: guadagna 05:01.7 'veicolo a 11 m al
+centro', perde 01:23.4). In parole semplici: il maestro vede molto meglio quasi tutto (anche la linea di stop adesso), ma in
+quel punto della sera "attacca" la persona alle auto dietro di lei e la regola dei pedoni non parte.
+Verdetto: M3 NON passa (manca il test A). Passo successivo, gia' partito da solo perche' e' quello che si allena davvero per
+Asmile e ha il suo cancello completo: `studente_da_maestro.sh` = c1 rifinita (stessa rete, stessi ms, poi nhwc_rs + int8) con
+le etichette SAM 3 di sempre + le correzioni di Daniele + 3 687 fotogrammi senza SAM 3 etichettati da M3 (niente prova/val/test
+vero/giri del rigioco). Entra in v1.2 SOLO se: cancello e test fisso/vero meglio di c1, persona e linea di stop non peggiori,
+test A e B, 0 frenate perse nel rigioco. Attenzione: 2 362 dei fotogrammi nuovi sono dei giri 02/12 (113802, 115849, 144304,
+154213) di cui il 05/12 Daniele aveva fatto togliere le etichette SAM 3 di round5 (peggiorava la linea di stop): qui tornano i
+FOTOGRAMMI con le etichette del maestro, non quelle di round5; il cancello dira' se e' meglio o peggio.
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
@@ -327,3 +352,4 @@ ncnn su Pi 5 (openbenchmarking 2404281-NE-TESTNCNNC38).
 - `coppie_fusa.py`, `coppie_test_vero.py`, `fusa_A.py` — coppie stereo dai grezzi (solo nella mia cartella), fase A della fusa.
 - `maestro_grande.py` — maestro DINOv2 ViT-B congelato + testa, prova contro c1 su test fisso e vero (--sovra: classi rare).
 - `etichette_allineate.py` — etichette SAM 3 1152 allineate alle correzioni di Daniele; `rigioca_maestro.py` — maestro nel rigioco.
+- `etichetta_maestro.py`, `studente_da_maestro.sh` — il maestro etichetta i fotogrammi senza SAM 3; c1 rifinita su quelli.
