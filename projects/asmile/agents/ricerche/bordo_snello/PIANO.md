@@ -23,30 +23,25 @@ r4, 2,70 GMAC, 5,7 M parametri, 61 classi) a **1 thread sul core 1, 3 Hz**; ster
 
 ## Le strade, in ordine (prima quelle che danno qualità a costo uguale o MINORE)
 
-### 1. "Coda a metà" con le classi di sicurezza a piena risoluzione (q2pv) — FATTA sul Mac, senza allenare. Manca il Pi.
+### 1. "Coda a metà" con le classi di sicurezza a piena risoluzione (q2px) — FATTA sul Mac, senza allenare. Manca il Pi.
 Stessa rete, stessi pesi, STESSA quantizzazione dell'ONNX in uso (chirurgia del grafo, `chirurgia_uscita.py`). Oggi le 61 classi
-si ingrandiscono tutte a 512x288 prima di scegliere; in q2 si sceglie a 256x144 e poi si raddoppia. Il PASSA parziale di
-asmile-bordo-misura ha trovato il buco di q2: a 173452 01:23.4 una persona larga 0,23 m a 8,4 m (~9 px) diventava 'veicolo' e
-la regola X1 (persona sulle strisce) non scattava; a 171444 01:35.5 la traccia di un veicolo lontano (19 m) si spezzava e V3 non
-scattava. Correzione nella VISIONE (regole non toccate): q2pv = come q2, ma persone, bici, animali, pali, paletti, cartelli, sbarre,
-catene, coni, strisce, linea di stop e veicoli (24 classi) si decidono a piena risoluzione contro il massimo delle altre.
-| misura (Mac M4, stessi fotogrammi) | in uso | q2 | q2p (senza veicoli) | **q2pv** |
+si ingrandiscono tutte a 512x288 prima di scegliere. q2px: le classi "grandi" (strada, muri, edifici...) si scelgono a 256x144;
+24 classi di sicurezza (persone, bici, animali, pali, paletti, cartelli, sbarre, catene, coni, strisce, linea di stop, veicoli) si
+decidono a piena risoluzione contro il massimo delle grandi; dove vincono le grandi esce solo una classe grande.
+Storia (due PASSA parziali di asmile-bordo-misura): q2 perdeva una persona di 9 px (173452 01:23.4) e spezzava un veicolo a 19 m
+(171444 01:35.5); q2pv li riprendeva ma spostava di poche decine di pixel una macchia sui fari (173452 05:01.7) che anche
+l'in uso dipinge come 'passeggino' (1 041 pixel), facendola diventare 'persona'. Dettagli in REGISTRO P5 e P8.
+| misura (Mac M4) | in uso | q2 | q2pv | **q2px** |
 |---|---|---|---|---|
-| ms 1 thread p50 / p99 | 39,2 / 76,7* | 25,3 / 29,2 | 32,1 / 36,6 | **33,3 / 40,1 (-15%)** |
-| ms 2 thread p50 | 23,5 | 15,7 | 19,7 | 20,9 (-11%) |
-| richiamo pixel delle classi di sicurezza / della persona (vs in uso) | 1 / 1 | 0,976 / 0,984 | 0,996 / 0,997 | 0,996 / 0,998 |
-| BF3 tutte / persona / veicolo | 0,456 / 0,307 / 0,401 | 0,452 / 0,309 / 0,400 | 0,451 / 0,304 / 0,400 | 0,451 / 0,304 / 0,394 |
-| rigioco 7 giri, 74 frenate: prese | 42 | 40 (2 perse) | 42 (1 persa, 1 nuova) | **44 (0 perse, 2 nuove)** |
-| falsi allarmi / emergenze | 105 / 9 | 102 / 9 | 101 / 9 | 101 / 9 |
-| test persona sulle strisce a 8 m (X1) | passa | NON passa | passa | passa |
-(*p99 dell'in uso disturbato da un picco del Mac; nelle misure precedenti 43,8.) Rigioco: 4 giri del banco (tarati) + 3 giri
-non usati per tarare le regole del banco (155957, 165941, 171444; vedi REGISTRO per i limiti). Regole e asmile_nuovo.py COSI' COME
-SONO nel disco: hanno modifiche non committate di un altro agente (linea di stop), non toccate, stesso md5 per tutte le varianti.
-- Lettura: q2pv vede uguale (bordi -0,005, sotto il rumore) e nel rigioco non perde nessuna frenata (+2 prese, -4 falsi), con il
-  15% di ms in meno sul Mac a 1 thread. q2 da solo costa meno (-36%) ma perde la persona piccola: SCARTATO.
-- Pi 5 stimato (stessi operatori): ~-15% della segmentazione. **NON VERIFICATO**: `banco_pi.sh` appena #001 è online e fermo.
-- Criterio di uscita: sul Pi p50 E p99 di q2pv < in uso (stereo e segmentazione misurate separate) → mattone tenuto.
-- Ore di Mac: 0. Rischio: il guadagno sul Pi diverso dal Mac.
+| ms 1 thread p50 / p99 | ~40 / ~45 | 25,3 / 29 | 34,1 / 40,2 | **35,4 / 41,7 (-12%)** |
+| richiamo / precisione classi di sicurezza | 1 / 1 | 0,976 / 0,977 | 0,996 / 0,979 | 0,993 / 0,996 |
+| rigioco ufficiale 7 giri (74 frenate): prese / falsi / emergenze | 40 / 105 / 9 | 38 / 102 / 9 | 42 / 101 / 9 | **40 / 101 / 9** |
+| frenate perse / nuove rispetto all'in uso | - | 2 / 0 | 0 / 2 (1 per motivo sbagliato) | **0 / 0** |
+| test A persona sulle strisce / B fari non persona | sì / sì | NO / sì | sì / NO | sì / NO (sul filo già nell'in uso) |
+- Lettura: q2px fa le stesse frenate dell'in uso con 4 falsi allarmi in meno e -12% di ms Mac. Non vede meglio: è il mattone dei
+  ms. Il test B lo risolve solo una rete che non scambia i fari per passeggini (prossimo allenamento, caso negativo).
+- Pi 5: **NON VERIFICATO** (`banco_pi.sh` appena #001 è online e fermo). Criterio: p50 E p99 < in uso, stereo e seg separate.
+- Ore di Mac: 0. Rischio: il guadagno sul Pi diverso dal Mac; i giri "non tarati" sono 3 su 7 (gli altri video su TeraBox).
 
 ### 2. Rete più piccola allenata con la ricetta che funziona (studente snello)
 Dorsale più efficiente + testa leggera + rifinitura 1/4 come c1, allenata con `bordi_train.py` (perdita a 1152x648 sulle
@@ -65,6 +60,9 @@ maschere SAM 3 piene, kd da c1 lontano dai bordi, 10 000 passi), coda q2.
   contro 0,316, BF3 0,363 contro 0,457. La perdita scende ancora (2,26 contro 1,36 della copia da c1 allo stesso passo): c1 ha
   dietro ore di allenamento a round. In coda (parte da sola): 12 000 passi (~50 min). Se resta sotto macro 0,44 o persona 0,22,
   lo studente da ImageNet si ferma qui e lo si allena solo con le pseudo-etichette del maestro (strada 3).
+- Prova lunga FATTA (12 000 passi, 47 min): macro **0,447** (95% di c1), linea di stop 0,355 (meglio di c1 0,316), ma persona
+  0,203 (c1 0,247) e test vero persona sera 0,355 (c1 0,509). Criterio non passato sulla persona: non la allungo da sola,
+  diventa lo studente della strada 3.
 
 ### 3. Maestro intermedio + pseudo-etichette su tutto il video (la strada forte per "vedere meglio")
 Ricetta Depth Anything / Naive-Student / NAVER: un maestro GRANDE (DINOv2 ViT-B o L congelato, Apache-2.0, + testa DPT) allenato
@@ -117,14 +115,14 @@ spinning sì/no, per: in uso, q2, q2p, q2pl, q2pv, q4, esclusi, fp32, 4 reti sne
 resta da misurare sul giro in ombra: il banco dà il limite inferiore, non il p99 in strada.
 
 ## DECISIONI (prese da me, con numeri e perché)
-1. **Il mattone dei ms è q2pv, non q2**: q2 risparmiava di più (-36%) ma perdeva una persona di 9 px sulle strisce. q2pv tiene le
-   classi di sicurezza a piena risoluzione: rigioco 44/42 prese, 0 perse, falsi 101/105, test persona sulle strisce passa,
-   -15% di ms sul Mac. Va sul Pi solo dopo `banco_pi.sh` e PASSA di asmile-bordo-misura; il deploy lo fa asmile-deploy col via di Daniele.
-2. **Lo studente da ImageNet non basta in 3 000 passi** (macro 0,370): un solo allungamento a 12 000 passi per vedere la pendenza,
-   già in coda; poi o si ferma, o diventa lo studente della strada 3.
-3. **La strada forte per "vedere meglio" resta la 3** (maestro intermedio + pseudo-etichette su tutto il video).
-4. **Visione fusa: -3,5% di ms misurato**: la provo per la QUALITÀ (fase A con stereo congelata, poi fase B), dopo lo studente.
-5. **Niente stime di ms del Pi per reti diverse dal Mac**: per l'int8 il Mac va al contrario del Pi. Finché #001 non è
-   online e fermo, tutto è NON VERIFICATO sul Pi.
-Rischi che restano: il Pi può dare rapporti diversi dal Mac; i giri "non tarati" sono solo 3 (gli altri video sono su TeraBox);
-la strada 3 costa notti di Mac e può non battere SAM 3 sui bordi.
+1. **Il mattone dei ms è q2px**: stesse frenate dell'in uso (0 perse, 0 nuove), 4 falsi allarmi in meno, -12% ms Mac. Scartati:
+   q2 (perde una persona), q2pv (sposta i fari verso 'persona'), q2pw (perde la persona vera), u8 (pareggi uint8 → 'persona').
+   Va sul Pi solo dopo `banco_pi.sh` e PASSA di asmile-bordo-misura; il deploy lo fa asmile-deploy col via di Daniele.
+2. **I fari = passeggino sono un errore della RETE in uso**, non della coda: vanno nei dati del prossimo allenamento come esempio
+   negativo (notte, fari). Il test B resta e deve passare per la prossima copia allenata.
+3. **Studente da ImageNet**: 12 000 passi arrivano a macro 0,447 con 1/3 dei calcoli, ma persona 0,203 < 0,22: non lo
+   allungo da solo, lo uso come studente della strada 3 (pseudo-etichette su tutto il video).
+4. **La strada forte per "vedere meglio" resta la 3** (maestro intermedio + pseudo-etichette su tutto il video).
+5. **Visione fusa: -3,5% di ms misurato**; la provo per la QUALITÀ. Primo passo: le seconde immagini dei fotogrammi etichettati
+   (oggi solo 223 su 4 830 hanno la coppia, 0 nel test fisso).
+6. **Niente stime di ms del Pi per reti diverse dal Mac**. Finché #001 non è online e fermo, tutto è NON VERIFICATO sul Pi.

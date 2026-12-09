@@ -22,7 +22,9 @@ res = dict(pixel_protetti_in_uso=int(pr.sum()), protette=PROTETTE, qualita={}, m
 for k in var:
     y = Y[k]; py = np.isin(y, PROTETTE)
     res["qualita"][k] = dict(accordo=round(float((y == ref).mean()), 4), richiamo_protette=round(float((y[pr] == ref[pr]).mean()), 4),
-                             precisione_protette=round(float((y[py] == ref[py]).mean()), 4), richiamo_persona=round(float((y[pe] == ref[pe]).mean()), 4))
+                             precisione_protette=round(float((y[py] == ref[py]).mean()), 4), richiamo_persona=round(float((y[pe] == ref[pe]).mean()), 4),
+                             persona_in_piu=round(float((np.isin(y, PERS) & ~pe).sum() / max(1, pe.sum())), 4),
+                             sicurezza_in_piu=round(float((py & ~pr).sum() / max(1, pr.sum())), 4))
 print(json.dumps(res["qualita"]), flush=True)
 for thr in (1, 2):
     S = {}

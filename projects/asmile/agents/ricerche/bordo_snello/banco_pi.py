@@ -37,8 +37,14 @@ def guardia(dove):
             motivo = f"temperatura {st['temp']}"
     except ValueError:
         pass
-    if st["throttled"] not in ("0x0", "?"):
-        motivo = f"throttled {st['throttled']}"
+    try:                                    # solo i bit CORRENTI (& 0xF); gli storici (16-19) sono solo un avviso
+        th = int(str(st["throttled"]), 16)
+        if th & 0xF:
+            motivo = f"throttled ADESSO {st['throttled']}"
+        elif th & 0xF0000:
+            res.setdefault("avvisi", []).append(f"{dove}: throttling avvenuto dall'avvio {st['throttled']}")
+    except ValueError:
+        pass
     if motivo:
         res["fermato"] = dict(dove=dove, motivo=motivo, stato=st)
         json.dump(res, open(os.path.join(D, "risultati_banco_pi.json"), "w"), indent=1)
