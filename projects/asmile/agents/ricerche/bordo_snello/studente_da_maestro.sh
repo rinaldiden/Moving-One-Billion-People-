@@ -14,7 +14,7 @@ mkdir -p $R/$TS; LOG=$R/$TS/catena.txt
 occupato() { pgrep -f "[b]ordi_train.py|[e]tichetta_sam3|[b]ordi_etichetta_hr|[s]eg_teacher|[m]aestro_auto|[a]llena_snella.py|[m]aestro_grande.py|[f]usa_A.py" >/dev/null; }
 while occupato; do sleep 60; done
 echo "$(date '+%F %T') 1) etichette del maestro $TM" >> $LOG
-PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 nice -n 10 $PY -u $QUI/etichetta_maestro.py --testa $M/$TM --tag $TM 2>&1 | grep -v "Warn\|Loading\|NOTE" >> $LOG
+PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4 nice -n 10 $PY -u $QUI/etichetta_maestro.py --testa $M/$TM --tag $TM 2>&1 | grep -v "Warn\|Loading\|NOTE" >> $LOG
 X=$M/pseudo_$TM/extra.jsonl; [[ -s $X ]] || { echo "nessuna etichetta del maestro: stop" >> $LOG; exit 1; }
 C=$M/pseudo_$TM/extra_con_daniele.jsonl
 { for i in 1 2 3 4 5 6; do cat ~/.asmile_seg_models/pi/bordi/extra0812/extra.jsonl; done; cat $X; } > $C

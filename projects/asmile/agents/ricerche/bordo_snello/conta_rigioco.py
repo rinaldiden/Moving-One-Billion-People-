@@ -2,7 +2,7 @@
 """conta_rigioco.py — asmile-bordo-snello 09/12: somma i numeri UFFICIALI del rigioco (le righe DOPO/v1.1 stampate da asmile_nuovo
 e confronto_v11, cioe' V5.misura: prese / falsi allarmi / emergenze) per ogni variante, e confronta frenata per frenata con l'in
 uso (snIU). Niente somme a mano (errore del 09/12: 42/44 invece di 40/42).
-Uso: conta_rigioco.py snIU snq2pv snq2pw ..."""
+Uso: conta_rigioco.py [--base=snIUr] snIU snq2pv snq2pw ...  (base = variante di riferimento, default snIU)"""
 import json, os, re, sys
 
 O = os.path.expanduser("~/.asmile_seg_models/pi/bordo_snello/rigioco")
@@ -34,8 +34,12 @@ def frenate(tag):
 
 
 if __name__ == "__main__":
-    tags = sys.argv[1:] or ["snIU"]
-    B = frenate("snIU")
+    args = sys.argv[1:]
+    base = "snIU"
+    if args and args[0].startswith("--base="):
+        base = args.pop(0).split("=", 1)[1]
+    tags = args or [base]
+    B = frenate(base)
     for t in tags:
         per, md5 = ufficiali(t)
         tot = [sum(v[i] for v in per.values()) for i in range(3)]

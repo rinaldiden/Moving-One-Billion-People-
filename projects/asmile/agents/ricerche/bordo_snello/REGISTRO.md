@@ -330,6 +330,44 @@ test A e B, 0 frenate perse nel rigioco. Attenzione: 2 362 dei fotogrammi nuovi 
 154213) di cui il 05/12 Daniele aveva fatto togliere le etichette SAM 3 di round5 (peggiorava la linea di stop): qui tornano i
 FOTOGRAMMI con le etichette del maestro, non quelle di round5; il cancello dira' se e' meglio o peggio.
 
+## 10/12 notte — P17. Studente s3 = c1 rifinita coi fotogrammi del maestro M3 (candidato v1.2)
+Correzione importante su P15/P16 (lavoro di asmile-regressione, commit 5c15e9b3): il vecchio test A guardava una "persona 8,4 m" che
+con c1 e' un PEZZO dell'auto parcheggiata a sinistra; le persone vere (adulto + bambino) camminano a 13-15 m oltre le strisce.
+Test A riscritto da loro (persona/bici a 12-16 m nel corridoio, >= 2 misure): c1, M2 e M3 lo PASSANO. Quindi M3 passa tutto il
+criterio scritto prima (fisso +0,077, persona meglio, test A nuovo si', test B si'). Le regole sono cambiate anche loro
+(X1 senza soglia in pixel): md5 regole_asmile.py bbd44b57, asmile_nuovo.py c19686a0; TUTTO il rigioco qui sotto e' rifatto con
+questa versione, in uso compreso (giri 07/12 dai video grezzi).
+Studente (`studente_da_maestro.sh M3 s3_c1_da_M3`): stessa rete di Asmile (ddrnet23slim r4 512x288, da c1, stessi ms), etichette
+SAM 3 di sempre + correzioni di Daniele (x6) + 3 687 fotogrammi senza SAM 3 etichettati da M3 (pixel incerti 11% -> ignora),
+ricetta f1, 10 000 passi, 69 min MPS. Export int8 (esporta.py, accordo int8/fp32 0,957 contro 0,939 di c1) + coda nhwc_rs (0
+pixel diversi dal suo int8).
+Cancello (confronta.py, test fisso, contro c1): **MEGLIO**. Media macro 0,468 -> 0,485; persona 0,247 -> 0,254; linea di stop
+0,316 -> 0,366; veicolo 0,880 -> 0,894; bici 0,567 -> 0,609; animale 0,121 -> 0,157; strisce 0,098 -> 0,119; vetro 0,497 -> 0,480
+(unica in giu'); pericolo nel corridoio 0,713 -> 0,732; falsi allarmi nel corridoio 0,181 -> 0,107; stop di Daniele visti 0,59
+-> 0,564 (1 su 39 in meno). Test vero persona giorno 0,672 -> 0,701, sera 0,509 -> 0,555; linea a occhio 7/8 e 3/3 (come c1).
+Bordi BF3 tutte 0,457 -> 0,483. Test A (nuovo) e test B: PASSANO.
+Rigioco 7 giri (74 frenate), stesse regole, ufficiale: in uso 40 prese / 100 falsi / 6 emergenze; studente 40 / 104 / 6.
+Per giro in uso -> studente: 114254 4/9/0 -> 5/10/0; 171330 5/22/0 -> 6/20/0; 173452 7/12/1 -> 4/12/1; 151327 6/27/1 -> 6/31/1;
+155957 10/6/4 -> 10/5/3; 165941 4/11/0 -> 5/12/1; 171444 4/13/0 -> 4/14/0.
+Frenata per frenata: 3 PERSE, 3 NUOVE (criterio "0 perse": NON passato). Guardate una per una:
+- persa 173452 01:23.4 (Daniele: persone che attraversano a 13-15 m): l'in uso la prendeva con X1 "persona 8,4 m sulle strisce",
+  che e' il pezzo d'auto parcheggiata (vedi sopra): presa per il motivo SBAGLIATO. Lo studente vede le persone vere (test A).
+- persa 173452 05:01.7 (Daniele: veicolo): l'in uso la prendeva con P2 "bici 12,5 m mista con veicolo", la macchia dei FARI
+  (test B): motivo sbagliato.
+- persa 173452 01:55.9 (Daniele: persona/bici davanti, lontana): l'in uso la prendeva con C6 "veicolo 3,6 m (bordo non
+  affidabile)" = l'auto parcheggiata a destra che c1 dipinge piu' larga; lo studente la vede a lato (A2 allerta). Persona in
+  fondo vista da tutte e due (immagine `bordi/runs/s3_c1_da_M3/rigioco_173452_0155_9.png`). Motivo diverso da quello di Daniele.
+- nuova 165941 01:15.6 STOP: L1 "STOP a 8,8 m" = la linea di stop a terra che c1 NON vedeva (limite scritto nella riga 3 di
+  V1_2_CANDIDATI): motivo GIUSTO.
+- nuova 171330 09:20.6 persona: P6 "persona 6,9 m viene contro": motivo GIUSTO.
+- nuova 114254 04:24.3 stretto: P5 "animale 6,2 m a lato": motivo dubbio (da guardare).
+In parole semplici: lo studente vede meglio di Asmile in uso (persone, linea di stop, bici, animali; meno falsi allarmi nel
+corridoio) con gli stessi ms; nel rigioco frena lo stesso numero di volte ma in 3 punti diversi: perde 3 frenate che l'in uso
+faceva per il motivo sbagliato e ne guadagna 2 per il motivo giusto (tra cui la linea di stop di 165941) e 1 dubbia.
+Verdetto mio: candidato v1.2 MANCA PASSO: la regola "0 frenate perse" non e' rispettata alla lettera; serve il giudizio di
+asmile-bordo-misura e di Daniele sulle 3 perse (tutte per motivo sbagliato dell'in uso) e sulla nuova dubbia. ONNX (solo prova):
+`~/.asmile_seg_models/pi/bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_s3_c1_da_M3_int8_nhwc_rs.onnx`.
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
