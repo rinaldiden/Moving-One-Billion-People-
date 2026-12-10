@@ -28,10 +28,10 @@ bdf09c7047480647f4bc84f30b6e4557247abe2f0bda0b501b8c010c26c7dee2  ./follow_me/gp
 b0461cda372c65466d9762c70e314f258c92e114f728866ea2ded8f3209f141c  ./follow_me/tracker.py
 a709880011b41862a01ef71b0149a375f0f9c78e8d78eadd14cd7ffc1bd5ca2e  ./logger/depth/stereo_common.py
 a751d4e9171e472b8aaa3a3a2385919f2dba527f888ca0a1047cb0fc9f8ccc62  ./pi/autonomous/asmile/__init__.py
-d992b88168b89e82bca28653c7ba028d9e7653977b3db740357d97d6c8729447  ./pi/autonomous/asmile/__main__.py
+1ff330d5466f9fa20eeaea353b24fdc415ca78308b8b576aa1b47114cda62808  ./pi/autonomous/asmile/__main__.py
 e33527659d29c37db9aeb49842c813eca52c5c114f5042d657e970429ed9c283  ./pi/autonomous/asmile/camere.py
 5b56151f502937b199be11cd7c132b56d87c8465c9cd07e5794b42cf4f655a92  ./pi/autonomous/asmile/depth.py
-e237679a68f4f301dbe88c02adc9d29f82aa0a797ae35b2810ab4307e99d6cc4  ./pi/autonomous/asmile/guida.py
+e26511728aef3da13d4dd9c7167f04e9f1c4dd1708cb6ea4e71669d612eee27f  ./pi/autonomous/asmile/guida.py
 9b133d0a06575308143b9890c746216714c1e50f22418c5adae24ddc8bc89a11  ./pi/autonomous/asmile/ingresso.py
 cb9e2c630559b4f5cae2f723a7611d3990d03b9fae413e17aeda9cd097ced578  ./pi/autonomous/asmile/ritmo.py
 64cb5b19b0e085be3e3cc1d9b233feaff3fa93f008caa3ed6a5f7f96866aef70  ./pi/autonomous/asmile/segmentazione.py
