@@ -212,9 +212,9 @@
     "classe_cambi_tenuti": 159
    },
    "regole_us": {
-    "mediana": 19.2,
-    "p99": 64.3,
-    "max": 83.2
+    "mediana": 13.2,
+    "p99": 46.0,
+    "max": 73.5
    },
    "regole_per_frenata": {
     "B3": 3,
@@ -501,40 +501,41 @@
    ]
   },
   "session_20261203_171330": {
-   "frenate_escluse_dal_registro": [],
+   "frenate_escluse_dal_registro": [
+    {
+     "video": "09:20.6",
+     "uso": "solo_allerta",
+     "motivo": "solo allerta: pedone sul marciapiede fuori dal corridoio, Asmile lo tiene d'occhio e non frena"
+    }
+   ],
    "prima": {
-    "frenate_daniele": 11,
-    "prese": 7,
+    "frenate_daniele": 10,
+    "prese": 6,
     "episodi_in_moto": 20,
     "emergenze": 19,
-    "in_piu": 15,
-    "in_piu_al_minuto": 3.91,
+    "in_piu": 16,
+    "in_piu_al_minuto": 4.17,
     "secondi_frena": 104.4
    },
    "prima_con_cauto": {
-    "frenate_daniele": 11,
-    "prese": 8,
+    "frenate_daniele": 10,
+    "prese": 7,
     "episodi_in_moto": 24,
     "emergenze": 17,
-    "in_piu": 17,
-    "in_piu_al_minuto": 4.43,
+    "in_piu": 18,
+    "in_piu_al_minuto": 4.7,
     "secondi_frena": 126.0
    },
    "dopo": {
-    "frenate_daniele": 11,
+    "frenate_daniele": 10,
     "prese": 5,
     "episodi_in_moto": 31,
     "emergenze": 0,
-    "in_piu": 22,
-    "in_piu_al_minuto": 5.74,
-    "secondi_frena": 29.4
+    "in_piu": 23,
+    "in_piu_al_minuto": 6.0,
+    "secondi_frena": 28.0
    },
    "frenate_vere_perse_rispetto_a_prima": [
-    {
-     "video": "09:20.6",
-     "v0_kmh": 10.29,
-     "causa": "persona_bici"
-    },
     {
      "video": "09:59.9",
      "v0_kmh": 3.75,
@@ -587,14 +588,6 @@
      "v0_kmh": 13.1,
      "causa": "stop",
      "prima": "NO",
-     "dopo": "NO",
-     "dopo_regola": ""
-    },
-    {
-     "video": "09:20.6",
-     "v0_kmh": 10.3,
-     "causa": "persona_bici",
-     "prima": "SI",
      "dopo": "NO",
      "dopo_regola": ""
     },
@@ -671,7 +664,7 @@
      "video": "07:21.6",
      "t": 5070.28,
      "durata_s": 4.2,
-     "motivo": "X1 persona 6.7 m sulle strisce (5.0 m): precedenza, fermi prima delle strisce",
+     "motivo": "X1 persona 6.7 m sulle strisce (5.0 m): appena vista, rallenta dolce",
      "categoria": "X1"
     },
     {
@@ -748,8 +741,8 @@
      "video": "09:00.4",
      "t": 5169.08,
      "durata_s": 1.4,
-     "motivo": "X1 persona 12.2 m sulle strisce (10.2 m): precedenza, fermi prima delle strisce",
-     "categoria": "X1"
+     "motivo": "P1 persona 12.2 m davanti: sorpassa a sx (strada) sposta 1.33 m",
+     "categoria": "P1"
     },
     {
      "video": "09:05.2",
@@ -773,10 +766,17 @@
      "categoria": "P5"
     },
     {
-     "video": "09:41.4",
-     "t": 5210.08,
-     "durata_s": 0.8,
-     "motivo": "X1 bici 5.7 m sulle strisce (2.8 m): precedenza, fermi prima delle strisce",
+     "video": "09:24.8",
+     "t": 5193.48,
+     "durata_s": 0.2,
+     "motivo": "O1 veicolo 4.8 m al centro: decel 1.60",
+     "categoria": "O1"
+    },
+    {
+     "video": "09:42.2",
+     "t": 5210.88,
+     "durata_s": 0.0,
+     "motivo": "X1 bici 3.4 m sulle strisce (1.7 m): vicina, fermi prima delle strisce (decel 1.60)",
      "categoria": "X1"
     },
     {
@@ -823,17 +823,17 @@
     "classe_cambi_tenuti": 253
    },
    "regole_us": {
-    "mediana": 17.8,
-    "p99": 68.4,
-    "max": 137.6
+    "mediana": 11.4,
+    "p99": 53.5,
+    "max": 80.1
    },
    "regole_per_frenata": {
     "B3": 3,
     "L1": 1,
     "V1": 1,
-    "P1": 2,
-    "X1": 3,
-    "O1": 3,
+    "P1": 3,
+    "X1": 2,
+    "O1": 4,
     "V2": 2,
     "P5": 3,
     "C1": 1,
@@ -864,18 +864,23 @@
    },
    "dopo": {
     "frenate_daniele": 12,
-    "prese": 7,
-    "episodi_in_moto": 27,
+    "prese": 6,
+    "episodi_in_moto": 26,
     "emergenze": 1,
     "in_piu": 12,
     "in_piu_al_minuto": 2.22,
-    "secondi_frena": 19.8
+    "secondi_frena": 19.4
    },
    "frenate_vere_perse_rispetto_a_prima": [
     {
      "video": "00:21.7",
      "v0_kmh": 12.5,
      "causa": "stop"
+    },
+    {
+     "video": "01:23.4",
+     "v0_kmh": 11.81,
+     "causa": "persona_bici"
     },
     {
      "video": "03:17.3",
@@ -907,8 +912,8 @@
      "v0_kmh": 11.8,
      "causa": "persona_bici",
      "prima": "SI",
-     "dopo": "SI",
-     "dopo_regola": "frena_dolce [X1] persona 8.4 m sulle strisce (2.8 m): precedenza, fermi prima"
+     "dopo": "NO",
+     "dopo_regola": ""
     },
     {
      "video": "01:28.6",
@@ -1030,7 +1035,7 @@
     {
      "video": "02:12.6",
      "t": 6042.81,
-     "durata_s": 0.2,
+     "durata_s": 0.0,
      "motivo": "V1 varco 0.67 m < 1,10 a 2.8 m + sterzo dx 0.26 m (S8)",
      "categoria": "V1"
     },
@@ -1115,9 +1120,9 @@
     "classe_cambi_tenuti": 289
    },
    "regole_us": {
-    "mediana": 21.2,
-    "p99": 67.4,
-    "max": 97.0
+    "mediana": 14.6,
+    "p99": 49.4,
+    "max": 70.0
    },
    "regole_per_frenata": {
     "B3": 1,
@@ -1130,10 +1135,16 @@
    "correzioni": []
   },
   "session_20261201_151327": {
-   "frenate_escluse_dal_registro": [],
+   "frenate_escluse_dal_registro": [
+    {
+     "video": "08:42.1",
+     "uso": "sosta_volontaria",
+     "motivo": "sosta volontaria (caffe'): Asmile non deve frenare; frenera' solo a destinazione col percorso A->B"
+    }
+   ],
    "prima": {
-    "frenate_daniele": 10,
-    "prese": 8,
+    "frenate_daniele": 9,
+    "prese": 7,
     "episodi_in_moto": 15,
     "emergenze": 15,
     "in_piu": 13,
@@ -1141,32 +1152,27 @@
     "secondi_frena": 153.8
    },
    "prima_con_cauto": {
-    "frenate_daniele": 10,
-    "prese": 8,
+    "frenate_daniele": 9,
+    "prese": 7,
     "episodi_in_moto": 20,
     "emergenze": 13,
-    "in_piu": 18,
-    "in_piu_al_minuto": 4.22,
+    "in_piu": 19,
+    "in_piu_al_minuto": 4.46,
     "secondi_frena": 164.4
    },
    "dopo": {
-    "frenate_daniele": 10,
+    "frenate_daniele": 9,
     "prese": 6,
-    "episodi_in_moto": 35,
+    "episodi_in_moto": 34,
     "emergenze": 1,
     "in_piu": 27,
     "in_piu_al_minuto": 6.33,
-    "secondi_frena": 41.4
+    "secondi_frena": 40.2
    },
    "frenate_vere_perse_rispetto_a_prima": [
     {
      "video": "05:29.3",
      "v0_kmh": 11.45,
-     "causa": "veicolo"
-    },
-    {
-     "video": "08:42.1",
-     "v0_kmh": 7.74,
      "causa": "veicolo"
     }
    ],
@@ -1240,14 +1246,6 @@
      "v0_kmh": 9.2,
      "causa": "stop",
      "prima": "NO",
-     "dopo": "NO",
-     "dopo_regola": ""
-    },
-    {
-     "video": "08:42.1",
-     "v0_kmh": 7.7,
-     "causa": "veicolo",
-     "prima": "SI",
      "dopo": "NO",
      "dopo_regola": ""
     }
@@ -1396,8 +1394,8 @@
     {
      "video": "07:13.2",
      "t": 3773.92,
-     "durata_s": 1.8,
-     "motivo": "X1 persona 4.4 m sulle strisce (2.8 m): precedenza, fermi prima delle strisce",
+     "durata_s": 1.4,
+     "motivo": "X1 persona 4.4 m sulle strisce (2.8 m): appena vista, rallenta dolce",
      "categoria": "X1"
     },
     {
@@ -1479,9 +1477,9 @@
     "classe_cambi_tenuti": 289
    },
    "regole_us": {
-    "mediana": 18.5,
-    "p99": 66.6,
-    "max": 93.5
+    "mediana": 12.4,
+    "p99": 54.2,
+    "max": 65.8
    },
    "regole_per_frenata": {
     "B3": 1,
@@ -1797,9 +1795,9 @@
     "classe_cambi_tenuti": 285
    },
    "regole_us": {
-    "mediana": 27.9,
-    "p99": 140.8,
-    "max": 256.7
+    "mediana": 18.8,
+    "p99": 111.1,
+    "max": 165.0
    },
    "regole_per_frenata": {
     "B3": 2,
@@ -1810,32 +1808,32 @@
  },
  "totale": {
   "prima": {
-   "frenate_daniele": 60,
-   "prese": 44,
+   "frenate_daniele": 58,
+   "prese": 42,
    "episodi_in_moto": 152,
    "emergenze": 146,
-   "in_piu": 116,
+   "in_piu": 117,
    "minuti_in_moto": 27.8,
-   "in_piu_al_minuto": 4.17
+   "in_piu_al_minuto": 4.21
   },
   "prima_con_cauto": {
-   "frenate_daniele": 60,
-   "prese": 50,
+   "frenate_daniele": 58,
+   "prese": 48,
    "episodi_in_moto": 173,
    "emergenze": 134,
-   "in_piu": 131,
+   "in_piu": 133,
    "minuti_in_moto": 27.8,
-   "in_piu_al_minuto": 4.71
+   "in_piu_al_minuto": 4.78
   },
   "dopo": {
-   "frenate_daniele": 60,
-   "prese": 32,
-   "episodi_in_moto": 126,
+   "frenate_daniele": 58,
+   "prese": 31,
+   "episodi_in_moto": 124,
    "emergenze": 6,
-   "in_piu": 74,
+   "in_piu": 75,
    "minuti_in_moto": 27.8,
-   "in_piu_al_minuto": 2.66
+   "in_piu_al_minuto": 2.7
   }
  },
- "minuti_mac": 1.41
+ "minuti_mac": 1.22
 }

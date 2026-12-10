@@ -16,7 +16,7 @@ La v1.2 si congela come la v1.1 (`congela_v1_1.py` → `asmile_v1_2.json`, con l
 | MANCA PASSO | migliora, ma manca un controllo, scritto nella riga |
 | IN PROVA | promette, ma non ha ancora passato il criterio fissato prima |
 
-## Lista (stato vero, 09/12 sera — agente rilascio)
+## Lista (stato vero, 10/12 mattina — v1.2d dopo le risposte di Daniele)
 
 Congelata in `asmile_v1_2.json` (`congela_v1_2.py`, rifatta il 10/12 sulla v1.2 corretta): 55 file con sha256 (pesi solo sha256, mai su git) e i numeri rifatti.
 Pacchetto per il Pi pronto sul Mac, **non firmato** e **non installato**: `~/asmile_rilasci/asmile-v1.2` (181 file, 14,3 MB, controllo ok).
@@ -25,7 +25,7 @@ Pacchetto per il Pi pronto sul Mac, **non firmato** e **non installato**: `~/asm
 |---|---|---|---|---|---|
 | 1 | **Visione di bordo nhwc_rs** con INTERRUTTORE | stessa rete c1: 0 pixel diversi su 6 giri, serie di azioni identiche nel rigioco (114254, 173452). Dal pacchetto sul Mac: seg 35,5 -> 22,6 ms | MANCA PASSO (nel pacchetto ma SPENTA) | misura sul Pi con `banco_pi.sh` e PASSA di asmile-bordo-misura. Default = c1; si accende solo con un file di scelta sul Pi (da fermo), il registro scrive `seg_modello` con lo sha256 caricato | `deploy/rilascio_v1/crea_sorgente_v1_2.py` |
 | 2 | **onnxruntime fisso a 1.31.1** | stessa versione di tutte le misure | MANCA PASSO | il controllo del deploy stampa la versione del venv di #001; se diversa decide Daniele (il venv non si cambia da solo) | 58891b06; `pi/autonomous/requisiti_venv_seg.txt` |
-| 3 | **Regole v1.1c + v1.1e + v1.2c (10/12)** | 5 giri: v1.1 33/60 prese, 89 in più, 9 emergenze -> v1.2 del 09/12 31/76/8 -> **v1.2 corretta 32/60, 74 in più, 6 emergenze**. 07/12: 165941 4/11/0, 171444 4/13/0 (uguali). Correzioni 114254: 21/22. ASMILE_REGOLE=v11c rifà la v1.1c, v11e la v1.2 del 09/12 (serie identiche) | PRONTO (da firmare) — **criterio prese >= 33 NON raggiunto (32)**: le 3 perse sono spiegate sotto | v1.2c: veicolo coi fari (macchia mista), X1 ristretta (9 -> 4 in più, strisce confermate in 2 fotogrammi, senza soglia in pixel dopo il VETO del critico), emergenza su oggetto tenuto 2 fotogrammi; dettagli in `registro_correzioni_video.md` (10/12) | e8d1845b, 3e5a0567, commit 10/12; `asmile_v1_2.json` |
+| 3 | **Regole v1.1c + v1.1e + v1.2c + v1.2d (10/12 mattina)** | Su 58 frenate (casi 102 "solo allerta" e 103 "sosta per un caffe'" fuori, per tutte le versioni, `riconta_serie.py`): v1.1 31 prese / 91 in piu' / 9 emergenze -> v1.2 del 10/12 notte 32/76/6 -> **v1.2d 31/75/6**. 07/12: 165941 4/11/0, 171444 4/13/0 (uguali). Correzioni 114254: 21/22. ASMILE_REGOLE=v12c rifa' la v1.2 di ieri, v11c la v1.1c (serie identiche) | PRONTO (da firmare) — prese 31 = v1.1; la sola presa in meno di ieri e' 173452 01:23.4 (caso 104), che ieri era presa per il motivo SBAGLIATO | v1.2d: X1 a tempo/distanza dopo le risposte di Daniele (105, 106): di lato conta solo chi entra prima di noi, chi esce dal corridoio prima che arriviamo = allerta, traccia appena vista = frena solo a 1,6 m/s2 / TTC 1,5 s, "rallenta dolce" entro 10 m, oltre allerta; chi attraversa davvero = precedenza come prima (#6). VISIONE per il maestro: stop a terra (101), riflessi di notte presi per strisce (105), incrocio con stop (104). Dettagli in `registro_correzioni_video.md` (10/12 mattina) | e8d1845b, 3e5a0567, 5c15e9b3, commit 10/12 mattina; `asmile_v1_2.json` |
 | 4 | **Sterzo con l'encoder sulla 1:5** (codice) | codice e test nel pacchetto | **NON PRONTO PER LA STRADA** | epoca "08/12 encoder su 1:5" senza dal/al e corsa che passa il salto 16383->0; angolo letto a bordo sbagliato (sotto) | 248efc3e, 46ee0a3a, 38ac2d0e |
 | 5 | **Catena di bordo completa (fix `maestro_video`)** | dal pacchetto, cartella vuota, `python -I`: AsmileV1Ombra scrive `asmile_v1_avvio` (anche con l'epoca di bordo); rigioco corto dal pacchetto (173452) uguale al Mac; `--prova` di Asmile dal pacchetto 0 errori | PRONTO (da firmare) | — | `file_extra_v1_2.txt`, `crea_sorgente_v1_2.py` |
 | 6 | **Visione c1 rifinita coi fotogrammi del maestro M3** (stessa rete ddrnet23slim 512x288, stessi ms; int8 + uscita nhwc_rs) | rifatta SENZA fuga di dati (10/12 notte), 2 semi: persona 0,247 → 0,275 / 0,264, veicolo 0,880 → 0,90, persona test vero di sera 0,51 → 0,55 (robusti); media +0,023 / +0,010, linea di stop +0,072 / −0,007, falsi allarmi nel corridoio 0,181 → 0,175 / 0,154 (NON robusti; lo 0,107 di prima era la fuga). Rigioco 7 giri: 41 / 38 prese contro 40, perse 3 / 4 (sempre 173452 01:23.4, 01:55.9, 05:01.7), emergenze 6 → 8 / 7. Test A e B sì | IN PROVA | non va nella v1.2 di domani: guadagno solido solo su persona e veicolo, la guida nel rigioco non migliora. Prossimo: più fotogrammi del maestro (02/12 da TeraBox, logger) | REGISTRO P17-P19 in `agents/ricerche/bordo_snello/` |
@@ -37,6 +37,21 @@ cartella git del Pi e lì l'aggancio in ombra è stato copiato a mano prendendo 
 (`No module named 'maestro_video'`). Dalla v1.2: si copiano tutti i file della catena presi dal manifest e la prova COSTRUISCE Asmile.
 Trovato strada facendo: a bordo la segmentazione era ancora **round2** (manifesto della cartella git), non round4 c1 su cui la v1.x è
 tarata. Il deploy della v1.2 porta c1.
+
+### 10/12 mattina — v1.2d: le risposte di Daniele ai casi 101-106
+
+| caso | giro / secondo | Daniele | cosa cambia |
+|---|---|---|---|
+| 101 | 171330 07:57.9 | frenare GIUSTO: «deve riconoscere lo stop a terra! c'e' scritto e linea perpendicolare» | VISIONE (maestro): la c1 non vede linea e scritta STOP. Resta persa, motivo scritto |
+| 102 | 171330 09:20.6 | «tiene d'occhio, era fuori dal corridoio» | fuori dal conteggio (uso `solo_allerta`): niente frenata, solo allerta |
+| 103 | 151327 08:42.1 | «mi sono fermato a bere un caffe', mia volonta'» | fuori dal conteggio (uso `sosta_volontaria`); frenera' a destinazione col percorso A->B |
+| 104 | 173452 01:23.4 | rallentare GIUSTO: persone e auto in movimento vicino a un incrocio, poi uno stop | ieri presa per il motivo sbagliato (pezzo d'auto 'persona 8,4 m'); oggi persa: le persone vere sono a 12-14 m oltre le strisce, appena viste (regola 106); incrocio e stop = VISIONE |
+| 105 | 171330 07:21.4 | «NO ... stare allerta, persone e passaggio stretto: rallentare dolce se serve e aiutare con lo sterzo» | X1 prima "rallenta dolce" (non piu' frena a 6,7 m), poi V1 varco 0,98 m; riflessi presi per strisce = VISIONE |
+| 106 | 171330 09:00.4 | «a 12 m non si frena (in base alla velocita')» | X1 non frena piu' (traccia appena vista a 12 m: allerta); restano P1 sorpasso a sx (rallenta 0,2 s) e P5 (persona a 0,1-0,3 m dal corridoio) |
+
+Numeri (stesso metro, 58 frenate): v1.1 31/91/9, v1.2 ieri 32/76/6, v1.2d **31/75/6**. Prese diverse dalla v1.1: +171330 07:13.0
+(V2 varco), -171330 07:57.9 (101, visione). Dalla v1.2 di ieri: -173452 01:23.4 (104, presa sbagliata). Frenate in piu' X1 4 -> 3.
+Pacchetto rifatto: `~/asmile_rilasci/asmile-v1.2` (la copia di ieri in `~/asmile_rilasci/asmile-v1.2_v12c`).
 
 ### 10/12 — v1.2 corretta (v12c)
 

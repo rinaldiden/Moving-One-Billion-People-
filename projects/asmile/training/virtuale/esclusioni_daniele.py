@@ -6,13 +6,16 @@ Una riga del registro esclude una frenata se ha sessione + frenata ("mm:ss.s" de
   solo_freno_come : frenata di PROVA (es. bici lanciata contro il muro apposta, correzione 27): fuori dal conteggio e dal perche',
                     resta solo per COME si frena
   non_daniele     : frenata del modello/limiter, non di Daniele (correzione 28): fuori
+  sosta_volontaria: Daniele si ferma per sua volonta' (caffe', negozio): Asmile non deve frenare li' (lo fara' solo a destinazione col
+                    percorso A->B). Caso 103 del 10/12 (151327 08:42.1): fuori dal conteggio delle prese
+  solo_allerta    : Daniele ha frenato, ma dice che Asmile deve solo tenere d'occhio (caso 102 del 10/12, 171330 09:20.6): fuori
 Se per la stessa frenata ci sono piu' righe vale l'ULTIMA (Daniele puo' cambiare idea).
 """
 import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REGISTRO = os.path.abspath(os.path.join(HERE, "..", "perception_pipeline", "casi_dubbi", "decisioni_daniele.jsonl"))
-USI_ESCLUSI = ("solo_freno_come", "non_daniele")
+USI_ESCLUSI = ("solo_freno_come", "non_daniele", "sosta_volontaria", "solo_allerta")
 TOLL_S = 0.6
 
 

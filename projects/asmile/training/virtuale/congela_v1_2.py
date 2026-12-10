@@ -53,7 +53,10 @@ def main():
             files[key] = dict(gruppo=gruppo, sha256=h, byte=os.path.getsize(ab),
                               dalla_v1_1=("nuovo" if v is None else "uguale" if v["sha256"] == h else "cambiato"),
                               **({} if sporco is None else {"diverso_dal_commit": sporco}))
-    R11 = json.load(open(os.path.join(QUI, "risultati_asmile_nuovo_v1_1.json")))
+    # 10/12 mattina: v1.1 e v1.2 di ieri RICONTATE (riconta_serie.py, nessun rigioco) con le frenate di Daniele di oggi: i casi 102
+    # (solo allerta) e 103 (sosta volontaria) escono dal conteggio per tutte le versioni, cosi' il metro e' lo stesso
+    R11 = json.load(open(os.path.join(QUI, "risultati_asmile_nuovo_v1_1_riconta.json")))
+    RC = json.load(open(os.path.join(QUI, "risultati_asmile_nuovo_v1_2_v12c_riconta.json")))
     R = json.load(open(os.path.join(QUI, "risultati_asmile_nuovo_v1_2.json")))
     B = json.load(open(os.path.join(QUI, "risultati_banco_v1_2_ombra.json")))
     F = json.load(open(os.path.join(QUI, "ferma_v1_misure.json")))
@@ -75,8 +78,10 @@ def main():
                                   v1_1=x["dopo_regola"], v1_2=y["dopo_regola"]))
     PERCHE = {   # dal registro training/virtuale/registro_correzioni_video.md (v1.1c, 08/12) e dalla serie nuovo_<sess>_v1_2.json (09/12)
         ("session_20261203_171330", "07:13.0"): "V2 varco 2,49 m a 5,6 m a 14 km/h (correzioni v1.1c: fascia vicina allargata)",
-        ("session_20261203_171330", "07:57.9"): "la v1.1 frenava per C6 su una persona a 13,4 m fuori corridoio; regola di Daniele #2 (08/12): "
-                                                "oltre 10 m conta solo il corridoio. Daniele frenava per uno stop: la v1.2 non vede il motivo vero",
+        ("session_20261203_171330", "07:57.9"): "caso 101: la v1.1 frenava per C6 su una persona a 13,4 m fuori corridoio; regola di Daniele #2 "
+                                                "(08/12): oltre 10 m conta solo il corridoio. Daniele (10/12): «deve riconoscere lo stop a terra! "
+                                                "c'e' scritto e linea perpendicolare»: frenata GIUSTA, la c1 non vede ne' la linea ne' la scritta "
+                                                "STOP: lavoro di VISIONE per il maestro (registro_correzioni_video.md 10/12 mattina)",
         ("session_20261203_171330", "09:20.6"): "la v1.2 rallenta (P5 persona 7,8 m a 0,13 m dal corridoio) 2,018 s prima: 18 ms fuori dalla "
                                                 "finestra di 2 s; poi solo allerta A2/C7. Con la v1.1 P6 (persona 8,7 m che viene contro a 2,1 m/s): "
                                                 "la velocita' laterale cambia con l'identita' unica persona/bici (correzione 3 v1.1c)",
@@ -106,13 +111,13 @@ def main():
                                                v1_2=f"{y['v11']} {y['v11_regola'][:70]}")
                                           for x, y in zip(a["frenate_daniele"], b["frenate_daniele"])
                                           if x["v11"] != y["v11"] or x["v11_regola"][:20] != y["v11_regola"][:20]])
-    T, T11 = R["totale"], R11["totale"]
+    T, T11, TC = R["totale"], R11["totale"], RC["totale"]
     RP = json.load(open(os.path.join(QUI, "risultati_asmile_nuovo_v1_2_prima.json")))["totale"]["dopo"]   # v1.2 fissata il 09/12 sera
     out = dict(
         nome="Asmile", versione="1.2", data=datetime.date.today().isoformat(), commit_codice=commit, deriva_da="training/virtuale/asmile_v1_1.json (1.1)",
         cosa="Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del "
              "veicolo VF) + v1.2c del 10/12 (macchia mista persona/veicolo frena anche come veicolo, X1 ristretta, emergenza solo su oggetto "
-             "tenuto anche al fotogramma prima) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della "
+             "tenuto anche al fotogramma prima) + v1.2d del 10/12 mattina (X1 a tempo/distanza dopo le risposte di Daniele ai casi 101-106) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della "
              "visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
         stato="FISSATA sul Mac, da firmare da Daniele. Non installata. Non caricata su Hugging Face.",
         cambiato_dalla_v1_1=[
@@ -125,6 +130,13 @@ def main():
             "frenata del veicolo P2 (173452 05:01.7 auto coi fari di notte: ripresa); (2) X1 solo persona/bici, strisce viste con >= 200 px, "
             "traccia matura solo se attraversa, strisce confermate in 2 fotogrammi (9 frenate in piu' X1 -> 4); (3) E1 solo su oggetto tenuto anche al fotogramma prima "
             "(151327 08:39.2 fianco del furgone dato per falso da F4 0,2 s prima: frena dolce O1, non emergenza)",
+            "10/12 mattina v1.2d (ASMILE_REGOLE di default = v12d; v12c rifa' la v1.2 del 10/12 notte, serie identiche sui 5 giri): "
+            "risposte di Daniele ai casi 101-106. X1 decide a tempo/distanza come le persone: di lato conta solo chi si muove verso il "
+            "corridoio ed entra prima di noi (fascia C6: oltre 10 m nessuna), se no allerta; nel corridoio, chi lo sta lasciando e ne e' "
+            "fuori prima che arriviamo = allerta (106); traccia giovane (moto non ancora misurato) = frena solo a 1,6 m/s2 o TTC 1,5 s, "
+            "entro 10 m 'rallenta dolce', oltre 10 m allerta (105, 106: «a 12 m non si frena»); chi attraversa davvero = precedenza come "
+            "prima (#6 165941 02:43.3). Conteggio: 102 (solo allerta) e 103 (sosta volontaria) fuori dalle frenate da prendere "
+            "(esclusioni_daniele.py, decisioni_daniele.jsonl), per tutte le versioni (riconta_serie.py)",
             "asmile_v1_ombra.py: VERSIONE 1.2 (solo la scritta)",
             "visione: nhwc_rs nel pacchetto come CANDIDATO; si usa solo se /data/asmile_seg_candidato contiene 'nhwc_rs' (aggancio in "
             "__main__.py nella copia, deploy/rilascio_v1/crea_sorgente_v1_2.py); il registro scrive 'seg_modello' con lo sha256 caricato",
@@ -145,7 +157,10 @@ def main():
                         v1_1=dict(prese=T11["dopo"]["prese"], emergenze=T11["dopo"]["emergenze"], in_piu=T11["dopo"]["in_piu"],
                                   in_piu_al_minuto=T11["dopo"]["in_piu_al_minuto"]),
                         v1_2_prima_0912=dict(prese=RP["prese"], emergenze=RP["emergenze"], in_piu=RP["in_piu"],
-                                             in_piu_al_minuto=RP["in_piu_al_minuto"]),
+                                             in_piu_al_minuto=RP["in_piu_al_minuto"], nota="su 60 frenate (prima dei casi 102/103)"),
+                        v1_2_v12c_1012_notte=dict(prese=TC["dopo"]["prese"], emergenze=TC["dopo"]["emergenze"], in_piu=TC["dopo"]["in_piu"],
+                                                  in_piu_al_minuto=TC["dopo"]["in_piu_al_minuto"],
+                                                  nota="la v1.2 del 10/12 notte (32/74/6 su 60) ricontata sulle 58 di oggi"),
                         v1_2=dict(prese=T["dopo"]["prese"], emergenze=T["dopo"]["emergenze"], in_piu=T["dopo"]["in_piu"],
                                   in_piu_al_minuto=T["dopo"]["in_piu_al_minuto"]),
                         policy_vecchia=dict(prese=T["prima"]["prese"], emergenze=T["prima"]["emergenze"], in_piu=T["prima"]["in_piu"]),
@@ -162,18 +177,19 @@ def main():
             giri_non_visti="02/12 (113802, 115849, 144304, 154213, 154400) e 07/12 145707: video NON sul Mac (pacco TeraBox 02/12 in scarico): "
                            "non rigiocati"),
         limiti=V11["limiti"] + [
-            f"rispetto alla v1.1: prese {T11['dopo']['prese']} -> {T['dopo']['prese']} su 60 (CRITERIO >= 33 NON RAGGIUNTO), frenate in piu' "
-            f"{T11['dopo']['in_piu']} -> {T['dopo']['in_piu']}, emergenze {T11['dopo']['emergenze']} -> {T['dopo']['emergenze']}. Le 3 perse: "
-            "151327 08:42.1 (la v1.1 la prendeva con uno STOP falso), 171330 07:57.9 (la v1.1 frenava per una persona a 13,4 m fuori "
-            "corridoio: regola di Daniele; lo stop vero non e' visto), 171330 09:20.6 (P5 parte 2,018 s prima: 18 ms fuori dalla finestra; "
-            "la v1.1 la prendeva con P6 per una velocita' del pedone sovrastimata, 4 m/s). Delle prese nuove, 173452 01:23.4 e' per il "
-            "motivo sbagliato (pezzo d'auto a sinistra letto 'persona')",
-            "X1 ristretta (10/12 sera, dopo il VETO di asmile-regressione: niente soglia in pixel, conferma 'strisce viste in >= 2 "
-            "fotogrammi'): 4 frenate in piu' restano (171330 07:21.6 riflessi di notte presi per strisce con persone che camminano; "
-            "171330 09:00.4 persona vera nel corridoio a 12 m che esce a sinistra, dubbia; 171330 09:41.4 pezzo di auto parcheggiata "
-            "'bici' accanto a strisce vere; 151327 07:13.2 due persone che camminano nel nostro verso sulle strisce): casi 105/106 sulla "
-            "pagina per Daniele. 155957 27:26.0 (strisce viste in un solo fotogramma, a 2,9 km/h, causa 'stretto') non e' piu' presa: non "
-            "contava nel numero ufficiale",
+            f"su {T['dopo']['frenate_daniele']} frenate di Daniele (102 e 103 fuori per le sue risposte): v1.1 {T11['dopo']['prese']} prese / "
+            f"{T11['dopo']['in_piu']} in piu' / {T11['dopo']['emergenze']} emergenze; v1.2 del 10/12 notte {TC['dopo']['prese']} / "
+            f"{TC['dopo']['in_piu']} / {TC['dopo']['emergenze']}; v1.2 di oggi {T['dopo']['prese']} / {T['dopo']['in_piu']} / "
+            f"{T['dopo']['emergenze']}. Rispetto alla v1.1: in piu' 171330 07:13.0 (V2 varco), in meno 171330 07:57.9 (caso 101, lo stop a "
+            "terra che la c1 non vede: visione). Rispetto alla v1.2 di ieri: in meno 173452 01:23.4 (caso 104), che ieri era presa per il "
+            "motivo SBAGLIATO (pezzo d'auto letto 'persona 8,4 m sulle strisce'); Daniele rallenta per persone e auto in movimento vicino a "
+            "un incrocio con uno stop: le persone vere sono a 12-14 m, tracce appena viste, OLTRE le strisce (regola 106: a 12 m non si "
+            "frena); l'incrocio e lo stop la c1 non li vede: visione",
+            "X1 v1.2d (10/12 mattina): frenate in piu' X1 4 -> 3. 171330 09:00.4 (caso 106) X1 non frena piu'; resta un 'rallenta' di "
+            "P1 (sorpasso a sinistra, 0,2 s) e P5 (la persona cammina a 0,1-0,3 m dal corridoio): regole di Daniele per chi e' appena di lato. "
+            "171330 07:21.6 (caso 105, riflessi di notte presi per strisce): ora prima 'rallenta dolce' (persone appena viste a 6,7 m nel "
+            "passaggio stretto), poi frena V1 (varco 0,98 m) e X1 solo a 3,5 m; i riflessi sono VISIONE (maestro). 171330 09:41.4 ora "
+            "allerta (bici di lato che non entra), frena solo a 3,4 m (09:42.2). 151327 07:13.2: 'rallenta dolce' invece di frena_dolce",
             "nhwc_rs: ms e 0 pixel diversi verificati solo sul Mac. Resta SPENTA finche' asmile-bordo-misura non da' il PASSA con banco_pi.sh",
             "STERZO: l'epoca '08/12 encoder su 1:5' ha centro 14489, dx 2654, sx 9764 ma dal/al null e la corsa attraversa il salto 16383->0. "
             "A bordo Asmile in ombra prende l'ULTIMA epoca (calib=None) e oltre ~18,5 gradi a destra leggerebbe l'angolo sbagliato "
