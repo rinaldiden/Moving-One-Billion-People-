@@ -8,7 +8,7 @@ del maestro (training/segmentation/seg_teacher_student.py: SAM 3 cose + sfondo M
 asmile-loggers/_seg_auto/loggers/<unita>/<video>.fatto. Le sessioni di calibrazione (logger/depth/registro_calib.json) non si segmentano: hanno
 solo il segno di fatto, con scritto perche'. TeraBox (terabox/carica.py) carica un giorno di un logger solo
 quando tutti i suoi video hanno il segno di fatto. Uno alla volta (lock), un video che fallisce lascia .fallito col motivo.
-Uso: maestro_logger.py [--una-volta]     (launchd: gira sempre, controllo ogni 60 s)"""
+Uso: maestro_logger.py [--una-volta]     (launchd dal 10/12: --una-volta ogni 5 min e poi esce, niente memoria quando non lavora - Daniele)"""
 import glob, os, subprocess, sys, time, fcntl
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 LOGS = os.path.join(ROOT, "asmile-loggers")
