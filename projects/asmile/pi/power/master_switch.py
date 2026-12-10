@@ -314,7 +314,7 @@ class MasterSwitch:
         _reg("watchdog_limiter_morto", f"codice {p.returncode}; rilascio eseguito")
         try:
             with open("/run/speed_limiter_v3.state", "w") as f:
-                f.write('{"stato": "CADUTO", "avvisi": ["LIMITER MORTO: freno rilasciato dal master, nessun limite dei 15 km/h"]}')
+                f.write('{"stato": "CADUTO", "avvisi": ["FRENO DI ASMILE MORTO: freno rilasciato dal master (riserva se Asmile chiedeva di frenare), nessun limite di velocita"]}')
         except OSError:
             pass
         buzzer_sweep(1500, 600)
@@ -346,6 +346,8 @@ class MasterSwitch:
             print(f"[SWITCH] speed_limiter v3 gia' vivo PID={vecchio.pid}: non ne lancio un altro")
         else:
           # 25/11 Daniele: OMBRA (il limiter calcola e registra ma NON tocca il freno; frena Daniele) se esiste /data/limiter_ombra
+          # 10/12: questo processo e' il FRENO DI ASMILE (richieste di Asmile prioritarie, con /data/asmile_comanda_ok) + il limite
+          # di velocita' secondario (in ombra da solo con /data/limite_velocita_ombra). /data/limiter_ombra = TUTTO il freno in ombra.
           sl_args = ["python3", "-u", "-m", "speed_limiter_v3.hw"] + (["--ombra"] if os.path.exists("/data/limiter_ombra") else [])
           self.speed_limiter_proc = subprocess.Popen(
               sl_args,

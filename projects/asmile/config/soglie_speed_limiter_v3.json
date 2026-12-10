@@ -1,11 +1,12 @@
 {
  "_cosa": "Soglie dello speed_limiter v3 di #001 (BOZZA, solo prova a secco sul Mac). Tutto qui, niente numeri nel codice. Daniele 23/11 + decel dalle frenate vere 13/11 (agents/rapporti/decel_frenate_20261113-23.md).",
- "stato": "BOZZA - da validare da Daniele prima di qualsiasi deploy",
+ "stato": "FRENO DI ASMILE #001 (10/12): richieste di Asmile prioritarie + limite di velocita' secondario a 20 km/h. Da installare con Daniele (test di prima accensione a ruota sollevata).",
  "velocita": {
-  "v_max_kmh": 10.5,
-  "zona_inizio_kmh": 9.0,
+  "v_max_kmh": 20.0,
+  "zona_inizio_kmh": 18.5,
   "_note": "Daniele 23/11 (via capo): 12-15 km/h rallenti dolcemente (decel obiettivo cresce piano da 0 a 'normale'); sopra 15 riporti a 15 con anello chiuso sulla decel misurata dall'encoder; <=50 gradi sempre. Sostituisce 14/13. CONSEGUENZA da dire a Daniele: su discesa costante la velocita' si assesta ~12-13, non 15.",
-  "_25_11": "Daniele 25/11: prova 8-10 km/h, freno dolce ('lo voglio sentire entrare e funzionare'); prima 12/15."
+  "_25_11": "Daniele 25/11: prova 8-10 km/h, freno dolce ('lo voglio sentire entrare e funzionare'); prima 12/15.",
+  "_10_12": "Daniele 10/12 sera: 'mettiamolo a 20 km/h su questa 001, trasla le soglie sui 20 km/h'. Traslate di +9,5 km/h le soglie che giravano (VALIDA 25/11: v_max 10,5, zona 9,0, obiettivo 9,5, forte sopra 10,0): stesse bande provate da Daniele. Ingaggio (zona-2) 7,0->16,5, disimpegno (zona-3) 6,0->15,5, banda 0,5 invariata."
  },
  "encoder": {
   "m_per_count": 2.1219e-05,
@@ -71,7 +72,7 @@
   "massima_picco_max": 2.0,
   "mai_oltre": 2.2,
   "jerk_max_ms3": 4.0,
-  "forte_se_sopra_kmh": 10.0,
+  "forte_se_sopra_kmh": 19.5,
   "_mai_oltre_30_11": "Daniele 30/11: impuntata vista a picco 2.48 m/s2 (frenata n.12) e 3.43 (n.3): mai oltre 2.2 (prima 2.5). Sopra, l'angolo si dimezza."
  },
  "freno": {
@@ -164,7 +165,7 @@
   "a_pos_max_ms2": 0.3,
   "banda_morta_ms2": 0.05,
   "a_filtro_s": 0.2,
-  "v_obiettivo_kmh": 9.5,
+  "v_obiettivo_kmh": 19.0,
   "ti_s": 5.0,
   "guadagno_anello_1_s": 1.6,
   "g_default_ms2_per_deg": 0.2,
@@ -231,6 +232,7 @@
   "visione_persa_dopo_s": 0.5,
   "visione_persa_decel_ms2": 0.8,
   "_visione_persa": "RIDONDANZA 1 (PROPOSTA da firmare): avoid_collision che COMANDAVA e tace da piu' di battito_max_s+visione_persa_dopo_s con la bici sopra 1.5 m/s -> il limiter frena da solo fino a passo d'uomo con decel 0.8 (profilo FRENATA) e lo scrive nel registro. Il messaggio 'zero sconti' chiedeva fino allo stop: da decidere con Daniele.",
-  "_banda_30_11": "REGOLA FERREA Daniele 30/11: frenare sempre per evitare la collisione da 0,1 km/h: la frenata di avoid_collision finisce solo sotto 0,1 km/h (prima 0,5)."
+  "_banda_30_11": "REGOLA FERREA Daniele 30/11: frenare sempre per evitare la collisione da 0,1 km/h: la frenata di avoid_collision finisce solo sotto 0,1 km/h (prima 0,5).",
+  "_10_12": "Daniele 10/12: questa sezione e' il FRENO DI ASMILE (percezione/visione di Asmile v1.2 -> /run/asmile/avoid_collision.json, battito 0,5 s). Esegue solo con comanda=true nel messaggio E /data/asmile_comanda_ok presente (riletto ogni 0,5 s). Precedenza sul limite di velocita' (target = max), anti-impuntata e tetto 50 sopra a tutto."
  }
 }

@@ -7,7 +7,7 @@ import struct
 import sys
 import time
 
-from .controllo import Controllo, carica_soglie
+from .controllo import FILE_COMANDA_OK, FILE_LIMITE_OMBRA, Controllo, carica_soglie
 from .fonti import Campione, sanifica_velocita
 from .freno import SERVO_HZ, angle_to_duty
 from .lock_gpio12 import LOCK_GPIO12, LockError, acquisisci_lock, acquisisci_lock_attendi   # noqa: F401
@@ -188,6 +188,41 @@ class ServoPwmHw:
             pin_in_ingresso()
 
 
+class ServoConLog:
+    """10/12: ogni impulso e ogni rilascio del freno di Asmile nel log uscite /dev/shm/asmile_actuators.log (actuator_log.log_cmd,
+    t_ms = CLOCK_MONOTONIC ms): il sensor_hub lo mette nelle colonne brake_out_* e in actuators_<sessione>.csv, allo stesso ms delle
+    camere. Prima lo scriveva solo il master: le frenate del limiter non comparivano nel sensor_hub. Il log non ferma mai il freno."""
+
+    def __init__(self, servo, nota=lambda: ""):
+        self._s, self._nota = servo, nota
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sensors"))
+            from actuator_log import log_cmd
+            self._log = log_cmd
+        except Exception:                            # pragma: no cover
+            self._log = lambda *a, **k: None
+
+    def _scrivi(self, cmd, angolo):
+        try:
+            self._log("brake", cmd, "%.1f" % angolo, "freno_asmile: " + str(self._nota())[:200].replace(",", ";"))
+        except Exception:
+            pass
+
+    def pwm(self, angolo):
+        self._s.pwm(angolo)
+        self._scrivi("pwm", angolo)
+
+    def libera(self):
+        self._s.libera()
+        self._scrivi("free", getattr(self._s, "ultimo", 0.0) or 0.0)
+
+    def chiudi(self):
+        self._s.chiudi()
+
+    def __getattr__(self, k):                        # ultimo, claimed, ... del servo vero
+        return getattr(self._s, k)
+
+
 def crea_servo():
     """PWM hardware se l'overlay si carica, altrimenti lgpio (come prima)."""
     try:
@@ -218,7 +253,11 @@ class RegistroOmbra:
     """Una riga per ciclo con quello che il limiter avrebbe fatto, per confrontarlo con le frenate di Daniele (persistente in /data)."""
     CAMPI = ["t_ms_reg", "t_wall", "t", "fonte", "v", "a", "dec", "v_enc", "a_enc", "enc_fresco", "v_fus", "dec_imu", "d03", "imu_ok",
              "frena", "livello", "a_des", "target", "angolo", "tetto", "rilascia_ora", "bloccato", "motivi", "emergenza", "ina_ma",
-             "av_vivo", "av_comanda", "av_livello", "av_d", "av_req", "av_fase", "av_target", "av_applicato"]
+             "av_vivo", "av_comanda", "av_livello", "av_d", "av_req", "av_fase", "av_target", "av_applicato",
+             # 10/12 freno di Asmile: chi ha vinto, cosa chiedeva il limite, interruttori, e la richiesta di Asmile per allinearla
+             # al suo registro (seq, t_ms = orologio camere/sensor_hub) -- colonne IN CODA: i lettori vecchi leggono per posizione
+             "fase", "lim_target", "lim_ombra", "vince", "av_comanda_ok", "av_seq", "av_t_ms", "av_t_mono", "av_v_obiettivo",
+             "av_a_voluta", "av_regola"]
 
     def __init__(self, cartella="/data/logging/limiter_v3"):
         import csv
@@ -355,6 +394,9 @@ def main():
             scrivi_stato(STATO_DEFAULT, {"t": time.time(), "stato": "NON_PARTITO", "errore": str(e)})
             return 3
         servo = crea_servo()
+    ctl_ref = []                                     # la nota del log uscite la scrive Controllo (chi vince, richiesta, fase)
+    if not ombra:
+        servo = ServoConLog(servo, lambda: getattr(ctl_ref[0], "nota_servo", "") if ctl_ref else "")
     registro = None
     if cfg.get("avoid_collision", {}).get("attiva"):
         try:                                             # registro unico con avoid_collision e master (30/11)
@@ -384,7 +426,13 @@ def main():
     reg_ev("avvio", ombra=ombra, pid=os.getpid(), soglie_md5=hashlib.md5(json.dumps(cfg, sort_keys=True, default=str).encode()).hexdigest())
     ctl = Controllo(cfg, servo, log_eventi=lambda t, da, a, m: (print(f"[FONTE] {da} -> {a}: {m}", flush=True),
                                                                 reg_ev("fonte", da=da, a_fonte=a, motivo=m)),
-                    registro=registro)
+                    registro=registro, file_comanda_ok=FILE_COMANDA_OK, file_limite_ombra=FILE_LIMITE_OMBRA)
+    print("[LIMITER] freno di Asmile %s, limite di velocita' %.1f km/h %s" % (
+        "ATTIVO" if os.path.exists(FILE_COMANDA_OK) else "SPENTO (manca %s)" % FILE_COMANDA_OK, cfg["velocita"]["v_max_kmh"],
+        "IN OMBRA" if os.path.exists(FILE_LIMITE_OMBRA) else "ATTIVO"), flush=True)
+    reg_ev("interruttori", asmile_comanda_ok=os.path.exists(FILE_COMANDA_OK), limite_ombra=os.path.exists(FILE_LIMITE_OMBRA),
+           v_max_kmh=cfg["velocita"]["v_max_kmh"], tutto_in_ombra=ombra)
+    ctl_ref.append(ctl)
     reg = RegistroOmbra()                           # registro di ogni ciclo, in ombra e da attivo (confronto con Daniele)
     battito = [time.monotonic()]
     passo0 = ctl.passo

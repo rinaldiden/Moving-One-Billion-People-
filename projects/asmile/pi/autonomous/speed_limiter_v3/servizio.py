@@ -81,7 +81,7 @@ def esegui(ctl, sens, servo, run, stato_path=STATO_DEFAULT, now=time.monotonic, 
             except Exception:
                 pass
             scrivi_stato(stato_path, {"t": time.time(), "stato": "CADUTO", "errore": repr(e), "errori_di_fila": n_err,
-                                      "avvisi": ["LIMITER CADUTO: la bici NON ha il limite dei 15 km/h"]})
+                                      "avvisi": ["LIMITER CADUTO: la bici NON ha il limite di velocita' ne' il freno di Asmile"]})
             if n_err >= ERRORI_DI_FILA_MAX:
                 log("[LIMITER] troppi errori: esco, freno a 0, il servizio non riparte da solo")
                 return 1

@@ -1,0 +1,812 @@
+--- PI_ORA/pi/autonomous/speed_limiter_v3/controllo.py
++++ NUOVO/pi/autonomous/speed_limiter_v3/controllo.py
+@@ -8,7 +8,16 @@
+ from .fonti import Arbitro, Encoder, Fusione, ImuLong, Campione, sanifica_velocita
+ from .freno import (TETTO_ASSOLUTO, AntiImpuntata, GuardiaIna, ImpulsoServo, Rampa, Regolatore)
+ from .validazione import SogliaError, leggi
++try:                                               # avoid_collision (30/11) sta accanto: pi/autonomous/avoid_collision
++    from avoid_collision.attuazione import FrenoDecel, richiesta_valida
++except ImportError:                                # pragma: no cover  (senza il pacchetto: sezione ignorata, avviso)
++    FrenoDecel = richiesta_valida = None
+ 
++# FRENO DI ASMILE (10/12, Daniele: "il freno deve funzionare comandato dalla percezione e visione di asmile; il limiter e' un
++# blocco aggiuntivo, non prioritario, che limita la velocita'"). Due interruttori, due file, ognuno con UN solo significato:
++FILE_COMANDA_OK = "/data/asmile_comanda_ok"          # c'e' = il freno ESEGUE le richieste di Asmile (lo legge anche Asmile)
++FILE_LIMITE_OMBRA = "/data/limite_velocita_ombra"    # c'e' = il limite di velocita' calcola e registra ma NON frena
++CONTROLLA_FILE_S = 0.5                               # i file si rileggono ogni 0,5 s: togliere comanda_ok ferma Asmile subito
+ TETTO_FALLBACK_MAX = 15.0       # gradi: con GPS/BLE come fonte (encoder non usabile) mai oltre
+ LOOP_LENTO_S = 0.06             # ciclo oltre 60 ms (deve essere 20): niente aumenti del freno
+ CONFIG_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
+@@ -21,8 +30,18 @@
+ 
+ 
+ class Controllo:
+-    def __init__(self, cfg, backend_servo, log_eventi=None, stato_contatto=None, adesso=time.time):
++    def __init__(self, cfg, backend_servo, log_eventi=None, stato_contatto=None, adesso=time.time, registro=None,
++                 file_comanda_ok=None, file_limite_ombra=None):
+         self.cfg = cfg
++        # file_* = None (simulazione, test): nessun controllo del file (Asmile eseguito se comanda=true, limite attivo).
++        # Sul Pi hw.main passa FILE_COMANDA_OK e FILE_LIMITE_OMBRA.
++        self.file_comanda_ok, self.file_limite_ombra = file_comanda_ok, file_limite_ombra
++        self._file_cache = {}
++        # avoid_collision (Daniele 30/11): prende SEMPRE il comando del freno quando chiede di frenare (precedenza sul limiter)
++        self.av_cfg = cfg.get("avoid_collision") if cfg.get("avoid_collision", {}).get("attiva") else None
++        self.av_fd = FrenoDecel(self.av_cfg) if (self.av_cfg and FrenoDecel) else None
++        self.av_t_vivo, self.av_comandava, self.av_prec = None, False, None
++        self.registro = registro                  # registro unico con timestamp (avoid_collision/registro.py) o None
+         self.enc = Encoder(cfg["encoder"])
+         self.imu = ImuLong(cfg["imu"], cfg["anti_impuntata"], cfg["fallback"]["imu_scala_vs_enc"])
+         self.fus = Fusione(cfg["fusione_gps_imu"])
+@@ -92,6 +111,16 @@
+         except OSError:
+             pass
+ 
++    def _file(self, path, t, se_none):
++        """esiste il file? (riletto al massimo ogni CONTROLLA_FILE_S). path None = se_none."""
++        if path is None:
++            return se_none
++        v = self._file_cache.get(path)
++        if v is None or t - v[0] >= CONTROLLA_FILE_S or t < v[0]:
++            v = (t, os.path.exists(path))
++            self._file_cache[path] = v
++        return v[1]
++
+     def passo(self, c: Campione):
+         t = c.t
+         if self.t_inizio is None:
+@@ -145,11 +174,30 @@
+         # 5) decisione
+         self.reg.fonte = fonte
+         self.reg.ina_ma = c.ina_ma                        # corrente servo = sensore del morso (25/11)
+-        target = self.reg.passo(v, a, self.rampa.angolo, dt)
++        lim_target = self.reg.passo(v, a, self.rampa.angolo, dt)
+         if self.reg.appreso_ora:
+             self._salva_contatto(t, subito=self.reg.corretto_ora)
++        # LIMITE DI VELOCITA' = blocco SECONDARIO (10/12): in ombra (FILE_LIMITE_OMBRA) calcola e registra, non frena
++        lim_ombra = self._file(self.file_limite_ombra, t, False)
++        target = 0.0 if lim_ombra else lim_target
+         if c.emergenza:
+             target = TETTO_ASSOLUTO
++        # 5b) FRENO DI ASMILE (avoid_collision.json): PRIORITARIO, target = max(Asmile, limite); ridondanza 1 se tace mentre comandava
++        av = self._avoid(c, t, v, dec, dt)
++        if av["av_applicato"] and av["av_target"] > target:
++            target = av["av_target"]
++        # chi ha vinto in questo ciclo (registro): anti-impuntata e tetti stanno comunque sopra (vedi motivi)
++        if rilascia:
++            vince = "anti_impuntata"
++        elif c.emergenza:
++            vince = "flag_emergenza"
++        elif av["av_applicato"] and av["av_target"] is not None and av["av_target"] >= target - 1e-9 and av["av_target"] > 0:
++            vince = "asmile"
++        elif target > 0:
++            vince = "limite"
++        else:
++            vince = "nessuno"
++        av_emergenza = av["av_applicato"] and av["av_req"] == "emergenza"
+         # 6) tetti
+         fr = cfg["freno"]
+         tetto = min(fr["tetto_deg"], TETTO_ASSOLUTO)
+@@ -167,7 +215,8 @@
+             avvisi.append("loop lento: %.0f ms" % (dt_vero * 1000))
+         if not imu_ok:
+             # DECISIONE PER DANIELE: IMU morta = anti-impuntata cieca -> fuori emergenza tetto 0 (rilascio); in emergenza 25
+-            tetto = min(tetto, fr["tetto_imu_morta_emergenza_deg"] if c.emergenza else fr["tetto_imu_morta_deg"])
++            # 10/12: l'EMERGENZA di Asmile vale come il flag di emergenza (tetto 25 invece di 0 a IMU morta)
++            tetto = min(tetto, fr["tetto_imu_morta_emergenza_deg"] if (c.emergenza or av_emergenza) else fr["tetto_imu_morta_deg"])
+             motivi.append("imu_morta")
+             avvisi.append("IMU morta/congelata: " + (self.imu.motivo_scarto or "nessun dato"))
+         if cap_anti is not None:
+@@ -191,8 +240,13 @@
+         elif no_aum:
+             motivi.append("ripresa_attesa")
+         r_su, r_giu = (None, None) if c.emergenza else (self.reg.rate_su, self.reg.rate_giu)
++        if av["av_applicato"] and not c.emergenza and target >= av["av_target"]:
++            r_su, r_giu = av["_rate"]
+         angolo = self.rampa.passo(target, tetto, dt, su_max, self.reg.livello == "sopra15" or c.emergenza, r_su, r_giu)
+-        # 7) comando servo: stesso ciclo
++        # 7) comando servo: stesso ciclo (nota_servo: va nel log uscite del sensor_hub con l'impulso)
++        self.nota_servo = "vince=%s av=%s fase=%s lim=%s v=%s" % (
++            vince, av["av_req"], av["av_fase"] if vince == "asmile" else self.reg.fase,
++            "ombra" if lim_ombra else "%.1f" % lim_target, "-" if v is None else "%.2f" % v)
+         self.servo.tick(t, angolo)
+         # 8) guardia di rilascio (24/11): comandato 0, impulso finito, ma il servo assorbe ancora > ma_rilascio_max per
+         # rilascio_tempo_s -> il freno NON si e' aperto: nuovo impulso lungo a 0 e avviso visibile.
+@@ -222,7 +276,54 @@
+             "frena": self.reg.frena, "livello": self.reg.livello, "fase": self.reg.fase, "contatto": self.reg.contatto, "a_nat": self.reg.a_nat, "a_des": self.reg.a_des,
+             "target": target, "angolo": angolo, "tetto": tetto, "rilascia_ora": rilascia, "bloccato": no_aum,
+             "motivi": ",".join(motivi), "emergenza": c.emergenza, "avvisi": avvisi, "ina_ma": c.ina_ma,
++            "lim_target": lim_target, "lim_ombra": lim_ombra, "vince": vince,
++            **{k: v_ for k, v_ in av.items() if not k.startswith("_")},
+         }
+ 
++    def _avoid(self, c, t, v, dec, dt):
++        """avoid_collision -> richiesta di frenata. LIVELLO 2 della catena: il limiter (padrone unico del servo) esegue le
++        richieste con la precedenza; se avoid_collision COMANDAVA e ora tace (morto, camera ferma) con la bici sopra
++        visione_persa_v_max, frena da solo fino a passo d'uomo (ridondanza 1). Tutto nel registro unico."""
++        out = dict(av_vivo=False, av_comanda=False, av_comanda_ok=None, av_livello=None, av_d=None, av_req=None, av_fase=None,
++                   av_target=None, av_applicato=False, av_seq=None, av_t_ms=None, av_t_mono=None, av_v_obiettivo=None,
++                   av_a_voluta=None, av_regola=None, _rate=(None, None))
++        if self.av_fd is None:
++            return out
++        A = self.av_cfg
++        vivo, comanda, liv = richiesta_valida(c.avoid, t, A["battito_max_s"])
++        # 10/12: interruttore UNICO del freno di Asmile = FILE_COMANDA_OK, controllato anche qui (non solo da Asmile)
++        ok = self._file(self.file_comanda_ok, t, True)
++        comanda = comanda and ok
++        out.update(av_vivo=vivo, av_comanda=comanda, av_comanda_ok=ok, av_livello=liv if vivo else None)
++        if c.avoid:                                       # per allineare col registro di Asmile (seq, t_ms) e col sensor_hub
++            m = c.avoid
++            out.update(av_seq=m.get("seq"), av_t_ms=m.get("t_ms"), av_t_mono=m.get("t_mono"), av_v_obiettivo=m.get("v_obiettivo"),
++                       av_a_voluta=m.get("a_voluta"), av_regola=m.get("regola_v1"))
++        req = None
++        if vivo:
++            self.av_t_vivo, self.av_comandava = t, comanda
++            out["av_d"] = c.avoid.get("d")
++            if liv in ("frenata", "emergenza", "stretto"):
++                req = (c.avoid.get("v_obiettivo"), c.avoid.get("a_voluta"), liv, comanda)
++        elif (self.av_comandava and ok and self.av_t_vivo is not None and v is not None and v > A["visione_persa_v_max_ms"]
++              and t - self.av_t_vivo >= A["battito_max_s"] + A["visione_persa_dopo_s"]):
++            req = (A["visione_persa_v_max_ms"], A["visione_persa_decel_ms2"], "visione_persa", True)
++        if req is not None:
++            out["av_req"] = req[2]
++            r = self.av_fd.passo(v, dec, self.rampa.angolo, dt, req[0], req[1])
++            out["av_fase"] = self.av_fd.fase
++            if r is not None:
++                out.update(av_target=r[0], av_applicato=bool(req[3]), _rate=(r[1], r[2]))
++        else:
++            self.av_fd.passo(None, None, 0.0, dt, None, None)
++        stato = (out["av_req"], out["av_applicato"], out["av_vivo"], out["av_comanda_ok"], out["av_fase"])
++        if self.registro is not None and stato != self.av_prec:
++            self.registro.scrivi(out["av_req"] or ("avoid_vivo" if vivo else "avoid_muto"), applicato=out["av_applicato"],
++                                 livello=liv, d=out["av_d"], v=v, dec=dec, angolo=self.rampa.angolo, target=out["av_target"],
++                                 fase=out["av_fase"], comanda_ok=ok, seq=out["av_seq"], t_ms_asmile=out["av_t_ms"],
++                                 v_obiettivo=out["av_v_obiettivo"], a_voluta=out["av_a_voluta"], regola=out["av_regola"])
++        self.av_prec = stato
++        return out
++
+     def chiudi(self):
+         self.servo.chiudi()
+--- PI_ORA/pi/autonomous/speed_limiter_v3/hw.py
++++ NUOVO/pi/autonomous/speed_limiter_v3/hw.py
+@@ -7,7 +7,7 @@
+ import sys
+ import time
+ 
+-from .controllo import Controllo, carica_soglie
++from .controllo import FILE_COMANDA_OK, FILE_LIMITE_OMBRA, Controllo, carica_soglie
+ from .fonti import Campione, sanifica_velocita
+ from .freno import SERVO_HZ, angle_to_duty
+ from .lock_gpio12 import LOCK_GPIO12, LockError, acquisisci_lock, acquisisci_lock_attendi   # noqa: F401
+@@ -17,6 +17,7 @@
+ ENC_CUM_FILE = "/tmp/encoder_wheel_cum"        # "<count srotolati> <t_monotonic>" ~880 Hz dal bridge
+ BLE_FILE = "/tmp/bike_speed"
+ EMERGENCY_FLAG = "/tmp/emergency_brake"
++AVOID_FILE = "/run/asmile/avoid_collision.json"   # richieste di avoid_collision (30/11): precedenza sul limiter
+ GPS_JSON = "/tmp/gps_state.json"
+ GPIO_CHIP, SERVO_PIN = 0, 12
+ IMU_ADDR, INA_ADDR = 0x68, 0x40
+@@ -185,8 +186,43 @@
+             self.libera()
+         finally:
+             pin_in_ingresso()
++
++
++class ServoConLog:
++    """10/12: ogni impulso e ogni rilascio del freno di Asmile nel log uscite /dev/shm/asmile_actuators.log (actuator_log.log_cmd,
++    t_ms = CLOCK_MONOTONIC ms): il sensor_hub lo mette nelle colonne brake_out_* e in actuators_<sessione>.csv, allo stesso ms delle
++    camere. Prima lo scriveva solo il master: le frenate del limiter non comparivano nel sensor_hub. Il log non ferma mai il freno."""
++
++    def __init__(self, servo, nota=lambda: ""):
++        self._s, self._nota = servo, nota
++        try:
++            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sensors"))
++            from actuator_log import log_cmd
++            self._log = log_cmd
++        except Exception:                            # pragma: no cover
++            self._log = lambda *a, **k: None
++
++    def _scrivi(self, cmd, angolo):
++        try:
++            self._log("brake", cmd, "%.1f" % angolo, "freno_asmile: " + str(self._nota())[:200].replace(",", ";"))
++        except Exception:
++            pass
++
++    def pwm(self, angolo):
++        self._s.pwm(angolo)
++        self._scrivi("pwm", angolo)
++
++    def libera(self):
++        self._s.libera()
++        self._scrivi("free", getattr(self._s, "ultimo", 0.0) or 0.0)
+ 
++    def chiudi(self):
++        self._s.chiudi()
+ 
++    def __getattr__(self, k):                        # ultimo, claimed, ... del servo vero
++        return getattr(self._s, k)
++
++
+ def crea_servo():
+     """PWM hardware se l'overlay si carica, altrimenti lgpio (come prima)."""
+     try:
+@@ -215,8 +251,13 @@
+ 
+ class RegistroOmbra:
+     """Una riga per ciclo con quello che il limiter avrebbe fatto, per confrontarlo con le frenate di Daniele (persistente in /data)."""
+-    CAMPI = ["t_wall", "t", "fonte", "v", "a", "dec", "v_enc", "a_enc", "enc_fresco", "v_fus", "dec_imu", "d03", "imu_ok",
+-             "frena", "livello", "a_des", "target", "angolo", "tetto", "rilascia_ora", "bloccato", "motivi", "emergenza", "ina_ma"]
++    CAMPI = ["t_ms_reg", "t_wall", "t", "fonte", "v", "a", "dec", "v_enc", "a_enc", "enc_fresco", "v_fus", "dec_imu", "d03", "imu_ok",
++             "frena", "livello", "a_des", "target", "angolo", "tetto", "rilascia_ora", "bloccato", "motivi", "emergenza", "ina_ma",
++             "av_vivo", "av_comanda", "av_livello", "av_d", "av_req", "av_fase", "av_target", "av_applicato",
++             # 10/12 freno di Asmile: chi ha vinto, cosa chiedeva il limite, interruttori, e la richiesta di Asmile per allinearla
++             # al suo registro (seq, t_ms = orologio camere/sensor_hub) -- colonne IN CODA: i lettori vecchi leggono per posizione
++             "fase", "lim_target", "lim_ombra", "vince", "av_comanda_ok", "av_seq", "av_t_ms", "av_t_mono", "av_v_obiettivo",
++             "av_a_voluta", "av_regola"]
+ 
+     def __init__(self, cartella="/data/logging/limiter_v3"):
+         import csv
+@@ -228,23 +269,29 @@
+         self.n = 0
+ 
+     def scrivi(self, r):
+-        self.w.writerow([round(time.time(), 3)] + [r.get(k) if not isinstance(r.get(k), float) else round(r.get(k), 4)
+-                                                     for k in self.CAMPI[1:]])
+-        self.n += 1
+-        if self.n % 50 == 0:
++        # 03/12: t_ms_reg = CLOCK_BOOTTIME ms (stesso orologio di sensor_hub e camere), colonna in testa; flush a riga.
++        # Disco pieno/errore di scrittura: il registro salta la riga, mai un'eccezione nel ciclo del freno.
++        try:
++            self.w.writerow([int(time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC)) * 1000), round(time.time(), 3)]
++                            + [r.get(k) if not isinstance(r.get(k), float) else round(r.get(k), 4) for k in self.CAMPI[2:]])
+             self.f.flush()
++        except OSError:
++            pass
++        self.n += 1
+ 
+ 
+ class LettoreSensori:
+     """Tutte le letture in try: un sensore che sbaglia = None, mai un'eccezione nel loop. Percorsi e bus iniettabili (test)."""
+ 
+-    def __init__(self, bus=None, enc_file=ENC_CUM_FILE, ble_file=BLE_FILE, gps_json=GPS_JSON, emerg=EMERGENCY_FLAG):
++    def __init__(self, bus=None, enc_file=ENC_CUM_FILE, ble_file=BLE_FILE, gps_json=GPS_JSON, emerg=EMERGENCY_FLAG,
++                 avoid_file=AVOID_FILE):
+         if bus is None:
+             import smbus2
+             bus = smbus2.SMBus(1)
+             bus.write_byte_data(IMU_ADDR, 0x6B, 0x00)
+         self.bus = bus
+         self.enc_file, self.ble_file, self.gps_json, self.emerg = enc_file, ble_file, gps_json, emerg
++        self.avoid_file, self._avoid_m, self._avoid = avoid_file, None, None
+         self._ult_enc_t = None
+         self._ult_gps_t = None
+         self._ult_ble_m = None
+@@ -309,9 +356,22 @@
+         except OSError:
+             return None
+ 
++    def avoid(self):
++        """ultimo messaggio di avoid_collision (riletto solo se il file cambia). Freschezza: la decide Controllo col t_mono."""
++        try:
++            m = os.stat(self.avoid_file).st_mtime_ns
++            if m != self._avoid_m:
++                self._avoid_m = m
++                with open(self.avoid_file) as f:
++                    d = json.load(f)
++                self._avoid = d if isinstance(d, dict) else None
++        except (OSError, ValueError):
++            self._avoid = None
++        return self._avoid
++
+     def campione(self, t):
+         return Campione(t=t, enc=self.enc(), imu=self.imu(), gps=self.gps(), ble=self.ble(), ina_ma=self.ina_ma(),
+-                        emergenza=os.path.exists(self.emerg))
++                        emergenza=os.path.exists(self.emerg), avoid=self.avoid())
+ 
+ 
+ def main():
+@@ -334,7 +394,45 @@
+             scrivi_stato(STATO_DEFAULT, {"t": time.time(), "stato": "NON_PARTITO", "errore": str(e)})
+             return 3
+         servo = crea_servo()
+-    ctl = Controllo(cfg, servo, log_eventi=lambda t, da, a, m: print(f"[FONTE] {da} -> {a}: {m}", flush=True))
++    ctl_ref = []                                     # la nota del log uscite la scrive Controllo (chi vince, richiesta, fase)
++    if not ombra:
++        servo = ServoConLog(servo, lambda: getattr(ctl_ref[0], "nota_servo", "") if ctl_ref else "")
++    registro = None
++    if cfg.get("avoid_collision", {}).get("attiva"):
++        try:                                             # registro unico con avoid_collision e master (30/11)
++            from avoid_collision.registro import Registro
++            registro = Registro("/data/logging/avoid_collision", "speed_limiter")
++            registro.scrivi("avvio", ombra=ombra)
++        except Exception as e:                           # il registro non deve mai fermare il freno
++            print(f"[LIMITER] registro avoid_collision non disponibile: {e!r}", flush=True)
++    ev = None                                        # 03/12: registro EVENTI persistente con t_ms_reg (avvio, fonte, avvisi, errori, stop)
++    try:
++        from avoid_collision.registro import Registro as _Reg
++        ev = _Reg("/data/logging/limiter_v3", "speed_limiter_v3")
++    except Exception as e:                           # il registro non deve mai fermare il freno
++        print(f"[LIMITER] registro eventi non disponibile: {e!r}", flush=True)
++
++    def reg_ev(cosa, **dati):
++        try:
++            if ev is not None:
++                ev.scrivi(cosa, **dati)
++        except Exception:
++            pass
++
++    def log_ciclo(msg):
++        print(msg)
++        reg_ev("errore" if "ERRORE" in msg or "troppi errori" in msg else "avviso", msg=msg[:600])
++    import hashlib
++    reg_ev("avvio", ombra=ombra, pid=os.getpid(), soglie_md5=hashlib.md5(json.dumps(cfg, sort_keys=True, default=str).encode()).hexdigest())
++    ctl = Controllo(cfg, servo, log_eventi=lambda t, da, a, m: (print(f"[FONTE] {da} -> {a}: {m}", flush=True),
++                                                                reg_ev("fonte", da=da, a_fonte=a, motivo=m)),
++                    registro=registro, file_comanda_ok=FILE_COMANDA_OK, file_limite_ombra=FILE_LIMITE_OMBRA)
++    print("[LIMITER] freno di Asmile %s, limite di velocita' %.1f km/h %s" % (
++        "ATTIVO" if os.path.exists(FILE_COMANDA_OK) else "SPENTO (manca %s)" % FILE_COMANDA_OK, cfg["velocita"]["v_max_kmh"],
++        "IN OMBRA" if os.path.exists(FILE_LIMITE_OMBRA) else "ATTIVO"), flush=True)
++    reg_ev("interruttori", asmile_comanda_ok=os.path.exists(FILE_COMANDA_OK), limite_ombra=os.path.exists(FILE_LIMITE_OMBRA),
++           v_max_kmh=cfg["velocita"]["v_max_kmh"], tutto_in_ombra=ombra)
++    ctl_ref.append(ctl)
+     reg = RegistroOmbra()                           # registro di ogni ciclo, in ombra e da attivo (confronto con Daniele)
+     battito = [time.monotonic()]
+     passo0 = ctl.passo
+@@ -371,8 +469,9 @@
+     signal.signal(signal.SIGINT, lambda *_: run.__setitem__(0, False))
+     codice = 1
+     try:
+-        codice = esegui(ctl, sens, servo, run)
++        codice = esegui(ctl, sens, servo, run, log=log_ciclo)
+     finally:
++        reg_ev("stop", codice=codice, fermato_dal_master=fermato[0])
+         if fermato[0] and not ombra:
+             # 25/11 Daniele: fermato dal master (interruttore su 0): il freno resta dov'e' e si libera il pin; lo
+             # stazionamento lo fa il master a rampa partendo da qui (/run/freno_angolo). Niente passaggio da 0.
+--- PI_ORA/pi/autonomous/speed_limiter_v3/fonti.py
++++ NUOVO/pi/autonomous/speed_limiter_v3/fonti.py
+@@ -29,6 +29,7 @@
+     ble: Optional[tuple] = None      # speed_ms SOLO se nuovo
+     ina_ma: Optional[float] = None   # corrente servo
+     emergenza: bool = False          # flag /tmp/emergency_brake
++    avoid: Optional[dict] = None     # ultimo messaggio di avoid_collision (/run/asmile/avoid_collision.json); freschezza in Controllo
+ 
+ 
+ def _solve3(M, Y):
+--- PI_ORA/pi/autonomous/speed_limiter_v3/validazione.py
++++ NUOVO/pi/autonomous/speed_limiter_v3/validazione.py
+@@ -70,6 +70,17 @@
+     "regolatore.a_pos_max_ms2": (0.05, 0.6), "regolatore.banda_morta_ms2": (0.0, 0.2), "regolatore.a_filtro_s": (0.05, 0.5),
+ }
+ BOOL = ["anti_impuntata.tetto_precoce.attivo", "regolatore.incrementale.attivo"]
++# avoid_collision (30/11): sezione OPZIONALE. Assente = il limiter ignora avoid_collision (funzione spenta, non una soglia
++# di default). Presente = tutte le chiavi qui sotto obbligatorie e nei limiti.
++LIMITI_AVOID = {
++    "avoid_collision.battito_max_s": (0.1, 1.0), "avoid_collision.banda_v_kmh": (0.0, 2.0),
++    "avoid_collision.banda_dec_ms2": (0.05, 0.5), "avoid_collision.prepara_deg": (0.0, 30.0),
++    "avoid_collision.prepara_deg_s": (5.0, 50.0), "avoid_collision.chiudi_deg_s": (1.0, 16.7),
++    "avoid_collision.apri_deg_s": (1.0, 50.0), "avoid_collision.visione_persa_v_max_ms": (0.5, 3.0),
++    "avoid_collision.visione_persa_dopo_s": (0.2, 2.0), "avoid_collision.visione_persa_decel_ms2": (0.3, 1.5),
++}
++BOOL_AVOID = ["avoid_collision.attiva"]
++_LIMITI, _BOOL = LIMITI, BOOL
+ 
+ 
+ def _foglie(d, p=""):
+@@ -101,6 +112,9 @@
+ 
+ def valida(cfg):
+     trovati = dict(_foglie(cfg))
++    LIMITI, BOOL = _LIMITI, _BOOL
++    if "avoid_collision" in cfg:
++        LIMITI, BOOL = {**_LIMITI, **LIMITI_AVOID}, _BOOL + BOOL_AVOID
+     for k in LIMITI:
+         if k not in trovati:
+             raise SogliaError("soglia mancante: %s (niente default silenziosi)" % k)
+--- PI_ORA/pi/autonomous/speed_limiter_v3/servizio.py
++++ NUOVO/pi/autonomous/speed_limiter_v3/servizio.py
+@@ -81,7 +81,7 @@
+             except Exception:
+                 pass
+             scrivi_stato(stato_path, {"t": time.time(), "stato": "CADUTO", "errore": repr(e), "errori_di_fila": n_err,
+-                                      "avvisi": ["LIMITER CADUTO: la bici NON ha il limite dei 15 km/h"]})
++                                      "avvisi": ["LIMITER CADUTO: la bici NON ha il limite di velocita' ne' il freno di Asmile"]})
+             if n_err >= ERRORI_DI_FILA_MAX:
+                 log("[LIMITER] troppi errori: esco, freno a 0, il servizio non riparte da solo")
+                 return 1
+--- PI_ORA/config/soglie_speed_limiter_v3.json
++++ NUOVO/config/soglie_speed_limiter_v3.json
+@@ -1,11 +1,12 @@
+ {
+  "_cosa": "Soglie dello speed_limiter v3 di #001 (BOZZA, solo prova a secco sul Mac). Tutto qui, niente numeri nel codice. Daniele 23/11 + decel dalle frenate vere 13/11 (agents/rapporti/decel_frenate_20261113-23.md).",
+- "stato": "BOZZA - da validare da Daniele prima di qualsiasi deploy",
++ "stato": "FRENO DI ASMILE #001 (10/12): richieste di Asmile prioritarie + limite di velocita' secondario a 20 km/h. Da installare con Daniele (test di prima accensione a ruota sollevata).",
+  "velocita": {
+-  "v_max_kmh": 10.5,
+-  "zona_inizio_kmh": 9.0,
++  "v_max_kmh": 20.0,
++  "zona_inizio_kmh": 18.5,
+   "_note": "Daniele 23/11 (via capo): 12-15 km/h rallenti dolcemente (decel obiettivo cresce piano da 0 a 'normale'); sopra 15 riporti a 15 con anello chiuso sulla decel misurata dall'encoder; <=50 gradi sempre. Sostituisce 14/13. CONSEGUENZA da dire a Daniele: su discesa costante la velocita' si assesta ~12-13, non 15.",
+-  "_25_11": "Daniele 25/11: prova 8-10 km/h, freno dolce ('lo voglio sentire entrare e funzionare'); prima 12/15."
++  "_25_11": "Daniele 25/11: prova 8-10 km/h, freno dolce ('lo voglio sentire entrare e funzionare'); prima 12/15.",
++  "_10_12": "Daniele 10/12 sera: 'mettiamolo a 20 km/h su questa 001, trasla le soglie sui 20 km/h'. Traslate di +9,5 km/h le soglie che giravano (VALIDA 25/11: v_max 10,5, zona 9,0, obiettivo 9,5, forte sopra 10,0): stesse bande provate da Daniele. Ingaggio (zona-2) 7,0->16,5, disimpegno (zona-3) 6,0->15,5, banda 0,5 invariata."
+  },
+  "encoder": {
+   "m_per_count": 2.1219e-05,
+@@ -69,9 +70,10 @@
+   "forte_picco_max": 1.1,
+   "massima_tollerata": 1.3,
+   "massima_picco_max": 2.0,
+-  "mai_oltre": 2.5,
++  "mai_oltre": 2.2,
+   "jerk_max_ms3": 4.0,
+-  "forte_se_sopra_kmh": 10.0
++  "forte_se_sopra_kmh": 19.5,
++  "_mai_oltre_30_11": "Daniele 30/11: impuntata vista a picco 2.48 m/s2 (frenata n.12) e 3.43 (n.3): mai oltre 2.2 (prima 2.5). Sopra, l'angolo si dimezza."
+  },
+  "freno": {
+   "tetto_deg": 50.0,
+@@ -163,7 +165,7 @@
+   "a_pos_max_ms2": 0.3,
+   "banda_morta_ms2": 0.05,
+   "a_filtro_s": 0.2,
+-  "v_obiettivo_kmh": 9.5,
++  "v_obiettivo_kmh": 19.0,
+   "ti_s": 5.0,
+   "guadagno_anello_1_s": 1.6,
+   "g_default_ms2_per_deg": 0.2,
+@@ -215,5 +217,22 @@
+    "acc_calo_ms2": 0.05,
+    "_14_40": "Daniele 25/11 dopo giro 14:40 (rallentava troppo): chiude solo se v sopra obiettivo E accelera ancora come prima (acc > v_stabile e non calata di oltre acc_calo rispetto alla media su acc_rif_s); appena il freno fa effetto rilascia a 16,7 gradi/s fino a 25. Ingaggio/disimpegno sulla velocita' media vera (non prevista). Uscita: sopra 25 a 16,7, poi 0 in 0,5 s."
+   }
++ },
++ "avoid_collision": {
++  "_cosa": "Daniele 30/11: avoid_collision prende SEMPRE il comando del freno (precedenza sul limiter) quando chiede FRENATA/EMERGENZA/stretto e manda comanda=true; in ombra (comanda=false) il limiter registra soltanto. Rampa come VALIDA 25/11 (veloce a 25, poi 16,7 gradi/s), comandano velocita' e decel, tetto 50, anti-impuntata sopra tutto.",
++  "attiva": true,
++  "battito_max_s": 0.5,
++  "banda_v_kmh": 0.1,
++  "banda_dec_ms2": 0.15,
++  "prepara_deg": 25.0,
++  "prepara_deg_s": 50.0,
++  "chiudi_deg_s": 16.7,
++  "apri_deg_s": 16.7,
++  "visione_persa_v_max_ms": 1.5,
++  "visione_persa_dopo_s": 0.5,
++  "visione_persa_decel_ms2": 0.8,
++  "_visione_persa": "RIDONDANZA 1 (PROPOSTA da firmare): avoid_collision che COMANDAVA e tace da piu' di battito_max_s+visione_persa_dopo_s con la bici sopra 1.5 m/s -> il limiter frena da solo fino a passo d'uomo con decel 0.8 (profilo FRENATA) e lo scrive nel registro. Il messaggio 'zero sconti' chiedeva fino allo stop: da decidere con Daniele.",
++  "_banda_30_11": "REGOLA FERREA Daniele 30/11: frenare sempre per evitare la collisione da 0,1 km/h: la frenata di avoid_collision finisce solo sotto 0,1 km/h (prima 0,5).",
++  "_10_12": "Daniele 10/12: questa sezione e' il FRENO DI ASMILE (percezione/visione di Asmile v1.2 -> /run/asmile/avoid_collision.json, battito 0,5 s). Esegue solo con comanda=true nel messaggio E /data/asmile_comanda_ok presente (riletto ogni 0,5 s). Precedenza sul limite di velocita' (target = max), anti-impuntata e tetto 50 sopra a tutto."
+  }
+-}
++}
+\ No newline at end of file
+--- PI_ORA/pi/power/master_switch.py
++++ NUOVO/pi/power/master_switch.py
+@@ -35,6 +35,27 @@
+ 
+ # --- Config ---
+ GPIO_CHIP = 4          # Pi 5 = gpiochip4
++# 03/12 (Daniele: "tutti allo stesso livello di logging"): registro dell'interruttore PERSISTENTE in /data/logging/switch/switch_reg_<boot>.csv (nome diverso dalla copia di ombra_giro), una riga
++# per evento/decisione/comando, con t_ms_reg = CLOCK_BOOTTIME ms (lo stesso orologio di sensor_hub e camere). Mai un'eccezione.
++def _reg(event, state=""):
++    try:
++        ms = int(time.clock_gettime(time.CLOCK_BOOTTIME) * 1000)
++        try:
++            boot = open("/proc/sys/kernel/random/boot_id").read()[:8]
++            path = f"/data/logging/switch/switch_reg_{boot}.csv"
++            os.makedirs("/data/logging/switch", exist_ok=True)
++        except OSError:
++            path = "/tmp/asmile_switch.csv"
++        nuovo = not os.path.exists(path)
++        with open(path, "a") as f:
++            if nuovo:
++                f.write("t_ms_reg,timestamp,event,state\n")
++            st = str(state).replace(",", ";").replace("\n", " ")
++            f.write(f"{ms},{datetime.now().isoformat(timespec='milliseconds')},{event},{st}\n")
++    except Exception:
++        pass
++
++
+ SWITCH_PIN = 17        # GPIO 17, Pin 11
+ DEBOUNCE_MS = 300      # debounce time
+ CHECK_INTERVAL = 0.1   # 100ms poll
+@@ -134,6 +155,7 @@
+         lock = acquisisci_lock_attendi(timeout_s=attesa_lock_s)
+     except LockError:
+         print(f"[SWITCH] GPIO12 ha un altro padrone: freno non mosso ({motivo})", flush=True)
++        _reg("freno_non_mosso", f"altro padrone GPIO12; {motivo}")
+         return None
+     servo = None
+     try:
+@@ -154,10 +176,12 @@
+         servo.pwm(a)
+         log_cmd("brake", "pwm", a, f"master_switch: {motivo} (rampa da {da:.1f})")
+         print(f"[SWITCH] freno {da:.1f} -> {a:.1f} gradi a rampa ({motivo}), poi pin libero", flush=True)
++        _reg("freno_comando", f"{da:.1f}->{a:.1f} gradi; {motivo}")
+         time.sleep(0.5)
+         return a
+     except Exception as e:
+         print(f"[SWITCH] freno: errore {e!r} ({motivo})", flush=True)
++        _reg("freno_errore", f"{e!r}; {motivo}")
+         return None
+     finally:
+         if servo is not None:
+@@ -244,9 +268,11 @@
+         self.recorder_retries += 1
+         if self.recorder_retries > RECORDER_MAX_RETRIES:
+             print(f"[WATCHDOG] recorder failed {RECORDER_MAX_RETRIES} times, giving up until next switch cycle")
++            _reg("watchdog_recorder_rinuncia", f"{RECORDER_MAX_RETRIES} tentativi")
+             return
+ 
+         print(f"[WATCHDOG] recorder died! Restarting (attempt {self.recorder_retries}/{RECORDER_MAX_RETRIES})")
++        _reg("watchdog_recorder_morto", f"riavvio {self.recorder_retries}/{RECORDER_MAX_RETRIES}")
+         self._kill_camera_zombies()
+         self.recorder_proc = self._start_recorder()
+         time.sleep(RECORDER_STARTUP_WAIT)
+@@ -264,10 +290,31 @@
+             return
+         print(f"[WATCHDOG] speed_limiter MORTO (codice {p.returncode}): freno a {RELEASE_ANGLE}° e pin libero", flush=True)
+         self.speed_limiter_proc = None
++        # 30/11 Daniele, RIDONDANZA 2: se avoid_collision sta chiedendo di frenare (e comanda), frena il master invece di
++        # rilasciare (avoid_collision/riserva.py, stessa logica velocita'/decel del limiter); poi rilascia a rampa.
++        try:
++            sys.path.insert(0, SL_DIR)
++            import json as _json
++            from avoid_collision import riserva
++            from avoid_collision.registro import Registro
++            from speed_limiter_v3.lock_gpio12 import acquisisci_lock_attendi
++            from speed_limiter_v3.hw import crea_servo, leggi_angolo, scrivi_angolo
++            from speed_limiter_v3.servizio import rampa_servo, chiudi_servo
++            cfg_sl = _json.load(open(os.path.join(SL_DIR, "..", "..", "config", "soglie_speed_limiter_v3.json")))
++            cav = cfg_sl.get("avoid_collision")
++            if cav and cav.get("attiva") and riserva.serve_riserva(cav):
++                print("[WATCHDOG] avoid_collision chiede di frenare: FRENA IL MASTER (riserva)", flush=True)
++                buzzer_sweep(1500, 600)
++                riserva.frena_di_riserva(cav, cfg_sl["encoder"]["m_per_count"], crea_servo, rampa_servo, chiudi_servo,
++                                         leggi_angolo, scrivi_angolo, lambda: acquisisci_lock_attendi(timeout_s=1.0),
++                                         registro=Registro("/data/logging/avoid_collision", "master"))
++        except Exception as e:                            # la riserva non deve mai impedire il rilascio sotto
++            print(f"[WATCHDOG] riserva avoid_collision non riuscita: {e!r}", flush=True)
+         _porta_freno(RELEASE_ANGLE, "watchdog: speed_limiter morto, rilascio", attesa_lock_s=1.0)
++        _reg("watchdog_limiter_morto", f"codice {p.returncode}; rilascio eseguito")
+         try:
+             with open("/run/speed_limiter_v3.state", "w") as f:
+-                f.write('{"stato": "CADUTO", "avvisi": ["LIMITER MORTO: freno rilasciato dal master, nessun limite dei 15 km/h"]}')
++                f.write('{"stato": "CADUTO", "avvisi": ["FRENO DI ASMILE MORTO: freno rilasciato dal master (riserva se Asmile chiedeva di frenare), nessun limite di velocita"]}')
+         except OSError:
+             pass
+         buzzer_sweep(1500, 600)
+@@ -299,6 +346,8 @@
+             print(f"[SWITCH] speed_limiter v3 gia' vivo PID={vecchio.pid}: non ne lancio un altro")
+         else:
+           # 25/11 Daniele: OMBRA (il limiter calcola e registra ma NON tocca il freno; frena Daniele) se esiste /data/limiter_ombra
++          # 10/12: questo processo e' il FRENO DI ASMILE (richieste di Asmile prioritarie, con /data/asmile_comanda_ok) + il limite
++          # di velocita' secondario (in ombra da solo con /data/limite_velocita_ombra). /data/limiter_ombra = TUTTO il freno in ombra.
+           sl_args = ["python3", "-u", "-m", "speed_limiter_v3.hw"] + (["--ombra"] if os.path.exists("/data/limiter_ombra") else [])
+           self.speed_limiter_proc = subprocess.Popen(
+               sl_args,
+@@ -307,6 +356,7 @@
+               stderr=subprocess.STDOUT,
+           )
+           print(f"[SWITCH] speed_limiter v3 {'OMBRA' if '--ombra' in sl_args else 'ATTIVO'} started PID={self.speed_limiter_proc.pid}")
++          _reg("limiter_avviato", f"{'OMBRA' if '--ombra' in sl_args else 'ATTIVO'} PID={self.speed_limiter_proc.pid}")
+ 
+         # Clean up any zombie camera processes
+         self._kill_camera_zombies()
+@@ -316,8 +366,10 @@
+         time.sleep(RECORDER_STARTUP_WAIT)
+         if self._recorder_is_alive():
+             print("[SWITCH] training recorder started OK")
++            _reg("recorder_avviato", "ok")
+         else:
+             print("[SWITCH] training recorder failed on first try, watchdog will retry")
++            _reg("recorder_non_partito", "il watchdog riprova")
+ 
+         self.last_watchdog = time.monotonic()
+ 
+@@ -356,6 +408,7 @@
+                     pass
+             self.speed_limiter_proc = None
+             print("[SWITCH] speed_limiter stopped")
++            _reg("limiter_fermato", "terminate dal master")
+ 
+         # Switch OFF (25/11 Daniele): dal punto in cui il limiter l'ha lasciato (niente passaggio da 0) allo stazionamento
+         # OFF_ANGLE a rampa col PWM hardware, poi pin libero. A pin libero il SER0062 tiene da solo; se spinge contro l'olio
+@@ -369,6 +422,7 @@
+             if i_a is None or i_a < PARK_MAX_HOLD_A or ang - 2 < PARK_MIN_ANGLE:
+                 break
+             print(f"[SWITCH] stazionamento: corrente {i_a:.2f} A a pin libero -> arretro a {ang - 2}°")
++            _reg("stazionamento_arretro", f"corrente {i_a:.2f} A -> {ang - 2} gradi")
+             ang = _porta_freno(ang - 2, "OFF: arretro (corrente %.2f A)" % i_a)
+         self.servo_handle = None
+         print("[SWITCH] pin libero — servo fermo, niente segnale")
+@@ -377,6 +431,7 @@
+         subprocess.run(["pkill", "-f", "follow_me/main.py"], capture_output=True)
+         self._kill_camera_zombies()
+         print("[SWITCH] services stopped")
++        _reg("servizi_fermati", "OFF completato")
+ 
+     def cleanup(self):
+         if hasattr(self, 'servo_handle') and self.servo_handle:
+@@ -398,17 +453,10 @@
+     print(f"ON-OFF-ON  = follow-me mode (within 1s)")
+     print(f"OFF        = freno a {OFF_ANGLE}° (stazionamento) e pin libero, all stopped")
+ 
+-    # Switch state log
+-    SWITCH_LOG = "/tmp/asmile_switch.csv"
+-    with open(SWITCH_LOG, "a") as f:
+-        if os.path.getsize(SWITCH_LOG) == 0:
+-            f.write("timestamp,event,state\n")
+-
++    # Switch state log (03/12: persistente in /data/logging/switch con t_ms_reg, vedi _reg)
+     def log_switch(event, state):
+-        ts = datetime.now().isoformat(timespec="milliseconds")
+-        with open(SWITCH_LOG, "a") as f:
+-            f.write(f"{ts},{event},{state}\n")
+-        print(f"[SWITCH] {ts} {event} → {state}")
++        _reg(event, state)
++        print(f"[SWITCH] {datetime.now().isoformat(timespec='milliseconds')} {event} → {state}")
+ 
+     # Read initial state and act
+     initial = sw.read_switch()
+--- PI_ORA/pi/autonomous/avoid_collision/attuazione.py (non c'e')
++++ NUOVO/pi/autonomous/avoid_collision/attuazione.py
+@@ -0,0 +1,61 @@
++"""attuazione.py — come si frena su una richiesta di avoid_collision. Lo usano il LIVELLO 2 (speed_limiter_v3, padrone
++del servo) e il LIVELLO 3 (master_switch, se il limiter e' morto). Nessun import hardware.
++
++Regola di Daniele (25/11): il servo lo comandano SOLO velocita' e decel. Rampa come in officina (VALIDA 25/11):
++  - prepara: veloce fino a prepara_deg (25) a prepara_deg_s (50 gradi/s);
++  - chiude a chiudi_deg_s (16.7) finche' la bici va sopra v_obiettivo e la decel misurata e' sotto a_voluta;
++  - apre a apri_deg_s se la decel supera a_voluta + banda (mai sotto prepara finche' serve frenare);
++  - tetto 50 gradi (linea rossa, anche qui), l'anti-impuntata del limiter resta SOPRA a tutto.
++  - fine: v <= v_obiettivo + banda -> None (il chiamante rilascia con la sua rampa normale)."""
++
++TETTO = 50.0
++
++
++class FrenoDecel:
++    def __init__(self, cfg):
++        """cfg: sezione 'avoid_collision' di soglie_speed_limiter_v3.json (prepara_deg, prepara_deg_s, chiudi_deg_s,
++        apri_deg_s, banda_v_kmh, banda_dec_ms2)."""
++        self.c = cfg
++        self.attivo = False
++        self.fase = "-"
++
++    def passo(self, v, dec, angolo, dt, v_obiettivo, a_voluta):
++        """-> (target_deg, rate_su, rate_giu) oppure None se non serve frenare. v m/s, dec m/s2 (+ = rallenta)."""
++        c = self.c
++        if v is None or v_obiettivo is None or a_voluta is None:
++            self.attivo, self.fase = False, "-"
++            return None
++        bv = c["banda_v_kmh"] / 3.6
++        if v <= v_obiettivo + bv:
++            self.attivo, self.fase = False, "arrivato"
++            return None
++        self.attivo = True
++        bd = c["banda_dec_ms2"]
++        if a_voluta <= 0.0:
++            # PRONTO (30/11): solo la corsa a vuoto fino a prepara_deg (25, NON frena) con le stesse rampe; se si arriva da una
++            # frenata scende a prepara con apri_deg_s. L'emergenza dopo parte da qui e chiude subito.
++            if angolo < c["prepara_deg"]:
++                nuovo, self.fase = min(c["prepara_deg"], angolo + c["prepara_deg_s"] * dt), "pronto"
++            else:
++                nuovo, self.fase = max(c["prepara_deg"], angolo - c["apri_deg_s"] * dt), "pronto"
++            return min(TETTO, max(0.0, nuovo)), max(c["prepara_deg_s"], c["chiudi_deg_s"]), c["apri_deg_s"]
++        if angolo < c["prepara_deg"]:
++            nuovo, self.fase = min(c["prepara_deg"], angolo + c["prepara_deg_s"] * dt), "prepara"
++        elif dec < a_voluta - bd:
++            nuovo, self.fase = angolo + c["chiudi_deg_s"] * dt, "chiude"
++        elif dec > a_voluta + bd:
++            nuovo, self.fase = max(c["prepara_deg"], angolo - c["apri_deg_s"] * dt), "apre"
++        else:
++            nuovo, self.fase = angolo, "tiene"
++        return min(TETTO, max(0.0, nuovo)), max(c["prepara_deg_s"], c["chiudi_deg_s"]), c["apri_deg_s"]
++
++
++def richiesta_valida(msg, t_mono, battito_max_s):
++    """messaggio di avoid_collision fresco (stesso orologio monotonic dell'host)? -> (vivo, comanda, livello)."""
++    if not msg:
++        return False, False, None
++    try:
++        vivo = 0.0 <= t_mono - float(msg["t_mono"]) <= battito_max_s
++    except (KeyError, TypeError, ValueError):
++        return False, False, None
++    return vivo, bool(msg.get("comanda")) and vivo, msg.get("livello")
+--- PI_ORA/pi/autonomous/avoid_collision/riserva.py (non c'e')
++++ NUOVO/pi/autonomous/avoid_collision/riserva.py
+@@ -0,0 +1,95 @@
++"""riserva.py — RIDONDANZA 2 (LIVELLO 3): il limiter e' morto mentre avoid_collision chiede di frenare.
++Oggi il master, se il limiter muore, RILASCIA il freno (24/11, giusto quando nessuno chiede di frenare). Con una richiesta
++di avoid_collision aperta (FRENATA/EMERGENZA/stretto, comanda=true, messaggio giovane) il master chiama frena_di_riserva():
++prende il lock di GPIO12, frena con la STESSA logica del limiter (attuazione.FrenoDecel: velocita' e decel, rampa come in
++officina, tetto 50) leggendo la velocita' dall'encoder ruota del sensor_hub, finche' la bici e' a v_obiettivo o la richiesta
++cade; poi rilascia a rampa e libera il pin. Ogni passo nel registro unico (chi=master).
++Niente anti-impuntata qui (sta nel limiter, che e' morto): per questo la riserva non supera mai riserva_tetto_deg."""
++import json
++import os
++import time
++
++from .attuazione import FrenoDecel, richiesta_valida
++
++AVOID = "/run/asmile/avoid_collision.json"
++HUB = "/dev/shm/asmile_hub.json"
++FILE_COMANDA_OK = "/data/asmile_comanda_ok"
++RISERVA_TETTO_DEG = 35.0          # senza anti-impuntata: sotto la fascia dove sono state viste le impuntate
++DURATA_MAX_S = 15.0
++
++
++def _leggi(path):
++    try:
++        with open(path) as f:
++            return json.load(f)
++    except (OSError, ValueError):
++        return None
++
++
++def serve_riserva(cfg_avoid, ora=time.monotonic, file_ok=FILE_COMANDA_OK):
++    """True se c'e' una richiesta di frenata di avoid_collision che COMANDA, giovane (entro 2 battiti)."""
++    m = _leggi(AVOID)
++    vivo, comanda, liv = richiesta_valida(m, ora(), 2 * cfg_avoid["battito_max_s"])
++    # 10/12: interruttore UNICO del freno di Asmile (/data/asmile_comanda_ok), lo stesso che controllano Asmile e il limiter
++    return comanda and liv in ("frenata", "emergenza", "stretto") and (file_ok is None or os.path.exists(file_ok))
++
++
++def frena_di_riserva(cfg_avoid, m_per_count, crea_servo, rampa_servo, chiudi_servo, leggi_angolo, scrivi_angolo,
++                     lock_fn, registro=None, ora=time.monotonic, dormi=time.sleep):
++    """Frena finche' serve. Primitive servo/lock passate dal master (le sue, gia' provate). Ritorna True se ha frenato."""
++    try:
++        lock = lock_fn()
++    except Exception as e:
++        if registro:
++            registro.scrivi("errore", motivo=f"riserva: GPIO12 occupato ({e!r})")
++        return False
++    fd, servo = FrenoDecel(cfg_avoid), None
++    t0 = ora(); ang = leggi_angolo(None) or 0.0
++    cum_prec = t_prec = None; v_f = a_f = 0.0; n_v = 0; fatto = False
++    try:
++        servo = crea_servo()
++        if registro:
++            registro.scrivi("livello_morto", chi_morto="speed_limiter", azione="riserva del master", angolo=ang)
++        while ora() - t0 < DURATA_MAX_S:
++            h = _leggi(HUB); m = _leggi(AVOID)
++            try:
++                t = int(h["t_ms"]) / 1000.0; cum = int(float(h["enc_wheel_cum"]))
++            except (TypeError, KeyError, ValueError):
++                dormi(0.02); continue
++            if cum_prec is None or t <= t_prec:          # serve una seconda lettura per la velocita'
++                if cum_prec is None:
++                    cum_prec, t_prec = cum, t
++                dormi(0.02); continue
++            v = abs(cum - cum_prec) * m_per_count / (t - t_prec)
++            if n_v == 0:
++                v_f = v
++            v_prec = v_f
++            v_f += min(1.0, (t - t_prec) / 0.3) * (v - v_f)
++            a_f += min(1.0, (t - t_prec) / 0.3) * ((v_f - v_prec) / (t - t_prec) - a_f)
++            cum_prec, t_prec, n_v = cum, t, n_v + 1
++            vivo, comanda, liv = richiesta_valida(m, ora(), 2 * cfg_avoid["battito_max_s"])
++            if vivo and comanda and liv in ("frenata", "emergenza", "stretto"):
++                v_ob, a_vol = m.get("v_obiettivo"), m.get("a_voluta")
++            elif not vivo:                      # anche avoid muto: passo d'uomo con la decel della frenata (come livello 2)
++                v_ob, a_vol = cfg_avoid["visione_persa_v_max_ms"], cfg_avoid["visione_persa_decel_ms2"]
++            else:
++                break                           # avoid vivo dice libero: si rilascia
++            r = fd.passo(v_f, -a_f, ang, 0.02, v_ob, a_vol)
++            if r is None:
++                break
++            nuovo = min(r[0], RISERVA_TETTO_DEG)
++            ang = ang + max(-r[2] * 0.02, min(r[1] * 0.02, nuovo - ang))
++            servo.pwm(ang); fatto = True
++            if registro:
++                registro.scrivi("riserva", v=round(v_f, 3), dec=round(-a_f, 3), angolo=round(ang, 1), fase=fd.fase, liv=liv)
++            dormi(0.02)
++    finally:
++        try:
++            if servo is not None:
++                chiudi_servo(servo, 0.5, da=ang)
++        finally:
++            scrivi_angolo(0.0)
++            lock.close()
++            if registro:
++                registro.scrivi("stop", azione="riserva finita, freno rilasciato a rampa", durata_s=round(ora() - t0, 2))
++    return fatto

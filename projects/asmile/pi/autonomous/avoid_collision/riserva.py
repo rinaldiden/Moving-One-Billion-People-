@@ -13,6 +13,7 @@ from .attuazione import FrenoDecel, richiesta_valida
 
 AVOID = "/run/asmile/avoid_collision.json"
 HUB = "/dev/shm/asmile_hub.json"
+FILE_COMANDA_OK = "/data/asmile_comanda_ok"
 RISERVA_TETTO_DEG = 35.0          # senza anti-impuntata: sotto la fascia dove sono state viste le impuntate
 DURATA_MAX_S = 15.0
 
@@ -25,11 +26,12 @@ def _leggi(path):
         return None
 
 
-def serve_riserva(cfg_avoid, ora=time.monotonic):
+def serve_riserva(cfg_avoid, ora=time.monotonic, file_ok=FILE_COMANDA_OK):
     """True se c'e' una richiesta di frenata di avoid_collision che COMANDA, giovane (entro 2 battiti)."""
     m = _leggi(AVOID)
     vivo, comanda, liv = richiesta_valida(m, ora(), 2 * cfg_avoid["battito_max_s"])
-    return comanda and liv in ("frenata", "emergenza", "stretto")
+    # 10/12: interruttore UNICO del freno di Asmile (/data/asmile_comanda_ok), lo stesso che controllano Asmile e il limiter
+    return comanda and liv in ("frenata", "emergenza", "stretto") and (file_ok is None or os.path.exists(file_ok))
 
 
 def frena_di_riserva(cfg_avoid, m_per_count, crea_servo, rampa_servo, chiudi_servo, leggi_angolo, scrivi_angolo,
