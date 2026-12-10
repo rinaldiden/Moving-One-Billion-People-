@@ -9,6 +9,7 @@
 # 10/12 pomeriggio (Daniele «rampa e lima i parametri»): le costanti in gradi/gradi-s (stop velocita', anti-strappo, lag, rampa A_MAX/JERK,
 # V_FF, V_FERMO, arrivo, sgancio) x2,25 e quelle in A/(deg*s) (KI, KI_PI, tieni) /2,25^2: stesso comportamento AL MANUBRIO del 03/12.
 # Guadagni di 'vai' dalla riga di comando: provati kp 0,4 kd 0,12 (4/4 arrivate).
+# 10/12 Daniele «a 60A a fase stacca immediato»: STACCO_A e STACCO_MIS_A 80/78 -> 60.
 """
 sterzo_fluido_001.py — #001: sterzo LENTO e FLUIDO (5-20 deg/s) e "tieni posizione" fino a 30 A.
 Ricerca: agents/ricerche/vesc_sterzo_fluido_20261109.md
@@ -68,7 +69,7 @@ TEL = {"t_fet": 0.0, "t_mot": 0.0, "i_batt": 0.0, "v_batt": 0.0, "id": 0.0, "iq"
 HZ = 400                        # comandi al secondo (2.5 ms) — Daniele 2026-11-09: "così è perfetto" a 400 Hz, 15 deg/s
 VEL_MAX_DEG_S = 101.25          # stop DURO di sicurezza (era 30: scattava al rilascio dopo uno strappo, ora c'e' l'anti-strappo)
 STRAPPO_DEG_S = 18.0           # deg/s oltre il riferimento = manubrio che si e' sbloccato -> spinta accumulata a zero
-STACCO_A = 80.0               # A (Daniele 03/12, VESC a 80 A alle 15:19; prima 60): SOPRA il tetto di fase si stacca SUBITO; SOTTO il tetto la corrente non stacca MAI
+STACCO_A = 60.0               # A (Daniele 03/12, VESC a 80 A alle 15:19; prima 60): SOPRA il tetto di fase si stacca SUBITO; SOTTO il tetto la corrente non stacca MAI
                               # (prima: 0,5 s al tetto, stallo 1,5 s al tetto, imax+2 A). Ripresa/frenata allo stacco: da decidere
 WRONG_COUNTS = 10
 
@@ -82,7 +83,7 @@ I_INT_MAX = 3.0      # A
 LAG_PI = 18.0         # deg: (03/12) il riferimento non scappa oltre 8 gradi dal manubrio (recupero limitato quando lasci)
 KI_PI = 3.951         # A/(deg*s): integrale del ritardo: trattenuto 4 gradi indietro -> +80 A/s, sale liscio fino al tetto
 LAG_LIBERO = 4.5     # deg: (03/12) sotto, il manubrio e' libero -> integrale piccolo e fluido; sopra, trattenuto -> sale fino al tetto
-STACCO_MIS_A = 78.0  # A di fase MISURATI dal VESC (tetto 80): stacco (03/12)
+STACCO_MIS_A = 60.0 # A di fase MISURATI dal VESC (tetto 80): stacco (03/12)
 CALO_A_S = 400.0     # A/s: sbloccato, l'integrale scende dolce (prima: azzerato di colpo = martello)
 SPINTA_A_S = 800.0   # A/s: trattenuto, la spinta va SUBITO al tetto (~0,1 s). Daniele 03/12: "gli 80 A li ho disponibili dall inizio alla fine, comanda con 80 A se devi" (era 25, poi 40)
 TOLL_ARRIVO = 104     # count (~1 deg): arrivato solo entro questa distanza dal punto
