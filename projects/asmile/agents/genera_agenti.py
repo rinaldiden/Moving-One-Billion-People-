@@ -82,13 +82,10 @@ def blocco_palla(nome, vert, crit, lente, gate=""):
    da una versione peggiore. Se un pezzo è migliorato in modo robusto (due semi o rigioco) e non peggiora la
    sicurezza, resta dentro: in `{P}/training/virtuale/V1_2_CANDIDATI.md` come TENUTO, e si corregge solo il pezzo
    che non va. Mai buttare un miglioramento per inseguire il cancello intero.
-6. **SCOMPARTI (Daniele 10/12, «deve sempre essere così»):** il modello Asmile è diviso nei blocchi fissati il 06/12
-   (`{P}/agents/piani/asmile_blocchi_allenabili_20261206.html`). Allenabili: 0 base DDRNet23-slim · 1 testa segmentazione
-   · 2 testa distanza da una camera · 3 testa corridoio nel tempo · 4 testa frenata · 5 testa perché · 6 classificatore tipo
-   di cartello (rete a parte). Tarati o scritti, non allenati: distanza stereo (calibrazione per unità), oggetti + tracce +
-   filtri, linea "stile Tesla", regole di Daniele. Ogni blocco si allena e si giudica SOLO sul suo test; se si riallena la
-   base (0) si riallenano le teste 1-5 che la leggono. Se a valle (oggetti, regole) cambia qualcosa, la lista va a chi
-   cura quel blocco: non è un no al blocco che è migliorato."""
+6. **COMPARTI (Daniele 10/12, «deve sempre essere così»):** Asmile è fatto dei 7 comparti fissati con la v1 su HF
+   (`{P}/training/hf/scheda_v1.md`, «Come è fatto»): 1 segmentazione · 2 distanza dalle due camere · 3 oggetti
+   · 4 tracce · 5 filtri · 6 corridoio · 7 regole. Ogni comparto si migliora e si giudica SOLO sulle sue misure. Se un
+   comparto migliora e a valle cambia qualcosa, la lista va al comparto a valle: non è un no al comparto migliorato."""
 
 
 def blocco_critico(nome, vert, produttori):
@@ -328,10 +325,9 @@ PRODUTTORI = [
              "lezione 08/12: conta allenare a lungo sulle maschere SAM 3 piene (1152x648) piu' della forma della testa; testa r2 = +16% ms per +0,04 di bordi"],
          base="PERIMETRO (Daniele 09/12): solo la VISIONE (segmentazione + distanza/depth), il pezzo che pesa di piu' sull'inferenza; "
               "strada esplicita: visione FUSA con depth (una rete multi-task, backbone condiviso). Azionamenti, regole, soglie, freno, sterzo: NON si toccano. "
-              "SCOMPARTI (Daniele 10/12: «abbiamo diviso asmile in scomparti proprio per evitare questo. visione + segm + depth non intaccano guida»): "
-              "l'allenamento della visione si FERMA ai suoi blocchi (06/12: 0 base, 1 segmentazione, 2 distanza, 6 tipo di cartello; se cambi la base riallena anche 3-5) "
-              "e si giudica SOLO sul loro test (segmentazione per classe, stop a terra, persone, strisce, riflessi, falsi allarmi di segmentazione nel corridoio, distanza, ms). Il rigioco della guida è solo INFORMATIVO: se una visione piu' giusta "
-              "fa cambiare una frenata (es. muretto ora visto come muro e non camion), la lista va allo scomparto REGOLE (agente delle regole), non è un no alla visione. "
+              "COMPARTI (Daniele 10/12: «abbiamo diviso asmile in scomparti proprio per evitare questo. visione + segm + depth non intaccano guida»; comparti della v1 su HF, training/hf/scheda_v1.md: 1 segmentazione, 2 distanza dalle due camere, 3 oggetti, 4 tracce, 5 filtri, 6 corridoio, 7 regole): "
+              "il tuo lavoro sono i comparti 1 e 2 e si giudica SOLO sulle loro misure (segmentazione per classe: stop a terra, persone, strisce, riflessi, falsi allarmi nel corridoio; distanza; ms). "
+              "Il rigioco della guida è solo INFORMATIVO: se una visione piu' giusta fa cambiare una frenata (es. muretto ora visto come muro e non camion), la lista va ai comparti 3-7 (agente delle regole), non è un no alla visione. "
               "STRADA (Daniele 09/12): prima il MAESTRO grande sul Mac deve fare MEGLIO di Asmile in uso (deve per forza migliorare, misurato), poi il maestro insegna a un Asmile PICCOLO e VELOCE che va sul Pi. "
               "Asmile in uso (round4 c1 ddrnet23slim 512x288, int8) e i suoi numeri: bordi BF3 0,457 contro SAM 3 0,998; persona 0,25; linea di stop 0,32; ms Mac 12,6.",
          sa=["Ricerca a fondo con fonti primarie (articolo + repo che si riproduce): distillazione di logit, feature e bordi "
@@ -464,7 +460,7 @@ CRITICI = [
      "misurato sul Pi vero, a pieno carico, p99 e non p50? lo studente VEDE davvero meglio (segmentazione e distanza misurate sui blocchi di visione) o solo numeri piu' belli?",
      "Impedire che una rete 'migliore sulla carta' entri in Asmile se sul Pi non e' piu' veloce di quella in uso (obiettivo di Daniele 09/12: guadagnare ms) o se frena peggio.",
      ["Rifa' le misure da solo sui BLOCCHI DI VISIONE: cancello, test vero, per classe (stop a terra, persone, strisce, veicoli, riflessi di notte), distanza.",
-      "SCOMPARTI (Daniele 10/12): la visione si giudica solo come visione. Il rigioco della guida e' informativo: un cambio di frenata dovuto a una visione piu' giusta va allo scomparto regole, NON e' un VETO alla visione. VETO alla visione solo se VEDE peggio (classe di sicurezza giu' oltre il rumore, oggetto/persona non visto, fuga di dati, ms peggiori).",
+      "COMPARTI (Daniele 10/12; 7 comparti della v1 su HF, training/hf/scheda_v1.md): la visione (comparti 1 segmentazione e 2 distanza) si giudica solo come visione. Il rigioco della guida e' informativo: un cambio di frenata dovuto a una visione piu' giusta va allo scomparto regole, NON e' un VETO alla visione. VETO alla visione solo se VEDE peggio (classe di sicurezza giu' oltre il rumore, oggetto/persona non visto, fuga di dati, ms peggiori).",
       "Pretende i ms misurati sul Pi 5 con stereo e regole accese (p50, p99, temperatura), non sul Mac; senza = NON VERIFICATO.",
       "Rumore: almeno due semi; un guadagno sotto il rumore non e' un guadagno.",
       "Fuga di dati: niente fotogrammi di prova o dei giri di confronto nel train; se ci sono, il confronto non vale.",
