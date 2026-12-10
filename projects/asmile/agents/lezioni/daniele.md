@@ -217,3 +217,7 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 06/12 BICI FERMA = NESSUN AZIONAMENTO: "quando la bici e' ferma nessun azionamento chiaramente". Da ferma niente frenate/emergenze/sterzo (es. persone in piedi accanto alla bici durante le soste, 155957 08:53). Si tiene solo il freno di stazionamento gia' previsto dal master.
 
 - 2026-12-08: Daniele CONFERMA S7 "sopra 15 km/h" a 15,5 km/h (rumore ruota) e DA IL VIA a una copia della segmentazione con testa bordi piu fine (+~10% calcolo sul Pi), da allenare come copia e promuovere solo se migliore su tutto.
+
+- 2026-12-10 mattina: «il maestro con questa nuova versione vedeva meglio, quindi deve sapere allenare asmile di conseguenza; riporta tutto al maestro tenendo i ms risparmiati e il minor calcolo sul Pi» → punto fermo M3; studente = distillazione morbida da M3 su molti piu fotogrammi, stessa rete/ms di c1 nhwc_rs o meno.
+
+- 2026-12-10: «deve riconoscere gli stop a terra» … «bene, poi deployamo quella» → la versione da installare è la v1.2.1 con la visione dal maestro che vede lo stop a terra (casi 101, 104), quando passa il critico; la regola L1 della linea di stop esiste già (v1.1e), manca la visione.
