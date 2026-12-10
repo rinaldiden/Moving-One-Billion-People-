@@ -2,15 +2,16 @@
  "nome": "Asmile",
  "versione": "1.2",
  "data": "2026-12-10",
- "commit_codice": "9372843cc24e17abab390770a35c2e5bae8a4f3b",
+ "commit_codice": "0b8363f21cf7c115bc88c7ffedcb2e492f53eb8e",
  "deriva_da": "training/virtuale/asmile_v1_1.json (1.1)",
- "cosa": "Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del veicolo VF) + v1.2c del 10/12 (macchia mista persona/veicolo frena anche come veicolo, X1 ristretta, emergenza solo su oggetto tenuto anche al fotogramma prima) + v1.2d del 10/12 mattina (X1 a tempo/distanza dopo le risposte di Daniele ai casi 101-106) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
+ "cosa": "Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del veicolo VF) + v1.2c del 10/12 (macchia mista persona/veicolo frena anche come veicolo, X1 ristretta, emergenza solo su oggetto tenuto anche al fotogramma prima) + v1.2d del 10/12 mattina (X1 a tempo/distanza dopo le risposte di Daniele ai casi 101-106) + v1.2e (STOP a terra: scritta STOP a lettere separate presa insieme + riga di arresto oltre la scritta) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
  "stato": "FISSATA sul Mac, da firmare da Daniele. Non installata. Non caricata su Hugging Face.",
  "cambiato_dalla_v1_1": [
   "regole_asmile.py / asmile_nuovo.py: v1.1c (e8d1845b) e v1.1e (3e5a0567); ASMILE_REGOLE=v11c rifa' la v1.1c",
   "10/12 sera (VETO di asmile-regressione su be3a6a8e): X1 non usa piu' la soglia fissa di 200 px (cieca oltre 8-10 m, tarata sui giri di misura) ma la CONFERMA delle strisce in >= 2 fotogrammi negli ultimi 3 s (indipendente dalla distanza); test A di test_persona_strisce.py riscritto sulle persone vere a 13-15 m; casi da decidere sulla pagina 8765 (clip_casi_v1_2.py)",
   "10/12 v1.2 corretta (ASMILE_REGOLE di default = v12c; v11e rifa' la v1.2 del 09/12 sera, v11c la v1.1c, serie identiche): (1) MACCHIA MISTA: persona/bici votata ma con >= 30% di celle veicolo, larga >= 1,0 m, ad almeno 5 m, al centro -> anche la frenata del veicolo P2 (173452 05:01.7 auto coi fari di notte: ripresa); (2) X1 solo persona/bici, strisce viste con >= 200 px, traccia matura solo se attraversa, strisce confermate in 2 fotogrammi (9 frenate in piu' X1 -> 4); (3) E1 solo su oggetto tenuto anche al fotogramma prima (151327 08:39.2 fianco del furgone dato per falso da F4 0,2 s prima: frena dolce O1, non emergenza)",
   "10/12 mattina v1.2d (ASMILE_REGOLE di default = v12d; v12c rifa' la v1.2 del 10/12 notte, serie identiche sui 5 giri): risposte di Daniele ai casi 101-106. X1 decide a tempo/distanza come le persone: di lato conta solo chi si muove verso il corridoio ed entra prima di noi (fascia C6: oltre 10 m nessuna), se no allerta; nel corridoio, chi lo sta lasciando e ne e' fuori prima che arriviamo = allerta (106); traccia giovane (moto non ancora misurato) = frena solo a 1,6 m/s2 o TTC 1,5 s, entro 10 m 'rallenta dolce', oltre 10 m allerta (105, 106: «a 12 m non si frena»); chi attraversa davvero = precedenza come prima (#6 165941 02:43.3). Conteggio: 102 (solo allerta) e 103 (sosta volontaria) fuori dalle frenate da prendere (esclusioni_daniele.py, decisioni_daniele.jsonl), per tutte le versioni (riconta_serie.py)",
+  "10/12 mattina v1.2e (ASMILE_REGOLE di default = v12e; v12d = senza, serie identiche): Daniele «deve riconoscere lo stop a terra! c'e' scritto e linea perpendicolare». asmile_nuovo.scritta_stop: le lettere della scritta STOP (classe 'linea di stop a terra', ognuna scartata per la forma) prese insieme + la riga di arresto cercata oltre la scritta (spesso dipinta 'freccia a terra'); senza riga non vale. c1: numeri uguali (31/75/6), frena fino alla linea a 114254 05:05.7 e 173452 01:28.6; con la visione s4m_s0 il caso 101 parte 0,1 s prima di Daniele (era 1,5 s dopo), 151327 07:21.4 1,0 s prima, nessuno stop falso in piu' (misura_stop_l1.py)",
   "asmile_v1_ombra.py: VERSIONE 1.2 (solo la scritta)",
   "visione: nhwc_rs nel pacchetto come CANDIDATO; si usa solo se /data/asmile_seg_candidato contiene 'nhwc_rs' (aggancio in __main__.py nella copia, deploy/rilascio_v1/crea_sorgente_v1_2.py); il registro scrive 'seg_modello' con lo sha256 caricato",
   "pi/autonomous/requisiti_venv_seg.txt: onnxruntime==1.31.1 (il venv di #001 NON si cambia da solo: decide Daniele dopo banco_pi)",
@@ -32,8 +33,8 @@
   },
   "training/virtuale/asmile_nuovo.py": {
    "gruppo": "catena",
-   "sha256": "759a69dda70ae3abda59188ce75fd39ed3fae4553a1e7887259e23e9dbdfac86",
-   "byte": 62593,
+   "sha256": "13d244489578b86630460a64d4484d3daec144a6407c9ab0b4527cc2f5e87e04",
+   "byte": 66760,
    "dalla_v1_1": "cambiato",
    "diverso_dal_commit": false
   },
@@ -74,8 +75,8 @@
   },
   "training/virtuale/regole_asmile.py": {
    "gruppo": "regole",
-   "sha256": "501418ac41106a8a7ab76cbde6b1b83daf9c41bf41cf8871d44aca85e47d8b35",
-   "byte": 76854,
+   "sha256": "ae7cf823527ea2cdb1d2cd4d0004d56718080bd7ef15989e8e0550f15ced723e",
+   "byte": 78525,
    "dalla_v1_1": "cambiato",
    "diverso_dal_commit": false
   },
@@ -510,16 +511,16 @@
     },
     "minuti_in_moto": 3.7,
     "regole_us_mac": {
-     "mediana": 13.2,
-     "p99": 46.0,
-     "max": 73.5
+     "mediana": 14.0,
+     "p99": 46.1,
+     "max": 67.4
     },
     "banco_ombra": {
      "stessa_azione": 0.9823,
      "stesso_frena_si_no": 0.9912,
      "errori": 0,
-     "ms_passo_mac_mediana": 7.48,
-     "ms_passo_p99": 10.62,
+     "ms_passo_mac_mediana": 7.79,
+     "ms_passo_p99": 11.2,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -538,16 +539,16 @@
     },
     "minuti_in_moto": 3.6,
     "regole_us_mac": {
-     "mediana": 11.4,
-     "p99": 53.5,
-     "max": 80.1
+     "mediana": 12.5,
+     "p99": 55.3,
+     "max": 73.8
     },
     "banco_ombra": {
      "stessa_azione": 0.9757,
      "stesso_frena_si_no": 0.987,
      "errori": 0,
-     "ms_passo_mac_mediana": 7.61,
-     "ms_passo_p99": 11.78,
+     "ms_passo_mac_mediana": 7.93,
+     "ms_passo_p99": 12.18,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -566,16 +567,16 @@
     },
     "minuti_in_moto": 4.7,
     "regole_us_mac": {
-     "mediana": 14.6,
-     "p99": 49.4,
-     "max": 70.0
+     "mediana": 16.7,
+     "p99": 52.0,
+     "max": 83.2
     },
     "banco_ombra": {
      "stessa_azione": 0.9728,
      "stesso_frena_si_no": 0.9895,
      "errori": 0,
-     "ms_passo_mac_mediana": 7.75,
-     "ms_passo_p99": 10.88,
+     "ms_passo_mac_mediana": 8.07,
+     "ms_passo_p99": 11.42,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -594,16 +595,16 @@
     },
     "minuti_in_moto": 4.2,
     "regole_us_mac": {
-     "mediana": 12.4,
-     "p99": 54.2,
-     "max": 65.8
+     "mediana": 12.8,
+     "p99": 54.6,
+     "max": 314.8
     },
     "banco_ombra": {
      "stessa_azione": 0.9711,
      "stesso_frena_si_no": 0.9844,
      "errori": 0,
-     "ms_passo_mac_mediana": 7.58,
-     "ms_passo_p99": 11.33,
+     "ms_passo_mac_mediana": 7.93,
+     "ms_passo_p99": 11.79,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
@@ -622,16 +623,16 @@
     },
     "minuti_in_moto": 3.6,
     "regole_us_mac": {
-     "mediana": 18.8,
-     "p99": 111.1,
-     "max": 165.0
+     "mediana": 18.9,
+     "p99": 127.7,
+     "max": 228.7
     },
     "banco_ombra": {
      "stessa_azione": 0.9858,
      "stesso_frena_si_no": 0.9937,
      "errori": 0,
-     "ms_passo_mac_mediana": 7.17,
-     "ms_passo_p99": 15.53,
+     "ms_passo_mac_mediana": 7.45,
+     "ms_passo_p99": 16.6,
      "comanda_sempre_false": true,
      "epoca_sterzo": "13/11-04/12"
     }
