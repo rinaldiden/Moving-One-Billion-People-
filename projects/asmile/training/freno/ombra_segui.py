@@ -28,6 +28,8 @@ def pronte(tm):
             if not os.path.isdir(sd):
                 continue
             s = os.path.basename(sd)
+            if os.path.exists(os.path.join(sd, ".non_salvare")):
+                continue                                  # Daniele 09/12: sessioni d'officina di #001, non vanno al maestro
             if os.path.exists(os.path.join(OUT, s + ".jsonl")) or os.path.exists(os.path.join(OUT, s + ".salto")):
                 continue
             vids = [os.path.join(cart, f"{s}_{lato}.h264") for lato in ("left", "right")]

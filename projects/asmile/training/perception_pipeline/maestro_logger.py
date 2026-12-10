@@ -29,12 +29,22 @@ def fps_clip(v):
         return 15.0
 
 
+def non_salvare():
+    """prefissi data_ora in asmile-loggers/.non_salvare_logger02 (le stesse che pull_from_loggers non scarica)."""
+    try:
+        return [r.strip() for r in open(os.path.join(LOGS, ".non_salvare_logger02")) if r.strip() and not r.startswith("#")]
+    except OSError:
+        return []
+
+
 def video_da_fare(unita):
     """video completi (niente .part, fermi da 2 min) della camera che si segmenta."""
     for v in sorted(glob.glob(os.path.join(LOGS, unita, "**", "*.h264"), recursive=True)):
         n = os.path.basename(v)
         if unita == "logger02" and "_A_" not in n:
             continue                                      # logger02: basta la camera A per le situazioni
+        if unita == "logger02" and any(x in n for x in non_salvare()):
+            continue                                      # Daniele 09/12: sessioni d'officina segnate da non salvare
         if os.path.exists(v + ".part") or time.time() - os.path.getmtime(v) < 120:
             continue
         base = os.path.join(OUT, unita, n[:-5])
