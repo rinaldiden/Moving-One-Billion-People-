@@ -368,6 +368,49 @@ Verdetto mio: candidato v1.2 MANCA PASSO: la regola "0 frenate perse" non e' ris
 asmile-bordo-misura e di Daniele sulle 3 perse (tutte per motivo sbagliato dell'in uso) e sulla nuova dubbia. ONNX (solo prova):
 `~/.asmile_seg_models/pi/bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_s3_c1_da_M3_int8_nhwc_rs.onnx`.
 
+## 10/12 notte — P18. PASSA parziale di asmile-bordo-misura su s3: fuga di dati e "animale"
+**Fuga di dati (sua scoperta, giusta).** `extra0812` (82 fotogrammi delle correzioni di Daniele) ha 43 fotogrammi di 165941 (1086-1161)
+e 39 di 171444 (339-860): giri del RIGIOCO, messi x6 nel train di s3. La presa nuova 165941 01:15.6 (linea di stop) non vale come
+prova. Controllato il resto: il train SAM 3 di base non ha nessun fotogramma dei 7 giri del rigioco; i 3 687 del maestro li escludono
+gia' tutti. Rifaccio s3 SENZA extra0812 (`CON_DANIELE=0 studente_da_maestro.sh ... seme`), semi 0 e 1, poi `verifica_studente.sh`
+(export, nhwc_rs, 7 giri, rigioco con le regole di oggi contro snIUr, test A/B). In corso.
+**L'"animale 6,2 m" di 114254 04:24.3** (presa nuova di s3, Daniele frena perche' la via e' stretta): guardato il fotogramma
+(`~/Desktop/asmile_casi_bordo_snello/114254_0424_animale_6m.png`, anche in bordi/runs/s3_c1_da_M3/): s3 dipinge 'animale' su una
+macchia scura alla base del muro di sinistra (piante/sporco), c1 quasi niente. E' un ANIMALE FALSO: presa per il motivo sbagliato.
+Le prese "col motivo giusto" di s3 restano quindi solo 171330 09:20.6 (persona che viene contro); 165941 non vale (fuga).
+
+## 10/12 notte — P19. s3 SENZA fuga di dati, due semi (risposta al PASSA parziale)
+Stesso studente di P17 ma senza extra0812 (nessun fotogramma dei 7 giri del rigioco in nessun file), semi 0 e 1, 10 000 passi
+(~42 min ciascuno), poi export int8 + nhwc_rs, rigioco 7 giri con le regole di oggi (md5 bbd44b57 / c19686a0, stabili) contro
+l'in uso rigiocato con le stesse regole (snIUr), test A/B.
+| | c1 in uso | s3 (con la fuga) | **s3b seme 0** | **s3b seme 1** |
+|---|---|---|---|---|
+| media 12 macro (test fisso) | 0,468 | 0,485 | 0,491 (+0,023) | 0,478 (+0,010) |
+| persona | 0,247 | 0,254 | 0,275 (+0,028) | 0,264 (+0,017) |
+| linea di stop | 0,316 | 0,366 | 0,389 (+0,072) | 0,310 (-0,007) |
+| veicolo | 0,880 | 0,894 | 0,900 | 0,898 |
+| falsi allarmi nel corridoio | 0,181 | 0,107 | 0,175 | 0,154 |
+| pericolo nel corridoio | 0,713 | 0,732 | 0,759 | 0,741 |
+| stop di Daniele visti (39) | 0,590 | 0,564 | 0,564 | 0,564 |
+| test vero persona giorno / sera | 0,672 / 0,509 | 0,701 / 0,555 | 0,694 / 0,554 | 0,698 / 0,554 |
+| BF3 tutte | 0,457 | 0,483 | 0,481 | 0,484 |
+| test A / B | si' / si' | si' / si' | si' / si' | si' / si' |
+| rigioco: prese / falsi / emergenze (in uso 40 / 100 / 6) | 40 / 104 / 6 | — | 41 / 103 / 8 | 38 / 99 / 7 |
+| frenate perse rispetto all'in uso | 3 | — | 3 (173452 01:23.4, 01:55.9, 05:01.7) | 4 (le stesse 3 + 155957 09:55.1) |
+| frenate nuove | 3 | — | 4 (171330 09:20.6, 151327 05:29.3, 08:35.0, 155957 26:34.4) | 2 (114254 04:24.3 "animale" falso, 171330 09:20.6) |
+Lettura onesta (rumore fra riallenamenti ~ +-0,01):
+- ROBUSTO, oltre il rumore in tutti e due i semi: persona (+0,017/+0,028), veicolo (+0,018/+0,020), persona del test vero di sera
+  (+0,045), bordi (+0,025), pericolo nel corridoio (+0,03/+0,05).
+- NON robusto: media (+0,023 / +0,010: il seme 1 e' al bordo del rumore), linea di stop (+0,072 / -0,007), falsi allarmi nel
+  corridoio (0,175 / 0,154: lo 0,107 di s3 veniva dalla fuga di dati, cioe' dai fotogrammi dei giri di prova).
+- Rigioco: non migliora. Le 3 frenate di 173452 (che l'in uso prendeva per il motivo sbagliato) restano perse in tutti e due i semi;
+  il seme 1 ne perde una quarta (155957 09:55.1); emergenze 6 -> 8 / 7. Le nuove cambiano da seme a seme.
+In parole semplici: imparare dai fotogrammi del maestro fa vedere un po' meglio persone e veicoli, sempre; ma il resto del
+guadagno di ieri sera era in parte la fuga di dati, e nel rigioco la guida non migliora (stesse frenate perse, qualche emergenza in
+piu'). Verdetto: NON passa per la v1.2 di domani. Riga 6 di V1_2_CANDIDATI -> IN PROVA. La v1.2 di domani ha la visione c1 (con
+nhwc_rs da accendere solo dopo banco_pi sul Pi). La vista migliore arriva dopo: piu' fotogrammi del maestro (i giri 02/12 da TeraBox,
+i logger) e la rete piccola.
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
