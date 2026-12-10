@@ -306,7 +306,7 @@ PRODUTTORI = [
          deliv=[f"`{P}/agents/ricerche/<tema>.md` con fonti"], gate="Proposta concreta e verificabile.",
          handoff="All'agente del gate (es. asmile-depth)."),
     dict(nome="asmile-bordo-snello", vert="percezione", crit="asmile-bordo-misura",
-         lente="misurato sul Pi vero, a pieno carico, p99 e non p50? lo studente fa le STESSE frenate del maestro o solo numeri piu' belli?",
+         lente="misurato sul Pi vero, a pieno carico, p99 e non p50? lo studente VEDE davvero meglio (segmentazione e distanza misurate sui blocchi di visione) o solo numeri piu' belli?",
          desc="Rende la rete piccola di Asmile (segmentazione, distanza, regole) sul Pi 5 al pari di una rete grande: distillazione "
               "dal maestro (SAM 3 / reti grandi), allenamento su misura per i NOSTRI compiti e la NOSTRA camera, architetture "
               "efficienti, quantizzazione int8 con QAT, pruning, ottimizzazione dell'inferenza a bordo (ONNX Runtime/XNNPACK, "
@@ -321,6 +321,10 @@ PRODUTTORI = [
              "lezione 08/12: conta allenare a lungo sulle maschere SAM 3 piene (1152x648) piu' della forma della testa; testa r2 = +16% ms per +0,04 di bordi"],
          base="PERIMETRO (Daniele 09/12): solo la VISIONE (segmentazione + distanza/depth), il pezzo che pesa di piu' sull'inferenza; "
               "strada esplicita: visione FUSA con depth (una rete multi-task, backbone condiviso). Azionamenti, regole, soglie, freno, sterzo: NON si toccano. "
+              "SCOMPARTI (Daniele 10/12: «abbiamo diviso asmile in scomparti proprio per evitare questo. visione + segm + depth non intaccano guida»): "
+              "l'allenamento della visione si FERMA ai blocchi di visione e si giudica SOLO lì (segmentazione per classe, stop a terra, persone, strisce, "
+              "riflessi, falsi allarmi di segmentazione nel corridoio, distanza, ms). Il rigioco della guida è solo INFORMATIVO: se una visione piu' giusta "
+              "fa cambiare una frenata (es. muretto ora visto come muro e non camion), la lista va allo scomparto REGOLE (agente delle regole), non è un no alla visione. "
               "STRADA (Daniele 09/12): prima il MAESTRO grande sul Mac deve fare MEGLIO di Asmile in uso (deve per forza migliorare, misurato), poi il maestro insegna a un Asmile PICCOLO e VELOCE che va sul Pi. "
               "Asmile in uso (round4 c1 ddrnet23slim 512x288, int8) e i suoi numeri: bordi BF3 0,457 contro SAM 3 0,998; persona 0,25; linea di stop 0,32; ms Mac 12,6.",
          sa=["Ricerca a fondo con fonti primarie (articolo + repo che si riproduce): distillazione di logit, feature e bordi "
@@ -450,9 +454,10 @@ CRITICI = [
      "Distinguere le idee vere e applicabili dal marketing e dai blog.",
      ["Pretende fonte primaria o riproduzione; stima costo/tempo sul nostro set."]),
     ("asmile-bordo-misura", "percezione", ["asmile-bordo-snello"],
-     "misurato sul Pi vero, a pieno carico, p99 e non p50? lo studente fa le STESSE frenate del maestro o solo numeri piu' belli?",
+     "misurato sul Pi vero, a pieno carico, p99 e non p50? lo studente VEDE davvero meglio (segmentazione e distanza misurate sui blocchi di visione) o solo numeri piu' belli?",
      "Impedire che una rete 'migliore sulla carta' entri in Asmile se sul Pi non e' piu' veloce di quella in uso (obiettivo di Daniele 09/12: guadagnare ms) o se frena peggio.",
-     ["Rifa' le misure da solo: cancello, test vero, rigioco banco + giri di Daniele, frenate prese/falsi allarmi/emergenze.",
+     ["Rifa' le misure da solo sui BLOCCHI DI VISIONE: cancello, test vero, per classe (stop a terra, persone, strisce, veicoli, riflessi di notte), distanza.",
+      "SCOMPARTI (Daniele 10/12): la visione si giudica solo come visione. Il rigioco della guida e' informativo: un cambio di frenata dovuto a una visione piu' giusta va allo scomparto regole, NON e' un VETO alla visione. VETO alla visione solo se VEDE peggio (classe di sicurezza giu' oltre il rumore, oggetto/persona non visto, fuga di dati, ms peggiori).",
       "Pretende i ms misurati sul Pi 5 con stereo e regole accese (p50, p99, temperatura), non sul Mac; senza = NON VERIFICATO.",
       "Rumore: almeno due semi; un guadagno sotto il rumore non e' un guadagno.",
       "Fuga di dati: niente fotogrammi di prova o dei giri di confronto nel train; se ci sono, il confronto non vale.",
