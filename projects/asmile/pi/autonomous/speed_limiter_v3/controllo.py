@@ -13,6 +13,11 @@ try:                                               # avoid_collision (30/11) sta
 except ImportError:                                # pragma: no cover  (senza il pacchetto: sezione ignorata, avviso)
     FrenoDecel = richiesta_valida = None
 
+# FRENO DI ASMILE (10/12, Daniele: "il freno deve funzionare comandato dalla percezione e visione di asmile; il limiter e' un
+# blocco aggiuntivo, non prioritario, che limita la velocita'"). Due interruttori, due file, ognuno con UN solo significato:
+FILE_COMANDA_OK = "/data/asmile_comanda_ok"          # c'e' = il freno ESEGUE le richieste di Asmile (lo legge anche Asmile)
+FILE_LIMITE_OMBRA = "/data/limite_velocita_ombra"    # c'e' = il limite di velocita' calcola e registra ma NON frena
+CONTROLLA_FILE_S = 0.5                               # i file si rileggono ogni 0,5 s: togliere comanda_ok ferma Asmile subito
 TETTO_FALLBACK_MAX = 15.0       # gradi: con GPS/BLE come fonte (encoder non usabile) mai oltre
 LOOP_LENTO_S = 0.06             # ciclo oltre 60 ms (deve essere 20): niente aumenti del freno
 CONFIG_DEFAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
@@ -25,8 +30,13 @@ def carica_soglie(path=None):
 
 
 class Controllo:
-    def __init__(self, cfg, backend_servo, log_eventi=None, stato_contatto=None, adesso=time.time, registro=None):
+    def __init__(self, cfg, backend_servo, log_eventi=None, stato_contatto=None, adesso=time.time, registro=None,
+                 file_comanda_ok=None, file_limite_ombra=None):
         self.cfg = cfg
+        # file_* = None (simulazione, test): nessun controllo del file (Asmile eseguito se comanda=true, limite attivo).
+        # Sul Pi hw.main passa FILE_COMANDA_OK e FILE_LIMITE_OMBRA.
+        self.file_comanda_ok, self.file_limite_ombra = file_comanda_ok, file_limite_ombra
+        self._file_cache = {}
         # avoid_collision (Daniele 30/11): prende SEMPRE il comando del freno quando chiede di frenare (precedenza sul limiter)
         self.av_cfg = cfg.get("avoid_collision") if cfg.get("avoid_collision", {}).get("attiva") else None
         self.av_fd = FrenoDecel(self.av_cfg) if (self.av_cfg and FrenoDecel) else None
@@ -101,6 +111,16 @@ class Controllo:
         except OSError:
             pass
 
+    def _file(self, path, t, se_none):
+        """esiste il file? (riletto al massimo ogni CONTROLLA_FILE_S). path None = se_none."""
+        if path is None:
+            return se_none
+        v = self._file_cache.get(path)
+        if v is None or t - v[0] >= CONTROLLA_FILE_S or t < v[0]:
+            v = (t, os.path.exists(path))
+            self._file_cache[path] = v
+        return v[1]
+
     def passo(self, c: Campione):
         t = c.t
         if self.t_inizio is None:
@@ -154,15 +174,30 @@ class Controllo:
         # 5) decisione
         self.reg.fonte = fonte
         self.reg.ina_ma = c.ina_ma                        # corrente servo = sensore del morso (25/11)
-        target = self.reg.passo(v, a, self.rampa.angolo, dt)
+        lim_target = self.reg.passo(v, a, self.rampa.angolo, dt)
         if self.reg.appreso_ora:
             self._salva_contatto(t, subito=self.reg.corretto_ora)
+        # LIMITE DI VELOCITA' = blocco SECONDARIO (10/12): in ombra (FILE_LIMITE_OMBRA) calcola e registra, non frena
+        lim_ombra = self._file(self.file_limite_ombra, t, False)
+        target = 0.0 if lim_ombra else lim_target
         if c.emergenza:
             target = TETTO_ASSOLUTO
-        # 5b) avoid_collision: precedenza (target = max) se comanda; ridondanza 1 se tace mentre comandava
+        # 5b) FRENO DI ASMILE (avoid_collision.json): PRIORITARIO, target = max(Asmile, limite); ridondanza 1 se tace mentre comandava
         av = self._avoid(c, t, v, dec, dt)
         if av["av_applicato"] and av["av_target"] > target:
             target = av["av_target"]
+        # chi ha vinto in questo ciclo (registro): anti-impuntata e tetti stanno comunque sopra (vedi motivi)
+        if rilascia:
+            vince = "anti_impuntata"
+        elif c.emergenza:
+            vince = "flag_emergenza"
+        elif av["av_applicato"] and av["av_target"] is not None and av["av_target"] >= target - 1e-9 and av["av_target"] > 0:
+            vince = "asmile"
+        elif target > 0:
+            vince = "limite"
+        else:
+            vince = "nessuno"
+        av_emergenza = av["av_applicato"] and av["av_req"] == "emergenza"
         # 6) tetti
         fr = cfg["freno"]
         tetto = min(fr["tetto_deg"], TETTO_ASSOLUTO)
@@ -180,7 +215,8 @@ class Controllo:
             avvisi.append("loop lento: %.0f ms" % (dt_vero * 1000))
         if not imu_ok:
             # DECISIONE PER DANIELE: IMU morta = anti-impuntata cieca -> fuori emergenza tetto 0 (rilascio); in emergenza 25
-            tetto = min(tetto, fr["tetto_imu_morta_emergenza_deg"] if c.emergenza else fr["tetto_imu_morta_deg"])
+            # 10/12: l'EMERGENZA di Asmile vale come il flag di emergenza (tetto 25 invece di 0 a IMU morta)
+            tetto = min(tetto, fr["tetto_imu_morta_emergenza_deg"] if (c.emergenza or av_emergenza) else fr["tetto_imu_morta_deg"])
             motivi.append("imu_morta")
             avvisi.append("IMU morta/congelata: " + (self.imu.motivo_scarto or "nessun dato"))
         if cap_anti is not None:
@@ -207,7 +243,10 @@ class Controllo:
         if av["av_applicato"] and not c.emergenza and target >= av["av_target"]:
             r_su, r_giu = av["_rate"]
         angolo = self.rampa.passo(target, tetto, dt, su_max, self.reg.livello == "sopra15" or c.emergenza, r_su, r_giu)
-        # 7) comando servo: stesso ciclo
+        # 7) comando servo: stesso ciclo (nota_servo: va nel log uscite del sensor_hub con l'impulso)
+        self.nota_servo = "vince=%s av=%s fase=%s lim=%s v=%s" % (
+            vince, av["av_req"], av["av_fase"] if vince == "asmile" else self.reg.fase,
+            "ombra" if lim_ombra else "%.1f" % lim_target, "-" if v is None else "%.2f" % v)
         self.servo.tick(t, angolo)
         # 8) guardia di rilascio (24/11): comandato 0, impulso finito, ma il servo assorbe ancora > ma_rilascio_max per
         # rilascio_tempo_s -> il freno NON si e' aperto: nuovo impulso lungo a 0 e avviso visibile.
@@ -237,6 +276,7 @@ class Controllo:
             "frena": self.reg.frena, "livello": self.reg.livello, "fase": self.reg.fase, "contatto": self.reg.contatto, "a_nat": self.reg.a_nat, "a_des": self.reg.a_des,
             "target": target, "angolo": angolo, "tetto": tetto, "rilascia_ora": rilascia, "bloccato": no_aum,
             "motivi": ",".join(motivi), "emergenza": c.emergenza, "avvisi": avvisi, "ina_ma": c.ina_ma,
+            "lim_target": lim_target, "lim_ombra": lim_ombra, "vince": vince,
             **{k: v_ for k, v_ in av.items() if not k.startswith("_")},
         }
 
@@ -244,20 +284,28 @@ class Controllo:
         """avoid_collision -> richiesta di frenata. LIVELLO 2 della catena: il limiter (padrone unico del servo) esegue le
         richieste con la precedenza; se avoid_collision COMANDAVA e ora tace (morto, camera ferma) con la bici sopra
         visione_persa_v_max, frena da solo fino a passo d'uomo (ridondanza 1). Tutto nel registro unico."""
-        out = dict(av_vivo=False, av_comanda=False, av_livello=None, av_d=None, av_req=None, av_fase=None,
-                   av_target=None, av_applicato=False, _rate=(None, None))
+        out = dict(av_vivo=False, av_comanda=False, av_comanda_ok=None, av_livello=None, av_d=None, av_req=None, av_fase=None,
+                   av_target=None, av_applicato=False, av_seq=None, av_t_ms=None, av_t_mono=None, av_v_obiettivo=None,
+                   av_a_voluta=None, av_regola=None, _rate=(None, None))
         if self.av_fd is None:
             return out
         A = self.av_cfg
         vivo, comanda, liv = richiesta_valida(c.avoid, t, A["battito_max_s"])
-        out.update(av_vivo=vivo, av_comanda=comanda, av_livello=liv if vivo else None)
+        # 10/12: interruttore UNICO del freno di Asmile = FILE_COMANDA_OK, controllato anche qui (non solo da Asmile)
+        ok = self._file(self.file_comanda_ok, t, True)
+        comanda = comanda and ok
+        out.update(av_vivo=vivo, av_comanda=comanda, av_comanda_ok=ok, av_livello=liv if vivo else None)
+        if c.avoid:                                       # per allineare col registro di Asmile (seq, t_ms) e col sensor_hub
+            m = c.avoid
+            out.update(av_seq=m.get("seq"), av_t_ms=m.get("t_ms"), av_t_mono=m.get("t_mono"), av_v_obiettivo=m.get("v_obiettivo"),
+                       av_a_voluta=m.get("a_voluta"), av_regola=m.get("regola_v1"))
         req = None
         if vivo:
             self.av_t_vivo, self.av_comandava = t, comanda
             out["av_d"] = c.avoid.get("d")
             if liv in ("frenata", "emergenza", "stretto"):
                 req = (c.avoid.get("v_obiettivo"), c.avoid.get("a_voluta"), liv, comanda)
-        elif (self.av_comandava and self.av_t_vivo is not None and v is not None and v > A["visione_persa_v_max_ms"]
+        elif (self.av_comandava and ok and self.av_t_vivo is not None and v is not None and v > A["visione_persa_v_max_ms"]
               and t - self.av_t_vivo >= A["battito_max_s"] + A["visione_persa_dopo_s"]):
             req = (A["visione_persa_v_max_ms"], A["visione_persa_decel_ms2"], "visione_persa", True)
         if req is not None:
@@ -268,10 +316,12 @@ class Controllo:
                 out.update(av_target=r[0], av_applicato=bool(req[3]), _rate=(r[1], r[2]))
         else:
             self.av_fd.passo(None, None, 0.0, dt, None, None)
-        stato = (out["av_req"], out["av_applicato"], out["av_vivo"])
+        stato = (out["av_req"], out["av_applicato"], out["av_vivo"], out["av_comanda_ok"], out["av_fase"])
         if self.registro is not None and stato != self.av_prec:
             self.registro.scrivi(out["av_req"] or ("avoid_vivo" if vivo else "avoid_muto"), applicato=out["av_applicato"],
-                                 livello=liv, d=out["av_d"], v=v, dec=dec, angolo=self.rampa.angolo, target=out["av_target"])
+                                 livello=liv, d=out["av_d"], v=v, dec=dec, angolo=self.rampa.angolo, target=out["av_target"],
+                                 fase=out["av_fase"], comanda_ok=ok, seq=out["av_seq"], t_ms_asmile=out["av_t_ms"],
+                                 v_obiettivo=out["av_v_obiettivo"], a_voluta=out["av_a_voluta"], regola=out["av_regola"])
         self.av_prec = stato
         return out
 

@@ -44,4 +44,13 @@ def test_serve_riserva_solo_se_comanda_e_giovane():
     riserva._leggi = lambda p: dict(t_mono=10.0, comanda=False, livello="emergenza")
     assert not riserva.serve_riserva(CAV, ora=lambda: 10.1)
     riserva._leggi = lambda p: dict(t_mono=10.0, comanda=True, livello="emergenza")
-    assert riserva.serve_riserva(CAV, ora=lambda: 10.1) and not riserva.serve_riserva(CAV, ora=lambda: 12.0)
+    assert riserva.serve_riserva(CAV, ora=lambda: 10.1, file_ok=None) and not riserva.serve_riserva(CAV, ora=lambda: 12.0, file_ok=None)
+
+
+def test_riserva_solo_con_interruttore_comanda_ok(tmp_path):
+    """10/12: senza /data/asmile_comanda_ok la riserva del master non frena per Asmile, anche con comanda=true."""
+    riserva._leggi = lambda p: dict(t_mono=10.0, comanda=True, livello="emergenza")
+    ok = tmp_path / "asmile_comanda_ok"
+    assert not riserva.serve_riserva(CAV, ora=lambda: 10.1, file_ok=str(ok))
+    ok.write_text("prova")
+    assert riserva.serve_riserva(CAV, ora=lambda: 10.1, file_ok=str(ok))
