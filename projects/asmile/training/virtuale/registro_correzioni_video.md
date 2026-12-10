@@ -216,6 +216,62 @@ tarare) hanno quota 0-0,13 (le persone coprono le strisce e la c1 non le dipinge
 Fermo qui: per chiudere il gate servono le risposte di Daniele ai casi 101-106 (pagina 8765) e una visione che veda meglio strisce e
 linea di stop (il maestro M3 / lo studente).
 
+### 10/12 mattina — risposte di Daniele ai casi 101-106 (v1.2d)
+
+Regola del giorno (Daniele): TIENI IL BUONO. Base = la v1.2 del 10/12 notte (32/74/6, correzioni 21/22); cambiato SOLO quello che le
+6 risposte chiedono. Testo integrale in `training/perception_pipeline/casi_dubbi/decisioni_daniele.jsonl` (righe dei casi 101-106).
+
+**Regole (regole_asmile.py, ASMILE_REGOLE default `v12d`; `v12c` rifa' ieri, serie identiche sui 5 giri; `v11c` identica alla v1.1c).**
+X1 (persone sulle strisce) non ha piu' una soglia sua: le strisce danno la precedenza, ma frenare o stare allerta lo decidono distanza
+e tempo come per le persone (106: «a 12 m non si frena (in base alla velocita') ... ci sono le regole per frenare / stare allerta in
+base alla distanza dei segmenti nel corridoio o appena di lato che sono in movimento verso il corridoio»):
+- DI LATO: conta solo chi si muove verso il corridoio (bordo >= 0,20 m/s tolti 2 sigma, seguito >= 0,6 s), nella fascia di C6 per
+  distanza (< 5 m il cono, 5-10 m 1,35 m, oltre 10 m nessuna) ed entra prima che arriviamo (+0,5 s). Gli altri: allerta.
+- NEL CORRIDOIO, moto di lato misurato (>= 0,6 s): se ne esce (0,30 m oltre il bordo) prima che arriviamo (+0,5 s) -> allerta;
+  se no PRECEDENZA come ieri (frena_dolce a 0,68, rallenta se ci arriviamo entro 6 s): il caso #6 (165941 02:43.3) resta preso.
+- NEL CORRIDOIO, traccia appena vista (moto non ancora misurato; 105 e 106 erano tracce di 0,4-0,6 s): come P1, frena_dolce solo a
+  1,6 m/s2 o TTC 1,5 s; entro 10 m "rallenta dolce" (105: «rallentare dolce se serve»); oltre 10 m allerta (106).
+Provata e NON tenuta (prima versione di stamattina): "rallenta solo entro 1,5 x spazio di frenata" e tracce giovani solo allerta:
+toglieva il caso #6 del 08/12 (165941 02:43.4-02:44.2, persone che attraversano a 5-6 m viste a pezzi): tornare indietro su un pezzo gia'
+migliorato, scartata.
+
+**Conteggio (esclusioni_daniele.py).** Due usi nuovi: `solo_allerta` (102, 171330 09:20.6: «tiene d'occhio, era fuori dal
+corridoio») e `sosta_volontaria` (103, 151327 08:42.1: «mi sono fermato a bere un caffe'»). Righe aggiunte in decisioni_daniele.jsonl
+(stage lettura_risposte_casi_v1_2, con la nota di Daniele). Valgono per tutte le versioni: v1.1 e v1.2 di ieri RICONTATE sulle serie
+salvate (`riconta_serie.py`, nessun rigioco).
+
+**Numeri (5 giri, catena ricca c1, 58 frenate di Daniele).**
+
+| versione | prese | in piu' | emergenze |
+|---|---|---|---|
+| v1.1 | 31 | 91 | 9 |
+| v1.2 del 10/12 notte | 32 | 76 | 6 |
+| **v1.2d (oggi)** | **31** | **75** | **6** |
+
+07/12 (confronto_v11.py --tag v12): 165941 4/11/0, 171444 4/13/0, frenate di Daniele identiche; cambia solo dove X1 frenava: 165941
+02:47.6 X1 rallenta -> P5 rallenta, 03:03.0 X1 -> allerta P1; 171444 01:37.4 X1 frena -> allerta (persona di lato che non entra), 02:38.0
+X1 frena -> P5 rallenta (frenata di Daniele 02:37.5 sempre presa). Correzioni 114254 21/22. Banco ombra 5 giri 0 errori, comanda sempre
+False. test_persona_strisce (A persone vere, B fari): A si', B si'.
+
+Prese diverse. Dalla v1.1: +171330 07:13.0 (V2 varco 2,49 m), -171330 07:57.9 (101). Dalla v1.2 di ieri: -173452 01:23.4 (104): ieri
+X1 la prendeva per un pezzo d'auto a sinistra letto 'persona 8,4 m sulle strisce' (fotogramma dopo: e' 'veicolo'); oggi quella
+macchia e' di lato e non entra -> allerta. Le persone vere sono a 12-14 m, OLTRE le strisce, tracce appena viste (B1 sterzo): con la
+regola 106 non si frena a 12 m. Daniele rallenta per l'incrocio con lo stop e le auto in movimento: la c1 non vede ne' l'incrocio ne'
+lo stop.
+Frenate in piu' X1: 4 -> 3. 171330 07:21.6 (105) ora "rallenta dolce" a 6,7 m, poi V1 varco 0,98 m e X1 solo a 3,5 m; 09:00.4 (106)
+X1 non frena: restano P1 (sorpasso a sx, rallenta 0,2 s, persona a 12,2 m) e P5 (persona che cammina a 0,1-0,3 m dal corridoio);
+09:41.4 ora allerta (bici di lato che non entra), frena solo a 3,4 m (09:42.2); 151327 07:13.2 "rallenta dolce" invece di frena_dolce.
+Una frenata in piu' nuova: 171330 09:24.8 O1 'veicolo 4,8 m al centro' (0,2 s): non e' un cambio di Asmile (serie identica a ieri),
+era vicina alla frenata 102 che ora non si conta piu'.
+
+**LAVORO DI VISIONE per il maestro (non regole):**
+1. 101 (171330 07:57.9): linea di stop + scritta STOP a terra, perpendicolare: la c1 non la vede (solo un cartello a 11 m per un
+   fotogramma). Servono fotogrammi del maestro con 'linea di stop a terra' / scritta STOP, anche di notte.
+2. 105 (171330 07:21.4): riflessi a terra di notte letti come 'strisce': «e' molto importante non confondere situazioni». Servono
+   esempi negativi (asfalto bagnato/riflessi di lampioni e fari) etichettati strada, non strisce.
+3. 104 (173452 01:23.4): incrocio con stop e auto in movimento: la c1 non vede l'incrocio ne' lo stop; un pezzo d'auto parcheggiata e'
+   letto 'persona'.
+
 ## Proposte annotate, NON attive
 
 - "Nel cassetto" (Daniele 08/12): preferire le frenate a ruote dritte (niente camere laterali/posteriori). Decide Daniele dopo la

@@ -168,12 +168,33 @@ P = dict(
     # cieca oltre 8-10 m (i pixel calano con la distanza) ed era tarata sugli stessi giri: tolta. Area metrica e "bande" misurate e
     # scartate: non separano vere e false (strisce vere vicine viste in parte 0,14-0,5 m2, riflessi lontani 2-6 m2)
     X1_VX=0.20, X1_VISTE=2,
+    # 10/12 mattina (v12d, risposte di Daniele ai casi 105 e 106 del 10/12, decisioni_daniele.jsonl): «a 12 m non si frena (in base alla
+    # velocita') - e il corridoio deve seguire bene la dinamica della bici; ci sono le regole per frenare / stare allerta in base alla
+    # distanza dei segmenti nel corridoio o appena di lato che sono in movimento verso il corridoio» (106, persona a 12 m che va verso
+    # sinistra, 11 km/h) e «NO ... deve stare allerta, c'erano persone e il passaggio era stretto, quindi rallentare dolce se serve»
+    # (105, riflessi di notte presi per strisce). X1 non ha piu' una soglia sua: le strisce danno la PRECEDENZA, ma chi frena/allerta
+    # lo decidono distanza e tempo come per le persone:
+    #  - conta solo chi e' NEL corridoio, o appena di lato (fascia di C6 per distanza: < 5 m il cono, 5-10 m 1,35 m, oltre 10 m nessuna)
+    #    e si MUOVE verso il corridoio (bordo verso di noi >= C6_VX tolti 2 sigma) ed entra prima che arriviamo (+0,5 s);
+    #    tutti gli altri sulle strisce entro X1_LAT: solo ALLERTA (tenuti d'occhio);
+    #  - chi e' nel corridoio e lo sta lasciando (velocita' di lato >= X1_VX tolti 2 sigma) ed e' fuori di X1_ESCE m oltre il bordo
+    #    prima che arriviamo noi (+0,5 s): solo ALLERTA (106: esce a sinistra prima che arriviamo);
+    #  - nel corridoio con la traccia GIOVANE (< 5 misure / < 1 s: il moto non e' ancora misurato; 105 e 106 erano tracce di 0,4-0,6 s):
+    #    come P1 per una persona nel corridoio, frena_dolce solo quando la decel per fermarsi 0,5 m prima delle strisce arriva a 1,6 o il
+    #    TTC a 1,5 s; entro 10 m (D_SOLO_CORRIDOIO) e strisce entro 6 s "rallenta dolce" (105: «rallentare dolce se serve»; #6 165941
+    #    02:43.3 persone che attraversano a 5-6 m viste a pezzi); oltre 10 m solo allerta (106: «a 12 m non si frena»);
+    #  - nel corridoio col moto di lato MISURATO (>= 0,6 s, >= X1_VX tolti 2 sigma: attraversa) che resta sulla nostra strada, o di lato
+    #    che entra (sopra): PRECEDENZA come nella v1.2 del 10/12 notte (tieni il buono, #6 165941 02:43.3): frena_dolce quando la decel
+    #    per fermarsi 0,5 m prima delle strisce arriva a 0,68, rallenta se ci arriviamo entro 6 s, se no allerta
+    X1_ESCE=0.30,
 )
 # 09/12: ASMILE_REGOLE=v11c -> regole come la v1.1c (senza linea a terra trasversale e senza forma del veicolo), per il confronto prima/dopo
 # 10/12: ASMILE_REGOLE=v11e -> la v1.2 com'era fissata il 09/12 sera (senza macchia mista e senza X1 ristretta); default v12c = v1.2 corretta
-REGOLE = os.environ.get("ASMILE_REGOLE", "v12c")
+# 10/12 mattina: ASMILE_REGOLE=v12c -> la v1.2 corretta del 10/12 notte (32/74/6); default v12d = X1 a tempo/distanza (casi 105, 106)
+REGOLE = os.environ.get("ASMILE_REGOLE", "v12d")
 V11E = REGOLE != "v11c"
 V12C = REGOLE not in ("v11c", "v11e")
+V12D = REGOLE not in ("v11c", "v11e", "v12c")
 
 GRAVITA = {"niente": 0, "allerta": 1, "sterzo_correzione": 2, "rallenta": 3, "frena_dolce": 4, "stop_linea": 5, "emergenza": 6}
 
@@ -201,7 +222,7 @@ TABELLA = [
     ("P3", "chi ci precede va come noi o si allontana ma e' sotto max(2 m, 1 s)", "frena_dolce", "R3 rete"),
     ("P4", "persona (vx >= 0,6 m/s verso di noi) o veicolo col moto confermato (non parcheggiato) FUORI dal corridoio che ci entra, seguito 0,6 s, prima che ci passiamo (< 2 s)", "frena_dolce", "C6, #18; 06/12 auto parcheggiate (sera 173452 02:33-02:51)"),
     ("C7", "persona/bici VICINA nella zona senza stereo (bordi dell'immagine visti da una camera sola: macchia >= 2000 px che arriva in basso), senza stimare la distanza", "frena_dolce se entra e il suo bordo e' nel corridoio a 2,5 m / rallenta se il bordo va verso il centro >= 15 px/s da 0,4 s / allerta", "C video v1.1 171444 00:35.6 (Daniele 08/12)"),
-    ("X1", "STRISCE PEDONALI a <= 15 m con persona/bici sopra (2 m prima - 1,5 m oltre le strisce, entro 2,5 m dal corridoio) che non se ne sta gia' andando", "frena_dolce per fermarsi 0,5 m prima delle strisce (decel >= 0,68) / rallenta (ci arriviamo entro 6 s) / allerta", "#6 video v1.1 165941 02:43.3 (Daniele 08/12: persone che attraversano davanti vanno prese); 10/12 v1.2 corretta: solo persona/bici, strisce viste in >= 2 fotogrammi negli ultimi 3 s, una traccia matura solo se attraversa (>= 0,20 m/s di lato tolti 2 sigma)"),
+    ("X1", "STRISCE PEDONALI a <= 15 m con persona/bici sopra (2 m prima - 1,5 m oltre le strisce, entro 2,5 m dal corridoio) che non se ne sta gia' andando", "frena_dolce per fermarsi 0,5 m prima delle strisce (decel >= 0,68) / rallenta (ci arriviamo entro 6 s) / allerta", "#6 video v1.1 165941 02:43.3 (Daniele 08/12: persone che attraversano davanti vanno prese); 10/12 v1.2 corretta: solo persona/bici, strisce viste in >= 2 fotogrammi negli ultimi 3 s, una traccia matura solo se attraversa (>= 0,20 m/s di lato tolti 2 sigma); 10/12 mattina v12d (casi 105/106 di Daniele): a tempo/distanza come le persone, di lato solo chi entra prima di noi, chi esce dal corridoio prima che arriviamo = allerta, traccia giovane = frena solo a 1,6 / TTC 1,5 s, rallenta dolce entro 10 m, oltre allerta"),
     ("V3", "veicolo che viene CONTRO (moto proprio verso di noi > 1,5 m/s, traccia di 5 misure in 1 s, 2 fotogrammi di fila) DAVANTI fino a 30 m (oltre 15 m nel corridoio + 0,3 m; vicino nel corridoio e confermato a 2 sigma), e la via e' piu' stretta di 5 m (strada vista dalla segmentazione a 3-8 m)", "rallenta a 10 km/h + sterzo a DESTRA (accosta, margine S8 dal bordo strada)", "#7 video v1.1 165941 02:38.3 (Daniele 08/12)"),
     ("C6", "persona/bici/veicolo A LATO o che sta entrando, seguito >= 0,6 s, col bordo verso il corridoio che si muove DA SOLO verso di noi (velocita' laterale propria >= 0,20 m/s tolti 2 sigma e la nostra imbardata col braccio 1,15 m): tempo d'ingresso stimato; se e' gia' dentro o entra prima che passiamo (+0,5 s): come una persona/veicolo nel corridoio (frena_dolce se decel per fermarsi a 3 m >= 0,68 o TTC di Daniele), rallenta se ci arriviamo entro 6 s; altrimenti tenuto d'occhio", "frena_dolce / rallenta / allerta 'da tenere d'occhio'", "C6 (Daniele 05/12 e 06/12 SUPER IMPORTANTE), #18, #25 (151327 07:55 camion); 08/12 #2: quanto si guarda di lato dipende dalla distanza: sotto 5 m tutto il cono dell'immagine, 5-10 m 1,35 m, oltre 10 m solo il corridoio"),
     ("O1", "ostacolo fermo al CENTRO del corridoio (non in curva coerente), decel necessaria per fermarsi a 1 m >= 0,68; se e' un MURO solo se resta >= 1 s ed e' dentro lo spazio di frenata dolce", "frena_dolce", "R9, S2, #4"),
@@ -688,6 +709,41 @@ def decidi(st):
             fermo_a = SP["d"] - 0.5 if SP["d"] >= 1.0 else o["d"] - P["D_RES_PERSONA"]
             a = a_necessaria(v, fermo_a, tl)
             nome = f"{o.get('classe', 'persona')} {o['d']:.1f} m sulle strisce ({SP['d']:.1f} m)"
+            if V12D:                                                  # 10/12 mattina: X1 a tempo/distanza (vedi X1_ESCE)
+                t_arr = o["d"] / max(v, 0.3)
+                if gap_in > 0:                                        # di lato: conta solo se si muove verso il corridoio ed entra prima di noi
+                    fascia = P["C6_FASCIA_CONO"] if o["d"] < P["D_CONO"] else (P["C6_FASCIA"] if o["d"] <= P["D_SOLO_CORRIDOIO"] else 0.0)
+                    vv = v_in - 2 * sg_in
+                    if not (o["eta_s"] >= P["C6_ETA"] and vv >= P["C6_VX"] and gap_in <= fascia and gap_in / vv <= t_arr + P["C6_T_MARGINE"]):
+                        best = _proponi(best, "allerta", "X1", f"{nome}: di lato, tenuta d'occhio")
+                        continue
+                else:                                                 # dentro: il suo moto di lato e' misurato?
+                    vxp, vxs = o.get("vx_p", 0.0), o.get("vx_psig", 9.0)
+                    vv = abs(vxp) - 2 * vxs
+                    if o["eta_s"] >= P["C6_ETA"] and vv >= P["X1_VX"]:    # attraversa (come P1/C6: >= 0,6 s): lo lascia prima che arriviamo?
+                        manca = (P["HW"] + P["X1_ESCE"] - o["xr0"]) if vxp > 0 else (o["xr1"] + P["HW"] + P["X1_ESCE"])
+                        if manca / vv + P["C6_T_MARGINE"] <= t_arr:
+                            best = _proponi(best, "allerta", "X1", f"{nome}: esce a {'dx' if vxp > 0 else 'sx'} fra {manca / vv:.1f} s, "
+                                            f"arriviamo fra {t_arr:.1f} s: tenuta d'occhio")
+                            continue
+                    else:                                             # traccia GIOVANE, moto di lato non ancora misurato (105/106):
+                        ttc = fermo_a / max(v, 0.05)                  # come P1 per una persona nel corridoio: frena solo a 1,6 o TTC 1,5 s
+                        if a >= P["A_PERSONA"] or ttc <= P["TTC_PERSONA"]:
+                            best = _proponi(best, "frena_dolce", "X1", f"{nome}: vicina, fermi prima delle strisce (decel {min(a, P['A_PICCO']):.2f})",
+                                            min(max(a, P["A_INIZIO"]), P["A_PICCO"]), oid=o.get("id"))
+                        elif o["d"] <= P["D_SOLO_CORRIDOIO"] and SP["d"] / max(v, 0.3) <= P["C6_T_RALLENTA"]:
+                            best = _proponi(best, "rallenta", "X1", f"{nome}: appena vista, rallenta dolce", P["A_RALLENTA"])
+                        else:
+                            best = _proponi(best, "allerta", "X1", f"{nome}: appena vista (moto non ancora misurato), tenuta d'occhio")
+                        continue
+                if a >= P["A_INIZIO"]:
+                    best = _proponi(best, "frena_dolce", "X1", f"{nome}: precedenza, fermi prima delle strisce (decel {min(a, P['A_PICCO']):.2f})",
+                                    min(max(a, P["A_INIZIO"]), P["A_PICCO"]), oid=o.get("id"))
+                elif SP["d"] / max(v, 0.3) <= P["C6_T_RALLENTA"]:
+                    best = _proponi(best, "rallenta", "X1", f"{nome}: precedenza, rallenta", P["A_RALLENTA"])
+                else:
+                    best = _proponi(best, "allerta", "X1", f"{nome}: tenuta d'occhio")
+                continue
             if a >= P["A_INIZIO"]:
                 best = _proponi(best, "frena_dolce", "X1", f"{nome}: precedenza, fermi prima delle strisce", min(max(a, P["A_INIZIO"]), P["A_PICCO"]), oid=o.get("id"))
             elif SP["d"] / max(v, 0.3) <= P["C6_T_RALLENTA"]:
