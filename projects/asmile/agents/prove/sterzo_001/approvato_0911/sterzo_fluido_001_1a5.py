@@ -255,7 +255,7 @@ def main(argv=None):
     ab = AlfaBeta(p0, mt0, a.ab[0], a.ab[1]); last_mt = mt0
     hist = [(time.monotonic(), p0)]
     sp = p0 * DEG; v_ref = 0.0; acc = 0.0; i_int = 0.0; i_coul = I_COUL0; i_cmd = 0.0; i_mot = 0.0
-    k = 0; t0 = t_prev = time.monotonic(); reason = None; t_stallo = None; t_caldo = 0.0; q_fail = 0
+    k = 0; t0 = t_prev = time.monotonic(); reason = None; t_stallo = None; t_blocco = None; t_caldo = 0.0; q_fail = 0
     tgt_deg = tgt * DEG
     try: rip = json.load(open(RIP_FILE))
     except (OSError, ValueError): rip = {"+1": [0.0] * NB, "-1": [0.0] * NB}
@@ -356,6 +356,15 @@ def main(argv=None):
                 stuck = abs(v) < V_FERMO and abs(i_cmd) >= 0.95 * cap          # stallo solo AL TETTO di corrente
                 t_stallo = (t_stallo or tc) if stuck else None
                 # 03/12 (Daniele: "sotto i 60 A non stacchi mai"): niente stop di stallo sotto 60 A; restano temperatura e timeout
+                # 10/12 (Daniele: "stavi spingendo contro finecorsa che non arrivava e continuavi ad andare avanti. dovremmo risolvere via sw";
+                # forzaC1: manubrio fermo a 10380-10550 per 6 s col riferimento gia' al punto, spinta 5->16 A a ripetizione, poi dente saltato):
+                # BLOCCATO = riferimento arrivato (o fermo), manubrio fermo (< 2 gradi/s di manubrio) per 0,8 s, ancora > 1,5 gradi di manubrio
+                # dal punto e corrente > 8 A -> NON si insiste: corrente a zero e fine corsa ("bloccato: mollo"). Non e' uno stacco d'emergenza.
+                err_m = abs(tgt_deg - x) / 2.25
+                ferma = abs(v) < 2.0 * 2.25 and abs(v_ref) < 1.0 and err_m > 1.5 and abs(i_cmd) > 8.0
+                t_blocco = (t_blocco or tc) if ferma else None
+                if t_blocco and tc - t_blocco > 0.8:
+                    print(f"BLOCCATO a {p} ({err_m:.1f} gradi di manubrio dal punto, {i_mot:.1f} A): non insisto, mollo"); break
             else:
                 if tc - t0 > a.durata: print(f"tieni: fine durata {a.durata:.0f} s"); break
                 if abs(lag) > SGANCIO_H: reason = f"spostato di {lag:+.1f} deg (> {SGANCIO_H}): mollo"; break
