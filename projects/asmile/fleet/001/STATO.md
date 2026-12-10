@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-10 15:07 dopo: Asmile v1.2 in ombra (non comanda): regole v1.2e (stop a terra), visione s4m dal maestro M3 in uso (c1 come ritorno), sterzo epoca 1:5, catena completa
+# 001 — stato fotografato 2026-12-10 17:32 dopo: Asmile v1.2.1: freno comandato dalle regole v1.2 via limiter (si accende con /data/asmile_comanda_ok e senza /data/limiter_ombra), sterzo in ombra, zeri 8150/3397/12877
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si
