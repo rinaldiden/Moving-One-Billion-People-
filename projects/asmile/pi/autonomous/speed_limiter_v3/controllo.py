@@ -41,6 +41,7 @@ class Controllo:
         self.av_cfg = cfg.get("avoid_collision") if cfg.get("avoid_collision", {}).get("attiva") else None
         self.av_fd = FrenoDecel(self.av_cfg) if (self.av_cfg and FrenoDecel) else None
         self.av_t_vivo, self.av_comandava, self.av_prec = None, False, None
+        self.av_ult_req = None                    # ultima richiesta di frenata APPLICATA (per il buco di battito, 10/12)
         self.registro = registro                  # registro unico con timestamp (avoid_collision/registro.py) o None
         self.enc = Encoder(cfg["encoder"])
         self.imu = ImuLong(cfg["imu"], cfg["anti_impuntata"], cfg["fallback"]["imu_scala_vs_enc"])
@@ -300,20 +301,42 @@ class Controllo:
             out.update(av_seq=m.get("seq"), av_t_ms=m.get("t_ms"), av_t_mono=m.get("t_mono"), av_v_obiettivo=m.get("v_obiettivo"),
                        av_a_voluta=m.get("a_voluta"), av_regola=m.get("regola_v1"))
         req = None
+        tieni = False
+        muto_s = None if self.av_t_vivo is None else t - self.av_t_vivo
         if vivo:
             self.av_t_vivo, self.av_comandava = t, comanda
             out["av_d"] = c.avoid.get("d")
             if liv in ("frenata", "emergenza", "stretto"):
                 req = (c.avoid.get("v_obiettivo"), c.avoid.get("a_voluta"), liv, comanda)
-        elif (self.av_comandava and ok and self.av_t_vivo is not None and v is not None and v > A["visione_persa_v_max_ms"]
-              and t - self.av_t_vivo >= A["battito_max_s"] + A["visione_persa_dopo_s"]):
-            req = (A["visione_persa_v_max_ms"], A["visione_persa_decel_ms2"], "visione_persa", True)
-        if req is not None:
+            else:
+                self.av_ult_req = None                # Asmile vivo dice libero: si rilascia
+        elif not ok:
+            self.av_ult_req = None                    # interruttore tolto: niente tenuta, niente visione persa
+        elif self.av_comandava and muto_s is not None:
+            # 10/12 (asmile-sicurezza): Asmile lento/muto A META' FRENATA. Prima: dopo 0,5 s la richiesta scadeva e il freno
+            # RILASCIAVA, la visione persa entrava solo a 1,0 s. Ora: fino a battito_max_s + visione_persa_dopo_s l'angolo resta
+            # TENUTO (niente rilascio, niente salita); poi visione persa (sopra visione_persa_v_max) oppure, se stava gia'
+            # frenando e la bici e' sotto quella velocita', continua l'ultima richiesta fino a v_obiettivo (regola ferrea).
+            if muto_s < A["battito_max_s"] + A["visione_persa_dopo_s"]:
+                tieni = self.av_ult_req is not None
+            elif v is not None and v > A["visione_persa_v_max_ms"]:
+                req = (A["visione_persa_v_max_ms"], A["visione_persa_decel_ms2"], "visione_persa", True)
+            elif self.av_ult_req is not None:
+                u = self.av_ult_req
+                req = (u[0], u[1], "muto_continua_" + str(u[2]), True)
+        if tieni:
+            out.update(av_req="muto_tieni", av_fase="tiene_muto", av_target=self.rampa.angolo, av_applicato=True,
+                       _rate=(0.0, 0.0))
+        elif req is not None:
             out["av_req"] = req[2]
             r = self.av_fd.passo(v, dec, self.rampa.angolo, dt, req[0], req[1])
             out["av_fase"] = self.av_fd.fase
             if r is not None:
                 out.update(av_target=r[0], av_applicato=bool(req[3]), _rate=(r[1], r[2]))
+                if req[3] and vivo:
+                    self.av_ult_req = req
+            elif vivo or req[2] != "visione_persa":
+                self.av_ult_req = None                # arrivato (v <= v_obiettivo): fine frenata
         else:
             self.av_fd.passo(None, None, 0.0, dt, None, None)
         stato = (out["av_req"], out["av_applicato"], out["av_vivo"], out["av_comanda_ok"], out["av_fase"])

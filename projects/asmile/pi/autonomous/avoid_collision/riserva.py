@@ -35,7 +35,7 @@ def serve_riserva(cfg_avoid, ora=time.monotonic, file_ok=FILE_COMANDA_OK):
 
 
 def frena_di_riserva(cfg_avoid, m_per_count, crea_servo, rampa_servo, chiudi_servo, leggi_angolo, scrivi_angolo,
-                     lock_fn, registro=None, ora=time.monotonic, dormi=time.sleep):
+                     lock_fn, registro=None, ora=time.monotonic, dormi=time.sleep, file_ok=FILE_COMANDA_OK):
     """Frena finche' serve. Primitive servo/lock passate dal master (le sue, gia' provate). Ritorna True se ha frenato."""
     try:
         lock = lock_fn()
@@ -67,6 +67,11 @@ def frena_di_riserva(cfg_avoid, m_per_count, crea_servo, rampa_servo, chiudi_ser
             v_f += min(1.0, (t - t_prec) / 0.3) * (v - v_f)
             a_f += min(1.0, (t - t_prec) / 0.3) * ((v_f - v_prec) / (t - t_prec) - a_f)
             cum_prec, t_prec, n_v = cum, t, n_v + 1
+            # 10/12 (asmile-sicurezza): l'interruttore si rilegge anche DURANTE la riserva: tolto = si rilascia subito
+            if file_ok is not None and not os.path.exists(file_ok):
+                if registro:
+                    registro.scrivi("riserva_interrotta", motivo="interruttore %s tolto" % file_ok)
+                break
             vivo, comanda, liv = richiesta_valida(m, ora(), 2 * cfg_avoid["battito_max_s"])
             if vivo and comanda and liv in ("frenata", "emergenza", "stretto"):
                 v_ob, a_vol = m.get("v_obiettivo"), m.get("a_voluta")
