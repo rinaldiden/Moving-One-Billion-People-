@@ -82,11 +82,13 @@ def blocco_palla(nome, vert, crit, lente, gate=""):
    da una versione peggiore. Se un pezzo è migliorato in modo robusto (due semi o rigioco) e non peggiora la
    sicurezza, resta dentro: in `{P}/training/virtuale/V1_2_CANDIDATI.md` come TENUTO, e si corregge solo il pezzo
    che non va. Mai buttare un miglioramento per inseguire il cancello intero.
-6. **SCOMPARTI (Daniele 10/12, «deve sempre essere così»):** Asmile è fatto di blocchi separati (agents/piani/autopilot_A_B.md):
-   1 percorso A→B · 2 dove sono · 3 cosa vedo (segmentazione + distanza stereo) · 4 cosa succederà (oggetti, tracce)
-   · 5 cosa faccio (corridoio + regole) · 6 attuatori (freno, sterzo) · guardiano ESP32. Ogni lavoro si giudica SOLO sulle
-   misure del suo blocco. Se un blocco migliora e a valle cambia qualcosa, la lista va al blocco a valle, non è un no al blocco
-   che è migliorato."""
+6. **SCOMPARTI (Daniele 10/12, «deve sempre essere così»):** il modello Asmile è diviso nei blocchi fissati il 06/12
+   (`{P}/agents/piani/asmile_blocchi_allenabili_20261206.html`). Allenabili: 0 base DDRNet23-slim · 1 testa segmentazione
+   · 2 testa distanza da una camera · 3 testa corridoio nel tempo · 4 testa frenata · 5 testa perché · 6 classificatore tipo
+   di cartello (rete a parte). Tarati o scritti, non allenati: distanza stereo (calibrazione per unità), oggetti + tracce +
+   filtri, linea "stile Tesla", regole di Daniele. Ogni blocco si allena e si giudica SOLO sul suo test; se si riallena la
+   base (0) si riallenano le teste 1-5 che la leggono. Se a valle (oggetti, regole) cambia qualcosa, la lista va a chi
+   cura quel blocco: non è un no al blocco che è migliorato."""
 
 
 def blocco_critico(nome, vert, produttori):
@@ -327,8 +329,8 @@ PRODUTTORI = [
          base="PERIMETRO (Daniele 09/12): solo la VISIONE (segmentazione + distanza/depth), il pezzo che pesa di piu' sull'inferenza; "
               "strada esplicita: visione FUSA con depth (una rete multi-task, backbone condiviso). Azionamenti, regole, soglie, freno, sterzo: NON si toccano. "
               "SCOMPARTI (Daniele 10/12: «abbiamo diviso asmile in scomparti proprio per evitare questo. visione + segm + depth non intaccano guida»): "
-              "l'allenamento della visione si FERMA ai blocchi di visione e si giudica SOLO lì (segmentazione per classe, stop a terra, persone, strisce, "
-              "riflessi, falsi allarmi di segmentazione nel corridoio, distanza, ms). Il rigioco della guida è solo INFORMATIVO: se una visione piu' giusta "
+              "l'allenamento della visione si FERMA ai suoi blocchi (06/12: 0 base, 1 segmentazione, 2 distanza, 6 tipo di cartello; se cambi la base riallena anche 3-5) "
+              "e si giudica SOLO sul loro test (segmentazione per classe, stop a terra, persone, strisce, riflessi, falsi allarmi di segmentazione nel corridoio, distanza, ms). Il rigioco della guida è solo INFORMATIVO: se una visione piu' giusta "
               "fa cambiare una frenata (es. muretto ora visto come muro e non camion), la lista va allo scomparto REGOLE (agente delle regole), non è un no alla visione. "
               "STRADA (Daniele 09/12): prima il MAESTRO grande sul Mac deve fare MEGLIO di Asmile in uso (deve per forza migliorare, misurato), poi il maestro insegna a un Asmile PICCOLO e VELOCE che va sul Pi. "
               "Asmile in uso (round4 c1 ddrnet23slim 512x288, int8) e i suoi numeri: bordi BF3 0,457 contro SAM 3 0,998; persona 0,25; linea di stop 0,32; ms Mac 12,6.",

@@ -57,11 +57,13 @@ leakage silenzioso.
    da una versione peggiore. Se un pezzo è migliorato in modo robusto (due semi o rigioco) e non peggiora la
    sicurezza, resta dentro: in `projects/asmile/training/virtuale/V1_2_CANDIDATI.md` come TENUTO, e si corregge solo il pezzo
    che non va. Mai buttare un miglioramento per inseguire il cancello intero.
-6. **SCOMPARTI (Daniele 10/12, «deve sempre essere così»):** Asmile è fatto di blocchi separati (agents/piani/autopilot_A_B.md):
-   1 percorso A→B · 2 dove sono · 3 cosa vedo (segmentazione + distanza stereo) · 4 cosa succederà (oggetti, tracce)
-   · 5 cosa faccio (corridoio + regole) · 6 attuatori (freno, sterzo) · guardiano ESP32. Ogni lavoro si giudica SOLO sulle
-   misure del suo blocco. Se un blocco migliora e a valle cambia qualcosa, la lista va al blocco a valle, non è un no al blocco
-   che è migliorato.
+6. **SCOMPARTI (Daniele 10/12, «deve sempre essere così»):** il modello Asmile è diviso nei blocchi fissati il 06/12
+   (`projects/asmile/agents/piani/asmile_blocchi_allenabili_20261206.html`). Allenabili: 0 base DDRNet23-slim · 1 testa segmentazione
+   · 2 testa distanza da una camera · 3 testa corridoio nel tempo · 4 testa frenata · 5 testa perché · 6 classificatore tipo
+   di cartello (rete a parte). Tarati o scritti, non allenati: distanza stereo (calibrazione per unità), oggetti + tracce +
+   filtri, linea "stile Tesla", regole di Daniele. Ogni blocco si allena e si giudica SOLO sul suo test; se si riallena la
+   base (0) si riallenano le teste 1-5 che la leggono. Se a valle (oggetti, regole) cambia qualcosa, la lista va a chi
+   cura quel blocco: non è un no al blocco che è migliorato.
 
 Orchestra tutto `asmile-capo` (lavagna: `projects/asmile/.collegio/001_LAVAGNA.md`).
 <!-- palla:end -->
