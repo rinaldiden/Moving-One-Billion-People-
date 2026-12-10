@@ -46,6 +46,11 @@ A Daniele (decide lui la spesa).
    da una versione peggiore. Se un pezzo è migliorato in modo robusto (due semi o rigioco) e non peggiora la
    sicurezza, resta dentro: in `projects/asmile/training/virtuale/V1_2_CANDIDATI.md` come TENUTO, e si corregge solo il pezzo
    che non va. Mai buttare un miglioramento per inseguire il cancello intero.
+6. **SCOMPARTI (Daniele 10/12, «deve sempre essere così»):** Asmile è fatto di blocchi separati (agents/piani/autopilot_A_B.md):
+   1 percorso A→B · 2 dove sono · 3 cosa vedo (segmentazione + distanza stereo) · 4 cosa succederà (oggetti, tracce)
+   · 5 cosa faccio (corridoio + regole) · 6 attuatori (freno, sterzo) · guardiano ESP32. Ogni lavoro si giudica SOLO sulle
+   misure del suo blocco. Se un blocco migliora e a valle cambia qualcosa, la lista va al blocco a valle, non è un no al blocco
+   che è migliorato.
 
 ## Linee rosse (uguali per tutti, mai negoziabili)
 - Mai riavviare o spegnere un Pi; mai avviare `safe_shutdown` a mano. L'alimentazione la tocca solo Daniele.
