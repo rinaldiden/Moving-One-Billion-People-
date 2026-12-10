@@ -235,7 +235,7 @@
      "video": "09:59.9",
      "v0_kmh": 3.8,
      "causa": "veicolo",
-     "dopo": "NO",
+     "dopo": "SI",
      "dopo_regola": "stop_linea [L1] STOP a 0.8 m: decel 1.21 + sterzo sx 0.36 m (B2)"
     }
    ],

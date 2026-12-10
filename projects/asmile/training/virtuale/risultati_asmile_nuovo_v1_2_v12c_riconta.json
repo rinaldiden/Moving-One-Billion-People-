@@ -220,7 +220,7 @@
      "video": "09:59.9",
      "v0_kmh": 3.8,
      "causa": "veicolo",
-     "dopo": "NO",
+     "dopo": "SI",
      "dopo_regola": "frena_dolce [B3] edifici 1.9 m davanti in curva, niente passaggio: frena fino"
     }
    ],

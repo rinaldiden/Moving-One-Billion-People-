@@ -34,7 +34,7 @@ def riconta(tag):
             tt = x["t_ms"] / 1000
             w = [q for q in ser if tt - RG.ANTICIPO_S <= q[0] <= tt + RG.TOLL_S and q[2] in AN.FRENA]
             fren.append(dict(video=f"{int(x['t_video_s'] // 60):02d}:{x['t_video_s'] % 60:04.1f}", v0_kmh=round(x["v0_kmh"], 1),
-                             causa=x["causa"], dopo="SI" if pr[x["t_ms"]] else "NO",
+                             causa=x["causa"], dopo="SI" if w else "NO",   # come asmile_nuovo (il numero "prese" resta quello di V5.misura)
                              dopo_regola=(f"{w[0][2]} [{w[0][3]}] {w[0][4][:60]}" if w else "")))
         rpf = {k: sum(1 for e in inp if e["motivo"].startswith(k + " ")) for k in [t[0] for t in RA.TABELLA]}
         ris["sessioni"][s] = dict(dopo=m, frenate_daniele=fren, in_piu_dopo=inp, regole_per_frenata={k: v for k, v in rpf.items() if v})
