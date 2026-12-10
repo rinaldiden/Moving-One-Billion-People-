@@ -203,18 +203,18 @@
      "strisce": 0,
      "senza_incrocio": 12,
      "mai_vista_lontano": 0,
-     "linea_terra_forma": 14,
+     "linea_terra_forma": 11,
+     "linea_terra_ok": 19,
      "linea_terra_non_trasversale": 1,
-     "linea_terra_ok": 16,
      "linea_terra_distanza": 2
     },
     "classe_cambi_misurati": 837,
     "classe_cambi_tenuti": 159
    },
    "regole_us": {
-    "mediana": 13.2,
-    "p99": 46.0,
-    "max": 73.5
+    "mediana": 14.0,
+    "p99": 46.1,
+    "max": 67.4
    },
    "regole_per_frenata": {
     "B3": 3,
@@ -815,7 +815,8 @@
      "senza_incrocio": 11,
      "mai_vista_lontano": 21,
      "cartello_senza_incrocio": 7,
-     "linea_terra_forma": 8,
+     "linea_terra_forma": 7,
+     "linea_terra_ok": 1,
      "linea_terra_fuori_corridoio": 3,
      "linea_terra_non_trasversale": 1
     },
@@ -823,9 +824,9 @@
     "classe_cambi_tenuti": 253
    },
    "regole_us": {
-    "mediana": 11.4,
-    "p99": 53.5,
-    "max": 80.1
+    "mediana": 12.5,
+    "p99": 55.3,
+    "max": 73.8
    },
    "regole_per_frenata": {
     "B3": 3,
@@ -1110,19 +1111,19 @@
      "strisce": 8,
      "senza_incrocio": 2,
      "mai_vista_lontano": 0,
-     "linea_terra_forma": 51,
+     "linea_terra_ok": 17,
+     "linea_terra_forma": 44,
      "cartello_senza_incrocio": 7,
      "linea_terra_distanza": 1,
-     "linea_terra_ok": 10,
      "linea_terra_fuori_corridoio": 8
     },
     "classe_cambi_misurati": 1485,
     "classe_cambi_tenuti": 289
    },
    "regole_us": {
-    "mediana": 14.6,
-    "p99": 49.4,
-    "max": 70.0
+    "mediana": 16.7,
+    "p99": 52.0,
+    "max": 83.2
    },
    "regole_per_frenata": {
     "B3": 1,
@@ -1468,18 +1469,18 @@
      "strisce": 18,
      "senza_incrocio": 10,
      "mai_vista_lontano": 2,
-     "linea_terra_forma": 28,
-     "cartello_senza_incrocio": 13,
-     "linea_terra_fuori_corridoio": 1,
-     "linea_terra_ok": 1
+     "linea_terra_forma": 19,
+     "cartello_senza_incrocio": 11,
+     "linea_terra_ok": 10,
+     "linea_terra_fuori_corridoio": 1
     },
     "classe_cambi_misurati": 1451,
     "classe_cambi_tenuti": 289
    },
    "regole_us": {
-    "mediana": 12.4,
-    "p99": 54.2,
-    "max": 65.8
+    "mediana": 12.8,
+    "p99": 54.6,
+    "max": 314.8
    },
    "regole_per_frenata": {
     "B3": 1,
@@ -1795,9 +1796,9 @@
     "classe_cambi_tenuti": 285
    },
    "regole_us": {
-    "mediana": 18.8,
-    "p99": 111.1,
-    "max": 165.0
+    "mediana": 18.9,
+    "p99": 127.7,
+    "max": 228.7
    },
    "regole_per_frenata": {
     "B3": 2,
@@ -1835,5 +1836,5 @@
    "in_piu_al_minuto": 2.7
   }
  },
- "minuti_mac": 1.22
+ "minuti_mac": 1.3
 }

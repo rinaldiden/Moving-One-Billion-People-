@@ -272,6 +272,38 @@ era vicina alla frenata 102 che ora non si conta piu'.
 3. 104 (173452 01:23.4): incrocio con stop e auto in movimento: la c1 non vede l'incrocio ne' lo stop; un pezzo d'auto parcheggiata e'
    letto 'persona'.
 
+### 10/12 mattina (2) — STOP a terra: la scritta STOP + la riga (v1.2e)
+
+Daniele: «deve riconoscere lo stop a terra! c'e' scritto e linea perpendicolare» (caso 101). bordo-snello: con s4m_s0 la linea si vede
+0,7 s prima di Daniele ma L1 parte 1,5 s DOPO. Perche' (fotogramma per fotogramma, 171330 07:57.9 e 151327 07:21.4):
+1. la classe 'linea di stop a terra' dipinge la SCRITTA "STOP" a LETTERE separate (ognuna 0,2-0,8 m di lato, 0,3-1,6 m lungo la via):
+   linea_stop_terra guardava ogni macchia da sola e le scartava tutte per la forma ("forma", 0,6-0,8 x 1,1-1,6 m);
+2. la riga di arresto vera la rete la dipinge 'freccia a terra'/segnaletica: oltre ~8 m e' sottile (< 200 px a 144x256) e
+   riga_trasversale la scarta; la prende solo a 7 m (+1,1 s), poi la conferma 3 su 5 aggiunge 0,4 s -> L1 a +1,5 s, 5,6 m;
+3. la riga oltre la scritta sta 4-5 m piu' in la' e spesso a SINISTRA del corridoio (il corridoio oltre la linea gira).
+NON era la conferma 3/5 da sola, ne' D_LINEA_LONTANO, ne' la decel 0,68: la linea non entrava proprio nelle candidate.
+Correzione (asmile_nuovo.scritta_stop, regole_asmile SC_*; ASMILE_REGOLE default v12e, v12d = senza, serie identiche): le lettere alla
+stessa distanza prese INSIEME (larghe >= 1 m, profonde <= 2,5 m, dentro il corridoio, stereo d'accordo col piano) E la riga di
+arresto oltre la scritta (da +0,5 a +6 m dal bordo lontano, da 2,5 m a sinistra a 0,5 m a destra della scritta nel riferimento della
+camera, >= 0,8 m di larghezza). Distanza = la riga. La scritta senza riga NON vale (provata: un falso stop in 155957 28:53.7, pezzi
+rossi sotto un furgone nel vicolo). Poi le conferme di sempre (3 su 5 ferma nel mondo, vista a >= 3,5 m, niente strisce pedonali).
+
+Stop dei 7 giri (misura_stop_l1.py; 21 frenate 'stop' di Daniele, 8 con una linea; + = L1 prima di Daniele):
+
+| stop | c1 v12d | c1 v12e | s4m_s0 v12d | s4m_s0 v12e |
+|---|---|---|---|---|
+| 114254 05:05.7 | +0,5 s | +0,5 s | +0,5 s | +0,5 s |
+| 171330 07:57.9 (101) | -1,5 s | -1,5 s | -1,5 s | **+0,1 s** (decel 0,84 a 10,4 m, come Daniele) |
+| 173452 01:28.6 | +0,2 s | +0,2 s | +0,2 s | +0,2 s |
+| 151327 07:21.4 | nessuna | nessuna | nessuna | **+1,0 s** (decel 0,73 a 7,0 m) |
+| L1 falsi (lontani dagli stop) | 2 | 2 | 2 | 2 (gli stessi) |
+
+Rigioco completo (58 frenate): c1 v12e 31/75/6 = v12d (tieni il buono); cambia solo che a 114254 05:05.7 e 173452 01:28.6 Asmile
+frena fino alla linea (prima mollava a 0,7 m). s4m_s0: v12d 28/84/7 -> v12e 29/84/7 (presa la 101). 07/12: c1 4/11/0 e 4/13/0,
+s4m 4/11/1 e 4/12/0, uguali. Correzioni 114254 21/22, test_persona_strisce A si' B si', banco ombra 0 errori.
+Con c1 la scritta a 101 si vede poco (1 516 px, 0,1 s prima) e a 151327 solo 2 fotogrammi: serve la visione nuova (s4m) per
+vederla in tempo. Resta per il maestro: la riga di arresto dipinta 'freccia a terra' (andrebbe 'linea di stop a terra').
+
 ## Proposte annotate, NON attive
 
 - "Nel cassetto" (Daniele 08/12): preferire le frenate a ruote dritte (niente camere laterali/posteriori). Decide Daniele dopo la

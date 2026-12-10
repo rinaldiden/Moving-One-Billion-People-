@@ -187,14 +187,27 @@ P = dict(
     #    che entra (sopra): PRECEDENZA come nella v1.2 del 10/12 notte (tieni il buono, #6 165941 02:43.3): frena_dolce quando la decel
     #    per fermarsi 0,5 m prima delle strisce arriva a 0,68, rallenta se ci arriviamo entro 6 s, se no allerta
     X1_ESCE=0.30,
+    # 10/12 (v12e, Daniele: «deve riconoscere lo stop a terra! c'e' scritto e linea perpendicolare», caso 101 171330 07:57.9): la
+    # SCRITTA "STOP" a terra la segmentazione la dipinge 'linea di stop a terra' a LETTERE SEPARATE (ognuna stretta di lato 0,2-0,8 m e
+    # lunga 0,3-1,6 m lungo la via): linea_stop_terra le guardava una per una e le scartava tutte per la forma ("forma"), e la riga di
+    # arresto vera (dipinta 'freccia a terra' / segnaletica) oltre 8 m e' troppo sottile per riga_trasversale (>= 200 px) -> L1 partiva
+    # 1,5 s DOPO Daniele (a 5,6 m). SCRITTA: le macchie della classe alla stessa distanza (+-SC_DZ dalla mediana) prese INSIEME, larghe
+    # di lato >= SC_LARGO, profonde <= SC_PROF (le strisce pedonali sono bande lunghe 2,5-4 m), dentro il corridoio come la linea,
+    # distanza stereo d'accordo col piano. La RIGA di arresto si cerca OLTRE la scritta (da +SC_RIGA_MIN a +SC_RIGA_MAX m dal suo bordo
+    # lontano): righe del piano con segni a terra (linee/freccia/stop) davanti alla scritta (da SC_RIGA_SX m a sinistra a 0,5 m a destra
+    # di lei, nel riferimento della camera: oltre la linea il corridoio puo' girare) per >= SC_RIGA_LARGO m. Distanza della linea = la
+    # riga. La scritta SENZA riga non vale (155957 28:47: pezzi rossi sotto un furgone nel vicolo). Poi le conferme di sempre (ferma
+    # nel mondo 3 su 5, vista una volta a >= 3,5 m, niente strisce pedonali).
+    SC_DZ=2.0, SC_LARGO=1.0, SC_PROF=2.5, SC_PX_MIN=60, SC_RIGA_MIN=0.5, SC_RIGA_MAX=6.0, SC_RIGA_LARGO=0.8, SC_RIGA_SX=2.5,
 )
 # 09/12: ASMILE_REGOLE=v11c -> regole come la v1.1c (senza linea a terra trasversale e senza forma del veicolo), per il confronto prima/dopo
 # 10/12: ASMILE_REGOLE=v11e -> la v1.2 com'era fissata il 09/12 sera (senza macchia mista e senza X1 ristretta); default v12c = v1.2 corretta
 # 10/12 mattina: ASMILE_REGOLE=v12c -> la v1.2 corretta del 10/12 notte (32/74/6); default v12d = X1 a tempo/distanza (casi 105, 106)
-REGOLE = os.environ.get("ASMILE_REGOLE", "v12d")
+REGOLE = os.environ.get("ASMILE_REGOLE", "v12e")
 V11E = REGOLE != "v11c"
 V12C = REGOLE not in ("v11c", "v11e")
 V12D = REGOLE not in ("v11c", "v11e", "v12c")
+V12E = REGOLE not in ("v11c", "v11e", "v12c", "v12d")       # 10/12: scritta STOP + riga di arresto (SC_*); v12d = senza
 
 GRAVITA = {"niente": 0, "allerta": 1, "sterzo_correzione": 2, "rallenta": 3, "frena_dolce": 4, "stop_linea": 5, "emergenza": 6}
 
