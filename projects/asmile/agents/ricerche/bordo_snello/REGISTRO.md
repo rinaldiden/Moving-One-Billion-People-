@@ -411,6 +411,29 @@ piu'). Verdetto: NON passa per la v1.2 di domani. Riga 6 di V1_2_CANDIDATI -> IN
 nhwc_rs da accendere solo dopo banco_pi sul Pi). La vista migliore arriva dopo: piu' fotogrammi del maestro (i giri 02/12 da TeraBox,
 i logger) e la rete piccola.
 
+## 10/12 notte — P20. TeraBox 02/12 + visione fusa A2 (con il suo controllo)
+Pacco asmile-001_20261202_p00 (3 359 301 571 byte) completo dopo una ripresa (7 pezzi falliti per timeout di TeraBox, ripresi);
+`gzip -t` OK. Lo sha256 del pacco NON coincide con quello del manifest, ma ho controllato file per file: i 36 file estratti dei giri
+113802, 115849, 144304, 154213 hanno tutti lo sha256 del manifest -> contenuto identico. Video messi in asmile-001/ (senza
+sovrascrivere niente), archivio tenuto, niente cancellato su TeraBox. Disco: 18 GB liberi.
+Coppie (`coppie_pseudo.py`, per orario di scatto, ritaglio ritrovato sull'hr): 144304 1 149/1 149 e 154213 41/41 (scarto 0,15);
+113802 e 115849 NO (scarto 6,9-8,7: il ritaglio del dataset non si ritrova con la calib di oggi, da guardare) -> 1 198 coppie.
+A2 (`fusa_A2.py`): c1 INTERA + disparita' della stereo di bordo congelata (conv che parte da zero: all'inizio identica a c1, 0,0
+di differenza), 4 000 passi su 1 198 coppie con le etichette di M3 + kd da c1. CONTROLLO: stessa ricetta con la disparita' a zero.
+Test vero (215 fotogrammi con la coppia, etichette SAM 3 corrette), IoU per macro:
+| | c1 | A2 (con distanza) | controllo (senza distanza) |
+|---|---|---|---|
+| media 12 macro | 0,370 | 0,376 | 0,373 |
+| persona | 0,476 | 0,566 | 0,550 |
+| veicolo | 0,741 | 0,803 | 0,804 |
+| linea di stop | 0,380 | 0,401 | 0,388 |
+| bici | 0,044 | 0,179 | 0,179 |
+| strisce / linee / vetro / marciapiede | 0,153 / 0,540 / 0,369 / 0,142 | 0,060 / 0,487 / 0,287 / 0,104 | 0,062 / 0,486 / 0,280 / 0,103 |
+In parole semplici: dare alla segmentazione anche la distanza aggiunge quasi niente (media +0,003, persona +0,016 con UN seme, dentro
+il rumore); quello che sale (persone, veicoli, bici) sale uguale anche SENZA distanza: e' l'effetto delle etichette del maestro,
+come in P19. Scendono strisce, linee e vetro. Verdetto: A2 SCARTATA (la distanza non migliora la segmentazione in modo misurabile;
+ms quasi uguali ma nessun guadagno). La visione fusa si chiude qui per ora (A1: persona peggio; A2: niente in piu').
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
@@ -433,4 +456,5 @@ ncnn su Pi 5 (openbenchmarking 2404281-NE-TESTNCNNC38).
 - `coppie_fusa.py`, `coppie_test_vero.py`, `fusa_A.py` — coppie stereo dai grezzi (solo nella mia cartella), fase A della fusa.
 - `maestro_grande.py` — maestro DINOv2 ViT-B congelato + testa, prova contro c1 su test fisso e vero (--sovra: classi rare).
 - `etichette_allineate.py` — etichette SAM 3 1152 allineate alle correzioni di Daniele; `rigioca_maestro.py` — maestro nel rigioco.
-- `etichetta_maestro.py`, `studente_da_maestro.sh` — il maestro etichetta i fotogrammi senza SAM 3; c1 rifinita su quelli.
+- `etichetta_maestro.py`, `studente_da_maestro.sh`, `verifica_studente.sh` — il maestro etichetta; c1 rifinita; export+rigioco.
+- `coppie_pseudo.py`, `fusa_A2.py` — coppie dei giri 02/12 e prova A2 della visione fusa (col controllo senza distanza).
