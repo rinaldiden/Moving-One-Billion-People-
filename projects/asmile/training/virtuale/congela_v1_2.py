@@ -117,7 +117,7 @@ def main():
         nome="Asmile", versione="1.2", data=datetime.date.today().isoformat(), commit_codice=commit, deriva_da="training/virtuale/asmile_v1_1.json (1.1)",
         cosa="Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del "
              "veicolo VF) + v1.2c del 10/12 (macchia mista persona/veicolo frena anche come veicolo, X1 ristretta, emergenza solo su oggetto "
-             "tenuto anche al fotogramma prima) + v1.2d del 10/12 mattina (X1 a tempo/distanza dopo le risposte di Daniele ai casi 101-106) + v1.2e (STOP a terra: scritta "STOP" a lettere separate presa insieme + riga di arresto oltre la scritta) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della "
+             "tenuto anche al fotogramma prima) + v1.2d del 10/12 mattina (X1 a tempo/distanza dopo le risposte di Daniele ai casi 101-106) + v1.2e (STOP a terra: scritta STOP a lettere separate presa insieme + riga di arresto oltre la scritta) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della "
              "visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
         stato="FISSATA sul Mac, da firmare da Daniele. Non installata. Non caricata su Hugging Face.",
         cambiato_dalla_v1_1=[
