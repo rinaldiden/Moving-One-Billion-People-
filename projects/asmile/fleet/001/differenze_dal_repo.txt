@@ -10,12 +10,8 @@
 ≠ ./pi/autonomous/policy/stati.py
 ≠ ./pi/autonomous/seg_ombra/servizio.py
 ≠ ./pi/autonomous/shadow_mode.py
-≠ ./pi/autonomous/speed_limiter_v3/controllo.py
-≠ ./pi/autonomous/speed_limiter_v3/fonti.py
-≠ ./pi/autonomous/speed_limiter_v3/hw.py
 ≠ ./pi/autonomous/speed_limiter_v3/test_rilascio_v3.py
 ≠ ./pi/autonomous/speed_limiter_v3/test_speed_limiter_v3.py
-≠ ./pi/autonomous/speed_limiter_v3/validazione.py
 ≠ ./pi/braking/servofreno_server.py
 solo-Pi ./pi/braking/speed_limiter.py
 ≠ ./pi/camera/calibrate_camera.py
