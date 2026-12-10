@@ -434,6 +434,94 @@ il rumore); quello che sale (persone, veicoli, bici) sale uguale anche SENZA dis
 come in P19. Scendono strisce, linee e vetro. Verdetto: A2 SCARTATA (la distanza non migliora la segmentazione in modo misurabile;
 ms quasi uguali ma nessun guadagno). La visione fusa si chiude qui per ora (A1: persona peggio; A2: niente in piu').
 
+## 10/12 mattina — P21. Trasferimento VERO dal maestro M3 allo studente (Daniele: "riporta tutto al maestro, tieni i ms del Pi")
+Punto fermo: M3 (fisso 0,539 contro 0,462 di c1; test vero persona 0,79 contro 0,59; linea di stop 0,50 contro 0,40). s3/s3b
+(c1 rifinita sulle etichette DURE di M3, 3 687 fotogrammi) ha portato solo persona e veicolo. Ora:
+- STESSA RETE di Asmile in uso (ddrnet23slim r4 512x288, da c1), export esporta.py int8 + coda nhwc_rs: stesso grafo, stessi ms.
+- PIU' FOTOGRAMMI del maestro (`estrai_fotogrammi.py`): per ogni fotogramma del dataset di una sessione ammessa, quelli a 1/3 e
+  2/3 dell'intervallo (stesso ritaglio del manifest). AUTOVERIFICA della calib (rifaccio 3 fotogrammi gia' nel dataset con ogni
+  calib candidata): 25/11 e 113802/115849 = calib_asmile-001.CANDIDATO_v2_B30 (diff 0,16-0,55 su 255), 144304/154213 =
+  calib_asmile-001.json (0,33-0,40), logger02 = CANDIDATO_v8 (0,15-0,59). Spiega perche' in P20 113802/115849 "non si
+  ritrovavano": il dataset li aveva fatti con B30, non con la calib di oggi. 145249 (01/12, sensori persi, niente manifest): non
+  usato in questo giro.
+- ETICHETTE MORBIDE di M3 (`morbide_maestro.py`): 4 classi piu' probabili + logit fp16 a 256x144 su TUTTI i fotogrammi di
+  allenamento (5 012 train con SAM 3, 3 687 extra di M3, ~12 000 nuovi). Studente (`studente_morbido.py`, copia di bordi_train):
+  ricetta f1 di s3 (SAM 3 + loss a 1152 + C1_SOVRA + pesi di c1) + KL(M3_T || studente_T)*T^2 su tutti i pixel validi
+  (T = 2, peso 1), al posto della kd da c1; etichette dure di M3 sui fotogrammi senza SAM 3 come s3. Correzioni di Daniele
+  (extra0812) NON usate: hanno fotogrammi di 165941/171444 (giri del rigioco).
+- FUGA DI DATI (`fuga.py`, bloccante dentro lo studente): per nome (le 7 ore del rigioco anche con suffissi, prova/val/escluse,
+  test vero) e per indice (nessun fotogramma a meno di 30 = 2 s da un fotogramma del test fisso/vero). Provato che funziona:
+  su extra0812 si ferma ("165941, 171444"); su train + extra M3: PULITO, 8 699 fotogrammi, 63 sessioni.
+CANCELLO SCRITTO PRIMA (contro c1, due semi, rumore +-0,01):
+  1) test fisso: media 12 macro, persona, linea di stop: guadagno > +0,01 in TUTTI e due i semi;
+  2) test vero: media e persona > +0,01 in tutti e due i semi (linea di stop del vero solo riportata: 1 linea, troppo poca);
+  3) falsi allarmi nel corridoio non peggio di c1 (<= 0,181) in tutti e due i semi;
+  4) test A (persona/bici 12-16 m) e test B (fari non persona): si';
+  5) int8 finale: il guadagno di 1) resta (cancello rifatto sull'int8 nhwc_rs, non solo sul fp32);
+  6) rigioco 7 giri con le regole di oggi: prese >= 40, emergenze <= 6, frenate perse solo se c1 le prendeva per motivo
+     sbagliato (elencate una per una);
+  7) ms: stesso grafo/operatori di c1 nhwc_rs (controllo dei nodi ONNX); sul Pi NON VERIFICATO finche' banco_pi.sh non gira.
+Se passa: riga di V1_2_CANDIDATI come candidato v1.2.1 (dopo la prima strada della v1.2 di oggi, che resta c1 nhwc_rs).
+Aggiunte del 10/12 06:15 (dal capo, prima di allenare):
+- TIENI IL BUONO (Daniele): il seme S parte da s3b_sS (non da c1). Se un pezzo migliora in modo robusto e la sicurezza non peggiora
+  (prese >= 40, emergenze <= 6, nessuna frenata vera persa senza motivo, stessi ms) il modello e' TENUTO come candidato v1.2.1 anche
+  se media o linea di stop non salgono in tutti e due i semi; si sceglie il seme migliore sul rigioco.
+- casi di Daniele 101 e 105 (171330, giro del rigioco: solo prova) in `test_casi_daniele.py`:
+  C (101, 07:57.9, stop a terra con scritta): pixel 'linea di stop' e prima L1 rispetto alla frenata di Daniele (prima = meglio);
+  D (105, 07:21.4, notte, riflessi presi per strisce): pixel 'strisce' medi e decisioni X1 in 4 s (meno = meglio, mai peggio di c1).
+  Base gia' misurata: c1 linea max 1 516 px, L1 1,5 s DOPO Daniele (a 5,5 m), strisce 293 px, X1 8 volte;
+  s3b0 4 553 px, L1 1,7 s dopo, strisce 33, X1 0; s3b1 3 980 px, nessuna L1, strisce 6, X1 0.
+Aggiunte del 10/12 07:25 (Daniele di nuovo: «deve riconoscere gli stop a terra» = REQUISITO DURO della v1.2.1):
+- train: `--peso-stop 20` (peso in piu' ai fotogrammi con >= 50 px di linea di stop, SAM 3 o M3). Sono POCHI: 141 su 5 012 del
+  train SAM 3 (7 sessioni, 92 da 090751), 50 su 3 687 extra M3, ~120 sui ~15 000 nuovi (02/12 soprattutto 144304): ~310 su 23 700
+  (1,3%). Quota campionata scritta nel log dell'allenamento. Scritta STOP a terra: nessuna classe propria (sta in 'linea di stop'
+  quando SAM 3/M3 la includono).
+- misura dedicata (`stop_eventi.py`, solo visione, giri del rigioco mai allenati): per ogni frenata 'stop' di Daniele (21 eventi),
+  linea vista >= 300 px con distanza stereo <= 10 m nella finestra 8 s prima -> richiamo; eventi con linea = unione delle varianti +
+  i 2 certi (101 171330 07:57.9; 165941 01:15.6). Base: c1 4/7, s3b0 6/7, s3b1 6/7 (165941 01:15.6 nessuno la vede).
+  Il caso 173452 01:23.4 (104) e' 'persona_bici' nel registro, non 'stop': si guarda nel test A.
+- regola di bordo L1 ESISTE e usa la classe 'linea di stop' (regole_asmile.py: linea_stop_terra, trasversale, nel corridoio, <= 15 m,
+  3 su 5 fotogrammi); regole invariate da d000b1b6 (git diff vuoto). A 101 con c1 L1 scatta 1,5 s DOPO Daniele (a 5,5 m).
+- CANCELLO stop (duro): IoU linea di stop fisso e vero non peggio di c1 (meglio > +0,01 in almeno un seme scelto); richiamo stop
+  entro 10 m >= 6/7 (come s3b) e mai sotto c1; 101 vista; logger02 09/12 (officina): controllato, NESSUN fotogramma nel train.
+
+## 10/12 mattina — P21 RISULTATI. s4m (KD morbida da M3, 23 691 fotogrammi, stop x60, da s3b): VEDE MEGLIO, GUIDA PEGGIO -> NON passa
+Dati: 23 691 fotogrammi (5 012 SAM 3 + 3 687 extra M3 + 14 992 nuovi a 1/3-2/3 fra quelli del dataset), etichette morbide M3 su
+tutti (73 KB l'uno, 23 min + 69 min MPS), fuga PULITA per nome e per indice (logger02 09/12 officina: nessun fotogramma). 16 000
+passi, 55 min a seme. Seme 1 fatto prima del messaggio di Daniele "niente secondo seme": riportato, non e' il candidato.
+| | c1 in uso | s4m_s0 | s4m_s1 |
+|---|---|---|---|
+| test fisso media / persona / linea di stop (fp32, confronta.py) | 0,468 / 0,247 / 0,316 | 0,493 / 0,300 / **0,406** | 0,483 / 0,311 / 0,296 |
+| test fisso int8 nhwc_rs (etichette allineate): media / persona / stop | 0,461 / 0,198 / 0,433 | 0,483 / 0,272 / **0,529** | 0,459 / 0,276 / 0,214 |
+| test vero int8: media / persona / stop | 0,374 / 0,586 / 0,211 | 0,395 / 0,590 / 0,200 | 0,401 / 0,592 / 0,205 |
+| test vero persona giorno / sera (fp32) | 0,672 / 0,509 | 0,727 / 0,556 | 0,715 / 0,557 |
+| veicolo / bici (fisso) | 0,880 / 0,567 | 0,913 / 0,693 | 0,914 / 0,651 |
+| **strisce** fisso / vero int8 | 0,083 / 0,170 | **0,013 / 0,104** | 0,014 / 0,102 |
+| marciapiede (fisso) | 0,438 | 0,406 | 0,412 |
+| falsi allarmi corridoio / richiamo pericolo | 0,181 / 0,713 | 0,137 / **0,667** | 0,084 / 0,685 |
+| cancello confronta.py | — | PEGGIO (marciapiede, pericolo) | MEGLIO |
+| stop per evento (entro 10 m, 8 con linea) | 4/8 | 6/8 | 7/8 |
+| caso 101 (171330 07:57.9): linea vista / L1 | 0,1 s prima / L1 1,5 s DOPO | 0,7 s prima / L1 1,5 s dopo | 0,7 s prima / 1,5 s dopo |
+| caso 105 (notte, riflessi): strisce px / X1 | 293 / 7 | **14 / 0** | 183 / 1 |
+| test A / B | si' / si' | si' / si' | si' / si' |
+| rigioco 7 giri (vecchio metro 74): prese / in piu' / emergenze | 39 / 101 / 6 | 36 / 107 / 8 | 36 / 103 / 8 |
+| rigioco metro nuovo (riconta_serie, 5 giri, 58 frenate) | 31 / 77 / 6 | **28 / 84 / 7** | 28 / 81 / 7 |
+| grafo ONNX int8 nhwc_rs | — | STESSO (559 nodi, stessi operatori e pesi) | STESSO |
+| accordo int8/fp32 | 0,939 | 0,967 | 0,969 |
+Frenate perse da s4m_s0 rispetto a c1 (vecchio metro): 171330 09:36.5 (Daniele 'stop', c1 la prendeva con O1 "veicolo 8,1 m al
+centro": DA GUARDARE), 173452 01:55.9 e 05:01.7 (c1 per motivo sbagliato, P17). Emergenze nuove: 114254 3339,1 "muri 2,3 m" e
+165941 7798,5 "muri 3,8 m" (guardato il fotogramma: e' un muretto lungo e scuro a sinistra; c1 lo chiamava 'camion', s4m 'muri' =
+giusto, ma la regola dei muri ne fa un'emergenza).
+In parole semplici: imparando dalle probabilita' del maestro lo studente vede meglio persone, veicoli, bici, la linea di stop sul test
+fisso e non scambia piu' i riflessi notturni per strisce; ma "spegne" le strisce vere (0,08 -> 0,01) e un po' il marciapiede, e
+nel rigioco frena per 3 frenate vere in meno (28 contro 31) con 1 emergenza in piu'. Sulla linea di stop dei giri del rigioco la
+vede in piu' eventi (6/8 contro 4/8) ma la regola L1 scatta come prima (a 101 sempre 1,5 s dopo Daniele): la visione da sola non
+basta, serve anche la regola (da segnalare al capo). Verdetto: s4m NON passa (cancello: prese >= 31 ed emergenze <= 6 non
+rispettati, strisce crollate). TENUTO come base (vede meglio gli stop), NON come candidato.
+Correzione in corso (`s4n.sh`): da s4m_s0, 6 000 passi, KD del maestro solo dove M3 e SAM 3 concordano sui fotogrammi SAM 3
+(--kd-accordo: le strisce e il marciapiede di SAM 3 non vengono piu' cancellati dalla convenzione del maestro), un seme, poi
+export + rigioco + casi. Esito in ~/.asmile_seg_models/pi/bordo_snello/maestro/s4n.txt.
+
 ## Fonti primarie lette (09/12)
 KD per segmentazione: SKD 1903.04197; CWD 2011.13256; DIST 2205.10536 (Apache-2.0); CIRKD 2204.06986; Af-DCD 2312.04168
 (Apache-2.0); BPKD 2306.08075 (BSD-2 solo accademico: si reimplementa l'idea); logit standardization 2403.01427; Ali/Brox 2026
