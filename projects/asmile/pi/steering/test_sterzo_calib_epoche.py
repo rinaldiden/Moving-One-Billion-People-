@@ -57,6 +57,9 @@ class EpocheVecchieIdentiche(unittest.TestCase):
         for nome, g in GOLD["epoche"].items():
             ep = SC.epoca_nome(nome)
             ep_n = json.loads(json.dumps(ep, sort_keys=True))
+            nuova_dal = SC.epoca_nome(NOME_NUOVA).get("dal")
+            if nuova_dal and ep_n.get("al") == nuova_dal and g["epoca"].get("al") is None:
+                ep_n["al"] = None                            # 10/12: l'epoca nuova e' iniziata, quella prima ora si chiude li'
             self.uguale({"epoca": ep_n}, {"epoca": g["epoca"]}, f"epoca {nome}")
             if g["foto"] is not None:
                 self.uguale(foto(SC.calib_da_epoca(ep)), g["foto"], f"calib_da_epoca {nome}")
@@ -80,6 +83,18 @@ class EpocheVecchieIdentiche(unittest.TestCase):
         self.assertEqual(SC.gradi(2440 - 100, n), 100 * 0.02197)
         self.assertEqual(SC.passi_per_giro_elettrico(z), 16384 / 36.5)
         self.assertEqual(SC.erpm_per_deg_s(n), 136.875 * 60.0 / 360.0)
+
+
+def epoca_nuova_da_segnare(d):
+    """file epoche del repo con l'epoca nuova riportata allo stato 'da segnare' (10/12 l'epoca vera e' completa)."""
+    with open(SC.file_epoche()) as fh:
+        e = json.load(fh)
+    nuova = [x for x in e["epoche"] if x["nome"] == NOME_NUOVA][-1]
+    for x in e["epoche"]:
+        if x.get("al") and x.get("al") == nuova.get("dal"):
+            x["al"] = None
+    nuova.update(dal=None, centro=None, dx_max=None, sx_max=None, sale_verso=None)
+    p = os.path.join(d, "epoche_da_segnare.json"); json.dump(e, open(p, "w")); return p
 
 
 def epoca_nuova_completa(d, **cambi):
@@ -116,12 +131,13 @@ class EpocaNuova(unittest.TestCase):
 
     def test_incompleta_rifiuta(self):
         with self.assertRaises(SC.CalibSterzoErrore) as cm:
-            SC.calib_bordo(path=PI_FILE)                     # file del Pi di oggi + epoca nuova ancora da segnare
+            SC.calib_bordo(path=PI_FILE, epoche_path=epoca_nuova_da_segnare(self.d))   # epoca nuova ancora da segnare
         self.assertIn("non e' completa", str(cm.exception))
 
     def test_non_iniziata_non_cambia_le_date(self):
-        self.assertEqual(SC.calib("2026-12-31T10:00")["epoca"], SC.calib("2026-12-07T13:00")["epoca"])
-        self.assertEqual(SC.epoca(None)["nome"], NOME_NUOVA)  # il Pi vede l'ultima (incompleta): rifiuta
+        f = epoca_nuova_da_segnare(self.d)
+        self.assertEqual(SC.calib("2026-12-31T10:00", path=f)["epoca"], SC.calib("2026-12-07T13:00", path=f)["epoca"])
+        self.assertEqual(SC.epoca(None, path=f)["nome"], NOME_NUOVA)  # il Pi vede l'ultima (incompleta): rifiuta
 
     def test_completa_gradi_di_manubrio(self):
         p, ep = epoca_nuova_completa(self.d)

@@ -68,7 +68,7 @@
   {
    "nome": "dal 07/12 (rimontaggio 04/12, cinghia 12:45)",
    "dal": "2026-12-04T14:25:00",
-   "al": null,
+   "al": "2026-12-10T14:25:00",
    "sorgente_angolo": "amt22_piantone",
    "rapporto_encoder_manubrio": 1.0,
    "centro": 2440,
@@ -86,7 +86,7 @@
   },
   {
    "nome": "08/12 encoder su 1:5",
-   "dal": null,
+   "dal": "2026-12-10T14:25:00",
    "al": null,
    "sorgente_angolo": "amt22_1to5",
    "rapporto_encoder_manubrio": 2.25,
@@ -94,8 +94,8 @@
    "centro": 8100,
    "centro_nota": "Daniele 10/12 14:31 dopo lo spostamento della cinghia: \"centro ora\" (manubrio dritto). Letto dal ponte Arduino: 8100-8101 su 20 letture, preso 8100. Dal finecorsa SX 3396: +4704 passi = 103,4 gradi di encoder = 45,9 gradi di manubrio (il 09/12: 4725). Il 09/12 sera, prima dello spostamento, era 14489.",
    "sale_verso": "DX",
-   "dx_max": null,
-   "dx_max_nota": "10/12: cinghia spostata, il finecorsa DX del 09/12 (2654) non vale piu'. DA RILEGGERE quando lo dice Daniele (atteso ~12670).",
+   "dx_max": 12695,
+   "dx_max_nota": "Daniele 10/12 14:32 dopo lo spostamento della cinghia: \"sono a destra. segna\". Letto dal ponte Arduino: 12694-12695 su 20 letture, preso 12695. Dal centro 8100 verso DX l'encoder SALE: +4595 passi = 101,0 gradi di encoder = 44,9 gradi di manubrio. Corsa totale SX 3396 -> DX 12695 = 9299 passi = 204,3 gradi di encoder = 90,8 gradi di manubrio. Margine dal salto 16383->0: 3396 passi a SX, 3689 a DX (oltre i 910 richiesti).",
    "sx_max": 3396,
    "sx_max_nota": "Daniele 10/12 14:28 dopo lo spostamento della cinghia: \"finecorsa sx. segna\". Letto dal ponte Arduino (/tmp/encoder_steer): 3395-3396 su 20 letture, preso 3396 (obiettivo 3200-3700 per tenere il salto 16383->0 fuori corsa). Il 09/12 sera, prima dello spostamento, era 9764.",
    "ripetibilita_centro_deg": null,
@@ -109,14 +109,10 @@
    "dritto_vero_nota": "DA RIMISURARE dai primi giri dell'epoca (training/traiettoria/sterzo_curvatura_001.py); fino ad allora 0 = centro segnato da Daniele.",
    "motore_nota": "Il motore e i suoi fili non cambiano e la cinghia (fra alberi paralleli) non inverte il verso: motore.corrente_positiva_porta_a resta SX come dichiarato; DA RICONFERMARE col micro-impulso (impulso_verso_001.py) prima di sterzo_fluido.",
    "da_segnare": [
-    "dal = ora VERA del montaggio (e 'al' dell'epoca precedente uguale)",
-    "sale_verso (DX/SX) letto a mano",
-    "centro",
-    "dx_max",
-    "sx_max",
-    "ripetibilita_centro_deg"
+    "ripetibilita_centro_deg (centro riletto dopo qualche giro di manubrio)"
    ],
-   "fonte": "Preparata il 09/12 sul Mac PRIMA del montaggio (agents/prove/sterzo_001/encoder_1a5_20261209/PROTOCOLLO.md). Finche' centro/finecorsa/verso/dal sono null: calib_bordo RIFIUTA (nessun comando al motore) e le date dei file restano all'epoca precedente."
+   "fonte": "Preparata il 09/12 sul Mac PRIMA del montaggio (agents/prove/sterzo_001/encoder_1a5_20261209/PROTOCOLLO.md). Finche' centro/finecorsa/verso/dal sono null: calib_bordo RIFIUTA (nessun comando al motore) e le date dei file restano all'epoca precedente.",
+   "dal_nota": "10/12: cinghia spostata da Daniele per togliere il salto dalla corsa (finecorsa/centro riletti 14:28-14:32). Le letture del 09/12 sera (centro 14489, DX 2654, SX 9764) erano con la cinghia di prima: nessun giro registrato in quella posizione."
   }
  ]
 }
