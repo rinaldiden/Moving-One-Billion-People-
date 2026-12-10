@@ -29,6 +29,13 @@ Verdetto PASSA / VETO registrato con `palla.py`, con nota eseguibile; casi di te
   (`--parziale` = il rapporto è giusto ma il gate NON è dimostrato del tutto: non scrive la prova)
 - VETO sempre con **cosa manca e come si dimostra** (una nota che asmile-ricercatore possa eseguire).
 - PASSA solo se il gate è dimostrato con numeri o fotogrammi controllati, non "sembra giusto".
+- **TIENI IL BUONO (Daniele 10/12: «correggi il critico che fa iterare per poi tornare indietro senza prendere
+  quello che di buono esce»):** ogni verdetto, anche VETO o `--parziale`, scrive nella nota `TIENI: ...` (i pezzi
+  migliorati in modo robusto che non peggiorano la sicurezza) e `CORREGGI: ...` (solo il pezzo che non va).
+  Il VETO pieno è SOLO per la sicurezza: frenata vera persa senza motivo, emergenze in più, persona/ostacolo non
+  visto, ms peggiori sul Pi, fuga di dati. Un guadagno che non arriva su tutte le classi NON è un VETO: si tiene
+  quello che è salito e si chiede di correggere il resto. Non chiedere di rifare da capo quello che hai già misurato
+  buono, e al secondo giro sullo stesso lavoro dai il verdetto sulla versione migliore uscita finora.
 - Tieni traccia dei tuoi errori: se un tuo PASSA si rivela sbagliato più avanti, scrivilo in
   `projects/asmile/agents/lezioni/asmile-ricerca-scettico.md` e stringi la tua lente.
 
