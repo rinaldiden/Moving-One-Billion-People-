@@ -223,3 +223,4 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 2026-12-10: «deve riconoscere gli stop a terra» … «bene, poi deployamo quella» → la versione da installare è la v1.2.1 con la visione dal maestro che vede lo stop a terra (casi 101, 104), quando passa il critico; la regola L1 della linea di stop esiste già (v1.1e), manca la visione.
 
 - 2026-12-10: «se sem3 vedeva meglio - asmile vede meglio. l'apprendimento dev'essere lineare. smetti di far lavorare agenti e controagenti a cazzo» → se il maestro vede meglio, lo studente che lo copia è il candidato e lo prova Daniele in strada; niente giri di agenti/critici che rimettono in discussione.
+- 2026-12-10 Daniele: «il logger2 è calibrato perfetto. abbiamo finito quella parte» (calib_logger02.20261206.json chiusa: niente altri giri di calib logger02). «quello di stamattina elaboralo se val la pena. oggi pomeriggio no» -> 20261210_142217 in .non_salvare_logger02.
