@@ -32,7 +32,7 @@ REGISTRO (t_ms = CLOCK_MONOTONIC ms = camere e sensor_hub; il Registro aggiunge 
   /dev/shm/asmile_vesc.json: telemetria VESC (padrone UART0) -> colonne vesc_* del CSV del sensor_hub
 
 Uso: lo lancia Asmile (pi/autonomous/asmile/__main__.py, avvia_sterzo). A mano solo per prova:
-     python3 sterzo_asmile.py --padre 1 --dry-run      (non comanda: lo script fa i controlli e si ferma a "dry-run")
+     python3 sterzo_asmile.py --padre 0 --dry-run      (controlla calib e file; senza --comanda nessuna correzione parte)
 """
 import argparse, contextlib, glob, io, json, os, signal, sys, threading, time
 
@@ -442,7 +442,7 @@ class Sterzo:
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--padre", type=int, default=0, help="pid di Asmile: se cambia, fine")
+    ap.add_argument("--padre", type=int, default=0, help="pid di Asmile: se cambia, fine (0 = nessun controllo, solo prove a mano)")
     ap.add_argument("--unita", default="asmile-001")
     ap.add_argument("--ingresso", default="/dev/shm/asmile_sterzo.json")
     ap.add_argument("--hub", default="/dev/shm/asmile_hub.json")
