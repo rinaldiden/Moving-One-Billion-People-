@@ -81,3 +81,6 @@ projects/asmile/mobileclip2_b.ts
 projects/asmile/agents/prove/**/*.npz
 projects/asmile/agents/prove/**/*.pkl
 projects/asmile/hw/pcb/logger_hw4/.log/
+
+# serie pesanti dei rigiochi (10/12): restano sul Mac
+projects/asmile/agents/prove/asmile-regressione_*/serie/
