@@ -125,3 +125,6 @@ Sono dati e strumenti del Mac: migliorano gli allenamenti da cui nascerà la pro
 | **Visione fusa A2** (c1 + distanza come ingresso) | SCARTATA (10/12 notte): test vero media 0,376 con distanza contro 0,373 senza (controllo) e 0,370 di c1; quello che sale viene dalle etichette del maestro, non dalla distanza | — |
 
 Scartate (registro in `agents/ricerche/bordo_snello/REGISTRO.md`): famiglia q2/q2pv/q2px (persona piccola persa, fari scambiati per persone), fusa A1 (persona 0,38 contro 0,48), rete piccola da sola (persona sotto il minimo).
+
+## v1.2.1 (10/12, Daniele: «se sem3 vedeva meglio - asmile vede meglio. l'apprendimento dev'essere lineare»)
+Pacchetto `~/asmile_rilasci/asmile-v1.2.1` = v1.2 + visione **s4m_s0** (dal maestro M3, stesso grafo e ms di c1 nhwc_rs, 5,6 ms Mac come c1 nhwc_rs) come candidato `s4m` (`echo s4m | sudo tee /data/asmile_seg_candidato`, da fermo; senza file = c1). Linea di stop 0,43 -> 0,53, stop visti 6/8 contro 4/8, riflessi notte 293 -> 14 px, persona 0,20 -> 0,27. Da provare su strada da Daniele: il suo giudizio di guida vera sostituisce secondo seme e critico. NON firmato, NON installato. Deploy: `deploy_v1_2_1_001.sh controlla|vai` (copia in ~/asmile_sicurezza_privata).
