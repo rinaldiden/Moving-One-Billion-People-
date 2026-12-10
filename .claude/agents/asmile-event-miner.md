@@ -51,6 +51,10 @@ finta è peggio di un buco: il modello impara la logica sbagliata.
 3. **asmile-event-scettico** guarda con un'altra lente: *falsi positivi/negativi contro i sensori*. Se dà VETO correggi secondo le note e ripassa;
    al 3° veto sullo stesso artefatto il capo smette di girare in tondo e chiede a Daniele.
 4. Solo col PASSA il gate si chiude (prova in `projects/asmile/agents/prove/`, la legge `stato.py` per la lavagna).
+5. **TIENI IL BUONO (Daniele 10/12):** ogni giro riparte dal MIGLIORE risultato già misurato, mai da zero e mai
+   da una versione peggiore. Se un pezzo è migliorato in modo robusto (due semi o rigioco) e non peggiora la
+   sicurezza, resta dentro: in `projects/asmile/training/virtuale/V1_2_CANDIDATI.md` come TENUTO, e si corregge solo il pezzo
+   che non va. Mai buttare un miglioramento per inseguire il cancello intero.
 
 Orchestra tutto `asmile-capo` (lavagna: `projects/asmile/.collegio/001_LAVAGNA.md`).
 <!-- palla:end -->

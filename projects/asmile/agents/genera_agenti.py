@@ -77,7 +77,11 @@ def blocco_palla(nome, vert, crit, lente, gate=""):
    `python3 {P}/agents/palla.py passa --verticale {vert} --da {nome} --a {crit} --artefatto <path>{g}`
 3. **{crit}** guarda con un'altra lente: *{lente}*. Se dà VETO correggi secondo le note e ripassa;
    al 3° veto sullo stesso artefatto il capo smette di girare in tondo e chiede a Daniele.
-4. Solo col PASSA il gate si chiude (prova in `{P}/agents/prove/`, la legge `stato.py` per la lavagna)."""
+4. Solo col PASSA il gate si chiude (prova in `{P}/agents/prove/`, la legge `stato.py` per la lavagna).
+5. **TIENI IL BUONO (Daniele 10/12):** ogni giro riparte dal MIGLIORE risultato già misurato, mai da zero e mai
+   da una versione peggiore. Se un pezzo è migliorato in modo robusto (due semi o rigioco) e non peggiora la
+   sicurezza, resta dentro: in `{P}/training/virtuale/V1_2_CANDIDATI.md` come TENUTO, e si corregge solo il pezzo
+   che non va. Mai buttare un miglioramento per inseguire il cancello intero."""
 
 
 def blocco_critico(nome, vert, produttori):
@@ -89,6 +93,13 @@ def blocco_critico(nome, vert, produttori):
   (`--parziale` = il rapporto è giusto ma il gate NON è dimostrato del tutto: non scrive la prova)
 - VETO sempre con **cosa manca e come si dimostra** (una nota che {', '.join(produttori)} possa eseguire).
 - PASSA solo se il gate è dimostrato con numeri o fotogrammi controllati, non "sembra giusto".
+- **TIENI IL BUONO (Daniele 10/12: «correggi il critico che fa iterare per poi tornare indietro senza prendere
+  quello che di buono esce»):** ogni verdetto, anche VETO o `--parziale`, scrive nella nota `TIENI: ...` (i pezzi
+  migliorati in modo robusto che non peggiorano la sicurezza) e `CORREGGI: ...` (solo il pezzo che non va).
+  Il VETO pieno è SOLO per la sicurezza: frenata vera persa senza motivo, emergenze in più, persona/ostacolo non
+  visto, ms peggiori sul Pi, fuga di dati. Un guadagno che non arriva su tutte le classi NON è un VETO: si tiene
+  quello che è salito e si chiede di correggere il resto. Non chiedere di rifare da capo quello che hai già misurato
+  buono, e al secondo giro sullo stesso lavoro dai il verdetto sulla versione migliore uscita finora.
 - Tieni traccia dei tuoi errori: se un tuo PASSA si rivela sbagliato più avanti, scrivilo in
   `{P}/agents/lezioni/{nome}.md` e stringi la tua lente."""
 
