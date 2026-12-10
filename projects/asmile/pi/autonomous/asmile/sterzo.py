@@ -18,6 +18,7 @@ cinematica da' 1-3 gradi, il tetto serve solo piano o se una regola chiede tropp
 lo script molla da solo se lui fa forza (BLOCCATO). A 15 km/h 6 gradi darebbero ~1 m/s2 laterale: e' il limite anche per il tetto 1.
 """
 import math
+import os
 
 VERSIONE = "1.2.2"
 
@@ -53,3 +54,24 @@ def gradi_da_correzione(lato, metri, v, rapporto=0.55, passo=1.15, tetto=TETTO_G
 
 def passi(gradi):
     return int(round(gradi * PASSI_PER_GRADO))
+
+
+def canale_predefinito():
+    """socket del servizio sterzo: /run/asmile (tmpfs, cartella di asmile se ombra_giro l'ha creata) o /dev/shm."""
+    return "/run/asmile/sterzo.sock" if os.access("/run/asmile", os.W_OK) else "/dev/shm/asmile_sterzo.sock"
+
+
+class Canale:
+    """Asmile -> servizio sterzo: un datagramma JSON per messaggio, socket Unix, MAI bloccante (se il servizio non c'e' il
+    messaggio si perde e si conta: per lo sterzo il silenzio = corrente a zero)."""
+    def __init__(self, path):
+        import socket
+        self.path, self.persi, self.inviati = path, 0, 0
+        self.s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM); self.s.setblocking(False)
+
+    def invia(self, d):
+        import json
+        try:
+            self.s.sendto(json.dumps(d, separators=(",", ":")).encode(), self.path); self.inviati += 1
+        except OSError:
+            self.persi += 1
