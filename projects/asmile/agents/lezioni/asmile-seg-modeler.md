@@ -9,3 +9,7 @@ Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima
 - 2026-12-10 GIUSTO (`projects/asmile/training/virtuale/asmile_v1_2.json`): v1.1 e ieri ricontate sullo stesso metro (58) senza rigiocare
 - 2026-12-10 SBAGLIATO (`projects/asmile/training/virtuale/asmile_v1_2.json`): 104 (rallentare giusto per Daniele) resta persa: non ho trovato un motivo visibile con la c1 senza riaprire 106; l'ho lasciata alla visione invece di provare una regola 'incrocio'
 - 2026-12-10 SBAGLIATO (`projects/asmile/training/virtuale/asmile_v1_2.json`): Il primo riconta usava un 'dopo' diverso da asmile_nuovo (09:59.9 DA SPIEGARE): sistemato, ma andava allineato subito
+- 2026-12-10 GIUSTO (`projects/asmile/training/virtuale/regole_asmile.py`): Causa trovata guardando i fotogrammi (lettere della scritta separate + riga dipinta freccia) invece di toccare 3/5 o 0,68 a caso
+- 2026-12-10 GIUSTO (`projects/asmile/training/virtuale/regole_asmile.py`): Sviluppato in una copia nello scratchpad: le regole del repo non sono cambiate mentre bordo-snello rigiocava
+- 2026-12-10 GIUSTO (`projects/asmile/training/virtuale/regole_asmile.py`): Scritta da sola provata e scartata subito per un falso stop sui 7 giri
+- 2026-12-10 SBAGLIATO (`projects/asmile/training/virtuale/regole_asmile.py`): Con c1 101 resta tardi: la regola non basta senza la visione nuova; non ho guardato a occhio gli altri 13 stop senza linea
