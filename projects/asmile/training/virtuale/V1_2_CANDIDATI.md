@@ -106,6 +106,6 @@ Sono dati e strumenti del Mac: migliorano gli allenamenti da cui nascerà la pro
 |---|---|---|
 | **Maestro grande** DINOv2 → etichette per la rete (il maestro resta sul Mac) | M3: test fisso 0,539 contro 0,462 di c1 (+0,077), test vero 0,516 contro 0,372, persona 0,32/0,79 contro 0,23/0,59, linea di stop 0,50 contro 0,40; test A (riscritto da asmile-regressione: persone vere a 13-15 m) sì, test B sì. Criterio passato: è servito per lo studente (riga sopra), non va a bordo | — |
 | **Rete piccola** allenata dal maestro | aspetta il maestro | vede come c1 o meglio, **meno ms sul Pi**, stesse frenate nel rigioco |
-| **Visione fusa A2** (c1 + distanza come ingresso) | aspetta il pacco TeraBox del 02/12 | solo qualità: persona e linea di stop migliori senza perdere ms |
+| **Visione fusa A2** (c1 + distanza come ingresso) | SCARTATA (10/12 notte): test vero media 0,376 con distanza contro 0,373 senza (controllo) e 0,370 di c1; quello che sale viene dalle etichette del maestro, non dalla distanza | — |
 
 Scartate (registro in `agents/ricerche/bordo_snello/REGISTRO.md`): famiglia q2/q2pv/q2px (persona piccola persa, fari scambiati per persone), fusa A1 (persona 0,38 contro 0,48), rete piccola da sola (persona sotto il minimo).
