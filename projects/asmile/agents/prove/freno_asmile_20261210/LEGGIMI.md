@@ -23,6 +23,14 @@ litigare. Così resta **un solo padrone** (il processo "freno di Asmile", lancia
    misurata dall'encoder ruota arriva a quella chiesta, apre se è troppa, smette quando la ruota è a `v_obiettivo` (+0,1 km/h).
 2. **Limite di velocità (SECONDARIO)**: lo stesso regolatore della VALIDA 25/11, soglie traslate a 20 km/h.
 
+**Asmile lento o muto a metà frenata** (correzione asmile-sicurezza 10/12): prima, dopo 0,5 s senza richieste il freno
+RILASCIAVA e la "visione persa" entrava solo a 1,0 s. Ora:
+- da 0,5 a 1,0 s di silenzio (battito + `visione_persa_dopo_s`) l'angolo resta **TENUTO** (`av_req=muto_tieni`): né rilascio
+  né salita;
+- dopo 1,0 s: sopra 1,5 m/s (5,4 km/h) **visione persa** (porta a passo d'uomo a 0,8 m/s²); sotto, se stava già frenando,
+  **continua l'ultima richiesta** di Asmile fino a `v_obiettivo` (`av_req=muto_continua_emergenza`, regola ferrea);
+- se Asmile torna e dice "libero", oppure si toglie `/data/asmile_comanda_ok`, si rilascia.
+
 Il servo va al **più forte dei due** (Asmile vince se chiede di più). **Sopra a tutti e due**: anti-impuntata, tetto 50° (anche
 nel codice), PWM 50 Hz, impulso e pin libero, rampa VALIDA 25/11, cane da guardia (loop fermo 0,5 s = freno a 0 ed esce).
 
@@ -36,7 +44,8 @@ nel codice), PWM 50 Hz, impulso e pin libero, rampa VALIDA 25/11, cane da guardi
 
 `/data/limiter_ombra` ha ancora senso come "spegni tutto il freno" (lo legge anche Asmile v1.2.1 firmato, cambiarne il nome
 vorrebbe dire un rilascio nuovo di Asmile). Il limite di velocità ha il suo file, così si può spegnere da solo.
-Togliere `/data/asmile_comanda_ok` mentre si va ferma le frenate di Asmile entro 0,5 s (rilascio a rampa).
+Togliere `/data/asmile_comanda_ok` mentre si va ferma le frenate di Asmile entro 0,5 s (rilascio a rampa), anche la tenuta a
+Asmile muto e anche la riserva del master (che ora rilegge il file a ogni passo, non solo all'inizio).
 
 ## Soglie: prima / dopo (traslate di +9,5 km/h)
 
@@ -108,6 +117,8 @@ si mescolano. La prova se ne accorge da sola e si ferma.
    → atteso: 25° in ~0,5 s, poi sale a ≤16,7°/s; se la ruota si ferma il freno rilascia (è arrivato: v = 0);
    se Daniele continua a spingere, sale fino a **50 e non oltre**; finita la richiesta torna a 0.
    La prova legge registro del limiter, log uscite e CSV del sensor_hub e scrive OK/NO per ogni punto.
+   Alla fine, **anche con Ctrl-C o un errore a metà**, scrive sempre una richiesta "libero" con `comanda=false`: il freno
+   rilascia e non scatta la "visione persa".
 5. (facoltativo) `--fase dolce`, e `--fase emergenza --prova-interruttore` (toglie `/data/asmile_comanda_ok` per 3 s e lo
    rimette sempre: deve rilasciare entro ~0,5 s).
 6. Rimetti: `sudo mv /data/asmile_bordo.prova_freno /data/asmile_bordo && sudo systemctl start ombra_giro`, interruttore OFF → ON.
@@ -124,7 +135,9 @@ In simulazione (Mac) il limite in discesa tiene sotto 20-21 km/h.
 - `pi/autonomous/avoid_collision/test_freno_asmile.py` (NUOVO, 10 casi): emergenza di Asmile fino a <0,1 km/h e `vince=asmile`;
   senza interruttore non frena; togliere l'interruttore a metà rilascia; ridondanza non scatta senza interruttore;
   limite non frena a 15; tiene in discesa; limite in ombra non frena ma registra; con limite in ombra Asmile frena lo stesso;
-  Asmile + limite insieme vince il più forte. Tutti verdi. Più `test_riserva` (interruttore anche nella riserva del master).
+  Asmile + limite insieme vince il più forte; Asmile muto 0,6 s a metà frenata (angolo tenuto); muto 1,2 s (tenuto, poi
+  visione persa, mai rilasciato); muto sotto passo d'uomo (continua l'ultima richiesta fino a fermo); muto + interruttore tolto
+  (rilascia). 14 casi verdi. Più `test_riserva`: interruttore all'inizio e riletto durante la riserva (tolto a metà = rilascio).
 - Suite intera limiter+avoid: prima 34 falliti (vecchi test del 23-24/11 scritti per 12-15 km/h e per il regolatore a fascia),
   dopo 36: i 3 nuovi falliti sono test con velocità scritte dentro (discesa "≤17 km/h" a v0 12/15; "zona 16 deve essere
   rifiutata" quando v_max era 10,5), conseguenza diretta dei 20 km/h, non un guasto. Uno vecchio ora passa.
@@ -133,10 +146,15 @@ In simulazione (Mac) il limite in discesa tiene sotto 20-21 km/h.
 ## Rischi da dire a Daniele
 
 1. **Asmile muto mentre comandava** (processo morto, camera ferma) con la bici sopra 5,4 km/h: dopo ~1 s il freno porta la bici
-   a passo d'uomo (0,8 m/s²). Era già nel v1.2.1 firmato ("ridondanza 1, PROPOSTA"), ora diventa vero.
-2. **IMU morta**: il tetto scende a 0 (anti-impuntata cieca). Ho fatto valere per l'**emergenza di Asmile** la stessa eccezione del
-   flag di emergenza: tetto 25° (morde appena, 21-24°). Frenata normale di Asmile con IMU morta: niente freno. Decide Daniele.
-3. **Encoder perso** (fonte GPS/BLE): tetto 15°, sotto il morso: Asmile **non frena**. Già così nel limiter dal 23/11.
+   a passo d'uomo (0,8 m/s²), anche se Asmile non stava frenando. Era già nel v1.2.1 firmato ("ridondanza 1, PROPOSTA"), ora
+   diventa vero. Se stava frenando: angolo tenuto da 0,5 a 1,0 s, poi visione persa o continua la sua frenata (vedi sopra).
+2. **DA DECIDERE CON DANIELE (li porta asmile-sicurezza, NON cambiati) — IMU morta o congelata**: il freno toglie il tetto a 0
+   (senza IMU l'anti-impuntata è cieca). Unica eccezione: l'**EMERGENZA** di Asmile (e il flag di emergenza) può arrivare a
+   **25°**, che morde appena (il morso è a 21-24°). Una **FRENATA normale** di Asmile con IMU morta **NON frena per niente**.
+   Nel registro: `motivi` contiene `imu_morta`, `tetto` 0 o 25.
+3. **DA DECIDERE CON DANIELE (NON cambiato) — encoder ruota perso o non plausibile** (fonte GPS/BLE/IMU): il tetto scende a
+   15°, sotto il morso: **Asmile non frena in pratica** (né frenata né emergenza). Così nel limiter dal 23/11 ("una fonte di
+   riserva che mente non deve poter fermare la bici"). Nel registro: `fonte` diversa da `ENC`, `tetto` 15.
 4. **Bici ferma**: il freno di Asmile non tiene la bici ferma (comandano solo velocità e decel): arrivato a 0 rilascia.
 5. Il limite a 20 si prepara a 25° già da **16,5 km/h** (come prima da 7): 25° non morde, ma si sente il servo muoversi.
 6. Se Asmile rallenta molto sotto carico (>0,5 s fra due richieste) la richiesta scade e il freno rilascia fino alla successiva.

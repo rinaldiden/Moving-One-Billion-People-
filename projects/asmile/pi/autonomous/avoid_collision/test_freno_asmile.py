@@ -129,3 +129,46 @@ def test_asmile_e_limite_insieme_vince_il_piu_forte(tmp_path):
     assert any(x["vince"] == "limite" for x in prima)
     assert any(x["vince"] == "asmile" for x in r if x["t"] > 8.0)
     assert min(x["v_vera"] for x in r if x["t"] > 8.0) < 0.1
+
+
+def _buco(t0, durata):
+    """emergenza da t=1, poi Asmile tace per `durata` s da t0 (lento/muto), poi torna."""
+    return lambda t, v, s: None if t0 <= t < t0 + durata else (msg_asmile("emergenza", v, s) if t > 1.0 else None)
+
+
+def test_asmile_muto_0_6_s_a_meta_frenata_tiene_l_angolo(tmp_path):
+    """asmile-sicurezza 10/12: un buco di 0,6 s (> battito 0,5) a meta' frenata NON deve rilasciare."""
+    r = giro(_buco(1.8, 0.6), tmp_path, v0_kmh=20.0, durata_s=10.0)
+    a0 = next(x["angolo"] for x in r if x["t"] >= 1.8)
+    nel_buco = [x for x in r if 1.8 <= x["t"] < 2.4]
+    assert a0 >= 24.0
+    assert min(x["angolo"] for x in nel_buco) >= a0 - 1e-6           # tenuto: niente rilascio
+    assert all(x["av_applicato"] for x in nel_buco)
+    assert any(x["av_req"] == "muto_tieni" for x in nel_buco)
+    assert min(x["v_vera"] for x in r) < 0.1                         # poi Asmile torna e la frenata finisce
+
+
+def test_asmile_muto_1_2_s_a_meta_frenata_tiene_poi_visione_persa(tmp_path):
+    r = giro(_buco(1.8, 1.2), tmp_path, v0_kmh=20.0, durata_s=10.0)
+    a0 = next(x["angolo"] for x in r if x["t"] >= 1.8)
+    tenuta = [x for x in r if 1.8 <= x["t"] < 2.78]                  # battito 0,5 + visione_persa_dopo 0,5 (meno un ciclo)
+    dopo = [x for x in r if 2.82 <= x["t"] < 3.0]
+    assert min(x["angolo"] for x in tenuta) >= a0 - 1e-6
+    assert all(x["av_applicato"] for x in tenuta + dopo)
+    assert all(x["av_req"] in ("visione_persa", "muto_continua_emergenza") for x in dopo)
+    assert min(x["angolo"] for x in r if 1.8 <= x["t"] < 3.0) >= 24.0  # mai rilasciato durante il buco
+    assert min(x["v_vera"] for x in r) < 0.1
+
+
+def test_asmile_muto_sotto_passo_d_uomo_continua_l_ultima_richiesta(tmp_path):
+    """bici gia' sotto visione_persa_v_max (1,5 m/s) quando Asmile tace a meta' emergenza: continua fino a fermo."""
+    r = giro(lambda t, v, s: msg_asmile("emergenza", v, s) if 1.0 < t < 1.6 else None, tmp_path, v0_kmh=5.0, durata_s=8.0)
+    assert any(x["av_req"] == "muto_continua_emergenza" and x["av_applicato"] for x in r)
+    assert min(x["v_vera"] for x in r) < 0.1
+
+
+def test_muto_e_interruttore_tolto_rilascia(tmp_path):
+    r = giro(lambda t, v, s: msg_asmile("emergenza", v, s) if 1.0 < t < 1.8 else None, tmp_path, v0_kmh=12.0,
+             togli_ok_a=1.9, durata_s=6.0)
+    assert not any(x["av_applicato"] for x in r if x["t"] >= 1.9 + 0.5 + 0.04)
+    assert r[-1]["angolo"] == 0.0

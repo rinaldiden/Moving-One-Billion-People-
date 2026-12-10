@@ -143,6 +143,17 @@ def manda(fase, durata, interruttore):
                 scrivi(msg(seq, liv, com))
                 time.sleep(0.1)
     finally:
+        # asmile-sicurezza 10/12: SEMPRE, anche con Ctrl-C o errore a meta': ultima richiesta libera con comanda=false, cosi' il
+        # freno non tiene/continua l'emergenza finta e non scatta la ridondanza "Asmile muto mentre comandava"
+        for _ in range(3):
+            try:
+                seq += 1
+                scrivi(msg(seq, None, False))
+                break
+            except Exception as e:                    # pragma: no cover
+                print("   ATTENZIONE: non riesco a scrivere la richiesta di chiusura (%r): riprovo" % (e,), flush=True)
+                time.sleep(0.05)
+        print("   scritta richiesta finale comanda=false (libero)", flush=True)
         if spostato and os.path.exists(COMANDA_OK + ".prova") and not os.path.exists(COMANDA_OK):
             os.rename(COMANDA_OK + ".prova", COMANDA_OK)
             print("   interruttore RIMESSO", flush=True)
