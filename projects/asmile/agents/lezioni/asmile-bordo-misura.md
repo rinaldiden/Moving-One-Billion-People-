@@ -1,0 +1,14 @@
+# Lezioni di asmile-bordo-misura
+
+Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima di ogni lavoro.
+
+- 2026-12-09 GIUSTO (`projects/asmile/agents/ricerche/bordo_snello/PIANO.md`): rifatti da me accordo, ms Mac e componenti perse per classe; confrontato md5 col pacchetto v1.1; letto il rigioco frenata per frenata, non il totale
+- 2026-12-09 SBAGLIATO (`projects/asmile/agents/ricerche/bordo_snello/PIANO.md`): non ho rilanciato il rigioco per spiegare la frenata persa (Mac occupato); non posso provare il pgrep via ssh senza il Pi. Avrei dovuto chiedere subito una stima dello spread tra due semi del rigioco (rumore di +-2 prese)
+- 2026-12-09 GIUSTO (`agents/ricerche/bordo_snello/REGISTRO.md`): Rifatti md5, test, ms (pari alla dichiarazione) e guardato il fotogramma della presa 'in piu': ho trovato un motivo sbagliato (fari dell'auto chiamati persona) e un errore di somma nel registro.
+- 2026-12-09 SBAGLIATO (`agents/ricerche/bordo_snello/REGISTRO.md`): Non ho rigiocato io i 7 giri (Mac occupato): mi fido dei file prodotti con md5 uguale; avrei dovuto chiedere subito la causa di ogni presa 'in piu' e non solo delle perse. Al primo PASSA non avevo notato che i giri 165941/171444 non sono puliti.
+- 2026-12-09 GIUSTO (`agents/ricerche/bordo_snello/REGISTRO.md`): Rifatto test_persona_strisce su in uso e q2px: ho visto che B passa in uso, contrariamente al dichiarato; confronto persone tenute su tutti i giri come controllo generale
+- 2026-12-09 SBAGLIATO (`agents/ricerche/bordo_snello/REGISTRO.md`): Non ho rifatto i pixel passeggino/moto del fotogramma 1500 (serve modello+video): la tesi 'sul filo' resta del produttore. Avrei dovuto chiedere subito lo script dei pixel
+- 2026-12-09 GIUSTO (`projects/asmile/agents/ricerche/bordo_snello/REGISTRO.md`): Ho scelto io fotogrammi estremi (buio, controluce simulato, rumore, specchio, video grezzo) e confrontato pixel per pixel; ho letto i grafi ONNX: stessi pesi, stessa interfaccia, un solo cambio in coda.
+- 2026-12-09 SBAGLIATO (`projects/asmile/agents/ricerche/bordo_snello/REGISTRO.md`): Il controluce e la notte sono simulati con trasformazioni, non fotogrammi veri di notte; non ho potuto verificare ORT sul Pi (versione non fissata nel repo): avrei dovuto cercarla prima nel deploy.
+- 2026-12-09 GIUSTO (`agents/ricerche/bordo_snello/REGISTRO.md`): Controllato il contenuto del training (extra0812) contro i giri del rigioco, non solo l'esclusione dichiarata del maestro M3; rigioco rifatto da me riproduce i numeri; confronto col rumore dei fratelli g1/f1/k6.
+- 2026-12-09 SBAGLIATO (`agents/ricerche/bordo_snello/REGISTRO.md`): Non ho potuto vedere con gli occhi il caso 'animale' 114254 04:24.3 (ffmpeg non ha scritto il fotogramma); non ho rifatto cancello e IoU ne' un secondo seme (richiede MPS, ore). Avrei dovuto controllare la fuga extra0812 gia' nei verdetti q2*.

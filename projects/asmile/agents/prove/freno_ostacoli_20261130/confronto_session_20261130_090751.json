@@ -1,0 +1,657 @@
+{
+ "sessione": "session_20261130_090751",
+ "km": 0.86,
+ "frenate_modello": 65,
+ "stop_daniele": 16,
+ "stop_presi": 13,
+ "anticipo_mediano": 0.15,
+ "inutili": 43,
+ "inutili_per_km": 49.8,
+ "dettaglio": [
+  {
+   "n": 1,
+   "v0": 10.8,
+   "stop": false,
+   "anticipo": null,
+   "livelli": null,
+   "classe": null
+  },
+  {
+   "n": 2,
+   "v0": 19.0,
+   "stop": true,
+   "anticipo": 0.23,
+   "livelli": "emergenza",
+   "classe": "metal grille"
+  },
+  {
+   "n": 4,
+   "v0": 11.7,
+   "stop": true,
+   "anticipo": 0.27,
+   "livelli": "emergenza",
+   "classe": "ringhiera"
+  },
+  {
+   "n": 5,
+   "v0": 14.0,
+   "stop": false,
+   "anticipo": null,
+   "livelli": null,
+   "classe": null
+  },
+  {
+   "n": 6,
+   "v0": 11.1,
+   "stop": true,
+   "anticipo": 0.15,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 7,
+   "v0": 5.8,
+   "stop": false,
+   "anticipo": null,
+   "livelli": null,
+   "classe": null
+  },
+  {
+   "n": 8,
+   "v0": 9.2,
+   "stop": true,
+   "anticipo": -0.3,
+   "livelli": "emergenza",
+   "classe": "pothole"
+  },
+  {
+   "n": 9,
+   "v0": 10.3,
+   "stop": true,
+   "anticipo": -0.18,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 10,
+   "v0": 5.7,
+   "stop": true,
+   "anticipo": 0.67,
+   "livelli": "emergenza+frenata",
+   "classe": "traffic sign"
+  },
+  {
+   "n": 11,
+   "v0": 11.1,
+   "stop": true,
+   "anticipo": -0.67,
+   "livelli": "emergenza",
+   "classe": "bollard"
+  },
+  {
+   "n": 13,
+   "v0": 12.5,
+   "stop": true,
+   "anticipo": -0.51,
+   "livelli": "emergenza",
+   "classe": "car"
+  },
+  {
+   "n": 14,
+   "v0": 6.5,
+   "stop": false,
+   "anticipo": -0.46,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 15,
+   "v0": 5.3,
+   "stop": false,
+   "anticipo": 1.18,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 16,
+   "v0": 12.0,
+   "stop": true,
+   "anticipo": null,
+   "livelli": null,
+   "classe": null
+  },
+  {
+   "n": 17,
+   "v0": 11.8,
+   "stop": false,
+   "anticipo": 2.64,
+   "livelli": "emergenza+frenata",
+   "classe": "veicolo"
+  },
+  {
+   "n": 18,
+   "v0": 9.9,
+   "stop": false,
+   "anticipo": -0.4,
+   "livelli": "emergenza",
+   "classe": "door"
+  },
+  {
+   "n": 19,
+   "v0": 6.8,
+   "stop": true,
+   "anticipo": 0.24,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 20,
+   "v0": 17.3,
+   "stop": true,
+   "anticipo": 1.46,
+   "livelli": "emergenza",
+   "classe": "veicolo"
+  },
+  {
+   "n": 21,
+   "v0": 16.8,
+   "stop": true,
+   "anticipo": -0.34,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 22,
+   "v0": 12.9,
+   "stop": true,
+   "anticipo": null,
+   "livelli": null,
+   "classe": null
+  },
+  {
+   "n": 23,
+   "v0": 9.1,
+   "stop": false,
+   "anticipo": -0.27,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 24,
+   "v0": 11.6,
+   "stop": false,
+   "anticipo": null,
+   "livelli": null,
+   "classe": null
+  },
+  {
+   "n": 25,
+   "v0": 9.2,
+   "stop": false,
+   "anticipo": -0.51,
+   "livelli": "emergenza",
+   "classe": "marciapiede"
+  },
+  {
+   "n": 26,
+   "v0": 6.0,
+   "stop": false,
+   "anticipo": 1.41,
+   "livelli": "emergenza",
+   "classe": "marciapiede"
+  },
+  {
+   "n": 27,
+   "v0": 3.9,
+   "stop": true,
+   "anticipo": 2.97,
+   "livelli": "emergenza",
+   "classe": "marciapiede"
+  },
+  {
+   "n": 28,
+   "v0": 11.4,
+   "stop": false,
+   "anticipo": -0.71,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 29,
+   "v0": 10.6,
+   "stop": false,
+   "anticipo": -0.85,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 30,
+   "v0": 10.6,
+   "stop": true,
+   "anticipo": 0.13,
+   "livelli": "emergenza",
+   "classe": "door"
+  },
+  {
+   "n": 31,
+   "v0": 17.8,
+   "stop": false,
+   "anticipo": -0.13,
+   "livelli": "emergenza",
+   "classe": null
+  },
+  {
+   "n": 32,
+   "v0": 16.6,
+   "stop": false,
+   "anticipo": -0.13,
+   "livelli": "emergenza",
+   "classe": "edifici"
+  },
+  {
+   "n": 33,
+   "v0": 12.2,
+   "stop": false,
+   "anticipo": 3.99,
+   "livelli": "emergenza",
+   "classe": "metal grille"
+  },
+  {
+   "n": 34,
+   "v0": 9.7,
+   "stop": true,
+   "anticipo": null,
+   "livelli": null,
+   "classe": null
+  }
+ ],
+ "lista_inutili": [
+  {
+   "t0": 83.46,
+   "f0": 528,
+   "v0": 10.4,
+   "d": 1.71,
+   "liv": "emergenza",
+   "classe": "metal grille",
+   "fonte": "cose"
+  },
+  {
+   "t0": 89.46,
+   "f0": 618,
+   "v0": 11.7,
+   "d": 5.2,
+   "liv": "emergenza",
+   "classe": "edifici",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 96.26,
+   "f0": 720,
+   "v0": 18.3,
+   "d": 1.69,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 99.46,
+   "f0": 768,
+   "v0": 18.5,
+   "d": 2.95,
+   "liv": "emergenza",
+   "classe": "marciapiede",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 103.26,
+   "f0": 825,
+   "v0": 12.3,
+   "d": 3.5,
+   "liv": "emergenza",
+   "classe": "metal grille",
+   "fonte": "cose"
+  },
+  {
+   "t0": 110.86,
+   "f0": 939,
+   "v0": 9.7,
+   "d": 9.18,
+   "liv": "frenata",
+   "classe": "car",
+   "fonte": "cose"
+  },
+  {
+   "t0": 112.46,
+   "f0": 963,
+   "v0": 12.1,
+   "d": 5.34,
+   "liv": "emergenza",
+   "classe": "metal grille",
+   "fonte": "cose"
+  },
+  {
+   "t0": 133.07,
+   "f0": 1272,
+   "v0": 5.4,
+   "d": 1.62,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 141.87,
+   "f0": 1404,
+   "v0": 12.4,
+   "d": 7.26,
+   "liv": "emergenza",
+   "classe": "pothole",
+   "fonte": "cose"
+  },
+  {
+   "t0": 149.67,
+   "f0": 1521,
+   "v0": 10.7,
+   "d": 0.93,
+   "liv": "emergenza",
+   "classe": "arch",
+   "fonte": "cose"
+  },
+  {
+   "t0": 172.87,
+   "f0": 1869,
+   "v0": 11.6,
+   "d": 2.12,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 180.67,
+   "f0": 1986,
+   "v0": 10.6,
+   "d": 2.7,
+   "liv": "emergenza",
+   "classe": "marciapiede",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 191.27,
+   "f0": 2145,
+   "v0": 9.7,
+   "d": 2.95,
+   "liv": "emergenza",
+   "classe": "marciapiede",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 195.07,
+   "f0": 2202,
+   "v0": 11.2,
+   "d": 14.77,
+   "liv": "emergenza+frenata",
+   "classe": "shop window",
+   "fonte": "cose"
+  },
+  {
+   "t0": 199.87,
+   "f0": 2274,
+   "v0": 9.7,
+   "d": 3.1,
+   "liv": "emergenza",
+   "classe": "metal grille",
+   "fonte": "cose"
+  },
+  {
+   "t0": 212.87,
+   "f0": 2469,
+   "v0": 4.6,
+   "d": 1.35,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 219.07,
+   "f0": 2562,
+   "v0": 10.0,
+   "d": 1.56,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 221.27,
+   "f0": 2595,
+   "v0": 10.9,
+   "d": 5.7,
+   "liv": "emergenza",
+   "classe": "marciapiede",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 234.07,
+   "f0": 2787,
+   "v0": 1.0,
+   "d": 1.3,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 239.67,
+   "f0": 2871,
+   "v0": 10.1,
+   "d": 7.18,
+   "liv": "frenata",
+   "classe": "glass storefront",
+   "fonte": "cose"
+  },
+  {
+   "t0": 246.27,
+   "f0": 2970,
+   "v0": 13.0,
+   "d": 8.24,
+   "liv": "emergenza+frenata",
+   "classe": "bollard",
+   "fonte": "cose"
+  },
+  {
+   "t0": 252.47,
+   "f0": 3063,
+   "v0": 12.2,
+   "d": 9.89,
+   "liv": "frenata",
+   "classe": "person",
+   "fonte": "cose"
+  },
+  {
+   "t0": 255.87,
+   "f0": 3114,
+   "v0": 1.0,
+   "d": 0.55,
+   "liv": "emergenza",
+   "classe": "arch",
+   "fonte": "cose"
+  },
+  {
+   "t0": 259.67,
+   "f0": 3171,
+   "v0": 2.6,
+   "d": 0.72,
+   "liv": "emergenza",
+   "classe": "door",
+   "fonte": "cose"
+  },
+  {
+   "t0": 276.87,
+   "f0": 3429,
+   "v0": 6.9,
+   "d": 3.45,
+   "liv": "emergenza+frenata",
+   "classe": "edifici",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 288.87,
+   "f0": 3609,
+   "v0": 5.1,
+   "d": 8.95,
+   "liv": "emergenza",
+   "classe": "marciapiede",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 293.67,
+   "f0": 3681,
+   "v0": 7.5,
+   "d": 8.01,
+   "liv": "frenata",
+   "classe": "trash can",
+   "fonte": "cose"
+  },
+  {
+   "t0": 295.27,
+   "f0": 3705,
+   "v0": 7.8,
+   "d": 2.55,
+   "liv": "emergenza",
+   "classe": "stop line",
+   "fonte": "stop"
+  },
+  {
+   "t0": 297.67,
+   "f0": 3741,
+   "v0": 8.6,
+   "d": 2.95,
+   "liv": "emergenza",
+   "classe": "marciapiede",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 316.87,
+   "f0": 4029,
+   "v0": 9.1,
+   "d": 2.83,
+   "liv": "emergenza",
+   "classe": "metal grille",
+   "fonte": "cose"
+  },
+  {
+   "t0": 323.07,
+   "f0": 4122,
+   "v0": 6.0,
+   "d": 5.49,
+   "liv": "frenata",
+   "classe": "pothole",
+   "fonte": "cose"
+  },
+  {
+   "t0": 327.07,
+   "f0": 4182,
+   "v0": 3.6,
+   "d": 9.34,
+   "liv": "emergenza",
+   "classe": "traffic sign",
+   "fonte": "cose"
+  },
+  {
+   "t0": 329.87,
+   "f0": 4224,
+   "v0": 9.8,
+   "d": 4.25,
+   "liv": "emergenza",
+   "classe": "pole",
+   "fonte": "cose"
+  },
+  {
+   "t0": 333.47,
+   "f0": 4278,
+   "v0": 11.0,
+   "d": 1.97,
+   "liv": "emergenza",
+   "classe": "pole",
+   "fonte": "cose"
+  },
+  {
+   "t0": 338.07,
+   "f0": 4347,
+   "v0": 16.3,
+   "d": 4.72,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 340.67,
+   "f0": 4386,
+   "v0": 18.0,
+   "d": 10.71,
+   "liv": "emergenza",
+   "classe": "railing",
+   "fonte": "cose"
+  },
+  {
+   "t0": 356.87,
+   "f0": 4629,
+   "v0": 8.1,
+   "d": 2.95,
+   "liv": "emergenza",
+   "classe": "marciapiede",
+   "fonte": "sfondo"
+  },
+  {
+   "t0": 359.27,
+   "f0": 4665,
+   "v0": 10.6,
+   "d": 3.94,
+   "liv": "emergenza",
+   "classe": "bollard",
+   "fonte": "cose"
+  },
+  {
+   "t0": 397.67,
+   "f0": 5241,
+   "v0": 4.3,
+   "d": 1.28,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 400.07,
+   "f0": 5277,
+   "v0": 9.3,
+   "d": 7.98,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  },
+  {
+   "t0": 432.48,
+   "f0": 5763,
+   "v0": 12.8,
+   "d": 10.28,
+   "liv": "frenata",
+   "classe": "arch",
+   "fonte": "cose"
+  },
+  {
+   "t0": 434.48,
+   "f0": 5793,
+   "v0": 12.7,
+   "d": 1.03,
+   "liv": "emergenza",
+   "classe": "street lamp",
+   "fonte": "cose"
+  },
+  {
+   "t0": 444.88,
+   "f0": 5949,
+   "v0": 8.2,
+   "d": 2.13,
+   "liv": "emergenza",
+   "classe": null,
+   "fonte": "stereo"
+  }
+ ]
+}
