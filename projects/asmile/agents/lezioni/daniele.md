@@ -221,3 +221,5 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 2026-12-10 mattina: «il maestro con questa nuova versione vedeva meglio, quindi deve sapere allenare asmile di conseguenza; riporta tutto al maestro tenendo i ms risparmiati e il minor calcolo sul Pi» → punto fermo M3; studente = distillazione morbida da M3 su molti piu fotogrammi, stessa rete/ms di c1 nhwc_rs o meno.
 
 - 2026-12-10: «deve riconoscere gli stop a terra» … «bene, poi deployamo quella» → la versione da installare è la v1.2.1 con la visione dal maestro che vede lo stop a terra (casi 101, 104), quando passa il critico; la regola L1 della linea di stop esiste già (v1.1e), manca la visione.
+
+- 2026-12-10: «se sem3 vedeva meglio - asmile vede meglio. l'apprendimento dev'essere lineare. smetti di far lavorare agenti e controagenti a cazzo» → se il maestro vede meglio, lo studente che lo copia è il candidato e lo prova Daniele in strada; niente giri di agenti/critici che rimettono in discussione.
