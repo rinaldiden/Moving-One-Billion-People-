@@ -351,6 +351,70 @@ class OggettiRicchi:
         return best
 
 
+    def scritta_stop(self, classi, Z, xcor):
+        """10/12 (v12e, caso 101): la SCRITTA "STOP" a terra (classe 'linea di stop a terra' a lettere separate) presa INSIEME + la RIGA di
+        arresto cercata oltre la scritta. Vedi regole_asmile SC_*. -> dict(z, d, da='linea a terra (scritta+riga)', ...) o None."""
+        o, P = self.o, RA.P
+        c2 = classi[::2, ::2]
+        m = c2 == self.id["linea di stop a terra"]
+        if m.sum() < P["SC_PX_MIN"]:
+            return None
+        rows = np.arange(c2.shape[0]) * 2 + 1
+        zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+        r, c = np.nonzero(m)
+        zg = zr[r]
+        ok = np.isfinite(zg) & (zg > MUSO + 0.5) & (zg < P["LS_D_MAX"])
+        if ok.sum() < P["SC_PX_MIN"]:
+            return None
+        r, c, zg = r[ok], c[ok], zg[ok]
+        u = o.x0 + (c * 2 + 1) / o.sc
+        Xl = (u - o.cx) * zg / o.f - np.interp(zg, ZG, xcor)
+        dentro_c = (Xl >= -HW - 0.5) & (Xl <= HW + P["LS_DESTRA"] + 0.5)      # le lettere vicine al corridoio (la nostra corsia)
+        if dentro_c.sum() < P["SC_PX_MIN"]:
+            return None
+        r, c, zg, Xl = r[dentro_c], c[dentro_c], zg[dentro_c], Xl[dentro_c]
+        zm = float(np.median(zg)); k = np.abs(zg - zm) <= P["SC_DZ"]
+        r, c, zg, Xl = r[k], c[k], zg[k], Xl[k]
+        if len(r) < P["SC_PX_MIN"]:
+            return None
+        a0, a1 = float(np.percentile(Xl, 3)), float(np.percentile(Xl, 97))
+        dz = float(np.percentile(zg, 95) - np.percentile(zg, 5)); zm = float(np.median(zg))
+        if a1 - a0 < P["SC_LARGO"] or dz > P["SC_PROF"]:
+            self.sc_scarto = f"forma {a1 - a0:.2f}x{dz:.2f}"; return None
+        dentro = min(a1, HW + P["LS_DESTRA"]) - max(a0, -HW)
+        if dentro < P["LS_DENTRO"]:
+            self.sc_scarto = "fuori corridoio"; return None
+        ci = np.clip(r * 2 // 8, 0, o.hc - 1); cj = np.clip((c * 2) // 8, 0, o.wc - 1)
+        zs = Z[ci, cj]; zs = zs[np.isfinite(zs)]
+        if len(zs) < 3:
+            self.sc_scarto = "senza stereo"; return None
+        zst = float(np.median(zs))
+        if abs(zst - zm) > 0.35 * zm + 0.5:
+            self.sc_scarto = "stereo e piano non d'accordo"; return None
+        zfar = float(np.percentile(zg, 95))
+        Xg_t = Xl + np.interp(zg, ZG, xcor)                     # la scritta nel riferimento della CAMERA (la riga sta davanti a lei,
+        g0, g1 = float(np.percentile(Xg_t, 3)), float(np.percentile(Xg_t, 97))   # anche se il corridoio oltre la linea gira)
+        # la RIGA di arresto oltre la scritta: righe del piano con segni a terra davanti alla scritta per >= SC_RIGA_LARGO m
+        segni = np.isin(c2, self.id_linee + [self.id["linea di stop a terra"]])
+        uu = o.x0 + (np.arange(c2.shape[1]) * 2 + 1) / o.sc
+        z_riga = None
+        for q in range(int(r.min()) - 1, -1, -1):              # dal bordo lontano della scritta verso l'orizzonte
+            zq = zr[q]
+            if not np.isfinite(zq) or zq < zfar + P["SC_RIGA_MIN"]:
+                continue
+            if zq > zfar + P["SC_RIGA_MAX"]:
+                break
+            X = (uu - o.cx) * zq / o.f
+            sel = segni[q] & (X >= g0 - P["SC_RIGA_SX"]) & (X <= g1 + 0.5)   # la riga copre la corsia: oltre la scritta e verso sinistra
+            if sel.sum() >= 2 and float(X[sel].max() - X[sel].min()) >= P["SC_RIGA_LARGO"] and \
+                    sel.sum() * (o.f / zq) ** -1 * 2 / o.sc >= 0.6 * P["SC_RIGA_LARGO"]:
+                z_riga = float(zq); break
+        if z_riga is None:                                     # la scritta da sola non basta (155957 28:47: pezzi rossi sotto un furgone
+            self.sc_scarto = "scritta senza riga"; return None  # in un vicolo, nessuna riga): Daniele "c'e' scritto E linea perpendicolare"
+        z = zst + (z_riga - zm); da = "linea a terra (scritta+riga)"
+        return dict(z=z, d=round(z - MUSO, 2), da=da, largo=round(a1 - a0, 1), lungo=round(dz, 1), dentro=round(float(dentro), 2))
+
+
 def forma_veicolo(b, conta=None):
     """09/12 (Daniele: tronchi 171444 f339, muretto di notte 165941 f2246 = 'veicolo'; la segmentazione li sbaglia, SAM 3 no): un
     'veicolo' vicino (< VF_D) resta veicolo solo se la stereo ne conferma la FORMA (largo >= VF_LARGO o cima >= VF_ALTO dal piano strada),
@@ -597,6 +661,8 @@ class CatenaV1:
         # linea di stop: classi stop + riga trasversale; vista in 2 degli ultimi 3
         s1 = stop_classi(self.R, classi, Z, xc); s2 = self.R.riga_trasversale(classi, Z, xc)
         s3 = self.R.linea_stop_terra(classi, Z, xc) if RA.V11E else None
+        if RA.V12E and s3 is None:                             # 10/12: la scritta STOP a lettere separate + la riga oltre (caso 101)
+            s3 = self.R.scritta_stop(classi, Z, xc)
         if RA.V11E and s3 is None and getattr(self.R, "ls_scarto", None):
             k_ = "linea_terra_" + self.R.ls_scarto.replace(" ", "_"); self.conta_linee[k_] = self.conta_linee.get(k_, 0) + 1
         # 06/12 PLAUSIBILITA' della linea (Daniele: linea larga, di traverso alla via, a un incrocio e/o col cartello/scritta STOP;
@@ -617,7 +683,7 @@ class CatenaV1:
             self.t_riga = t                                   # una riga/linea vista (non strisce): conferma un cartello per 3 s
             # 09/12 (v1.1e): la LINEA DI STOP A TERRA della segmentazione, trasversale e nel corridoio (linea_stop_terra), vale da sola:
             # e' gia' la cosa che la regola di Daniele chiede (165941 01:14.4: l'incrocio largo non si vede dalla via stretta)
-            if q.get("da") == "linea a terra":
+            if str(q.get("da", "")).startswith("linea a terra"):
                 self.conta_linee["linea_terra_ok"] = self.conta_linee.get("linea_terra_ok", 0) + 1
                 acc.append(q); continue
             if not (incrocio(self.R, classi, dc, xc)[0] or t - self.t_cart <= 3.0):

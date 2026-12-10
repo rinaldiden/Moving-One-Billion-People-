@@ -117,7 +117,7 @@ def main():
         nome="Asmile", versione="1.2", data=datetime.date.today().isoformat(), commit_codice=commit, deriva_da="training/virtuale/asmile_v1_1.json (1.1)",
         cosa="Asmile v1.1 + regole v1.1c (13 correzioni di Daniele sui video del 07/12) + v1.1e (linea di stop a terra nella regola L1, forma del "
              "veicolo VF) + v1.2c del 10/12 (macchia mista persona/veicolo frena anche come veicolo, X1 ristretta, emergenza solo su oggetto "
-             "tenuto anche al fotogramma prima) + v1.2d del 10/12 mattina (X1 a tempo/distanza dopo le risposte di Daniele ai casi 101-106) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della "
+             "tenuto anche al fotogramma prima) + v1.2d del 10/12 mattina (X1 a tempo/distanza dopo le risposte di Daniele ai casi 101-106) + v1.2e (STOP a terra: scritta "STOP" a lettere separate presa insieme + riga di arresto oltre la scritta) + visione candidata nhwc_rs con interruttore (default round4 c1 int8 in uso) + onnxruntime==1.31.1 per il venv della "
              "visione + codice dello sterzo con l'encoder sulla 1:5 + pacchetto che parte da una cartella vuota. In OMBRA a bordo: comanda=False.",
         stato="FISSATA sul Mac, da firmare da Daniele. Non installata. Non caricata su Hugging Face.",
         cambiato_dalla_v1_1=[
@@ -137,6 +137,12 @@ def main():
             "entro 10 m 'rallenta dolce', oltre 10 m allerta (105, 106: «a 12 m non si frena»); chi attraversa davvero = precedenza come "
             "prima (#6 165941 02:43.3). Conteggio: 102 (solo allerta) e 103 (sosta volontaria) fuori dalle frenate da prendere "
             "(esclusioni_daniele.py, decisioni_daniele.jsonl), per tutte le versioni (riconta_serie.py)",
+            "10/12 mattina v1.2e (ASMILE_REGOLE di default = v12e; v12d = senza, serie identiche): Daniele «deve riconoscere lo stop a "
+            "terra! c'e' scritto e linea perpendicolare». asmile_nuovo.scritta_stop: le lettere della scritta STOP (classe 'linea di stop a "
+            "terra', ognuna scartata per la forma) prese insieme + la riga di arresto cercata oltre la scritta (spesso dipinta 'freccia a "
+            "terra'); senza riga non vale. c1: numeri uguali (31/75/6), frena fino alla linea a 114254 05:05.7 e 173452 01:28.6; con la "
+            "visione s4m_s0 il caso 101 parte 0,1 s prima di Daniele (era 1,5 s dopo), 151327 07:21.4 1,0 s prima, nessuno stop falso in "
+            "piu' (misura_stop_l1.py)",
             "asmile_v1_ombra.py: VERSIONE 1.2 (solo la scritta)",
             "visione: nhwc_rs nel pacchetto come CANDIDATO; si usa solo se /data/asmile_seg_candidato contiene 'nhwc_rs' (aggancio in "
             "__main__.py nella copia, deploy/rilascio_v1/crea_sorgente_v1_2.py); il registro scrive 'seg_modello' con lo sha256 caricato",

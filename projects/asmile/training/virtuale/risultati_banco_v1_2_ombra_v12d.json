@@ -1,0 +1,133 @@
+{
+ "radice": "/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile",
+ "modulo": "/Users/danielerinaldi/progetti/Moving-One-Billion-People-/projects/asmile/training/virtuale/asmile_v1_ombra.py",
+ "sessioni": {
+  "session_20261203_114254": {
+   "fotogrammi": 1245,
+   "passi_v1": 1245,
+   "confrontati_col_rigioco": 1245,
+   "stessa_azione": 0.9823,
+   "stesso_frena_si_no": 0.9912,
+   "emergenze_mac": 2,
+   "emergenze_bordo": 2,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 7.48,
+   "ms_passo_p99": 10.62,
+   "fotogrammi_ferma": 39,
+   "comanda_sempre_false": true,
+   "secondi": 10.4,
+   "azioni": {
+    "niente": 676,
+    "allerta": 146,
+    "sterzo_correzione": 297,
+    "rallenta": 25,
+    "frena_dolce": 72,
+    "stop_linea": 27,
+    "emergenza": 2
+   },
+   "epoca_sterzo": "13/11-04/12"
+  },
+  "session_20261203_171330": {
+   "fotogrammi": 1150,
+   "passi_v1": 1150,
+   "confrontati_col_rigioco": 1150,
+   "stessa_azione": 0.9757,
+   "stesso_frena_si_no": 0.987,
+   "emergenze_mac": 0,
+   "emergenze_bordo": 0,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 7.61,
+   "ms_passo_p99": 11.78,
+   "fotogrammi_ferma": 28,
+   "comanda_sempre_false": true,
+   "secondi": 9.3,
+   "azioni": {
+    "niente": 696,
+    "sterzo_correzione": 191,
+    "allerta": 105,
+    "frena_dolce": 51,
+    "rallenta": 95,
+    "stop_linea": 12
+   },
+   "epoca_sterzo": "13/11-04/12"
+  },
+  "session_20261203_173452": {
+   "fotogrammi": 1620,
+   "passi_v1": 1619,
+   "confrontati_col_rigioco": 1619,
+   "stessa_azione": 0.9728,
+   "stesso_frena_si_no": 0.9895,
+   "emergenze_mac": 1,
+   "emergenze_bordo": 1,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 7.75,
+   "ms_passo_p99": 10.88,
+   "fotogrammi_ferma": 158,
+   "comanda_sempre_false": true,
+   "secondi": 13.4,
+   "azioni": {
+    "niente": 918,
+    "allerta": 253,
+    "sterzo_correzione": 347,
+    "frena_dolce": 62,
+    "rallenta": 23,
+    "stop_linea": 15,
+    "emergenza": 1
+   },
+   "epoca_sterzo": "13/11-04/12"
+  },
+  "session_20261201_151327": {
+   "fotogrammi": 1279,
+   "passi_v1": 1279,
+   "confrontati_col_rigioco": 1279,
+   "stessa_azione": 0.9711,
+   "stesso_frena_si_no": 0.9844,
+   "emergenze_mac": 3,
+   "emergenze_bordo": 4,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 7.58,
+   "ms_passo_p99": 11.33,
+   "fotogrammi_ferma": 4,
+   "comanda_sempre_false": true,
+   "secondi": 9.8,
+   "azioni": {
+    "niente": 719,
+    "sterzo_correzione": 183,
+    "allerta": 181,
+    "rallenta": 61,
+    "frena_dolce": 131,
+    "emergenza": 4
+   },
+   "epoca_sterzo": "13/11-04/12"
+  },
+  "session_20261130_155957_39cced83": {
+   "fotogrammi": 6042,
+   "passi_v1": 3022,
+   "confrontati_col_rigioco": 3022,
+   "stessa_azione": 0.9858,
+   "stesso_frena_si_no": 0.9937,
+   "emergenze_mac": 25,
+   "emergenze_bordo": 25,
+   "errori": 0,
+   "primo_errore": null,
+   "ms_passo_mac_mediana": 7.17,
+   "ms_passo_p99": 15.53,
+   "fotogrammi_ferma": 1333,
+   "comanda_sempre_false": true,
+   "secondi": 25.8,
+   "azioni": {
+    "niente": 1972,
+    "sterzo_correzione": 535,
+    "allerta": 289,
+    "frena_dolce": 191,
+    "rallenta": 10,
+    "emergenza": 25
+   },
+   "epoca_sterzo": "13/11-04/12"
+  }
+ }
+}
