@@ -715,5 +715,36 @@
   "nhwc_rs: ms e 0 pixel diversi verificati solo sul Mac. Resta SPENTA finche' asmile-bordo-misura non da' il PASSA con banco_pi.sh",
   "STERZO: l'epoca '08/12 encoder su 1:5' ha centro 14489, dx 2654, sx 9764 ma dal/al null e la corsa attraversa il salto 16383->0. A bordo Asmile in ombra prende l'ULTIMA epoca (calib=None) e oltre ~18,5 gradi a destra leggerebbe l'angolo sbagliato (passa il salto); il corridoio della guida legge /data/steering_limits_asmile-001.json (zeri del 07/12, encoder sul piantone): con l'encoder spostato quell'angolo e' SBAGLIATO del tutto. Da chiudere prima della strada (vedi V1_2_CANDIDATI.md)",
   "a bordo oggi (cartella git del Pi) la segmentazione e' round2 (config/asmile_001.json del repo), non round4 c1: il deploy della v1.2 col manifesto del pacchetto la porta a c1, che e' quella su cui la v1.x e' tarata"
- ]
+ ],
+ "visione_v1_2": {
+  "modello": "asmile_seg_ddrnet23slim_r4_512x288_61cl_s4m_s0_int8_nhwc_rs.onnx",
+  "cosa": "10/12 Daniele: la v1.2 da installare usa la visione s4m (dal maestro M3, stessa rete e grafo di c1 nhwc_rs). Ritorno a c1: /data/asmile_seg_candidato = 'c1'.",
+  "numeri": {
+   "linea_stop_fisso": [
+    0.433,
+    0.529
+   ],
+   "stop_visti_10m": [
+    "4/8",
+    "6/8"
+   ],
+   "riflessi_105_px": [
+    293,
+    14
+   ],
+   "persona_fisso": [
+    0.198,
+    0.272
+   ],
+   "strisce_fisso": [
+    0.083,
+    0.013
+   ],
+   "rigioco_5_giri_v1_2e": {
+    "c1": "31/75/6",
+    "s4m": "29/84/7"
+   },
+   "v1_1_stesso_metro": "31/91/9"
+  }
+ }
 }

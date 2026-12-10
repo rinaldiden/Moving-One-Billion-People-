@@ -20,7 +20,10 @@ MODELLI = ["asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx", "asmil
            "asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_export.json",
            "asmile_seg_ddrnet23slim_512x288_61cl_round2_int8.onnx", "asmile_seg_ddrnet23slim_512x288_61cl_round2_fp32.onnx",
            "asmile_seg_ddrnet23slim_512x288_61cl_distanza_B4_int8.onnx", "asmile_piccolino_stereo_leggero.onnx", "asmile_piccolino_stereo_fine4.onnx", "asmile_piccolino_stereo_fine4_v3d.onnx",
-           "asmile_piccolino_stereo_A.onnx"]
+           "asmile_piccolino_stereo_A.onnx",
+           # 10/12 v1.2 (Daniele: "push su git e su hf della nuova release"): visione dal maestro M3 + c1 con la coda veloce
+           "bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_s4m_s0_int8_nhwc_rs.onnx",
+           "bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8_nhwc_rs.onnx"]
 CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modello_pi/*.json", "training/segmentation/modello_pi/*.sh",
           "training/segmentation/internet/*.py", "training/segmentation/internet/*.json", "training/segmentation/dataset_corridoio/*.py",
           "training/depth/esame_metro.py", "training/depth/stima_montaggio.py", "training/depth/allineamento_stereo.py",
@@ -32,6 +35,7 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
           "config/soglie_attuazione_001.json", "config/policy_001.json", "logger/depth/calib_asmile-001.json",
           "ROADMAP.md", "agents/piani/prova_sterzo_curva_sx_20261203.md", "agents/rapporti/internet_classi_deboli_20261202.md",
           # 06/12 (Daniele: "push anche su git e HF"): regole deterministiche in cima ad Asmile + corridoio + tracce + copia veloce
+          "COMPARTI.md", "training/virtuale/esclusioni_daniele.py", "training/virtuale/misura_stop_l1.py",
           "training/virtuale/regole_asmile.py", "training/virtuale/tracce_asmile.py", "training/virtuale/asmile_nuovo.py",
           "training/virtuale/video_asmile_nuovo.py", "training/virtuale/risultati_asmile_nuovo*.json",
           "training/freno/regole_da_daniele.py", "training/freno/regole_da_daniele.json", "training/freno/regole_da_daniele.md",
@@ -103,7 +107,7 @@ def main():
     for m in MODELLI:
         p = os.path.join(PI, m)
         if os.path.exists(p):
-            ops.append(CommitOperationAdd(f"modelli/{m}", p))
+            ops.append(CommitOperationAdd(f"modelli/{os.path.basename(m)}", p))
     sporchi = []
     for pat in CODICE:
         for p in glob.glob(os.path.join(ASM, pat)):
@@ -115,9 +119,11 @@ def main():
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
-    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2.md")      # 10/12: scheda della release in corso (v1.2)
+    if not os.path.exists(sv1):
+        sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")
     ops.append(CommitOperationAdd("README.md", open(sv1, "rb").read() if os.path.exists(sv1) else scheda().encode()))
-    for nome in ("asmile_v1.json", "asmile_v1_1.json"):            # 07/12: anche la 1.1 (sterzo per epoca)
+    for nome in ("asmile_v1.json", "asmile_v1_1.json", "asmile_v1_2.json"):            # 07/12: anche la 1.1 (sterzo per epoca)
         v1 = os.path.join(ASM, "training", "virtuale", nome)
         if os.path.exists(v1):
             j = json.load(open(v1)); j.pop("stato", None)          # lo stato parla di firma/installazione: resta sul Mac
