@@ -6,6 +6,9 @@
 - **NEVER start safe_shutdown.service** manually — it arms only after GPIO HIGH
 - The user controls all power operations manually
 
+## Comparti di Asmile (riferimento unico)
+Asmile è fatto di 7 comparti (blocchi, gradini): 1 segmentazione, 2 distanza dalle due camere, 3 oggetti, 4 tracce, 5 filtri, 6 corridoio, 7 regole. Ogni lavoro si giudica solo sulle misure del suo comparto. Vedi `COMPARTI.md`.
+
 ## Raspi "asmile"
 
 - **SSH**: alias ssh del Mac: `asmile` (#001 in casa), `asmile-001` (#001 via Tailscale), `asmile2`, `asmile-logger` / `asmile-logger001` (logger001 casa / Tailscale). Gli indirizzi stanno solo in `~/.ssh/config` sul Mac: il repo è PUBBLICO, mai IP qui (Daniele 03/12).

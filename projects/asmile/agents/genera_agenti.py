@@ -83,7 +83,7 @@ def blocco_palla(nome, vert, crit, lente, gate=""):
    sicurezza, resta dentro: in `{P}/training/virtuale/V1_2_CANDIDATI.md` come TENUTO, e si corregge solo il pezzo
    che non va. Mai buttare un miglioramento per inseguire il cancello intero.
 6. **COMPARTI (Daniele 10/12, «deve sempre essere così»):** Asmile è fatto dei 7 comparti fissati con la v1 su HF
-   (`{P}/training/hf/scheda_v1.md`, «Come è fatto»): 1 segmentazione · 2 distanza dalle due camere · 3 oggetti
+   (`{P}/COMPARTI.md`, dalla scheda v1 su HF): 1 segmentazione · 2 distanza dalle due camere · 3 oggetti
    · 4 tracce · 5 filtri · 6 corridoio · 7 regole. Ogni comparto si migliora e si giudica SOLO sulle sue misure. Se un
    comparto migliora e a valle cambia qualcosa, la lista va al comparto a valle: non è un no al comparto migliorato."""
 
