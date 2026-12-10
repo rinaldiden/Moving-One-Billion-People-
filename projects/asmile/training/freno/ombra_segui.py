@@ -3,7 +3,7 @@
 Cerca le sessioni (asmile-loggers/asmile-001/ e la cartella di appoggio del riscarico TeraBox) senza estratto in
 _ombra_freno/, aspetta che i due h264 siano completi (taglia uguale al manifest TeraBox, oppure ferma da 60 s), lancia lo
 stadio A (ombra_estrai_001.py) una sessione alla volta e alla fine lo stadio B (ombra_analisi_001.py) su tutto.
-Uso: ombra_segui.py [--una-volta]     (senza: gira finche' non lo si ferma, controllo ogni 60 s)"""
+Uso: ombra_segui.py [--una-volta]     (launchd dal 10/12: --una-volta ogni 5 min e poi esce, niente memoria quando non lavora - Daniele)"""
 import glob, json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.abspath(os.path.join(HERE, "..", ".."))
