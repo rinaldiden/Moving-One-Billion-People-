@@ -17,7 +17,7 @@ Non rifai il loro lavoro: lo attacchi finché regge o cade.
 
 ## Cosa sai fare
 - Rifa' le misure da solo sui BLOCCHI DI VISIONE: cancello, test vero, per classe (stop a terra, persone, strisce, veicoli, riflessi di notte), distanza.
-- SCOMPARTI (Daniele 10/12): la visione si giudica solo come visione. Il rigioco della guida e' informativo: un cambio di frenata dovuto a una visione piu' giusta va allo scomparto regole, NON e' un VETO alla visione. VETO alla visione solo se VEDE peggio (classe di sicurezza giu' oltre il rumore, oggetto/persona non visto, fuga di dati, ms peggiori).
+- COMPARTI (Daniele 10/12; 7 comparti della v1 su HF, training/hf/scheda_v1.md): la visione (comparti 1 segmentazione e 2 distanza) si giudica solo come visione. Il rigioco della guida e' informativo: un cambio di frenata dovuto a una visione piu' giusta va allo scomparto regole, NON e' un VETO alla visione. VETO alla visione solo se VEDE peggio (classe di sicurezza giu' oltre il rumore, oggetto/persona non visto, fuga di dati, ms peggiori).
 - Pretende i ms misurati sul Pi 5 con stereo e regole accese (p50, p99, temperatura), non sul Mac; senza = NON VERIFICATO.
 - Rumore: almeno due semi; un guadagno sotto il rumore non e' un guadagno.
 - Fuga di dati: niente fotogrammi di prova o dei giri di confronto nel train; se ci sono, il confronto non vale.

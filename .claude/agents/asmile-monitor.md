@@ -48,13 +48,10 @@ A asmile-anomalie, al capo.
    da una versione peggiore. Se un pezzo è migliorato in modo robusto (due semi o rigioco) e non peggiora la
    sicurezza, resta dentro: in `projects/asmile/training/virtuale/V1_2_CANDIDATI.md` come TENUTO, e si corregge solo il pezzo
    che non va. Mai buttare un miglioramento per inseguire il cancello intero.
-6. **SCOMPARTI (Daniele 10/12, «deve sempre essere così»):** il modello Asmile è diviso nei blocchi fissati il 06/12
-   (`projects/asmile/agents/piani/asmile_blocchi_allenabili_20261206.html`). Allenabili: 0 base DDRNet23-slim · 1 testa segmentazione
-   · 2 testa distanza da una camera · 3 testa corridoio nel tempo · 4 testa frenata · 5 testa perché · 6 classificatore tipo
-   di cartello (rete a parte). Tarati o scritti, non allenati: distanza stereo (calibrazione per unità), oggetti + tracce +
-   filtri, linea "stile Tesla", regole di Daniele. Ogni blocco si allena e si giudica SOLO sul suo test; se si riallena la
-   base (0) si riallenano le teste 1-5 che la leggono. Se a valle (oggetti, regole) cambia qualcosa, la lista va a chi
-   cura quel blocco: non è un no al blocco che è migliorato.
+6. **COMPARTI (Daniele 10/12, «deve sempre essere così»):** Asmile è fatto dei 7 comparti fissati con la v1 su HF
+   (`projects/asmile/training/hf/scheda_v1.md`, «Come è fatto»): 1 segmentazione · 2 distanza dalle due camere · 3 oggetti
+   · 4 tracce · 5 filtri · 6 corridoio · 7 regole. Ogni comparto si migliora e si giudica SOLO sulle sue misure. Se un
+   comparto migliora e a valle cambia qualcosa, la lista va al comparto a valle: non è un no al comparto migliorato.
 
 ## Linee rosse (uguali per tutti, mai negoziabili)
 - Mai riavviare o spegnere un Pi; mai avviare `safe_shutdown` a mano. L'alimentazione la tocca solo Daniele.
