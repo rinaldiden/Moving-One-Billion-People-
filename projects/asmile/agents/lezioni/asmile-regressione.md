@@ -4,3 +4,9 @@ Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima
 
 - 2026-12-02 GIUSTO (`/Users/danielerinaldi/.asmile_seg_models/pi/runs/ddrnet23slim_512x288_distanza_B3/risultati.json`): rifatto pericolosi con script mio (51/2226), controllo leakage per nome e per contenuto (sessioni 30/10 stesse ore, scene diverse), confronto classi INT8 per macro e solo in corridoio
 - 2026-12-02 SBAGLIATO (`/Users/danielerinaldi/.asmile_seg_models/pi/runs/ddrnet23slim_512x288_distanza_B3/risultati.json`): non ho misurato la seg INT8 contro GT ne confrontato con avoid sugli stessi fotogrammi: da chiedere come gate nuovo
+- 2026-12-09 GIUSTO (`training/virtuale/asmile_v1_2.json`): Rigioco indipendente con tag mio, riprodotti 32/75/6 e v11c 31/76/8; misura px strisce per distanza con wrapper senza toccare il codice
+- 2026-12-09 SBAGLIATO (`training/virtuale/asmile_v1_2.json`): Avrei dovuto chiedere subito se Daniele aveva deciso le 3 perse; non ho rigiocato la v1.1 vera (confronto con file salvato 33/89/9)
+- 2026-12-09 GIUSTO (`agents/prove/asmile-regressione_5a562721`): rigioco deterministico con tag nuovo, confronto serie con mio precedente; guardato i fotogrammi dei casi dichiarati dubbi
+- 2026-12-09 SBAGLIATO (`agents/prove/asmile-regressione_5a562721`): non ho rigiocato 07/12 e non ho misurato i 4 X1 uno per uno sul video; avrei dovuto chiedere le prese per motivo giusto
+- 2026-12-10 GIUSTO (`agents/prove/asmile-regressione_9372843c`): rigioco mio con tag nuovo + riconta, 07/12 incluso, v1.1 riprodotta identica; verificato che v11c (regr3a) NON e' la v1.1 in uso (78/8 vs 91/9)
+- 2026-12-10 SBAGLIATO (`agents/prove/asmile-regressione_9372843c`): non ho guardato i fotogrammi 105/106; avrei dovuto chiedere quale baseline v1.1 e' in uso prima di confrontare
