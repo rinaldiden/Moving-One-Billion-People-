@@ -1,4 +1,4 @@
-# Regole da Daniele — come guida e frena Daniele, coi SUOI numeri (2026-12-07 21:47)
+# Regole da Daniele — come guida e frena Daniele, coi SUOI numeri (2026-12-10 22:53)
 
 Regole per Asmile ricavate dalle guide di Daniele (maestro_video: perche' + distanze stereo; sensori: profilo). Prodotto da training/freno/regole_da_daniele.py, aggiornato da maestro_auto.py a ogni giro nuovo. PROPOSTA: pi/ e config/ non toccati.
 

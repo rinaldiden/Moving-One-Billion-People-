@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primo giro comandato</title>
+<style>
+:root{--bg:#15171a;--pan:#1f2226;--tx:#e8e8e8;--mu:#9aa0a6;--ac:#ffb000;--ok:#3cb371;--ko:#ff5a4f;--bl:#4aa3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.35 -apple-system,system-ui,sans-serif}
+header{padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #333}
+header h1{font-size:17px;margin:0}
+select,button,textarea{font:inherit;background:#2a2e33;color:var(--tx);border:1px solid #444;border-radius:6px;padding:4px 8px}
+button{cursor:pointer}button:hover{border-color:var(--ac)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;padding:10px}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+video{width:100%;background:#000;border-radius:6px;display:block}
+#tl{width:100%;height:70px;background:var(--pan);border-radius:6px;cursor:pointer;display:block;margin-top:6px}
+.pan{background:var(--pan);border-radius:6px;padding:8px 10px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 14px}
+.k{color:var(--mu);font-size:12px}.v{font-weight:600}
+.big{font-size:18px;font-weight:700}
+#casi{max-height:46vh;overflow:auto}
+.caso{padding:5px 7px;border-radius:5px;margin:2px 0;cursor:pointer;border-left:4px solid #555;background:#25292e}
+.caso.sel{outline:2px solid var(--ac)}.caso.fatto{opacity:.55}
+.caso small{color:var(--mu)}
+#risp button{display:block;width:100%;text-align:left;margin:3px 0}
+#risp button.on{background:#3b4a2a;border-color:var(--ok)}
+textarea{width:100%;height:60px}
+.dan{color:var(--ko);font-weight:700}
+.legend span{display:inline-block;margin-right:10px;font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+kbd{background:#333;border-radius:3px;padding:0 4px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Primo giro comandato 11/12: maestro, Asmile e Daniele</h1>
+  <label>tratto <select id="pezzo"></select></label>
+  <span id="pos" class="k"></span>
+  <span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd> 1 fotogramma, <kbd>Shift</kbd>+frecce 1 s, <kbd>&uarr;</kbd><kbd>&darr;</kbd> caso, <kbd>spazio</kbd> play, <kbd>[</kbd><kbd>]</kbd> velocita'</span>
+</header>
+<main>
+<section>
+  <video id="vid" muted playsinline preload="auto"></video>
+  <canvas id="tl" width="1600" height="70"></canvas>
+  <div class="legend k" style="margin-top:4px">
+    <span><i style="background:#ff8c1e"></i>freno di Asmile (angolo)</span><span><i style="background:#ff5a4f"></i>Daniele frena</span>
+    <span><i style="background:#c66bff"></i>Daniele sterzo</span><span><i style="background:#4aa3ff"></i>corsa sterzo</span>
+    <span><i style="background:#fff"></i>stop del maestro</span><span><i style="background:#ffd400"></i>emergenza mancata</span><span><i style="background:#3cb371"></i>fermata di Daniele</span><span><i style="background:#888"></i>limiter muto</span>
+  </div>
+  <div class="pan">
+    <div class="grid">
+      <div><div class="k">ora / fotogramma</div><div class="v big" id="d_ora"></div></div>
+      <div><div class="k">velocita' / decelerazione (ruota)</div><div class="v big" id="d_v"></div></div>
+      <div><div class="k">ASMILE decide</div><div class="v big" id="d_az"></div><div class="k" id="d_mot"></div></div>
+      <div><div class="k">MAESTRO (stessa regola sugli oggetti SAM 3 + stereo)</div><div class="v big" id="d_maz"></div><div class="k" id="d_mper"></div></div>
+      <div><div class="k">freno: richiesta di Asmile / angolo attuato / chi vince</div><div class="v" id="d_fr"></div></div>
+      <div><div class="k">sterzo: comando di Asmile / corsa / corrente motore</div><div class="v" id="d_st"></div></div>
+      <div><div class="k">manubrio (encoder, gradi dal centro di calib 8150)</div><div class="v" id="d_deg"></div></div>
+      <div><div class="k">intervento di Daniele (dai sensori)</div><div class="v dan" id="d_dan"></div></div>
+    </div>
+  </div>
+</section>
+<aside>
+  <div class="pan">
+    <div class="k">casi del tratto (clic = salta; risposte pronte + nota). <span id="cont"></span></div>
+    <label class="k"><input type="checkbox" id="soloaperti"> solo senza risposta</label>
+    <select id="filtro"><option value="">tutti i tipi</option><option>freno_daniele</option><option>sterzo_daniele</option><option>stop</option>
+      <option>fermata</option><option>emergenza_mancata</option><option>frenata_asmile</option><option>sterzo_dx</option></select>
+    <div id="casi"></div>
+  </div>
+  <div class="pan" id="box">
+    <div class="v" id="c_tit">scegli un caso</div><div class="k" id="c_asm"></div>
+    <div id="risp"></div>
+    <textarea id="nota" placeholder="nota libera (le tue parole restano cosi')"></textarea>
+    <button id="salva">salva risposta</button> <span class="k" id="esito"></span>
+  </div>
+</aside>
+</main>
+<script>
+const SESS = location.pathname.match(/session_\d{8}_\d{6}/) ? location.pathname.match(/session_\d{8}_\d{6}/)[0] : "session_20261211_143045";
+const BASE = location.pathname.endsWith("/") ? location.pathname : location.pathname.replace(/[^/]*$/, "");
+const COL = {freno_daniele:"#ff5a4f", sterzo_daniele:"#c66bff", stop:"#ffffff", emergenza_mancata:"#ffd400", frenata_asmile:"#ff8c1e", sterzo_dx:"#4aa3ff", fermata:"#3cb371"};
+const AZC = {niente:"#3cb371", allerta:"#ffd400", sterzo_correzione:"#4aa3ff", rallenta:"#ffb000", frena_dolce:"#ff8c1e", stop_linea:"#ff8c1e", emergenza:"#ff3b30"};
+let P = [], CASI = [], R = {}, D = null, cur = 0, sel = null, scelta = null, rate = 1;
+const $ = id => document.getElementById(id), vid = $("vid");
+async function j(u){ const r = await fetch(u); return r.json(); }
+async function init(){
+  P = await j(BASE + "pezzi.json"); CASI = await j(BASE + "casi.json");
+  try { R = await j(BASE + "risposte"); } catch(e){ R = {}; }
+  const s = $("pezzo");
+  P.forEach((p,i) => { const o = document.createElement("option"); o.value = i;
+    const n = CASI.filter(c => c.pezzo === p.nome).length; o.textContent = `${p.ora0}-${p.ora1} (${Math.round(p.n/15)} s, ${n} casi)`; s.appendChild(o); });
+  let big = P.reduce((b,p,i) => p.n > P[b].n ? i : b, 0); s.value = big;
+  s.onchange = () => carica(+s.value); await carica(big);
+}
+async function carica(i){
+  D = await j(BASE + "dati_" + P[i].nome + ".json");
+  vid.src = BASE + "video_" + P[i].nome + ".mp4"; cur = 0; lista(); disegnaTL(); mostra(0);
+}
+const S = k => D.stringhe[k] || "";
+function frameDa(t){ return Math.max(0, Math.min(D.n - 1, Math.round(t * 15 - 0.01))); }
+function vai(i){ cur = Math.max(0, Math.min(D.n - 1, i)); vid.pause(); vid.currentTime = (cur + 0.5) / 15; mostra(cur); }
+function mostra(i){
+  if (!D) return; cur = i;
+  const tsec = D.t[i] / 1000, ora = new Date((tsec - D.t0_s) * 1000);
+  $("d_ora").textContent = hh(tsec) + "  f " + i;
+  $("d_v").textContent = `${D.v[i]} km/h   ${D.dec[i] >= 0 ? "-" : "+"}${Math.abs(D.dec[i]).toFixed(1)} m/s²`;
+  const az = S(D.az[i]); $("d_az").textContent = az ? `${az} [${S(D.reg[i])}]` : "-"; $("d_az").style.color = AZC[az] || "#ddd";
+  $("d_mot").textContent = S(D.mot[i]);
+  const maz = S(D.m_az[i]); $("d_maz").textContent = maz || "(nessun fotogramma del maestro vicino)"; $("d_maz").style.color = AZC[maz] || "#ddd";
+  $("d_mper").textContent = S(D.m_perche[i]) + (D.m_eta[i] >= 0 ? `  (maestro di ${D.m_eta[i]} s fa)` : "");
+  const ang = D.ang[i];
+  $("d_fr").textContent = `${S(D.fl[i]) || "nessuna"}${D.av[i] ? " " + D.av[i] + " m/s²" : ""} / ${ang < 0 ? "LIMITER MUTO (freno non comandato)" : ang + "°"} / ${S(D.vince[i]) || "-"}`;
+  $("d_st").textContent = `${S(D.sl[i]) ? S(D.sl[i]) + " " + D.sg[i] + "° [" + S(D.sreg[i]) + "]" : "dritto"} / ${S(D.corsa[i]) || "-"} / ${D.imot[i]} A`;
+  $("d_deg").textContent = `${D.deg[i] > 0 ? "+" : ""}${D.deg[i]}° (${D.deg[i] > 0 ? "destra" : "sinistra"})`;
+  $("d_dan").textContent = S(D.dan[i]) || "-";
+  $("pos").textContent = `${(i/15).toFixed(1)} s / ${(D.n/15).toFixed(0)} s`;
+  disegnaCursore();
+}
+function hh(ts){ // ora vera: t_wall - t_mono del registro
+  const d = new Date((1796995849.3 - 1072.9306 + ts) * 1000);
+  return d.toLocaleTimeString("it-IT", {hour12:false}) + "." + Math.floor((ts % 1) * 10);
+}
+let tlImg = null;
+function disegnaTL(){
+  const c = $("tl"), g = c.getContext("2d"), W = c.width, H = c.height, n = D.n;
+  g.fillStyle = "#1f2226"; g.fillRect(0,0,W,H);
+  for (let i = 0; i < n; i++){
+    const x = i / n * W;
+    if (D.ang[i] < 0){ g.fillStyle = "#555"; g.fillRect(x, 0, Math.max(1, W/n), 14); }
+    else if (D.ang[i] > 0){ g.fillStyle = D.ang[i] >= 35 ? "#ff8c1e" : "#7a4a1e"; g.fillRect(x, 14 - Math.min(14, D.ang[i] / 50 * 14), Math.max(1, W/n), Math.min(14, D.ang[i] / 50 * 14)); }
+    const dn = S(D.dan[i]);
+    if (dn.includes("FRENA")){ g.fillStyle = "#ff5a4f"; g.fillRect(x, 16, Math.max(1, W/n), 8); }
+    if (dn.includes("STERZO")){ g.fillStyle = "#c66bff"; g.fillRect(x, 26, Math.max(1, W/n), 8); }
+    if (S(D.corsa[i])){ g.fillStyle = "#4aa3ff"; g.fillRect(x, 36, Math.max(1, W/n), 6); }
+    const az = S(D.az[i]); if (az && az !== "niente"){ g.fillStyle = AZC[az] || "#777"; g.fillRect(x, 44, Math.max(1, W/n), 6); }
+  }
+  const p = P[+$("pezzo").value];
+  CASI.filter(c => c.pezzo === p.nome).forEach(c => { const x = c.frame / n * W; g.fillStyle = COL[c.tipo]; g.fillRect(x - 1, 52, 3, 18); });
+  tlImg = g.getImageData(0,0,W,H);
+}
+function disegnaCursore(){
+  const c = $("tl"), g = c.getContext("2d"); if (tlImg) g.putImageData(tlImg, 0, 0);
+  const x = cur / D.n * c.width; g.fillStyle = "#fff"; g.fillRect(x - 1, 0, 2, c.height);
+}
+$("tl").onclick = e => { const r = e.target.getBoundingClientRect(); vai(Math.round((e.clientX - r.left) / r.width * D.n)); };
+function lista(){
+  const p = P[+$("pezzo").value], box = $("casi"); box.innerHTML = "";
+  const f = $("filtro").value, solo = $("soloaperti").checked;
+  const L = CASI.filter(c => c.pezzo === p.nome && (!f || c.tipo === f) && (!solo || !R[c.n]));
+  $("cont").textContent = `${L.length} casi, ${L.filter(c => R[c.n]).length} con risposta`;
+  L.forEach(c => { const d = document.createElement("div"); d.className = "caso" + (R[c.n] ? " fatto" : "") + (sel && sel.n === c.n ? " sel" : "");
+    d.style.borderLeftColor = COL[c.tipo]; d.innerHTML = `<b>${c.ora}</b> ${c.titolo}<br><small>${c.asmile}</small>` + (R[c.n] ? `<br><small>✓ ${R[c.n].motivo || ""} ${R[c.n].nota || ""}</small>` : "");
+    d.onclick = () => scegli(c); box.appendChild(d); });
+}
+$("filtro").onchange = lista; $("soloaperti").onchange = lista;
+function scegli(c){
+  sel = c; scelta = (R[c.n] || {}).motivo || null; $("c_tit").textContent = `${c.ora} - ${c.titolo}`; $("c_asm").textContent = c.asmile;
+  $("nota").value = (R[c.n] || {}).nota || ""; $("esito").textContent = "";
+  const r = $("risp"); r.innerHTML = "";
+  c.opzioni.forEach(o => { const b = document.createElement("button"); b.textContent = o; if (o === scelta) b.className = "on";
+    b.onclick = () => { scelta = o; [...r.children].forEach(x => x.className = ""); b.className = "on"; }; r.appendChild(b); });
+  vai(Math.max(0, c.frame - 30)); lista();
+}
+$("salva").onclick = async () => {
+  if (!sel) return;
+  const body = {frenata: sel.n, motivo: scelta, nota: $("nota").value};
+  const r = await fetch(BASE + "risposta", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  if (r.ok){ R[sel.n] = body; $("esito").textContent = "salvata"; lista(); } else $("esito").textContent = "errore nel salvare";
+};
+function casoVicino(dir){
+  const p = P[+$("pezzo").value]; const L = CASI.filter(c => c.pezzo === p.nome).sort((a,b) => a.frame - b.frame);
+  const k = sel ? L.findIndex(c => c.n === sel.n) : -1;
+  const c = dir > 0 ? (k >= 0 ? L[k + 1] : L.find(c => c.frame > cur)) : (k > 0 ? L[k - 1] : [...L].reverse().find(c => c.frame < cur));
+  if (c) scegli(c);
+}
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight"){ vai(cur + (e.shiftKey ? 15 : 1)); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ vai(cur - (e.shiftKey ? 15 : 1)); e.preventDefault(); }
+  else if (e.key === "ArrowDown"){ casoVicino(1); e.preventDefault(); }
+  else if (e.key === "ArrowUp"){ casoVicino(-1); e.preventDefault(); }
+  else if (e.key === " "){ vid.paused ? (vid.playbackRate = rate, vid.play()) : vid.pause(); e.preventDefault(); }
+  else if (e.key === "]"){ rate = Math.min(4, rate * 2); vid.playbackRate = rate; }
+  else if (e.key === "["){ rate = Math.max(0.125, rate / 2); vid.playbackRate = rate; }
+});
+function onFrame(now, md){ mostra(frameDa(md.mediaTime)); vid.requestVideoFrameCallback(onFrame); }
+if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) vid.requestVideoFrameCallback(onFrame);
+else vid.addEventListener("timeupdate", () => mostra(frameDa(vid.currentTime)));
+vid.addEventListener("seeked", () => mostra(frameDa(vid.currentTime)));
+init();
+</script>
+</body>
+</html>

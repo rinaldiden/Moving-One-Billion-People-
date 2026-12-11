@@ -17,7 +17,7 @@ Attenzione ai numeri 'solidi' di persone/ostacoli/stop: vengono dalla scena (pos
 - Attenzione (riconoscimento): nessuna classe 'dai precedenza' in segmentazione e nessuna risposta di Daniele. Anche se la situazione c'e' gia' nei video, oggi non la riconosciamo: va guardata insieme.
 
 ## 3. [sicurezza] BICI PEDONE GRUPPO (stato: scarsa)
-- Oggi: 2 episodi solidi in 2 sessioni e 1 giorni (+77 candidati non sicuri). Minimo: 10 episodi, 4 sessioni, 3 giorni.
+- Oggi: 2 episodi solidi in 2 sessioni e 1 giorni (+92 candidati non sicuri). Minimo: 10 episodi, 4 sessioni, 3 giorni.
 - Dove: gruppi di persone/bici ravvicinati: marciapiede stretto, uscita da scuola o bar, mercato.
 - Quanti: circa 8 passaggi, in almeno 2 posti nuovi, su 2 giorni in piu'; fra questi almeno 2 con poca luce (sera/alba), almeno 1 di giorno.
 
@@ -39,7 +39,7 @@ Attenzione ai numeri 'solidi' di persone/ostacoli/stop: vengono dalla scena (pos
 - Quanti: circa 11 passaggi, in almeno 1 posti nuovi; fra questi almeno 3 con poca luce (sera/alba), almeno 2 a velocita' normale (8-15 km/h).
 
 ## 7. [sicurezza] STOP RICHIESTO (stato: scarsa)
-- Oggi: 11 episodi solidi in 5 sessioni e 3 giorni (+213 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
+- Oggi: 11 episodi solidi in 5 sessioni e 3 giorni (+220 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
 - Dove: incrocio con stop e linea bianca dipinta: arrivarci piano e anche a ~12 km/h, fermarsi davvero.
 - Quanti: circa 4 passaggi; fra questi almeno 3 con poca luce (sera/alba).
 
@@ -49,7 +49,7 @@ Attenzione ai numeri 'solidi' di persone/ostacoli/stop: vengono dalla scena (pos
 - Quanti: circa 3 passaggi; fra questi almeno 3 con poca luce (sera/alba).
 
 ## 9. [sicurezza] PEDONE VICINO (stato: scarsa)
-- Oggi: 21 episodi solidi in 6 sessioni e 3 giorni (+247 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
+- Oggi: 21 episodi solidi in 6 sessioni e 3 giorni (+294 candidati non sicuri). Minimo: 15 episodi, 5 sessioni, 3 giorni.
 - Dove: persone vicine in centro, a passo d'uomo e in un viale piu' veloce (fino a ~12 km/h).
 - Quanti: circa 2 passaggi; fra questi almeno 2 con poca luce (sera/alba).
 
