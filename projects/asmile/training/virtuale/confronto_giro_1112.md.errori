@@ -1,0 +1,37 @@
+## Errori: causa, comparto, proposta (da confermare con Daniele sulla pagina)
+
+1. **Freno non comandato per 5 min e mezzo (14:46:21-14:51:49)** — dopo "loop lento: 748 ms" lo speed_limiter_v3 smette di scrivere
+   (attivo_*.csv e speed_limiter_v3_*.jsonl finiscono) e nel registro attuatori non c'e' piu' nessun comando al servo fino al master OFF;
+   Asmile intanto chiede 74 frenate (B3, V1, O1, P1, L1, ...). In quel tratto cadono 18 dei 37 interventi di freno di Daniele e 14
+   delle 35 "emergenze mancate". Comparto: NESSUNO dei 7 (servizio di attuazione sul Pi, speed_limiter_v3). Proposta: watchdog sul
+   limiter (battito < 200 ms, altrimenti avviso sonoro + Asmile in ombra dichiarata), registrare la causa (traceback / blocco I/O) e
+   capire il blocco prima del prossimo giro. Da guardare a Pi acceso, col vai di Daniele (qui il Pi non e' stato toccato).
+2. **Lo zero dello sterzo slitta durante il giro** — a ruota dritta (giroscopio ~0) l'encoder legge +6..+8 gradi fino alle 14:45:56,
+   poi -12..-14 (salto di 22 gradi dopo una corsa BLOCCATO a 30 A sx), poi +4 dalle 14:50:41, ~0 nel secondo giro. Il manubrio e
+   l'encoder (uscita della 1:5) non restano legati: a 30 A la cinghia/pulegge salta. Effetti: il corridoio di bordo (curvatura per meta'
+   dallo sterzo, k = tan(0,55 x gradi)/1,15) piega di ~0,04 1/m (1 m a 7 m) dalla parte sbagliata, e i target delle correzioni sono
+   in gradi "sbagliati". Comparto 6 (corridoio) + meccanica sterzo. Proposta: finche' non ci sono AS5047P sul motore + pulegge 20 denti,
+   corridoio col solo giroscopio (peso_imu 1,0) e zero stimato in corsa (mediana dell'encoder quando gz ~0 e v > 1,5 m/s), con
+   allarme se lo zero salta > 3 gradi; corrente massima della corsa sotto la soglia di salto della cinghia.
+3. **Stop persi** — 20 fermate di Daniele: 11 con uno stop visto dal maestro (cartello o linea), Asmile L1 solo in 4. Dove il maestro vede
+   la linea di stop a terra, la segmentazione di bordo (s4m) sullo stesso fotogramma la colora quasi sempre 'strada' (frazione stop 0-0,07
+   nel riquadro del maestro; solo alle 14:48:20 0,86 e li' L1 scatta). Comparto 1 (segmentazione: classe 'linea di stop a terra' e
+   'cartello stop'), non la regola L1. Proposta: casi stop di questo giro (maestro + risposte di Daniele) nel set della linea di stop,
+   allenare una COPIA e misurare classe per classe prima di toccare Asmile; la regola L1 resta.
+4. **Emergenze non scattate / frenate tardive** — 35 casi (22 frenate forti di Daniele >= 1,5 m/s2 senza emergenza di Asmile, 13 dove il
+   maestro vede auto/persone a 1,5-5 m nel percorso vero e Asmile dice niente/allerta). Negli oggetti di bordo di quei momenti molte
+   macchie vicine sono scartate da F10 (meno di 2 misure coerenti in 0,3 s) o F2/F4: l'oggetto c'e' ma non diventa traccia. Comparti 4
+   (tracce) e 5 (filtri), poi 7 (E1 chiede 3 misure in 0,4 s e il centro del corridoio, che col corridoio storto del punto 2 sbaglia).
+   Proposta: misurare sui casi della pagina quante volte la traccia giusta muore per F10; F10 per persone/veicoli dentro 5 m su 2 misure
+   in 0,4 s; rifare il conto dopo aver sistemato il corridoio (punto 2).
+5. **Sterzo: correzioni che non servono e che Daniele contrasta** — 213 corse: 88 annullate da "VERSO SBAGLIATO" con 10-17 passi di
+   encoder (0,1 gradi: il tremolio del manubrio in mano a Daniele, non il motore), 31 a 28-31 A (25 senza muoversi: Daniele tiene o
+   meccanica bloccata), 18 riportate da Daniele entro 2 s. Delle 43 corse fatte (>= 3 gradi) 29 sx e 14 dx; il maestro non trova motivo
+   per 2 correzioni dx B1/B4 (muri lontani 10-11 m letti "al centro"); le S8 (margine dal muro) restano da giudicare a occhio. La
+   sensazione "tira a destra" coincide col tratto in cui lo zero era +7 gradi (punto 2). Comparto 7 (B4/B1 su muri lontani: lato
+   giusto ma oltre lo spazio di frenata non serve) + attuazione (soglia VERSO SBAGLIATO, target dal p_rif vecchio: una corsa ha chiesto
+   26,7 gradi dal punto in cui era il manubrio, il tetto 6 vale solo da p_rif). Proposta: B1/B4 solo entro 1,5 x spazio di frenata;
+   soglia VERSO SBAGLIATO >= 1 grado; target = posizione ATTUALE +- gradi (tetto vero), mai oltre.
+6. Frenate di Asmile eseguite senza motivo per il maestro nei 2 s: 6 (le 3 L1 delle 14:45:44 sono lo stop che il maestro vede 4 s prima:
+   giuste; 2 P3 "bici a 0,7-1,3 m" a bici quasi ferma alle 14:32; 1 B3 muro in curva alle 14:40:46),
+   e 151 richieste ma solo 21 hanno davvero frenato (angolo >= 35 gradi: sotto 35 la pinza non morde; misurato su questo giro).
