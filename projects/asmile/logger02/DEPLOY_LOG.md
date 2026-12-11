@@ -100,3 +100,5 @@
 | 2026-12-09 11:16 | logger03 A | riflash (cavo) | hw3-jc-20261209 (fw 396aabea) | stesso set della B: fix B in DHCP |
 | 2026-12-09 11:44 | logger03 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
 | 2026-12-09 11:45 | logger03 B | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
+| 2026-12-11 15:00 | logger04 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
+| 2026-12-11 15:04 | logger04 A | nota | hw3-jc-20261209 (P4 v1.3, mono: una scheda) | C6 2.3.2→2.13.1 con /c6_ota; SD non trovata (ESP_ERR_TIMEOUT all'avvio: microSD da inserire, poi /formatta?si=cancella) |
