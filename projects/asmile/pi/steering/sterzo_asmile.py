@@ -122,9 +122,9 @@ def stato_master():
     """'ON' | 'OFF' | None (non leggibile = come OFF). Ultimo evento boot/switch_on/switch_off del registro dell'interruttore."""
     try:
         boot = open("/proc/sys/kernel/random/boot_id").read()[:8]
-        cand = [os.path.join(SWITCH_DIR, f"switch_reg_{boot}.csv")]
+        cand = [os.path.join(SWITCH_DIR, f"asmile_switch_{boot}.csv")]       # 11/12 audit B2: nome vero sul Pi
     except OSError:
-        cand = sorted(glob.glob(os.path.join(SWITCH_DIR, "switch_reg_*.csv")), key=os.path.getmtime)[-1:]
+        cand = sorted(glob.glob(os.path.join(SWITCH_DIR, "asmile_switch_*.csv")), key=os.path.getmtime)[-1:]
     cand.append("/tmp/asmile_switch.csv")
     for p in cand:
         try:
@@ -133,8 +133,8 @@ def stato_master():
                 righe = f.read().decode(errors="ignore").splitlines()
             for r in reversed(righe):
                 c = r.split(",")
-                if len(c) >= 4 and c[2] in ("boot", "switch_on", "switch_off"):
-                    return "ON" if c[3].strip() == "ON" else "OFF"
+                if len(c) >= 3 and c[1] in ("boot", "switch_on", "switch_off"):      # formato vero: timestamp,event,state
+                    return "ON" if c[2].strip() == "ON" else "OFF"
         except OSError:
             continue
     return None
@@ -271,8 +271,8 @@ class Sterzo:
         """UNA volta (riprova ogni 5 s se fallisce): UART libera, ruota fresca, encoder sterzo fresco e lontano dai finecorsa
         veri (gli stessi controlli d'avvio dello script), poi la UART resta aperta finche' il servizio vive."""
         self.t_hw = time.monotonic()
-        if self.M is None or not self.a.comanda or self.ser is not None:
-            return
+        if self.M is None or not self.a.comanda or self.ser is not None or not os.path.exists(STERZO_OK):
+            return                                  # 11/12 audit B1: senza /data/asmile_sterzo_ok la UART resta CHIUSA
         if self.lim is None:
             self.controlla_calib()
             if self.lim is None:
