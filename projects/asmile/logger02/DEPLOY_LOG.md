@@ -103,3 +103,4 @@
 | 2026-12-11 15:00 | logger04 A | primo flash (cavo) | hw3-jc-20261209 | MAC in flotta.csv (locale) |
 | 2026-12-11 15:04 | logger04 A | nota | hw3-jc-20261209 (P4 v1.3, mono: una scheda) | C6 2.3.2→2.13.1 con /c6_ota; SD non trovata (ESP_ERR_TIMEOUT all'avvio: microSD da inserire, poi /formatta?si=cancella) |
 | 2026-12-11 15:06 | logger04 A | nota | hw3-jc-20261209 | microSD inserita: senza filesystem (err 13) -> /formatta?si=cancella, FAT32 59,7 GB, salute/errori scritti |
+| 2026-12-11 15:34 | logger04 A | nota | hw3-jc-20261209 | Tailscale: chiave monouso nel Portachiavi + NVS, nodo in rete (scadenza disattivata), IP in flotta.csv |
