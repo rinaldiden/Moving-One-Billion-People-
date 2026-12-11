@@ -37,6 +37,22 @@ def non_salvare():
         return []
 
 
+def rimandate(unita):
+    """prefissi data_ora in asmile-loggers/.rimanda_<unita> ancora in attesa: righe '<prefisso> <fino AAAA-MM-GGTHH:MM>'
+    (Daniele 11/12: 'tieni fermo fino a lunedi' alle 3.00 la segmentazione e il lavoro sul video di stamattina'). Passata
+    l'ora la riga non conta piu' e il video entra da solo nella coda."""
+    import datetime
+    out = []
+    try:
+        for r in open(os.path.join(LOGS, f".rimanda_{unita}")):
+            p = r.split()
+            if len(p) >= 2 and not r.startswith("#") and datetime.datetime.now() < datetime.datetime.fromisoformat(p[1]):
+                out.append(p[0])
+    except (OSError, ValueError):
+        pass
+    return out
+
+
 def video_da_fare(unita):
     """video completi (niente .part, fermi da 2 min) della camera che si segmenta."""
     for v in sorted(glob.glob(os.path.join(LOGS, unita, "**", "*.h264"), recursive=True)):
@@ -45,6 +61,8 @@ def video_da_fare(unita):
             continue                                      # logger02: basta la camera A per le situazioni
         if unita == "logger02" and any(x in n for x in non_salvare()):
             continue                                      # Daniele 09/12: sessioni d'officina segnate da non salvare
+        if any(x in n for x in rimandate(unita)):
+            continue                                      # Daniele 11/12: in attesa fino all'ora scritta
         if os.path.exists(v + ".part") or time.time() - os.path.getmtime(v) < 120:
             continue
         base = os.path.join(OUT, unita, n[:-5])
