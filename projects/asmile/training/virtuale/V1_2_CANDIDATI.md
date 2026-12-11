@@ -133,3 +133,6 @@ Pacchetto `~/asmile_rilasci/asmile-v1.2.1` = v1.2 + visione **s4m_s0** (dal maes
 
 ## Per la prossima versione (segnalato da Daniele 11/12)
 - **Visione: muro letto come "persona" da s4m** (giro 10/12 17:37:28, fermo davanti al muro: quasi tutto il muro colorato persona, registro "persona 1,0 m"). Correggere nella visione (caso al maestro / etichette) prima della prossima versione.
+
+## DA FARE (Daniele 11/12): ricontrollare encoder sterzo, posizione e zeri
+Nel giro comandato lo zero è saltato due volte (14:45:56 +7,8 -> -14 gradi; 14:50:41 -10,2 -> +4,2): cinghia 20:45 o puleggia/encoder che scivolano. Prima di nuove prove di sterzo attivo: fissaggio AMT22 e puleggia, tensione cinghia, poi centro/SX/DX con Daniele. Dopo, aggiornare OVUNQUE: config/epoche_sterzo_001.json (Mac, git del Pi, /media/root-ro), /data/steering_limits_asmile-001.json, nuovo pacchetto firmato, finestra encoder_sterzo_live.
