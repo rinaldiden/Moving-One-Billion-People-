@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-10 18:20 dopo: freno di Asmile 10/12: richieste di Asmile prioritarie + limite 20 km/h (installato, NON ancora provato a ruota sollevata)
+# 001 — stato fotografato 2026-12-11 14:24 dopo: Asmile v1.2.2: freno comandato dalle regole v1.2 + sterzo di Asmile (servizio persistente, ATTIVO solo con /data/asmile_sterzo_ok, finche manca e in ombra)
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si

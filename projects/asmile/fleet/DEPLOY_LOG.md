@@ -52,3 +52,4 @@
 - 2026-12-10 15:07 001: Asmile v1.2 in ombra (non comanda): regole v1.2e (stop a terra), visione s4m dal maestro M3 in uso (c1 come ritorno), sterzo epoca 1:5, catena completa 
 - 2026-12-10 17:33 001: Asmile v1.2.1: freno comandato dalle regole v1.2 via limiter (si accende con /data/asmile_comanda_ok e senza /data/limiter_ombra), sterzo in ombra, zeri 8150/3397/12877 
 - 2026-12-10 18:21 001: freno di Asmile 10/12: richieste di Asmile prioritarie + limite 20 km/h (installato, NON ancora provato a ruota sollevata) 
+- 2026-12-11 14:24 001: Asmile v1.2.2: freno comandato dalle regole v1.2 + sterzo di Asmile (servizio persistente, ATTIVO solo con /data/asmile_sterzo_ok, finche manca e in ombra) 
