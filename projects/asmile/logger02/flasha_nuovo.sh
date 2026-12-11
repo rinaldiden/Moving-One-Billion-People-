@@ -10,6 +10,7 @@
 #     e la chiave Tailscale se c'è nel Portachiavi (claude-tailscale-<nome>; mai su git, mai nel .bin)
 #  4. "attacca la B": la seconda scheda che compare → stessa cosa con ruolo B (DHCP)
 #  5. scrive i MAC in flotta.csv e una riga in DEPLOY_LOG.md
+#  6. (11/12) Tailscale: chiave monouso creata se manca (crea_chiave_tailscale.py), IP in flotta.csv, scadenza nodo tolta
 # La A è quella cablata con IMU e partitore: attaccala per prima. Dopo: test (stato, voce, camere), poi si monta.
 #
 # Uso:  bash logger02/flasha_nuovo.sh              (nome e IP automatici)
@@ -119,6 +120,12 @@ flasha() {   # $1 = A|B
 }
 
 MAC_A=""; MAC_B=""
+# 11/12 Daniele: «crea tailscale - per ogni logger nuovo che flashiamo lo farai»: chiave monouso creata qui se manca
+PYPW="$HOME/.asmile_depth_venv/bin/python"
+if [ -z "${SOLO:-}" ] || [ "$SOLO" = A ]; then
+    security find-generic-password -s "claude-tailscale-$NOME" -a "$NOME" >/dev/null 2>&1 \
+        || "$PYPW" "$QUI/crea_chiave_tailscale.py" "$NOME" || echo "NB: chiave Tailscale non creata (vedi sopra): si rifa' dopo con crea_chiave_tailscale.py"
+fi
 for R in A B; do [ -z "${SOLO:-}" ] || [ "$SOLO" = "$R" ] && flasha "$R"; done
 
 # --- 5. registro ---------------------------------------------------------------------------------------
@@ -136,6 +143,22 @@ csv.writer(open(f,'w'),lineterminator='\n').writerows(r)
 EOF
 fi
 echo "| $(date '+%Y-%m-%d %H:%M') | $NOME ${SOLO:-A+B} | primo flash (cavo) | $GIT | MAC in flotta.csv (locale) |" >> "$QUI/DEPLOY_LOG.md"
-grep -q "claude-tailscale-$NOME" <(security find-generic-password -s "claude-tailscale-$NOME" 2>/dev/null) \
-    || echo "NB: nessuna chiave Tailscale per $NOME nel Portachiavi: la A va in rete solo in casa ($IP) finché non la metti (bash logger02/chiave_tailscale.sh $NOME), poi scrivi il suo IP Tailscale nella colonna tailscale di flotta.csv."
+if security find-generic-password -s "claude-tailscale-$NOME" -a "$NOME" >/dev/null 2>&1 && { [ -z "${SOLO:-}" ] || [ "$SOLO" = A ]; }; then
+    # la A entra in Tailscale da sola al primo avvio: aspetto il suo IP, lo scrivo in flotta.csv, tolgo la scadenza del nodo
+    TSIP=""
+    for i in $(seq 1 40); do
+        TSIP=$(curl -s -m 3 "http://$IP/api/stato" | python3 -c "import json,sys;print((json.load(sys.stdin).get('tailscale') or {}).get('ip') or '')" 2>/dev/null)
+        [ -n "$TSIP" ] && break
+        curl -s -m 3 -X POST "http://$IP/calib?min=10" >/dev/null 2>&1; sleep 5
+    done
+    if [ -n "$TSIP" ]; then
+        python3 "$QUI/flotta_tailscale.py" "$FLOTTA" "$NOME" "$TSIP"
+        echo "   Tailscale: $NOME = $TSIP (in flotta.csv)"
+        "$PYPW" "$QUI/tailscale_scadenza.py" "$NOME" || echo "NB: scadenza del nodo da togliere a mano nel pannello"
+    else
+        echo "NB: $NOME non e' entrato in Tailscale in 3 minuti: controlla /api/stato (tailscale) e il pannello"
+    fi
+else
+    echo "NB: nessuna chiave Tailscale per $NOME: la A va in rete solo in casa ($IP). Rifai: crea_chiave_tailscale.py $NOME + chiave_tailscale.sh $NOME"
+fi
 echo; echo "== $NOME pronto. Prova: curl http://$IP/api/stato ; curl http://$IP/b/api/stato ; pagina http://$IP/"
