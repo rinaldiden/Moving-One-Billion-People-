@@ -130,3 +130,6 @@ Scartate (registro in `agents/ricerche/bordo_snello/REGISTRO.md`): famiglia q2/q
 Pacchetto `~/asmile_rilasci/asmile-v1.2.1` = v1.2 + visione **s4m_s0** (dal maestro M3, stesso grafo e ms di c1 nhwc_rs, 5,6 ms Mac come c1 nhwc_rs) come candidato `s4m` (`echo s4m | sudo tee /data/asmile_seg_candidato`, da fermo; senza file = c1). Linea di stop 0,43 -> 0,53, stop visti 6/8 contro 4/8, riflessi notte 293 -> 14 px, persona 0,20 -> 0,27. Da provare su strada da Daniele: il suo giudizio di guida vera sostituisce secondo seme e critico. NON firmato, NON installato. Deploy: `deploy_v1_2_1_001.sh controlla|vai` (copia in ~/asmile_sicurezza_privata).
 
 **10/12 Daniele: «questa diventa la v1.2 da deployare»** → il pacchetto `~/asmile_rilasci/asmile-v1.2` ORA è v1.2 = regole v1.2e + visione s4m DI DEFAULT (ritorno a c1: `echo c1 | sudo tee /data/asmile_seg_candidato`). La v1.2 solo c1 è in `asmile-v1.2_c1_v12e`. Prova da cartella vuota PASSA. Git push 99a24d1e, HF rinaldiden/asmile aggiornato (scheda v1.2, modello s4m).
+
+## Per la prossima versione (segnalato da Daniele 11/12)
+- **Visione: muro letto come "persona" da s4m** (giro 10/12 17:37:28, fermo davanti al muro: quasi tutto il muro colorato persona, registro "persona 1,0 m"). Correggere nella visione (caso al maestro / etichette) prima della prossima versione.
