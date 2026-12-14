@@ -1,10 +1,10 @@
 {
   "unit": "asmile-001",
-  "epoca": "14/12 pomeriggio zero riscivolato",
+  "epoca": "14/12 sera centro dal giroscopio",
   "encoder_bits": 14,
   "encoder_steps_per_rev": 16384,
   "deg_per_step": 0.02197,
-  "encoder_center_raw": 7451,
+  "encoder_center_raw": 7680,
   "encoder_pos_increases_to": "DX (destra)",
   "rapporto_motore_piantone": 11.25,
   "giri_elettrici_per_giro_piantone": 82.125,
@@ -18,19 +18,19 @@
   "rapporto_encoder_manubrio": 2.25,
   "sorgente_angolo": "amt22_1to5",
   "encoder_dx_max_raw": 12354,
-  "delta_dx_steps": 4903,
-  "delta_dx_deg": 47.88,
-  "gradi_dx_max": 47.88,
+  "delta_dx_steps": 4674,
+  "delta_dx_deg": 45.64,
+  "gradi_dx_max": 45.64,
   "encoder_sx_max_raw": 2786,
-  "delta_sx_steps": -4665,
-  "delta_sx_deg": -45.55,
-  "gradi_sx_max": -45.55,
-  "_comment": "Sterzo asmile-001, AMT22 sulla 1:5. Zeri 14/12 14:10 dopo lo scivolamento di ~10 gradi: centro 7451, SX 2786, DX 12354. Backup: .pre_zeri_pomeriggio_20261214",
-  "date": "2026-12-14T14:10:00",
+  "delta_sx_steps": -4894,
+  "delta_sx_deg": -47.79,
+  "gradi_sx_max": -47.79,
+  "_comment": "Sterzo asmile-001, AMT22 sulla 1:5. Centro 7680 dal giroscopio in marcia (14/12 sera, Daniele ok), SX 2786, DX 12354. Backup: .pre_centro_giroscopio_20261214",
+  "date": "2026-12-14T15:37:00",
   "encoder_file": "/tmp/encoder_steer",
   "stato": "COMPLETO: centro + dx max + sx max (Daniele 2026-12-14), sale verso DX",
   "centro_letture": [
-    7451
+    7680
   ],
   "dx_letture": [
     12354

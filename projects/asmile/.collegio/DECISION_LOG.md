@@ -546,3 +546,7 @@ Parole: «stai andando contro un muro! devi frenare!» (9000) · «non hai margi
 ## D021 — Metodo per migliorare un segmento di Asmile (Daniele 14/12)
 **Data:** 2026-12-14 · **Autore:** Daniele (chat) · **Stato:** DECISO DA DANIELE
 Per ogni segmento da migliorare adesso: segmentazione in uso CONGELATA (altre classi identiche), PICCOLA TESTA SEPARATA solo per quel segmento, esempi negativi, regole esistenti a filtrare i falsi, ms misurati sul Pi; entra solo se migliora senza aggiungere errori nel corridoio. Quando le teste funzionano: una versione nuova e pulita di Asmile riallenata che le assorbe. Primo caso: stop (linea a terra + cartello) per la v1.2.5.
+
+## D022 — Centro dello sterzo dal giroscopio (Daniele 14/12 sera)
+**Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE («mi fido, ok»)
+Centro encoder sterzo #001 = 7680 (misurato col giroscopio in marcia dritta nel giro delle 14:32), non 7451 (manubrio a occhio, +2,2 gradi). Finecorsa invariati SX 2786 / DX 12354: i finecorsa software stanno un po' dentro quelli meccanici, va bene cosi'. Entra sul Pi con la v1.2.5 firmata (il file delle epoche fa parte del pacchetto firmato).
