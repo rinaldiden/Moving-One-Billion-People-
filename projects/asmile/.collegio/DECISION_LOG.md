@@ -542,3 +542,7 @@ Parole: «stai andando contro un muro! devi frenare!» (9000) · «non hai margi
 2. Se il muro RESTA nel corridoio curvo e si AVVICINA (distanza che cala, tempo al contatto che scende) -> frenare, anche in curva; se non c'e' margine per sterzare -> frenare fino a fermi.
 3. Quando la frenata e' giusta deve essere VERA (non una richiesta che non morde): frenata tenuta fino a che il pericolo resta.
 4. Vale per OGNI cosa contro cui si puo' collidere, non solo il muro: muro, paletto, auto, persona, ringhiera, fioriera, qualunque altro segmento/ostacolo (Daniele 14/12: «muro o altro ostacolo! altro segmento contro cui possiamo collidere!»).
+
+## D021 — Metodo per migliorare un segmento di Asmile (Daniele 14/12)
+**Data:** 2026-12-14 · **Autore:** Daniele (chat) · **Stato:** DECISO DA DANIELE
+Per ogni segmento da migliorare adesso: segmentazione in uso CONGELATA (altre classi identiche), PICCOLA TESTA SEPARATA solo per quel segmento, esempi negativi, regole esistenti a filtrare i falsi, ms misurati sul Pi; entra solo se migliora senza aggiungere errori nel corridoio. Quando le teste funzionano: una versione nuova e pulita di Asmile riallenata che le assorbe. Primo caso: stop (linea a terra + cartello) per la v1.2.5.

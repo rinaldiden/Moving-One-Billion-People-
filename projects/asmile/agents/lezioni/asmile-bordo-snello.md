@@ -26,3 +26,5 @@ Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima
 - 2026-12-14 GIUSTO (`projects/asmile/agents/ricerche/bordo_snello/stop_mirato_20261214.md`): split per tratto in due pieghe: ogni caso misurato da una copia che non ha visto il suo tratto; controllo senza giro per isolare la causa dei falsi
 - 2026-12-14 SBAGLIATO (`projects/asmile/agents/ricerche/bordo_snello/stop_mirato_20261214.md`): ho lanciato SAM 3 senza salvare le maschere grezze: rifatti 110 fotogrammi (12 min di MPS)
 - 2026-12-14 SBAGLIATO (`projects/asmile/agents/ricerche/bordo_snello/stop_mirato_20261214.md`): ho guardato il banco fisso solo dopo tre copie (piega 1, 2, tutti): il controllo dei falsi sul fisso andava fatto sulla prima copia prima di allungare
+
+- 2026-12-14 METODO DI DANIELE (D021): per migliorare un segmento NON si riallena la rete intera (la copia sugli stop rubava pixel a cordoli/tombini/frecce): rete in uso congelata + piccola testa separata per quel segmento + negativi + regole; misura ms; poi una versione pulita nuova che assorbe le teste.
