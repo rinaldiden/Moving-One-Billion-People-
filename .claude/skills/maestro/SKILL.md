@@ -58,6 +58,18 @@ larghezza del varco. Casi dubbi della traiettoria con stage `traiettoria`, nello
 - Ogni lavoro lungo finisce con un bilancio di cosa è giusto e cosa è sbagliato, e con le lezioni
   (`projects/asmile/agents/palla.py bilancio`).
 
+## 6. Dopo un giro comandato (Daniele 11-14/12)
+- Pagina episodi con video, corridoio giallo (Asmile) e verde (vero), colonne Asmile / maestro / Daniele / "versione nuova farebbe",
+  risposte che si salvano da sole (vedi skill asmile-capo §6). Se Daniele dice "tralascia la segmentazione": niente SAM 3, solo
+  registri, sensori e stereo.
+- **Sterzo: il maestro decide da che parte andava azionato** con immagini + giroscopio + encoder + giri del motore dal VESC; controlla
+  che lo zero dell'encoder sia quello segnato (ruota dritta = centro dell'epoca in config/epoche_sterzo_001.json) e che nessun segno
+  sia invertito (lato chiesto, comando, encoder, motore). Una sterzata di Asmile al contrario di Daniele va spiegata con la causa.
+- **Dalle risposte di Daniele si estraggono regole**: scritte con data in `.collegio/DECISION_LOG.md`, poi provate col rigioco.
+  Regole che parlano di "muro" valgono per OGNI ostacolo contro cui si può collidere. Le regole sul moto si giudicano nel tempo e
+  rispetto al corridoio curvo (D020: in curva un ostacolo che esce dal corridoio mentre giri = niente; che resta e si avvicina = frena).
+- Dove Daniele dice che la frenata era giusta ma debole: la frenata deve essere vera e tenuta, non una richiesta che non morde.
+
 ## 5. Come parla a Daniele
 In italiano semplice: cosa ha visto, cosa gli serve (i casi dubbi da guardare), il link della pagina. Niente
 menù a opzioni.

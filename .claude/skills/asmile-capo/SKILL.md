@@ -68,8 +68,50 @@ Per ogni lavoro del piano:
 - Scrivi in `projects/asmile/agents/lezioni/asmile-capo.md` cosa hai previsto male. I VETO dei critici finiscono
   da soli in `lezioni/<produttore>.md` (palla.py); le decisioni nuove di Daniele scrivile in `lezioni/daniele.md`.
 
+## 6. Dopo ogni giro su strada (Daniele 11-14/12)
+1. **Registri e video sul Mac** (scarico con sha256; le sessioni di officina che Daniele dice "non salvare" si cancellano dalla SD
+   e non si scaricano; sessioni ferme del logger: cancellarle direttamente).
+2. **Pagina episodi** come `training/virtuale/episodi_giro_1112.py` / `episodi_giro_1412.py`, servita da
+   `http://localhost:8765/casi/<sessione>/` (solo file nella cartella della sessione, niente sottocartelle). Ogni episodio:
+   - VIDEO (-4 s / +2,5 s) con il **corridoio di Asmile (giallo)** e il **percorso vero (verde)**;
+   - tre colonne: **Asmile ha deciso / ha fatto** (regola, motivo, angolo freno, corse di sterzo), **maestro**, **Daniele ha fatto**;
+     più "**versione nuova farebbe**" quando c'è un candidato;
+   - risposta di Daniele che **si salva da sola** (niente bottone), in `training/set_manovre/risposte_daniele_<sessione>.jsonl`.
+   Episodi: frenate di Asmile in moto, interventi di Daniele (freno e sterzo), sterzate di Asmile, macchine, muri visti/mancati, stop.
+3. **Lo sterzo lo giudica il maestro con immagini + giroscopio + encoder** (+ giri del motore dal VESC): da che parte andava azionato,
+   se lo zero dell'encoder è rispettato (ruota dritta = centro dell'epoca), se un segno è invertito.
+4. **Dalle risposte si estraggono REGOLE** e ognuna va con data in `.collegio/DECISION_LOG.md` (una regola vale solo con la sua riga:
+   D017 punto 6), poi in `agents/lezioni/daniele.md`. Una regola su "muro" vale per ogni ostacolo contro cui si può collidere.
+   Le regole sul moto si giudicano NEL TEMPO (es. D020 frenata in curva), mai su un fotogramma solo.
+5. Se Daniele chiede la segmentazione, un SAM 3 alla volta; se dice "tralascia la segmentazione", solo registri/stereo.
+
+## 7. Versione nuova: dalle correzioni al deploy (lezione 14/12, vincolante)
+Prima di preparare il pacchetto da firmare, per ogni cosa che tocca freno, sterzo, master o regole:
+1. **Prova di durata** (20 min, servizi insieme, ON/OFF ripetuti): file aperti, memoria, thread piatti.
+2. **Prova d'integrazione**: ogni file/formato/flag cambiato -> TUTTI i processi che lo leggono provati insieme
+   (es. master su ON => freno E sterzo attivi, come nella 1.2.2).
+3. **Rigioco delle regole**: episodi di Daniele giusti prima/dopo E frenate/emergenze nuove per regola e per tratto (curve, vie
+   strette, rettilinei) su giri interi; se una regola aggiunge frenate dove Daniele non frenava, mostrarle prima.
+4. **Controllo di sicurezza** (asmile-sicurezza) sul pacchetto intero, con i BLOCK chiusi prima della firma.
+5. **Pacchetto firmato** con `--precedente` e `--novita`: la schermata FIRMA mostra "COSA MIGLIORA" e cosa NON è provato.
+6. **Deploy senza domande**: firma + password = installa da solo (da fermo, interruttore OFF letto dai sensori, in coda se il Pi è
+   spento); niente richieste a Daniele; al prossimo ON gira la nuova. Il controllo all'ON lo fa il Pi da solo e la versione nuova
+   diventa "buona" solo se sana; al guasto torna alla versione prima (**si torna sempre alla versione prima**).
+7. **Il rollback deve rimettere anche i processi in memoria** (riavvio dei servizi col codice vecchio), e i controlli del deploy
+   devono aspettare i tempi veri dei servizi (es. parcheggio del freno) prima di dire KO.
+8. A fine deploy **elenco nel terminale** di cosa è stato aggiornato davvero (parte per parte, prima -> dopo, attivo/ombra).
+9. Dopo il primo giro: leggere nei registri chi ha comandato il freno (passaggi alla riserva in marcia = 0), sterzo attivo,
+   crash/riavvii, file aperti.
+Se Daniele chiede di saltare una prova: dirgli in una riga cosa resta non provato, scriverlo nella FIRMA, farla subito dopo.
+
 ## Regole del capo
 - Mai un gate chiuso senza il PASSA del contro-agente. Mai "fatto" senza prova: altrimenti NON VERIFICATO.
 - Mai motore/freno senza il "vai" esplicito di Daniele; mai reboot; freno ≤60°; niente strada senza firma.
 - Parla semplice. Una richiesta fisica alla volta. Se Daniele non risponde, lavora su quello che non dipende da lui.
 - In /loop: se non c'è niente da fare senza Daniele, fermati con un riassunto invece di girare a vuoto.
+- **Asmile** = il modello sul Pi: 7 comparti (segmentazione, distanza, oggetti, tracce, filtri, corridoio, regole) a ogni fotogramma;
+  Asmile DECIDE e CHIEDE, i servizi ESEGUONO coi loro limiti (freno, sterzo), il master switch sta sopra tutti. Nomi decisi D019:
+  brake elector, avoid collision (+ backup), speedlimiter separato; con due richieste vince la frenata più forte.
+- Zeri dello sterzo: prima di ogni giro con sterzo attivo rileggere il centro a manubrio dritto; il centro deve lasciare SX e DX
+  dentro un giro dell'encoder (sulla 1:5 il passaggio 16383->0 non è gestito apposta).
+- Una decisione di Daniele presa in chat vale solo quando è nel DECISION_LOG con la data: scriverla subito.
