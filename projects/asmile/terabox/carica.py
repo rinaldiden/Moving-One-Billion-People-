@@ -40,6 +40,18 @@ OMBRA = imp.BASE / "asmile-001" / "_ombra_freno"
 FATTI = imp.BASE.parent / "training" / "perception_pipeline" / "coda_maestro" / "fatti"
 
 
+SBLOCCA = imp.BASE / "_terabox" / "sblocca.txt"
+
+
+def sbloccati():
+    """14/12 Daniele: «hai qui sul Mac video che possono stare su TeraBox già passati? falli andare». Giorni già lavorati
+    dal maestro ma con un passo vecchio mai segnato (ombra freno): una riga '<unita> <giorno>  # motivo' li lascia salire."""
+    try:
+        return {tuple(r.split("#")[0].split()[:2]) for r in SBLOCCA.read_text().splitlines() if r.split("#")[0].split()}
+    except OSError:
+        return set()
+
+
 def maestro_ha_finito(u, fs):
     """Daniele 30/11: su TeraBox si manda solo DOPO tutto il lavoro del maestro (segmentazione, depth, manovre, perche',
     casi dubbi, traiettoria, ombra freno + sterzate: training/perception_pipeline/maestro_auto.py), cosi' non si riscarica.
@@ -137,7 +149,7 @@ def da_fare(dici=True):
             k, fs = f"{k}+agg{n}", nuovi
         if st.get((u, k), {}).get("stato") in ("verificato", "elaborato", "cancellato"):
             continue
-        if not maestro_ha_finito(u, fs):
+        if (u, k.split("+")[0]) not in sbloccati() and not maestro_ha_finito(u, fs):
             if dici:
                 print(f"{u} {k}: aspetto il maestro (ombra freno non ancora fatta su tutte le sessioni)", flush=True)
             continue
