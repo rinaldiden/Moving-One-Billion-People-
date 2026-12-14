@@ -572,3 +572,4 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 - 9801 (griglia 16:39:16): frenare giusto, «e anche muro: dovevi sterzare e rallentare».
 - 9802 (curva 16:39:30): «mi hai tenuto troppo lo sterzo durante la curva» -> in curva correzioni brevi, non tenute.
 - 9803 (curva 16:38:52, muro 1,8 m): giusto frenare, «hai frenato poco! devi frenare meglio» -> frenata più decisa quando il muro è vicino.
+- Precisazione di Daniele: queste regole valgono IN GENERALE per gli ostacoli nel corridoio, non per i singoli segmenti (vetrina, griglia, muro): ostacolo nel corridoio in curva fatta bene -> rallentare; ostacolo che resta e si avvicina -> frenare (più forte se vicino) e sterzare via dall'ostacolo, con correzioni brevi; sempre guardando il corridoio.
