@@ -56,3 +56,4 @@
 - 2026-12-14 10:31 001: zeri sterzo 14/12 (encoder 1:5 richiuso): centro 6491, SX 1748, DX 11116 in /data/steering_limits e config/epoche_sterzo_001.json (Pi vivo + root-ro); backup .pre_zeri_20261214 config/epoche_sterzo_001.json
 - 2026-12-14 14:07 001: zeri sterzo 14/12 pomeriggio (zero riscivolato ~10 gradi): centro 7451, SX 2786, DX 12354 in /data/steering_limits e epoche (Pi vivo + root-ro); backup .pre_zeri_pomeriggio_20261214 config/epoche_sterzo_001.json fleet/001/data/steering_limits_asmile-001.json
 - 2026-12-14 14:22 001: Asmile v1.2.3: regole, sterzo e velocita' di riserva aggiornati, freno aggiornato; zeri sterzo 14/12 
+- 2026-12-14 16:16 001: Asmile v1.2.5: regole, sterzo e velocita' di riserva aggiornati, freno aggiornato; zeri sterzo 14/12 
