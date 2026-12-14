@@ -550,3 +550,7 @@ Per ogni segmento da migliorare adesso: segmentazione in uso CONGELATA (altre cl
 ## D022 — Centro dello sterzo dal giroscopio (Daniele 14/12 sera)
 **Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE («mi fido, ok»)
 Centro encoder sterzo #001 = 7680 (misurato col giroscopio in marcia dritta nel giro delle 14:32), non 7451 (manubrio a occhio, +2,2 gradi). Finecorsa invariati SX 2786 / DX 12354: i finecorsa software stanno un po' dentro quelli meccanici, va bene cosi'. Entra sul Pi con la v1.2.5 firmata (il file delle epoche fa parte del pacchetto firmato).
+
+## D023 — Tempo massimo di azionamento (Daniele 14/12 sera)
+**Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE
+«Azionamento max 0,2 s dopo il fotogramma» (dopo il giro delle 14:32: «ho avuto la percezione di frenate in ritardo, e stavo andando davvero piano, non va assolutamente bene»). Dal tempo del fotogramma al comando all'attuatore: MASSIMO 200 ms (non la media). Misurato e registrato a ogni richiesta in ogni versione (fotogramma -> decisione -> limiter -> primo comando servo -> morso). Misura del 14/12: decisione p50 267 ms, max 423 ms: fuori.
