@@ -85,10 +85,18 @@ class EpocheVecchieIdentiche(unittest.TestCase):
         self.assertEqual(SC.erpm_per_deg_s(n), 136.875 * 60.0 / 360.0)
 
 
+def fino_alla_nuova(e):
+    """14/12: dopo l'08/12 sono arrivate altre epoche (zeri rifatti): i test dell'epoca 'nuova' la riportano a essere l'ultima."""
+    i = max(k for k, x in enumerate(e["epoche"]) if x["nome"] == NOME_NUOVA)
+    e["epoche"] = e["epoche"][:i + 1]
+    e["epoche"][-1]["al"] = None
+    return e
+
+
 def epoca_nuova_da_segnare(d):
     """file epoche del repo con l'epoca nuova riportata allo stato 'da segnare' (10/12 l'epoca vera e' completa)."""
     with open(SC.file_epoche()) as fh:
-        e = json.load(fh)
+        e = fino_alla_nuova(json.load(fh))
     nuova = [x for x in e["epoche"] if x["nome"] == NOME_NUOVA][-1]
     for x in e["epoche"]:
         if x.get("al") and x.get("al") == nuova.get("dal"):
@@ -100,7 +108,7 @@ def epoca_nuova_da_segnare(d):
 def epoca_nuova_completa(d, **cambi):
     """file epoche del repo con l'epoca nuova COMPLETATA come dopo la prova con Daniele (numeri finti ma realistici)."""
     with open(SC.file_epoche()) as fh:
-        e = json.load(fh)
+        e = fino_alla_nuova(json.load(fh))
     e["epoche"][-2]["al"] = "2026-12-10T09:00:00"
     nuova = e["epoche"][-1]
     nuova.update(dal="2026-12-10T09:00:00", centro=8000, sale_verso="SX", dx_max=8000 - 5120, sx_max=8000 + 5120,

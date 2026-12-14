@@ -1,39 +1,46 @@
 {
-  "_comment": "Sterzo asmile-001 dopo RIMONTAGGIO encoder (04/12). Centro rifatto da Daniele il 2026-12-07 col manubrio dritto = valore letto in quel momento. FINECORSA DA RIFARE: i vecchi (sx 2028, dx 6168, centro 4112 del 13/11) non valgono piu. Prima di azionare lo sterzo rifare dx max e sx max. Backup: .pre_centro_20261207",
   "unit": "asmile-001",
-  "date": "2026-12-07T12:34:51",
-  "encoder_file": "/tmp/encoder_steer",
+  "epoca": "14/12 encoder 1:5 richiuso",
   "encoder_bits": 14,
   "encoder_steps_per_rev": 16384,
   "deg_per_step": 0.02197,
-  "encoder_center_raw": 2440,
-  "stato": "COMPLETO: centro + dx max + sx max (Daniele 2026-12-07), verso INVERTITO (sale verso SX)",
-  "encoder_dx_max_raw": 344,
-  "delta_dx_steps": -2096,
-  "delta_dx_deg": -46.05,
-  "encoder_sx_max_raw": 4520,
-  "delta_sx_steps": 2080,
-  "delta_sx_deg": 45.7,
-  "encoder_pos_increases_to": "SX (sinistra)",
-  "center_repeatability_steps": 20,
-  "center_repeatability_deg": 0.44,
-  "centro_letture": [
-    2436,
-    2440
-  ],
-  "finecorsa_vecchi_non_validi": {
-    "centro": 4112,
-    "sx": 2028,
-    "dx": 6168,
-    "data": "2026-11-13"
+  "encoder_center_raw": 6491,
+  "encoder_pos_increases_to": "DX (destra)",
+  "rapporto_motore_piantone": 11.25,
+  "giri_elettrici_per_giro_piantone": 82.125,
+  "motore": {
+    "corrente_positiva_porta_a": "SX",
+    "coppie_polari": 7,
+    "fonte": "sterzo_vel_001.py 09/11 (micro-impulso): corrente/duty POSITIVA fa SCENDERE l'encoder quando l'encoder saliva verso DX = manubrio verso SX; sterzo_rpm_001: rpm positivi -> encoder scende (stessa epoca). Il motore e i suoi fili non sono stati toccati dal rimontaggio dell'encoder: il verso FISICO del motore resta, cambia solo come lo legge l'encoder. Da riconfermare col micro-impulso (vesc_return_centro_001 stadio 1) prima di qualsiasi movimento grande."
   },
+  "dritto_vero_deg": null,
+  "centro_stimato": false,
+  "rapporto_encoder_manubrio": 2.25,
+  "sorgente_angolo": "amt22_1to5",
+  "encoder_dx_max_raw": 11116,
+  "delta_dx_steps": 4625,
+  "delta_dx_deg": 45.16,
+  "gradi_dx_max": 45.16,
+  "encoder_sx_max_raw": 1748,
+  "delta_sx_steps": -4743,
+  "delta_sx_deg": -46.31,
+  "gradi_sx_max": -46.31,
+  "_comment": "Sterzo asmile-001, AMT22 sulla 1:5 (x2,25). Zeri rifatti con Daniele 14/12 mattina dopo la plastichina dell'encoder richiusa: centro 6491 (6480/6467/6525), SX 1748, DX 11116. Backup: .pre_zeri_20261214",
+  "date": "2026-12-14T10:00:00",
+  "encoder_file": "/tmp/encoder_steer",
+  "stato": "COMPLETO: centro + dx max + sx max (Daniele 2026-12-14), sale verso DX",
+  "centro_letture": [
+    6480,
+    6467,
+    6525
+  ],
   "dx_letture": [
-    340,
-    344
+    11097,
+    11116
   ],
   "sx_letture": [
-    4520,
-    4520
+    1771,
+    1748
   ],
-  "verso_invertito_dal": "2026-12-07 (rimontaggio encoder 04/12): prima saliva verso DX"
+  "center_repeatability_deg": 0.3
 }
