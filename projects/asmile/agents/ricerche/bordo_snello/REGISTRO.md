@@ -546,3 +546,16 @@ ncnn su Pi 5 (openbenchmarking 2404281-NE-TESTNCNNC38).
 - `etichette_allineate.py` — etichette SAM 3 1152 allineate alle correzioni di Daniele; `rigioca_maestro.py` — maestro nel rigioco.
 - `etichetta_maestro.py`, `studente_da_maestro.sh`, `verifica_studente.sh` — il maestro etichetta; c1 rifinita; export+rigioco.
 - `coppie_pseudo.py`, `fusa_A2.py` — coppie dei giri 02/12 e prova A2 della visione fusa (col controllo senza distanza).
+
+## 14/12 — P22. Stop mirato sul giro comandato 11/12 (Daniele: «riallenare la segmentazione solo per questi stop mancati»)
+506 fotogrammi in 7 tratti (uno per avvicinamento), etichette SAM 3 sul ritaglio + correzioni a mano (zone zebrate prese per
+stop in C/D; scritta STOP presa per freccia/segnaletica in E/F/G, anche 14:48:28; linee consumate rimesse). Copie da s4m_s0, 2 000
+passi, stessa ricetta s4m + fotogrammi del giro a quota fissa; split per tratto in due pieghe. STESSO GRAFO (ms Mac 22,31 vs 22,33).
+| | in uso | sm0 controllo | sm1 q0,15 | sm2 q0,05 | sm3 q0,05 ps0 | sm4 q0,05 ps0 senza consumate |
+|---|---|---|---|---|---|---|
+| stop veri presi sul giro FUORI allenamento (10) | 3 | — | 6 | — | — | (non misurato fuori) |
+| fisso int8 linea di stop IoU / falsi px | 0,376 / 9 458 | 0,341 / 7 908 | 0,211 / 44 157 | 0,282 / 29 469 | 0,288 / 28 752 | 0,346 / 19 334 |
+| fisso fp32 linea di stop / media 12 | 0,406 / 0,493 | | 0,200 / 0,470 | | | 0,350 / 0,488 |
+Verdetto: NON candidata (linea di stop del fisso peggiora sempre). Vede più stop del giro (3 -> 6 su 10 fuori allenamento) ma impara
+"vernice bianca = stop" (cordoli, tombini, frecce). 14:44:58 non è uno stop (zona zebrata). Prossimo: correggere le regole di
+pittura del maestro (scritta STOP, zebrature) e rietichettare tutto, con negativi. Rapporto: `stop_mirato_20261214.md`.

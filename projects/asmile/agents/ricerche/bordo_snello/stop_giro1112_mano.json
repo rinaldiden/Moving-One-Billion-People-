@@ -1,0 +1,194 @@
+{
+ "_nota": "asmile-bordo-snello 14/12: correzioni A MANO alle etichette di SAM 3 sul giro 11/12, guardate fotogramma per fotogramma (coordinate 1152x648 del ritaglio). Regole per tratto e intervallo di tempo (s della sessione).",
+ "regole": [
+  {
+   "tratto": "C",
+   "t0": 1912.0,
+   "t1": 1925.0,
+   "modo": "ricolora",
+   "da": 33,
+   "classe": 32,
+   "poli": [
+    [
+     0,
+     0
+    ],
+    [
+     1151,
+     0
+    ],
+    [
+     1151,
+     647
+    ],
+    [
+     0,
+     647
+    ]
+   ],
+   "perche": "zona zebrata (tratteggio obliquo di divieto di sosta) a destra presa da SAM 3 per linea di stop"
+  },
+  {
+   "tratto": "D",
+   "t0": 1957.0,
+   "t1": 1962.0,
+   "modo": "ricolora",
+   "da": 33,
+   "classe": 32,
+   "poli": [
+    [
+     0,
+     250
+    ],
+    [
+     520,
+     250
+    ],
+    [
+     520,
+     647
+    ],
+    [
+     0,
+     647
+    ]
+   ],
+   "perche": "zona zebrata a sinistra presa per linea di stop; la linea vera e' quella lontana all'incrocio (x > 520)"
+  },
+  {
+   "tratto": "E",
+   "t0": 1993.5,
+   "t1": 1995.6,
+   "modo": "ricolora",
+   "da": 40,
+   "classe": 33,
+   "poli": [
+    [
+     0,
+     350
+    ],
+    [
+     1151,
+     350
+    ],
+    [
+     1151,
+     647
+    ],
+    [
+     0,
+     647
+    ]
+   ],
+   "perche": "lettere STOP a terra prese da SAM 3 per 'freccia'"
+  },
+  {
+   "tratto": "F",
+   "t0": 2105.0,
+   "t1": 2106.3,
+   "modo": "ricolora",
+   "da": 32,
+   "classe": 33,
+   "poli": [
+    [
+     0,
+     300
+    ],
+    [
+     1151,
+     300
+    ],
+    [
+     1151,
+     647
+    ],
+    [
+     0,
+     647
+    ]
+   ],
+   "perche": "linea di arresto e scritta STOP vicine prese per segnaletica generica"
+  },
+  {
+   "tratto": "G",
+   "t0": 2127.0,
+   "t1": 2131.0,
+   "modo": "ricolora",
+   "da": 32,
+   "classe": 33,
+   "poli": [
+    [
+     0,
+     350
+    ],
+    [
+     1151,
+     350
+    ],
+    [
+     1151,
+     647
+    ],
+    [
+     0,
+     647
+    ]
+   ],
+   "perche": "14:48:28: scritta STOP e linea prese per segnaletica generica (il maestro la perde)"
+  },
+  {
+   "tratto": "G",
+   "t0": 2127.0,
+   "t1": 2131.0,
+   "modo": "ricolora",
+   "da": 40,
+   "classe": 33,
+   "poli": [
+    [
+     0,
+     350
+    ],
+    [
+     1151,
+     350
+    ],
+    [
+     1151,
+     647
+    ],
+    [
+     0,
+     647
+    ]
+   ],
+   "perche": "14:48:28: linea di arresto presa per 'freccia'"
+  },
+  {
+   "tratto": "G",
+   "t0": 2127.0,
+   "t1": 2131.0,
+   "modo": "ricolora",
+   "da": 44,
+   "classe": 43,
+   "poli": [
+    [
+     0,
+     350
+    ],
+    [
+     1151,
+     350
+    ],
+    [
+     1151,
+     647
+    ],
+    [
+     0,
+     647
+    ]
+   ],
+   "perche": "attorno alla scritta STOP niente strisce pedonali: e' strada (porfido)"
+  }
+ ]
+}

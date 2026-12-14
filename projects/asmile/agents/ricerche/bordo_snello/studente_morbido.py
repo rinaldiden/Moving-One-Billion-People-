@@ -232,6 +232,8 @@ def main():
     ap.add_argument("--rete", default="", help="es. ddrnet23slim_r2: rete diversa da c1, pesi comuni da c1 (08/12)")
     ap.add_argument("--lr-nuova", type=float, default=1.0); ap.add_argument("--loss-hr", type=float, default=0.0)
     ap.add_argument("--extra", default=""); ap.add_argument("--peso-extra", type=float, default=6.0)
+    ap.add_argument("--giro", default="", help="14/12: fotogrammi mirati (stop del giro 11/12, stop_giro1112.py) in piu', come --extra")
+    ap.add_argument("--quota-giro", type=float, default=0.15, help="quota dei campioni presa dai fotogrammi di --giro")
     ap.add_argument("--peso-stop", type=float, default=0.0, help="peso IN PIU' ai fotogrammi con >= 50 px di linea di stop (SAM 3 o M3)")
     ap.add_argument("--kd-accordo", action="store_true", help="sui fotogrammi SAM 3 la KD del maestro solo dove argmax maestro = SAM 3")
     ap.add_argument("--morbide", default=""); ap.add_argument("--kd-maestro", type=float, default=0.0); ap.add_argument("--kd-T", type=float, default=2.0)
@@ -253,6 +255,12 @@ def main():
                 r["_extra"] = True; tr.append(r); n_extra += 1
                 if r.get("lab_hr"):
                     hrmap[r["file"]] = r["lab_hr"]
+    n_giro = 0
+    if a.giro:                                        # 14/12 stop mirati: stessa forma di --extra, quota fissa nel campionamento
+        for l in open(a.giro):
+            r = json.loads(l)
+            r["_extra"] = True; r["_giro"] = True; tr.append(r); n_giro += 1
+            hrmap[r["file"]] = r["lab_hr"]
     fuga.controlla([r["sessione"] for r in tr], a.tag); fuga.controlla_file([r["file"] for r in tr], a.tag)
     print(f"fuga di dati: PULITO ({len(tr)} fotogrammi, {len({r['sessione'] for r in tr})} sessioni)", flush=True)
     if a.morbide:
@@ -270,6 +278,10 @@ def main():
                    + sum(extra.get(int(k), 0.0) for k in r["pixel"])) * (2.0 if r["file"] in hrmap else 1.0)
                   * (a.peso_extra if r.get("_extra") else 1.0)
                   + (a.peso_stop if r["pixel"].get(str(stop_id), 0) >= 50 else 0.0) for r in tr])   # Daniele 10/12: stop a terra
+    if n_giro:
+        mg = np.array([bool(r.get("_giro")) for r in tr])
+        w[mg] = w[mg] / w[mg].sum() * w[~mg].sum() * a.quota_giro / (1 - a.quota_giro)
+        print(f"fotogrammi mirati (--giro): {n_giro}, quota campionata {w[mg].sum() / w.sum():.3f}", flush=True)
     px = np.zeros(NC)
     for r in tr:
         for k, v in r["pixel"].items():
