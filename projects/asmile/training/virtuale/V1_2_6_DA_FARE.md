@@ -14,3 +14,4 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - **Il deploy NON deve mai rilasciare il freno**: oggi il riavvio del brake elector porta il servo a 0 (porta_a_zero) prima che il master lo riparcheggi a 50 gradi. Il freno di stazionamento deve restare tirato per tutto il deploy.
 - Bip di prova di Asmile nel deploy (il comando di prova fallisce: `ASMILE_BUZZER_PIN=4` passato come comando).
 - Divisione dello speedlimiter in servizio a parte (D019), rinomina dei pacchetti Python interni se utile.
+- Scaricatore dei logger: riconoscere da solo le sessioni con bici ferma (IMU immobile) e cancellarle da Mac e scheda (Daniele 14/12: «dovresti accorgerti»).
