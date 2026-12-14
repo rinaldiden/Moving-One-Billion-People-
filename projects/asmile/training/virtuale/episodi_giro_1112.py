@@ -11,6 +11,7 @@ import datetime
 import html
 import json
 import os
+import subprocess
 
 import cv2
 
@@ -87,9 +88,27 @@ def fotogrammi(nome, t_list):
     return out
 
 
+def clip(t0, prima=4.0, dopo=2.5):
+    """video dell'episodio (Daniele 14/12: «voglio vedere i video»): da t0-4 s a t0+2,5 s dal video della pagina"""
+    a = asmile_a(t0)
+    if not a:
+        return None
+    fn = f"ep_v_{int(t0 * 10)}.mp4"
+    if not os.path.exists(os.path.join(IMG, fn)):
+        D = DATI[a["pezzo"]]
+        s = max(0.0, a["i"] / D["fps"] - prima)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s:.2f}", "-i", os.path.join(P, f"video_{a['pezzo']}.mp4"), "-t", f"{prima + dopo:.2f}",
+                        "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                        os.path.join(IMG, fn)], check=True)
+    return fn
+
+
 def scheda(titolo, t0, giudizio, righe_extra=""):
     ts = [t0 - 2.0, t0 - 1.0, t0, t0 + 0.7]
     fs = fotogrammi(f"e{int(t0)}", ts)
+    v = clip(t0)
+    righe_extra += (f"<video src={v} poster={fs[2]} controls preload=none playsinline width=1280></video>"
+                    f"<p class=q>video da {ora(t0 - 4)} a {ora(t0 + 2.5)} (il momento e' a 4 s); sotto i fotogrammi con i dati</p>") if v else ""
     celle = []
     for t, f in zip(ts, fs):
         a = asmile_a(t) or {}
@@ -176,7 +195,7 @@ sez3 = [scheda(f"{ora(c['t0'])} — muro davanti a {w['d']:.1f} m ({w['n']}): As
 n_vis = sum(r[0] for r in righe3)
 
 CSS = """body{font:14px system-ui;margin:16px;background:#111;color:#eee}h2{margin-top:32px}section{border-top:1px solid #444;padding:8px 0}
-.row{display:flex;gap:6px;overflow-x:auto}figure{margin:0;flex:0 0 auto;width:640px}img{width:640px;display:block}
+.row{display:flex;gap:6px;overflow-x:auto}video{max-width:100%;display:block;margin:6px 0}figure{margin:0;flex:0 0 auto;width:640px}img{width:640px;display:block}
 figcaption{font-size:12px;color:#ccc}.g{color:#ffd27a}.q{color:#aaa}small{color:#999}"""
 out = [f"<!doctype html><meta charset=utf-8><title>Episodi giro 11/12</title><style>{CSS}</style>",
        "<h1>Giro comandato 11/12 — muri, macchine, muri mancati</h1>",
