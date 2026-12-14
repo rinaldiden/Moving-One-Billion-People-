@@ -51,3 +51,10 @@ flangia per il 6354 (63 mm, albero 8 mm), prezzo e tempi per 1-2 pezzi.
 | servo 60 (200/400 W, la flangia nativa 14/50/70) | 30: NO | 400 W: 1,27/3,8 Nm | forte ma non ci sta |
 - Scelta: 1) ingresso a 90° e si tiene il 6354; 2) Flipsky 5065. Il limite vero è la scatola (15 Nm < 22 di picco): VESC a ~30 A con la DTN085.
 - Chiesto al fornitore il 09/12 (WhatsApp): ingresso a 90° o interasse maggiore, coppia di retro-azionamento a mano, adattatore per Ø50 albero 8, coppia di picco breve.
+
+## Aggiornamento 14/12: scelta di Daniele
+- Il fornitore ha mandato DTNTR085-10R (tavola 1:5 + rinvio 90° 1:2/1:3, 20 Nm, 2,2 kg; motore orizzontale a 62 mm dall'asse: il 6354 non tocca il cannotto).
+  File in `hw/sterzo/fornitore_echo_reducer/DTNTR085-10R-14-50-70-M5-A.*`.
+- Daniele: NO al 90° (più grosso e pesante) e NO al Flipsky 5065 (pesa il doppio). Preferisce la DTN085-10 diritta 1:10, compatta e leggera, se il rendimento in uscita è molto alto.
+  Motore da scegliere DOPO le uscite di questi giorni con la correzione di sterzo (forza reale misurata).
+- Chiesti al fornitore: rendimento DTN085-10, coppia di retro-azionamento a mano, coppia di picco, preventivo 2 campioni (spedizione Italia, tempi) e volumi 100/500/1000.
