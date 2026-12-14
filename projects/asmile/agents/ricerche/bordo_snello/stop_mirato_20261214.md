@@ -96,3 +96,18 @@ Stesso grafo ONNX di Asmile in uso (confronta_grafo: STESSO GRAFO, sm1 e sm4). M
   `stop_giro1112.sh` (attesa Mac libero), `stop_mirato.sh` + `stop_mirato_catena*.sh` (copie), `studente_morbido.py --giro/--quota-giro`.
 - Dati locali (mai su git): `~/.asmile_seg_models/pi/bordo_snello/stop1112/` (img, hr, bordo, lab, lab_hr, stop.jsonl, stop_nc.jsonl,
   giro_*.jsonl, base.json, p1_fuori.json, p2_fuori.json, tutti_dentro.json, valuta_vero_sm.json); copie in `~/.asmile_seg_models/pi/bordi/runs/sm*`.
+
+## 14/12 15:30 — seconda via (Daniele: «allena solo quei segmenti, v1.2.5, mezz'ora»): TESTA STOP SEPARATA su Asmile CONGELATO
+`testa_stop.py` / `testa_stop_valuta.py`. Asmile in uso intatto, si aggiunge solo un'uscita `stop_p` (Concat_4 a 1/4 -> conv1x1 93->16,
+ReLU, conv1x1 16->1, sigmoide, 288x512): **61 classi identiche su 658/658 fotogrammi** del fisso. Allenata su pixel campionati dei 506
+fotogrammi del giro + 700 fotogrammi del TRAIN (negativi cordoli/tombini/frecce/zebrature/scritte e positivi del dataset), pieghe per
+tratto come sopra. Stop = seg {33,11} OPPURE testa > soglia. Corridoio = trapezio fisso davanti (approssimato, NON la L1).
+| | in uso | testa 0,5 | testa 0,95 | testa 0,99 |
+|---|---|---|---|---|
+| stop veri presi fuori allenamento (10; 14:44:58 non è uno stop) | 2 | 9 | 5 | 4 |
+| fisso: fotogrammi con >= 150 px di stop falso nel corridoio (658) | **3** | 180 | 35 | **8** |
+| fisso: pixel stop falsi / IoU stop | 10 780 / 0,349 | 614 999 / 0,022 | 64 226 / 0,154 | 16 181 / 0,339 |
+ms Mac 1 thread: in uso p50 22,19 / p99 22,84; con testa 22,88 / 24,39 (+0,7 ms, +3%; Pi stimato +3% circa, NON VERIFICATO).
+**Verdetto: NON entra nella v1.2.5.** A nessuna soglia la testa prende più stop senza aumentare gli stop falsi nel corridoio
+(a 0,99: 4 contro 2 presi, ma 8 contro 3 fotogrammi con uno stop falso davanti). Il criterio di Daniele (falsi stop nel corridoio non
+peggiori) non è rispettato. Aggancio in asmile_v1_2_3 NON scritto.
