@@ -573,3 +573,10 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 - 9802 (curva 16:39:30): «mi hai tenuto troppo lo sterzo durante la curva» -> in curva correzioni brevi, non tenute.
 - 9803 (curva 16:38:52, muro 1,8 m): giusto frenare, «hai frenato poco! devi frenare meglio» -> frenata più decisa quando il muro è vicino.
 - Precisazione di Daniele: queste regole valgono IN GENERALE per gli ostacoli nel corridoio, non per i singoli segmenti (vetrina, griglia, muro): ostacolo nel corridoio in curva fatta bene -> rallentare; ostacolo che resta e si avvicina -> frenare (più forte se vicino) e sterzare via dall'ostacolo, con correzioni brevi; sempre guardando il corridoio.
+
+## D027 — Lo sterzo deve arrivare a quello che Asmile comanda (Daniele 14/12 sera, giro v1.2.6)
+**Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE
+«Hai fatto bene in tante occasioni di frenate, ne hai perse altre; con lo sterzo lo tieni troppo e troppo poco: devi azionarlo per arrivare a quello che Asmile comanda (o impariamo a comandare).»
+- Lo sterzo è un controllo di POSIZIONE sul comando di Asmile: arriva all'angolo/spostamento chiesto, lo tiene solo finché serve, poi molla; né oltre né sotto.
+- Se il motore non ci arriva bene, si impara il modello dell'attuatore dello sterzo (risposta vera: corrente -> manubrio) e lo si usa per comandarlo.
+- Il maestro misura in ogni giro: comando di Asmile -> manubrio ottenuto (troppo, troppo poco, tenuto troppo).
