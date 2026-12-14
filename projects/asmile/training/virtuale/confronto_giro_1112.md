@@ -237,3 +237,17 @@ Pagina fotogramma per fotogramma: http://localhost:8765/casi/session_20261211_14
    giuste; 2 P3 "bici a 0,7-1,3 m" a bici quasi ferma alle 14:32; 1 B3 muro in curva alle 14:40:46),
    e 151 richieste ma solo 21 hanno davvero frenato (angolo >= 35 gradi: sotto 35 la pinza non morde; misurato su questo giro).
 
+
+## Risposta a Daniele 14/12: perche' Asmile non ha fatto quello che ho fatto io
+
+- **Sterzo sempre a sinistra = zero sbagliato.** Correzioni B1+B4 (muri lontani 8-14 m "al centro"): fino alle 14:45:56 (zero +7 gradi)
+  39 a sinistra e 11 a destra; dopo il salto a -12 gradi (14:46-14:50:41) si girano: B4 14 a destra e 3 a sinistra; con zero ~0
+  (secondo giro) pari. Il corridoio piega dalla parte sbagliata, un muro che e' di lato finisce "al centro" e Asmile ti sposta
+  verso l'altro lato, cioe' verso l'altro muro nelle vie strette. In piu' B4 reagisce a muri a 8-14 m, oltre lo spazio di frenata.
+- **Freno:** dei 37 interventi di Daniele 18 col limiter muto (14:46:21-14:51:49, Asmile chiedeva ma nessuno eseguiva); 20 con Asmile
+  su "niente/libero" o solo correzione di sterzo (muro vicino di lato trattato con S8/B1 = sterzo, non freno; B3 "si sta curvando"
+  zittisce il muro davanti); quando chiede "frena dolce" l'angolo resta 12-30 gradi e la pinza morde solo da 35.
+- **Macchine viste dal maestro e Asmile niente:** 14:41:02 (4,0 m), 14:42:05 (4,4), 14:42:18 (5,0), 14:44:39 (1,5), 14:45:20 (2,6),
+  14:46:07 (2,2), 14:48:44 (1,5): l'oggetto c'e' nella segmentazione ma non diventa traccia (filtro F10) o cade fuori dal corridoio storto.
+- **Stop persi:** 14:44:00 e 14:44:03 (cartello, 8,7 e 1,8 m), 14:44:45 e 14:44:58 (linea, 1,6 e 2,3 m), 14:48:18 (linea 2,3 m, frenavi tu);
+  visti: 14:45:39 (cartello) e 14:47:57 (linea). La regola L1 c'e', la segmentazione di bordo colora la linea come strada.
