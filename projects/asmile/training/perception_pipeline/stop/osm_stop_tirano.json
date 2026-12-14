@@ -1,0 +1,6564 @@
+{
+"fonte": "api.openstreetmap.org/api/0.6/map (c) OpenStreetMap contributors, ODbL",
+"bbox": {
+"minlat": 46.205,
+"minlon": 10.15,
+"maxlat": 46.23,
+"maxlon": 10.195
+},
+"scaricato": "2026-12-14",
+"segnali": [
+{
+"id": 156760201,
+"lat": 46.2182684,
+"lon": 10.155648,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 297600905,
+"lat": 46.2165125,
+"lon": 10.1672839,
+"tipo": "traffic_signals",
+"dir": ""
+},
+{
+"id": 297601624,
+"lat": 46.2218056,
+"lon": 10.1946278,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 400144139,
+"lat": 46.2180963,
+"lon": 10.1577424,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 930457453,
+"lat": 46.2141314,
+"lon": 10.1556214,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 930779889,
+"lat": 46.2219289,
+"lon": 10.1948925,
+"tipo": "traffic_signals",
+"dir": ""
+},
+{
+"id": 1365540950,
+"lat": 46.2218078,
+"lon": 10.1948098,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2190826684,
+"lat": 46.2143459,
+"lon": 10.1690086,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2190826738,
+"lat": 46.2162311,
+"lon": 10.1531797,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2190826760,
+"lat": 46.2181536,
+"lon": 10.1554234,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2659103503,
+"lat": 46.2162639,
+"lon": 10.1699005,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2659103504,
+"lat": 46.2160395,
+"lon": 10.1710385,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2694568195,
+"lat": 46.2102081,
+"lon": 10.1626329,
+"tipo": "traffic_signals",
+"dir": ""
+},
+{
+"id": 2701923847,
+"lat": 46.2144456,
+"lon": 10.1558235,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923859,
+"lat": 46.2147096,
+"lon": 10.1514293,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923866,
+"lat": 46.2149531,
+"lon": 10.15519,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923882,
+"lat": 46.2158192,
+"lon": 10.1536198,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923914,
+"lat": 46.2178657,
+"lon": 10.1556426,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923919,
+"lat": 46.2179553,
+"lon": 10.1561411,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923923,
+"lat": 46.2180073,
+"lon": 10.1561567,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923936,
+"lat": 46.2185901,
+"lon": 10.1554297,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923956,
+"lat": 46.2197092,
+"lon": 10.1546732,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2701923960,
+"lat": 46.2204793,
+"lon": 10.1541538,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 2904685053,
+"lat": 46.2218815,
+"lon": 10.1532173,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 4600185892,
+"lat": 46.2160107,
+"lon": 10.1531738,
+"tipo": "give_way",
+"dir": ""
+},
+{
+"id": 4600185893,
+"lat": 46.2159285,
+"lon": 10.1529244,
+"tipo": "give_way",
+"dir": ""
+},
+{
+"id": 4600185894,
+"lat": 46.2161652,
+"lon": 10.1530672,
+"tipo": "give_way",
+"dir": ""
+},
+{
+"id": 4600185895,
+"lat": 46.2176698,
+"lon": 10.1585501,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 4600185896,
+"lat": 46.2174382,
+"lon": 10.1603068,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 4600185901,
+"lat": 46.2166408,
+"lon": 10.1663396,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 4600185904,
+"lat": 46.2161847,
+"lon": 10.1698383,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 4632434119,
+"lat": 46.2178578,
+"lon": 10.1571533,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 4632434121,
+"lat": 46.2170967,
+"lon": 10.1542505,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 4632434122,
+"lat": 46.21692,
+"lon": 10.1539742,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 5448195336,
+"lat": 46.2146952,
+"lon": 10.1655357,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 5656333837,
+"lat": 46.2140407,
+"lon": 10.1753636,
+"tipo": "traffic_signals",
+"dir": ""
+},
+{
+"id": 5656397100,
+"lat": 46.2153061,
+"lon": 10.1719303,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 5871157200,
+"lat": 46.2154791,
+"lon": 10.1676759,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 6699184271,
+"lat": 46.2180234,
+"lon": 10.1560926,
+"tipo": "give_way",
+"dir": ""
+},
+{
+"id": 7383052624,
+"lat": 46.2143315,
+"lon": 10.1775125,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 7383052625,
+"lat": 46.2143753,
+"lon": 10.1775466,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 7383052626,
+"lat": 46.2143862,
+"lon": 10.1774028,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 10584918861,
+"lat": 46.2138716,
+"lon": 10.1759478,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 10599453779,
+"lat": 46.2143461,
+"lon": 10.1682621,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 10599453780,
+"lat": 46.2140202,
+"lon": 10.1685239,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 10599453781,
+"lat": 46.2143126,
+"lon": 10.1690281,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 10652910706,
+"lat": 46.2144661,
+"lon": 10.1631708,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 10684316615,
+"lat": 46.213084,
+"lon": 10.1676979,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 12714129195,
+"lat": 46.2113615,
+"lon": 10.1646091,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 12714129196,
+"lat": 46.211236,
+"lon": 10.1644787,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 12714129197,
+"lat": 46.2112491,
+"lon": 10.1643561,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 12714129198,
+"lat": 46.214023,
+"lon": 10.1692638,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 12714129199,
+"lat": 46.2139338,
+"lon": 10.1692646,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 12714129200,
+"lat": 46.2140188,
+"lon": 10.1691723,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 12714415740,
+"lat": 46.222671,
+"lon": 10.1896051,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 12714415741,
+"lat": 46.219887,
+"lon": 10.1865416,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 12714415742,
+"lat": 46.2158001,
+"lon": 10.1819867,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 12714415745,
+"lat": 46.2148943,
+"lon": 10.1808355,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 12714415748,
+"lat": 46.21393,
+"lon": 10.1759775,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 12714415749,
+"lat": 46.2143413,
+"lon": 10.1739786,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 12714415750,
+"lat": 46.2143749,
+"lon": 10.1741334,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 12714415751,
+"lat": 46.2153981,
+"lon": 10.1719112,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 12714415752,
+"lat": 46.2154575,
+"lon": 10.1716961,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 13904784480,
+"lat": 46.2115697,
+"lon": 10.1639968,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13904784481,
+"lat": 46.211552,
+"lon": 10.1642144,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215809,
+"lat": 46.2142216,
+"lon": 10.16894,
+"tipo": "stop",
+"dir": "backward"
+},
+{
+"id": 13962215812,
+"lat": 46.2142939,
+"lon": 10.1684618,
+"tipo": "give_way",
+"dir": "forward"
+},
+{
+"id": 13962215813,
+"lat": 46.214203,
+"lon": 10.1684225,
+"tipo": "give_way",
+"dir": "forward"
+},
+{
+"id": 13962215815,
+"lat": 46.2142888,
+"lon": 10.1687403,
+"tipo": "give_way",
+"dir": ""
+},
+{
+"id": 13962215818,
+"lat": 46.2180666,
+"lon": 10.1557694,
+"tipo": "give_way",
+"dir": ""
+},
+{
+"id": 13962215819,
+"lat": 46.2179108,
+"lon": 10.1558609,
+"tipo": "give_way",
+"dir": ""
+},
+{
+"id": 13962215822,
+"lat": 46.2172745,
+"lon": 10.1615332,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215823,
+"lat": 46.2169351,
+"lon": 10.164155,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215824,
+"lat": 46.2167246,
+"lon": 10.1657227,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215825,
+"lat": 46.2164896,
+"lon": 10.1674622,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215826,
+"lat": 46.2165925,
+"lon": 10.1673131,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215827,
+"lat": 46.2165307,
+"lon": 10.1671504,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215828,
+"lat": 46.2164487,
+"lon": 10.1672649,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215830,
+"lat": 46.2159767,
+"lon": 10.1705661,
+"tipo": "crossing",
+"dir": ""
+},
+{
+"id": 13962215831,
+"lat": 46.2158115,
+"lon": 10.1703665,
+"tipo": "stop",
+"dir": ""
+},
+{
+"id": 13962215832,
+"lat": 46.2160775,
+"lon": 10.1706925,
+"tipo": "stop",
+"dir": "forward"
+},
+{
+"id": 13962215834,
+"lat": 46.2161972,
+"lon": 10.1701668,
+"tipo": "stop",
+"dir": ""
+},
+{
+"id": 13962215835,
+"lat": 46.216239,
+"lon": 10.1701896,
+"tipo": "crossing",
+"dir": ""
+}
+],
+"incroci": [
+{
+"id": 153515402,
+"lat": 46.2174074,
+"lon": 10.1545521,
+"strade": 2,
+"nomi": [
+"Via Miscent"
+]
+},
+{
+"id": 153515405,
+"lat": 46.2179755,
+"lon": 10.155783,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 156760208,
+"lat": 46.2229073,
+"lon": 10.1524322,
+"strade": 4,
+"nomi": [
+"Via Centralina",
+"Via Elvezia",
+"Via Rasica"
+]
+},
+{
+"id": 156760209,
+"lat": 46.2229495,
+"lon": 10.1522382,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 156760210,
+"lat": 46.2230068,
+"lon": 10.1516802,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 206179792,
+"lat": 46.2160926,
+"lon": 10.1709165,
+"strade": 3,
+"nomi": [
+"Largo Risorgimento",
+"Piazza Marinoni"
+]
+},
+{
+"id": 263713280,
+"lat": 46.2230194,
+"lon": 10.1898924,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio",
+"Strada statale 38 dello Stelvio"
+]
+},
+{
+"id": 263713282,
+"lat": 46.2210169,
+"lon": 10.1877522,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 263713284,
+"lat": 46.2253151,
+"lon": 10.1941511,
+"strade": 2,
+"nomi": [
+"Strada statale 38 dello Stelvio"
+]
+},
+{
+"id": 267924037,
+"lat": 46.2112603,
+"lon": 10.1644464,
+"strade": 3,
+"nomi": [
+"Lungo Adda 4 Novembre",
+"Via Porta Milanese"
+]
+},
+{
+"id": 267924038,
+"lat": 46.2126274,
+"lon": 10.1627681,
+"strade": 3,
+"nomi": [
+"Via Ezio Vanoni",
+"Viale del Commercio"
+]
+},
+{
+"id": 267924043,
+"lat": 46.2159025,
+"lon": 10.1533413,
+"strade": 3,
+"nomi": [
+"Via alla Polveriera"
+]
+},
+{
+"id": 267924044,
+"lat": 46.2160592,
+"lon": 10.1531158,
+"strade": 2,
+"nomi": [
+"Via alla Polveriera"
+]
+},
+{
+"id": 283747365,
+"lat": 46.213206,
+"lon": 10.1615049,
+"strade": 3,
+"nomi": [
+"Viale dell'Industria"
+]
+},
+{
+"id": 283747367,
+"lat": 46.2132968,
+"lon": 10.158372,
+"strade": 3,
+"nomi": [
+"Via Ponticello",
+"Viale dell'Industria"
+]
+},
+{
+"id": 283747371,
+"lat": 46.2147792,
+"lon": 10.1648994,
+"strade": 2,
+"nomi": [
+"Via Calcagno",
+"Via Ponticello"
+]
+},
+{
+"id": 283747374,
+"lat": 46.2154799,
+"lon": 10.1717365,
+"strade": 4,
+"nomi": [
+"Lungo Adda 4 Novembre",
+"Lungo Adda Battaglione Tirano",
+"Strada Statale dello Stelvio"
+]
+},
+{
+"id": 283747375,
+"lat": 46.215712,
+"lon": 10.1714428,
+"strade": 4,
+"nomi": [
+"Largo Risorgimento",
+"Lungo adda Ortigara",
+"Strada Statale dello Stelvio",
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 283747377,
+"lat": 46.2093669,
+"lon": 10.1603712,
+"strade": 3,
+"nomi": [
+"Via Lungo Adda Quinto Alpini",
+"Via dell'Artigianato"
+]
+},
+{
+"id": 283747378,
+"lat": 46.2131468,
+"lon": 10.164171,
+"strade": 4,
+"nomi": [
+"Via San Romedio",
+"Viale dell'Agricoltura",
+"Viale dell'Industria"
+]
+},
+{
+"id": 283747380,
+"lat": 46.2153658,
+"lon": 10.1718557,
+"strade": 3,
+"nomi": [
+"Strada Statale dello Stelvio",
+"Via XX Settembre"
+]
+},
+{
+"id": 283747381,
+"lat": 46.2156902,
+"lon": 10.1725768,
+"strade": 2,
+"nomi": [
+"Piazza Camillo Benso di Cavour",
+"Via XX Settembre"
+]
+},
+{
+"id": 283747383,
+"lat": 46.2158921,
+"lon": 10.1732342,
+"strade": 4,
+"nomi": [
+"Largo Pretorio",
+"Piazza Camillo Benso di Cavour",
+"Via XX Settembre"
+]
+},
+{
+"id": 283747384,
+"lat": 46.2158816,
+"lon": 10.1738756,
+"strade": 2,
+"nomi": [
+"Via San Agostino",
+"Via XX Settembre"
+]
+},
+{
+"id": 283747385,
+"lat": 46.2158675,
+"lon": 10.1743744,
+"strade": 4,
+"nomi": [
+"Piazza San Martino",
+"Via Albonico",
+"Via XX Settembre"
+]
+},
+{
+"id": 283747390,
+"lat": 46.2157713,
+"lon": 10.1752392,
+"strade": 3,
+"nomi": [
+"Via Torelli",
+"Via Venti Settembre"
+]
+},
+{
+"id": 283747395,
+"lat": 46.2143979,
+"lon": 10.1774438,
+"strade": 2,
+"nomi": [
+"Via Lavizzari",
+"Via Stelvio"
+]
+},
+{
+"id": 283747413,
+"lat": 46.2143587,
+"lon": 10.1774876,
+"strade": 2,
+"nomi": [
+"Via Signorolo Omodei",
+"Via Stelvio"
+]
+},
+{
+"id": 297600525,
+"lat": 46.2142526,
+"lon": 10.161882,
+"strade": 2,
+"nomi": [
+"Via Ponticello",
+"Via Primo Maggio"
+]
+},
+{
+"id": 297600656,
+"lat": 46.2149041,
+"lon": 10.1744137,
+"strade": 2,
+"nomi": [
+"Via San Agostino",
+"Via Torelli"
+]
+},
+{
+"id": 297600820,
+"lat": 46.2165124,
+"lon": 10.1716643,
+"strade": 4,
+"nomi": [
+"Piazza Marinoni",
+"Via Maurizio Quadrio",
+"Viale Giuseppe Garibaldi"
+]
+},
+{
+"id": 297600829,
+"lat": 46.2190415,
+"lon": 10.1625049,
+"strade": 2,
+"nomi": [
+"Viale Cappuccini"
+]
+},
+{
+"id": 297600838,
+"lat": 46.2143749,
+"lon": 10.1739976,
+"strade": 3,
+"nomi": [
+"Strada Statale dello Stelvio",
+"Via Porta Milanese"
+]
+},
+{
+"id": 297600905,
+"lat": 46.2165125,
+"lon": 10.1672839,
+"strade": 4,
+"nomi": [
+"Via Giuseppe Mazzini",
+"Via Pedrotti",
+"Viale Italia"
+]
+},
+{
+"id": 297600922,
+"lat": 46.2157085,
+"lon": 10.1670545,
+"strade": 2,
+"nomi": [
+"Piazza delle Stazioni",
+"Via Giuseppe Mazzini"
+]
+},
+{
+"id": 297600923,
+"lat": 46.2155046,
+"lon": 10.1674741,
+"strade": 2,
+"nomi": [
+"Piazza delle Stazioni",
+"Via Roma"
+]
+},
+{
+"id": 297600924,
+"lat": 46.215375,
+"lon": 10.1683429,
+"strade": 3,
+"nomi": [
+"Via Alessandro Manzoni",
+"Via Roma"
+]
+},
+{
+"id": 297600925,
+"lat": 46.2163399,
+"lon": 10.1686291,
+"strade": 3,
+"nomi": [
+"Via Alessandro Manzoni",
+"Via Pio Raina",
+"Viale Italia"
+]
+},
+{
+"id": 297600949,
+"lat": 46.2185698,
+"lon": 10.1634375,
+"strade": 2,
+"nomi": [
+"Via Monte Padrio"
+]
+},
+{
+"id": 297600953,
+"lat": 46.2167057,
+"lon": 10.1658619,
+"strade": 2,
+"nomi": [
+"Via Monte Padrio",
+"Viale Italia"
+]
+},
+{
+"id": 297601012,
+"lat": 46.2183124,
+"lon": 10.1692652,
+"strade": 2,
+"nomi": [
+"Via Pedrotti",
+"Viale Giuseppe Garibaldi"
+]
+},
+{
+"id": 297601013,
+"lat": 46.218854,
+"lon": 10.1699276,
+"strade": 3,
+"nomi": [
+"Via Angelo Andres",
+"Via Pedrotti"
+]
+},
+{
+"id": 297601016,
+"lat": 46.219035,
+"lon": 10.166459,
+"strade": 2,
+"nomi": [
+"Via Visoli",
+"Viale Cappuccini"
+]
+},
+{
+"id": 297601096,
+"lat": 46.2165954,
+"lon": 10.1720327,
+"strade": 2,
+"nomi": [
+"Via Maurizio Quadrio"
+]
+},
+{
+"id": 297601097,
+"lat": 46.2165009,
+"lon": 10.1728314,
+"strade": 3,
+"nomi": [
+"Lungo Adda Ortigara",
+"Via Maurizio Quadrio"
+]
+},
+{
+"id": 297601154,
+"lat": 46.2136344,
+"lon": 10.1782964,
+"strade": 2,
+"nomi": [
+"Via Stelvio"
+]
+},
+{
+"id": 297601266,
+"lat": 46.2134847,
+"lon": 10.1787694,
+"strade": 2,
+"nomi": [
+"Strada statale 38 dello Stelvio",
+"Via Stelvio"
+]
+},
+{
+"id": 297601360,
+"lat": 46.2177424,
+"lon": 10.1685157,
+"strade": 3,
+"nomi": [
+"Via Pedrotti",
+"Via Pio Raina",
+"Viale Cappuccini"
+]
+},
+{
+"id": 297601361,
+"lat": 46.2190805,
+"lon": 10.1630503,
+"strade": 2,
+"nomi": [
+"Via Monte Padrio",
+"Viale Cappuccini"
+]
+},
+{
+"id": 297601395,
+"lat": 46.2172857,
+"lon": 10.1706318,
+"strade": 2,
+"nomi": [
+"Via Bertacchi",
+"Viale Giuseppe Garibaldi"
+]
+},
+{
+"id": 297601397,
+"lat": 46.2180384,
+"lon": 10.1715967,
+"strade": 3,
+"nomi": [
+"Via Angelo Andres",
+"Via Bertacchi",
+"Via San Giacomo"
+]
+},
+{
+"id": 297601400,
+"lat": 46.2192035,
+"lon": 10.1723993,
+"strade": 3,
+"nomi": [
+"Via Costantino Reghenzani",
+"Via Fontanino",
+"Via Masuccio"
+]
+},
+{
+"id": 297601401,
+"lat": 46.219388,
+"lon": 10.1729371,
+"strade": 3,
+"nomi": [
+"Via Fontanino",
+"Via Tirano"
+]
+},
+{
+"id": 297601567,
+"lat": 46.2221081,
+"lon": 10.1742795,
+"strade": 3,
+"nomi": [
+"Via Andres"
+]
+},
+{
+"id": 297601622,
+"lat": 46.2171835,
+"lon": 10.1866877,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 297601647,
+"lat": 46.2169196,
+"lon": 10.1642753,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe",
+"Viale Italia"
+]
+},
+{
+"id": 297601779,
+"lat": 46.226995,
+"lon": 10.1833477,
+"strade": 2,
+"nomi": [
+"Strada Vicinale della Valle del Visc"
+]
+},
+{
+"id": 297601780,
+"lat": 46.2265163,
+"lon": 10.1819563,
+"strade": 3,
+"nomi": [
+"Strada Vicinale della Valle del Visc"
+]
+},
+{
+"id": 297601797,
+"lat": 46.2248726,
+"lon": 10.1739713,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 297601799,
+"lat": 46.2244322,
+"lon": 10.1725523,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 297601804,
+"lat": 46.2235388,
+"lon": 10.1714149,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 297601817,
+"lat": 46.2185303,
+"lon": 10.1721993,
+"strade": 2,
+"nomi": [
+"Via Masuccio",
+"Via Serottini"
+]
+},
+{
+"id": 297601821,
+"lat": 46.2211781,
+"lon": 10.1760595,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 297601830,
+"lat": 46.2248525,
+"lon": 10.1847098,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 297602173,
+"lat": 46.229369,
+"lon": 10.1887342,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 298136243,
+"lat": 46.2142527,
+"lon": 10.1739283,
+"strade": 3,
+"nomi": [
+"Via Porta Milanese",
+"Via Trivigno"
+]
+},
+{
+"id": 298136246,
+"lat": 46.2137639,
+"lon": 10.1727734,
+"strade": 3,
+"nomi": [
+"Via Lodovico il Moro",
+"Via Porta Milanese",
+"Via Santa Maria"
+]
+},
+{
+"id": 298136247,
+"lat": 46.2135689,
+"lon": 10.1720221,
+"strade": 2,
+"nomi": [
+"Via Porta Milanese",
+"Vicolo Leonardo da Vinci"
+]
+},
+{
+"id": 298136249,
+"lat": 46.2130819,
+"lon": 10.1697107,
+"strade": 2,
+"nomi": [
+"Via Piazzi",
+"Via Porta Milanese"
+]
+},
+{
+"id": 298136253,
+"lat": 46.2111603,
+"lon": 10.1660004,
+"strade": 2,
+"nomi": [
+"Via Porta Milanese"
+]
+},
+{
+"id": 298163328,
+"lat": 46.2112621,
+"lon": 10.1594266,
+"strade": 2,
+"nomi": [
+"Via Ezio Vanoni",
+"Via Omobono Tenni"
+]
+},
+{
+"id": 298163404,
+"lat": 46.2123316,
+"lon": 10.1630806,
+"strade": 2,
+"nomi": [
+"Via Bona Lombarda",
+"Viale del Commercio"
+]
+},
+{
+"id": 298163428,
+"lat": 46.2119827,
+"lon": 10.1578953,
+"strade": 3,
+"nomi": [
+"Via alla Polveriera",
+"Via dell'Artigianato",
+"Via della Tecnica"
+]
+},
+{
+"id": 298163446,
+"lat": 46.2107599,
+"lon": 10.1555688,
+"strade": 2,
+"nomi": [
+"Via della Tecnica"
+]
+},
+{
+"id": 298164126,
+"lat": 46.2106738,
+"lon": 10.1529572,
+"strade": 2,
+"nomi": [
+"Via del Progresso"
+]
+},
+{
+"id": 298164149,
+"lat": 46.2126497,
+"lon": 10.1512474,
+"strade": 2,
+"nomi": [
+"Via Argine Poschiavino",
+"Via Mottana"
+]
+},
+{
+"id": 298164418,
+"lat": 46.2144064,
+"lon": 10.1554556,
+"strade": 3,
+"nomi": [
+"Via San Giuseppe",
+"Via alla Polveriera",
+"via del Rodun"
+]
+},
+{
+"id": 298164466,
+"lat": 46.2099338,
+"lon": 10.150266,
+"strade": 2,
+"nomi": [
+"Via Argine Poschiavino"
+]
+},
+{
+"id": 298164520,
+"lat": 46.2153202,
+"lon": 10.1521527,
+"strade": 2,
+"nomi": [
+"Via Argine Poschiavino"
+]
+},
+{
+"id": 298165300,
+"lat": 46.2091338,
+"lon": 10.1542445,
+"strade": 3,
+"nomi": [
+"Via Ezio Vanoni",
+"Via del Progresso"
+]
+},
+{
+"id": 298165301,
+"lat": 46.207144,
+"lon": 10.1564562,
+"strade": 2,
+"nomi": [
+"Via Lungo Adda Quinto Alpini",
+"Via del Progresso"
+]
+},
+{
+"id": 299220168,
+"lat": 46.212913,
+"lon": 10.1570132,
+"strade": 2,
+"nomi": [
+"Via alla Polveriera"
+]
+},
+{
+"id": 299357433,
+"lat": 46.2229832,
+"lon": 10.151918,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 299609104,
+"lat": 46.218006,
+"lon": 10.1720863,
+"strade": 3,
+"nomi": [
+"Via Masuccio",
+"Via San Giacomo"
+]
+},
+{
+"id": 299609105,
+"lat": 46.2170471,
+"lon": 10.1726393,
+"strade": 4,
+"nomi": [
+"Piazzetta Pievani",
+"Via Arcari",
+"Via San Giacomo"
+]
+},
+{
+"id": 299609107,
+"lat": 46.2166258,
+"lon": 10.1727649,
+"strade": 3,
+"nomi": [
+"Via Maurizio Quadrio",
+"Via San Giacomo"
+]
+},
+{
+"id": 339612852,
+"lat": 46.2193816,
+"lon": 10.1607303,
+"strade": 3,
+"nomi": [
+"Via Monaci",
+"Via San Rocco",
+"Viale Cappuccini"
+]
+},
+{
+"id": 339612857,
+"lat": 46.2202822,
+"lon": 10.1597145,
+"strade": 2,
+"nomi": [
+"Via San Rocco"
+]
+},
+{
+"id": 339612864,
+"lat": 46.2216027,
+"lon": 10.1567384,
+"strade": 2,
+"nomi": [
+"Via San Rocco",
+"Via Valorsa"
+]
+},
+{
+"id": 339612866,
+"lat": 46.2217018,
+"lon": 10.1564447,
+"strade": 2,
+"nomi": [
+"Via San Rocco"
+]
+},
+{
+"id": 339612873,
+"lat": 46.2230509,
+"lon": 10.1539712,
+"strade": 3,
+"nomi": [
+"Via San Rocco"
+]
+},
+{
+"id": 380611564,
+"lat": 46.230375,
+"lon": 10.1701164,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 380614581,
+"lat": 46.2300326,
+"lon": 10.1777098,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 380614638,
+"lat": 46.2290598,
+"lon": 10.1845367,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 380614662,
+"lat": 46.2274637,
+"lon": 10.1812966,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 380617005,
+"lat": 46.2219578,
+"lon": 10.1740703,
+"strade": 3,
+"nomi": [
+"Via Andres",
+"Via Angelo Andres",
+"Via Tirano"
+]
+},
+{
+"id": 380617340,
+"lat": 46.220372,
+"lon": 10.1732001,
+"strade": 2,
+"nomi": [
+"Via Tirano"
+]
+},
+{
+"id": 386615586,
+"lat": 46.2112925,
+"lon": 10.1595027,
+"strade": 2,
+"nomi": [
+"Via Bona Lombarda",
+"Via Ezio Vanoni"
+]
+},
+{
+"id": 392446097,
+"lat": 46.2192544,
+"lon": 10.1640577,
+"strade": 4,
+"nomi": [
+"Viale Cappuccini"
+]
+},
+{
+"id": 392446110,
+"lat": 46.2226189,
+"lon": 10.1561712,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 392452109,
+"lat": 46.2148846,
+"lon": 10.1809173,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio",
+"Via Signorolo Omodei"
+]
+},
+{
+"id": 392452116,
+"lat": 46.2133427,
+"lon": 10.1770389,
+"strade": 3,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 392452118,
+"lat": 46.2136186,
+"lon": 10.1770667,
+"strade": 3,
+"nomi": [
+"Strada statale 38 dello Stelvio",
+"Via Nicola Lucini"
+]
+},
+{
+"id": 392452119,
+"lat": 46.2139856,
+"lon": 10.1799256,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio",
+"Strada statale 38 dello Stelvio"
+]
+},
+{
+"id": 392453897,
+"lat": 46.2084248,
+"lon": 10.1549033,
+"strade": 3,
+"nomi": [
+"Strada di Fort",
+"Via Enrico Fermi",
+"Via del Progresso"
+]
+},
+{
+"id": 392453904,
+"lat": 46.2068115,
+"lon": 10.1522553,
+"strade": 2,
+"nomi": [
+"Strada di Fort"
+]
+},
+{
+"id": 392453926,
+"lat": 46.2080578,
+"lon": 10.1652161,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 392453935,
+"lat": 46.2098757,
+"lon": 10.1658556,
+"strade": 2,
+"nomi": [
+"Via Dosso"
+]
+},
+{
+"id": 392453942,
+"lat": 46.2104275,
+"lon": 10.1695822,
+"strade": 4,
+"nomi": [
+"Via Dosso",
+"Via ai Castagneti",
+"Via dei Castelli"
+]
+},
+{
+"id": 392453956,
+"lat": 46.2132142,
+"lon": 10.1734028,
+"strade": 3,
+"nomi": [
+"Via Santa Maria",
+"Via dei Castelli"
+]
+},
+{
+"id": 392453963,
+"lat": 46.2137999,
+"lon": 10.1742415,
+"strade": 3,
+"nomi": [
+"Via Francesco Saverio Quadrio",
+"Via Trivigno"
+]
+},
+{
+"id": 392453980,
+"lat": 46.2119311,
+"lon": 10.1744246,
+"strade": 3,
+"nomi": [
+"Via Santa Maria",
+"Via Trivigno",
+"Via ai Castagneti"
+]
+},
+{
+"id": 392454011,
+"lat": 46.2152124,
+"lon": 10.1712982,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre",
+"Via Parravicini"
+]
+},
+{
+"id": 392454016,
+"lat": 46.2138992,
+"lon": 10.1759619,
+"strade": 3,
+"nomi": [
+"Strada statale 38 dello Stelvio",
+"Via Lavizzari"
+]
+},
+{
+"id": 392458289,
+"lat": 46.2192831,
+"lon": 10.1693018,
+"strade": 2,
+"nomi": [
+"Via Angelo Andres",
+"Via Costantino Reghenzani"
+]
+},
+{
+"id": 392458297,
+"lat": 46.2170319,
+"lon": 10.1726437,
+"strade": 2,
+"nomi": [
+"Via San Giacomo"
+]
+},
+{
+"id": 392458307,
+"lat": 46.219875,
+"lon": 10.1785006,
+"strade": 2,
+"nomi": [
+"Via Arcari"
+]
+},
+{
+"id": 392458312,
+"lat": 46.2207554,
+"lon": 10.1803374,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 392463179,
+"lat": 46.2176329,
+"lon": 10.1872949,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 392463180,
+"lat": 46.2107573,
+"lon": 10.1722546,
+"strade": 2,
+"nomi": [
+"Via Aprico",
+"Via dei Castelli"
+]
+},
+{
+"id": 392463184,
+"lat": 46.2125728,
+"lon": 10.1717943,
+"strade": 2,
+"nomi": [
+"Via Aprico"
+]
+},
+{
+"id": 392463189,
+"lat": 46.2134943,
+"lon": 10.1714174,
+"strade": 3,
+"nomi": [
+"Via Aprico",
+"Via Enrico Besta",
+"Via Porta Milanese"
+]
+},
+{
+"id": 392463190,
+"lat": 46.2145648,
+"lon": 10.1702014,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre",
+"Via Enrico Besta"
+]
+},
+{
+"id": 392463191,
+"lat": 46.2130984,
+"lon": 10.1676524,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre",
+"Via Piazzi"
+]
+},
+{
+"id": 392463195,
+"lat": 46.2127851,
+"lon": 10.1619088,
+"strade": 2,
+"nomi": [
+"Via Omobono Tenni"
+]
+},
+{
+"id": 392463199,
+"lat": 46.2177874,
+"lon": 10.1576734,
+"strade": 2,
+"nomi": [
+"Via Fucine",
+"Viale Italia"
+]
+},
+{
+"id": 392463200,
+"lat": 46.2172931,
+"lon": 10.1688812,
+"strade": 2,
+"nomi": [
+"Via Pio Raina"
+]
+},
+{
+"id": 392463202,
+"lat": 46.2176969,
+"lon": 10.1700868,
+"strade": 2,
+"nomi": [
+"Viale Giuseppe Garibaldi"
+]
+},
+{
+"id": 392463203,
+"lat": 46.216174,
+"lon": 10.1699214,
+"strade": 3,
+"nomi": [
+"Piazza Marinoni",
+"Via Benefattori",
+"Viale Italia"
+]
+},
+{
+"id": 392463209,
+"lat": 46.2144703,
+"lon": 10.1631923,
+"strade": 2,
+"nomi": [
+"Via Ponticello",
+"Via Ragazzi del '99"
+]
+},
+{
+"id": 392463215,
+"lat": 46.2140951,
+"lon": 10.160234,
+"strade": 2,
+"nomi": [
+"Via Ponticello",
+"Via Ragazzi del '99"
+]
+},
+{
+"id": 400144133,
+"lat": 46.2188313,
+"lon": 10.1583917,
+"strade": 2,
+"nomi": [
+"Via Fucine",
+"Via Monaci"
+]
+},
+{
+"id": 400144143,
+"lat": 46.2204004,
+"lon": 10.1542076,
+"strade": 2,
+"nomi": [
+"Via Elvezia",
+"Via Valorsa"
+]
+},
+{
+"id": 400144162,
+"lat": 46.22227,
+"lon": 10.1538203,
+"strade": 2,
+"nomi": [
+"Via Rasica"
+]
+},
+{
+"id": 400144165,
+"lat": 46.2226287,
+"lon": 10.1533774,
+"strade": 3,
+"nomi": [
+"Via Rasica",
+"Via San Rocco"
+]
+},
+{
+"id": 434747135,
+"lat": 46.218047,
+"lon": 10.1560162,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio"
+]
+},
+{
+"id": 434747138,
+"lat": 46.2180456,
+"lon": 10.1557797,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 434747141,
+"lat": 46.2179283,
+"lon": 10.1559224,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 434747142,
+"lat": 46.217951,
+"lon": 10.1559845,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio"
+]
+},
+{
+"id": 500344386,
+"lat": 46.2209863,
+"lon": 10.1554489,
+"strade": 2,
+"nomi": [
+"Via Rasica",
+"Via Valorsa"
+]
+},
+{
+"id": 500344760,
+"lat": 46.2124428,
+"lon": 10.1623025,
+"strade": 2,
+"nomi": [
+"Via Ezio Vanoni"
+]
+},
+{
+"id": 583294804,
+"lat": 46.2221754,
+"lon": 10.1744694,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 583294815,
+"lat": 46.2270806,
+"lon": 10.1802527,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 583294817,
+"lat": 46.2273463,
+"lon": 10.1794324,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 583294824,
+"lat": 46.2278565,
+"lon": 10.1824883,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 605016583,
+"lat": 46.2198815,
+"lon": 10.1864866,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 605016591,
+"lat": 46.2202003,
+"lon": 10.1903994,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 605016596,
+"lat": 46.2188826,
+"lon": 10.1954176,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 605016618,
+"lat": 46.2124595,
+"lon": 10.1879374,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 605016776,
+"lat": 46.2102878,
+"lon": 10.1962563,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 671552204,
+"lat": 46.2175277,
+"lon": 10.1512166,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 746768038,
+"lat": 46.217598,
+"lon": 10.1651137,
+"strade": 2,
+"nomi": [
+"Via Monte Padrio"
+]
+},
+{
+"id": 824260285,
+"lat": 46.2199471,
+"lon": 10.1912874,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 878554551,
+"lat": 46.2179142,
+"lon": 10.1645369,
+"strade": 2,
+"nomi": [
+"Via Monte Padrio"
+]
+},
+{
+"id": 878554559,
+"lat": 46.2162071,
+"lon": 10.1731572,
+"strade": 2,
+"nomi": [
+"Largo Pretorio",
+"Via San Carlo"
+]
+},
+{
+"id": 878554660,
+"lat": 46.2142274,
+"lon": 10.1689334,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 878554793,
+"lat": 46.2192242,
+"lon": 10.1613435,
+"strade": 2,
+"nomi": [
+"Via Fossola",
+"Viale Cappuccini"
+]
+},
+{
+"id": 878559641,
+"lat": 46.2110955,
+"lon": 10.1587801,
+"strade": 2,
+"nomi": [
+"Via dell'Artigianato"
+]
+},
+{
+"id": 878559678,
+"lat": 46.2109501,
+"lon": 10.1589177,
+"strade": 2,
+"nomi": [
+"Via dell'Artigianato"
+]
+},
+{
+"id": 878559681,
+"lat": 46.2109772,
+"lon": 10.158729,
+"strade": 2,
+"nomi": [
+"Via Ezio Vanoni"
+]
+},
+{
+"id": 878559686,
+"lat": 46.2110639,
+"lon": 10.1589476,
+"strade": 2,
+"nomi": [
+"Via Ezio Vanoni"
+]
+},
+{
+"id": 930454948,
+"lat": 46.2109013,
+"lon": 10.1502734,
+"strade": 2,
+"nomi": [
+"Via Argine Destro"
+]
+},
+{
+"id": 930455263,
+"lat": 46.2119062,
+"lon": 10.1502186,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 930455757,
+"lat": 46.2105481,
+"lon": 10.1501367,
+"strade": 2,
+"nomi": [
+"Via Argine Destro"
+]
+},
+{
+"id": 930455810,
+"lat": 46.2106007,
+"lon": 10.1715456,
+"strade": 2,
+"nomi": [
+"Via dei Castelli"
+]
+},
+{
+"id": 930455944,
+"lat": 46.2107153,
+"lon": 10.1502024,
+"strade": 2,
+"nomi": [
+"Via Argine Destro"
+]
+},
+{
+"id": 930455954,
+"lat": 46.210013,
+"lon": 10.1689123,
+"strade": 3,
+"nomi": [
+"Via Dosso"
+]
+},
+{
+"id": 930456029,
+"lat": 46.2138868,
+"lon": 10.1741216,
+"strade": 2,
+"nomi": [
+"Via Trivigno",
+"Via dei Castelli"
+]
+},
+{
+"id": 930456784,
+"lat": 46.2148428,
+"lon": 10.1515821,
+"strade": 2,
+"nomi": [
+"Via Argine Destro",
+"Via Nazionale"
+]
+},
+{
+"id": 930457418,
+"lat": 46.2131931,
+"lon": 10.1621977,
+"strade": 3,
+"nomi": [
+"Via Primo Maggio",
+"Viale dell'Industria"
+]
+},
+{
+"id": 930778862,
+"lat": 46.219842,
+"lon": 10.1900058,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 930778898,
+"lat": 46.2144947,
+"lon": 10.1734721,
+"strade": 3,
+"nomi": [
+"Strada Statale dello Stelvio",
+"Via Bellotti"
+]
+},
+{
+"id": 930778966,
+"lat": 46.2170073,
+"lon": 10.1746205,
+"strade": 2,
+"nomi": [
+"Via Salis",
+"Via San Carlo"
+]
+},
+{
+"id": 930779129,
+"lat": 46.2167028,
+"lon": 10.1737345,
+"strade": 2,
+"nomi": [
+"Lungo Adda Battaglione Tirano",
+"Via Albonico"
+]
+},
+{
+"id": 930779135,
+"lat": 46.2157928,
+"lon": 10.1819292,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 930779149,
+"lat": 46.2220627,
+"lon": 10.1920321,
+"strade": 2,
+"nomi": [
+"Via Feliciano Ninguarda"
+]
+},
+{
+"id": 930779274,
+"lat": 46.2207371,
+"lon": 10.1874403,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 930779308,
+"lat": 46.216411,
+"lon": 10.1751046,
+"strade": 4,
+"nomi": [
+"Via Antonio Caimi",
+"Via Salis",
+"Vicolo Capo di Terra"
+]
+},
+{
+"id": 930779341,
+"lat": 46.2215101,
+"lon": 10.1850997,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 930779357,
+"lat": 46.2197479,
+"lon": 10.1923539,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 930779368,
+"lat": 46.2154489,
+"lon": 10.1748805,
+"strade": 2,
+"nomi": [
+"Piazza San Martino",
+"Via Torelli"
+]
+},
+{
+"id": 930779483,
+"lat": 46.2159355,
+"lon": 10.1743292,
+"strade": 2,
+"nomi": [
+"Via Albonico",
+"Via Antonio Caimi"
+]
+},
+{
+"id": 930779493,
+"lat": 46.2134694,
+"lon": 10.1776916,
+"strade": 2,
+"nomi": [
+"Strada statale 38 dello Stelvio"
+]
+},
+{
+"id": 930779603,
+"lat": 46.2168584,
+"lon": 10.1747655,
+"strade": 2,
+"nomi": [
+"Via Ligari",
+"Via Salis"
+]
+},
+{
+"id": 930779618,
+"lat": 46.2161802,
+"lon": 10.175987,
+"strade": 4,
+"nomi": [
+"Via Carlo Donegani",
+"Via Stelvio",
+"Via Visconti Venosta",
+"Via XX Settembre"
+]
+},
+{
+"id": 930779658,
+"lat": 46.2148371,
+"lon": 10.1733802,
+"strade": 2,
+"nomi": [
+"Via Bellotti",
+"Vicolo Mons. Pietro Ambrosini"
+]
+},
+{
+"id": 930779720,
+"lat": 46.2196068,
+"lon": 10.1820859,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 930779729,
+"lat": 46.216636,
+"lon": 10.1738163,
+"strade": 4,
+"nomi": [
+"Via Albonico",
+"Via San Carlo"
+]
+},
+{
+"id": 930779777,
+"lat": 46.2226936,
+"lon": 10.1895657,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio",
+"Via Feliciano Ninguarda"
+]
+},
+{
+"id": 930779782,
+"lat": 46.2158738,
+"lon": 10.1752119,
+"strade": 4,
+"nomi": [
+"Via Salis",
+"Via Venti Settembre",
+"Via XX Settembre"
+]
+},
+{
+"id": 930779882,
+"lat": 46.2194859,
+"lon": 10.1860456,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 930779889,
+"lat": 46.2219289,
+"lon": 10.1948925,
+"strade": 3,
+"nomi": [
+"Via Feliciano Ninguarda",
+"Via Nicola Lucini"
+]
+},
+{
+"id": 930779904,
+"lat": 46.2129709,
+"lon": 10.1781641,
+"strade": 3,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 930779909,
+"lat": 46.2223424,
+"lon": 10.1848853,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 930779911,
+"lat": 46.2150212,
+"lon": 10.1733376,
+"strade": 3,
+"nomi": [
+"Piazzetta Lantieri",
+"Via Bellotti"
+]
+},
+{
+"id": 930780064,
+"lat": 46.2224546,
+"lon": 10.1935935,
+"strade": 2,
+"nomi": [
+"Via Feliciano Ninguarda"
+]
+},
+{
+"id": 930780276,
+"lat": 46.2221747,
+"lon": 10.1913404,
+"strade": 2,
+"nomi": [
+"Via Feliciano Ninguarda"
+]
+},
+{
+"id": 930780331,
+"lat": 46.2205388,
+"lon": 10.1814876,
+"strade": 2,
+"nomi": [
+"Lungo Adda Battaglione Tirano"
+]
+},
+{
+"id": 930780432,
+"lat": 46.2182176,
+"lon": 10.1765022,
+"strade": 2,
+"nomi": [
+"Lungo Adda Battaglione Tirano",
+"Via San Carlo"
+]
+},
+{
+"id": 930780508,
+"lat": 46.2179495,
+"lon": 10.187752,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 938382574,
+"lat": 46.2297954,
+"lon": 10.188393,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 938382580,
+"lat": 46.2096058,
+"lon": 10.1554227,
+"strade": 2,
+"nomi": [
+"Via Enrico Fermi",
+"Via Ezio Vanoni"
+]
+},
+{
+"id": 938382626,
+"lat": 46.2213337,
+"lon": 10.1806939,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 938382699,
+"lat": 46.2223389,
+"lon": 10.1749207,
+"strade": 2,
+"nomi": [
+"Strada Vicinale della Valle del Visc"
+]
+},
+{
+"id": 938382718,
+"lat": 46.2194681,
+"lon": 10.1764816,
+"strade": 2,
+"nomi": [
+"Via Arcari"
+]
+},
+{
+"id": 938382745,
+"lat": 46.2209543,
+"lon": 10.1757705,
+"strade": 2,
+"nomi": [
+"Via Fontanino"
+]
+},
+{
+"id": 938382826,
+"lat": 46.2212505,
+"lon": 10.1807273,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 938382843,
+"lat": 46.2076075,
+"lon": 10.1573062,
+"strade": 2,
+"nomi": [
+"Via Enrico Fermi",
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 938383034,
+"lat": 46.2197436,
+"lon": 10.1786788,
+"strade": 3,
+"nomi": [
+"Lungo Adda Ortigara",
+"Via Arcari"
+]
+},
+{
+"id": 938383211,
+"lat": 46.2090036,
+"lon": 10.1559511,
+"strade": 2,
+"nomi": [
+"Via Enrico Fermi"
+]
+},
+{
+"id": 938383275,
+"lat": 46.2224896,
+"lon": 10.1777329,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 938383309,
+"lat": 46.2213799,
+"lon": 10.1797125,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 1364272550,
+"lat": 46.2247829,
+"lon": 10.1655297,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 1364272554,
+"lat": 46.2253885,
+"lon": 10.1635844,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 1364741671,
+"lat": 46.2090884,
+"lon": 10.1755572,
+"strade": 2,
+"nomi": [
+"Strada Comunale Castello"
+]
+},
+{
+"id": 1364741672,
+"lat": 46.209724,
+"lon": 10.1752054,
+"strade": 2,
+"nomi": [
+"Strada Comunale Castello"
+]
+},
+{
+"id": 1364741676,
+"lat": 46.2115781,
+"lon": 10.1742047,
+"strade": 2,
+"nomi": [
+"Strada Comunale Castello",
+"Via ai Castagneti"
+]
+},
+{
+"id": 1364741698,
+"lat": 46.2274445,
+"lon": 10.1755036,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 1365540945,
+"lat": 46.2212635,
+"lon": 10.1945674,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 1711942363,
+"lat": 46.2175873,
+"lon": 10.154787,
+"strade": 2,
+"nomi": [
+"Piazza della Basilica"
+]
+},
+{
+"id": 1711942374,
+"lat": 46.2191511,
+"lon": 10.1663196,
+"strade": 3,
+"nomi": [
+"Viale Cappuccini"
+]
+},
+{
+"id": 1711942384,
+"lat": 46.2194507,
+"lon": 10.1652025,
+"strade": 3,
+"nomi": [
+"Viale Cappuccini"
+]
+},
+{
+"id": 1723040732,
+"lat": 46.2144033,
+"lon": 10.1692143,
+"strade": 3,
+"nomi": [
+"Lungo Adda V Alpini",
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 1735587472,
+"lat": 46.2161314,
+"lon": 10.1721656,
+"strade": 3,
+"nomi": [
+"Lungo adda Ortigara"
+]
+},
+{
+"id": 1764066586,
+"lat": 46.2194354,
+"lon": 10.1763656,
+"strade": 2,
+"nomi": [
+"Via Arcari"
+]
+},
+{
+"id": 1764066589,
+"lat": 46.2210606,
+"lon": 10.1759069,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 1818568725,
+"lat": 46.2149738,
+"lon": 10.1723685,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio"
+]
+},
+{
+"id": 1818568775,
+"lat": 46.217875,
+"lon": 10.1556708,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 1818568793,
+"lat": 46.2181017,
+"lon": 10.1558935,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 1818568802,
+"lat": 46.218196,
+"lon": 10.1557062,
+"strade": 4,
+"nomi": [
+"Piazza della Basilica",
+"Via Elvezia"
+]
+},
+{
+"id": 1908369703,
+"lat": 46.2139878,
+"lon": 10.169208,
+"strade": 4,
+"nomi": [
+"Lungo Adda 4 Novembre",
+"Via Martiri della Libert\u00e0"
+]
+},
+{
+"id": 1908369706,
+"lat": 46.2131496,
+"lon": 10.1699669,
+"strade": 2,
+"nomi": [
+"Via Martiri della Libert\u00e0",
+"Via Porta Milanese"
+]
+},
+{
+"id": 1908375560,
+"lat": 46.212019,
+"lon": 10.1717903,
+"strade": 2,
+"nomi": [
+"Via Aprico",
+"Via Lombardia"
+]
+},
+{
+"id": 1908375568,
+"lat": 46.2116265,
+"lon": 10.1704143,
+"strade": 2,
+"nomi": [
+"Via Lombardia"
+]
+},
+{
+"id": 1908375570,
+"lat": 46.212802,
+"lon": 10.169012,
+"strade": 2,
+"nomi": [
+"Via Lombardia",
+"Via Porta Milanese"
+]
+},
+{
+"id": 1909820872,
+"lat": 46.2169057,
+"lon": 10.1711746,
+"strade": 3,
+"nomi": [
+"Piazza Marinoni",
+"Viale Giuseppe Garibaldi"
+]
+},
+{
+"id": 1909820874,
+"lat": 46.2161545,
+"lon": 10.1701587,
+"strade": 3,
+"nomi": [
+"Piazza Marinoni"
+]
+},
+{
+"id": 1909915155,
+"lat": 46.2102294,
+"lon": 10.1569103,
+"strade": 2,
+"nomi": [
+"Via Ezio Vanoni",
+"Via della Tecnica"
+]
+},
+{
+"id": 1920712838,
+"lat": 46.2158465,
+"lon": 10.1703331,
+"strade": 3,
+"nomi": [
+"Via Maestro Carminati",
+"Via Roma"
+]
+},
+{
+"id": 1920734200,
+"lat": 46.2148894,
+"lon": 10.1696163,
+"strade": 3,
+"nomi": [
+"Via Cabasso",
+"Via Monsignor Giacomo Merizzi"
+]
+},
+{
+"id": 1920734201,
+"lat": 46.2154873,
+"lon": 10.169397,
+"strade": 3,
+"nomi": [
+"Via Monsignor Giacomo Merizzi",
+"Via Roma"
+]
+},
+{
+"id": 1920735575,
+"lat": 46.2149315,
+"lon": 10.1687221,
+"strade": 2,
+"nomi": [
+"Via Cabasso",
+"Via Robustelli"
+]
+},
+{
+"id": 1931805646,
+"lat": 46.2142002,
+"lon": 10.1684752,
+"strade": 2,
+"nomi": [
+"Lungo Adda V Alpini",
+"Viale dell'Agricoltura"
+]
+},
+{
+"id": 2111482777,
+"lat": 46.2179527,
+"lon": 10.1563992,
+"strade": 3,
+"nomi": [
+"Strada Statale dello Stelvio",
+"Viale Italia"
+]
+},
+{
+"id": 2190826648,
+"lat": 46.2141265,
+"lon": 10.1685372,
+"strade": 2,
+"nomi": [
+"Lungo Adda V Alpini",
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 2190826657,
+"lat": 46.2141827,
+"lon": 10.1687389,
+"strade": 2,
+"nomi": [
+"Lungo Adda V Alpini"
+]
+},
+{
+"id": 2190826658,
+"lat": 46.2143016,
+"lon": 10.1688204,
+"strade": 4,
+"nomi": [
+"Lungo Adda V Alpini",
+"Via Robustelli"
+]
+},
+{
+"id": 2190826667,
+"lat": 46.2142694,
+"lon": 10.168513,
+"strade": 2,
+"nomi": [
+"Lungo Adda V Alpini",
+"Via Calcagno"
+]
+},
+{
+"id": 2190826668,
+"lat": 46.2139308,
+"lon": 10.1541823,
+"strade": 2,
+"nomi": [
+"Strada Vicinale Cascini",
+"via del Rodun"
+]
+},
+{
+"id": 2190826670,
+"lat": 46.2142802,
+"lon": 10.1686865,
+"strade": 2,
+"nomi": [
+"Lungo Adda V Alpini"
+]
+},
+{
+"id": 2190826682,
+"lat": 46.2143233,
+"lon": 10.1683816,
+"strade": 2,
+"nomi": [
+"Via Calcagno"
+]
+},
+{
+"id": 2190826686,
+"lat": 46.2144435,
+"lon": 10.1674907,
+"strade": 3,
+"nomi": [
+"Via Calcagno"
+]
+},
+{
+"id": 2190826693,
+"lat": 46.2147044,
+"lon": 10.1697601,
+"strade": 2,
+"nomi": [
+"Via Lungo Adda Quinto Alpini",
+"Via Monsignor Giacomo Merizzi"
+]
+},
+{
+"id": 2190826698,
+"lat": 46.2149442,
+"lon": 10.1535122,
+"strade": 2,
+"nomi": [
+"Strada Vicinale Cascini",
+"Via Folla"
+]
+},
+{
+"id": 2190826708,
+"lat": 46.2158713,
+"lon": 10.1527815,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 2190826709,
+"lat": 46.2158631,
+"lon": 10.1534633,
+"strade": 2,
+"nomi": [
+"Strada Vicinale Cascini",
+"Via alla Polveriera"
+]
+},
+{
+"id": 2190826718,
+"lat": 46.2159675,
+"lon": 10.152996,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2190826720,
+"lat": 46.215977,
+"lon": 10.1530533,
+"strade": 2,
+"nomi": [
+"Via alla Polveriera"
+]
+},
+{
+"id": 2190826727,
+"lat": 46.2160382,
+"lon": 10.1528799,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2190826730,
+"lat": 46.2160803,
+"lon": 10.153108,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2190826735,
+"lat": 46.2161318,
+"lon": 10.1530066,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2190826738,
+"lat": 46.2162311,
+"lon": 10.1531797,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 2190832011,
+"lat": 46.2143937,
+"lon": 10.155256,
+"strade": 2,
+"nomi": [
+"via del Rodun"
+]
+},
+{
+"id": 2190832016,
+"lat": 46.2155055,
+"lon": 10.1548349,
+"strade": 2,
+"nomi": [
+"Via Beato Mario",
+"Via alla Polveriera"
+]
+},
+{
+"id": 2190832038,
+"lat": 46.2167347,
+"lon": 10.1537622,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 2190832069,
+"lat": 46.217123,
+"lon": 10.1542072,
+"strade": 2,
+"nomi": [
+"Via Beato Mario"
+]
+},
+{
+"id": 2190832114,
+"lat": 46.2181682,
+"lon": 10.1577698,
+"strade": 2,
+"nomi": [
+"Via Fucine"
+]
+},
+{
+"id": 2190832115,
+"lat": 46.2182503,
+"lon": 10.155664,
+"strade": 3,
+"nomi": [
+"Piazza della Basilica",
+"Via Elvezia"
+]
+},
+{
+"id": 2190832118,
+"lat": 46.2184218,
+"lon": 10.1560306,
+"strade": 3,
+"nomi": [
+"Piazza della Basilica",
+"Via Rasica"
+]
+},
+{
+"id": 2190832137,
+"lat": 46.2191283,
+"lon": 10.1554622,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2190832143,
+"lat": 46.2191992,
+"lon": 10.1550168,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 2203316483,
+"lat": 46.2182917,
+"lon": 10.1615783,
+"strade": 2,
+"nomi": [
+"Via Fossola"
+]
+},
+{
+"id": 2203316497,
+"lat": 46.2187284,
+"lon": 10.1607798,
+"strade": 2,
+"nomi": [
+"Via Fossola"
+]
+},
+{
+"id": 2203320756,
+"lat": 46.2192103,
+"lon": 10.1571112,
+"strade": 3,
+"nomi": [
+"Via Monaci",
+"Via Rasica"
+]
+},
+{
+"id": 2203324483,
+"lat": 46.2197846,
+"lon": 10.1565519,
+"strade": 2,
+"nomi": [
+"Via Poschiavino",
+"Via Rasica"
+]
+},
+{
+"id": 2203324519,
+"lat": 46.2207545,
+"lon": 10.1588604,
+"strade": 2,
+"nomi": [
+"Via Poschiavino",
+"Via San Rocco"
+]
+},
+{
+"id": 2206678386,
+"lat": 46.2157398,
+"lon": 10.1613689,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe",
+"Via Vecchio Mullino"
+]
+},
+{
+"id": 2206678433,
+"lat": 46.2161812,
+"lon": 10.163262,
+"strade": 2,
+"nomi": [
+"Via Juvalta",
+"Via San Giuseppe"
+]
+},
+{
+"id": 2206678458,
+"lat": 46.2164197,
+"lon": 10.1610191,
+"strade": 2,
+"nomi": [
+"Via Giussani",
+"Via Juvalta"
+]
+},
+{
+"id": 2206678488,
+"lat": 46.2172589,
+"lon": 10.1616504,
+"strade": 3,
+"nomi": [
+"Via Giussani",
+"Viale Italia"
+]
+},
+{
+"id": 2206678489,
+"lat": 46.2172998,
+"lon": 10.157506,
+"strade": 2,
+"nomi": [
+"Via Alessando Scala"
+]
+},
+{
+"id": 2206678492,
+"lat": 46.2174307,
+"lon": 10.1603577,
+"strade": 2,
+"nomi": [
+"Via fratelli Rodari",
+"Viale Italia"
+]
+},
+{
+"id": 2206678493,
+"lat": 46.217795,
+"lon": 10.1576158,
+"strade": 2,
+"nomi": [
+"Via Alessando Scala",
+"Viale Italia"
+]
+},
+{
+"id": 2361375814,
+"lat": 46.2176868,
+"lon": 10.1840704,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 2361375819,
+"lat": 46.2149336,
+"lon": 10.1809714,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 2687491277,
+"lat": 46.2170881,
+"lon": 10.1690594,
+"strade": 3,
+"nomi": [
+"Via Pio Raina",
+"Via dei Benefattori"
+]
+},
+{
+"id": 2687491283,
+"lat": 46.2184499,
+"lon": 10.1708466,
+"strade": 2,
+"nomi": [
+"Via Angelo Andres",
+"Via Giuseppe Piazzi"
+]
+},
+{
+"id": 2687499434,
+"lat": 46.2194962,
+"lon": 10.1705591,
+"strade": 2,
+"nomi": [
+"Via Costantino Reghenzani",
+"Via Giovanni Gavazzeni"
+]
+},
+{
+"id": 2687499439,
+"lat": 46.2211188,
+"lon": 10.1709224,
+"strade": 3,
+"nomi": [
+"Via Angelo Andres",
+"Via Giovanni Gavazzeni"
+]
+},
+{
+"id": 2687499440,
+"lat": 46.2153364,
+"lon": 10.1708208,
+"strade": 3,
+"nomi": [
+"Via Lungo Adda Quinto Alpini",
+"Via Maestro Carminati"
+]
+},
+{
+"id": 2687499446,
+"lat": 46.213086,
+"lon": 10.1715113,
+"strade": 2,
+"nomi": [
+"Via Aprico"
+]
+},
+{
+"id": 2687499453,
+"lat": 46.2104786,
+"lon": 10.1731835,
+"strade": 2,
+"nomi": [
+"Via ai Castagneti"
+]
+},
+{
+"id": 2687499456,
+"lat": 46.2087534,
+"lon": 10.1706225,
+"strade": 3,
+"nomi": [
+"Via ai Castagneti"
+]
+},
+{
+"id": 2687517956,
+"lat": 46.2117427,
+"lon": 10.1590093,
+"strade": 2,
+"nomi": [
+"Via Omobono Tenni"
+]
+},
+{
+"id": 2687517965,
+"lat": 46.2143463,
+"lon": 10.1741255,
+"strade": 3,
+"nomi": [
+"Strada Statale dello Stelvio",
+"Strada statale 38 dello Stelvio",
+"Via Torelli"
+]
+},
+{
+"id": 2687517968,
+"lat": 46.2145585,
+"lon": 10.1740694,
+"strade": 2,
+"nomi": [
+"Via Torelli",
+"Vicolo Mons. Pietro Ambrosini"
+]
+},
+{
+"id": 2687578450,
+"lat": 46.2095285,
+"lon": 10.1606671,
+"strade": 2,
+"nomi": [
+"Lungo Adda V Alpini",
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 2687578453,
+"lat": 46.2095898,
+"lon": 10.1602005,
+"strade": 2,
+"nomi": [
+"Lungo Adda V Alpini",
+"Via dell'Artigianato"
+]
+},
+{
+"id": 2687578458,
+"lat": 46.2122318,
+"lon": 10.1586164,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2687578460,
+"lat": 46.2154091,
+"lon": 10.160247,
+"strade": 2,
+"nomi": [
+"Via Carbonera",
+"Via San Giuseppe"
+]
+},
+{
+"id": 2687578506,
+"lat": 46.213311,
+"lon": 10.153265,
+"strade": 2,
+"nomi": [
+"via del Rodun"
+]
+},
+{
+"id": 2687578536,
+"lat": 46.2112529,
+"lon": 10.1507469,
+"strade": 2,
+"nomi": [
+"Via Argine Poschiavino",
+"via del Rodun"
+]
+},
+{
+"id": 2687578543,
+"lat": 46.2141909,
+"lon": 10.1527141,
+"strade": 2,
+"nomi": [
+"Via Folla",
+"Via San Michele"
+]
+},
+{
+"id": 2687578585,
+"lat": 46.2125668,
+"lon": 10.1519904,
+"strade": 2,
+"nomi": [
+"Via Mottana"
+]
+},
+{
+"id": 2687578587,
+"lat": 46.2082609,
+"lon": 10.149735,
+"strade": 2,
+"nomi": [
+"Via Argine Poschiavino"
+]
+},
+{
+"id": 2687578588,
+"lat": 46.2085728,
+"lon": 10.15473,
+"strade": 2,
+"nomi": [
+"Via del Progresso"
+]
+},
+{
+"id": 2687582026,
+"lat": 46.2154902,
+"lon": 10.1604846,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 2687582029,
+"lat": 46.2158349,
+"lon": 10.1602239,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2687623024,
+"lat": 46.2123648,
+"lon": 10.1678282,
+"strade": 2,
+"nomi": [
+"Via Porta Milanese"
+]
+},
+{
+"id": 2687623026,
+"lat": 46.2117803,
+"lon": 10.1665832,
+"strade": 2,
+"nomi": [
+"Via Porta Milanese"
+]
+},
+{
+"id": 2687623036,
+"lat": 46.2144859,
+"lon": 10.1717948,
+"strade": 3,
+"nomi": [
+"Piazza Parravicini",
+"Via Angelo Pergola",
+"Via Lodovico il Moro"
+]
+},
+{
+"id": 2687623041,
+"lat": 46.213811,
+"lon": 10.1714429,
+"strade": 2,
+"nomi": [
+"Via Angelo Pergola",
+"Via Nicolo Rusco"
+]
+},
+{
+"id": 2687623044,
+"lat": 46.2135325,
+"lon": 10.1715788,
+"strade": 2,
+"nomi": [
+"Via Angelo Pergola",
+"Via Porta Milanese"
+]
+},
+{
+"id": 2687623046,
+"lat": 46.2146968,
+"lon": 10.1728613,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio",
+"Via Angelo Pergola"
+]
+},
+{
+"id": 2687623047,
+"lat": 46.2142967,
+"lon": 10.1721277,
+"strade": 2,
+"nomi": [
+"Via Angelo Pergola",
+"Via Lodovico il Moro"
+]
+},
+{
+"id": 2687623048,
+"lat": 46.2130706,
+"lon": 10.1735595,
+"strade": 2,
+"nomi": [
+"Via Santa Maria",
+"Via Volpera"
+]
+},
+{
+"id": 2687623056,
+"lat": 46.2128235,
+"lon": 10.1738291,
+"strade": 2,
+"nomi": [
+"Via Santa Maria",
+"Via Volpera"
+]
+},
+{
+"id": 2687623057,
+"lat": 46.2138871,
+"lon": 10.1757857,
+"strade": 2,
+"nomi": [
+"Strada Comunale Noghere",
+"Via Francesco Saverio Quadrio"
+]
+},
+{
+"id": 2687623065,
+"lat": 46.2120848,
+"lon": 10.1761422,
+"strade": 2,
+"nomi": [
+"Strada Comunale Noghere"
+]
+},
+{
+"id": 2687623066,
+"lat": 46.212235,
+"lon": 10.1746075,
+"strade": 2,
+"nomi": [
+"Via Del Pensini",
+"Via Trivigno"
+]
+},
+{
+"id": 2687623074,
+"lat": 46.2125631,
+"lon": 10.1758015,
+"strade": 2,
+"nomi": [
+"Strada Comunale Noghere",
+"Via Del Pensini"
+]
+},
+{
+"id": 2687623082,
+"lat": 46.216084,
+"lon": 10.1757998,
+"strade": 2,
+"nomi": [
+"Via XX Settembre",
+"Vicolo Capo di Terra"
+]
+},
+{
+"id": 2687623083,
+"lat": 46.2175136,
+"lon": 10.1764665,
+"strade": 2,
+"nomi": [
+"Via Porta Bormina",
+"Via San Carlo"
+]
+},
+{
+"id": 2694568103,
+"lat": 46.2145794,
+"lon": 10.1664136,
+"strade": 2,
+"nomi": [
+"Via Calcagno"
+]
+},
+{
+"id": 2694568108,
+"lat": 46.2147462,
+"lon": 10.1645971,
+"strade": 2,
+"nomi": [
+"Via Ponticello"
+]
+},
+{
+"id": 2694568182,
+"lat": 46.214409,
+"lon": 10.1628812,
+"strade": 2,
+"nomi": [
+"Via Cattaneo",
+"Via Ponticello"
+]
+},
+{
+"id": 2694568186,
+"lat": 46.2132973,
+"lon": 10.1588076,
+"strade": 2,
+"nomi": [
+"Viale dell'Industria"
+]
+},
+{
+"id": 2694568195,
+"lat": 46.2102081,
+"lon": 10.1626329,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre",
+"Via Giustizia"
+]
+},
+{
+"id": 2694568204,
+"lat": 46.209438,
+"lon": 10.1628505,
+"strade": 2,
+"nomi": [
+"Via Giustizia"
+]
+},
+{
+"id": 2694568222,
+"lat": 46.2177479,
+"lon": 10.1826933,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 2694568252,
+"lat": 46.2191942,
+"lon": 10.1944102,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2694568254,
+"lat": 46.2191833,
+"lon": 10.1944453,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2694568257,
+"lat": 46.2186433,
+"lon": 10.1942309,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2694568268,
+"lat": 46.2194472,
+"lon": 10.1936711,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2694568270,
+"lat": 46.2194085,
+"lon": 10.193727,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2700141378,
+"lat": 46.2064229,
+"lon": 10.1674004,
+"strade": 2,
+"nomi": [
+"Via ai Castagneti"
+]
+},
+{
+"id": 2700141429,
+"lat": 46.2070714,
+"lon": 10.1684394,
+"strade": 3,
+"nomi": [
+"Via ai Castagneti"
+]
+},
+{
+"id": 2701923923,
+"lat": 46.2180073,
+"lon": 10.1561567,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio"
+]
+},
+{
+"id": 2701923964,
+"lat": 46.2221733,
+"lon": 10.1519963,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2701923967,
+"lat": 46.2225853,
+"lon": 10.1521008,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2701923969,
+"lat": 46.2229894,
+"lon": 10.1518637,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 2827773345,
+"lat": 46.2287281,
+"lon": 10.1850754,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2827773349,
+"lat": 46.2287679,
+"lon": 10.182172,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2827773441,
+"lat": 46.2293384,
+"lon": 10.1510443,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2827773541,
+"lat": 46.2298659,
+"lon": 10.1853925,
+"strade": 2,
+"nomi": [
+"Via Dossello"
+]
+},
+{
+"id": 2830127389,
+"lat": 46.2154407,
+"lon": 10.1863333,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 2830127392,
+"lat": 46.2159201,
+"lon": 10.1870922,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2830127904,
+"lat": 46.2165018,
+"lon": 10.1920788,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2830127908,
+"lat": 46.2166243,
+"lon": 10.1923745,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2830127913,
+"lat": 46.2169492,
+"lon": 10.1911434,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2830127921,
+"lat": 46.2171061,
+"lon": 10.1887904,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2830127985,
+"lat": 46.2190646,
+"lon": 10.1897208,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 2830128186,
+"lat": 46.2206407,
+"lon": 10.1925088,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 2904681850,
+"lat": 46.2199766,
+"lon": 10.1501066,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2904681894,
+"lat": 46.2188684,
+"lon": 10.15175,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2904684516,
+"lat": 46.2191062,
+"lon": 10.1518418,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 2904684603,
+"lat": 46.2200082,
+"lon": 10.1515736,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2904684656,
+"lat": 46.2179872,
+"lon": 10.1548307,
+"strade": 2,
+"nomi": [
+"Piazza della Basilica"
+]
+},
+{
+"id": 2904685045,
+"lat": 46.2149999,
+"lon": 10.1517724,
+"strade": 2,
+"nomi": [
+"Via Nazionale"
+]
+},
+{
+"id": 2904685047,
+"lat": 46.2156395,
+"lon": 10.1518767,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 2904685053,
+"lat": 46.2218815,
+"lon": 10.1532173,
+"strade": 2,
+"nomi": [
+"Via Bernina",
+"Via Elvezia"
+]
+},
+{
+"id": 2962926284,
+"lat": 46.2093058,
+"lon": 10.1954021,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 3015829354,
+"lat": 46.2174655,
+"lon": 10.1947544,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 3036892790,
+"lat": 46.2145469,
+"lon": 10.1666615,
+"strade": 3,
+"nomi": [
+"Via Calcagno"
+]
+},
+{
+"id": 3068258519,
+"lat": 46.2070481,
+"lon": 10.1652928,
+"strade": 2,
+"nomi": [
+"Variante di Tirano"
+]
+},
+{
+"id": 3068259551,
+"lat": 46.2166309,
+"lon": 10.1841318,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio",
+"Variante di Tirano"
+]
+},
+{
+"id": 3068301937,
+"lat": 46.2154576,
+"lon": 10.1845621,
+"strade": 2,
+"nomi": [
+"Variante di Tirano"
+]
+},
+{
+"id": 3068301940,
+"lat": 46.2145038,
+"lon": 10.1843833,
+"strade": 2,
+"nomi": [
+"Variante di Tirano"
+]
+},
+{
+"id": 3068301941,
+"lat": 46.2176467,
+"lon": 10.1840492,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 3070088142,
+"lat": 46.2165565,
+"lon": 10.1827976,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 3215878761,
+"lat": 46.219765,
+"lon": 10.1546368,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 3229935227,
+"lat": 46.2293612,
+"lon": 10.167227,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 3240150234,
+"lat": 46.2152853,
+"lon": 10.1521134,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 3240150235,
+"lat": 46.2150545,
+"lon": 10.1518385,
+"strade": 2,
+"nomi": [
+"Via Nazionale"
+]
+},
+{
+"id": 3258968961,
+"lat": 46.2187139,
+"lon": 10.1553484,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 3488319246,
+"lat": 46.2218735,
+"lon": 10.1506624,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 3726450839,
+"lat": 46.2080311,
+"lon": 10.1905024,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 3726450861,
+"lat": 46.2128843,
+"lon": 10.198428,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 3738179170,
+"lat": 46.214605,
+"lon": 10.1515674,
+"strade": 2,
+"nomi": [
+"Via Argine Destro"
+]
+},
+{
+"id": 3746023573,
+"lat": 46.2133383,
+"lon": 10.1498572,
+"strade": 2,
+"nomi": [
+"Via Nazionale"
+]
+},
+{
+"id": 3936403730,
+"lat": 46.2240146,
+"lon": 10.1497957,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 4220242621,
+"lat": 46.2052229,
+"lon": 10.1652792,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 4220242653,
+"lat": 46.2063284,
+"lon": 10.1706599,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 4220242666,
+"lat": 46.2074898,
+"lon": 10.174152,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 4220242690,
+"lat": 46.2099442,
+"lon": 10.1800528,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 4396707787,
+"lat": 46.2107244,
+"lon": 10.1847454,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 4396708128,
+"lat": 46.213338,
+"lon": 10.1894313,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 4494176922,
+"lat": 46.2188848,
+"lon": 10.1553962,
+"strade": 4,
+"nomi": []
+},
+{
+"id": 4494176923,
+"lat": 46.2188378,
+"lon": 10.1552625,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 4494176924,
+"lat": 46.2192419,
+"lon": 10.1551447,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 4494176926,
+"lat": 46.2189671,
+"lon": 10.1555644,
+"strade": 4,
+"nomi": []
+},
+{
+"id": 4494176927,
+"lat": 46.2187112,
+"lon": 10.1557476,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 4523854961,
+"lat": 46.2098827,
+"lon": 10.1723642,
+"strade": 3,
+"nomi": [
+"Via ai Castagneti"
+]
+},
+{
+"id": 4523854967,
+"lat": 46.2099599,
+"lon": 10.1703576,
+"strade": 2,
+"nomi": [
+"Via ai Castagneti"
+]
+},
+{
+"id": 4523854973,
+"lat": 46.2082348,
+"lon": 10.1759059,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 4600185905,
+"lat": 46.2161258,
+"lon": 10.1707153,
+"strade": 3,
+"nomi": [
+"Piazza Marinoni",
+"Via Roma"
+]
+},
+{
+"id": 4600185907,
+"lat": 46.2155119,
+"lon": 10.1717044,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio"
+]
+},
+{
+"id": 4600185908,
+"lat": 46.2156711,
+"lon": 10.1714985,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio"
+]
+},
+{
+"id": 5256186938,
+"lat": 46.2149721,
+"lon": 10.1520874,
+"strade": 2,
+"nomi": [
+"Via Argine Poschiavino"
+]
+},
+{
+"id": 5256186939,
+"lat": 46.2105673,
+"lon": 10.1504917,
+"strade": 2,
+"nomi": [
+"Via Argine Poschiavino"
+]
+},
+{
+"id": 5429249093,
+"lat": 46.2100598,
+"lon": 10.1727199,
+"strade": 2,
+"nomi": [
+"Via ai Castagneti"
+]
+},
+{
+"id": 5448093730,
+"lat": 46.2068843,
+"lon": 10.156973,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5448093740,
+"lat": 46.2061864,
+"lon": 10.1560986,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5448093821,
+"lat": 46.204857,
+"lon": 10.1585655,
+"strade": 2,
+"nomi": [
+"Via Giustizia"
+]
+},
+{
+"id": 5448093924,
+"lat": 46.2070325,
+"lon": 10.1569931,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre"
+]
+},
+{
+"id": 5448094122,
+"lat": 46.2063727,
+"lon": 10.1558488,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre"
+]
+},
+{
+"id": 5475945673,
+"lat": 46.2157957,
+"lon": 10.1670793,
+"strade": 2,
+"nomi": [
+"Via Giuseppe Mazzini"
+]
+},
+{
+"id": 5475945702,
+"lat": 46.2164065,
+"lon": 10.1697423,
+"strade": 2,
+"nomi": [
+"Via Benefattori",
+"Via dei Benefattori"
+]
+},
+{
+"id": 5477799791,
+"lat": 46.2174996,
+"lon": 10.1819916,
+"strade": 3,
+"nomi": [
+"Via Don Carlo Braga"
+]
+},
+{
+"id": 5477799801,
+"lat": 46.217705,
+"lon": 10.1818844,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5477800367,
+"lat": 46.2191267,
+"lon": 10.1818893,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5590452131,
+"lat": 46.2086096,
+"lon": 10.194045,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 5590452133,
+"lat": 46.2085042,
+"lon": 10.1938633,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5656333743,
+"lat": 46.2183174,
+"lon": 10.1847431,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 5656333750,
+"lat": 46.2184689,
+"lon": 10.1849119,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 5656333779,
+"lat": 46.2142953,
+"lon": 10.1770394,
+"strade": 2,
+"nomi": [
+"Via Lavizzari"
+]
+},
+{
+"id": 5656333806,
+"lat": 46.2140194,
+"lon": 10.1754532,
+"strade": 2,
+"nomi": [
+"Strada statale 38 dello Stelvio"
+]
+},
+{
+"id": 5656333817,
+"lat": 46.2138554,
+"lon": 10.1759384,
+"strade": 3,
+"nomi": [
+"Via Francesco Saverio Quadrio"
+]
+},
+{
+"id": 5656333821,
+"lat": 46.2137773,
+"lon": 10.1759898,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5656333838,
+"lat": 46.2140788,
+"lon": 10.1752134,
+"strade": 2,
+"nomi": [
+"Strada statale 38 dello Stelvio"
+]
+},
+{
+"id": 5663121779,
+"lat": 46.2155546,
+"lon": 10.173383,
+"strade": 2,
+"nomi": [
+"Piazza Camillo Benso di Cavour"
+]
+},
+{
+"id": 5663121795,
+"lat": 46.2151157,
+"lon": 10.1736216,
+"strade": 2,
+"nomi": [
+"Piazzetta Lantieri"
+]
+},
+{
+"id": 5663121796,
+"lat": 46.2153594,
+"lon": 10.1734825,
+"strade": 2,
+"nomi": [
+"Piazzetta Lantieri"
+]
+},
+{
+"id": 5663121799,
+"lat": 46.2154746,
+"lon": 10.1740488,
+"strade": 2,
+"nomi": [
+"Piazzetta Lantieri",
+"Via San Agostino"
+]
+},
+{
+"id": 5666024940,
+"lat": 46.2165474,
+"lon": 10.1707157,
+"strade": 2,
+"nomi": [
+"Piazza Marinoni"
+]
+},
+{
+"id": 5666024941,
+"lat": 46.2162065,
+"lon": 10.1710989,
+"strade": 2,
+"nomi": [
+"Piazza Marinoni"
+]
+},
+{
+"id": 5666201050,
+"lat": 46.216715,
+"lon": 10.1657934,
+"strade": 3,
+"nomi": [
+"Viale Italia"
+]
+},
+{
+"id": 5666201051,
+"lat": 46.2166309,
+"lon": 10.1657738,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5666201052,
+"lat": 46.2165204,
+"lon": 10.1657485,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5666334454,
+"lat": 46.2169855,
+"lon": 10.1675614,
+"strade": 2,
+"nomi": [
+"Via Pedrotti"
+]
+},
+{
+"id": 5666334455,
+"lat": 46.217308,
+"lon": 10.167294,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 5828635386,
+"lat": 46.2163857,
+"lon": 10.1857416,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 6204497953,
+"lat": 46.2169804,
+"lon": 10.1770104,
+"strade": 2,
+"nomi": [
+"Via Porta Bormina"
+]
+},
+{
+"id": 6204497974,
+"lat": 46.2168091,
+"lon": 10.1773213,
+"strade": 2,
+"nomi": [
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6204497983,
+"lat": 46.2170471,
+"lon": 10.1769723,
+"strade": 2,
+"nomi": [
+"Via Porta Bormina"
+]
+},
+{
+"id": 6204497984,
+"lat": 46.216905,
+"lon": 10.1771521,
+"strade": 2,
+"nomi": [
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6204505619,
+"lat": 46.2168425,
+"lon": 10.1776352,
+"strade": 2,
+"nomi": [
+"Via Don Carlo Braga"
+]
+},
+{
+"id": 6204505898,
+"lat": 46.2164132,
+"lon": 10.1773275,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 6204505924,
+"lat": 46.2169304,
+"lon": 10.1790273,
+"strade": 2,
+"nomi": [
+"Via Don Carlo Braga"
+]
+},
+{
+"id": 6205058973,
+"lat": 46.2172443,
+"lon": 10.1768367,
+"strade": 2,
+"nomi": [
+"Via Porta Bormina"
+]
+},
+{
+"id": 6205058975,
+"lat": 46.2170605,
+"lon": 10.1773666,
+"strade": 2,
+"nomi": [
+"Via Caduti di Russia",
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6205830818,
+"lat": 46.2168565,
+"lon": 10.1772251,
+"strade": 2,
+"nomi": [
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6206079091,
+"lat": 46.2165244,
+"lon": 10.1772457,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 6206079093,
+"lat": 46.2165368,
+"lon": 10.1772366,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 6206079095,
+"lat": 46.2165103,
+"lon": 10.1772562,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 6206079097,
+"lat": 46.2164931,
+"lon": 10.1772689,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 6206079098,
+"lat": 46.2164739,
+"lon": 10.1772831,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 6207794495,
+"lat": 46.2164401,
+"lon": 10.1773079,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 6207794499,
+"lat": 46.2169058,
+"lon": 10.1783513,
+"strade": 2,
+"nomi": [
+"Via Don Carlo Braga"
+]
+},
+{
+"id": 6207794513,
+"lat": 46.2156358,
+"lon": 10.1817531,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 6207947165,
+"lat": 46.2154736,
+"lon": 10.1765387,
+"strade": 2,
+"nomi": [
+"Via Stelvio"
+]
+},
+{
+"id": 6208219460,
+"lat": 46.2170427,
+"lon": 10.1773439,
+"strade": 2,
+"nomi": [
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6209963478,
+"lat": 46.2156199,
+"lon": 10.177004,
+"strade": 2,
+"nomi": [
+"Via Stelvio"
+]
+},
+{
+"id": 6209970591,
+"lat": 46.2149098,
+"lon": 10.1841794,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 6209970603,
+"lat": 46.2167805,
+"lon": 10.1770609,
+"strade": 2,
+"nomi": [
+"Via Porta Bormina",
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6209986048,
+"lat": 46.2167391,
+"lon": 10.1770236,
+"strade": 2,
+"nomi": [
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6209986054,
+"lat": 46.2167391,
+"lon": 10.1770798,
+"strade": 2,
+"nomi": [
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6209986055,
+"lat": 46.2166976,
+"lon": 10.1771107,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta",
+"Via Visconti Venosta"
+]
+},
+{
+"id": 6211905560,
+"lat": 46.2158728,
+"lon": 10.1753675,
+"strade": 2,
+"nomi": [
+"Via Venti Settembre",
+"Via XX Settembre"
+]
+},
+{
+"id": 6211905569,
+"lat": 46.2154116,
+"lon": 10.1728248,
+"strade": 2,
+"nomi": [
+"Piazza Camillo Benso di Cavour",
+"Via Bellotti"
+]
+},
+{
+"id": 6297797085,
+"lat": 46.2191679,
+"lon": 10.163608,
+"strade": 2,
+"nomi": [
+"Viale Cappuccini"
+]
+},
+{
+"id": 6297797088,
+"lat": 46.2204039,
+"lon": 10.1631111,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6297797089,
+"lat": 46.2204731,
+"lon": 10.1630352,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6297797108,
+"lat": 46.2203073,
+"lon": 10.1603016,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6297797110,
+"lat": 46.2205403,
+"lon": 10.1605534,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6297797119,
+"lat": 46.2260848,
+"lon": 10.1516044,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 6371982108,
+"lat": 46.2172929,
+"lon": 10.1813272,
+"strade": 3,
+"nomi": [
+"Via Don Carlo Braga"
+]
+},
+{
+"id": 6371982110,
+"lat": 46.2173898,
+"lon": 10.1816859,
+"strade": 2,
+"nomi": [
+"Via Don Carlo Braga"
+]
+},
+{
+"id": 6380681910,
+"lat": 46.2296612,
+"lon": 10.1491657,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6606063007,
+"lat": 46.2289629,
+"lon": 10.1843582,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6699184267,
+"lat": 46.2183468,
+"lon": 10.1558702,
+"strade": 3,
+"nomi": [
+"Piazza della Basilica"
+]
+},
+{
+"id": 6699184268,
+"lat": 46.2182568,
+"lon": 10.1559414,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6777903182,
+"lat": 46.217113,
+"lon": 10.1550796,
+"strade": 2,
+"nomi": [
+"Via Miscent"
+]
+},
+{
+"id": 6777960467,
+"lat": 46.2234736,
+"lon": 10.1522181,
+"strade": 2,
+"nomi": [
+"Via Centralina"
+]
+},
+{
+"id": 6777960475,
+"lat": 46.2229057,
+"lon": 10.1525386,
+"strade": 2,
+"nomi": [
+"Via Rasica"
+]
+},
+{
+"id": 6777988049,
+"lat": 46.2174267,
+"lon": 10.160388,
+"strade": 2,
+"nomi": [
+"Viale Italia"
+]
+},
+{
+"id": 6777988052,
+"lat": 46.2173208,
+"lon": 10.161185,
+"strade": 2,
+"nomi": [
+"Viale Italia"
+]
+},
+{
+"id": 6778009458,
+"lat": 46.2172991,
+"lon": 10.1603415,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6778009463,
+"lat": 46.2171848,
+"lon": 10.1611526,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6778014288,
+"lat": 46.2171078,
+"lon": 10.1616031,
+"strade": 2,
+"nomi": [
+"Via Giussani"
+]
+},
+{
+"id": 6779915030,
+"lat": 46.2188576,
+"lon": 10.1584557,
+"strade": 2,
+"nomi": [
+"Via Monaci"
+]
+},
+{
+"id": 6779915035,
+"lat": 46.219206,
+"lon": 10.1599519,
+"strade": 2,
+"nomi": [
+"Via Monaci"
+]
+},
+{
+"id": 6779938631,
+"lat": 46.2190708,
+"lon": 10.1594207,
+"strade": 2,
+"nomi": [
+"Via Monaci"
+]
+},
+{
+"id": 6779938633,
+"lat": 46.219679,
+"lon": 10.1588453,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6779938640,
+"lat": 46.2189445,
+"lon": 10.1587793,
+"strade": 2,
+"nomi": [
+"Via Monaci"
+]
+},
+{
+"id": 6786122734,
+"lat": 46.2147523,
+"lon": 10.1651029,
+"strade": 2,
+"nomi": [
+"Via Calcagno",
+"Via Camagni"
+]
+},
+{
+"id": 6786291600,
+"lat": 46.2205467,
+"lon": 10.1556869,
+"strade": 2,
+"nomi": [
+"Via Rasica",
+"Via S. Perpetua"
+]
+},
+{
+"id": 6786291601,
+"lat": 46.2209492,
+"lon": 10.1566065,
+"strade": 2,
+"nomi": [
+"Via S. Perpetua"
+]
+},
+{
+"id": 6786291607,
+"lat": 46.2213211,
+"lon": 10.1574495,
+"strade": 2,
+"nomi": [
+"Via S. Perpetua",
+"Via San Rocco"
+]
+},
+{
+"id": 6786546764,
+"lat": 46.2239532,
+"lon": 10.1535169,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 6786546767,
+"lat": 46.2240854,
+"lon": 10.1530838,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6786604675,
+"lat": 46.2193894,
+"lon": 10.1648275,
+"strade": 3,
+"nomi": [
+"Viale Cappuccini"
+]
+},
+{
+"id": 6786604679,
+"lat": 46.2196523,
+"lon": 10.1673116,
+"strade": 2,
+"nomi": [
+"Via Visoli"
+]
+},
+{
+"id": 6786654634,
+"lat": 46.2146086,
+"lon": 10.1574927,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 6786654659,
+"lat": 46.2206565,
+"lon": 10.1802394,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6786654661,
+"lat": 46.2213894,
+"lon": 10.1806781,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6786654696,
+"lat": 46.2279166,
+"lon": 10.1944631,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 6790774173,
+"lat": 46.2135009,
+"lon": 10.1714439,
+"strade": 2,
+"nomi": [
+"Via Porta Milanese"
+]
+},
+{
+"id": 6790774176,
+"lat": 46.2135291,
+"lon": 10.1715339,
+"strade": 2,
+"nomi": [
+"Via Porta Milanese"
+]
+},
+{
+"id": 6790828290,
+"lat": 46.214849,
+"lon": 10.171573,
+"strade": 2,
+"nomi": [
+"Piazza Parravicini",
+"Via Salvatore Pisani"
+]
+},
+{
+"id": 6790828292,
+"lat": 46.2150498,
+"lon": 10.1714318,
+"strade": 2,
+"nomi": [
+"Via Parravicini"
+]
+},
+{
+"id": 6790828303,
+"lat": 46.2141035,
+"lon": 10.1707265,
+"strade": 2,
+"nomi": [
+"Via Enrico Besta",
+"Via Nicolo Rusco"
+]
+},
+{
+"id": 6790828304,
+"lat": 46.2164804,
+"lon": 10.1739922,
+"strade": 2,
+"nomi": [
+"Via Albonico",
+"Via Ligari"
+]
+},
+{
+"id": 6790828306,
+"lat": 46.2153514,
+"lon": 10.1718737,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio",
+"Via Parravicini"
+]
+},
+{
+"id": 7016623127,
+"lat": 46.2102121,
+"lon": 10.161863,
+"strade": 2,
+"nomi": [
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 7016623130,
+"lat": 46.2104517,
+"lon": 10.1622844,
+"strade": 2,
+"nomi": [
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 7016629337,
+"lat": 46.2122181,
+"lon": 10.1661031,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre"
+]
+},
+{
+"id": 7133979195,
+"lat": 46.2062197,
+"lon": 10.1601943,
+"strade": 2,
+"nomi": [
+"Via Giustizia"
+]
+},
+{
+"id": 7133979230,
+"lat": 46.2067104,
+"lon": 10.1630735,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 7133979251,
+"lat": 46.2080182,
+"lon": 10.1632137,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 7133979258,
+"lat": 46.2087597,
+"lon": 10.1622778,
+"strade": 2,
+"nomi": [
+"Via Giustizia"
+]
+},
+{
+"id": 7383052654,
+"lat": 46.2194627,
+"lon": 10.1659661,
+"strade": 2,
+"nomi": [
+"Viale Cappuccini"
+]
+},
+{
+"id": 7383052655,
+"lat": 46.2195386,
+"lon": 10.1660118,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 7383052660,
+"lat": 46.2195312,
+"lon": 10.1656539,
+"strade": 2,
+"nomi": [
+"Viale Cappuccini"
+]
+},
+{
+"id": 7383052661,
+"lat": 46.2195894,
+"lon": 10.1656807,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 7383064886,
+"lat": 46.2182469,
+"lon": 10.1616577,
+"strade": 2,
+"nomi": [
+"Via Fossola"
+]
+},
+{
+"id": 7388805432,
+"lat": 46.2159795,
+"lon": 10.1628869,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 7388805441,
+"lat": 46.2159334,
+"lon": 10.1626573,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 7388844125,
+"lat": 46.2217884,
+"lon": 10.1532755,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 7389185790,
+"lat": 46.2237919,
+"lon": 10.1499135,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 7389185796,
+"lat": 46.221445,
+"lon": 10.1534947,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 7389186065,
+"lat": 46.2256394,
+"lon": 10.1500883,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 7389186067,
+"lat": 46.2256983,
+"lon": 10.1501831,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 7389186094,
+"lat": 46.2238569,
+"lon": 10.1558148,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 7389186152,
+"lat": 46.2203005,
+"lon": 10.1629154,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 7389186235,
+"lat": 46.2207056,
+"lon": 10.1589557,
+"strade": 2,
+"nomi": [
+"Via San Rocco"
+]
+},
+{
+"id": 7713918139,
+"lat": 46.2298181,
+"lon": 10.1885099,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 7713918140,
+"lat": 46.2294208,
+"lon": 10.1888316,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 8262553013,
+"lat": 46.2170736,
+"lon": 10.1773819,
+"strade": 3,
+"nomi": [
+"Via Caduti di Russia",
+"Via Don Carlo Braga"
+]
+},
+{
+"id": 8262689660,
+"lat": 46.2165795,
+"lon": 10.177205,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 8262689661,
+"lat": 46.2166808,
+"lon": 10.177122,
+"strade": 2,
+"nomi": [
+"Galleria Visconti Venosta"
+]
+},
+{
+"id": 8262823077,
+"lat": 46.2201136,
+"lon": 10.1600093,
+"strade": 2,
+"nomi": [
+"Via San Rocco"
+]
+},
+{
+"id": 8262823095,
+"lat": 46.2189606,
+"lon": 10.1697108,
+"strade": 2,
+"nomi": [
+"Via Angelo Andres",
+"Via Visoli"
+]
+},
+{
+"id": 8263270952,
+"lat": 46.222687,
+"lon": 10.1531214,
+"strade": 2,
+"nomi": [
+"Via Rasica"
+]
+},
+{
+"id": 8263270954,
+"lat": 46.2226671,
+"lon": 10.1535552,
+"strade": 2,
+"nomi": [
+"Via San Rocco"
+]
+},
+{
+"id": 8914146359,
+"lat": 46.2145989,
+"lon": 10.1670929,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 9700843457,
+"lat": 46.2203725,
+"lon": 10.1795295,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 9700843460,
+"lat": 46.220248,
+"lon": 10.1796509,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 9700843469,
+"lat": 46.222303,
+"lon": 10.1748216,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 9700843470,
+"lat": 46.224616,
+"lon": 10.1730945,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 9700843471,
+"lat": 46.2246536,
+"lon": 10.1731987,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 9850199511,
+"lat": 46.227334,
+"lon": 10.1512616,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 9857505749,
+"lat": 46.2281053,
+"lon": 10.1649017,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 9869833889,
+"lat": 46.2092909,
+"lon": 10.1736374,
+"strade": 2,
+"nomi": [
+"Variante di Tirano"
+]
+},
+{
+"id": 9869833890,
+"lat": 46.20924,
+"lon": 10.1729903,
+"strade": 2,
+"nomi": [
+"Variante di Tirano"
+]
+},
+{
+"id": 9869833891,
+"lat": 46.2090127,
+"lon": 10.1709872,
+"strade": 2,
+"nomi": [
+"Variante di Tirano"
+]
+},
+{
+"id": 9869833893,
+"lat": 46.216679,
+"lon": 10.1842421,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio",
+"Variante di Tirano"
+]
+},
+{
+"id": 9869833901,
+"lat": 46.2168895,
+"lon": 10.1840077,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 9869833903,
+"lat": 46.2168304,
+"lon": 10.1839142,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 9869833905,
+"lat": 46.2167018,
+"lon": 10.1839113,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 10001304691,
+"lat": 46.229937,
+"lon": 10.175713,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10001304783,
+"lat": 46.2243979,
+"lon": 10.1804509,
+"strade": 2,
+"nomi": [
+"Strada Vicinale della Valle del Visc"
+]
+},
+{
+"id": 10001304934,
+"lat": 46.2211987,
+"lon": 10.1699251,
+"strade": 2,
+"nomi": [
+"Via Angelo Andres"
+]
+},
+{
+"id": 10002228820,
+"lat": 46.2289261,
+"lon": 10.1728811,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10009685901,
+"lat": 46.2198543,
+"lon": 10.1545765,
+"strade": 2,
+"nomi": [
+"Via Elvezia"
+]
+},
+{
+"id": 10010512837,
+"lat": 46.2141556,
+"lon": 10.1764092,
+"strade": 2,
+"nomi": [
+"Via Lavizzari"
+]
+},
+{
+"id": 10013929883,
+"lat": 46.2170018,
+"lon": 10.1636393,
+"strade": 2,
+"nomi": [
+"Viale Italia"
+]
+},
+{
+"id": 10013929921,
+"lat": 46.2171016,
+"lon": 10.1628675,
+"strade": 2,
+"nomi": [
+"Viale Italia"
+]
+},
+{
+"id": 10013930046,
+"lat": 46.218892,
+"lon": 10.1631342,
+"strade": 2,
+"nomi": [
+"Via Monte Padrio"
+]
+},
+{
+"id": 10013930268,
+"lat": 46.2193715,
+"lon": 10.1640086,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10013930270,
+"lat": 46.2195185,
+"lon": 10.163947,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10013930272,
+"lat": 46.2196435,
+"lon": 10.1638946,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10013930274,
+"lat": 46.2197888,
+"lon": 10.1638337,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10013930295,
+"lat": 46.2187849,
+"lon": 10.1644502,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10013930296,
+"lat": 46.2187275,
+"lon": 10.1643344,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10013930297,
+"lat": 46.2186726,
+"lon": 10.1635753,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10013930462,
+"lat": 46.2189187,
+"lon": 10.1555991,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10016638529,
+"lat": 46.2199083,
+"lon": 10.1693816,
+"strade": 2,
+"nomi": [
+"Via Angelo Andres"
+]
+},
+{
+"id": 10016638557,
+"lat": 46.2203021,
+"lon": 10.1696355,
+"strade": 2,
+"nomi": [
+"Via Angelo Andres"
+]
+},
+{
+"id": 10016638575,
+"lat": 46.2195256,
+"lon": 10.1677886,
+"strade": 2,
+"nomi": [
+"Via Visoli"
+]
+},
+{
+"id": 10025079461,
+"lat": 46.218576,
+"lon": 10.1722129,
+"strade": 2,
+"nomi": [
+"Via Cevedale",
+"Via Masuccio"
+]
+},
+{
+"id": 10025079524,
+"lat": 46.2187843,
+"lon": 10.1709175,
+"strade": 2,
+"nomi": [
+"Via Giuseppe Piazzi"
+]
+},
+{
+"id": 10025079662,
+"lat": 46.2262759,
+"lon": 10.1805625,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10025080045,
+"lat": 46.2199983,
+"lon": 10.1694404,
+"strade": 2,
+"nomi": [
+"Via Angelo Andres"
+]
+},
+{
+"id": 10028148219,
+"lat": 46.2249656,
+"lon": 10.1848687,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10290964030,
+"lat": 46.2298716,
+"lon": 10.1517714,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10584925717,
+"lat": 46.2148586,
+"lon": 10.1737432,
+"strade": 2,
+"nomi": [
+"Vicolo Mons. Pietro Ambrosini"
+]
+},
+{
+"id": 10584925718,
+"lat": 46.2149079,
+"lon": 10.1736942,
+"strade": 2,
+"nomi": [
+"Vicolo Mons. Pietro Ambrosini"
+]
+},
+{
+"id": 10584925831,
+"lat": 46.2183016,
+"lon": 10.1818826,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10584926006,
+"lat": 46.2181215,
+"lon": 10.1755706,
+"strade": 2,
+"nomi": [
+"Lungo Adda Ortigara"
+]
+},
+{
+"id": 10599453782,
+"lat": 46.2142556,
+"lon": 10.1688879,
+"strade": 4,
+"nomi": [
+"Lungo Adda V Alpini"
+]
+},
+{
+"id": 10612710862,
+"lat": 46.2137028,
+"lon": 10.1560583,
+"strade": 2,
+"nomi": [
+"Via alla Polveriera"
+]
+},
+{
+"id": 10612710866,
+"lat": 46.2142081,
+"lon": 10.1508544,
+"strade": 2,
+"nomi": [
+"Via Nazionale"
+]
+},
+{
+"id": 10612719110,
+"lat": 46.215646,
+"lon": 10.1544296,
+"strade": 2,
+"nomi": [
+"Via alla Polveriera"
+]
+},
+{
+"id": 10612719116,
+"lat": 46.2152015,
+"lon": 10.1541661,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10612719163,
+"lat": 46.214552,
+"lon": 10.1569482,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 10612719164,
+"lat": 46.2145782,
+"lon": 10.157243,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 10612719191,
+"lat": 46.2148871,
+"lon": 10.1585656,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 10612719197,
+"lat": 46.214319,
+"lon": 10.1587392,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10612719207,
+"lat": 46.2147497,
+"lon": 10.1580924,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 10612719232,
+"lat": 46.2149852,
+"lon": 10.1589018,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 10612719426,
+"lat": 46.2137186,
+"lon": 10.1561938,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10612719447,
+"lat": 46.2144439,
+"lon": 10.1558074,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 10612719458,
+"lat": 46.214586,
+"lon": 10.1573305,
+"strade": 2,
+"nomi": [
+"Via San Giuseppe"
+]
+},
+{
+"id": 10612719517,
+"lat": 46.2162563,
+"lon": 10.1547391,
+"strade": 2,
+"nomi": [
+"Via Beato Mario"
+]
+},
+{
+"id": 10634435854,
+"lat": 46.2147855,
+"lon": 10.1552714,
+"strade": 2,
+"nomi": [
+"Via alla Polveriera"
+]
+},
+{
+"id": 10634435928,
+"lat": 46.2152272,
+"lon": 10.1533813,
+"strade": 2,
+"nomi": [
+"Strada Vicinale Cascini"
+]
+},
+{
+"id": 10652348259,
+"lat": 46.229964,
+"lon": 10.1836868,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10652909438,
+"lat": 46.2107375,
+"lon": 10.1721749,
+"strade": 2,
+"nomi": [
+"Via dei Castelli"
+]
+},
+{
+"id": 10652909821,
+"lat": 46.211995,
+"lon": 10.1650123,
+"strade": 2,
+"nomi": [
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 10652909838,
+"lat": 46.2118166,
+"lon": 10.1646915,
+"strade": 2,
+"nomi": [
+"Via Lungo Adda Quinto Alpini"
+]
+},
+{
+"id": 10652909971,
+"lat": 46.2127356,
+"lon": 10.165418,
+"strade": 2,
+"nomi": [
+"Via Bona Lombarda"
+]
+},
+{
+"id": 10652910145,
+"lat": 46.2136714,
+"lon": 10.1663141,
+"strade": 2,
+"nomi": [
+"Viale dell'Agricoltura"
+]
+},
+{
+"id": 10652910337,
+"lat": 46.2140499,
+"lon": 10.1629029,
+"strade": 2,
+"nomi": [
+"Via Cattaneo"
+]
+},
+{
+"id": 10652910525,
+"lat": 46.2141079,
+"lon": 10.1603755,
+"strade": 2,
+"nomi": [
+"Via Ponticello"
+]
+},
+{
+"id": 10652910650,
+"lat": 46.2100121,
+"lon": 10.1658227,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10652910789,
+"lat": 46.2148094,
+"lon": 10.1645855,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10652910794,
+"lat": 46.2151291,
+"lon": 10.1636128,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656036958,
+"lat": 46.2089112,
+"lon": 10.1557413,
+"strade": 2,
+"nomi": [
+"Via Enrico Fermi"
+]
+},
+{
+"id": 10656079919,
+"lat": 46.2114568,
+"lon": 10.1545032,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656079940,
+"lat": 46.2105726,
+"lon": 10.1545188,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656079955,
+"lat": 46.2102799,
+"lon": 10.1536732,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656079957,
+"lat": 46.2101705,
+"lon": 10.1533831,
+"strade": 2,
+"nomi": [
+"Via del Progresso"
+]
+},
+{
+"id": 10656080005,
+"lat": 46.2090173,
+"lon": 10.1539511,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656080006,
+"lat": 46.209085,
+"lon": 10.1541215,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656080007,
+"lat": 46.2089255,
+"lon": 10.1537197,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656080008,
+"lat": 46.2097101,
+"lon": 10.1530336,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656080021,
+"lat": 46.2100623,
+"lon": 10.1518589,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656080022,
+"lat": 46.20975,
+"lon": 10.1521192,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656080024,
+"lat": 46.2096482,
+"lon": 10.1518688,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656080028,
+"lat": 46.2099777,
+"lon": 10.1516354,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10656080152,
+"lat": 46.2096261,
+"lon": 10.1615878,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre"
+]
+},
+{
+"id": 10656080184,
+"lat": 46.2120773,
+"lon": 10.1625844,
+"strade": 2,
+"nomi": [
+"Via Bona Lombarda"
+]
+},
+{
+"id": 10656080309,
+"lat": 46.2113528,
+"lon": 10.1608502,
+"strade": 2,
+"nomi": [
+"Via Bona Lombarda"
+]
+},
+{
+"id": 10656080969,
+"lat": 46.2131717,
+"lon": 10.1579159,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10678573706,
+"lat": 46.2074779,
+"lon": 10.1650015,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10678573881,
+"lat": 46.2079115,
+"lon": 10.1539802,
+"strade": 2,
+"nomi": [
+"Strada di Fort"
+]
+},
+{
+"id": 10678573929,
+"lat": 46.2079869,
+"lon": 10.1569037,
+"strade": 2,
+"nomi": [
+"Via Enrico Fermi"
+]
+},
+{
+"id": 10678573949,
+"lat": 46.2085152,
+"lon": 10.156438,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10678573951,
+"lat": 46.2084631,
+"lon": 10.1563428,
+"strade": 2,
+"nomi": [
+"Via Enrico Fermi"
+]
+},
+{
+"id": 10678574002,
+"lat": 46.2096858,
+"lon": 10.1579785,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10678574003,
+"lat": 46.2096131,
+"lon": 10.1580345,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10678574020,
+"lat": 46.20934,
+"lon": 10.1573581,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10678574022,
+"lat": 46.210131,
+"lon": 10.1566756,
+"strade": 2,
+"nomi": [
+"Via Ezio Vanoni"
+]
+},
+{
+"id": 10684316645,
+"lat": 46.212776,
+"lon": 10.1670961,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre"
+]
+},
+{
+"id": 10684316825,
+"lat": 46.2119506,
+"lon": 10.1678413,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10684316844,
+"lat": 46.2118124,
+"lon": 10.1678459,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10684316984,
+"lat": 46.2098629,
+"lon": 10.1679365,
+"strade": 2,
+"nomi": [
+"Via Dosso"
+]
+},
+{
+"id": 10684317126,
+"lat": 46.2088926,
+"lon": 10.1684208,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10684317137,
+"lat": 46.2098637,
+"lon": 10.1678289,
+"strade": 2,
+"nomi": [
+"Via Dosso"
+]
+},
+{
+"id": 10716639359,
+"lat": 46.2228069,
+"lon": 10.1537056,
+"strade": 2,
+"nomi": [
+"Via San Rocco"
+]
+},
+{
+"id": 10716661969,
+"lat": 46.2124848,
+"lon": 10.1758402,
+"strade": 2,
+"nomi": [
+"Strada Comunale Noghere"
+]
+},
+{
+"id": 10716662052,
+"lat": 46.211393,
+"lon": 10.1774463,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10716662053,
+"lat": 46.2113688,
+"lon": 10.1773833,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10716662072,
+"lat": 46.2119204,
+"lon": 10.1764837,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10942843587,
+"lat": 46.221365,
+"lon": 10.1801331,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10942846108,
+"lat": 46.2214007,
+"lon": 10.1798393,
+"strade": 3,
+"nomi": []
+},
+{
+"id": 10942846114,
+"lat": 46.2221572,
+"lon": 10.1802182,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10942846116,
+"lat": 46.2213982,
+"lon": 10.1798898,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10942846121,
+"lat": 46.2216918,
+"lon": 10.1808332,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 10942846169,
+"lat": 46.2206366,
+"lon": 10.180235,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 12714129197,
+"lat": 46.2112491,
+"lon": 10.1643561,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 12881603371,
+"lat": 46.2127651,
+"lon": 10.1571565,
+"strade": 2,
+"nomi": [
+"Via alla Polveriera"
+]
+},
+{
+"id": 13015949438,
+"lat": 46.214005,
+"lon": 10.1691877,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 13016016376,
+"lat": 46.2149649,
+"lon": 10.1714868,
+"strade": 2,
+"nomi": [
+"Piazza Parravicini",
+"Via Parravicini"
+]
+},
+{
+"id": 13074101554,
+"lat": 46.2158262,
+"lon": 10.1668498,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 13344274732,
+"lat": 46.2117913,
+"lon": 10.1665997,
+"strade": 2,
+"nomi": [
+"Via Porta Milanese"
+]
+},
+{
+"id": 13356554049,
+"lat": 46.2099072,
+"lon": 10.1800073,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 13356554050,
+"lat": 46.2100396,
+"lon": 10.1801118,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 13412722006,
+"lat": 46.206195,
+"lon": 10.1893782,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 13412722007,
+"lat": 46.2061466,
+"lon": 10.189284,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 13412722008,
+"lat": 46.2081187,
+"lon": 10.1906029,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 13451477934,
+"lat": 46.215218,
+"lon": 10.1720465,
+"strade": 2,
+"nomi": [
+"Strada Statale dello Stelvio"
+]
+},
+{
+"id": 13499107900,
+"lat": 46.2164347,
+"lon": 10.1842836,
+"strade": 3,
+"nomi": [
+"Variante di Tirano"
+]
+},
+{
+"id": 13500299201,
+"lat": 46.2170607,
+"lon": 10.1840129,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 13500299202,
+"lat": 46.2168972,
+"lon": 10.1840912,
+"strade": 2,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 13904784466,
+"lat": 46.2112252,
+"lon": 10.1643857,
+"strade": 2,
+"nomi": [
+"Lungo Adda 4 Novembre"
+]
+},
+{
+"id": 13904784467,
+"lat": 46.2114929,
+"lon": 10.1640892,
+"strade": 4,
+"nomi": [
+"Via Lungo Adda Quinto Alpini",
+"Viale del Commercio"
+]
+},
+{
+"id": 13904784478,
+"lat": 46.2114678,
+"lon": 10.1641133,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 13905849526,
+"lat": 46.2134881,
+"lon": 10.1770723,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 13905849528,
+"lat": 46.2135714,
+"lon": 10.1772637,
+"strade": 2,
+"nomi": [
+"Strada statale 38 dello Stelvio",
+"Via Nicola Lucini"
+]
+},
+{
+"id": 13905849529,
+"lat": 46.2136761,
+"lon": 10.1768375,
+"strade": 3,
+"nomi": [
+"Strada statale 38 dello Stelvio",
+"Via Nicola Lucini"
+]
+},
+{
+"id": 13905849531,
+"lat": 46.2135014,
+"lon": 10.1769621,
+"strade": 2,
+"nomi": [
+"Via Nicola Lucini"
+]
+},
+{
+"id": 14107371937,
+"lat": 46.2150201,
+"lon": 10.1845304,
+"strade": 2,
+"nomi": [
+"Variante di Tirano"
+]
+},
+{
+"id": 14107371969,
+"lat": 46.2167529,
+"lon": 10.1835701,
+"strade": 3,
+"nomi": [
+"Strada Statale 38 dello Stelvio"
+]
+},
+{
+"id": 14107371981,
+"lat": 46.2166093,
+"lon": 10.1826953,
+"strade": 2,
+"nomi": []
+},
+{
+"id": 14134490080,
+"lat": 46.2252937,
+"lon": 10.194092,
+"strade": 2,
+"nomi": [
+"Strada statale 38 dello Stelvio"
+]
+},
+{
+"id": 14341967699,
+"lat": 46.2142763,
+"lon": 10.1744103,
+"strade": 2,
+"nomi": [
+"Strada statale 38 dello Stelvio"
+]
+},
+{
+"id": 14356717754,
+"lat": 46.2172178,
+"lon": 10.1724241,
+"strade": 2,
+"nomi": [
+"Piazzetta Pievani",
+"Via San Giacomo"
+]
+},
+{
+"id": 14356717756,
+"lat": 46.2172018,
+"lon": 10.1727084,
+"strade": 2,
+"nomi": [
+"Piazzetta Pievani",
+"Via Arcari"
+]
+},
+{
+"id": 14356778333,
+"lat": 46.2161522,
+"lon": 10.171012,
+"strade": 2,
+"nomi": [
+"Piazza Marinoni"
+]
+},
+{
+"id": 14356778336,
+"lat": 46.2165236,
+"lon": 10.1706729,
+"strade": 2,
+"nomi": [
+"Piazza Marinoni"
+]
+}
+]
+}

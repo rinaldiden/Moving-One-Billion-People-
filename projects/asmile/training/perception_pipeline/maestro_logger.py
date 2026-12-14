@@ -8,6 +8,7 @@ del maestro (training/segmentation/seg_teacher_student.py: SAM 3 cose + sfondo M
 asmile-loggers/_seg_auto/loggers/<unita>/<video>.fatto. Le sessioni di calibrazione (logger/depth/registro_calib.json) non si segmentano: hanno
 solo il segno di fatto, con scritto perche'. TeraBox (terabox/carica.py) carica un giorno di un logger solo
 quando tutti i suoi video hanno il segno di fatto. Uno alla volta (lock), un video che fallisce lascia .fallito col motivo.
+Dal 14/12, a segmentazione ferma, gira anche il modulo STOP (stop_dopo: stop/stop_maestro.py + stop/riallena_testa.py).
 Uso: maestro_logger.py [--una-volta]     (launchd dal 10/12: --una-volta ogni 5 min e poi esce, niente memoria quando non lavora - Daniele)"""
 import glob, os, subprocess, sys, time, fcntl
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -128,6 +129,30 @@ def giro():
     return fatti
 
 
+def stop_dopo():
+    """14/12 (Daniele: «troviamo il modo di migliorare sugli stop... tu maestro devi fare tutto da solo»): finita la segmentazione,
+    il modulo STOP (stop/stop_maestro.py) gira su UNA sessione nuova per volta (logger02 con tutte le clip A fatte, #001 dall'11/12):
+    etichette stop giuste + negativi difficili nel set stop, casi davvero dubbi raggruppati nella coda. Poi riallena_testa.py
+    controlla se il set e' cresciuto abbastanza (15 eventi positivi o 300 negativi nuovi) e, se si', riallena la testa stop con
+    il cancello (la candidata non va mai sul Pi da sola). Un lavoro pesante alla volta: stesso lucchetto di SAM 3, 2 thread, nice."""
+    if glob.glob(os.path.join(HERE, "coda_maestro", "*.json")):
+        return
+    lk = open(LOCK_SAM3, "w")
+    try:
+        fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return
+    try:
+        env = dict(os.environ, STOP_THREADS="2")
+        log = open(os.path.join(OUT, "stop.log"), "a")
+        subprocess.run(["nice", "-n", "10", VENV, os.path.join(HERE, "stop", "stop_maestro.py"), "nuove", "1"], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.DEVNULL, timeout=3 * 3600)
+    finally:
+        lk.close()                                       # riallena_testa prende da se' lo stesso lucchetto
+    subprocess.run(["nice", "-n", "10", VENV, os.path.join(HERE, "stop", "riallena_testa.py")], cwd=ROOT,
+                   stdout=open(os.path.join(OUT, "stop.log"), "a"), stderr=subprocess.STDOUT, timeout=3 * 3600)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     lock = open(os.path.join(OUT, ".lock"), "w")
@@ -136,7 +161,8 @@ if __name__ == "__main__":
     except OSError:
         sys.exit("maestro logger gia' al lavoro")
     while True:
-        giro()
+        if giro() == 0:
+            stop_dopo()                                   # solo quando la segmentazione non ha lavorato in questo giro (Mac libero)
         if "--una-volta" in sys.argv:
             break
         time.sleep(60)

@@ -136,3 +136,9 @@ Pacchetto `~/asmile_rilasci/asmile-v1.2.1` = v1.2 + visione **s4m_s0** (dal maes
 
 ## DA FARE (Daniele 11/12): ricontrollare encoder sterzo, posizione e zeri
 Nel giro comandato lo zero è saltato due volte (14:45:56 +7,8 -> -14 gradi; 14:50:41 -10,2 -> +4,2): cinghia 20:45 o puleggia/encoder che scivolano. Prima di nuove prove di sterzo attivo: fissaggio AMT22 e puleggia, tensione cinghia, poi centro/SX/DX con Daniele. Dopo, aggiornare OVUNQUE: config/epoche_sterzo_001.json (Mac, git del Pi, /media/root-ro), /data/steering_limits_asmile-001.json, nuovo pacchetto firmato, finestra encoder_sterzo_live.
+
+## Candidate automatiche della testa stop (riallena_testa.py, D021)
+
+| data | verdetto e numeri | stato | manca | file |
+|---|---|---|---|---|
+| 20261214_1619 | CANDIDATA (soglia 0.995): prende piu' stop senza piu' falsi davanti — NON va sul Pi da sola, si propone per la versione successiva; giro fuori 3 vs 2 in uso, fisso falsi davanti 3 vs 3; ~/.asmile_seg_models/pi/bordo_snello/testa_stop/candidate/20261214_1619/rapporto.json | IN PROVA | rigioco + firma di Daniele | training/perception_pipeline/stop/riallena_testa.py |

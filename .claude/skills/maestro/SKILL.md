@@ -70,6 +70,32 @@ larghezza del varco. Casi dubbi della traiettoria con stage `traiettoria`, nello
   rispetto al corridoio curvo (D020: in curva un ostacolo che esce dal corridoio mentre giri = niente; che resta e si avvicina = frena).
 - Dove Daniele dice che la frenata era giusta ma debole: la frenata deve essere vera e tenuta, non una richiesta che non morde.
 
+## 7. Stop: il maestro li riconosce da solo (Daniele 14/12)
+SAM 3 da solo sbaglia gli stop (scritta STOP presa per freccia/segnaletica, zebrature prese per linea di stop, linee consumate
+scartate). L'etichetta dello stop NON viene da un modello solo: i candidati (Asmile in uso, testa stop, SAM 3 dove c'e') vengono
+confermati o smentiti da controlli indipendenti. Codice: `projects/asmile/training/perception_pipeline/stop/`.
+- **Geometria dalle due camere** (`stop_maestro.py`): piano strada dalla stereo (o il montaggio misurato), vernice chiara vista
+  dall'alto. Linea = striscia piena spessa 0,25-0,75 m, lunga >= 1 m, con la strada oltre (non un cordolo), trasversale alla marcia
+  OPPURE parallela alla riga di una scritta STOP (la bici arriva spesso di lato). Strisce parallele ripetute o "a pettine" = zebratura.
+  Scritta = 2-6 lettere della stessa altezza perpendicolari a una riga di 1,2-3,6 m. Cartello = ottagono con misura stereo
+  (diametro 0,4-1,1 m, 0,9-3,3 m sopra la strada) e la classe cartello della rete sopra.
+- **Tempo**: evento = la stessa linea che si avvicina (almeno 0,3 m, coerente con la ruota). Bici ferma = niente evento.
+- **Prove**: almeno una visiva (scritta, rete/SAM 3 d'accordo) e una esterna (incrocio o stop di OpenStreetMap entro 25/40 m dal
+  GPS, `osm_stop_tirano.json`, scaricato una volta; Daniele che rallenta o si ferma). Logger senza GPS/ruota: due prove visive.
+- **Senno di poi**: una linea confermata da vicino si riporta indietro fino a 10 s / 25 m con la ruota ed etichetta i fotogrammi in
+  cui era lontana (solo dove la vernice e' chiara E vista come vernice dalla rete: le macchie di sole no).
+- **Negativi difficili**: la rete vede stop davanti, la geometria dice no, nessuna fermata e nessuno stop nei 10 s dopo.
+- **SAM 3 confermato**: dove ci sono le maschere di SAM 3, si tengono solo dentro un evento positivo (cosi' le zebrature restano fuori).
+- **Dubbi**: un file per sessione nella coda casi dubbi, al massimo 4 momenti, solo quando le prove non sono d'accordo.
+- **Aggancio**: `maestro_logger.py` (launchd ogni 5 min), a segmentazione ferma, chiama `stop_maestro.py nuove 1` (una sessione per
+  volta: logger02 con tutte le clip A fatte, #001 dall'11/12) e poi `riallena_testa.py`. Set locale in
+  `~/.asmile_seg_models/pi/bordo_snello/set_stop/` (indice.jsonl con la provenienza, fatte.json). Mai video o set su git.
+- **Riallenamento** (D021, rete congelata): con >= 15 eventi positivi o >= 300 negativi nuovi. Split per tratto/sessione. Entra come
+  candidata solo se prende piu' stop dell'in uso sui tratti tenuti fuori SENZA piu' fotogrammi con stop falso davanti (banco fisso +
+  negativi tenuti fuori) e senza prendere la zebratura 14:44:58. La candidata non va mai a bordo da sola: riga IN PROVA in
+  `training/virtuale/V1_2_CANDIDATI.md`, poi rigioco e firma di Daniele.
+- Misure: `valuta_stop_1112.py` (10 stop veri dell'11/12 + zebratura), `valuta_banco.py` (banco fisso).
+
 ## 5. Come parla a Daniele
 In italiano semplice: cosa ha visto, cosa gli serve (i casi dubbi da guardare), il link della pagina. Niente
 menù a opzioni.
