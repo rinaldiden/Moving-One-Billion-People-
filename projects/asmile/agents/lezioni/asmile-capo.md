@@ -143,3 +143,11 @@ Cosa ho previsto male. Le legge il capo-critico.
 - 2026-12-08 SBAGLIATO: Cancellato per errore lo scarico TeraBox del pacco p02 a 2718/3055 MB (stima sbagliata del tempo rimasto): i .h264 di 165941/171444 non sono tornati, rigioco e fotogrammi insegnati presi dal video v11 compresso; la r2 come scritta (1x1) e la r2b non bastano: allenare piu' a lungo conta piu' della testa; i waiter con pgrep -f trovavano se stessi
 - 2026-12-10 GIUSTO: 10/12: logger02 mattina scaricata A+B (B svegliata col movimento, Mac tornato sulla rete di casa), maestro + distanza stereo sui 3 giri, pomeriggio escluso come chiesto; riavvio spiegato dal firmware (rete di sicurezza, non crash)
 - 2026-12-10 SBAGLIATO: non mi sono accorto subito che il Mac era passato sulla seconda rete EOLO (10.x): ho dato la B per irraggiungibile prima di guardare la rete del Mac; i nomi sessione della B differiscono dalla A (non_salvare va scritto per entrambe)
+
+## 14/12 v1.2.3 — previsto male (Daniele: «devi imparare, già al primo deploy hai fatto casino con il freno»)
+- Master nuovo con perdita di file aperti (CanaleLettore creato 10 volte/s e mai chiuso): crash dopo ~9 min, riavvio, freno a 50 gradi. Nessuna prova di durata.
+- Formato del registro interruttore cambiato: lo sterzo leggeva il file vecchio e credeva il master OFF: sterzo in ombra tutto il giro. Nessuna prova d'integrazione.
+- B3 "frena in curva" messa dopo la risposta 9503 senza contare quante frenate aggiungeva in tutte le curve: frenava in ogni curva.
+Regola nuova (memoria feedback_deploy_freno_prove_obbligatorie): durata 20 min con file aperti piatti, integrazione con tutti i lettori, frenate nuove per regola e per tratto mostrate a Daniele prima, ON 3 min da fermo dentro il deploy.
+- 2026-12-14 GIUSTO: freno con arbitro+backup armato subito all'ON, rollback e firma funzionano
+- 2026-12-14 SBAGLIATO: deploy senza prova di durata (master con perdita di file aperti -> crash e freno a 50), senza prova d'integrazione (sterzo in ombra), regola B3 che frenava in ogni curva
