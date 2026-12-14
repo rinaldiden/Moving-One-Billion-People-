@@ -295,7 +295,7 @@ function conta(){ document.getElementById('cont').textContent = document.querySe
 (async () => {
   try {
     const R = await (await fetch(BASE + 'risposte')).json();
-    for (const x of R) { if (x.frenata < 9000) continue; const sec = document.getElementById('e'+x.frenata); if(!sec) continue;
+    for (const [k0, x] of Object.entries(R)) { x.frenata = +k0; if (x.frenata < 9000) continue; const sec = document.getElementById('e'+x.frenata); if(!sec) continue;
       sec.classList.add('fatto'); document.getElementById('s'+x.frenata).textContent = 'già salvato ✓ (' + (x.motivo||'') + ')';
       for (const i of sec.querySelectorAll('input[name=r'+x.frenata+']')) if (i.value === x.motivo) i.checked = true;
       try { const k = JSON.parse(x.nota||'{}'); if(k.nota) document.getElementById('n'+x.frenata).value = k.nota;
