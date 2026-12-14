@@ -534,3 +534,10 @@ Fonti: training/set_manovre/risposte_daniele_session_20261211_143045.jsonl (epis
 3. Il limite di velocita' a 20 km/h esce dal limiter e diventa un servizio piccolo a parte, **speedlimiter**: frena solo sopra la soglia, con la velocita' dall'encoder ruota e, di riserva, dalle fonti del limiter di oggi (GPS/BLE/IMU).
 4. Asmile resta il filo conduttore: i 7 comparti decidono, le regole deterministiche finali chiedono; i servizi eseguono con i loro limiti; il master switch sta sopra tutti.
 5. Se avoid collision e speedlimiter chiedono insieme, il brake elector esegue la frenata PIU' FORTE dei due (Daniele 14/12 sera: «ok, poi vediamo se funziona bene o lo miglioriamo»).
+
+## D020 — Frenata in curva (Daniele 14/12 sera, risposte sul giro 14/12 episodi 9000-9007)
+**Data:** 2026-12-14 · **Autore:** Daniele (pagina episodi session_20261214_142603), trascritto dal doppio (Claude) · **Stato:** DECISO DA DANIELE — sostituisce la 9503 e la toppa della v1.2.4 (B3 senza frenata in curva)
+Parole: «stai andando contro un muro! devi frenare!» (9000) · «non hai margine per sterzare! devi frenare!» (9001) · «non è che se curvo non freni perché c'è un muro: se è distante ma si avvicina compatibilmente con il corridoio e poi si allontana dopo aver fatto un tot di gradi della curva è ok. Non è che non freni se c'è un ostacolo in curva!» (9003) · «frenata giusta, ma la versione che girava non ha frenato granché» (9007).
+1. In curva un ostacolo/muro si giudica NEL TEMPO rispetto al corridoio CURVO: se mentre giro il muro esce dal corridoio (si allontana dopo qualche grado di curva) e' la curva -> niente frenata.
+2. Se il muro RESTA nel corridoio curvo e si AVVICINA (distanza che cala, tempo al contatto che scende) -> frenare, anche in curva; se non c'e' margine per sterzare -> frenare fino a fermi.
+3. Quando la frenata e' giusta deve essere VERA (non una richiesta che non morde): frenata tenuta fino a che il pericolo resta.
