@@ -558,3 +558,9 @@ Centro encoder sterzo #001 = 7680 (misurato col giroscopio in marcia dritta nel 
 ## D024 — Via il vecchio avoid dal ciclo di Asmile (Daniele 14/12 sera)
 **Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE («togli avoid che è stato sostituito»)
 Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie dal ciclo di bordo di Asmile: costava ~58 ms per decisione prima delle regole che comandano. Resta come libreria solo cio' che serve (compensazione del ritardo, scrittura al limiter). Va nella v1.2.5 se le decisioni sul giro registrato restano identiche.
+
+## D025 — Sterzo in curva (Daniele 14/12 sera, giro 16:38)
+**Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE
+«Le correzioni allo sterzo mi sembravano poche e quelle in curva inutili: stavo facendo la curva bene.»
+1. In curva, se Daniele sta facendo la curva bene (il corridoio curvo non porta contro nessun ostacolo entro lo spazio per sterzare/frenare), Asmile NON corregge lo sterzo. Corregge solo se l'ostacolo resta nel corridoio curvo e si avvicina (come D020 per il freno).
+2. Le correzioni utili devono partire davvero: il tremolio del manubrio (0,1-0,4 gradi) non deve fermarle (verso sbagliato solo oltre 1 grado).
