@@ -9,3 +9,8 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 5. **Dopo il primo giro con la v1.2.5:** leggere registro del carico, ritardo per richiesta (max), passaggi alla riserva del freno in marcia (= 0), pre-carica (quante volte, quanto guadagna), on-check e promozione a buona, buzzer (si sente?), memoria del backup sul Pi, zero sterzo in marcia (7680?).
 6. **Controllo di partenza nella schermata di firma:** mostrare anche i BLOCK aperti (fonderia D2).
 7. **Fonderia aperti:** cambio password dei Pi (D8) diversa per unità e solo chiave, riallineare il repo del Pi.
+
+## Per la v1.2.7 (Daniele 14/12 sera, dopo il deploy della 1.2.6)
+- **Il deploy NON deve mai rilasciare il freno**: oggi il riavvio del brake elector porta il servo a 0 (porta_a_zero) prima che il master lo riparcheggi a 50 gradi. Il freno di stazionamento deve restare tirato per tutto il deploy.
+- Bip di prova di Asmile nel deploy (il comando di prova fallisce: `ASMILE_BUZZER_PIN=4` passato come comando).
+- Divisione dello speedlimiter in servizio a parte (D019), rinomina dei pacchetti Python interni se utile.
