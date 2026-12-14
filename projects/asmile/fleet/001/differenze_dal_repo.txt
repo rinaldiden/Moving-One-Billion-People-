@@ -25,6 +25,7 @@ solo-Pi ./pi/braking/speed_limiter.py
 ≠ ./pi/steering/sterzo_asmile.py
 ≠ ./pi/steering/sterzo_campo_001.py
 ≠ ./pi/steering/sterzo_fluido_001.py
+≠ ./pi/steering/sterzo_fluido_001_1a5.py
 ≠ ./pi/steering/sterzo_rpm_001.py
 ≠ ./pi/steering/sterzo_vel_001.py
 ≠ ./pi/steering/sterzo_vel_daniele_001.py

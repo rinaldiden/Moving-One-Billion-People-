@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-14 16:16 dopo: Asmile v1.2.5: regole, sterzo e velocita' di riserva aggiornati, freno aggiornato; zeri sterzo 14/12
+# 001 — stato fotografato 2026-12-14 18:12 dopo: Asmile v1.2.6: regole, sterzo e velocita' di riserva aggiornati, freno aggiornato; zeri sterzo 14/12
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si
