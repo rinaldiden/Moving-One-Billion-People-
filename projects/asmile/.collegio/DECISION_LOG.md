@@ -554,3 +554,7 @@ Centro encoder sterzo #001 = 7680 (misurato col giroscopio in marcia dritta nel 
 ## D023 — Tempo massimo di azionamento (Daniele 14/12 sera)
 **Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE
 «Azionamento max 0,2 s dopo il fotogramma» (dopo il giro delle 14:32: «ho avuto la percezione di frenate in ritardo, e stavo andando davvero piano, non va assolutamente bene»). Dal tempo del fotogramma al comando all'attuatore: MASSIMO 200 ms (non la media). Misurato e registrato a ogni richiesta in ogni versione (fotogramma -> decisione -> limiter -> primo comando servo -> morso). Misura del 14/12: decisione p50 267 ms, max 423 ms: fuori.
+
+## D024 — Via il vecchio avoid dal ciclo di Asmile (Daniele 14/12 sera)
+**Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE («togli avoid che è stato sostituito»)
+Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie dal ciclo di bordo di Asmile: costava ~58 ms per decisione prima delle regole che comandano. Resta come libreria solo cio' che serve (compensazione del ritardo, scrittura al limiter). Va nella v1.2.5 se le decisioni sul giro registrato restano identiche.
