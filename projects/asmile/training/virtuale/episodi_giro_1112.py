@@ -89,18 +89,133 @@ def fotogrammi(nome, t_list):
     return out
 
 
+# ---------------------------------------------------------------- corridoi nel video (Daniele 14/12: «manca il corridoio che segnava Asmile»)
+_COR = {}
+
+
+def _geo():
+    """corridoio di BORDO rigiocato coi sensori del giro (stesso modulo pi/autonomous/corridoio.py, stessi encoder/giroscopio, zero
+    sterzo dell'epoca 10/12: quindi COI SALTI dello zero, come l'ha visto Asmile) + percorso VERO (ruota + giroscopio nei secondi dopo)
+    + proiezione sull'immagine di sinistra del video (rettificata, ritaglio d'ingresso di bordo)."""
+    if _COR:
+        return _COR
+    import math
+    import sys
+    import numpy as np
+    sys.path[:0] = [os.path.join(ASM, "pi", "autonomous"), os.path.join(ASM, "pi", "steering"), os.path.join(ASM, "logger", "depth"),
+                    os.path.join(ASM, "training", "virtuale")]
+    import confronto_giro_comandato as CG
+    import sterzo_calib as SC
+    from corridoio import Corridoio
+    from stereo_common import Calib
+    from asmile.ingresso import CROP
+    D = CG.sensori()
+    raw = []
+    import csv as _csv
+    for r in _csv.DictReader(open(CG.SENS, errors="ignore")):
+        try:
+            raw.append((float(r["t_ms"]) / 1000.0, float(r["enc_steer_raw"])))
+        except (ValueError, KeyError, TypeError):
+            pass
+    raw = np.array(raw); raw = raw[raw[:, 0] > 1000]
+    cor = Corridoio("asmile-001", calib=SC.calib("2026-12-11T14:30:00"))
+    st = np.interp(D["t"], raw[:, 0], raw[:, 1])
+    K_, O_ = [], []
+    for t, sr, v, gz in zip(D["t"], st, D["v"], D["gz"]):
+        cor.update(t, int(sr), v, gz); K_.append(cor.k); O_.append(cor.orizzonte)
+    cal = Calib.load(os.path.join(ASM, "logger", "depth", "calib_asmile-001.json")); RR = cal.rectify()
+    K = RR["P1"][:3, :3].astype(float)
+    mont = json.load(open(os.path.join(ASM, "config", "montaggio_camera_001.json")))
+    cw, ch, y0 = CROP; x0 = (1280 - cw) // 2; PW, PH = 640, 400; sc = PW / cw; oy = (PH - int(ch * sc)) // 2
+    HC, PI_ = mont["altezza_m"], math.radians(mont["pitch_deg"])
+
+    def proj(X, Z):
+        zc = Z * math.cos(PI_) + HC * math.sin(PI_); yc = HC * math.cos(PI_) - Z * math.sin(PI_)
+        if zc < 0.3:
+            return None
+        return int((K[0, 0] * X / zc + K[0, 2] - x0) * sc), int((K[1, 1] * yc / zc + K[1, 2] - y0) * sc + oy)
+    _COR.update(D=D, t=D["t"], k=np.array(K_), oriz=np.array(O_), proj=proj, CG=CG, np=np, par=cor.par, hw=cor.hw, muso=cor.muso)
+    return _COR
+
+
+def _poli(z, x, hw, smin, smax):
+    """sagoma larga 2*hw lungo il percorso (z, x) in ORDINE di strada (anche nei tornanti, niente ordinamento per z), da smin a smax metri"""
+    G = _geo(); np = G["np"]
+    z = np.asarray(z, float); x = np.asarray(x, float)
+    if len(z) < 3:
+        return None
+    s_ = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(z), np.diff(x)))])
+    if s_[-1] < smin + 0.5:
+        return None
+    ss = np.linspace(smin, min(smax, s_[-1]), 40)
+    zs, xs = np.interp(ss, s_, z), np.interp(ss, s_, x)
+    dz, dx = np.gradient(zs), np.gradient(xs); nn = np.hypot(dz, dx) + 1e-9
+    nz, nx = -dx / nn, dz / nn                      # normale verso destra nel piano (x, z)
+    sx = [G["proj"](a - hw * nx_, b - hw * nz_) for a, b, nx_, nz_ in zip(xs, zs, nx, nz)]
+    dxs = [G["proj"](a + hw * nx_, b + hw * nz_) for a, b, nx_, nz_ in zip(xs, zs, nx, nz)]
+    pts = [q for q in sx if q] + [q for q in dxs[::-1] if q]
+    return np.array(pts, np.int32) if len(pts) >= 4 else None
+
+
+def _vero(t, smax=16.0):
+    """percorso VERO in ordine di strada: ruota + giroscopio dopo t (come confronto_giro_comandato.percorso_vero, senza ordinare per z)"""
+    G = _geo(); np = G["np"]; D = G["D"]
+    i0 = int(np.searchsorted(D["t"], t)); i0 = min(i0, len(D["t"]) - 2)
+    j = min(int(np.searchsorted(D["s"], D["s"][i0] + smax + 1)), int(np.searchsorted(D["t"], t + 12.0)), len(D["t"]) - 1)
+    if j <= i0 + 2:
+        return np.array([0.0, smax]), np.array([0.0, 0.0])
+    tt = D["t"][i0:j]; ds = np.diff(D["s"][i0:j], prepend=D["s"][i0])
+    yaw = np.cumsum(np.radians(-(D["gz"][i0:j] - 0.2)) * np.diff(tt, prepend=tt[0]))
+    return np.concatenate([[0.0], np.cumsum(ds * np.cos(yaw))]), np.concatenate([[0.0], np.cumsum(ds * np.sin(yaw))])
+
+
+def disegna_corridoi(img, t):
+    """GIALLO = corridoio di Asmile (dove pensava di andare, 1,30 m, fino al suo orizzonte); VERDE = dove sei andato davvero."""
+    G = _geo(); np = G["np"]
+    i = int(np.searchsorted(G["t"], t)); i = min(max(i, 0), len(G["t"]) - 1)
+    k, oriz = float(G["k"][i]), float(G["oriz"][i]); ds = G["par"]["ds_m"]; L = G["par"]["L_decadimento_m"]
+    n = int(16 / ds) + 2; ss = (np.arange(n) + 0.5) * ds
+    psi = np.cumsum(k * np.exp(-ss / L)) * ds
+    za = np.concatenate([[0.0], np.cumsum(np.cos(psi)) * ds]); xa = np.concatenate([[0.0], np.cumsum(np.sin(psi)) * ds])
+    zv, xv = _vero(t)
+    zmax = max(oriz, 8.0)
+    pv = _poli(zv, xv, G["hw"], G["muso"] + 0.5, zmax)
+    pa = _poli(za, xa, G["hw"], G["muso"] + 0.5, zmax)
+    if pa is not None:
+        over = img.copy(); cv2.fillPoly(over[:, :640], [pa], (0, 220, 255)); cv2.addWeighted(over, 0.25, img, 0.75, 0, dst=img)
+        cv2.polylines(img[:, :640], [pa], True, (0, 220, 255), 2, cv2.LINE_AA)
+    if pv is not None:
+        cv2.polylines(img[:, :640], [pv], True, (60, 255, 60), 2, cv2.LINE_AA)
+    a = asmile_a(t) or {}
+    for y, s_, c in ((PH_TXT, f"GIALLO Asmile: curva {k:+.3f} 1/m, manubrio letto {a.get('deg', 0):+.1f} gradi", (0, 220, 255)),
+                     (PH_TXT + 18, "VERDE: dove sei andato davvero", (60, 255, 60))):
+        cv2.putText(img, s_, (8, y), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(img, s_, (8, y), cv2.FONT_HERSHEY_SIMPLEX, 0.45, c, 1, cv2.LINE_AA)
+
+
+PH_TXT = 46
+
+
 def clip(t0, prima=4.0, dopo=2.5):
-    """video dell'episodio (Daniele 14/12: «voglio vedere i video»): da t0-4 s a t0+2,5 s dal video della pagina"""
+    """video dell'episodio (Daniele 14/12: «voglio vedere i video»), da t0-4 s a t0+2,5 s, coi due corridoi disegnati"""
     a = asmile_a(t0)
     if not a:
         return None
-    fn = f"ep_v_{int(t0 * 10)}.mp4"
+    fn = f"ep_c_{int(t0 * 10)}.mp4"
     if not os.path.exists(os.path.join(IMG, fn)):
         D = DATI[a["pezzo"]]
-        s = max(0.0, a["i"] / D["fps"] - prima)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s:.2f}", "-i", os.path.join(P, f"video_{a['pezzo']}.mp4"), "-t", f"{prima + dopo:.2f}",
-                        "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                        os.path.join(IMG, fn)], check=True)
+        i0 = max(0, a["i"] - int(prima * D["fps"])); i1 = min(len(D["t"]) - 1, a["i"] + int(dopo * D["fps"]))
+        cap = cv2.VideoCapture(os.path.join(P, f"video_{a['pezzo']}.mp4")); cap.set(cv2.CAP_PROP_POS_FRAMES, i0)
+        w = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1280x400", "-r", "15", "-i", "-",
+                              "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                              os.path.join(IMG, fn)], stdin=subprocess.PIPE)
+        for i in range(i0, i1 + 1):
+            ok, fr = cap.read()
+            if not ok:
+                break
+            disegna_corridoi(fr, D["t"][i] / 1000.0)
+            w.stdin.write(fr.tobytes())
+        cap.release(); w.stdin.close(); w.wait()
     return fn
 
 
@@ -186,7 +301,7 @@ def scheda(titolo, t0, giudizio, tipo="muro"):
     opz = "".join(f"<label><input type=radio name=r{n} value='{html.escape(o)}'> {html.escape(o)}</label>" for o in OPZ[tipo])
     opm = "".join(f"<label><input type=radio name=m{n} value='{html.escape(o)}'> {html.escape(o)}</label>" for o in OPZ_M)
     return (f"<section id=e{n}><h3>{html.escape(titolo)}</h3>"
-            + (f"<video src={v} poster={fs[2]} controls preload=none playsinline></video>" if v else "")
+            + (f"<p class=k><span style='color:#ffdc00'>GIALLO</span> = il corridoio di Asmile (dove pensava di andare, dal manubrio letto e dal giroscopio); <span style='color:#3f3'>VERDE</span> = dove sei andato davvero.</p><video src={v} poster={fs[2]} controls preload=none playsinline></video>" if v else "")
             + f"<p class=k>video da {ora(t0 - 4)} a {ora(t0 + 2.5)}: il momento è a 4 s. Sinistra = cosa vede Asmile, destra = cosa vede il maestro.</p>"
             f"<div class=tre><div class=col><h4>ASMILE ha deciso</h4>{blocco_tempo(la, t0)}<h4>ASMILE ha fatto</h4><ul>{''.join(f'<li>{x}</li>' for x in fatto)}</ul></div>"
             f"<div class=col><h4>MAESTRO avrebbe fatto</h4>{blocco_tempo(lm, t0)}<p class=k>vede: {html.escape(vis or 'nessun muro vicino')}"
@@ -195,7 +310,7 @@ def scheda(titolo, t0, giudizio, tipo="muro"):
             f"<h4>prima idea mia</h4><p class=g>{giudizio}</p></div></div>"
             f"<div class=voto><b>La tua:</b> {opz}<br><b>Maestro:</b> {opm}<br>"
             f"<textarea id=n{n} placeholder='cosa doveva fare Asmile qui (se vuoi)'></textarea>"
-            f"<button onclick='salva({n})'>salva</button> <span id=s{n} class=k></span></div>"
+            f"<span id=s{n} class=k></span></div>"
             f"<details><summary>fotogrammi</summary><div class=row>{''.join(celle)}</div></details></section>")
 
 
@@ -285,12 +400,17 @@ const BASE = location.pathname.replace(/[^/]*$/, '');
 function val(nome){ const x = document.querySelector('input[name='+nome+']:checked'); return x ? x.value : null; }
 async function salva(n){
   const motivo = val('r'+n), m = val('m'+n), nota = document.getElementById('n'+n).value;
-  if(!motivo && !m && !nota){ document.getElementById('s'+n).textContent = 'scegli almeno una risposta'; return; }
+  if(!motivo && !m && !nota) return;
   const body = {frenata: n, motivo: motivo, nota: JSON.stringify({maestro: m, nota: nota, pagina: 'episodi'})};
   const r = await fetch(BASE + 'risposta', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
   document.getElementById('s'+n).textContent = r.ok ? 'salvato ✓' : 'NON salvato';
   if(r.ok) document.getElementById('e'+n).classList.add('fatto'); conta();
 }
+// Daniele 14/12: «la mia risposta la deve segnare senza che io prema salva»: salva da sola a ogni scelta e mentre scrivi
+const _tm = {};
+document.addEventListener('change', ev => { const m = /^[rm](\\d+)$/.exec(ev.target.name || ''); if (m) salva(+m[1]); });
+document.addEventListener('input', ev => { const m = /^n(\\d+)$/.exec(ev.target.id || ''); if (!m) return;
+  clearTimeout(_tm[m[1]]); document.getElementById('s'+m[1]).textContent = '...'; _tm[m[1]] = setTimeout(() => salva(+m[1]), 1200); });
 function conta(){ document.getElementById('cont').textContent = document.querySelectorAll('section.fatto').length + ' risposte su ' + document.querySelectorAll('section').length; }
 (async () => {
   try {
@@ -308,7 +428,7 @@ function conta(){ document.getElementById('cont').textContent = document.querySe
 out = [f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Episodi giro 11/12</title><style>{CSS}</style>",
        "<h1>Giro comandato 11/12 — dì la tua</h1>",
        "<p>Per ogni episodio: il <b>video</b>, poi tre colonne: <b>cosa ha deciso e fatto Asmile</b> (le sue regole, il freno, lo sterzo), "
-       "<b>cosa avrebbe fatto il maestro</b> e <b>cosa hai fatto tu</b>. Sotto scegli la tua risposta e premi <b>salva</b>: le risposte vanno "
+       "<b>cosa avrebbe fatto il maestro</b> e <b>cosa hai fatto tu</b>. Sotto scegli la tua risposta: si <b>salva da sola</b> appena tocchi una scelta o scrivi. Le risposte vanno "
        "nel registro delle tue decisioni, il maestro impara da lì e da lì miglioriamo Asmile.</p>"
        "<p class=k>Regola tua 14/12: muro di lato (vado parallelo) = niente frenata, al massimo sterzo; muro che entra davanti = frenare.</p>"
        "<p><b id=cont></b></p>",
