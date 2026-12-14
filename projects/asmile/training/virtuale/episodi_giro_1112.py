@@ -17,7 +17,7 @@ import cv2
 ASM = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 B = os.path.join(ASM, "asmile-loggers", "_maestro_giro_1112")
 P = os.path.join(ASM, "asmile-loggers", "_clip_casi_001", "session_20261211_143045")
-IMG = os.path.join(P, "episodi")
+IMG = P
 HW = 0.65
 
 
@@ -76,7 +76,7 @@ def fotogrammi(nome, t_list):
         a = asmile_a(t)
         if not a:
             out.append(None); continue
-        fn = f"{nome}_{int(t * 10)}.jpg"
+        fn = f"ep_{nome}_{int(t * 10)}.jpg"
         if not os.path.exists(os.path.join(IMG, fn)):
             cap = cv2.VideoCapture(os.path.join(P, f"video_{a['pezzo']}.mp4"))
             cap.set(cv2.CAP_PROP_POS_FRAMES, a["i"]); ok, fr = cap.read(); cap.release()
@@ -95,7 +95,7 @@ def scheda(titolo, t0, giudizio, righe_extra=""):
         a = asmile_a(t) or {}
         m = maestro_vicino(t)
         mm = "; ".join(f"{w['n']} {w['d']} m {w['lato']} ({w['xr0']:+.2f}..{w['xr1']:+.2f})" for w in muri(m)) if m else "-"
-        celle.append(f"<figure>{f'<img src=episodi/{f} loading=lazy>' if f else ''}<figcaption><b>{ora(t)}</b> ({t - t0:+.1f} s) "
+        celle.append(f"<figure>{f'<img src={f} loading=lazy>' if f else ''}<figcaption><b>{ora(t)}</b> ({t - t0:+.1f} s) "
                      f"{a.get('v', 0):.1f} m/s<br>Asmile: <b>{html.escape(a.get('az', '?'))}</b> [{a.get('reg', '')}] {html.escape(a.get('mot', ''))}"
                      f"<br>freno {a.get('ang', 0):.0f}° · manubrio {a.get('deg', 0):+.1f}°<br><small>muri del maestro: {html.escape(mm)}</small></figcaption></figure>")
     return (f"<section><h3>{html.escape(titolo)}</h3><p class=g>{giudizio}</p>{righe_extra}<div class=row>{''.join(celle)}</div>"
