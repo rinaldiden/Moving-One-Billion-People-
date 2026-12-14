@@ -526,3 +526,10 @@ Fonti: training/set_manovre/risposte_daniele_session_20261211_143045.jsonl (epis
 11. **Prossimo giro:** azionamenti nuovi ATTIVI (niente sola registrazione); niente prova a banco: si guardano i registri dopo il giro.
 12. **Test vecchi del regolatore 24/11:** non si toccano.
 13. **Stop a terra:** la copia della segmentazione allenata sugli stop dell'11/12 NON entra (peggiora la linea di stop sul banco fisso); prima correggere il maestro.
+
+## D019 — Nomi e divisione dei servizi del freno (Daniele 14/12 sera)
+**Data:** 2026-12-14 · **Autore:** Daniele (chat), trascritto dal doppio (Claude) · **Stato:** DECISO DA DANIELE, da realizzare dopo la v1.2.5
+1. L'"arbitro" (unico padrone del pin del freno) si chiama **brake elector** (o simile).
+2. I due servizi che eseguono le frenate chieste da Asmile si chiamano **avoid collision** (primario) e **avoid collision backup** (riserva).
+3. Il limite di velocita' a 20 km/h esce dal limiter e diventa un servizio piccolo a parte, **speedlimiter**: frena solo sopra la soglia, con la velocita' dall'encoder ruota e, di riserva, dalle fonti del limiter di oggi (GPS/BLE/IMU).
+4. Asmile resta il filo conduttore: i 7 comparti decidono, le regole deterministiche finali chiedono; i servizi eseguono con i loro limiti; il master switch sta sopra tutti.
