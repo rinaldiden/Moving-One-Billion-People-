@@ -84,3 +84,7 @@ projects/asmile/hw/pcb/logger_hw4/.log/
 
 # serie pesanti dei rigiochi (10/12): restano sul Mac
 projects/asmile/agents/prove/asmile-regressione_*/serie/
+
+# censimenti con recapiti di persone: mai sul repo pubblico (Daniele 14/12)
+outreach/censimento-italia/**/*.csv
+projects/asmile/RSA-centri-disabili-Italia.csv

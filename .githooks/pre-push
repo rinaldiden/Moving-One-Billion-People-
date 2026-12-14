@@ -1,0 +1,18 @@
+#!/bin/bash
+# Blocca il push se un commit che sta per uscire tocca un percorso vietato (.githooks/vietati.txt).
+# Prende anche i rami con la storia VECCHIA (prima della pulizia del 14/12): lì dentro ci sono i file tolti.
+# Installazione: bash .githooks/installa.sh
+set -u
+VIETATI="$(git rev-parse --show-toplevel)/.githooks/vietati.txt"
+[ -f "$VIETATI" ] || exit 0
+RE=$(grep -v -e '^#' -e '^$' "$VIETATI")
+male=0
+while read -r lref lsha rref rsha; do
+    [ "$lsha" = "0000000000000000000000000000000000000000" ] && continue
+    trovati=$(git log --format= --name-only "$lsha" --not --remotes=origin 2>/dev/null | sort -u | grep -E -f <(printf '%s\n' "$RE") | head -5)
+    if [ -n "$trovati" ]; then
+        echo "STOP push di $lref: questi commit contengono file che non vanno sul repo pubblico:"; printf '   %s\n' $trovati; male=1
+    fi
+done
+[ $male -eq 0 ] || echo "Push fermato. Se è un ramo con la storia vecchia, rifallo sopra origin/main. Non usare --no-verify."
+exit $male

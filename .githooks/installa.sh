@@ -1,3 +1,3 @@
 #!/bin/bash
-# Installa il controllo segreti come pre-commit di questo repo (copia, non cambia core.hooksPath).
-cd "$(git rev-parse --show-toplevel)" && cp .githooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit && echo "pre-commit segreti installato"
+# Installa i controlli (pre-commit segreti/percorsi vietati/recapiti + pre-push percorsi vietati) in questo repo (copia, non cambia core.hooksPath).
+cd "$(git rev-parse --show-toplevel)" && for h in pre-commit pre-push; do cp .githooks/$h .git/hooks/$h && chmod +x .git/hooks/$h; done && echo "pre-commit e pre-push installati"

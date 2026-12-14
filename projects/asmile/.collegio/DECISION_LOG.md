@@ -490,3 +490,21 @@ prima. La flotta solo dopo la tua prova, con `OK_DANIELE=... ota_flotta.sh`. Log
 Telegram sotto 10 V) resta fuori.
 
 **Firma:**
+
+---
+
+## D017 — Risposte di Daniele alla revisione della fonderia (agentic-foundry) del 14/12
+**Data:** 2026-12-14 · **Autore:** Daniele (pagina risposte), trascritto dal doppio (Claude) · **Stato:** DECISO DA DANIELE (punti aperti segnati)
+
+**Voce di Daniele (2026-12-14, pagina risposte).** Dettaglio parola per parola nel rapporto locale della fonderia (non in git).
+
+1. **Comando freno/sterzo/Asmile:** vale una regola sola, «solo controllo dell'impronta firmata all'avvio» — il codice che parte deve essere identico al manifest firmato.
+2. **Firma = via al deploy:** resta, ma prima di FIRMO si mostra una scheda con cosa cambia e i BLOCK aperti.
+3. **Encoder ruota morto:** va corretto — in emergenza si frena lo stesso, con la velocità da un'altra fonte (fallback).
+4. **Freno muto:** «dev'esserci un servizio di fallback che copre» (da progettare).
+5. **Dati pubblici:** togliere dal repo pubblico il censimento con le email personali e i file di sicurezza.
+6. **Registro unico:** una regola vale solo se ha la sua riga datata in questo DECISION_LOG.
+7. **Giro dell'11/12:** si usa per correggere Asmile col maestro (non è giro d'esame).
+8. **Costi Claude:** abbonamento.
+
+**Aperti:** IMU morta = 25° (Daniele lo valuta sui giri veri, decelerazione stimata dai fotogrammi); "solo ombra fino alla chiusura" (Daniele sta sistemando il limiter muto); oscuratore volti / HF pubblico (non risposto).

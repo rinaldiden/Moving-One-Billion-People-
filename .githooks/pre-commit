@@ -26,5 +26,19 @@ while IFS= read -r f; do
         echo "STOP segreti: $f contiene un valore di sdkconfig.defaults.local/.env (password o chiave)"; male=1
     fi
 done <<< "$FILE"
+# 4) percorsi vietati (sicurezza, rapporti della fonderia, censimenti con recapiti): elenco in .githooks/vietati.txt
+VIETATI="$(git rev-parse --show-toplevel)/.githooks/vietati.txt"
+if [ -f "$VIETATI" ]; then
+    while IFS= read -r f; do
+        if printf '%s\n' "$f" | grep -q -E -f <(grep -v -e '^#' -e '^$' "$VIETATI"); then
+            echo "STOP pubblico: $f è nell'elenco dei file che non vanno mai sul repo pubblico (.githooks/vietati.txt)"; male=1
+        fi
+    done <<< "$FILE"
+fi
+# 5) elenchi di recapiti: un file con più di 50 indirizzi email diversi non va su git (repo pubblico)
+while IFS= read -r f; do
+    n=$(git show ":$f" 2>/dev/null | LC_ALL=C grep -a -o -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' | sort -u | wc -l)
+    [ "$n" -gt 50 ] && { echo "STOP recapiti: $f contiene $n indirizzi email (dati personali, repo pubblico)"; male=1; }
+done <<< "$FILE"
 [ $male -eq 0 ] || echo "Commit fermato. Togli il segreto (Portachiavi/NVS), non usare --no-verify."
 exit $male
