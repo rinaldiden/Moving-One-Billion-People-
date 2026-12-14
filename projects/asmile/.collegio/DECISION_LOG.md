@@ -564,3 +564,11 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 «Le correzioni allo sterzo mi sembravano poche e quelle in curva inutili: stavo facendo la curva bene.»
 1. In curva, se Daniele sta facendo la curva bene (il corridoio curvo non porta contro nessun ostacolo entro lo spazio per sterzare/frenare), Asmile NON corregge lo sterzo. Corregge solo se l'ostacolo resta nel corridoio curvo e si avvicina (come D020 per il freno).
 2. Le correzioni utili devono partire davvero: il tremolio del manubrio (0,1-0,4 gradi) non deve fermarle (verso sbagliato solo oltre 1 grado).
+
+## D026 — Risposte ai dubbi dei giri 14:26 e 16:38 (Daniele 14/12 sera)
+**Data:** 2026-12-14 · **Stato:** DECISO DA DANIELE · Fonti: risposte 9700-9702 (session_20261214_142603), 9800-9803 (session_20261214_163805)
+- Principio (9700-9702): «Asmile non deve voler andare [da una parte]. Deve guardare il corridoio e da lì capire cosa fare: frenare o correggere lo sterzo. [...] Deve seguire il corridoio e azionare di conseguenza.» Nel caso 14:33:50: Daniele ha allargato la curva a sinistra spostandosi il più possibile a destra per avere margine, ed era corretto che Asmile sterzasse a sinistra per allontanarlo dal muro.
+- 9800 (vetrina 16:40:26): «stavo allargando la curva e ho fatto la curva, potevi rallentare» -> rallentare, non frenare.
+- 9801 (griglia 16:39:16): frenare giusto, «e anche muro: dovevi sterzare e rallentare».
+- 9802 (curva 16:39:30): «mi hai tenuto troppo lo sterzo durante la curva» -> in curva correzioni brevi, non tenute.
+- 9803 (curva 16:38:52, muro 1,8 m): giusto frenare, «hai frenato poco! devi frenare meglio» -> frenata più decisa quando il muro è vicino.
