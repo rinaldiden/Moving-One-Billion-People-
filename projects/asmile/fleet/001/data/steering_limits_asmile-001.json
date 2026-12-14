@@ -1,10 +1,10 @@
 {
   "unit": "asmile-001",
-  "epoca": "14/12 encoder 1:5 richiuso",
+  "epoca": "14/12 pomeriggio zero riscivolato",
   "encoder_bits": 14,
   "encoder_steps_per_rev": 16384,
   "deg_per_step": 0.02197,
-  "encoder_center_raw": 6491,
+  "encoder_center_raw": 7451,
   "encoder_pos_increases_to": "DX (destra)",
   "rapporto_motore_piantone": 11.25,
   "giri_elettrici_per_giro_piantone": 82.125,
@@ -17,30 +17,26 @@
   "centro_stimato": false,
   "rapporto_encoder_manubrio": 2.25,
   "sorgente_angolo": "amt22_1to5",
-  "encoder_dx_max_raw": 11116,
-  "delta_dx_steps": 4625,
-  "delta_dx_deg": 45.16,
-  "gradi_dx_max": 45.16,
-  "encoder_sx_max_raw": 1748,
-  "delta_sx_steps": -4743,
-  "delta_sx_deg": -46.31,
-  "gradi_sx_max": -46.31,
-  "_comment": "Sterzo asmile-001, AMT22 sulla 1:5 (x2,25). Zeri rifatti con Daniele 14/12 mattina dopo la plastichina dell'encoder richiusa: centro 6491 (6480/6467/6525), SX 1748, DX 11116. Backup: .pre_zeri_20261214",
-  "date": "2026-12-14T10:00:00",
+  "encoder_dx_max_raw": 12354,
+  "delta_dx_steps": 4903,
+  "delta_dx_deg": 47.88,
+  "gradi_dx_max": 47.88,
+  "encoder_sx_max_raw": 2786,
+  "delta_sx_steps": -4665,
+  "delta_sx_deg": -45.55,
+  "gradi_sx_max": -45.55,
+  "_comment": "Sterzo asmile-001, AMT22 sulla 1:5. Zeri 14/12 14:10 dopo lo scivolamento di ~10 gradi: centro 7451, SX 2786, DX 12354. Backup: .pre_zeri_pomeriggio_20261214",
+  "date": "2026-12-14T14:10:00",
   "encoder_file": "/tmp/encoder_steer",
   "stato": "COMPLETO: centro + dx max + sx max (Daniele 2026-12-14), sale verso DX",
   "centro_letture": [
-    6480,
-    6467,
-    6525
+    7451
   ],
   "dx_letture": [
-    11097,
-    11116
+    12354
   ],
   "sx_letture": [
-    1771,
-    1748
+    2786
   ],
   "center_repeatability_deg": 0.3
 }

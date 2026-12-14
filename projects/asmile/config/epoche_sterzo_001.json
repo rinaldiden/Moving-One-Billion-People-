@@ -117,7 +117,7 @@
   {
    "nome": "14/12 encoder 1:5 richiuso",
    "dal": "2026-12-14T10:00:00",
-   "al": null,
+   "al": "2026-12-14T14:10:00",
    "sorgente_angolo": "amt22_1to5",
    "rapporto_encoder_manubrio": 2.25,
    "rapporto_encoder_fonte": "Daniele 07-08/12: l'unico AMT22 si SPOSTA dal piantone all'uscita della riduzione 1:5 (albero della puleggia da 20 denti); cinghia 20:45 verso il piantone = 45/20 = 2,25 giri di encoder per giro di manubrio. Sul manubrio non resta nessun encoder. Corsa manubrio ~100 gradi (vecchi finecorsa 4304/8884) = ~225 gradi di encoder, sotto un giro: niente conteggio dei giri; zero dell'AMT22 (set-zero 0x00 0x70) nei ~135 gradi fuori corsa, cosi' la corsa non attraversa mai il salto 16383->0. Niente controllo del salto di dente (Daniele: 'il dente non lo facciamo saltare').",
@@ -141,6 +141,36 @@
    "da_segnare": [],
    "fonte": "Letture in sola lettura da /tmp/encoder_steer di #001 il 14/12 (Claude con Daniele alla bici, nessun motore).",
    "dal_nota": "14/12: encoder richiuso da Daniele; l'epoca del 10/12 vale fino a qui (giro comandato 11/12 compreso, con lo zero che slittava)."
+  },
+  {
+   "nome": "14/12 pomeriggio zero riscivolato",
+   "dal": "2026-12-14T14:10:00",
+   "al": null,
+   "sorgente_angolo": "amt22_1to5",
+   "rapporto_encoder_manubrio": 2.25,
+   "rapporto_encoder_fonte": "Daniele 07-08/12: l'unico AMT22 si SPOSTA dal piantone all'uscita della riduzione 1:5 (albero della puleggia da 20 denti); cinghia 20:45 verso il piantone = 45/20 = 2,25 giri di encoder per giro di manubrio. Sul manubrio non resta nessun encoder. Corsa manubrio ~100 gradi (vecchi finecorsa 4304/8884) = ~225 gradi di encoder, sotto un giro: niente conteggio dei giri; zero dell'AMT22 (set-zero 0x00 0x70) nei ~135 gradi fuori corsa, cosi' la corsa non attraversa mai il salto 16383->0. Niente controllo del salto di dente (Daniele: 'il dente non lo facciamo saltare').",
+   "centro": 7451,
+   "centro_nota": "Daniele 14/12 14:10: lo zero del mattino (6491) era scivolato di circa +10 gradi (dritto letto 7503/7449, poi 7451 su 20 letture). Daniele: «segna questo 0 come centrale». Encoder/puleggia ancora non ben fermi: verificare dopo il giro col controllo giroscopio+camere.",
+   "sale_verso": "DX",
+   "dx_max": 12354,
+   "dx_max_nota": "Daniele 14/12 14:08: tutto a DX tenuto, 12354 stabile su 15 letture (mattina 11116). Dal centro +4903 passi = 47,9 gradi.",
+   "sx_max": 2786,
+   "sx_max_nota": "Daniele 14/12 14:06: tutto a SX tenuto, 2786 stabile su 15 letture (mattina 1748). Dal centro -4665 passi = 45,6 gradi.",
+   "ripetibilita_centro_deg": null,
+   "margine_salto_min_gradi_encoder": 20.0,
+   "margine_salto_nota": "calib_bordo rifiuta se un finecorsa e' a meno di 20 gradi di ENCODER (910 passi) dal salto 16383->0 o se il centro non sta fra i finecorsa (corsa che attraversa il salto).",
+   "rapporto_motore_piantone": 11.25,
+   "rapporto_fonte": "Daniele 07/12: riduzione 1:5 + puleggia 20 denti -> 45 denti sul piantone = 5 x 2,25 = 11,25 (09/11 era 1:5 diretto, 07/12 12:45 = 18,75). Coppia al manubrio a pari corrente = 2,25 volte quella del 09/11: guadagni e tetti degli script approvati NON ritoccati, si decidono con Daniele alla prova.",
+   "giri_elettrici_per_giro_piantone": 82.125,
+   "giri_elettrici_nota": "STIMA = 36,5 giri elettrici per giro dell'uscita 1:5 (misura 11/11, quando il piantone era sull'uscita della 1:5) x 2,25 = 82,125 per giro di manubrio; teorico 7 x 11,25 = 78,75. Per giro di ENCODER = 36,5 come il 09/11 (passi_per_giro_elettrico ~449). DA RIMISURARE (tach del VESC contro encoder) prima di usare erpm/angolo elettrico.",
+   "dritto_vero_deg": null,
+   "dritto_vero_nota": "DA RIMISURARE dai primi giri dell'epoca (training/traiettoria/sterzo_curvatura_001.py); fino ad allora 0 = centro segnato da Daniele.",
+   "motore_nota": "Il motore e i suoi fili non cambiano e la cinghia (fra alberi paralleli) non inverte il verso: motore.corrente_positiva_porta_a resta SX come dichiarato; DA RICONFERMARE col micro-impulso (impulso_verso_001.py) prima di sterzo_fluido.",
+   "da_segnare": [
+    "ripetibilita_centro_deg: lo zero e' scivolato 2 volte il 14/12, controllare dai registri del giro"
+   ],
+   "fonte": "Letture in sola lettura da /tmp/encoder_steer di #001 il 14/12 (Claude con Daniele alla bici, nessun motore).",
+   "dal_nota": "14/12 pomeriggio: zero riscivolato di ~10 gradi fra le 10:30 e le 14:00 (tutti e tre i punti spostati di +1000..1240 passi)."
   }
  ]
 }
