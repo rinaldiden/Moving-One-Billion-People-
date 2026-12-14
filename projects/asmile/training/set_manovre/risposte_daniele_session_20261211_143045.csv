@@ -36,3 +36,14 @@ frenata,motivo_daniele,nota,quando
 9044,,"{""maestro"":""il maestro ha visto male (spiega nella nota)"",""nota"":""siamo andati dritti contro una transenna. frenata di emergenza! o frenata dolce se facevamo in tempo per fermarci"",""pagina"":""episodi""}",2026-12-14T08:20:24
 9061,,"{""maestro"":null,""nota"":""stavo curvando \n"",""pagina"":""episodi""}",2026-12-14T08:23:11
 9062,,"{""maestro"":null,""nota"":""c'era una macchina che occludeva la visuale "",""pagina"":""episodi""}",2026-12-14T08:23:31
+9501,frenare sempre,"{""nota"":"""",""pagina"":""dubbi_v1_2_3"",""domanda"":""1. Paletto a 4 m davanti.""}",2026-12-14T10:48:47
+9502,niente se e' ferma e di lato,"{""nota"":"""",""pagina"":""dubbi_v1_2_3"",""domanda"":""2. Macchina parcheggiata che il corridoio \""vede arrivare contro\"".""}",2026-12-14T10:49:06
+9503,frenare se il muro e' dentro lo spazio di frenata,"{""nota"":""freno se durante una curva ci sto andando contro, ovviamente\n"",""pagina"":""dubbi_v1_2_3"",""domanda"":""3. Muro davanti in curva (regola B3).""}",2026-12-14T10:49:39
+9504,voglio vederle prima,"{""nota"":"""",""pagina"":""dubbi_v1_2_3"",""domanda"":""4. Emergenze in più sui 7 giri di riferimento: 6 → 9.""}",2026-12-14T10:50:04
+9505,,"{""nota"":""è ferma, nn vedi che si muove durante i pfs delle cam. riesci a stimare se un oggetto è fermo o in movimento, e sai sé è a lato del corridoio o nel corridoio\n"",""pagina"":""dubbi_v1_2_3"",""domanda"":""5. Incrocio cieco / macchina che copre la visuale.""}",2026-12-14T10:51:40
+9506,approvo,"{""nota"":"""",""pagina"":""dubbi_v1_2_3"",""domanda"":""6. Regola del padrone di GPIO12.""}",2026-12-14T10:52:27
+9507,,"{""nota"":""non ha senso il passaggio, il limite (master) deve sempre essere attivo. l'abbiamo sistemato prima di creare un backup che serve comunque per sicurezza. ma il limiter deve sempre funzionare\n"",""pagina"":""dubbi_v1_2_3"",""domanda"":""7. Passaggi al backup sul giro.""}",2026-12-14T10:53:41
+9508,,"{""nota"":""non toccare nulla e lascia il limite come impostato, roba vecchia non comanda più."",""pagina"":""dubbi_v1_2_3"",""domanda"":""8. 27 test vecchi del regolatore della velocità.""}",2026-12-14T10:54:22
+9509,,"{""nota"":""non ci serve. arbitro ha log di chi comanda gaio e dopo un giro lo vediamo dai log e basta\n"",""pagina"":""dubbi_v1_2_3"",""domanda"":""9. Prova a banco del freno prima del giro""}",2026-12-14T10:54:56
+9510,accendila,"{""nota"":""corregge lo sterzo SOLO encopderr sterzo è ko o da risultati non congrui.\\\nemetti un avviso buzzer prima di farlo intervenire comunque, quando encoder è ko e il fallback passa a giroscopio+cam"",""pagina"":""dubbi_v1_2_3"",""domanda"":""10. Correzione dello zero sterzo in corsa.""}",2026-12-14T10:56:08
+9511,suoni diversi,"{""nota"":"""",""pagina"":""dubbi_v1_2_3"",""domanda"":""11. Buzzer.""}",2026-12-14T10:56:12
