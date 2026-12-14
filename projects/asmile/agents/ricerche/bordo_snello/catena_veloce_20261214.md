@@ -58,3 +58,22 @@ parallelo: l'età delle classi (p50 270, max 1 070 ms) si accorcia solo dandole 
 - Misure della catena intera sul Pi con le camere: NON VERIFICATO.
 
 File: script del banco sul Pi ``agents/ricerche/bordo_snello/banco_catena.py` (copiato sul Pi in /tmp/bordo_snello_banco_catena.py) (risultati `/tmp/bordo_snello_banco_catena.json` sul Pi).
+
+## 14/12 16:10 — A e C provati, poi FERMATI da Daniele («chiudi così com'è e deploy»): niente nella v1.2.5, tutto per la v1.2.6
+- **A (regole v1.2 e richiesta al limiter PRIMA del vecchio avoid)**: il limiter legge dal messaggio solo t_mono, comanda, livello,
+  v_obiettivo, a_voluta, precarica (+ 'd' solo per il suo registro: con A sarebbe vuoto). Rigioco del giro di oggi in modo COMANDA
+  (`prova_catena_A.py`, 8 484 decisioni): **richieste al limiter 8 400 = 8 400, 0 diverse; decisioni v1.2 (azione, regola, lato,
+  metri) 0 diverse; asmile_comando_freno 447 cambi = 447, asmile_comando_sterzo 522 = 522 identici**. Mac, inizio guida.passo ->
+  richiesta al limiter: p50 8,22 -> 0,01 ms, p99,9 28,9 -> 19,1, max 34,3 -> 24,0 (sul Pi ~ x7-9: circa -55..-75 ms).
+  Test dell'albero: velocita 18 OK, controllo_sterzo 15 OK, avoid 21 OK, traiettoria 11 OK; falliscono test_corridoio (2) e
+  test_sterzo (2) per i file di calibrazione sterzo cambiati oggi (steering_limits 14/12 15:37), non per guida.py.
+- **Togliere il vecchio avoid (D024, decisione di Daniele)**: scritto e rigiocato (registro senza le righe stretto/emergenza/frenata/
+  pronto/policy; restano asmile_v1, comandi freno/sterzo e 'campione' con ms, eta_classi_s, ritardo_s). Consumatori: rigioca_giro_1412
+  e estrai_giro_bordo leggono eta_classi_s dalle righe 'campione' (tenuta); video_asmile_vede.py legge 'oggetti' con 'zona' dalle righe
+  del vecchio avoid (perderebbe il riquadro). Confronto decisioni non finito: fermato prima.
+- **C (depth a 3 thread)**, Pi in sola lettura con un carico 50/100 Hz sul core 0: oggi (depth 2t c2-3 + seg 1t c1) depth p50 85,6 /
+  p99,9 110,0 / max 111,6, seg max 124,1; depth 3t c1-3 + seg c1 **peggio** (depth max 145,2, seg max 175,3); depth 3t + seg su core 0
+  depth p50 75,5 / max 106,3 ma seg max 151,5 e il core 0 è quello delle camere. **C non passa.**
+- Albero `pi/autonomous/proposte/asmile_v1_2_3/`: guida.py RIMESSO byte per byte com'era prima dei miei cambi (con precarica);
+  __main__.py mai toccato (buzzer dell'altro agente intatto). Piano v1.2.6: togliere avoid (D024) con il confronto completo, poi B, D,
+  una depth più leggera, E solo con l'esame del metro.
