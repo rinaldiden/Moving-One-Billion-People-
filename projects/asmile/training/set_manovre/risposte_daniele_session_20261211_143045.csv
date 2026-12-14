@@ -47,3 +47,8 @@ frenata,motivo_daniele,nota,quando
 9509,,"{""nota"":""non ci serve. arbitro ha log di chi comanda gaio e dopo un giro lo vediamo dai log e basta\n"",""pagina"":""dubbi_v1_2_3"",""domanda"":""9. Prova a banco del freno prima del giro""}",2026-12-14T10:54:56
 9510,accendila,"{""nota"":""corregge lo sterzo SOLO encopderr sterzo è ko o da risultati non congrui.\\\nemetti un avviso buzzer prima di farlo intervenire comunque, quando encoder è ko e il fallback passa a giroscopio+cam"",""pagina"":""dubbi_v1_2_3"",""domanda"":""10. Correzione dello zero sterzo in corsa.""}",2026-12-14T10:56:08
 9511,suoni diversi,"{""nota"":"""",""pagina"":""dubbi_v1_2_3"",""domanda"":""11. Buzzer.""}",2026-12-14T10:56:12
+9600,bastava rallentare / sterzare,"{""maestro"":null,""nota"":"""",""pagina"":""emergenze_v1_2_3""}",2026-12-14T11:10:53
+9601,,"{""maestro"":null,""nota"":""stavo andando dritto control una persona che caminava, devo frenare!"",""pagina"":""emergenze_v1_2_3""}",2026-12-14T11:11:25
+9602,,"{""maestro"":null,""nota"":""stavo dietro a una persona in movimento. lue cam devono capire distanza e velocità di chi mi precede e rallentarmi se necessario. se il corridoio esce dal bersaglio e non ha altri ostacoli posso accelerare con le mie gambe senza problemi \n"",""pagina"":""emergenze_v1_2_3""}",2026-12-14T11:12:26
+9603,emergenza giusta (va tenuta),"{""maestro"":null,""nota"":""ziocan! ero contro una macchina! dovevi frenare un bel po prima!\n"",""pagina"":""emergenze_v1_2_3""}",2026-12-14T11:13:01
+9604,bastava rallentare / sterzare,"{""maestro"":null,""nota"":"""",""pagina"":""emergenze_v1_2_3""}",2026-12-14T11:13:20
