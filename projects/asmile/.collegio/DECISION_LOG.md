@@ -541,3 +541,4 @@ Parole: «stai andando contro un muro! devi frenare!» (9000) · «non hai margi
 1. In curva un ostacolo/muro si giudica NEL TEMPO rispetto al corridoio CURVO: se mentre giro il muro esce dal corridoio (si allontana dopo qualche grado di curva) e' la curva -> niente frenata.
 2. Se il muro RESTA nel corridoio curvo e si AVVICINA (distanza che cala, tempo al contatto che scende) -> frenare, anche in curva; se non c'e' margine per sterzare -> frenare fino a fermi.
 3. Quando la frenata e' giusta deve essere VERA (non una richiesta che non morde): frenata tenuta fino a che il pericolo resta.
+4. Vale per OGNI cosa contro cui si puo' collidere, non solo il muro: muro, paletto, auto, persona, ringhiera, fioriera, qualunque altro segmento/ostacolo (Daniele 14/12: «muro o altro ostacolo! altro segmento contro cui possiamo collidere!»).
