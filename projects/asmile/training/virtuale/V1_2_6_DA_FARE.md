@@ -1,0 +1,11 @@
+# Asmile v1.2.6 — da fare (Daniele 14/12 sera: «marca giù, più le altre correzioni che facciamo per domani»)
+
+La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbligatorie (durata, integrazione, rigioco per regola e tratto, sicurezza):
+
+1. **Catena veloce (D023, D024):** togliere il vecchio avoid dal ciclo di Asmile (~58 ms); stereo del fotogramma dopo in parallelo alle regole (8-9 decisioni/s); stereo a 3 thread se non disturba i servizi del freno; regole più veloci (numpy); stereo solo nella fascia del corridoio solo dopo l'esame del metro. Obiettivo: azionamento MAX 0,2 s dopo il fotogramma (misurato nel registro di ogni richiesta). Rapporto: agents/ricerche/bordo_snello/catena_veloce_20261214.md.
+2. **Servizi del freno con i nomi nuovi (D019):** brake elector (oggi "arbitro"), avoid collision + avoid collision backup, speedlimiter separato (20 km/h, velocità encoder + riserva); con due richieste vince la frenata più forte.
+3. **Stop a terra (D021):** maestro autonomo sugli stop (etichette corrette: scritta STOP, zebrature, cartello, mappa, comportamento di Daniele) + testa separata stop riallenata in automatico quando cresce il set, entra solo senza falsi stop davanti. Rapporto: agents/ricerche/bordo_snello/stop_maestro_autonomo_20261214.md (in corso).
+4. **Dalle risposte di Daniele ancora aperte (pagina ultimi5 del giro 14/12):** le 4 sterzate col passaggio libero a destra (14:33:50, 14:34:16, 14:34:41, 14:34:50); il 9000 (spazio di frenata con più margine in curva?); 9005/9006 con lo zero 7680.
+5. **Dopo il primo giro con la v1.2.5:** leggere registro del carico, ritardo per richiesta (max), passaggi alla riserva del freno in marcia (= 0), pre-carica (quante volte, quanto guadagna), on-check e promozione a buona, buzzer (si sente?), memoria del backup sul Pi, zero sterzo in marcia (7680?).
+6. **Controllo di partenza nella schermata di firma:** mostrare anche i BLOCK aperti (fonderia D2).
+7. **Fonderia aperti:** cambio password dei Pi (D8) diversa per unità e solo chiave, riallineare il repo del Pi.
