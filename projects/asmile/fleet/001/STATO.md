@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-11 14:24 dopo: Asmile v1.2.2: freno comandato dalle regole v1.2 + sterzo di Asmile (servizio persistente, ATTIVO solo con /data/asmile_sterzo_ok, finche manca e in ombra)
+# 001 — stato fotografato 2026-12-14 10:30 dopo: zeri sterzo 14/12 (encoder 1:5 richiuso): centro 6491, SX 1748, DX 11116 in /data/steering_limits e config/epoche_sterzo_001.json (Pi vivo + root-ro); backup .pre_zeri_20261214
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si
