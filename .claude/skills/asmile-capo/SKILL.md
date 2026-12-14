@@ -102,6 +102,10 @@ Prima di preparare il pacchetto da firmare, per ogni cosa che tocca freno, sterz
 8. A fine deploy **elenco nel terminale** di cosa è stato aggiornato davvero (parte per parte, prima -> dopo, attivo/ombra).
 9. Dopo il primo giro: leggere nei registri chi ha comandato il freno (passaggi alla riserva in marcia = 0), sterzo attivo,
    crash/riavvii, file aperti.
+10. **PROVA DELLA CATENA INTERA (lezione 14/12, la seconda volta che il modello installato non frenava):** prima della firma, sul Mac,
+   Asmile vero che scrive -> esecutori -> servo finto, con riavvio di Asmile, file vecchi, passaggi alla riserva, ON/OFF: ogni
+   frenata chiesta muove il servo entro un ciclo. Sul Pi al primo ON, da fermo, una richiesta di prova deve muovere davvero il
+   servo (pre-carica, senza frenare), altrimenti niente promozione e ritorno alla versione prima. Lo stesso per lo sterzo.
 Se Daniele chiede di saltare una prova: dirgli in una riga cosa resta non provato, scriverlo nella FIRMA, farla subito dopo.
 
 ## Regole del capo
