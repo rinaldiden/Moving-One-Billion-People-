@@ -533,3 +533,4 @@ Fonti: training/set_manovre/risposte_daniele_session_20261211_143045.jsonl (epis
 2. I due servizi che eseguono le frenate chieste da Asmile si chiamano **avoid collision** (primario) e **avoid collision backup** (riserva).
 3. Il limite di velocita' a 20 km/h esce dal limiter e diventa un servizio piccolo a parte, **speedlimiter**: frena solo sopra la soglia, con la velocita' dall'encoder ruota e, di riserva, dalle fonti del limiter di oggi (GPS/BLE/IMU).
 4. Asmile resta il filo conduttore: i 7 comparti decidono, le regole deterministiche finali chiedono; i servizi eseguono con i loro limiti; il master switch sta sopra tutti.
+5. Se avoid collision e speedlimiter chiedono insieme, il brake elector esegue la frenata PIU' FORTE dei due (Daniele 14/12 sera: «ok, poi vediamo se funziona bene o lo miglioriamo»).
