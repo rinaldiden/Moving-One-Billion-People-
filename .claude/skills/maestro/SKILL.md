@@ -59,6 +59,9 @@ larghezza del varco. Casi dubbi della traiettoria con stage `traiettoria`, nello
   (`projects/asmile/agents/palla.py bilancio`).
 
 ## 6. Dopo un giro comandato (Daniele 11-14/12)
+- **A Daniele solo i DUBBI (14/12: «non 70 cose!»)**: il maestro decide da solo tutto quello che le regole del DECISION_LOG e la
+  verità (ruota, giroscopio, immagini) coprono; a Daniele una pagina con al massimo ~5 dubbi veri, ognuno col video e una domanda a scelta.
+  L'elenco completo resta nel rapporto.
 - Pagina episodi con video, corridoio giallo (Asmile) e verde (vero), colonne Asmile / maestro / Daniele / "versione nuova farebbe",
   risposte che si salvano da sole (vedi skill asmile-capo §6). Se Daniele dice "tralascia la segmentazione": niente SAM 3, solo
   registri, sensori e stereo.
