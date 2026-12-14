@@ -508,3 +508,21 @@ Telegram sotto 10 V) resta fuori.
 8. **Costi Claude:** abbonamento.
 
 **Aperti:** IMU morta = 25° (Daniele lo valuta sui giri veri, decelerazione stimata dai fotogrammi); "solo ombra fino alla chiusura" (Daniele sta sistemando il limiter muto); oscuratore volti / HF pubblico (non risposto).
+
+## D018 — Decisioni di Daniele del 14/12 per Asmile v1.2.3 (dai video del giro 11/12, pagine episodi/dubbi/emergenze e chat)
+**Data:** 2026-12-14 · **Autore:** Daniele (pagine risposte + chat), trascritto dal doppio (Claude) · **Stato:** DECISO DA DANIELE
+Fonti: training/set_manovre/risposte_daniele_session_20261211_143045.jsonl (episodi 9000-9062, dubbi 9501-9511, emergenze 9600-9604), training/virtuale/regole_da_daniele_giro_1112.md, agents/lezioni/daniele.md.
+
+1. **Sterzo:** non deve mai tirare contro un muro; nelle vie strette stare al centro fra i muri, se non c'e' margine niente sterzo e rallentare.
+2. **Ostacolo nel corridoio davanti:** frenata dolce vera e tenuta, emergenza se lo spazio d'arresto non basta; muro che resta di lato (parallelo) = niente frenata.
+3. **Paletto davanti:** frenare sempre. **Macchina ferma di lato / fuori dal percorso:** niente. **Muro davanti in curva dentro lo spazio di frenata:** frenare.
+4. **Segui chi ti precede:** distanza e velocita' di chi sta davanti, rallentare se serve; quando esce dal corridoio e non c'e' altro, nessuna frenata residua.
+5. **Macchina contro:** frenare molto prima (episodio 9603). Emergenze dove bastava rallentare/sterzare (9600, 9604): tolte.
+6. **Velocita' di riserva:** Asmile usa la stessa scelta delle fonti del limiter; con fonte di riserva vale il tetto normale del freno (niente 15 gradi).
+7. **Freno:** il limiter (master) deve sempre funzionare; un secondo servizio di riserva subentra solo se il limiter manca 3 battiti di fila, riprendendo dallo stato del limiter, senza mai due comandi al servo; il limiter riprende dopo circa 1 s stabile.
+8. **Controllo dello sterzo da giroscopio e camere:** solo di riserva; corregge lo zero in corsa solo se l'encoder sterzo e' KO o incoerente, con avviso buzzer prima. Suoni diversi per ogni avviso.
+9. **Zeri sterzo 14/12:** mattina centro 6491 (SX 1748, DX 11116); pomeriggio, dopo uno scivolamento di ~10 gradi, centro 7451 (SX 2786, DX 12354): «segna questo 0 come centrale».
+10. **Firma:** la schermata FIRMA mostra cosa migliora rispetto alla versione precedente; a fine deploy elenco nel terminale di cosa e' stato aggiornato.
+11. **Prossimo giro:** azionamenti nuovi ATTIVI (niente sola registrazione); niente prova a banco: si guardano i registri dopo il giro.
+12. **Test vecchi del regolatore 24/11:** non si toccano.
+13. **Stop a terra:** la copia della segmentazione allenata sugli stop dell'11/12 NON entra (peggiora la linea di stop sul banco fisso); prima correggere il maestro.
