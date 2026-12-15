@@ -1,9 +1,13 @@
 ≠ ./config/setup_new_raspi.sh
 ≠ ./pi/autonomous/asmile/__main__.py
 ≠ ./pi/autonomous/asmile/camere.py
+≠ ./pi/autonomous/asmile/depth.py
 ≠ ./pi/autonomous/asmile/guida.py
+≠ ./pi/autonomous/asmile/ritmo.py
+≠ ./pi/autonomous/asmile/sterzo.py
 solo-Pi ./pi/autonomous/asmile/suoni.py
 solo-Pi ./pi/autonomous/asmile/velocita.py
+≠ ./pi/autonomous/avoid_collision/registro.py
 ≠ ./pi/autonomous/avoid_collision/servizio.py
 ≠ ./pi/autonomous/object_depth.py
 ≠ ./pi/autonomous/policy/mondo.py
@@ -26,6 +30,7 @@ solo-Pi ./pi/braking/speed_limiter.py
 ≠ ./pi/steering/sterzo_campo_001.py
 ≠ ./pi/steering/sterzo_fluido_001.py
 ≠ ./pi/steering/sterzo_fluido_001_1a5.py
+≠ ./pi/steering/sterzo_loop_001.py
 ≠ ./pi/steering/sterzo_rpm_001.py
 ≠ ./pi/steering/sterzo_vel_001.py
 ≠ ./pi/steering/sterzo_vel_daniele_001.py
@@ -33,8 +38,10 @@ solo-Pi ./pi/braking/speed_limiter.py
 ≠ ./pi/steering/tach_encoder_map.py
 ≠ ./pi/steering/tieni_handbrake_001.py
 ≠ ./pi/steering/usb_encoder_bridge.py
+solo-Pi ./pi/steering/vesc_finto_sterzo.py
 ≠ ./pi/steering/vesc_return_centro_001.py
 ≠ ./training/shadow_analyzer.py
 ≠ ./training/virtuale/asmile_nuovo.py
 ≠ ./training/virtuale/asmile_v1_ombra.py
 ≠ ./training/virtuale/regole_asmile.py
+≠ ./training/virtuale/tracce_asmile.py

@@ -1,0 +1,31 @@
+# D030 (Daniele 15/12): l'UNICO processo che scrive su SD le righe dei processi di guida (Asmile, video, sensor_hub, limiter, arbitro, sterzo).
+# PROPOSTA v1.2.7, da installare dal deploy firmato. Deve partire PRIMA dei processi di guida (che pero' non lo aspettano: se manca, le righe
+# restano nell'anello in RAM per minuti; oltre, si scartano e si contano). L'on-check D030 controlla che sia vivo.
+[Unit]
+Description=Asmile scrittore SD (D030): anelli in RAM -> SD, core 0, I/O idle, nice 19
+After=local-fs.target data.mount
+Before=sensor_hub.service master_switch.service asmile-brake-elector.service
+
+[Service]
+Type=simple
+User=root
+Environment=PYTHONPATH=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile/pi/autonomous
+ExecStartPre=/bin/mkdir -p /dev/shm/asmile_scrittura /run/asmile
+ExecStartPre=/bin/chmod 1777 /dev/shm/asmile_scrittura
+ExecStart=/usr/bin/python3 -m scrittura.scrittore_sd
+# core 0: lo stesso dove vanno il flusher del kernel e l'interrupt della SD (vedi d030_core_e_disco.sh). I processi di guida NON su core 0.
+CPUAffinity=0
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+# memoria sua: se la SD e' lenta, lo scrittore tiene in RAM solo cio' che legge un giro alla volta (4 MB per anello); niente mlock
+MemoryHigh=256M
+Restart=always
+RestartSec=0.5
+StartLimitIntervalSec=0
+# allo stop: svuota gli anelli (tetto 10 s) e chiude con fsync
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

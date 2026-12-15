@@ -6,11 +6,15 @@ After=master_switch.service asmile-brake-elector.service
 [Service]
 Type=simple
 User=root
-Environment=ASMILE_VERSIONE_ATTESA=asmile-v1.2.6
-Environment=ASMILE_ROLLBACK_SH=/data/asmile/deploy_v126/remoto.sh
+Environment=ASMILE_VERSIONE_ATTESA=asmile-v1.2.7
+Environment=ASMILE_ROLLBACK_SH=/data/asmile/deploy_v127/remoto.sh
 Environment=PYTHONPATH=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile/pi/autonomous
 ExecStart=/usr/bin/python3 -m freno_arbitro.on_check
-Nice=10
+# D030 decisione del capo (1): servizio NON di guida = core 0, nice 19, disco idle. NON SCHED_IDLE (scelta 15/12): al primo ON manda
+# la richiesta di PROVA al freno ogni 0,1 s; senza CPU la richiesta invecchia, il servo non si muove e la versione buona verrebbe scartata.
+CPUAffinity=0
+Nice=19
+IOSchedulingClass=idle
 Restart=on-failure
 RestartSec=10
 

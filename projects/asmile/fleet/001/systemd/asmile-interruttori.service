@@ -1,0 +1,28 @@
+# D030 decisione del capo (2) (15/12), installato da scrittura/installa_d030.sh (deploy v1.2.7). SPECCHIO dei file-interruttore:
+# legge /data/{asmile_comanda_ok,limite_velocita_ombra,limiter_ombra,asmile_sterzo_ok} ogni 0,2 s e scrive /run/asmile_interruttori/stato.json
+# (tmpfs) con un battito. Limiter, backup e sterzo leggono SOLO quello; specchio assente o vecchio (> 2 s) = stato sicuro (vedi interruttori.py).
+# Mai scritture in /data. Core 0 come lo scrittore, ma NON SCHED_IDLE: se restasse senza CPU il battito invecchierebbe e il freno di
+# Asmile passerebbe allo stato sicuro (richieste non eseguite). Usa ~0 CPU (5 stat ogni 0,2 s).
+[Unit]
+Description=Asmile specchio degli interruttori (D030): /data -> /run/asmile_interruttori, core 0
+After=local-fs.target data.mount
+Before=sensor_hub.service master_switch.service asmile-brake-elector.service asmile-avoid-collision-backup.service
+
+[Service]
+Type=notify
+User=root
+Environment=PYTHONPATH=/home/asmile/wip/Moving-One-Billion-People-/projects/asmile/pi/autonomous
+ExecStart=/usr/bin/python3 -m scrittura.interruttori
+# fermato o caduto: lo specchio sparisce subito = stato sicuro per chi legge (non aspetta i 5 s)
+ExecStopPost=-/bin/rm -rf /run/asmile_interruttori
+CPUAffinity=0
+Nice=-5
+# audit A3: appeso (non morto) = riavvio entro 3 s; il battito invecchia comunque dopo 2 s
+WatchdogSec=3
+Restart=always
+RestartSec=0.2
+StartLimitIntervalSec=0
+MemoryHigh=64M
+
+[Install]
+WantedBy=multi-user.target
