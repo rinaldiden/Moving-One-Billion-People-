@@ -598,3 +598,11 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 3. **Niente limite fisso di 2 s**: le correzioni dai muri restano rapide, ma in una curva ampia lo sterzo deve poter accompagnare tutta la curva.
 4. **In OMBRA** (registra senza comandare): come Asmile comanderebbe lo sterzo con movimenti ampi fino a 40 gradi e tempo illimitato in curva; le velocità di azionamento (gradi/s, A) si ricavano dai log veri delle corse.
 5. Resta D027: arrivare a quello che chiede Asmile, rilasciare appena arrivato.
+
+## D030 — La scrittura su SD non deve interferire con Asmile, neanche per 1 ms (Daniele 15/12)
+**Data:** 2026-12-15 · **Stato:** DECISO DA DANIELE · Causa: pausa ogni ~31 s del giro 14/12 18:13 (fsync nel ciclo di sensor_hub e di Asmile + scarico del video del kernel)
+«La scrittura non deve interferire con Asmile neanche per 1 ms. Fixa e testa che tutto funzioni, poi modifichiamo sul Pi. La v1.2.7 dovrà girare con questo fixato; poi repo e HF in pari con la v1.2.7.»
+1. Nel processo di Asmile (e nei cicli di sensor_hub, avoid collision, brake elector, sterzo) NESSUNA operazione su SD: né write, né flush, né fsync, né open/rename di file su /data. Solo memoria (/dev/shm, code non bloccanti); a scrivere su SD è un processo separato, a priorità di I/O più bassa.
+2. Se il processo che scrive resta indietro, Asmile NON aspetta: scarta e conta (mai bloccarsi).
+3. Prova obbligatoria prima di ogni firma: tempi di ogni ciclo di Asmile e dei sensori CON carico di scrittura pesante e SENZA, sullo stesso video; la differenza deve essere sotto 1 ms (p50, p99, max); fotogrammi persi zero. La stessa prova sul Pi al primo ON (on-check) e nei registri di ogni giro (indicatore "ritardi da SD").
+4. Vale per ogni versione futura.

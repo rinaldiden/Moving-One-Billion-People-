@@ -31,3 +31,4 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - [ ] v1.2.7: scritture su SD in thread a parte (sensor_hub e Asmile), riammissione ~0,2 s, kernel con scritture piccole e continue.
 - [ ] v1.2.7: tempi fotogramma -> comando accorciati (obiettivo D023 0,2 s), misurati prima/dopo per tratto.
 - [ ] v1.2.7: stacco del motore dello sterzo morbido (niente "clac"), movimento fluido (Daniele 15/12).
+- [ ] **D030 (Daniele 15/12, OBBLIGATORIO per la v1.2.7): zero I/O su SD nei processi di guida**; scrittore separato a bassa priorità; prova con/senza carico di scrittura: differenza < 1 ms per ciclo, zero fotogrammi persi; poi sul Pi; poi repo e HF in pari con la v1.2.7.
