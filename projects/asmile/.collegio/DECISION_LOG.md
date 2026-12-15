@@ -590,3 +590,11 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 5. **Sterzo**: non tenere curvato a lungo (18:18:00 «troppo tempo a sx»), non correggere quando la strada va dritta e si è già dritti (18:19:57); tenere meglio la distanza dai muri (9903). Bene: rallentare e centrare tra i paletti (18:25:51), solo un po' prima.
 6. **Persona al centro lontana (8-12 m)**: rallentare e passarle piano a lato (9901).
 7. **Gruppo fermo davanti, fermati in tempo**: lasciare così (9902). Manubrio girato davanti al muro a 18:14:44 lo girava Daniele (9900).
+
+## D029 — Sterzo v1.2.7: tetto 35 A con rilascio immediato, 8 gradi, niente limite di 2 s; ombra larga fino a 40 gradi (Daniele 15/12)
+**Data:** 2026-12-15 · **Stato:** DECISO DA DANIELE · Base: tabella corse giro 14/12 18:13 (training/virtuale/sterzo_corse_giro_1412c.csv)
+1. **Tetto di corrente delle correzioni 35 A** (fasi). Se si arriva a 35 A si MOLLA SUBITO il comando; se serve ancora si riprende dopo 0,2 s.
+2. **Ampiezza massima attiva 8 gradi** di manubrio nella v1.2.7 (oggi 6), a patto di non sbagliare mai la direzione.
+3. **Niente limite fisso di 2 s**: le correzioni dai muri restano rapide, ma in una curva ampia lo sterzo deve poter accompagnare tutta la curva.
+4. **In OMBRA** (registra senza comandare): come Asmile comanderebbe lo sterzo con movimenti ampi fino a 40 gradi e tempo illimitato in curva; le velocità di azionamento (gradi/s, A) si ricavano dai log veri delle corse.
+5. Resta D027: arrivare a quello che chiede Asmile, rilasciare appena arrivato.

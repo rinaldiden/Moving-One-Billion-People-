@@ -15,3 +15,10 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - Bip di prova di Asmile nel deploy (il comando di prova fallisce: `ASMILE_BUZZER_PIN=4` passato come comando).
 - Divisione dello speedlimiter in servizio a parte (D019), rinomina dei pacchetti Python interni se utile.
 - Scaricatore dei logger: riconoscere da solo le sessioni con bici ferma (IMU immobile) e cancellarle da Mac e scheda (Daniele 14/12: «dovresti accorgerti»).
+
+### Sterzo v1.2.7 (D027 + D029, Daniele 15/12)
+- [ ] Tetto 35 A di fase: a 35 A rilascio immediato, ripresa dopo 0,2 s se il bisogno resta.
+- [ ] Ampiezza attiva max 8 gradi (era 6), controllo che il verso sia sempre giusto prima di attivare (i 5 "scatti" da ~1 grado all'avvio non contano come verso sbagliato).
+- [ ] Togliere TIMEOUT_CORSA_S = 2 s fisso: correzione rapida per i muri; in curva ampia la corsa dura quanto la curva.
+- [ ] Controllo di posizione al target (arriva, molla), modello dell'attuatore dalle 59 corse (gradi/s per A, tempo morto).
+- [ ] OMBRA larga: fino a 40 gradi, tempo illimitato in curva, registrata accanto al comando vero e confrontata con lo sterzo di Daniele.
