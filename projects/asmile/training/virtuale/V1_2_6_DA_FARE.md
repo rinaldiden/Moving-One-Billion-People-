@@ -22,3 +22,11 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - [ ] Togliere TIMEOUT_CORSA_S = 2 s fisso: correzione rapida per i muri; in curva ampia la corsa dura quanto la curva.
 - [ ] Controllo di posizione al target (arriva, molla), modello dell'attuatore dalle 59 corse (gradi/s per A, tempo morto).
 - [ ] OMBRA larga: fino a 40 gradi, tempo illimitato in curva, registrata accanto al comando vero e confrontata con lo sterzo di Daniele.
+
+### Pausa dei sensori ogni ~31 s (causa verificata 15/12 sui registri del giro 14/12 18:13)
+- Causa: sensor_hub fa flush+fsync ogni 50 righe DENTRO il ciclo a 50 Hz; ogni ~31,2 s il kernel scarica sulla SD i ~30 s di video tenuti in RAM e il fsync aspetta (0,1-0,6 s). I buchi cadono sempre subito dopo la riga del fsync (17 su 17).
+- Asmile va in ombra dopo 0,25 s di hub fermo e torna a comandare solo dopo 1,0 s di dati freschi -> muto ~1,2 s (caso della signora 18:21:50).
+- Nella seconda metà del giro Asmile è muto 0,5-0,8 s ogni ~31 s anche senza buco dell'hub: anche il suo ciclo si blocca sulla SD (da trovare).
+- [ ] v1.2.7: scritture su SD in thread a parte (sensor_hub e Asmile), riammissione ~0,2 s, kernel con scritture piccole e continue.
+- [ ] v1.2.7: tempi fotogramma -> comando accorciati (obiettivo D023 0,2 s), misurati prima/dopo per tratto.
+- [ ] v1.2.7: stacco del motore dello sterzo morbido (niente "clac"), movimento fluido (Daniele 15/12).
