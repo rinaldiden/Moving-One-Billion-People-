@@ -559,3 +559,11 @@ passi, stessa ricetta s4m + fotogrammi del giro a quota fissa; split per tratto 
 Verdetto: NON candidata (linea di stop del fisso peggiora sempre). Vede più stop del giro (3 -> 6 su 10 fuori allenamento) ma impara
 "vernice bianca = stop" (cordoli, tombini, frecce). 14:44:58 non è uno stop (zona zebrata). Prossimo: correggere le regole di
 pittura del maestro (scritta STOP, zebrature) e rietichettare tutto, con negativi. Rapporto: `stop_mirato_20261214.md`.
+
+## 15/12 campo visivo 180-210°: carico sul Pi (agents/ricerche/campo_visivo/carico_pi.md)
+- Mac 1 thread, rapporto Pi/Mac seg 4,25 (stesso giro): ddrnet23slim_r4 int8 512x288 1,00 / 384x224 0,59 / 320x200 0,43 /
+  256x160 0,34 / 1024x288 1,96 / 1536x288 2,87. Batch 2 int8 QDQ PEGGIO della serie (3,7x a 512, 3,0x a 256): mai batch.
+- MJPEG 640x400 grigio 0,17 ms Mac, 1280x800 0,57; remap 640x400 0,48; panorama 3 camere 0,59; movimento 320x200 0,22; MOG2 1,06.
+- Esito: obiettivi larghi = -3x pixel e -3x precisione depth (no); panorama a risoluzione piena +90..+175 ms (no); laterali USB
+  mono con solo movimento ~2-4% di un core (si', per tenere d'occhio); seg ai lati solo con Hailo-8L, che libera il core 1
+  (depth 3 thread misurata 53,7 vs 69,3). Depth su Hailo no: 7 GridSample. Pi spento: PCIe NON VERIFICATO.

@@ -1,0 +1,68 @@
+{
+ "seg_1t_rif": {
+  "p50": 22.11,
+  "p99": 22.67,
+  "max": 22.77
+ },
+ "depth_2t_rif": {
+  "p50": 7.95,
+  "p99": 8.14,
+  "max": 8.2
+ },
+ "seg_1t_x2_serie": {
+  "p50": 44.56,
+  "p99": 45.31,
+  "max": 45.41
+ },
+ "seg_1t_batch2": "ERRORE Fail: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Resize node. Name:'/net/Resize' Status Message: upsamplebase.h:565 ScalesValidation 'Linear' mode only supports:\n  * 2-D inp",
+ "seg_hw": "ERRORE Fail: [ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running QLinearAdd node. Name:'/net/Add_1' Status Message: /Users/cloudtest/vss/_work/1/s/onnxruntime/core/providers/cpu/math/elemen",
+ "kB_mjpeg_640x400": 20.3,
+ "kB_mjpeg_1280x800": 49.7,
+ "mjpeg_dec_640x400_gray": {
+  "p50": 0.17,
+  "p99": 0.19,
+  "max": 0.23
+ },
+ "mjpeg_dec_640x400_colore->gray": {
+  "p50": 0.17,
+  "p99": 0.18,
+  "max": 0.19
+ },
+ "mjpeg_dec_1280x800_gray": {
+  "p50": 0.57,
+  "p99": 0.67,
+  "max": 0.71
+ },
+ "mjpeg_dec_1280x800_ridotto2_gray": {
+  "p50": 0.48,
+  "p99": 0.52,
+  "max": 0.53
+ },
+ "yuv420_1280x800_prendi_Y+resize640": {
+  "p50": 0.01,
+  "p99": 0.01,
+  "max": 0.02
+ },
+ "remap_640x400": {
+  "p50": 0.48,
+  "p99": 0.5,
+  "max": 0.5
+ },
+ "panorama_3cam_remap_1024x288": {
+  "p50": 0.59,
+  "p99": 0.61,
+  "max": 0.62
+ },
+ "moto_320x200": {
+  "p50": 0.22,
+  "p99": 0.24,
+  "max": 0.25
+ },
+ "mog2_320x200": {
+  "p50": 1.06,
+  "p99": 1.36,
+  "max": 1.39
+ },
+ "rapporto_Pi_Mac_seg": 4.25,
+ "rapporto_Pi_Mac_depth": 8.72
+}
