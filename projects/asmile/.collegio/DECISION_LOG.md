@@ -607,3 +607,12 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 3. Prova obbligatoria prima di ogni firma: tempi di ogni ciclo di Asmile e dei sensori CON carico di scrittura pesante e SENZA, sullo stesso video; la differenza deve essere sotto 1 ms (p50, p99, max); fotogrammi persi zero. La stessa prova sul Pi al primo ON (on-check) e nei registri di ogni giro (indicatore "ritardi da SD").
 4. Vale per ogni versione futura.
 **D030 precisazione (Daniele 15/12):** «non deve essere meno di 1 ms: devono essere cose separate che non rallentano Asmile in nessun modo». Quindi il criterio NON è "< 1 ms": la scrittura deve essere un processo SEPARATO (su un core diverso da Asmile, con memoria propria) e i tempi di Asmile con carico di scrittura devono essere indistinguibili da quelli senza carico (differenza dentro il rumore di misura di due corse uguali senza carico). Il buffer in RAM verso lo scrittore va dimensionato per minuti di registro, così nessuna riga si perde; Asmile comunque non aspetta mai.
+
+## D031 — Risposte ai dubbi 9950-9954 sulla v1.2.7 + «smetti di chiedere e fai» (Daniele 15/12)
+**Data:** 2026-12-15 · **Stato:** DECISO DA DANIELE
+1. 9950 (11/12 14:46:27, curva con muri e auto accanto): NON frenare se c'è spazio per passare; se serve, lo sterzo tiene il corridoio corretto e la distanza dai muri.
+2. 9951 (persone che entrano da destra a 1,3-1,8 m): emergenza giusta.
+3. 9952 (bici a 1,8 m "che entra"): la bici era FERMA, non entrava: E4 deve usare il moto proprio VERO dell'oggetto (nel mondo, togliendo il moto e la sterzata della bici), non quello apparente.
+4. 9953 (bici a 1,8 m davanti all'arrivo a casa, Daniele frena piano): decide il maestro → frenata proporzionale (decel come Daniele), non emergenza, se il tempo al contatto lo permette.
+5. 9954: giudicare nel tempo il muro in curva va bene (conferma D020).
+6. **«Smetti di chiedere e fai»:** sulle scelte tecniche e sui dubbi che il maestro sa risolvere coi dati, il capo decide e procede; a Daniele si porta solo ciò che tocca linee rosse o regole sue esplicite. Decisioni del capo in questa riga: pre-carica del freno (a) contatto imparato dai giri e (b) pre-carica con ostacolo nel corridoio dentro lo spazio di frenata: SÌ nella v1.2.7; (c) salita veloce del servo in emergenza: NO (regola della rampa di Daniele, 9902 «lascia così»). Sterzo v1.2.7: le due aggiunte (non riportare indietro il manubrio oltre il target dal lato chiesto; corse arrivate fuori dal limite di 3 per episodio): SÌ.
