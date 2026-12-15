@@ -33,7 +33,12 @@
   - **Ma il criterio pieno "indistinguibili" sul Mac NON è raggiunto**, per due motivi:
     1. il confronto delle distribuzioni intere (test KS) vede una differenza piccola. Va nel verso opposto: con il carico Asmile è un po' **più veloce** (p50 16,3-16,8 contro 16,5-17,5). Penso al clock della CPU del Mac più alto sotto carico, ma non è dimostrato;
     2. nella corsa **carico4** tutti e tre i processi si sono fermati insieme per 0,6-0,7 s, due volte. Si è fermato anche il sensor_hub, che sul disco non fa niente (audit = 0). In quel momento sul Mac girava una compilazione Rust di un altro lavoro (~400 % di CPU) e c'erano 4,4 GB di swap. Sul Mac `mlockall` non esiste. È un fermo di tutto il sistema operativo, non una scrittura dei processi di guida. **Sul Mac non lo posso escludere né dimostrare**: è la ragione per cui sul Pi servono mlockall, i core separati e la prova sul Pi.
-- **Cosa serve da te.** Al primo ON della v1.2.7: `sudo bash prove/prova_d030_pi.sh`, a bici ferma, ~11 min. È la stessa prova sul Pi vero, con dd sulla SD. L'on-check controlla D030 da solo a ogni ON. Poi le decisioni sui core (sezione 2.4).
+- **Pomeriggio 15/12: applicate le decisioni del capo (sezione 6).**
+  - Core: guida su 1-3, scrittore e servizi non di guida sul core 0. Il deploy lo installa con `scrittura/installa_d030.sh`.
+  - Interruttori: un processo separato copia in /run i 4 file-interruttore di /data. Limiter, backup e sterzo leggono solo la copia, mai più la SD.
+  - Audit asmile-sicurezza: nessun BLOCK; i 3 avvisi e 2 note sono corretti.
+  - Corsa rifatta sul Mac (2 senza, 2 con carico): niente è peggiorato, 0 righe perse, specchio mai vecchio anche sotto carico.
+- **Cosa serve da te.** Al primo ON della v1.2.7: `sudo bash prove/prova_d030_pi.sh`, a bici ferma, ~11 min. È la stessa prova sul Pi vero, con dd sulla SD. L'on-check controlla D030 da solo a ogni ON, ora anche i core e lo specchio degli interruttori.
 
 ## 1. Inventario: ogni operazione su file dentro i processi di guida (v1.2.6 → v1.2.7 D030)
 
@@ -141,11 +146,8 @@ Lo scriveva **Asmile stesso**: picamera2 `LibavH264Encoder` + `FileOutput` giran
 ### 2.3 Funzioni: elenco prima, controllo dopo
 Ogni file che si scriveva prima si scrive ancora, con lo stesso nome e le stesse righe. Contato sul Mac: registro di Asmile, sensors_*.csv + .json, ombra/attivo_*.csv, frames_*.csv, video_*.h264, pts_*.txt. Non esercitati sul Mac, ma stesso codice (`FileAnello`/`R`): actuators_*.csv, registri jsonl del limiter, `/data/freno_angolo`, csv dello sterzo, copie dei registri di arbitro, backup e sterzo. Test esistenti tutti OK: test_velocita_asmile, test_controllo_sterzo, avoid_collision (decisione 10, riserva 3, limiter_avoid 8), test_sterzo_asmile_v127 (10).
 
-### 2.4 Core del Pi (DA DECIDERE con le misure del Pi)
-Il Pi 5 ha 4 core e Asmile li usa tutti: camere ed encoder su 0-1, segmentazione su 1, depth su 2-3. **Un core tutto libero per lo scrittore non c'è** senza togliere qualcosa ad Asmile.
-- Proposta: scrittore, flusher del kernel e interrupt della SD sul core 0. Lo scrittore è SCHED_IDLE, quindi prende solo la CPU che avanza e mai quella delle camere.
-- Hub, limiter, brake elector e backup vanno su 1-3.
-- Togliere del tutto il core 0 ad Asmile (camere su 1) costerebbe CPU all'encoder h264 software: non l'ho fatto.
+### 2.4 Core del Pi (DECISO dal capo 15/12, applicato: vedi sezione 6)
+Il Pi 5 ha 4 core. Applicato: scrittore, flusher del kernel, interrupt della SD e servizi non di guida sul core 0; hub, limiter, brake elector, backup, sterzo e Asmile (processo) su 1-3. Unica eccezione: i thread delle camere/encoder h264 di Asmile restano su 0-1 (motivo e come toglierla nella sezione 6.1).
 
 ## 3. Prova sul Mac
 
@@ -235,13 +237,9 @@ Non tocca freno, sterzo, servizi o file di guida: fa solo dd su /data (che poi c
   - carico4 con fermi di sistema di 0,6-0,75 s in tutti i processi, anche quelli senza I/O, mentre il Mac aveva rustc e 4,4 GB di swap.
 
   Sul Mac non si possono fissare i core (niente taskset) e `mlockall` non esiste: l'effetto CPU e quello I/O non si separano come chiede la prova. Sul Pi lo script mette il dd sul core 0.
-- **Core separati: proposti, non installati e non decisi.** Sul Pi 5 non c'è un core libero senza togliere CPU all'encoder h264 software di Asmile (sezione 2.4). Anche `d030_core_e_disco.sh` (flusher, IRQ della SD, BFQ) e `d030-asmile-memlock.conf` sono proposte non provate. Senza BFQ, `IOSchedulingClass=idle` dello scrittore vale poco.
-- **Restano nei processi di guida delle `stat` (solo lettura dei metadati, niente atime, niente journal) su file-interruttore in /data**:
-  - limiter ogni 0,5 s con tetto 1 ms;
-  - backup con tetto 10 ms;
-  - sterzo ogni 0,2 s e prima di ogni corsa.
+- **Core separati: decisi e messi nel pacchetto (sezione 6.1), non provati sul Pi.** Restano da misurare sul Pi: BFQ presente nel kernel, IRQ della SD spostabile, fotogrammi persi delle camere.
+- ~~Restano nei processi di guida delle `stat` su file-interruttore in /data~~: **risolto il 15/12 pomeriggio** con lo specchio in /run (sezione 6.2). Restano solo letture all'avvio (prima del ciclo).
 
-  Spostarli in RAM cambia il "cosa succede se il segnale è vecchio" dei file di sicurezza: è da decidere con te e asmile-sicurezza.
 - **Stdout**: hub e brake elector stampano su journald, solo all'avvio e alla fine. Il limiter stampa in /tmp; `controllo_d030` verifica che /tmp sia in RAM ma non l'ho potuto vedere. Il log dello sterzo in /run cresce senza tetto (poche righe per corsa).
 - **Librerie in C** (onnxruntime, libcamera, libav) e page fault: l'audit vede solo Python. Il controllo vero sul Pi è `controllo_d030` (fd) + mlockall riuscito (riga `mlock`).
 - **Cambi di comportamento da confermare**:
@@ -249,6 +247,120 @@ Non tocca freno, sterzo, servizi o file di guida: fa solo dd su /data (che poi c
   - le righe dello sterzo con `chi=` ora escono con `chi_dato`;
   - i file del hub con nome già usato prendono il suffisso dallo scrittore.
 
-  Da far vedere ad asmile-sicurezza.
+  Visti da asmile-sicurezza il 15/12 (sezione 6.3): nessun BLOCK; `stato_master` corretto per l'orologio che torna indietro.
 - **Prova di durata** (20 min, file aperti, memoria dello scrittore con la SD lenta per minuti): non fatta.
 - **Il ritardo foto → freno** (D023) qui non cambia: questo lavoro toglie i fermi da SD, non i ms del calcolo.
+
+## 6. Decisioni del capo applicate (15/12 pomeriggio)
+
+Tutto nella cartella privata `pi/autonomous/proposte/asmile_v1_2_7/` (esclusa da git), niente sul Pi.
+
+### 6.1 Core (decisione 1)
+
+| processo | dove | priorità | come |
+|---|---|---|---|
+| brake elector | core 1-3 | SCHED_FIFO 50, mlock (invariati) | `freno_arbitro/asmile-brake-elector.service` |
+| avoid collision backup | core 1-3 | SCHED_FIFO 40 + mlockall dal codice (invariati), LimitMEMLOCK | `freno_arbitro/asmile-avoid-collision-backup.service` |
+| master_switch → limiter (FIFO 45), registratore, Asmile | core 1-3 | invariate; LimitMEMLOCK=infinity (mlockall di Asmile) | drop-in `master_switch.service.d/d030.conf` |
+| sensor_hub | core 1-3 | Nice -5 (invariato), LimitMEMLOCK | drop-in `sensor_hub.service.d/d030.conf` |
+| sterzo (figlio di Asmile) | core 1-3 | invariata | si sposta da solo appena nato (`sterzo_asmile.main`, `ASMILE_CORE_GUIDA`) |
+| scrittore_sd | core 0 | SCHED_IDLE, nice 19, I/O idle | `asmile-scrittore-sd.service` |
+| asmile-carico, asmile_health | core 0 | SCHED_IDLE, nice 19, I/O idle | unità / drop-in |
+| asmile-on-check | core 0 | nice 19, I/O idle, **non** SCHED_IDLE | unità |
+| specchio interruttori | core 0 | nice -5, **non** SCHED_IDLE | `asmile-interruttori.service` |
+| flusher del kernel, IRQ della SD, BFQ | core 0 | — | `asmile-d030-core.service` → `config/d030_core_e_disco.sh` a ogni avvio |
+
+- **Installazione.** Il deploy chiama `pi/autonomous/scrittura/installa_d030.sh installa <R>` da fermo, prima dei riavvii dei servizi di guida.
+  - Installa unità, drop-in, `/etc/security/limits.d/d030-asmile-memlock.conf` e `/etc/sysctl.d/99-asmile-scritture.conf`, sia live sia nella root di sola lettura.
+  - Avvia solo i tre servizi nuovi, che non sono di guida. Non tocca GPIO12, master_switch (resta enabled), servofreno e file-interruttore. Niente reboot.
+  - Il rollback del deploy deve chiamare `installa_d030.sh ripristina`, da fermo, e poi riavviare i servizi di guida col codice vecchio.
+  - Provato sul Mac in una radice finta (installa e ripristina, con systemctl finto). Il deploy v1.2.7 (`~/asmile_sicurezza_privata/`) non esiste ancora: va aggiunta questa chiamata.
+- **Tre scelte mie, fuori dalla lettera della decisione.**
+  1. **I thread delle camere/encoder h264 di Asmile restano su 0-1.** Il resto di Asmile (depth su 2-3, segmentazione su 1, ciclo, sterzo) sta su 1-3. Il motivo è il registro del carico del 14/12 18:13: Asmile usa il 222 % di un core e i servizi di guida circa il 55 %. Tutto su 3 core farebbe ~92 % di occupazione, quindi code nei cicli. Per togliere anche le camere dal core 0 basta `config/asmile_001.json` → `camere.core = [1]`, da misurare sul Pi (fotogrammi persi).
+  2. **on-check non SCHED_IDLE.** Al primo ON manda la richiesta di prova al freno ogni 0,1 s. Senza CPU la richiesta invecchia e una versione sana verrebbe scartata.
+  3. **specchio non SCHED_IDLE**, per il motivo della 6.2.
+- **Controllo a ogni ON** (`controllo_d030`, blocca la promozione): il thread principale di hub, limiter, brake elector, backup, sterzo e Asmile non può usare il core 0; lo scrittore sta solo sul core 0 in SCHED_IDLE; lo specchio è fresco e uguale a /data.
+
+### 6.2 Interruttori specchiati in /run (decisione 2)
+
+- **Quali file.** Ho cercato i file letti nei cicli; ne restano quattro:
+  - `asmile_comanda_ok`: limiter e backup ogni 0,5 s, sterzo ogni 0,2 s e prima di ogni corsa;
+  - `limite_velocita_ombra`: limiter e backup ogni 0,5 s;
+  - `limiter_ombra`: backup a ogni ciclo (50 Hz), sterzo;
+  - `asmile_sterzo_ok`: sterzo.
+
+  Il brake elector legge già solo /run (`/run/asmile_limiter_ombra` del master, `/run/asmile_master_on`). Asmile legge gli interruttori solo all'avvio, prima del ciclo. Il master li legge solo all'ON e al riavvio del limiter.
+- **Come funziona.** `scrittura/interruttori.py` gira come `asmile-interruttori.service`, su core 0 con nice -5.
+  - Ogni 0,2 s fa `stat` dei 4 file e scrive `/run/asmile_interruttori/stato.json` (tmpfs, sostituzione atomica) con un battito dell'orologio monotono.
+  - Non scrive mai in /data.
+  - Se una stat dà un errore diverso da "non esiste", il battito non avanza.
+  - Se il servizio si ferma, `ExecStopPost` toglie la cartella. Se si appende, il watchdog lo riavvia entro 3 s.
+- **Specchio vecchio (> 2 s) o assente: cosa vuol dire "sicuro", caso per caso.** Dopo l'audit A1, i file di ombra tengono l'ultimo valore visto, come faceva la v1.2.6 allo scadere del tetto della stat.
+
+| file | chi | specchio vecchio o assente |
+|---|---|---|
+| asmile_comanda_ok | limiter, backup | come **mancante**: le richieste di freno di Asmile non si eseguono, il limite di velocità resta. Il limiter suona il buzzer "non attivo" e lo scrive nel registro, ripetuto ogni 10 s (audit A2) |
+| asmile_comanda_ok | sterzo | come mancante: sterzo in ombra |
+| asmile_sterzo_ok | sterzo | come mancante: la UART resta chiusa e lo sterzo non aziona |
+| limite_velocita_ombra | limiter, backup | **ultimo valore visto fresco**; se non l'ha mai visto, come mancante (limite attivo) |
+| limiter_ombra | backup | **ultimo valore visto fresco**; se non l'ha mai visto, come mancante (backup non passivo: offre il comando all'arbitro, che resta l'unico padrone di GPIO12) |
+| limiter_ombra | sterzo | presente (ombra). Il risultato è comunque "sterzo in ombra", perché mancano anche i permessi |
+
+- **Ritardo.** Togliere `asmile_comanda_ok` si vede nei cicli entro circa 0,2 s, più la cache di 0,5 s del limiter (prima: 0,5 s).
+- **Test** (`scrittura/test_interruttori.py`, 81 OK). Usa le stesse funzioni dei processi: `hw.esiste_da_specchio` + `Controllo._file`, il backup e `sterzo.file_ok`.
+  - Specchio vivo: le 16 combinazioni dei 4 file danno la stessa decisione della v1.2.6.
+  - Specchio fermo: per ogni stato visto prima e ogni stato attuale di /data, i permessi sono spenti e l'ombra resta l'ultima vista.
+  - Specchio mai partito: come i file mancanti.
+  - Processo vero: propagazione 193-206 ms; SIGSTOP porta allo stato sicuro in 0,51 s (con la soglia di prova a 0,6 s); SIGCONT torna fresco in 0,01 s; SIGKILL porta allo stato sicuro.
+  - Avviso solo ai cambi, poi ripetuto. /data mai toccato.
+  - Test esistenti di nuovo OK: avoid_collision 10+3+8, test_velocita_asmile, test_controllo_sterzo, test_sterzo_asmile_v127, test_anello.
+
+### 6.3 Audit asmile-sicurezza (15/12, sul diff D030 intero)
+**Nessun BLOCK.** GPIO12 resta solo dell'arbitro, freno ≤ 50 invariato, master_switch invariato ed enabled, nessun reboot. Specchio e scrittore non possono scrivere file-interruttore né il pin. Corretti:
+- **A1**: i file di ombra con lo specchio vecchio tenevano lo stato "mancante". Rischio: frenata non voluta con #001 in ombra. Ora tengono l'ultimo valore visto.
+- **A2**: lo specchio vecchio spegneva il freno di Asmile senza avviso. Ora c'è il buzzer "non attivo" più il registro, ripetuto ogni 10 s.
+- **A3**: finestra di 5 s con uno specchio appeso. Ora la soglia è 2 s (le raffiche SD viste arrivano a 1,2 s) e il watchdog è di 3 s.
+- **N1**: `stato_master` dello sterzo con l'orologio indietro (data finta all'avvio) dava ON. Ora dà OFF.
+- **N2**: lo scrittore poteva seguire un link simbolico messo nell'anello 1777. Ora usa `realpath` e rifiuta i link.
+
+Accettati come sono:
+- N3: lo script dei core va lanciato da fermo, ed è già così.
+- N4: il ripristino va fatto da fermo, con il riavvio dei servizi di guida.
+- N5: le camere sul core 0 con lo specchio. Lo specchio ha nice -5; il controllo vero è il buzzer.
+
+### 6.4 Corsa D030 rifatta sul Mac (15/12, 12:35-12:50)
+- **Condizioni.** Stesso albero, congelato in una copia, con le modifiche 6.1-6.2. Lo specchio gira come processo separato e il limiter legge `asmile_comanda_ok` dallo specchio, con il /data finto sul disco sotto carico.
+- **Mac.** Niente compilazioni né SAM 3. Girava un rigioco a un core di un altro agente, lo stesso per tutte e 4 le corse. Swap a 4,4 GB, come al mattino.
+- **Corse alternate:** senza1, carico1 (726 MB/s, fsync dello scrittore fino a 229 ms), senza2, carico2 (870 MB/s, fsync fino a 139 ms).
+- **Prima corsa rifatta.** La prima senza1 è stata contaminata da uno scrittore orfano di un mio avvio fallito, che scriveva nella stessa cartella (righe su disco più di quelle entrate). L'ho scartata e rifatta pulita.
+
+| ms (p50 / p99 / max) | senza1 | senza2 | carico1 | carico2 |
+|---|---|---|---|---|
+| Asmile, ciclo | 12,61 / 41,56 / 45,37 | 12,61 / 41,35 / 45,36 | 12,62 / 40,45 / 43,94 | 12,85 / 41,36 / 44,79 |
+| Asmile, foto → decisione | 36,19 / 66,80 / 69,45 | 36,36 / 66,02 / 69,70 | 36,26 / 65,73 / 69,96 | 36,63 / 66,93 / 70,62 |
+| sensor_hub, fra due righe | 19,89 / 29,24 / 29,91 | 19,88 / 29,54 / 29,90 | 19,94 / 29,26 / 29,86 | 19,90 / 29,11 / 29,88 |
+| limiter, fra due cicli | 19,79 / 29,19 / 29,92 | 19,89 / 29,33 / 29,93 | 19,93 / 29,65 / 29,95 | 19,92 / 29,46 / 29,91 |
+
+- **Righe perse 0** in tutte e 4 le corse; entrate = su disco per ogni file. **Operazioni su disco nei processi di guida 0.**
+- **Specchio mai vecchio, anche sotto carico:** 0 passaggi a "vecchio", `comanda_ok` visto presente fino alla fine.
+- **Niente è peggiorato.**
+  - Con il carico gli scarti stanno fra -1,4 e +0,9 ms, in tutte e due le direzioni.
+  - Il caso peggiore è foto→decisione di carico2: p50 +0,27 ms, max +0,92 ms. È molto dentro il rumore delle 4 corse senza carico del mattino (p50 16,5-17,5, max 48,5-53,9).
+  - Nessun fermo come quello di carico4.
+  - Con solo 2 corse senza carico, il rumore stimato da `confronto.py` è piccolissimo (0,01 ms su alcune misure). Per questo il criterio formale segna FUORI su scarti di 0,02-0,3 ms (`risultati_mac_1512pm/riassunto.txt`).
+- **Rispetto al mattino.** Asmile è più veloce (p50 12,6 contro 16,5-17,5 ms). hub e limiter hanno p99/max 29-30 ms invece di 24,5-25 **anche senza carico**. Il hub non è cambiato e non legge lo specchio: è il Mac di oggi (il rigioco dell'altro agente, i timer di macOS), non D030. Va confermato sul Pi.
+- Risultati: `prove/d030/risultati_mac_1512pm/` (analisi.json e corsa.json per corsa, riassunto.txt, corsa_d030.sh).
+
+### 6.5 Cosa NON è provato
+- Niente sul Pi. Non sono provati:
+  - le unità e le drop-in vere sotto systemd (CPUAffinity, SCHED_IDLE, IOSchedulingClass);
+  - `d030_core_e_disco.sh` (BFQ nel kernel del Pi, IRQ mmc spostabile, cpumask del writeback);
+  - `limits.d` attraverso `sudo -u asmile`;
+  - `installa_d030.sh` su systemd vero;
+  - il buzzer "non attivo" dal limiter.
+- Le camere su 0-1 con lo scrittore e l'IRQ della SD sullo stesso core 0: effetto sui fotogrammi da misurare con `prova_d030_pi.sh`.
+- Lo specchio sotto una vera raffica della SD del Pi (ext4 + video). Sul Mac il disco sotto carico non l'ha mai fatto invecchiare.
+- La prova di durata (20 min, ON/OFF ripetuti) con lo specchio, e il riavvio dello specchio a bici in moto: circa 0,5 s di permessi spenti con buzzer.
+- Il deploy v1.2.7 che chiama `installa_d030.sh` (installa e ripristina) non è ancora scritto.
+- Sul Mac non si fissano i core: la 6.1 non è misurabile qui.
+
