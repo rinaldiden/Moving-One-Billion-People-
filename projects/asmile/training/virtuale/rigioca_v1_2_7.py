@@ -141,10 +141,12 @@ def main():
                         ok, rid = RA.filtra(o, st)
                         ogg.append(dict(id=o.get("id"), c=o.get("classe"), cat=o.get("cat"), d=o["d"], x=[o["xr0"], o["xr1"]],
                                         xa=[o.get("xa0"), o.get("xa1")], n=o.get("n"), eta=o.get("eta_s"), vp=o.get("vp"), vx=o.get("vx"),
+                                        vm=[o.get("vm_lat"), o.get("vm_lat_sig"), o.get("vm_lon"), o.get("vm_lon_sig"), o.get("vm_n"),
+                                            o.get("vm_lat0"), o.get("vm_lat0_sig"), o.get("vm_lat1"), o.get("vm_lat1_sig"), o.get("vm_salto")],
                                         ten=ok, perche=rid))
                 b = BORDO.get(tm)
                 ser.append(dict(t=round(tt, 3), v=round(v, 2), az=dec["azione"], reg=dec["regola"], mot=dec["motivo"][:240], decel=dec.get("decel"),
-                                oid=dec.get("oid"), sl=dec.get("sterzo_lato"), sm=round(dec.get("sterzo_m") or 0.0, 2), ten=bool(dec.get("tenuta")),
+                                oid=dec.get("oid"), pc=bool(dec.get("precarica")), sl=dec.get("sterzo_lato"), sm=round(dec.get("sterzo_m") or 0.0, 2), ten=bool(dec.get("tenuta")),
                                 k=round(st.get("k", 0.0), 3), kst=st.get("k_stabile"), kmax=st.get("k_max_1s"), tratto=tratto(st),
                                 marg=[None if x is None else round(x, 2) for x in st.get("margini", (None, None))],
                                 ferma=bool(st.get("ferma")), ogg=ogg[:10], sess=s,

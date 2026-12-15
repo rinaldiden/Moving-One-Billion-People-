@@ -1,3 +1,54 @@
+# Asmile v1.2.7 — regole e filtri dopo le tue risposte 9950-9954 (D031, 15/12 pomeriggio)
+
+## Per Daniele, in breve
+Ho fatto le 4 cose che hai deciso (o che ha deciso il capo dopo «smetti di chiedere e fai»). Tutto nella cartella privata, non su git.
+
+| cosa | cosa fa adesso Asmile | provato su |
+|---|---|---|
+| **9952 bici FERMA (14/12 14:35:06)** | E4 guarda il moto VERO dell'oggetto nel mondo (tolti la velocità della ruota e la rotazione del giroscopio, con lo sterzo come controllo), su almeno 3 misure, con una pendenza robusta; deve entrare anche il bordo verso di noi; una traccia che "salta" da una bici parcheggiata all'altra non conta. Ferma = non converge mai | 14:35:06: **niente emergenza** (prima 2) |
+| **9951 persone che entrano (11/12 14:48:48)** | resta emergenza entro 2 m | 14:48:48: **E4 resta** (1 volta su 2 di prima) |
+| **9953 bici all'arrivo a casa (11/12 14:57:59)** | E4 frena **proporzionale 0,8-1,5 m/s²** quando il tempo c'è; emergenza solo se la frenata normale non basta più o entro 2 m | 14:57:59: **niente emergenza**, frenata dolce (SG) |
+| **9950 curva con muri e auto accanto (11/12 14:46:27)** | regola nuova **CC**: se la bici ci passa, niente frenata per chi è accanto; lo sterzo chiede di stare al centro del passaggio (al massimo 0,5 m; gli 8 gradi li tiene sterzo.py) | 14:46:27: nessuna frenata, sterzo **a sinistra** (via dal lato destro, a 0,2-0,3 m) |
+| **pre-carica (a)** | contatto delle pastiglie imparato dai giri: **24 gradi** → il freno aspetta a **21 gradi** invece di 15 (mai oltre 50) | 5 giri, 44 frenate; prova a tavolino |
+| **pre-carica (b)** | pre-carica anche con un ostacolo nel corridoio entro spazio di frenata + 1 m, senza frenare | rigiochi: frenate che partono con la pre-carica 142/157 (prima 128/164) |
+
+La rampa del servo non l'ho toccata (c = NO, la tua regola).
+
+**Rigioco della catena di bordo, v1.2.6 → v1.2.7 di stamattina → v1.2.7 con D031** (fra parentesi: senza una tua frenata entro 2,5 s):
+
+| giro | episodi di frenata | emergenze | secondi di freno in moto | tue frenate coperte | moto con pre-carica |
+|---|---|---|---|---|---|
+| 11/12 | 134 → 164 → 157 | 6 (3) → 17 (9) → **6 (4)** | 120,4 → 79,0 → 74,4 | 35/45 → 35/45 → 35/45 | 43% → 43% → 53% |
+| 14/12 14:26 | 16 → 21 → 19 | 3 (2) → 3 (2) → **1 (0)** | 14,2 → 8,4 → 7,8 | 3/4 → 3/4 → 3/4 | 31% → 35% → 42% |
+| 14/12 16:38 | 28 → 39 → 40 | 1 (0) → 3 (2) → **2 (1)** | 33,2 → 21,0 → 19,6 | 4/7 → 3/7 → 3/7 | 46% → 46% → 53% |
+| 14/12 18:13 | video destro ancora non completo sul Mac (512 MB scaricati, scarico fermo): **rigioco non fatto** | | | | |
+
+Per tratto con D031 (curva / vicolo / rettilineo): 11/12 25/66/66, 14:26 8/2/9, 16:38 10/10/20 (stamattina 26/65/73, 9/2/10, 11/10/18).
+Emergenze senza una tua frenata che restano: 11/12 14:32:03 (E1, persona a 0,6 m), 14:35:29 (E4, veicolo al centro a 1,8 m che si muove),
+14:48:48 (E4, le persone del 9951: tu hai detto giusta), 14:56:50 (E4, veicolo che entra a 1,5 m); 16:38 16:42:10 (E4, persona a 3,3 m).
+
+**Cosa NON è provato**
+- Niente sul Pi (spento); niente prova su strada.
+- Il giro delle 18:13: il video destro non è arrivato intero, quindi né rigioco né tabella nota per nota.
+- La frenata proporzionale E4P non è mai scattata nei 3 giri (solo nelle prove a tavolino): nei giri chi converge era già entro 2 m o non convergeva.
+- La regola CC (sterzo in curva) chiede sterzo spesso (11/12: 107 decisioni): la direzione giusta del 14:46:27 non l'ho confrontata col video.
+- Il contatto a 24 gradi viene soprattutto dal giro delle 18:13 (gli altri dicono 32-34): scelto il più basso apposta, la pre-carica a 21 non frena in nessun giro (+0,06 m/s² al massimo). Scade il 21/12: va rifatto dopo ogni giro (`prove/contatto_dai_giri.py --scrivi`).
+- La catena intera "vera" (Asmile del Pi + limiter in processo a parte, `catena_mac_v127.py`) non l'ho rifatta: c'è la prova a tavolino regole → richiesta → limiter → servo finto con la bici simulata.
+- Una bici che entra veloce (traccia oltre 1,8 m/s fra due misure) non fa più E4: restano C6, E1 e SG.
+
+## Dettagli D031 (per chi lavora sul codice)
+- **Tracce** (`tracce_asmile.py`): posa della bici nel mondo (ruota + giroscopio; disaccordo con lo sterzo v·k = più incertezza di lato); per ogni traccia moto nel mondo di centro e bordi (pendenza Theil-Sen su 1,5 s, incertezza dai minimi quadrati, mai sotto l'errore della stereo), `vm_n`, `vm_salto` (passo più veloce fra due misure).
+- **E4** (`regole_asmile.py`, `ASMILE_REGOLE=v127a` = la v1.2.7 di stamattina): servono ≥ 3 misure (veicolo 4), passo ≤ 1,8 m/s (veicolo 12), moto proprio ≥ 0,3 m/s tolta 1 sigma; di lato vale la più lenta fra centro e bordo verso di noi. Il raggio di E4 arriva allo spazio della frenata normale (0,9 s + v²/1,6 + 1 m); oltre 2 m, se bastano ≤ 1,5 m/s² per fermarsi 1 m prima → **E4P** frena_dolce 0,8-1,5, se no emergenza.
+- **C6 e P4**: moto vero nel mondo, 2 sigma.
+- **CC**: oggetti fermi accanto all'arco a curvatura costante (0,8-4,5 m). Bici che ci passa → una frena_dolce per loro diventa "rallenta", niente frenata D020 nel tempo, la tenuta si molla, lo sterzo CC non lo toglie la D025.
+- **PC**: `dec["precarica"]`, e `guida.richiesta_v1` la manda al limiter.
+- **Limiter** (`speed_limiter_v3/controllo.py`): legge `config/contatto_freno_001.json` (limiti 18-32, mai oltre 50, scadenza 7 giorni, reset per cambio pastiglie); vince la stima del Pi se è più recente e confermata. `hw.py` non l'ho toccato (lo sta cambiando un altro agente per D030).
+- Ritardo comando → decelerazione misurata: 0,25 s (prima, senza dati: 0,6 nel config).
+- Prove: `test_regole_v127.py` 31/31 (18 di prima + 13 D031); `prove/test_contatto_precarica.py` 5/5 (catena a tavolino: servo già a 21 gradi quando arriva la frenata invece di 15, morso dopo 0,40 s invece di 0,52); test di avoid_collision 21/21; test_velocita_asmile 19/19.
+- Confronto: `prove/confronta_d031.py` (risultati in `prove/risultati_v127_pausa_ritardi/confronto_d031.json`), rigiochi `asmile-loggers/_maestro_v1_2_7/rigioco_<giro>_{v127a,v127d031}.json`.
+
+---
+
 # Asmile v1.2.7 — regole e filtri dopo le tue note del giro 14/12 18:13 (D028, cause 1-2-3)
 
 ## Per Daniele, nota per nota: cosa farebbe adesso la v1.2.7
