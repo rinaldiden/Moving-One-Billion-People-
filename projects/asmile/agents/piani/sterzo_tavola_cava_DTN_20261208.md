@@ -58,3 +58,10 @@ flangia per il 6354 (63 mm, albero 8 mm), prezzo e tempi per 1-2 pezzi.
 - Daniele: NO al 90° (più grosso e pesante) e NO al Flipsky 5065 (pesa il doppio). Preferisce la DTN085-10 diritta 1:10, compatta e leggera, se il rendimento in uscita è molto alto.
   Motore da scegliere DOPO le uscite di questi giorni con la correzione di sterzo (forza reale misurata).
 - Chiesti al fornitore: rendimento DTN085-10, coppia di retro-azionamento a mano, coppia di picco, preventivo 2 campioni (spedizione Italia, tempi) e volumi 100/500/1000.
+
+## Preventivo 15/12 (Dongguan Gengyi Information Technology, marchio TIKMOMAN) — `hw/sterzo/fornitore_echo_reducer/preventivo_DTN085-10_20261215.pdf`
+- DTN085-10R-14-50-70-M5: 210 $/pz; 2 campioni 420 $ + 85 $ aereo DDP Tirano (dazi inclusi) = **505 $**. Pronto 3-7 gg lavorativi + 10-15 gg viaggio. Pagamento 100% T/T anticipato. Validità 30 gg. Garanzia 12 mesi.
+- Volumi EXW Dongguan: 100 pz 195 $, 500 pz 185 $, 1000 pz 170 $ (motore escluso).
+- Dati: rendimento 90% (il 14/12 in chat aveva detto ~95%), retro-azionamento a motore spento 1,5 Nm, 15 Nm ammessi, 10 Nm inerzia.
+  Peso: foglio 1,3 kg, messaggio ~2,0 kg (chiesto). Coppia di picco breve: non data (chiesta). Fotocellula di zero NPN/PNP da scegliere.
+- 1,5 Nm al piantone ≈ 5 N alla manopola (braccio ~0,3 m): nell'ordine dell'attrito di oggi (0,7-2,2 Nm). Ordine: decide Daniele dopo le uscite.
