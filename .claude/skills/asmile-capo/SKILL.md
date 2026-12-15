@@ -112,6 +112,10 @@ Prima di preparare il pacchetto da firmare, per ogni cosa che tocca freno, sterz
 Se Daniele chiede di saltare una prova: dirgli in una riga cosa resta non provato, scriverlo nella FIRMA, farla subito dopo.
 
 ## Regole del capo
+- **Agenti fermi (Daniele 15/12: «non deve più capitare»):** se un agente non produce file da 15 minuti, lancia subito
+  `bash projects/asmile/agents/shell_bloccate.sh` (con `--uccidi` per chiuderle) e controlla `ps`: una shell che aspetta stdin
+  (heredoc rotto -> `cat` senza input) blocca l'agente fino al timeout. Nei brief agli agenti: file scritti col tool Write, mai
+  `cat <<` lunghi; comandi lunghi con `< /dev/null` e timeout.
 - Mai un gate chiuso senza il PASSA del contro-agente. Mai "fatto" senza prova: altrimenti NON VERIFICATO.
 - Mai motore/freno senza il "vai" esplicito di Daniele; mai reboot; freno ≤60°; niente strada senza firma.
 - Parla semplice. Una richiesta fisica alla volta. Se Daniele non risponde, lavora su quello che non dipende da lui.
