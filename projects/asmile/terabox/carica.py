@@ -52,6 +52,23 @@ def sbloccati():
         return set()
 
 
+TIENI = imp.BASE / "_terabox" / "tieni.txt"
+
+
+def tenuti():
+    """15/12 (sbaglio del capo): il video del giro 14/12 18:13 e' salito su TeraBox ed e' stato tolto dal Mac mentre lo si
+    rigiocava per la v1.2.7. I video di #001 dell'ULTIMO giorno con video restano sempre sul Mac (servono finche' la versione
+    nuova non e' installata e rigiocata); altri giorni si tengono con una riga '<unita> <giorno>  # motivo' in tieni.txt."""
+    try:
+        t = {tuple(r.split("#")[0].split()[:2]) for r in TIENI.read_text().splitlines() if r.split("#")[0].split()}
+    except OSError:
+        t = set()
+    giorni = sorted(k for (u, k) in imp.gruppi() if u == "asmile-001" and "+" not in k and k.isdigit())
+    if giorni:
+        t.add(("asmile-001", giorni[-1]))
+    return t
+
+
 def maestro_ha_finito(u, fs):
     """Daniele 30/11: su TeraBox si manda solo DOPO tutto il lavoro del maestro (segmentazione, depth, manovre, perche',
     casi dubbi, traiettoria, ombra freno + sterzate: training/perception_pipeline/maestro_auto.py), cosi' non si riscarica.
@@ -136,6 +153,10 @@ def da_fare(dici=True):
     su = gia_su_terabox()
     for (u, k), fs in sorted(imp.gruppi().items()):
         if k == oggi:
+            continue
+        if (u, k) in tenuti():
+            if dici:
+                print(f"{u} {k}: lo tengo sul Mac (ultimo giro o tieni.txt)", flush=True)
             continue
         if st.get((u, k), {}).get("stato") in ("verificato", "elaborato", "cancellato"):
             # 04/12: file arrivati DOPO che il giorno era gia' caricato (2,4 GB: giri del 29/11, clip logger02, ombra_*.csv)
