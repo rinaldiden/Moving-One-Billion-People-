@@ -2,17 +2,26 @@ file,esito,inizio,metri_moto,segmenti,frenate,sterzate,centro
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021.csv,ok,2026-11-30T11:17:01.481000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_49ec3dab.csv,ok,2026-12-03T15:56:33.316000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_5b6ad0db.csv,ok,2026-12-07T14:52:24.461000,13,1,2,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_d89ad986.csv,ok,2026-12-09T18:29:15.536000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_e49ffbba.csv,ok,2026-12-11T14:13:07.406000,1648,5,44,8,"8150 (epoca 08/12 encoder su 1:5, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022.csv,ok,2026-12-01T21:15:17.098000,0,0,0,0,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_33bd22cb.csv,ok,2026-12-10T16:51:00.937000,422,1,7,5,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023.csv,ok,2026-12-02T11:33:06.756000,1744,4,40,11,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023_4ede29de.csv,"errore If mode is 'interp', window_length must be less than or equal to the size of x.",,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023_c923b7d2.csv,"errore If mode is 'interp', window_length must be less than or equal to the size of x.",,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024.csv,ok,2026-12-01T21:41:10.239000,0,0,0,0,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_21928cf7.csv,ok,2026-12-09T18:49:54.697000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_2d7659ed.csv,ok,2026-12-07T12:26:57.830000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_40054bcd.csv,ok,2026-12-02T16:25:28.675000,6,2,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025.csv,"errore If mode is 'interp', window_length must be less than or equal to the size of x.",,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_0033bde0.csv,ok,2026-12-07T14:07:18.327000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_82181057.csv,ok,2026-12-03T14:13:46.745000,0,0,0,0,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_91296ecc.csv,ok,2026-12-14T09:52:02.894000,0,0,0,0,"8150 (epoca 08/12 encoder su 1:5, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_9880045e.csv,ok,2026-12-02T14:25:24.347000,1905,3,30,8,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026.csv,ok,2026-12-02T10:49:01.220000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_1cbf2c58.csv,ok,2026-12-03T10:54:51.800000,539,3,8,5,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_b32aa0af.csv,ok,2026-12-10T14:13:26.310000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_d6a83f9d.csv,ok,2026-12-14T13:50:12.147000,260,1,11,7,"6491 (epoca 14/12 encoder 1:5 richiuso, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180027.csv,ok,2026-11-30T09:07:29.094000,821,1,24,26,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180028.csv,ok,2026-11-25T08:55:48.117000,2095,8,61,23,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261108_155947.csv,ok,2026-11-08T15:59:47.298000,0,0,0,0,6606 (calib 09/11)
@@ -67,6 +76,16 @@ asmile-loggers/asmile-001/_sensors/sensors/sensors_20261203_175633.csv,ok,2026-1
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261207_155224.csv,ok,2026-12-07T15:52:24.486000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261207_165224.csv,ok,2026-12-07T16:52:24.499000,764,2,14,7,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261207_175224.csv,ok,2026-12-07T17:52:24.538000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261207_185224.csv,ok,2026-12-07T18:52:24.566000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261207_185224.csv,ok,2026-12-07T18:52:24.561000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261207_officina_2d7659ed.csv,ok,2026-12-07T12:26:57.830000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261207_sterzo_0033bde0.csv,ok,2026-12-07T14:07:18.327000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261210_151326.csv,ok,2026-12-10T15:13:26.320000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261210_161326.csv,ok,2026-12-10T16:13:26.350000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261210_175101.csv,ok,2026-12-10T17:51:00.946000,0,0,0,0,"8150 (epoca 08/12 encoder su 1:5, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261210_185101.csv,ok,2026-12-10T18:51:01.529000,0,0,0,0,"8150 (epoca 08/12 encoder su 1:5, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261211_151307.csv,ok,2026-12-11T15:13:07.428000,0,0,0,0,"8150 (epoca 08/12 encoder su 1:5, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261214_105202.csv,ok,2026-12-14T10:52:02.906000,0,0,0,0,"6491 (epoca 14/12 encoder 1:5 richiuso, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261214_145012.csv,ok,2026-12-14T14:50:12.176000,0,0,0,0,"7451 (epoca 14/12 pomeriggio zero riscivolato, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261214_155012.csv,ok,2026-12-14T15:50:12.208000,338,1,11,7,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261214_165012.csv,ok,2026-12-14T16:50:12.221000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261214_175012.csv,ok,2026-12-14T17:50:12.251000,897,2,35,12,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"

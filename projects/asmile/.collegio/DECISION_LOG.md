@@ -580,3 +580,13 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 - Lo sterzo è un controllo di POSIZIONE sul comando di Asmile: arriva all'angolo/spostamento chiesto, lo tiene solo finché serve, poi molla; né oltre né sotto.
 - Se il motore non ci arriva bene, si impara il modello dell'attuatore dello sterzo (risposta vera: corrente -> manubrio) e lo si usa per comandarlo.
 - Il maestro misura in ogni giro: comando di Asmile -> manubrio ottenuto (troppo, troppo poco, tenuto troppo).
+
+## D028 — Note di Daniele sul video del giro 14/12 18:13 (v1.2.6) e risposte ai dubbi 9900-9903
+**Data:** 2026-12-15 (note scritte la sera del 14/12) · **Stato:** DECISO DA DANIELE · Fonte: training/set_manovre/risposte_daniele_session_20261214_181315.jsonl (9900-9903 e note "rivedi" 2001014-2007555)
+1. **Ostacolo che CONVERGE nel corridoio (persone, auto, qualunque cosa) vicino = EMERGENZA** (18:19:06 «persone che entrano nel corridoio molto vicine: emergenza»; 18:21:06 «macchina che entra nel corridoio: emergenza, MA valuta i tempi di reazione rispetto ai tempi di frenata»; 18:21:50 «qui doveva frenare, per poco la metto sotto»).
+2. **Muro/ostacolo DRITTO davanti nel corridoio = frenare** (18:14:57, 18:22:19 muro e finestra con inferriate, 18:22:49 «stiamo andando dritti contro un muro!!!»).
+3. **Muro in curva**: tenerlo d'occhio nel tempo; rallentare PRIMA della curva se ci si avvicina, rilasciare se la curva allontana (18:19:16). Conferma D020.
+4. **Non fermare senza motivo**: se il corridoio passa accanto alle auto parcheggiate o tra i paletti, al massimo rallentare un poco e tenere la direzione giusta con lo sterzo, MAI fermare (18:21:34, 18:25:25, 18:18:07 «più che rallentarmi mi ha fermato, e in ritardo»). Niente "veicolo che entra di lato" quando di lato è tutto fermo (18:25:34).
+5. **Sterzo**: non tenere curvato a lungo (18:18:00 «troppo tempo a sx»), non correggere quando la strada va dritta e si è già dritti (18:19:57); tenere meglio la distanza dai muri (9903). Bene: rallentare e centrare tra i paletti (18:25:51), solo un po' prima.
+6. **Persona al centro lontana (8-12 m)**: rallentare e passarle piano a lato (9901).
+7. **Gruppo fermo davanti, fermati in tempo**: lasciare così (9902). Manubrio girato davanti al muro a 18:14:44 lo girava Daniele (9900).
