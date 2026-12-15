@@ -1,3 +1,48 @@
+# Aggiornamento 15/12 sera (dopo le tue decisioni e il video delle 18:13)
+
+**Sterzate:** come hai chiesto, nella v1.2.7 **tutte le sterzate delle regole sono attive**, CC compresa. Restano dentro i limiti di sterzo.py: 8 gradi e 35 A. L'ombra larga fino a 40 gradi resta ombra (D029).
+
+**Una correzione dopo il rigioco delle 18:13:** con il solo moto nel mondo, le persone delle 18:19:06 non facevano più emergenza.
+Per una **persona entro 2 m** vale di nuovo anche il moto in camera della traccia giovane, come stamattina. Le bici ferme (9952) restano fuori.
+
+**Giro 18:13 rigiocato** (video arrivato alle 14:49), v1.2.6 → v1.2.7 com'è nel deploy:
+- episodi di frenata 58 → 76;
+- emergenze 3 → **10**; 7 senza una tua frenata vicina (prima 1);
+- secondi di freno in moto 60,2 → 37,2;
+- tue frenate coperte 6/9 → 7/9.
+
+| ora | cosa volevi | v1.2.6 | v1.2.7 (deploy) |
+|---|---|---|---|
+| 18:14:57 | muro dritto: frenare | frena dolce (P3) | **non frena** (allerta S8): resta da sistemare |
+| 18:18:00 | sterzo a sx tenuto troppo | rallenta, sterzo dx | rallenta, sterzo dx/sx |
+| 18:18:07 | al massimo rallentare | emergenza (E1) | **emergenza (E4)**: resta da sistemare |
+| 18:19:06 | persone vicine: emergenza | niente | **emergenza E4** |
+| 18:19:16 | muro in curva: tenerlo d'occhio | frena dolce (V1) | frena dolce (V1), uguale |
+| 18:19:57 | sterzo su strada dritta: niente | niente | niente |
+| 18:21:06 | auto che entra: emergenza | niente | rallenta (V1), **non emergenza** |
+| 18:21:34 | fermato senza motivo | allerta | sterzo dx (CC), non frena |
+| 18:21:50 | signora: frenare prima | emergenza +1,0 s | **emergenza 2,6 s prima** |
+| 18:22:19 | muro e grata: frenare | frena dolce | frena dolce (SG) |
+| 18:22:33 | cestino: frena? | emergenza | emergenza, uguale |
+| 18:22:49 | dritti contro il muro | frena dolce | frena dolce (B3), più tardi (-1,3 s invece di -3,9 s) |
+| 18:25:25 | auto parcheggiate: non fermare | frena dolce | **emergenza E4**: peggio, resta da sistemare |
+| 18:25:34 | niente C6 | sterzo S8 | sterzo S8, niente C6 |
+| 18:25:51 | paletti un po' prima | frena dolce -0,9 s | uguale |
+
+**Direzione delle sterzate CC sui fotogrammi.** Ho guardato io i fotogrammi delle clip, con la linea verde = dove sei andato davvero.
+- 11/12, 10 casi: **7 giuste, 2 sbagliate** (14:46:07 e 14:46:27, tutte e due "sx" mentre tu andavi a dx), 1 non giudicabile.
+- 18:13, 10 casi: **2 giuste, 3 sbagliate** (18:17:43, 18:21:33, 18:25:05), 5 non giudicabili (buio, linea verde fuori o curva stretta).
+- In tutto: **9 giuste, 5 sbagliate, 6 non giudicabili.**
+- La linea verde dice dove sei andato tu, non per forza il corridoio giusto.
+- **La prova su strada dirà il resto:** le sterzate CC si possono rimettere in ombra con una riga, se vanno storte.
+
+**Non provato:**
+- niente sul Pi;
+- le 7 emergenze senza conferma delle 18:13;
+- le note 18:14:57, 18:18:07 e 18:25:25.
+
+---
+
 # Asmile v1.2.7 — regole e filtri dopo le tue risposte 9950-9954 (D031, 15/12 pomeriggio)
 
 ## Per Daniele, in breve
