@@ -46,6 +46,11 @@ if $SSH true 2>/dev/null; then
   # sha256 del codice sul Pi, confrontato col repo del Mac: "≠" = sul Pi gira una versione diversa
   $SSH "cd $R && find . -path ./node_modules -prune -o \( -name '*.py' -o -name '*.sh' -o -name '*.hex' \) -print0 2>/dev/null | xargs -0 sha256sum" \
     | sort -k2 > "$OUT/codice_sul_pi.sha256"
+  # file di sicurezza: mai su GitHub pubblico. REGISTRA_ESCLUDI = regex (la passa lo script di deploy locale) delle righe/file da togliere dalla fotografia
+  if [ -n "${REGISTRA_ESCLUDI:-}" ]; then
+    for f in "$OUT/codice_sul_pi.sha256" "$OUT/STATO.md"; do grep -Ev "$REGISTRA_ESCLUDI" "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
+    for f in "$OUT"/systemd/*; do [ -e "$f" ] && echo "$(basename "$f")" | grep -Eq "$REGISTRA_ESCLUDI" && rm -rf "$f"; done
+  fi
   REPO_BASE="$A"; [ "$ROLE" = logger ] && REPO_BASE="$A/logger"
   awk '{print $2}' "$OUT/codice_sul_pi.sha256" | while read -r p; do
     pi=$(grep -F "  $p" "$OUT/codice_sul_pi.sha256" | head -1 | cut -c1-64)
@@ -53,6 +58,7 @@ if $SSH true 2>/dev/null; then
       [ "$pi" = "$mac" ] || echo "≠ $p"
     else echo "solo-Pi $p"; fi
   done > "$OUT/differenze_dal_repo.txt"
+  [ -n "${REGISTRA_ESCLUDI:-}" ] && { grep -Ev "$REGISTRA_ESCLUDI" "$OUT/differenze_dal_repo.txt" > "$OUT/differenze_dal_repo.txt.tmp"; mv "$OUT/differenze_dal_repo.txt.tmp" "$OUT/differenze_dal_repo.txt"; }
   echo "   $(wc -l < "$OUT/differenze_dal_repo.txt" | tr -d ' ') file diversi dal repo (fleet/$ROLE/differenze_dal_repo.txt)"
 else
   echo "⚠ $ROLE ($HOST) non raggiungibile: registro solo il messaggio e i file passati"

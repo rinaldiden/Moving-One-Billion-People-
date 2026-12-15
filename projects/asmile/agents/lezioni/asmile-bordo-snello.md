@@ -28,3 +28,6 @@ Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima
 - 2026-12-14 SBAGLIATO (`projects/asmile/agents/ricerche/bordo_snello/stop_mirato_20261214.md`): ho guardato il banco fisso solo dopo tre copie (piega 1, 2, tutti): il controllo dei falsi sul fisso andava fatto sulla prima copia prima di allungare
 
 - 2026-12-14 METODO DI DANIELE (D021): per migliorare un segmento NON si riallena la rete intera (la copia sugli stop rubava pixel a cordoli/tombini/frecce): rete in uso congelata + piccola testa separata per quel segmento + negativi + regole; misura ms; poi una versione pulita nuova che assorbe le teste.
+- 2026-12-15 GIUSTO (`projects/asmile/agents/ricerche/campo_visivo/carico_pi.md`): misurato sul Mac con riferimento rimisurato nello stesso giro (rapporto 4,25) invece di stime a occhio; scoperto che il batch int8 peggiora (3-3,7x)
+- 2026-12-15 GIUSTO (`projects/asmile/agents/ricerche/campo_visivo/carico_pi.md`): controllato gli operatori della depth (GridSample) prima di promettere Hailo anche per lei
+- 2026-12-15 SBAGLIATO (`projects/asmile/agents/ricerche/campo_visivo/carico_pi.md`): il Pi era spento: PCIe libera e i rapporti OpenCV Pi/Mac restano stime; primo banco fallito perche' il grafo nhwc_rs ha forme fisse (perso un giro)

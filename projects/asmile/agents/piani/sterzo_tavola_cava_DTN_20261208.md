@@ -65,3 +65,4 @@ flangia per il 6354 (63 mm, albero 8 mm), prezzo e tempi per 1-2 pezzi.
 - Dati: rendimento 90% (il 14/12 in chat aveva detto ~95%), retro-azionamento a motore spento 1,5 Nm, 15 Nm ammessi, 10 Nm inerzia.
   Peso: foglio 1,3 kg, messaggio ~2,0 kg (chiesto). Coppia di picco breve: non data (chiesta). Fotocellula di zero NPN/PNP da scegliere.
 - 1,5 Nm al piantone ≈ 5 N alla manopola (braccio ~0,3 m): nell'ordine dell'attrito di oggi (0,7-2,2 Nm). Ordine: decide Daniele dopo le uscite.
+- 15/12 10:45 il fornitore scrive "peso reale 2,2 kg": è il peso del DTNTR (90°), non della diritta (disegno 08/12: 1,3 kg). Chiesto di confermare il peso della diritta. Coppia di retro-azionamento e picco: li fanno misurare.
