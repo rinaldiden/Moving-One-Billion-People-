@@ -106,6 +106,9 @@ Prima di preparare il pacchetto da firmare, per ogni cosa che tocca freno, sterz
    Asmile vero che scrive -> esecutori -> servo finto, con riavvio di Asmile, file vecchi, passaggi alla riserva, ON/OFF: ogni
    frenata chiesta muove il servo entro un ciclo. Sul Pi al primo ON, da fermo, una richiesta di prova deve muovere davvero il
    servo (pre-carica, senza frenare), altrimenti niente promozione e ritorno alla versione prima. Lo stesso per lo sterzo.
+   **Quando (Daniele 15/12):** la catena intera serve a provare il CODICE NUOVO della strada dei comandi, non il deploy: si fa SOLO se la
+   versione cambia canale delle richieste, esecutori (freno/sterzo/backup/brake elector), master, scrittura o interruttori; se cambia solo
+   regole, segmentazione o distanza, non si fa (il controllo al primo ON sul Pi resta sempre). Copre freno E sterzo (D032).
 Se Daniele chiede di saltare una prova: dirgli in una riga cosa resta non provato, scriverlo nella FIRMA, farla subito dopo.
 
 ## Regole del capo
