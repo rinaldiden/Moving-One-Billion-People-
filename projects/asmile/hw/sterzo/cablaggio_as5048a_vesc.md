@@ -281,3 +281,24 @@ Secondarie (solo per confronto, non usate per i pin):
 1. Foto della serigrafia del VESC di #001 vicino al connettore sensori + lato componenti (ordine pin, filtri).
 2. Tabella §2.3 compilata col tester (o foto ravvicinata del retro della scheda encoder, se ha scritte).
 3. Lista componenti §1: cosa c'è già e cosa ordinare (magnete diametrale, cavo schermato, connettore PH 6 poli).
+
+## Aggiornamento 15/12 17:06 — piazzole della scheda dallo schema del venditore (Amazon, foto di Daniele)
+Schema "Interface definition diagram of AS5048a" del prodotto acquistato (fonte: pagina Amazon.it, foto di Daniele PHOTO-2026-12-15-17-06-02).
+Coerente con la foto della scheda di Daniele ruotata di 180° (C1/C2 scambiati, "P" a sinistra, "-" a destra).
+
+Con la scheda come nella foto di Daniele (3 piazzole grandi IN ALTO, fila di 8 IN BASSO, chip al centro):
+- Piazzole grandi, da sinistra a destra: **P = PWM**, **centrale = VDD5V**, **"−" = GND**.
+- Fila di 8 in basso, da sinistra a destra: **GND, GND, VDD5V, MISO, MOSI, CLK, nCS, GND**.
+
+Net-list finale (VESC hw 60, fw 5.02, porta sensori):
+| VESC | piazzola scheda (fila di 8) | piedino chip | filo |
+|---|---|---|---|
+| 5V | VDD5V (3a da sinistra) | 11 | arancio |
+| GND | GND (1a da sinistra) | 13 | bianchi |
+| H1 | CLK (6a) | 2 | verde |
+| H2 | MISO (4a) | 3 | blu |
+| H3 | nCS (7a) | 1 | marrone |
+| — | MOSI (5a) → ponticello alla VDD5V (3a) | 4 | corto sulla scheda |
+MOSI a VDD: il VESC manda tutti "1" = comando 0xFFFF = lettura dell'angolo (0x3FFF) con parità pari, quindi valida.
+Le piazzole grandi (PWM) restano libere.
+Verifica col tester comunque (2 minuti, prima di saldare): nCS->pin 1, CLK->2, MISO->3, MOSI->4, VDD5V->11, GND->13 del chip (pin 1 = pallino).
