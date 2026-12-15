@@ -17,11 +17,12 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - Scaricatore dei logger: riconoscere da solo le sessioni con bici ferma (IMU immobile) e cancellarle da Mac e scheda (Daniele 14/12: «dovresti accorgerti»).
 
 ### Sterzo v1.2.7 (D027 + D029, Daniele 15/12)
-- [ ] Tetto 35 A di fase: a 35 A rilascio immediato, ripresa dopo 0,2 s se il bisogno resta.
-- [ ] Ampiezza attiva max 8 gradi (era 6), controllo che il verso sia sempre giusto prima di attivare (i 5 "scatti" da ~1 grado all'avvio non contano come verso sbagliato).
-- [ ] Togliere TIMEOUT_CORSA_S = 2 s fisso: correzione rapida per i muri; in curva ampia la corsa dura quanto la curva.
-- [ ] Controllo di posizione al target (arriva, molla), modello dell'attuatore dalle 59 corse (gradi/s per A, tempo morto).
-- [ ] OMBRA larga: fino a 40 gradi, tempo illimitato in curva, registrata accanto al comando vero e confrontata con lo sterzo di Daniele.
+- [x] (Mac 15/12) Tetto 35 A di fase: a 35 A rilascio immediato, ripresa dopo 0,2 s se il bisogno resta.
+- [x] (Mac 15/12) Ampiezza attiva max 8 gradi (era 6), controllo che il verso sia sempre giusto prima di attivare (i 5 "scatti" da ~1 grado all'avvio non contano come verso sbagliato).
+- [x] (Mac 15/12) Togliere TIMEOUT_CORSA_S = 2 s fisso: correzione rapida per i muri; in curva ampia la corsa dura quanto la curva.
+- [x] (Mac 15/12) Controllo di posizione al target (arriva, molla), modello dell'attuatore dalle 59 corse (gradi/s per A, tempo morto).
+- [x] (Mac 15/12, confronto con Daniele ancora da fare) OMBRA larga: fino a 40 gradi, tempo illimitato in curva, registrata accanto al comando vero e confrontata con lo sterzo di Daniele.
+- [x] (Mac 15/12) Rilascio morbido e comando senza gradini (il "clac"). Rapporto: training/virtuale/sterzo_v1_2_7.md; modello: modello_attuatore_sterzo_001.md. Da provare alla bici con Daniele.
 
 ### Pausa dei sensori ogni ~31 s (causa verificata 15/12 sui registri del giro 14/12 18:13)
 - Causa: sensor_hub fa flush+fsync ogni 50 righe DENTRO il ciclo a 50 Hz; ogni ~31,2 s il kernel scarica sulla SD i ~30 s di video tenuti in RAM e il fsync aspetta (0,1-0,6 s). I buchi cadono sempre subito dopo la riga del fsync (17 su 17).

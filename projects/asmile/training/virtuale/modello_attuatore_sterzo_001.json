@@ -1,0 +1,452 @@
+{
+ "_cosa": "Modello dell'attuatore dello sterzo di #001 (D027, D029) dalle 59 corse del giro 14/12 18:13 (v1.2.6). Unita': gradi di MANUBRIO, A di FASE (|i_motor|). Generato da training/virtuale/modello_attuatore_sterzo_001.py.",
+ "fonte": {
+  "loop": "asmile-loggers/asmile-001/giro_20261214_1813_registri/sterzo_asmile_loop_20261214_181315.csv",
+  "eventi": "asmile-loggers/asmile-001/giro_20261214_1813_registri/sterzo_20261214_181315.jsonl",
+  "n_corse": 59
+ },
+ "definizioni": {
+  "tempo_morto": "dal primo |i_cmd| >= 0,5 A al primo istante con spostamento >= 0,3 gradi nel verso chiesto e velocita' >= 1,5 gradi/s",
+  "i_stacco": "massimo |i_motor| negli ultimi 50 ms prima della partenza (attrito di stacco + quello che Daniele/strada oppongono)",
+  "arrivate": "esito ARRIVATO o SUPERATO (= nessuno ha trattenuto); non_arrivate = tutte le altre (corsa oltre 2 s, BLOCCATO, verso, ferma)",
+  "stallo": "manubrio fermo (|v| < 1,5 gradi/s) per >= 0,25 s ancora a > 1 grado dal punto: qualcosa trattiene (Daniele o la strada)",
+  "velocita_vs_corrente": "campioni a 40 Hz con il manubrio in moto nel verso giusto; ATTENZIONE: la corsa insegue 20 gradi/s, quindi la velocita' e' limitata dal controllo e non dalla corrente"
+ },
+ "per_gruppo": {
+  "tutte": {
+   "n_corse": 59,
+   "n_arrivate": 26,
+   "n_non_arrivate": 33,
+   "tempo_morto_s": {
+    "mediana": 0.073,
+    "p25": 0.01,
+    "p75": 0.194,
+    "n": 54
+   },
+   "ritardo_comando_corrente_s": {
+    "mediana": 0.071,
+    "n": 56
+   },
+   "i_stacco_arrivate": {
+    "mediana": 0.27,
+    "p25": 0.04,
+    "p75": 4.0,
+    "n": 26
+   },
+   "velocita_vs_corrente_arrivate": {
+    "fit": {
+     "gradi_s": "13.03 + -0.536 x A",
+     "a": 13.035,
+     "b": -0.536,
+     "r2": 0.046,
+     "n": 285,
+     "A_a_velocita_zero": null
+    },
+    "per_fascia": [
+     {
+      "A": "0-3",
+      "gradi_s_mediana": 10.7,
+      "gradi_s_p75": 17.8,
+      "n": 151
+     },
+     {
+      "A": "3-6",
+      "gradi_s_mediana": 11.1,
+      "gradi_s_p75": 14.6,
+      "n": 85
+     },
+     {
+      "A": "6-9",
+      "gradi_s_mediana": 6.4,
+      "gradi_s_p75": 8.7,
+      "n": 43
+     }
+    ]
+   },
+   "durata_s_arrivate": {
+    "mediana": 0.39,
+    "n": 26
+   },
+   "A_medi_arrivate": 2.17,
+   "i_stacco_non_arrivate": {
+    "mediana": 2.2,
+    "p25": 0.24,
+    "p75": 7.35,
+    "n": 28
+   },
+   "velocita_vs_corrente_non_arrivate": {
+    "fit": {
+     "gradi_s": "9.03 + -0.266 x A",
+     "a": 9.034,
+     "b": -0.2659,
+     "r2": 0.085,
+     "n": 498,
+     "A_a_velocita_zero": null
+    },
+    "per_fascia": [
+     {
+      "A": "0-3",
+      "gradi_s_mediana": 7.2,
+      "gradi_s_p75": 10.7,
+      "n": 103
+     },
+     {
+      "A": "3-6",
+      "gradi_s_mediana": 7.7,
+      "gradi_s_p75": 12.4,
+      "n": 100
+     },
+     {
+      "A": "6-9",
+      "gradi_s_mediana": 5.7,
+      "gradi_s_p75": 9.4,
+      "n": 137
+     },
+     {
+      "A": "9-12",
+      "gradi_s_mediana": 4.6,
+      "gradi_s_p75": 6.3,
+      "n": 61
+     },
+     {
+      "A": "12-16",
+      "gradi_s_mediana": 3.8,
+      "gradi_s_p75": 8.5,
+      "n": 37
+     },
+     {
+      "A": "16-22",
+      "gradi_s_mediana": 3.6,
+      "gradi_s_p75": 4.9,
+      "n": 56
+     }
+    ]
+   },
+   "durata_s_non_arrivate": {
+    "mediana": 2.0,
+    "n": 33
+   },
+   "A_medi_non_arrivate": 6.87,
+   "stallo_trattenuto": {
+    "n": 25,
+    "gradi_al_fermo_mediana": 2.41,
+    "A_al_fermo_mediana": 7.63,
+    "A_max_mediana": 15.0,
+    "A_max_max": 26.59,
+    "salita_A_s_mediana": 4.26,
+    "t_fermo_dall_inizio_mediana_s": 0.95
+   }
+  },
+  "dx": {
+   "n_corse": 35,
+   "n_arrivate": 17,
+   "n_non_arrivate": 18,
+   "tempo_morto_s": {
+    "mediana": 0.073,
+    "p25": 0.006,
+    "p75": 0.194,
+    "n": 34
+   },
+   "ritardo_comando_corrente_s": {
+    "mediana": 0.066,
+    "n": 35
+   },
+   "i_stacco_arrivate": {
+    "mediana": 0.31,
+    "p25": 0.03,
+    "p75": 1.47,
+    "n": 17
+   },
+   "velocita_vs_corrente_arrivate": {
+    "fit": {
+     "gradi_s": "15.06 + -0.732 x A",
+     "a": 15.065,
+     "b": -0.7317,
+     "r2": 0.051,
+     "n": 175,
+     "A_a_velocita_zero": null
+    },
+    "per_fascia": [
+     {
+      "A": "0-3",
+      "gradi_s_mediana": 13.4,
+      "gradi_s_p75": 19.4,
+      "n": 84
+     },
+     {
+      "A": "3-6",
+      "gradi_s_mediana": 11.9,
+      "gradi_s_p75": 15.8,
+      "n": 63
+     },
+     {
+      "A": "6-9",
+      "gradi_s_mediana": 6.9,
+      "gradi_s_p75": 9.4,
+      "n": 28
+     }
+    ]
+   },
+   "durata_s_arrivate": {
+    "mediana": 0.4,
+    "n": 17
+   },
+   "A_medi_arrivate": 2.03,
+   "i_stacco_non_arrivate": {
+    "mediana": 2.22,
+    "p25": 0.81,
+    "p75": 8.04,
+    "n": 17
+   },
+   "velocita_vs_corrente_non_arrivate": {
+    "fit": {
+     "gradi_s": "8.68 + -0.228 x A",
+     "a": 8.685,
+     "b": -0.2279,
+     "r2": 0.088,
+     "n": 338,
+     "A_a_velocita_zero": null
+    },
+    "per_fascia": [
+     {
+      "A": "0-3",
+      "gradi_s_mediana": 7.2,
+      "gradi_s_p75": 10.0,
+      "n": 61
+     },
+     {
+      "A": "3-6",
+      "gradi_s_mediana": 7.7,
+      "gradi_s_p75": 12.4,
+      "n": 68
+     },
+     {
+      "A": "6-9",
+      "gradi_s_mediana": 5.4,
+      "gradi_s_p75": 9.5,
+      "n": 79
+     },
+     {
+      "A": "9-12",
+      "gradi_s_mediana": 5.4,
+      "gradi_s_p75": 7.4,
+      "n": 43
+     },
+     {
+      "A": "12-16",
+      "gradi_s_mediana": 4.2,
+      "gradi_s_p75": 9.6,
+      "n": 32
+     },
+     {
+      "A": "16-22",
+      "gradi_s_mediana": 3.2,
+      "gradi_s_p75": 4.7,
+      "n": 51
+     }
+    ]
+   },
+   "durata_s_non_arrivate": {
+    "mediana": 2.0,
+    "n": 18
+   },
+   "A_medi_non_arrivate": 7.26,
+   "stallo_trattenuto": {
+    "n": 16,
+    "gradi_al_fermo_mediana": 2.5,
+    "A_al_fermo_mediana": 7.59,
+    "A_max_mediana": 15.8,
+    "A_max_max": 24.15,
+    "salita_A_s_mediana": 2.87,
+    "t_fermo_dall_inizio_mediana_s": 0.92
+   }
+  },
+  "sx": {
+   "n_corse": 24,
+   "n_arrivate": 9,
+   "n_non_arrivate": 15,
+   "tempo_morto_s": {
+    "mediana": 0.064,
+    "p25": 0.011,
+    "p75": 0.183,
+    "n": 20
+   },
+   "ritardo_comando_corrente_s": {
+    "mediana": 0.075,
+    "n": 21
+   },
+   "i_stacco_arrivate": {
+    "mediana": 0.22,
+    "p25": 0.15,
+    "p75": 4.12,
+    "n": 9
+   },
+   "velocita_vs_corrente_arrivate": {
+    "fit": {
+     "gradi_s": "10.39 + -0.402 x A",
+     "a": 10.389,
+     "b": -0.4018,
+     "r2": 0.058,
+     "n": 110,
+     "A_a_velocita_zero": null
+    },
+    "per_fascia": [
+     {
+      "A": "0-3",
+      "gradi_s_mediana": 7.8,
+      "gradi_s_p75": 13.9,
+      "n": 67
+     },
+     {
+      "A": "3-6",
+      "gradi_s_mediana": 10.3,
+      "gradi_s_p75": 12.3,
+      "n": 22
+     },
+     {
+      "A": "6-9",
+      "gradi_s_mediana": 5.6,
+      "gradi_s_p75": 7.1,
+      "n": 15
+     }
+    ]
+   },
+   "durata_s_arrivate": {
+    "mediana": 0.39,
+    "n": 9
+   },
+   "A_medi_arrivate": 2.32,
+   "i_stacco_non_arrivate": {
+    "mediana": 2.0,
+    "p25": 0.08,
+    "p75": 6.58,
+    "n": 11
+   },
+   "velocita_vs_corrente_non_arrivate": {
+    "fit": {
+     "gradi_s": "10.05 + -0.426 x A",
+     "a": 10.053,
+     "b": -0.4263,
+     "r2": 0.087,
+     "n": 160,
+     "A_a_velocita_zero": null
+    },
+    "per_fascia": [
+     {
+      "A": "0-3",
+      "gradi_s_mediana": 7.6,
+      "gradi_s_p75": 12.7,
+      "n": 42
+     },
+     {
+      "A": "3-6",
+      "gradi_s_mediana": 7.0,
+      "gradi_s_p75": 12.5,
+      "n": 32
+     },
+     {
+      "A": "6-9",
+      "gradi_s_mediana": 6.2,
+      "gradi_s_p75": 9.1,
+      "n": 58
+     },
+     {
+      "A": "9-12",
+      "gradi_s_mediana": 2.8,
+      "gradi_s_p75": 4.6,
+      "n": 18
+     },
+     {
+      "A": "12-16",
+      "gradi_s_mediana": 2.2,
+      "gradi_s_p75": 2.8,
+      "n": 5
+     },
+     {
+      "A": "16-22",
+      "gradi_s_mediana": 4.9,
+      "gradi_s_p75": 5.5,
+      "n": 5
+     }
+    ]
+   },
+   "durata_s_non_arrivate": {
+    "mediana": 1.68,
+    "n": 15
+   },
+   "A_medi_non_arrivate": 4.95,
+   "stallo_trattenuto": {
+    "n": 9,
+    "gradi_al_fermo_mediana": 1.89,
+    "A_al_fermo_mediana": 11.32,
+    "A_max_mediana": 15.0,
+    "A_max_max": 26.59,
+    "salita_A_s_mediana": 6.15,
+    "t_fermo_dall_inizio_mediana_s": 0.95
+   }
+  }
+ },
+ "simulatore": {
+  "dx": {
+   "i_stacco_A": 0.31,
+   "i_moto_A": 2.76,
+   "kv_gradi_s_per_A": 3.853,
+   "fit_v_I": {
+    "gradi_s": "15.06 + -0.732 x A",
+    "a": 15.065,
+    "b": -0.7317,
+    "r2": 0.051,
+    "n": 175,
+    "A_a_velocita_zero": null
+   },
+   "molla_A_per_grado": 0.26
+  },
+  "sx": {
+   "i_stacco_A": 0.22,
+   "i_moto_A": 1.71,
+   "kv_gradi_s_per_A": 3.387,
+   "fit_v_I": {
+    "gradi_s": "10.39 + -0.402 x A",
+    "a": 10.389,
+    "b": -0.4018,
+    "r2": 0.058,
+    "n": 110,
+    "A_a_velocita_zero": null
+   },
+   "molla_A_per_grado": 0.0
+  },
+  "tempo_morto_s": 0.073,
+  "ritardo_comando_corrente_s": 0.071,
+  "v_max_gradi_s": 33.5,
+  "mano_A_tipica": 15.0
+ },
+ "rilascio_v1_2_6": {
+  "come": "ultimo SET_CURRENT della corsa -> stop() dello script nello stesso ciclo: SET_CURRENT 0, SET_DUTY 0 (frena), SET_CURRENT 0 x2",
+  "A_al_rilascio_mediana": 4.38,
+  "A_al_rilascio_max": 27.06,
+  "corse_rilascio_oltre_5A": 28,
+  "corse_rilascio_oltre_10A": 15,
+  "scatto_manubrio_dopo_rilascio_oltre_5A": {
+   "n": 28,
+   "gradi_mediana": 1.02,
+   "gradi_max": 6.59,
+   "ms_mediana": 63.0
+  },
+  "inversioni_coppia_oltre_1A": {
+   "totale": 51,
+   "corse": 28
+  },
+  "pendenza_comando_A_s": {
+   "mediana": 17.0,
+   "p99": 284.0,
+   "max": 1320.0
+  }
+ },
+ "scatto_avvio": {
+  "n_corse_con_scatto_oltre_0_3_gradi": 15,
+  "gradi_mediana": -0.89,
+  "gradi_min": -1.04,
+  "A_fase_mediana": 1.43,
+  "A_cmd_mediana": 5.33
+ }
+}
