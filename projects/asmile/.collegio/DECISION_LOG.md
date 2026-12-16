@@ -668,3 +668,13 @@ Giro v1.2.7 (10:29-10:39): «buono; ha mancato uno stop, una persona da vicino e
 1. La distanza da muri, ostacoli laterali e altro deve essere tenuta meglio dallo STERZO (correzioni che arrivano e tengono il margine, non solo chieste per mezzo secondo).
 2. Buzzer: nello stesso ms in cui parte il comando di sterzo al VESC il buzzer suona il più forte possibile, resta acceso finché il comando dello sterzo è attivo, e tace quando lo sterzo non è comandato.
 Nota tecnica (capo): la v1.2.7 dello stesso giro è stata respinta dal controllo all'ON per un falso allarme (la radice overlay scrive in RAM, non su SD); corretto, nuovo pacchetto da firmare.
+
+## D038 — v1.2.8: sterzo che si sente e arriva, encoder, buzzer, margini scelti dal maestro (Daniele 16/12)
+**Data:** 2026-12-16 · **Stato:** DECISO DA DANIELE
+«Sistema tutto quello che hai visto che non va e porta alla firma della v.8. Lo sterzo deve andare e lo devo sentire lavorare sul manubrio (35 A max) e deve correggere rispetto a quello che ha detto Asmile. Deve rilasciare solo a 35 A. Fixa lettura encoder. Quando sterzi buzzer. Maestro scegli il margine dal muro/ostacoli e come tenermi lontano o frenare. Tutto deve funzionare perfetto, senza gli errori delle ultime versioni.»
+1. Sterzo: arriva all'angolo chiesto da Asmile e lo tiene finché Asmile lo chiede; si sente sul manubrio; unico rilascio per forza = 35 A (tolti il "molla se non si muove in 0,5 s" e il falso "verso sbagliato" che fermava in 0,06 s); arresti di sicurezza (master OFF, encoder non valido, finecorsa) restano.
+2. Encoder sterzo: niente falso "encoder saltato" dopo una fermata (il confronto encoder-giroscopio riparte da capo dopo ogni fermata o manubrio girato da fermo).
+3. Buzzer al massimo per tutta la durata del comando di sterzo al VESC, zitto altrimenti (D037).
+4. Margini laterali e scelta sterzo/freno: li sceglie il maestro dai giri 16/12 10:29, 14/12 18:13, 11/12; correzione tenuta finché il margine non è recuperato; se lo sterzo non è disponibile si frena.
+5. Corretti i mancati del giro 16/12 10:29: persona vicina (filtri F10/F4), spigolo del muro (frenata tenuta), stop 10:35:51, paletto 10:38:12.
+6. Cancelli D035 tutti, più prova dell'avvio a freddo e on-check senza falsi allarmi; base = v1.2.7 corretta (tenuta da parte).
