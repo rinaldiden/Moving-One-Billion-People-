@@ -1,4 +1,5 @@
 ≠ ./config/setup_new_raspi.sh
+≠ ./deploy/giro_001/ombra_giro.sh
 ≠ ./pi/autonomous/asmile/__main__.py
 ≠ ./pi/autonomous/asmile/camere.py
 ≠ ./pi/autonomous/asmile/depth.py
