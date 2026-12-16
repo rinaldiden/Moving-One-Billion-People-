@@ -40,3 +40,4 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - POI: rigioco del giro 14/12 18:13 (video in riscarico da TeraBox), firma, deploy, prova D030 e distanza sul Pi, repo e HF in pari con la v1.2.7, limare ancora i tempi (regole 44 ms).
 - [ ] D032: valutare dopo il giro v1.2.7 la ridondanza di avoid collision (backup) e se serve una ridondanza per lo sterzo (Daniele 15/12).
 - [ ] **D033 (v1.2.8):** tutti i controlli dell'on-check dentro il deploy (da fermo, master OFF, freno tenuto) e promozione a fine deploy; all'ON si parte subito (Daniele 15/12).
+- [ ] **D033 integrazione (v1.2.8):** controllo all'ON < 1 s che non ferma la partenza: servo freno risponde, VESC risponde a corrente zero, AMT22 legge; se no buzzer + freno e sterzo di Asmile rilasciati.
