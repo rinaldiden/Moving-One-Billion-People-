@@ -1,7 +1,7 @@
 # Asmile v1.2.5: controllo automatico al primo ON vero della versione in prova (nessuna domanda a Daniele). Solo lettura finche' tutto e' sano.
 [Unit]
 Description=Asmile on-check: controlli al primo ON della versione in prova, poi promozione o ritorno alla buona
-After=master_switch.service asmile-brake-elector.service
+After=asmile-brake-elector.service
 
 [Service]
 Type=simple
