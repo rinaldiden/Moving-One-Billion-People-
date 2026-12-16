@@ -19,3 +19,5 @@ deploy/rilascio_v1/
 
 # fonderia (rapporti con lo stato della sicurezza: mai pubblici)
 fonderia/
+asmile-loggers.noindex/
+asmile-loggers
