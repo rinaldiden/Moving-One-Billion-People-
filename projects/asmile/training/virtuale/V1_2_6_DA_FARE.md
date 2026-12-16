@@ -43,3 +43,4 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - [ ] **D033 integrazione (v1.2.8):** controllo all'ON < 1 s che non ferma la partenza: servo freno risponde, VESC risponde a corrente zero, AMT22 legge; se no buzzer + freno e sterzo di Asmile rilasciati.
 - [ ] **D034 APERTA (Daniele 16/12):** decidere cosa fa Asmile se all'ON o in marcia un attuatore (servo freno, VESC sterzo, AMT22) non risponde: non si può contare sul 'guida come una bici normale'.
 - [ ] **TODO PRODUZIONE (D036, Daniele 16/12):** pre-carica del freno che si corregge da sola: il maestro rilegge sensori, frenate e comandi di ogni guida, stima il contatto delle pastiglie e prepara un piccolo pacchetto firmato che aggiorna SOLO freno.precarica_deg.
+- [ ] **D037 (v1.2.8):** sterzo che tiene meglio la distanza dai lati; buzzer al massimo per tutta la durata di ogni comando di sterzo al VESC, zitto altrimenti.

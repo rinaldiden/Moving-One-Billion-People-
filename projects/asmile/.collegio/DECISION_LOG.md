@@ -661,3 +661,10 @@ Cancelli OBBLIGATORI prima di ogni firma (da ora, ogni versione):
 **Data:** 2026-12-16 · **Stato:** DECISO DA DANIELE
 - v1.2.7: in allerta (pre-carica) il servo si porta a **24 gradi** (pastiglie a contatto). Cambia SOLO l'angolo di attesa, non la legge del freno (regolatore come la 1.2.6). Soglia freno.precarica_deg, limiti 10-30, mai oltre 50.
 - TODO per la produzione: questo valore, e solo questo, si corregge da solo durante le guide: il maestro rilegge sensori, frenate e comandi, stima il contatto delle pastiglie e crea un piccolo pacchetto firmato che aggiorna solo la pre-carica di Asmile.
+
+## D037 — Sterzo: distanza dai lati tenuta meglio + buzzer finché lo sterzo è comandato (Daniele 16/12, giro v1.2.7 10:29)
+**Data:** 2026-12-16 · **Stato:** DECISO DA DANIELE
+Giro v1.2.7 (10:29-10:39): «buono; ha mancato uno stop, una persona da vicino e lo spigolo di un muro a cui per poco sbatto; ho sentito poco le sterzate».
+1. La distanza da muri, ostacoli laterali e altro deve essere tenuta meglio dallo STERZO (correzioni che arrivano e tengono il margine, non solo chieste per mezzo secondo).
+2. Buzzer: nello stesso ms in cui parte il comando di sterzo al VESC il buzzer suona il più forte possibile, resta acceso finché il comando dello sterzo è attivo, e tace quando lo sterzo non è comandato.
+Nota tecnica (capo): la v1.2.7 dello stesso giro è stata respinta dal controllo all'ON per un falso allarme (la radice overlay scrive in RAM, non su SD); corretto, nuovo pacchetto da firmare.
