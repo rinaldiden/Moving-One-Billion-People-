@@ -60,3 +60,4 @@
 - 2026-12-14 18:12 001: Asmile v1.2.6: regole, sterzo e velocita' di riserva aggiornati, freno aggiornato; zeri sterzo 14/12 
 - 2026-12-15 18:52 001: Asmile v1.2.7: D030 scrittura fuori dai processi di guida, sterzo v1.2.7, distanza veloce, regole D031; freno tenuto durante il deploy 
 - 2026-12-16 10:26 001: Asmile v1.2.7: D030 scrittura fuori dai processi di guida, sterzo v1.2.7, distanza veloce, regole D031; freno tenuto durante il deploy 
+- 2026-12-16 15:23 001: Asmile v1.2.8: D030 scrittura fuori dai processi di guida, sterzo v1.2.8, distanza veloce, regole D031; freno tenuto durante il deploy 

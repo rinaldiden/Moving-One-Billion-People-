@@ -25,6 +25,7 @@ solo-Pi ./pi/braking/speed_limiter.py
 ≠ ./pi/power/health_logger.py
 ≠ ./pi/power/safe_shutdown.py
 ≠ ./pi/sensors/sensor_hub.py
+solo-Pi ./pi/steering/buzzer_sterzo.py
 ≠ ./pi/steering/calibrate_steering_limits.py
 ≠ ./pi/steering/sterzo_asmile.py
 ≠ ./pi/steering/sterzo_campo_001.py
