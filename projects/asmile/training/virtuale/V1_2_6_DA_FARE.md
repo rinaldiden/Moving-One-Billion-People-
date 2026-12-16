@@ -44,3 +44,8 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - [ ] **D034 APERTA (Daniele 16/12):** decidere cosa fa Asmile se all'ON o in marcia un attuatore (servo freno, VESC sterzo, AMT22) non risponde: non si può contare sul 'guida come una bici normale'.
 - [ ] **TODO PRODUZIONE (D036, Daniele 16/12):** pre-carica del freno che si corregge da sola: il maestro rilegge sensori, frenate e comandi di ogni guida, stima il contatto delle pastiglie e prepara un piccolo pacchetto firmato che aggiorna SOLO freno.precarica_deg.
 - [ ] **D037 (v1.2.8):** sterzo che tiene meglio la distanza dai lati; buzzer al massimo per tutta la durata di ogni comando di sterzo al VESC, zitto altrimenti.
+
+### v1.2.8 (Daniele 16/12: un solo deploy dopo il maestro)
+- Base = la v1.2.7 corretta del 16/12, non firmata (tenuta da parte): io_stat, limiter con errori ripetuti -> backup, contatto 24 ritirato + pre-carica 24 gradi (D036), avvio a freddo senza cicli, on-check senza falsi allarmi (overlay in RAM, memfd, lgpio), giudizio "freno tenuto" >= 46. Albero privato pi/autonomous/proposte/asmile_v1_2_8/ (copia).
+- In più: D037 (buzzer durante lo sterzo, distanza dai lati) + correzioni del maestro dal giro 16/12 10:29 (stop, persona vicina, spigolo).
+- Cancelli D035 prima della firma.
