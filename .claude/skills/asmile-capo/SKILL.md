@@ -113,6 +113,12 @@ Prima di preparare il pacchetto da firmare, per ogni cosa che tocca freno, sterz
    regole, segmentazione o distanza, non si fa (il controllo al primo ON sul Pi resta sempre). Copre freno E sterzo (D032).
 Se Daniele chiede di saltare una prova: dirgli in una riga cosa resta non provato, scriverlo nella FIRMA, farla subito dopo.
 
+## Cancelli prima di OGNI firma (D035, 16/12: «che non ricapiti MAI più»)
+A. pyflakes su tutto il pacchetto: zero nomi non definiti. B. catena: leggere OGNI registro, zero ERRORE/Traceback, frenate al morso
+(>= 35 gradi) da avoid collision. C. deploy: zero cicli di avvio (systemd-analyze verify). D. limiter con errori ripetuti -> backup;
+on-check legge i registri. E. niente dati imparati che cambiano la legge del freno senza prova sul freno vero. F. mai "funzionante"
+prima del primo avvio e del primo ON letti.
+
 ## Regole del capo
 - **Agenti fermi (Daniele 15/12: «non deve più capitare»):** se un agente non produce file da 15 minuti, lancia subito
   `bash projects/asmile/agents/shell_bloccate.sh` (con `--uccidi` per chiuderle) e controlla `ps`: una shell che aspetta stdin
