@@ -151,3 +151,6 @@ Cosa ho previsto male. Le legge il capo-critico.
 Regola nuova (memoria feedback_deploy_freno_prove_obbligatorie): durata 20 min con file aperti piatti, integrazione con tutti i lettori, frenate nuove per regola e per tratto mostrate a Daniele prima, ON 3 min da fermo dentro il deploy.
 - 2026-12-14 GIUSTO: freno con arbitro+backup armato subito all'ON, rollback e firma funzionano
 - 2026-12-14 SBAGLIATO: deploy senza prova di durata (master con perdita di file aperti -> crash e freno a 50), senza prova d'integrazione (sterzo in ombra), regola B3 che frenava in ogni curva
+
+## 16/12 — v1.2.7: freno non mordeva e servizi del freno non partivano al riavvio (D035)
+Previsto male: credevo che la prova di catena sul Mac bastasse. Contava "servo mosso" senza leggere gli errori nei registri (che c'erano) e non riavviava mai il sistema. Da ora i cancelli A-F di D035 prima di ogni firma, e nessun "fatto" senza il primo avvio e il primo ON letti.

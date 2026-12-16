@@ -642,3 +642,17 @@ Daniele sull'integrazione D033 («se non risponde: buzzer, freno e sterzo rilasc
 - La regola "rilascia e guida tu" vale solo per il collaudo con Daniele: le Persone per cui è fatta Asmile non possono guidarla come una bici normale.
 - Da decidere: comportamento quando all'ON (o durante il giro) il servo del freno, il VESC dello sterzo o l'AMT22 non rispondono: per esempio non partire (bici tenuta frenata finché l'attuatore risponde), partire solo a passo d'uomo col limiter, chiamare aiuto, ridondanza dell'attuatore (lega D032).
 - Fino alla decisione: niente nel codice che dia per scontato "rilascio = sicuro".
+
+## D035 — Errori della v1.2.7 del 16/12 e cancelli obbligatori: «che non ricapiti MAI più» (Daniele 16/12)
+**Data:** 2026-12-16 · **Stato:** DECISO DA DANIELE (correzioni del capo) · Daniele: «stiamo lavorando per la sicurezza delle Persone, non delle bambole».
+Cosa è successo il 16/12 mattina con la v1.2.7 su #001:
+1. Al riavvio i servizi del freno non partivano (ciclo di avvio fra unità); il deploy li aveva avviati a mano e nessuna prova riavviava il sistema.
+2. Nel giro il freno di Asmile non mordeva: un nome non definito nel codice nuovo del limiter mandava in errore un ciclo ogni 0,5 s; a ogni errore il freno tornava a 0, quindi saliva solo fino a ~25 gradi. Lo stesso errore c'era nei registri della prova sul Mac del 15/12, ma la prova contava solo "il servo si muove" e non leggeva gli errori.
+3. Il controllo all'ON ha detto KO (anche con due falsi allarmi) e la v1.2.6 è tornata da sola, freno tenuto.
+Cancelli OBBLIGATORI prima di ogni firma (da ora, ogni versione):
+- A. Controllo statico di tutto il codice del pacchetto: zero nomi non definiti (pyflakes).
+- B. Prova di catena: OGNI registro di ogni servizio letto: zero "ERRORE" / "Traceback"; le frenate devono arrivare al morso (>= 35 gradi) comandate da avoid collision, non solo dal backup.
+- C. Avvio a freddo: zero cicli di avvio (systemd-analyze verify) nel deploy, altrimenti ritorno alla versione prima.
+- D. Un limiter con errori ripetuti (3 in 10 s, anche non di fila) esce e il freno passa al backup; il controllo all'ON legge i registri del limiter e con errori non promuove.
+- E. Dati imparati che cambiano la legge del freno (es. contatto pastiglie) non entrano senza prova sul freno vero: il contatto 24 gradi è ritirato, si torna alla legge della 1.2.6.
+- F. Mai "installato e funzionante" prima di aver letto il primo avvio vero e il primo ON.
