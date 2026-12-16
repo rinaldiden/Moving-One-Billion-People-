@@ -1,6 +1,6 @@
 {
  "_cosa": "Regole per Asmile ricavate dalle guide di Daniele (maestro_video: perche' + distanze stereo; sensori: profilo). Prodotto da training/freno/regole_da_daniele.py, aggiornato da maestro_auto.py a ogni giro nuovo. PROPOSTA: pi/ e config/ non toccati.",
- "data": "2026-12-14 19:59",
+ "data": "2026-12-16 13:28",
  "stato": "PROPOSTA da firmare (Daniele)",
  "sessioni_usate": [
   "session_20261030_180026_73a4968b",
@@ -700,7 +700,7 @@
       1.6,
       2.0
      ],
-     "n_fotogrammi": 80,
+     "n_fotogrammi": 81,
      "v_p25_ms": 2.64,
      "v_p50_ms": 2.85,
      "v_p75_ms": 3.48
@@ -710,9 +710,9 @@
       2.0,
       3.0
      ],
-     "n_fotogrammi": 294,
-     "v_p25_ms": 2.73,
-     "v_p50_ms": 3.27,
+     "n_fotogrammi": 299,
+     "v_p25_ms": 2.7,
+     "v_p50_ms": 3.26,
      "v_p75_ms": 3.74
     },
     {
@@ -720,10 +720,10 @@
       3.0,
       9.0
      ],
-     "n_fotogrammi": 512,
-     "v_p25_ms": 2.69,
-     "v_p50_ms": 3.08,
-     "v_p75_ms": 3.69
+     "n_fotogrammi": 522,
+     "v_p25_ms": 2.67,
+     "v_p50_ms": 3.07,
+     "v_p75_ms": 3.68
     }
    ],
    "v_max_per_larghezza_proposta": [
@@ -745,11 +745,11 @@
     ],
     [
      2.5,
-     3.27
+     3.26
     ],
     [
      6.0,
-     3.08
+     3.07
     ]
    ],
    "formula": "v_max(larghezza) = mediana della velocita' di Daniele con quel varco (traiettoria_001_*.csv, varco = sx + dx col piede a terra)",
@@ -1109,15 +1109,15 @@
     ],
     [
      2.5,
-     3.27
+     3.26
     ],
     [
      6.0,
-     3.08
+     3.07
     ]
    ],
    "fonte": "fotogrammi in moto",
-   "n": 1005,
+   "n": 1021,
    "giudizio": ""
   },
   {
@@ -1171,11 +1171,11 @@
     ],
     [
      2.5,
-     3.27
+     3.26
     ],
     [
      6.0,
-     3.08
+     3.07
     ]
    ]
   },
@@ -7341,7 +7341,7 @@
    "fermo": false
   }
  ],
- "minuti_mac": 0.09,
+ "minuti_mac": 0.1,
  "rigioco": {
   "file": "training/virtuale/risultati_regole_daniele.json",
   "data": "2026-12-05 14:47",

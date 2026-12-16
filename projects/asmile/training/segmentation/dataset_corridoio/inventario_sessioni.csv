@@ -130,6 +130,12 @@ asmile-001,session_20261210_173437_registri,asmile-loggers/asmile-001/session_20
 asmile-001,session_20261211_143045,asmile-loggers/asmile-001/session_20261211_143045,,0,,,,scartata: niente video o frames_right.csv
 asmile-001,session_20261211_145544,asmile-loggers/asmile-001/session_20261211_145544,,0,,,,scartata: niente video o frames_right.csv
 asmile-001,session_20261214_141909,asmile-loggers/asmile-001/session_20261214_141909,,0,,,,scartata: niente video o frames_right.csv
-asmile-001,session_20261214_142603,asmile-loggers/asmile-001/session_20261214_142603,asmile-loggers/asmile-001/session_20261214_142603_right.h264,8512,2026-12-14T14:26:04,2168398,asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_d6a83f9d.csv,ok
-asmile-001,session_20261214_163805,asmile-loggers/asmile-001/session_20261214_163805,asmile-loggers/asmile-001/session_20261214_163805_right.h264,4055,2026-12-14T16:38:06,10090093,asmile-loggers/asmile-001/_sensors/sensors/sensors_20261214_155012.csv,ok
+asmile-001,session_20261214_142603,asmile-loggers/asmile-001/session_20261214_142603,,0,,,,scartata: niente video o frames_right.csv
+asmile-001,session_20261214_163805,asmile-loggers/asmile-001/session_20261214_163805,,0,,,,scartata: niente video o frames_right.csv
 asmile-001,session_20261214_181315,asmile-loggers/asmile-001/session_20261214_181315,asmile-loggers/asmile-001/session_20261214_181315_right.h264,12568,2026-12-14T18:13:16,15799706,asmile-loggers/asmile-001/_sensors/sensors/sensors_20261214_175012.csv,ok
+asmile-001,session_20261030_180225,asmile-loggers/asmile-001/session_20261030_180225,,0,,,,scartata: niente video o frames_right.csv
+asmile-001,session_20261030_180335,asmile-loggers/asmile-001/session_20261030_180335,,0,,,,scartata: niente video o frames_right.csv
+asmile-001,session_20261215_185449,asmile-loggers/asmile-001/session_20261215_185449,,0,,,,scartata: niente video o frames_right.csv
+asmile-001,session_20261216_094321,asmile-loggers/asmile-001/session_20261216_094321,,0,,,,scartata: niente video o frames_right.csv
+asmile-001,session_20261216_095007,asmile-loggers/asmile-001/session_20261216_095007,asmile-loggers/asmile-001/session_20261216_095007_right.h264,4129,2026-12-16T09:50:08,542849,asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_99f37b44.csv,ok
+asmile-001,session_20261216_102929,asmile-loggers/asmile-001/session_20261216_102929,asmile-loggers/asmile-001/session_20261216_102929/video_right.h264,8733,2026-12-16T10:29:29,2904103,asmile-loggers/asmile-001/_sensors/sensors/sensors_20261216_102613.csv,ok

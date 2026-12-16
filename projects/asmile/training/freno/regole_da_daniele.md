@@ -1,4 +1,4 @@
-# Regole da Daniele — come guida e frena Daniele, coi SUOI numeri (2026-12-14 19:59)
+# Regole da Daniele — come guida e frena Daniele, coi SUOI numeri (2026-12-16 13:28)
 
 Regole per Asmile ricavate dalle guide di Daniele (maestro_video: perche' + distanze stereo; sensori: profilo). Prodotto da training/freno/regole_da_daniele.py, aggiornato da maestro_auto.py a ogni giro nuovo. PROPOSTA: pi/ e config/ non toccati.
 
@@ -60,9 +60,9 @@ Per fascia di velocita':
   - 0.0-1.1 m: v p25/p50/p75 = 1.62/2.6/2.73 m/s (n 41)
   - 1.1-1.3 m: v p25/p50/p75 = 2.49/2.57/2.93 m/s (n 13)
   - 1.3-1.6 m: v p25/p50/p75 = 2.73/3.01/3.48 m/s (n 65)
-  - 1.6-2.0 m: v p25/p50/p75 = 2.64/2.85/3.48 m/s (n 80)
-  - 2.0-3.0 m: v p25/p50/p75 = 2.73/3.27/3.74 m/s (n 294)
-  - 3.0-9.0 m: v p25/p50/p75 = 2.69/3.08/3.69 m/s (n 512)
+  - 1.6-2.0 m: v p25/p50/p75 = 2.64/2.85/3.48 m/s (n 81)
+  - 2.0-3.0 m: v p25/p50/p75 = 2.7/3.26/3.74 m/s (n 299)
+  - 3.0-9.0 m: v p25/p50/p75 = 2.67/3.07/3.68 m/s (n 522)
   - due misure del varco: traiettoria_vera (usata) e oggetti stereo del maestro attorno al percorso vero 0,5-3 m (tabella_stereo_maestro, NON monotona = rumorosa, non usata). Varchi < 1,10 m con Daniele a 2,7 m/s = misura sbagliata (la bici non ci passa): i numeri dei varchi stretti sono NON VERIFICATI a occhio
 - **curva**: v_max(k) = sqrt(A_lat / k), A_lat = p90 dell'accelerazione laterale di Daniele in curva (k >= 0,06 1/m, raggio <= 17 m): A_lat p50 0.65, p90 1.28, p99 1.92 m/s² (n 4407 fotogrammi) -> v_max {'raggio 3 m': 1.96, 'raggio 5 m': 2.53, 'raggio 8 m': 3.2, 'raggio 12 m': 3.92, 'raggio 20 m': 5.06}
   - k [0.03, 0.06] (raggio [16.7, 33.3] m): v p50/p90 2.69/3.52 m/s, a_lat p50/p90 0.3/0.53 (n 3926)
@@ -88,7 +88,7 @@ Per fascia di velocita':
 | decel tipica persona_bici (profilo frenata decel_ms2) | 1.1 | 0.36 | frenate 'persona_bici' | 9 | Daniele piu' basso |
 | moto_relativo.dec_dolce_ms2 / dec_emergenza_ms2 (decel di chi precede) | [0.8, 1.5] | non misurabile qui (decel del leader non nelle guide) | - | 0 | resta |
 | corridoio.varco_v_max_ms (varco 1,10-1,30) | 2.2 | 2.57 | fotogrammi in moto | 13 | Daniele piu' alto |
-| corridoio.v_max_per_larghezza | [[1.2, 0.8], [1.4, 1.4], [1.6, 2.0], [2.0, 2.8], [3.0, 4.2]] | [[0.55, 2.6], [1.2, 2.57], [1.45, 3.01], [1.8, 2.85], [2.5, 3.27], [6.0, 3.08]] | fotogrammi in moto | 1005 |  |
+| corridoio.v_max_per_larghezza | [[1.2, 0.8], [1.4, 1.4], [1.6, 2.0], [2.0, 2.8], [3.0, 4.2]] | [[0.55, 2.6], [1.2, 2.57], [1.45, 3.01], [1.8, 2.85], [2.5, 3.26], [6.0, 3.07]] | fotogrammi in moto | 1021 |  |
 | curva: a_lat massima (oggi nessuna regola) | None | 1.28 | fotogrammi in moto con k >= 0,06 | 4407 | nuova |
 
 ## Rigioco (sessioni tenute da parte)
