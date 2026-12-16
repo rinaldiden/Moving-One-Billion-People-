@@ -16,3 +16,8 @@ Foto di un mezzo a tre ruote fatto a mano, fermo su una piazza in porfido. Sembr
 ## Foto del triciclo prototipo fermo in piazza a Tirano
 
 [foto senza didascalia] Il triciclo prototipo, fermo in una piazza col porfido ad archi (Tirano, vicino al Crédit Agricole e alla farmacia), ripreso dal davanti. È a tre ruote con le due davanti (tadpole): ruote piccole da 16–20" con raggi neri, fusi sterzanti con piastre di alluminio fresate e barra di accoppiamento (Ackermann). Il telaio è in tubi tondi chiari, con una traversa anteriore larga e due puntoni a V verso un nodo centrale nero con giunti che sembrano stampati. Il piantone è nero, il manubrio dritto, con le leve dei freni sui due lati e molti cavi e guaine rossi. In basso sulla traversa c'è un blocco con un sensore o una camera rivolta in avanti. Dietro ci sono la sella bassa, un pedale o poggiapiedi a sinistra e un box chiaro squadrato sul tubo centrale, forse batteria o elettronica, con dei morsetti. Sul mezzo non si leggono scritte.
+
+<!-- 2026-12-16 · dal doppio -->
+## Foto del prototipo Asmile in piazza a Tirano
+
+[immagine senza didascalia] Il prototipo Asmile è fermo sul pavé di una piazza di Tirano, di giorno, con le montagne innevate e le luminarie di Natale sullo sfondo. Il telaio è in tubi tondi di alluminio con nodi neri stampati o fresati, su ruote piccole da circa 20". Il motore è nel mozzo anteriore sinistro, con un sensore o un morsetto sul perno. Ha un piantone nero con manubrio corto e leve freno, e la sella su un tubo alto. La batteria nera sta al centro del telaio, i cavi rossi corrono lungo i tubi e c'è un'unità di trazione vicino alla ruota posteriore. Niente carenature: è tutto a vista.
