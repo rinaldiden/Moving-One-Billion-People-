@@ -627,3 +627,10 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 - La prova della catena intera prima di ogni firma copre freno E sterzo: richieste fatte = richieste arrivate all'esecutore, entro un ciclo, anche con riavvio di Asmile, file vecchi, master ON/OFF, interruttori.
 - L'on-check al primo ON verifica entrambi i canali (freno: richiesta di prova che muove il servo; sterzo: canale vivo senza muovere il motore).
 - DA VALUTARE dopo il giro v1.2.7: se tenere il backup di avoid collision (ridondanza del freno) e se serve una ridondanza anche per lo sterzo.
+
+## D033 — I controlli si fanno DURANTE il deploy; all'ON la versione è già attiva e si parte (Daniele 15/12 sera)
+**Data:** 2026-12-15 · **Stato:** DECISO DA DANIELE
+«Lo deve fare mentre fa il deploy, nel momento in cui non posso andare. Appena metto su 1 dev'essere attiva (se tutto ok) e devo partire.»
+- Dalla v1.2.8: frenata di prova (servo che si muove sotto il morso, freno poi di nuovo tenuto), canale sterzo vivo (senza muovere il motore), prova D030 sotto carico, ms.depth e file aperti si fanno nel deploy, da fermo, master OFF; se tutto OK la versione è promossa "buona" alla fine del deploy; se KO rollback subito.
+- All'ON nessuna attesa: la versione gira subito; al primo ON resta solo la sorveglianza silenziosa (crash, file aperti, scritture) che non chiede di stare fermi.
+- v1.2.7 (già installata): all'ON è attiva subito; se si parte subito le prove "da fermo" vengono saltate (non bloccano) e la promozione avviene dopo ~100 s di ON sano.

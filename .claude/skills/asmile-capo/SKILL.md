@@ -100,6 +100,8 @@ Prima di preparare il pacchetto da firmare, per ogni cosa che tocca freno, sterz
 7. **Il rollback deve rimettere anche i processi in memoria** (riavvio dei servizi col codice vecchio), e i controlli del deploy
    devono aspettare i tempi veri dei servizi (es. parcheggio del freno) prima di dire KO.
 8. A fine deploy **elenco nel terminale** di cosa è stato aggiornato davvero (parte per parte, prima -> dopo, attivo/ombra).
+8b. **D033 (Daniele 15/12):** i controlli (frenata di prova, sterzo vivo, D030, file aperti) si fanno DENTRO il deploy, da fermo; la
+   versione è promossa a fine deploy; all'ON si parte subito, mai chiedere a Daniele di restare fermo.
 9. Dopo il primo giro: leggere nei registri chi ha comandato il freno (passaggi alla riserva in marcia = 0), sterzo attivo,
    crash/riavvii, file aperti.
 10. **PROVA DELLA CATENA INTERA (lezione 14/12, la seconda volta che il modello installato non frenava):** prima della firma, sul Mac,
