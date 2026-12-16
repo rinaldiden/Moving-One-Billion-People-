@@ -678,3 +678,13 @@ Nota tecnica (capo): la v1.2.7 dello stesso giro è stata respinta dal controllo
 4. Margini laterali e scelta sterzo/freno: li sceglie il maestro dai giri 16/12 10:29, 14/12 18:13, 11/12; correzione tenuta finché il margine non è recuperato; se lo sterzo non è disponibile si frena.
 5. Corretti i mancati del giro 16/12 10:29: persona vicina (filtri F10/F4), spigolo del muro (frenata tenuta), stop 10:35:51, paletto 10:38:12.
 6. Cancelli D035 tutti, più prova dell'avvio a freddo e on-check senza falsi allarmi; base = v1.2.7 corretta (tenuta da parte).
+
+## D039 — v1.2.8b su #001 (16/12 16:3x) + tolleranza del "fermo" per il deploy (decisione del capo)
+**Data:** 2026-12-16 · **Stato:** decisione del capo (D031.6 «smetti di chiedere e fai»)
+- v1.2.8b installata: buzzer dello sterzo che suona (lock con permessi giusti, 1600 Hz volume B scelto da Daniele, bip 90/30 ms), niente sterzate verso il muro, correzioni ~0,3-0,4 s. Ritorno: v1.2.8 (buona).
+- Il controllo "da fermo" del sistema A/B (modo.py) rifiutava il deploy perché l'encoder della ruota, da fermo, oscilla di 1 passo (-1/0): tolleranza 2 passi (pochi mm), come la tolleranza di 50 passi già decisa il 14/12 nel deploy. Installato sul Pi (vivo + root-ro, backup .pre_tolleranza_20261216); da riportare nel pacchetto di sicurezza.
+
+## D040 — Ombra larga dello sterzo: prossimo passo = angolo dalla strada vista (Daniele 16/12, «marca giù»)
+**Data:** 2026-12-16 · **Stato:** DECISO DA DANIELE
+Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino a 40 gradi coincide col manubrio vero (scarto mediano 0-1 gradi, p90 5-6,5; nelle curve oltre 8 gradi stesso verso 1026 su 1035), ma è calcolata dalla curva che Daniele sta già facendo (giroscopio/encoder): non prova ancora che Asmile saprebbe curvare da solo.
+- Prossimo passo (maestro): ombra che sceglie l'angolo dalla STRADA VISTA davanti (corridoio libero, bordi della via, curva prima che Daniele la faccia), confrontata con le curve di Daniele come sopra; angoli attivi oltre 8 gradi solo quando questa ombra coincide con lui.

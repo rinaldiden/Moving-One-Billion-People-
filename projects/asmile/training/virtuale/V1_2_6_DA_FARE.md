@@ -49,3 +49,4 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - Base = la v1.2.7 corretta del 16/12, non firmata (tenuta da parte): io_stat, limiter con errori ripetuti -> backup, contatto 24 ritirato + pre-carica 24 gradi (D036), avvio a freddo senza cicli, on-check senza falsi allarmi (overlay in RAM, memfd, lgpio), giudizio "freno tenuto" >= 46. Albero privato pi/autonomous/proposte/asmile_v1_2_8/ (copia).
 - In più: D037 (buzzer durante lo sterzo, distanza dai lati) + correzioni del maestro dal giro 16/12 10:29 (stop, persona vicina, spigolo).
 - Cancelli D035 prima della firma.
+- [ ] **D040 (maestro):** ombra dello sterzo dalla strada vista (non dal giroscopio/encoder); confronto con le curve di Daniele; oltre 8 gradi attivi solo se coincide.
