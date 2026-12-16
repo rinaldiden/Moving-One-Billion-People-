@@ -50,3 +50,8 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - In più: D037 (buzzer durante lo sterzo, distanza dai lati) + correzioni del maestro dal giro 16/12 10:29 (stop, persona vicina, spigolo).
 - Cancelli D035 prima della firma.
 - [ ] **D040 (maestro):** ombra dello sterzo dalla strada vista (non dal giroscopio/encoder); confronto con le curve di Daniele; oltre 8 gradi attivi solo se coincide.
+
+### DOMANI (Daniele 16/12 sera)
+- **Encoder sterzo scivolato di ~16 gradi alle 17:04** (a manubrio dritto legge 6006, centro segnato 7680): controllare fissaggio encoder/cinghia con Daniele, poi rifare il centro (manubrio dritto) e i finecorsa spostati della stessa quantità; nuova epoca in config/epoche_sterzo_001.json.
+- **v1.2.8c pronta e firmata** (~/asmile_rilasci/asmile-v1.2.8c, cancelli verdi, buzzer provato sul Pi): dopo gli zeri nuovi va rifatto il pacchetto con l'epoca nuova (gli zeri stanno nel pacchetto) e rifirmato; poi deploy. Togliere /run/asmile/encoder_saltato solo dopo gli zeri nuovi (o riavvio del Pi da parte di Daniele).
+- **v1.2.9:** se l'encoder sterzo scivola in marcia, lo sterzo non va in ombra: ricalcola lo zero da giroscopio + camera quando si va dritto e continua a sterzare (Daniele 16/12: «doveva proseguire senza encoder, da visione e altro»).
