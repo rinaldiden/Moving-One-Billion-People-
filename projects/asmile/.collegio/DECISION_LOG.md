@@ -656,3 +656,8 @@ Cancelli OBBLIGATORI prima di ogni firma (da ora, ogni versione):
 - D. Un limiter con errori ripetuti (3 in 10 s, anche non di fila) esce e il freno passa al backup; il controllo all'ON legge i registri del limiter e con errori non promuove.
 - E. Dati imparati che cambiano la legge del freno (es. contatto pastiglie) non entrano senza prova sul freno vero: il contatto 24 gradi è ritirato, si torna alla legge della 1.2.6.
 - F. Mai "installato e funzionante" prima di aver letto il primo avvio vero e il primo ON.
+
+## D036 — Pre-carica a 24 gradi nella v1.2.7; in produzione si corregge da sola (Daniele 16/12)
+**Data:** 2026-12-16 · **Stato:** DECISO DA DANIELE
+- v1.2.7: in allerta (pre-carica) il servo si porta a **24 gradi** (pastiglie a contatto). Cambia SOLO l'angolo di attesa, non la legge del freno (regolatore come la 1.2.6). Soglia freno.precarica_deg, limiti 10-30, mai oltre 50.
+- TODO per la produzione: questo valore, e solo questo, si corregge da solo durante le guide: il maestro rilegge sensori, frenate e comandi, stima il contatto delle pastiglie e crea un piccolo pacchetto firmato che aggiorna solo la pre-carica di Asmile.
