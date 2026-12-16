@@ -41,3 +41,4 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - [ ] D032: valutare dopo il giro v1.2.7 la ridondanza di avoid collision (backup) e se serve una ridondanza per lo sterzo (Daniele 15/12).
 - [ ] **D033 (v1.2.8):** tutti i controlli dell'on-check dentro il deploy (da fermo, master OFF, freno tenuto) e promozione a fine deploy; all'ON si parte subito (Daniele 15/12).
 - [ ] **D033 integrazione (v1.2.8):** controllo all'ON < 1 s che non ferma la partenza: servo freno risponde, VESC risponde a corrente zero, AMT22 legge; se no buzzer + freno e sterzo di Asmile rilasciati.
+- [ ] **D034 APERTA (Daniele 16/12):** decidere cosa fa Asmile se all'ON o in marcia un attuatore (servo freno, VESC sterzo, AMT22) non risponde: non si può contare sul 'guida come una bici normale'.

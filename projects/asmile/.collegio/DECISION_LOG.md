@@ -635,3 +635,10 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 - All'ON nessuna attesa: la versione gira subito; al primo ON resta solo la sorveglianza silenziosa (crash, file aperti, scritture) che non chiede di stare fermi.
 - v1.2.7 (già installata): all'ON è attiva subito; se si parte subito le prove "da fermo" vengono saltate (non bloccano) e la promozione avviene dopo ~100 s di ON sano.
 **D033 integrazione (16/12, osservazione girata da Daniele: «D033 contraddice D032»):** D033 non toglie il controllo all'ON, lo accorcia. Dalla v1.2.8 all'ON un controllo di MENO DI 1 SECONDO che non ferma la partenza: (1) il servo del freno risponde (lettura dell'angolo/corrente del brake elector, senza frenare), (2) il VESC dello sterzo risponde a un comando a corrente zero (telemetria fresca), (3) l'AMT22 dello sterzo legge (valore fresco e dentro i finecorsa). Se uno non risponde: buzzer, e freno e sterzo di Asmile restano rilasciati (Asmile non comanda; il freno a mano e il master restano a Daniele). Le prove lunghe (frenata di prova col servo, D030 sotto carico, file aperti) restano nel deploy (D033). D032 resta: i comandi devono arrivare sempre.
+
+## D034 — APERTA: cosa fa Asmile se all'ON un attuatore non risponde (Daniele 16/12)
+**Data:** 2026-12-16 · **Stato:** DA DECIDERE (Daniele)
+Daniele sull'integrazione D033 («se non risponde: buzzer, freno e sterzo rilasciati, si guida come una bici normale»): «dobbiamo capire questo, perché non possiamo guidarla come una bici normale; segna che dobbiamo decidere se il responso manca».
+- La regola "rilascia e guida tu" vale solo per il collaudo con Daniele: le Persone per cui è fatta Asmile non possono guidarla come una bici normale.
+- Da decidere: comportamento quando all'ON (o durante il giro) il servo del freno, il VESC dello sterzo o l'AMT22 non rispondono: per esempio non partire (bici tenuta frenata finché l'attuatore risponde), partire solo a passo d'uomo col limiter, chiamare aiuto, ridondanza dell'attuatore (lega D032).
+- Fino alla decisione: niente nel codice che dia per scontato "rilascio = sicuro".
