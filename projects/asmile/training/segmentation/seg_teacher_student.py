@@ -155,7 +155,7 @@ class ThingsTeacher:
         sharp_all = float(lap.var()) + 1e-6
         keep, raw = [], []
         for k, (b, c, cf, m) in enumerate(zip(boxes, cls, conf, polys)):
-            self.copertura.append((m, b))
+            self.copertura.append((m, b, c, cf))
             if THINGS[c] in EGO_LIKE and b[3] >= h - 4 and (b[3] - b[1]) > 0.55 * h \
                     and (b[2] - b[0]) < 0.35 * w and self.blurry(r, k, lap, sharp_all):
                 self.ego.append(m)
@@ -244,20 +244,35 @@ def linee_stop(raw):
     return out
 
 
-def salva_cose_nuove(path, i, t_ms, lab, copertura, w, h):
+def salva_cose_nuove(path, i, t_ms, lab, copertura, w, h, img=None):
     """03/12 (Daniele: i segmenti NON conosciuti su tutta la sessione a 1 Hz). Per ogni fotogramma etichettato salva, a mezza
     risoluzione e compresso (~qualche KB): mappa sfondo (indice in STUFF, 255 = nessuna classe) + maschera di tutte le cose
     viste da SAM 3 (anche sotto soglia o scartate: sono cose conosciute). training/set_manovre/cose_nuove.py --cn la legge
     senza rifare SAM 3."""
     hh, ww = h // 2, w // 2
     cose = np.zeros((hh, ww), np.uint8)
-    for m, b in copertura:
-        if m is not None and len(m) >= 3:
-            cv2.fillPoly(cose, [(np.asarray(m, np.float32) / 2).astype(np.int32)], 1)
+    # 17/12 Daniele («tutti i segmenti buoni li tieni per le etichette della prossima Asmile completa?»): oltre all'unione
+    # delle cose si salva anche la CLASSE per pixel (cose_cls: 1 + indice in THINGS, 0 = niente; solo conf >= CONF_MIN, la
+    # piu' sicura sopra) e il fotogramma stesso (f<n>.jpg accanto all'npz): cosi' l'etichetta resta usabile anche quando il
+    # video e' gia' su TeraBox e tolto dal Mac.
+    cose_cls = np.zeros((hh, ww), np.uint8)
+    for m, b, c, cf in sorted(copertura, key=lambda x: x[3]):
+        poly = m is not None and len(m) >= 3
+        pts = [(np.asarray(m, np.float32) / 2).astype(np.int32)] if poly else None
+        if poly:
+            cv2.fillPoly(cose, pts, 1)
         else:
             cose[int(b[1] / 2):int(b[3] / 2) + 1, int(b[0] / 2):int(b[2] / 2) + 1] = 1
+        if cf >= CONF_MIN:
+            if poly:
+                cv2.fillPoly(cose_cls, pts, int(c) + 1)
+            else:
+                cose_cls[int(b[1] / 2):int(b[3] / 2) + 1, int(b[0] / 2):int(b[2] / 2) + 1] = int(c) + 1
     np.savez_compressed(path, frame=i, t_ms=t_ms, shape=np.array([hh, ww]), lab=cv2.resize(lab, (ww, hh), interpolation=cv2.INTER_NEAREST),
-                        cose=np.packbits(cose), stuff=json.dumps(list(STUFF)), classi_versione=CLASSI_VERSIONE)
+                        cose=np.packbits(cose), cose_cls=cose_cls, things=json.dumps(THINGS),
+                        stuff=json.dumps(list(STUFF)), classi_versione=CLASSI_VERSIONE)
+    if img is not None:
+        cv2.imwrite(path[:-4] + ".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 90])
 
 
 def draw_stuff(img, lab):
@@ -435,7 +450,7 @@ def main():
             fs.writerow(riga_stuff)
             counts["linea_stop"] += bool(stop)
         if fresh and not saltato and stuff_nuovo and not a.senza_cn:
-            salva_cose_nuove(os.path.join(cn_dir, f"f{i:06d}.npz"), i, t_ms, lab, teacher.copertura, w, h)
+            salva_cose_nuove(os.path.join(cn_dir, f"f{i:06d}.npz"), i, t_ms, lab, teacher.copertura, w, h, img)
         if not fresh and not a.video_pieno:
             continue                     # 04/12: fuori dal fotogramma al secondo niente allievo ne' video (30% del tempo)
         small = cv2.resize(img, (w // 2, h // 2))
