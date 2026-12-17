@@ -57,3 +57,8 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - **v1.2.9:** se l'encoder sterzo scivola in marcia, lo sterzo non va in ombra: ricalcola lo zero da giroscopio + camera quando si va dritto e continua a sterzare (Daniele 16/12: «doveva proseguire senza encoder, da visione e altro»).
 - **Domani (Daniele 16/12):** AS5048A con magnete letto dal VESC + AMT22 attuale = gradi del piantone -> doppio controllo incrociato motore/sterzo. Scheda: projects/asmile/hw/sterzo/cablaggio_as5048a_vesc.pdf. Da decidere alla bici: magnete sull'albero MOTORE (il VESC lo usa per le fasi) o sulla riduzione (solo controllo, motore a hall/sensorless).
 - **v1.2.8c:** dentro anche lo zero dello sterzo ricalcolato in marcia (giroscopio + camera nei tratti dritti) invece dell'ombra (in lavorazione).
+
+### STATO 17/12 sera (limite d'uso: riprende il 21/12 alle 2)
+- FATTO: VESC sterzo pilota il motore con l'AS5048A (offset 73,63, rapporto 7, verso normale), backup prima/dopo; AMT22 sotto il piantone 1:1, epoca nuova centro 12800 DX 15096 SX 10561 (anche nell'albero v1.2.8).
+- DA FARE per la prossima versione (v1.2.8d/v1.2.9): pacchetto con epoca nuova + /data/steering_limits aggiornato dal deploy + rapporto 1:1 nello sterzo (controllare ogni uso di rapporto_encoder_manubrio / 2.25 nel codice) + prova del controllo di posizione con il motore a encoder (Daniele alla bici); poi riattivare /data/asmile_sterzo_ok (ora .pausa_encoder_20261217). L'agente "sterzo encoder motore D041" si è fermato per il limite settimanale: riprenderlo (SendMessage) dopo il 21/12.
+- v1.2.8c firmata ma NON installata (zeri vecchi): va rifatta con l'epoca nuova.
