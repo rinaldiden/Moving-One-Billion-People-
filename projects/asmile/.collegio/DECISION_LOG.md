@@ -688,3 +688,10 @@ Nota tecnica (capo): la v1.2.7 dello stesso giro è stata respinta dal controllo
 **Data:** 2026-12-16 · **Stato:** DECISO DA DANIELE
 Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino a 40 gradi coincide col manubrio vero (scarto mediano 0-1 gradi, p90 5-6,5; nelle curve oltre 8 gradi stesso verso 1026 su 1035), ma è calcolata dalla curva che Daniele sta già facendo (giroscopio/encoder): non prova ancora che Asmile saprebbe curvare da solo.
 - Prossimo passo (maestro): ombra che sceglie l'angolo dalla STRADA VISTA davanti (corridoio libero, bordi della via, curva prima che Daniele la faccia), confrontata con le curve di Daniele come sopra; angoli attivi oltre 8 gradi solo quando questa ombra coincide con lui.
+
+## D041 — Sterzo: AS5048A sull'albero del motore pilota il motore (niente hall); AMT22 sotto il piantone come finecorsa (Daniele 17/12)
+**Data:** 2026-12-17 · **Stato:** DECISO DA DANIELE
+- L'AS5048A è montato direttamente sull'uscita dell'albero del motore (magnete in testa all'albero), collegato alla porta SENSE del VESC: diventa il sensore per il pilotaggio del motore (FOC a encoder, "come quelli veri"), al posto degli hall (staccati).
+- L'AMT22 va SOTTO il piantone: posizione assoluta del piantone e finecorsa; doppio controllo incrociato motore (AS5048A x riduzione) contro piantone (AMT22).
+- 17/12: backup completo della configurazione del VESC (mcconf + appconf, Pi e Mac, sha256 uguali); porta sensori del VESC impostata su AS5047 SPI (1 byte, riletto): il VESC legge l'encoder, 0 errori, rotazione a mano vista. Sterzo di Asmile in pausa (/data/asmile_sterzo_ok.pausa_encoder_20261217) finché non si fanno rilevazione e taratura con Daniele alla bici.
+- Da fare: software sul Mac (sterzo che usa l'angolo del motore dal VESC + AMT22 del piantone), poi con Daniele: rilevazione encoder del VESC (motore che gira), zeri dell'AMT22 nella nuova posizione, taratura; poi deploy dell'ultima versione.
