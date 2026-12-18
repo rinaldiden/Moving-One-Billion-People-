@@ -727,3 +727,11 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - La strada è progettare la scheda giusta per Asmile, non restare sul Pi 5.
 - Il tempo di calcolo camera->richiesta freno va portato al minimo possibile in ms, ben sotto i ~200 ms di oggi (200 ms resta solo il tetto, non l'obiettivo).
 - La parte di sicurezza resta nel progetto; i dettagli stanno solo in locale (fuori da git). Audit della Fonderia anche su cosa è già finito su git.
+
+## D046 — Dopo il deploy, su 1 parte tutto; ogni deploy provato prima su un gemello di #001 sul Mac (Daniele 18/12)
+**Data:** 2026-12-18 · **Stato:** DECISO DA DANIELE
+«Quando metto su 1 deve andare. punto. Impara a farli prima sul Mac i test in un mock perfetto che tieni aggiornato del raspi e dei sensori.»
+- Il deploy finisce con #001 pronto: su 1 freno e sterzo attivi subito (D033). Il consenso dello sterzo lo mette il deploy se zeri, VESC, encoder e sonda sono a posto; un ritorno indietro lo toglie.
+- Al primo ON si torna alla versione prima SOLO per guasti di freno o sterzo; registri, SD e tempi sono avvisi.
+- Prima di ogni firma: deploy completo, avvio a freddo, primo ON e giro rigiocato sul GEMELLO di #001 (Pi e sensori simulati come sono oggi), aggiornato a ogni cambio di hardware o servizi.
+
