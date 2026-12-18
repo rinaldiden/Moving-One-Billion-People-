@@ -31,7 +31,7 @@ sim non lo sa, la policy sbaglia sul mondo vero.
      avvicinamento pad), 85→95° progressivo (contatto), poi **stallo/lock**.
    - **Vincolo fisico duro:** oltre 60° l'idraulico inchioda meccanicamente. Il modello deve
      rendere il tratto > 60° come regione di **saturazione/terminazione**, non come dosaggio.
-   - Pattern attuatore: pulse-and-free (PWM 50Hz solo in movimento, poi hi-Z). Modella la latenza
+   - Pattern attuatore: pulse-and-free (PWM 50Hz solo in movimento, poi pin libero). Modella la latenza
      di attuazione e il fatto che dopo il raggiungimento non c'è hold continuo.
 3. **Domain randomization dei parametri** (per lo stadio sim): batteria 48V che cala, latenza
    BLE/GPS, attrito/aderenza gomma. Esporta i range plausibili, non valori singoli.

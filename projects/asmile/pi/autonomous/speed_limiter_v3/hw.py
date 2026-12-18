@@ -44,8 +44,7 @@ def parse_ble(testo, vmax=VMAX_VALIDA):
 
 
 def pin_in_ingresso():
-    """Su Pi 5 gpio_free lascia GPIO12 in OUTPUT LOW (visto 13/11 e 24/11: 'op dl'): il SER0062 col LOW continuo non si
-    apre. Pin davvero in ingresso senza pull (hi-Z), come il metodo di asmile2."""
+    """Lascia il pin del servo freno libero dopo il movimento (dettaglio in locale)."""
     import subprocess
     try:
         subprocess.run(["pinctrl", "set", str(SERVO_PIN), "ip", "pn"], timeout=1, check=False,
@@ -55,7 +54,7 @@ def pin_in_ingresso():
 
 
 class ServoLgpio:
-    """Backend servo: impulso 50 Hz poi pin libero (hi-Z). Mai 330 Hz, mai LOW continuo."""
+    """Backend servo: impulso 50 Hz poi pin libero. Mai 330 Hz."""
 
     def __init__(self):
         import lgpio

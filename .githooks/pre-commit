@@ -26,7 +26,8 @@ while IFS= read -r f; do
         echo "STOP segreti: $f contiene un valore di sdkconfig.defaults.local/.env (password o chiave)"; male=1
     fi
 done <<< "$FILE"
-# 4) percorsi vietati (sicurezza, rapporti della fonderia, censimenti con recapiti): elenco in .githooks/vietati.txt
+# 4) percorsi vietati: elenco pubblico generico (.githooks/vietati.txt) + righe aggiunte, percorsi e termini privati
+#    (elenchi in ~/asmile_sicurezza_privata, fail-closed) controllati da controlla_contenuto.sh (Daniele 18/12)
 VIETATI="$(git rev-parse --show-toplevel)/.githooks/vietati.txt"
 if [ -f "$VIETATI" ]; then
     while IFS= read -r f; do
@@ -35,6 +36,7 @@ if [ -f "$VIETATI" ]; then
         fi
     done <<< "$FILE"
 fi
+bash "$(git rev-parse --show-toplevel)/.githooks/controlla_contenuto.sh" || male=1
 # 5) elenchi di recapiti: un file con più di 50 indirizzi email diversi non va su git (repo pubblico)
 while IFS= read -r f; do
     n=$(git show ":$f" 2>/dev/null | LC_ALL=C grep -a -o -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' | sort -u | wc -l)

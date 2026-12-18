@@ -12,3 +12,8 @@ Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima
 - 2026-11-18 SBAGLIATO (`projects/asmile/hw/pcb/logger_hw4/DESIGN.md`): Il montaggio JLC resta senza preventivo vero: non l'ho potuto verificare
 - 2026-11-19 GIUSTO (`projects/asmile/hw/pcb/logger_hw4/DESIGN.md`): Pin-map AW32901 riletto sul datasheet Awinic V1.0 e orientamento del footprint (A1 in alto a sinistra, righe A-C) contro la vista dall'alto; R36 verificato sulla tabella jumper UniOhm; ERC/DRC/BOM/stock rifatti da me (24 Extended veri)
 - 2026-11-19 SBAGLIATO (`projects/asmile/hw/pcb/logger_hw4/DESIGN.md`): Assemblabilita JLC del CSP 0,4 mm non verificata (fonti in conflitto, nessun preventivo con i file); non ho letto il datasheet MDD dell'SS14 per le curve Vf a basso corrente (Vgs di Q3 stimato, non misurato); non ho provato nulla su banco
+- 2026-12-17 GIUSTO — dettagli nella cartella fonderia/hw15k_20261217 (fuori da git, sicurezza non pubblica)
+- 2026-12-17 GIUSTO (`fonderia/hw15k_20261217/04_scheda_blocchi_bom.md`): i 9 punti del VETO 1 erano in gran parte chiusi con numeri riproducibili
+- 2026-12-17 SBAGLIATO — dettagli nella cartella fonderia/hw15k_20261217 (fuori da git, sicurezza non pubblica)
+- 2026-12-17 GIUSTO — dettagli nella cartella fonderia/hw15k_20261217 (fuori da git, sicurezza non pubblica)
+- 2026-12-17 SBAGLIATO (`fonderia/hw15k_20261217/04_scheda_blocchi_bom.md`): al giro 2 avevo detto file git senza dettagli del freno: erano nel registro e nelle lezioni; li ho ripuliti

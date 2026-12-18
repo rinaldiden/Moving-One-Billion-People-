@@ -1,7 +1,7 @@
 #!/bin/bash
 # notify.sh
 # Sends a Telegram notification message via the Bot API.
-# Used by ota_update.sh and other pipeline scripts to report status.
+# Used by the pipeline scripts to report status.
 #
 # Usage:  notify.sh "<message text>"
 # Config: /home/$(whoami)/asmile/.env  (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)

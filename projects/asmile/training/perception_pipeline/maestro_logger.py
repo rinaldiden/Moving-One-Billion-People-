@@ -153,6 +153,28 @@ def stop_dopo():
                    stdout=open(os.path.join(OUT, "stop.log"), "a"), stderr=subprocess.STDOUT, timeout=3 * 3600)
 
 
+def situazioni_dopo():
+    """17/12 (Daniele: «segmenti nuovi, situazioni e altre cose che trovi tieni tutto fin quando alleniamo il nuovo modello»):
+    a segmentazione ferma, se ci sono clip dei logger segmentate dopo l'ultimo registro, rifa' il registro delle situazioni
+    (registro_situazioni.py: solo CPU leggera, niente SAM 3; legge anche _seg_auto/loggers/logger02)."""
+    reg = os.path.join(HERE, "03_situations", "registro_situazioni.jsonl")
+    ogg = glob.glob(os.path.join(OUT, "*", "clip_*", "objects_*.csv"))
+    if not ogg or (os.path.exists(reg) and os.path.getmtime(reg) >= max(map(os.path.getmtime, ogg))):
+        return
+    py = next((p for p in ("/opt/homebrew/bin/python3.14", "/opt/homebrew/bin/python3.13", "/opt/homebrew/bin/python3")
+               if subprocess.run([p, "-c", "import pandas"], capture_output=True).returncode == 0), None)
+    if py:
+        subprocess.run(["nice", "-n", "10", py, os.path.join(HERE, "registro_situazioni.py")], cwd=ROOT,
+                       stdout=open(os.path.join(OUT, "situazioni.log"), "a"), stderr=subprocess.STDOUT, timeout=1800)
+        # D042 (17/12): reazione di chi guida sul logger (IMU) + registro di confronto logger<->#001 (la verita' e' #001); stesso interprete
+        for sc in ("reazione_logger.py", os.path.join("03_situations", "confronto_logger_001.py")):
+            try:
+                subprocess.run(["nice", "-n", "10", py, os.path.join(HERE, sc)], cwd=ROOT,
+                               stdout=open(os.path.join(OUT, "situazioni.log"), "a"), stderr=subprocess.STDOUT, timeout=900)
+            except Exception as e:
+                print(f"{sc}: {e}", file=sys.stderr)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     lock = open(os.path.join(OUT, ".lock"), "w")
@@ -163,6 +185,7 @@ if __name__ == "__main__":
     while True:
         if giro() == 0:
             stop_dopo()                                   # solo quando la segmentazione non ha lavorato in questo giro (Mac libero)
+            situazioni_dopo()
         if "--una-volta" in sys.argv:
             break
         time.sleep(60)

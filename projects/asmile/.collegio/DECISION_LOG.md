@@ -498,7 +498,7 @@ Telegram sotto 10 V) resta fuori.
 
 **Voce di Daniele (2026-12-14, pagina risposte).** Dettaglio parola per parola nel rapporto locale della fonderia (non in git).
 
-1. **Comando freno/sterzo/Asmile:** vale una regola sola, «solo controllo dell'impronta firmata all'avvio» — il codice che parte deve essere identico al manifest firmato.
+1. **Comando freno/sterzo/Asmile:** vale una regola sola sul controllo del codice all'avvio: il codice che parte deve essere quello approvato da Daniele (meccanismo: dettaglio in locale).
 2. **Firma = via al deploy:** resta, ma prima di FIRMO si mostra una scheda con cosa cambia e i BLOCK aperti.
 3. **Encoder ruota morto:** va corretto — in emergenza si frena lo stesso, con la velocità da un'altra fonte (fallback).
 4. **Freno muto:** «dev'esserci un servizio di fallback che copre» (da progettare).
@@ -529,11 +529,11 @@ Fonti: training/set_manovre/risposte_daniele_session_20261211_143045.jsonl (epis
 
 ## D019 — Nomi e divisione dei servizi del freno (Daniele 14/12 sera)
 **Data:** 2026-12-14 · **Autore:** Daniele (chat), trascritto dal doppio (Claude) · **Stato:** DECISO DA DANIELE, da realizzare dopo la v1.2.5
-1. L'"arbitro" (unico padrone del pin del freno) si chiama **brake elector** (o simile).
-2. I due servizi che eseguono le frenate chieste da Asmile si chiamano **avoid collision** (primario) e **avoid collision backup** (riserva).
+1. Il freno ha **un solo padrone**; nomi e confini dei servizi del freno decisi da Daniele (dettaglio in locale).
+2. Le frenate chieste da Asmile le esegue un servizio dedicato, con un percorso di sicurezza (dettaglio in locale).
 3. Il limite di velocita' a 20 km/h esce dal limiter e diventa un servizio piccolo a parte, **speedlimiter**: frena solo sopra la soglia, con la velocita' dall'encoder ruota e, di riserva, dalle fonti del limiter di oggi (GPS/BLE/IMU).
 4. Asmile resta il filo conduttore: i 7 comparti decidono, le regole deterministiche finali chiedono; i servizi eseguono con i loro limiti; il master switch sta sopra tutti.
-5. Se avoid collision e speedlimiter chiedono insieme, il brake elector esegue la frenata PIU' FORTE dei due (Daniele 14/12 sera: «ok, poi vediamo se funziona bene o lo miglioriamo»).
+5. Se avoid collision e speedlimiter chiedono insieme, il freno esegue la frenata PIU' FORTE dei due (Daniele 14/12 sera: «ok, poi vediamo se funziona bene o lo miglioriamo»).
 
 ## D020 — Frenata in curva (Daniele 14/12 sera, risposte sul giro 14/12 episodi 9000-9007)
 **Data:** 2026-12-14 · **Autore:** Daniele (pagina episodi session_20261214_142603), trascritto dal doppio (Claude) · **Stato:** DECISO DA DANIELE — sostituisce la 9503 e la toppa della v1.2.4 (B3 senza frenata in curva)
@@ -602,7 +602,7 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 ## D030 — La scrittura su SD non deve interferire con Asmile, neanche per 1 ms (Daniele 15/12)
 **Data:** 2026-12-15 · **Stato:** DECISO DA DANIELE · Causa: pausa ogni ~31 s del giro 14/12 18:13 (fsync nel ciclo di sensor_hub e di Asmile + scarico del video del kernel)
 «La scrittura non deve interferire con Asmile neanche per 1 ms. Fixa e testa che tutto funzioni, poi modifichiamo sul Pi. La v1.2.7 dovrà girare con questo fixato; poi repo e HF in pari con la v1.2.7.»
-1. Nel processo di Asmile (e nei cicli di sensor_hub, avoid collision, brake elector, sterzo) NESSUNA operazione su SD: né write, né flush, né fsync, né open/rename di file su /data. Solo memoria (/dev/shm, code non bloccanti); a scrivere su SD è un processo separato, a priorità di I/O più bassa.
+1. Nel processo di Asmile (e nei cicli di sensor_hub, avoid collision, esecutori del freno, sterzo) NESSUNA operazione su SD: né write, né flush, né fsync, né open/rename di file su /data. Solo memoria (/dev/shm, code non bloccanti); a scrivere su SD è un processo separato, a priorità di I/O più bassa.
 2. Se il processo che scrive resta indietro, Asmile NON aspetta: scarta e conta (mai bloccarsi).
 3. Prova obbligatoria prima di ogni firma: tempi di ogni ciclo di Asmile e dei sensori CON carico di scrittura pesante e SENZA, sullo stesso video; la differenza deve essere sotto 1 ms (p50, p99, max); fotogrammi persi zero. La stessa prova sul Pi al primo ON (on-check) e nei registri di ogni giro (indicatore "ritardi da SD").
 4. Vale per ogni versione futura.
@@ -616,31 +616,31 @@ Il vecchio percorso avoid (non comanda, sostituito dalle regole v1.2) si toglie 
 4. 9953 (bici a 1,8 m davanti all'arrivo a casa, Daniele frena piano): decide il maestro → frenata proporzionale (decel come Daniele), non emergenza, se il tempo al contatto lo permette.
 5. 9954: giudicare nel tempo il muro in curva va bene (conferma D020).
 6. **«Smetti di chiedere e fai»:** sulle scelte tecniche e sui dubbi che il maestro sa risolvere coi dati, il capo decide e procede; a Daniele si porta solo ciò che tocca linee rosse o regole sue esplicite. Decisioni del capo in questa riga: pre-carica del freno (a) contatto imparato dai giri e (b) pre-carica con ostacolo nel corridoio dentro lo spazio di frenata: SÌ nella v1.2.7; (c) salita veloce del servo in emergenza: NO (regola della rampa di Daniele, 9902 «lascia così»). Sterzo v1.2.7: le due aggiunte (non riportare indietro il manubrio oltre il target dal lato chiesto; corse arrivate fuori dal limite di 3 per episodio): SÌ.
-**D030 decisioni del capo (15/12, D031.6 «smetti di chiedere e fai"):** (1) core: Asmile, sensor_hub, limiter/backup/brake elector e sterzo sui core 1-3; scrittore_sd e servizi non di guida sul core 0 con politica SCHED_IDLE e ionice idle (copia byte, CPU minima); (2) i file-interruttore letti nei cicli di limiter/backup/sterzo si specchiano in /run da un processo separato all'avvio e a ogni cambio; il ciclo legge solo /run; se lo specchio manca o è vecchio vale lo stesso stato sicuro di oggi col file mancante (audit asmile-sicurezza obbligatorio); (3) sterzo: master letto da /run/asmile_master_on, vecchio > 5 s = OFF (sicuro). Le differenze di distribuzione sul Mac (carico4: fermata 0,6 s di tutti i processi insieme durante una compilazione esterna con 4,4 GB di swap; mlockall assente su macOS) non sono attribuibili alla SD: il giudizio vero è la prova D030 sul Pi (prova_d030_pi.sh + on-check che blocca la promozione).
-**D030 decisioni del capo, seconda parte (15/12):** confermate le tre eccezioni: (1) thread camere/encoder di Asmile sui core 0-1 (Asmile usa ~222% di un core: tutto su 3 core sarebbe al ~92%); lo scrittore sul core 0 è SCHED_IDLE e non toglie CPU alle camere, e il blocco della SD resta nel suo processo; da misurare sul Pi i fotogrammi persi; (2) on-check non SCHED_IDLE (la richiesta di prova del freno al primo ON non deve invecchiare); (3) servizio specchio degli interruttori non SCHED_IDLE (nice -5, core 0). Specchio mancante/vecchio > 2 s: permessi = assenti (freno di Asmile e sterzo non eseguiti, buzzer ogni 10 s), ombre = ultimo valore. Audit asmile-sicurezza: nessun BLOCK.
+**D030 decisioni del capo (15/12, D031.6 «smetti di chiedere e fai»):** processi di guida e scrittura su SD separati per core e priorità; i cicli di guida leggono gli interruttori dalla memoria, non dalla SD; se mancano o sono vecchi vale lo stato sicuro. Il giudizio vero è la prova D030 sul Pi. Dettaglio in locale.
+**D030 decisioni del capo, seconda parte (15/12):** confermate le eccezioni su core e priorità (camere, controllo al primo ON, interruttori); da misurare sul Pi i fotogrammi persi. Dettaglio in locale. Audit sicurezza: nessun BLOCK.
 **D031 decisioni del capo (15/12 pomeriggio):** contatto delle pastiglie 24 gradi (il più basso dei giri, apposta), pre-carica a 21 gradi, scadenza 21/12 e ricalcolo dopo ogni giro (prove/contatto_dai_giri.py); sterzo della regola CC (verso il centro del varco) in OMBRA nella v1.2.7 finché la direzione non è verificata sui video; resta attiva la parte "niente frenata per ciò che è accanto se la bici passa".
 **D031 cambio di Daniele (15/12 pomeriggio):** «in questa v1.2.7 metti tutte le sterzate, poi ti dico io come si comporta»: anche lo sterzo della regola CC è ATTIVO (sostituisce la decisione del capo di tenerlo in ombra), sempre nei limiti sterzo v1.2.7 (8 gradi, 35 A). L'ombra larga fino a 40 gradi resta ombra (D029).
 
 ## D032 — Freno E sterzo: i comandi di Asmile devono arrivare sempre (Daniele 15/12)
 **Data:** 2026-12-15 · **Stato:** DECISO DA DANIELE
-«Freno e sterzo: entrambi i comandi devono arrivare, sempre. Poi vediamo se è necessaria la ridondanza su avoid e se serve anche per lo sterzo.»
-- La prova della catena intera prima di ogni firma copre freno E sterzo: richieste fatte = richieste arrivate all'esecutore, entro un ciclo, anche con riavvio di Asmile, file vecchi, master ON/OFF, interruttori.
-- L'on-check al primo ON verifica entrambi i canali (freno: richiesta di prova che muove il servo; sterzo: canale vivo senza muovere il motore).
-- DA VALUTARE dopo il giro v1.2.7: se tenere il backup di avoid collision (ridondanza del freno) e se serve una ridondanza anche per lo sterzo.
+«Freno e sterzo: entrambi i comandi devono arrivare, sempre.» Poi si valuta se serve ridondanza (dettaglio in locale).
+- La prova della catena intera prima di ogni firma copre freno E sterzo: richieste fatte = richieste arrivate all'esecutore, anche nei casi difficili (dettaglio in locale).
+- Un controllo all'accensione verifica entrambi i canali (dettaglio in locale).
+- DA VALUTARE dopo il giro v1.2.7: ridondanza del freno e dello sterzo (dettaglio in locale).
 
 ## D033 — I controlli si fanno DURANTE il deploy; all'ON la versione è già attiva e si parte (Daniele 15/12 sera)
 **Data:** 2026-12-15 · **Stato:** DECISO DA DANIELE
 «Lo deve fare mentre fa il deploy, nel momento in cui non posso andare. Appena metto su 1 dev'essere attiva (se tutto ok) e devo partire.»
-- Dalla v1.2.8: frenata di prova (servo che si muove sotto il morso, freno poi di nuovo tenuto), canale sterzo vivo (senza muovere il motore), prova D030 sotto carico, ms.depth e file aperti si fanno nel deploy, da fermo, master OFF; se tutto OK la versione è promossa "buona" alla fine del deploy; se KO rollback subito.
-- All'ON nessuna attesa: la versione gira subito; al primo ON resta solo la sorveglianza silenziosa (crash, file aperti, scritture) che non chiede di stare fermi.
-- v1.2.7 (già installata): all'ON è attiva subito; se si parte subito le prove "da fermo" vengono saltate (non bloccano) e la promozione avviene dopo ~100 s di ON sano.
-**D033 integrazione (16/12, osservazione girata da Daniele: «D033 contraddice D032»):** D033 non toglie il controllo all'ON, lo accorcia. Dalla v1.2.8 all'ON un controllo di MENO DI 1 SECONDO che non ferma la partenza: (1) il servo del freno risponde (lettura dell'angolo/corrente del brake elector, senza frenare), (2) il VESC dello sterzo risponde a un comando a corrente zero (telemetria fresca), (3) l'AMT22 dello sterzo legge (valore fresco e dentro i finecorsa). Se uno non risponde: buzzer, e freno e sterzo di Asmile restano rilasciati (Asmile non comanda; il freno a mano e il master restano a Daniele). Le prove lunghe (frenata di prova col servo, D030 sotto carico, file aperti) restano nel deploy (D033). D032 resta: i comandi devono arrivare sempre.
+- Dalla v1.2.8: le prove (freno, sterzo, carico, file aperti) si fanno nel deploy, da fermo, master OFF; se tutto OK la versione è promossa "buona" alla fine del deploy, altrimenti si torna alla versione buona (dettaglio in locale).
+- All'ON nessuna attesa: la versione gira subito; resta solo una sorveglianza silenziosa che non chiede di stare fermi.
+- v1.2.7 (già installata): all'ON è attiva subito; le prove "da fermo" saltate non bloccano la partenza (dettaglio in locale).
+**D033 integrazione (16/12, osservazione girata da Daniele: «D033 contraddice D032»):** D033 non toglie il controllo all'ON, lo accorcia: dalla v1.2.8 all'ON un controllo brevissimo che non ferma la partenza verifica che freno, sterzo ed encoder sterzo rispondano. Se uno non risponde: buzzer, e Asmile non comanda (il freno a mano e il master restano a Daniele). Le prove lunghe restano nel deploy (D033). D032 resta: i comandi devono arrivare sempre. Dettaglio in locale.
 
 ## D034 — APERTA: cosa fa Asmile se all'ON un attuatore non risponde (Daniele 16/12)
 **Data:** 2026-12-16 · **Stato:** DA DECIDERE (Daniele)
 Daniele sull'integrazione D033 («se non risponde: buzzer, freno e sterzo rilasciati, si guida come una bici normale»): «dobbiamo capire questo, perché non possiamo guidarla come una bici normale; segna che dobbiamo decidere se il responso manca».
 - La regola "rilascia e guida tu" vale solo per il collaudo con Daniele: le Persone per cui è fatta Asmile non possono guidarla come una bici normale.
-- Da decidere: comportamento quando all'ON (o durante il giro) il servo del freno, il VESC dello sterzo o l'AMT22 non rispondono: per esempio non partire (bici tenuta frenata finché l'attuatore risponde), partire solo a passo d'uomo col limiter, chiamare aiuto, ridondanza dell'attuatore (lega D032).
+- Da decidere: comportamento quando all'ON (o durante il giro) un attuatore di freno o sterzo non risponde: per esempio non partire, partire solo a passo d'uomo, chiamare aiuto, ridondanza (lega D032).
 - Fino alla decisione: niente nel codice che dia per scontato "rilascio = sicuro".
 
 ## D035 — Errori della v1.2.7 del 16/12 e cancelli obbligatori: «che non ricapiti MAI più» (Daniele 16/12)
@@ -677,7 +677,7 @@ Nota tecnica (capo): la v1.2.7 dello stesso giro è stata respinta dal controllo
 3. Buzzer al massimo per tutta la durata del comando di sterzo al VESC, zitto altrimenti (D037).
 4. Margini laterali e scelta sterzo/freno: li sceglie il maestro dai giri 16/12 10:29, 14/12 18:13, 11/12; correzione tenuta finché il margine non è recuperato; se lo sterzo non è disponibile si frena.
 5. Corretti i mancati del giro 16/12 10:29: persona vicina (filtri F10/F4), spigolo del muro (frenata tenuta), stop 10:35:51, paletto 10:38:12.
-6. Cancelli D035 tutti, più prova dell'avvio a freddo e on-check senza falsi allarmi; base = v1.2.7 corretta (tenuta da parte).
+6. Cancelli D035 tutti, più prova dell'avvio a freddo e controllo al primo ON senza falsi allarmi; base = v1.2.7 corretta (tenuta da parte).
 
 ## D039 — v1.2.8b su #001 (16/12 16:3x) + tolleranza del "fermo" per il deploy (decisione del capo)
 **Data:** 2026-12-16 · **Stato:** decisione del capo (D031.6 «smetti di chiedere e fai»)
@@ -696,3 +696,27 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - 17/12: backup completo della configurazione del VESC (mcconf + appconf, Pi e Mac, sha256 uguali); porta sensori del VESC impostata su AS5047 SPI (1 byte, riletto): il VESC legge l'encoder, 0 errori, rotazione a mano vista. Sterzo di Asmile in pausa (/data/asmile_sterzo_ok.pausa_encoder_20261217) finché non si fanno rilevazione e taratura con Daniele alla bici.
 - Da fare: software sul Mac (sterzo che usa l'angolo del motore dal VESC + AMT22 del piantone), poi con Daniele: rilevazione encoder del VESC (motore che gira), zeri dell'AMT22 nella nuova posizione, taratura; poi deploy dell'ultima versione.
 **D041 fatto (17/12 sera):** magnete ricentrato da Daniele -> encoder lineare (1,03 giri su 1,00 in anello aperto). Rilevazione VESC fw 5.02 a 10 A: offset 73,63, rapporto 7, verso normale. Scritti nel VESC SOLO offset (170-173) e foc_sensor_mode = ENCODER (198), riletti: il motore va a encoder; prova +3/-3 A: gira nei due versi, nessun guasto. Backup prima (mcconf_001_20261217_153146_prima_encoder.bin) e dopo (mcconf_001_20261217_183854_encoder_motore_ok.bin), Pi + Mac, sha256 uguali. AMT22 sotto il piantone 1:1: nuova epoca "17/12 AMT22 sotto il piantone 1:1" in config/epoche_sterzo_001.json: centro 12800, DX 15096 (+50,4 gradi), SX 10561 (-49,2 gradi). Sterzo di Asmile ancora in pausa: si riattiva col pacchetto che porta l'epoca nuova (e /data/steering_limits) e la prova al primo ON.
+
+## D042 — I logger mostrano le situazioni, la verità su come guidare è #001: registro di confronto del maestro (Daniele 17/12, «importantissimo»)
+**Data:** 2026-12-17 · **Stato:** DECISO DA DANIELE
+- Da nessun logger Asmile impara a guidare. I logger mostrano SITUAZIONI (non solo segmenti) e COSA FA chi guida (sensore di movimento, ruota BLE).
+- Il maestro mette le situazioni dei logger accanto a quello che fa #001 nelle stesse situazioni. **La verità è #001.** Registro unico di confronto logger ↔ #001 per situazione: dove concordano il maestro lo impara e sa come comportarsi; dove non concordano o #001 non ha ancora quella situazione è un DUBBIO, che il maestro decide da solo se le regole lo coprono, altrimenti lo mostra a Daniele (max ~5 per volta, video + domanda).
+- Conseguenza: le situazioni dei logger senza reazione misurata restano "scena"; con la reazione (IMU + ruota) diventano confrontabili con #001, mai verità da sole.
+
+## D043 — Decisore di Asmile (rete piccola per freno e sterzo) dalla v2, guidato dal maestro, con registro «perché X / perché non Y» (Daniele 17/12)
+**Data:** 2026-12-17 · **Stato:** DECISO DA DANIELE
+- Una rete piccola (decisore) che propone freno e sterzo dagli ingressi che Asmile ha già, per smussare dove le regole sono troppo rigide (guida più morbida, più cose insieme, meglio coi giri, meno frenate inutili). È quello che il maestro sta già imparando: **il maestro guida il decisore**; si impara solo da #001 (D042).
+- Si allena quando ci sono più giri di #001 (e situazioni dai logger); entra **dalla v2**. Ora: solo lo schema (`agents/piani/decisore_v2_schema.md`).
+- **A bordo registro delle scelte ispezionabile**: per ogni decisione con t_ms, cosa ha scelto, perché X (cause con i numeri), perché non Y (alternativa scartata e motivo), chi ha vinto fra regola e decisore, situazione e confidenza, episodio simile.
+- Le regole di pavimento (collisione, ostacolo davanti, stop, mai sterzo contro un muro, limiti di freno e sterzo, bici ferma) restano sopra e il decisore non le abbassa; vince la frenata più forte.
+- **Aggiunta (Daniele 17/12):** nelle v2 il decisore resta in OMBRA (non comanda). Dopo si decide se vale la pena promuoverlo o tenerlo solo come allenamento del piccolo Asmile (regolare soglie e regole di prudenza).
+
+## D044 — Obiettivo di prezzo: Asmile a 3.000 € per democratizzare il movimento (Daniele 18/12)
+- Intento di Daniele: «liberare Asmile a 3k per democratizzare il movimento». Letto come: **la Persona deve poter avere Asmile intera a ~3.000 €** (prezzo finale). Se invece intendeva 3.000 unità invece di 15.000, si corregge questa riga.
+- È il tetto per la Fonderia hw: elettronica, attuatori, installazione, mezzo, certificazioni e garanzia vanno messi dentro i 3.000 € (domanda 1 della SINTESI hw15k chiusa così).
+- Le linee rosse non si barattano col prezzo: due camere sempre, frena sempre, ≤200 ms camera->freno, sicurezza indipendente dal calcolo.
+
+## D045 — Scheda nostra per Asmile (non il Pi 5) e tempo camera->freno al minimo (Daniele 18/12)
+- La strada è progettare la scheda giusta per Asmile, non restare sul Pi 5.
+- Il tempo di calcolo camera->richiesta freno va portato al minimo possibile in ms, ben sotto i ~200 ms di oggi (200 ms resta solo il tetto, non l'obiettivo).
+- La parte di sicurezza resta nel progetto; i dettagli stanno solo in locale (fuori da git). Audit della Fonderia anche su cosa è già finito su git.

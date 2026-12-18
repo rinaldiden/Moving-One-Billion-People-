@@ -20,8 +20,8 @@ Asmile è fatto di 7 comparti (blocchi, gradini): 1 segmentazione, 2 distanza da
 
 ### Servo freno (DFRobot SER0062 brushless waterproof)
 - GPIO 12, PWM **50Hz** (NOT 330Hz — il SER0062 brusha se >50Hz)
-- Pulse 500-2500us, RELEASE_ANGLE=0° (raw 180°), BRAKE_ANGLE=60° (raw 120°)
-- Pattern: pulse durante movimento (1.5s), poi PWM off + gpio_free → pin hi-Z
+- Pulse 500-2500us, RELEASE_ANGLE=0° (raw 180°), BRAKE_ANGLE=50° su #001 dal 23/11 (linea rossa 60°); master OFF = 50° di stazionamento
+- Pattern: impulso solo durante il movimento, poi PWM spento (mai tenere il servo sotto impulso fermo; dettaglio in locale: memorie feedback_dfrobot_pulse_lock, feedback_servo_burnout)
 - Sistema **idraulico MTB**: servo → camma eccentrica → master piston → caliper
 - NON superare 60° (a 65° l'idraulico inchioda meccanicamente, vedi feedback_brake_angle_hydraulic)
 - Via level shifter 3.3V→6V (Pololu D24V55F6)

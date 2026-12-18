@@ -1,3 +1,5 @@
 #!/bin/bash
-# Installa i controlli (pre-commit segreti/percorsi vietati/recapiti + pre-push percorsi vietati) in questo repo (copia, non cambia core.hooksPath).
-cd "$(git rev-parse --show-toplevel)" && for h in pre-commit pre-push; do cp .githooks/$h .git/hooks/$h && chmod +x .git/hooks/$h; done && echo "pre-commit e pre-push installati"
+# Attiva i controlli (pre-commit, commit-msg, pre-push) puntando git direttamente a .githooks (versionati).
+# Servono gli elenchi privati in ~/asmile_sicurezza_privata (senza, i commit si fermano: fail-closed).
+cd "$(git rev-parse --show-toplevel)" && chmod +x .githooks/pre-commit .githooks/pre-push .githooks/commit-msg .githooks/controlla_contenuto.sh \
+  && git config core.hooksPath .githooks && rm -f .git/hooks/pre-commit .git/hooks/pre-push && echo "controlli attivi (core.hooksPath=.githooks)"

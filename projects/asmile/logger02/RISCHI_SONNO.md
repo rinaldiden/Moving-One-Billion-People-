@@ -77,3 +77,16 @@ Aperto il 02/12/2026 dopo il caso delle 18:12. Ogni voce dice: cosa succede, cos
   - Piena: niente pezzi nuovi, un solo riavvio pulito, poi tutto il resto funziona e la registrazione riprende quando il Mac scarica. Nessuna cancellazione automatica e nessun avviso.
   - Senza Mac: dorme dopo 3 min (wifi giù) o 5 min (niente scarico) e i file restano.
   - **Daniele: va bene così.**
+
+## 17-18/12 notte: risvegli ogni ~30 min in officina, bici ferma e in carica (Daniele 18/12: «non deve capitare»)
+Visto dai file scaricati (salute_*, errori_*), 10 avvii dalle 19:08 alle 00:00, ogni 24-44 min:
+- causa del risveglio: **timer** (`imu: risveglio: causa 4 (timer) ... IMU INT_STATUS 0x01 (moto 0)`), e prima dell'avvio
+  il cane diceva `prima era in "controllo batteria"`. Non e' l'IMU: e' la **ripartenza dopo la protezione batteria** (07/12,
+  `logger02_batt_risveglio`: ogni 300 s legge la batteria e fa un avvio normale completo se 3 letture di fila > 3,30 V).
+- ciclo: batteria quasi vuota in carica -> a riposo sale sopra 3,30 V -> avvio completo (camere, wifi, registrazione, scarico
+  del Mac che la tiene sveglia) -> consuma piu' di quanto il caricatore da' -> scende sotto 3,20 V per 10 s -> protezione,
+  dorme col timer -> dopo 10-20 min di carica di nuovo sopra 3,30 -> riparte. Tensioni: inizio 3,23-3,37 V, fine 3,05-3,20 V.
+- effetto: in 5 ore di carica la batteria non si e' caricata (sempre 3,2-3,3 V), 2 pezzi di video inutili per avvio, scarico di notte.
+- correzione proposta (firmware: solo col si' di Daniele, OTA una scheda alla volta): dopo la protezione batteria la ripartenza
+  NON fa l'avvio completo: arma solo la sveglia IMU e dorme (si accende e registra solo se la bici si muove, come sempre);
+  in piu' ripartenza a una soglia piu' alta (es. 3,6 V veri) per non riaccendersi con la cella ancora vuota.

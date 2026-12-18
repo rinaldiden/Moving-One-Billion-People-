@@ -160,7 +160,7 @@ def luce_da_luma(luma):
 
 
 def data_da_nome(sess):
-    m = re.match(r"session_(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)", sess or "")
+    m = re.match(r"(?:session|clip)_(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)", sess or "")   # 17/12: anche le clip di logger02
     if not m or (m.group(1) + "-" + m.group(2) + "-" + m.group(3) == FINTA and m.group(4) == "18"):
         return None, None                                              # orologio finto 30/10 18:00: data e ora sconosciute
     return f"{m.group(1)}-{m.group(2)}-{m.group(3)}", f"{m.group(4)}:{m.group(5)}"
@@ -357,9 +357,9 @@ def runs_bool(a, gap=2, minlen=1):
     return [(int(idx[a_]), int(idx[b_])) for a_, b_ in zip(st, en) if idx[b_] - idx[a_] + 1 >= minlen]
 
 
-def episodi_scena(sess, sens_rel, escl_t, fatti, inv, ev_t=()):
-    d = os.path.join(SEG_AUTO, sess)
-    po, ps = os.path.join(d, "objects_left.csv"), os.path.join(d, "stuff_left.csv")
+def episodi_scena(sess, sens_rel, escl_t, fatti, inv, ev_t=(), unita="asmile-001", d=None, cam="left"):
+    d = d or os.path.join(SEG_AUTO, sess)
+    po, ps = os.path.join(d, f"objects_{cam}.csv"), os.path.join(d, f"stuff_{cam}.csv")
     if not (os.path.exists(po) and os.path.exists(ps)) or os.path.getsize(po) < 50 or os.path.getsize(ps) < 50:
         return [], None
     obj = pd.read_csv(po); stf = pd.read_csv(ps)
@@ -460,7 +460,7 @@ def episodi_scena(sess, sens_rel, escl_t, fatti, inv, ev_t=()):
             pezzi += [(int(r0 + k * passo), int(r0 + (k + 1) * passo) - 1 if k < n_p - 1 else r1) for k in range(n_p)]
         for s0, s1 in pezzi:
             cf, fonte = conf_fun(s0, s1)
-            ep.append(dict(situazione=sit, unita="asmile-001", sessione=sess, giorno=giorno, luce=luce,
+            ep.append(dict(situazione=sit, unita=unita, sessione=sess, giorno=giorno, luce=luce,
                            t_ms=int(t0 + s0 * 1000), t_video_s=float(s0), frame=int(fr_sec[s0]), durata_s=float(s1 - s0 + 1),
                            v_kmh=round(float(v[s0:s1 + 1].mean() * 3.6), 1) if v is not None else None,
                            conf=round(cf, 2), fonte=fonte, nota=nota,
@@ -684,6 +684,20 @@ def main():
             info_sess.append(info)
         ep += e
         print(f"  scena {d}: {len(e)} episodi ({info['sensori'][:30] if info else 'vuota'})", flush=True)
+    # 17/12 (Daniele: «segmenti nuovi, situazioni e altre cose che trovi tieni tutto fin quando alleniamo il nuovo modello»):
+    # anche le clip dei logger segmentate da maestro_logger.py (_seg_auto/loggers/<unita>/clip_*/objects_A_<n>.csv). Ogni pezzo
+    # di clip e' una "sessione" a se'; sensori non agganciati -> scena sola (conf <= scena_sola, mai solide da sole).
+    for u in ("logger02",):
+        for dc in sorted(glob.glob(os.path.join(SEG_AUTO, "loggers", u, "clip_*"))):
+            if not os.path.isdir(dc):
+                continue
+            for po in sorted(glob.glob(os.path.join(dc, "objects_A_*.csv"))):
+                cam = os.path.basename(po)[len("objects_"):-4]
+                sess = f"{os.path.basename(dc)}/{cam}"
+                e, info = episodi_scena(sess, None, [], fatti, inv, (), unita=u, d=dc, cam=cam)
+                if info:
+                    info_sess.append(info)
+                ep += e
     ep = [x for x in ep if x.get("sessione") not in dop]
     ep = unisci(ep)
     ep, n_dup = un_evento(ep)

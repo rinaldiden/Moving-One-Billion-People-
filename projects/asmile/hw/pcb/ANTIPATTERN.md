@@ -54,3 +54,19 @@
   posto. Regola: alimentatori a commutazione e loro L/C in un gruppo con un'area dedicata, prima di tutto il resto. (01:05)
 - **A19 — router fatto in casa senza aggiornare gli ostacoli.** Le piste appena messe devono diventare subito ostacoli, e il
   foro-foro vale anche fra vie della stessa net. (Registro 01:20)
+- **A20 — alimentazione dei pezzi non incrociata col datasheet.** Rev. 1 della scheda di bordo 15k: transceiver CAN da 5 V su un
+  dominio che aveva solo 3,3 V. Regola: per ogni chip una colonna "rail da cui prende VCC/VIO" nella tabella delle net, confrontata
+  col range del datasheet prima del critico. (Registro 17/12)
+- **A21 — un sorvegliante alimentato dal dominio che sorveglia.** Se il rail muore, il segnale "vivo" resta alto o fluttua. Regola: il
+  — dettagli nella cartella fonderia/hw15k_20261217 (fuori da git, sicurezza non pubblica)
+- **A22 — RC per un limite di tempo che deve essere preciso.** ±5 % su qualche ms può valere più del margine. Regola: tolleranza
+  convertita nell'unità che conta (gradi, mm, ms) e confrontata col margine; se non basta, quarzo + contatore. (Registro 17/12)
+- **A23 — condensatori di tenuta contati a 25 °C e a batteria carica.** Regola: energia calcolata col minimo della batteria e con la
+  capacità al freddo (−20 °C), nel modello numerico (P8). (Registro 17/12)
+- A13 ripetuto il 17/12 (TVS contro buck da 100 V): il clamp del TVS va letto a Ipp sul datasheet, non a VBR.
+- **A24 — uscita di un supervisore letta male — dettagli nella cartella fonderia/hw15k_20261217 (fuori da git, sicurezza non pubblica)**
+  di reset (tRST) e poi tornano alti, e sotto il VDD minimo l'uscita è indefinita. Regola: per ogni uscita di supervisione leggere il
+  diagramma temporale e il comportamento a — dettagli nella cartella fonderia/hw15k_20261217 (fuori da git, sicurezza non pubblica)
+- **A25 — energia di carica dei condensatori dimenticata nel MOSFET di un hot-swap.** ½CV² finisce tutta nel MOSFET (9,8 J con 6,6 mF
+  a 54,6 V). Regola: SOA dal grafico del datasheet con derating in temperatura; banchi grandi caricati da una resistenza fuori dal
+  MOSFET con diodo di scarica. (Registro 17/12, veto 2)

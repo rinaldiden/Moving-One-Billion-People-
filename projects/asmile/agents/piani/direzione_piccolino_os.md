@@ -18,7 +18,7 @@ Spunti (post X non leggibili senza login; cercato): NightRun, modelli che parton
   2. pesi che stanno nella memoria: DDRNet-23-slim INT8 ~5-6 MB > 4,2 MB interni -> flash/PSRAM esterna o rete piu' piccola;
   3. una sola porta CSI-2: stereo come modulo affiancato su un solo flusso (come la Camarray del logger) o mono + distanza;
   4. la REGOLA vale anche li': ogni decisione e azione registrata con timestamp (scheda SD/flash), ispezionabile;
-  5. il freno resta su un guardiano indipendente (ESP32 del piano A->B) che ferma alla prima divergenza.
+  5. il freno resta sotto un controllo di sicurezza indipendente che ferma alla prima divergenza.
 
 ## Passi (in ordine, dopo che il piccolino funziona sul Pi)
 1. Ora: il piccolino + policy in ombra sul Pi, confronto continuo con Daniele (in corso).

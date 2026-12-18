@@ -1,14 +1,5 @@
-# Percorsi che NON devono mai andare sul repo pubblico (regex, uno per riga).
-# 06/12 Daniele: la sicurezza resta sul Mac. 14/12 Daniele (fonderia D5): via email personali e file di sicurezza, "che non succeda più".
-^projects/asmile/deploy/firma/
-^projects/asmile/pi/sicurezza/
-^projects/asmile/agents/sicurezza/
-^projects/asmile/deploy/rauc/
-^projects/asmile/deploy/rilascio_v1/
-^projects/asmile/deploy/(ota_update\.sh|verify_release\.sh|install_cosign\.sh|import_cosign_key\.sh|asmile-ota\.service)$
-^projects/asmile/config/chiave_pubblica_rilascio\.pub$
-^projects/asmile/agents/(decisioni|lezioni)/asmile-deploy\.md$
-^projects/asmile/agents/rapporti/proposta_regole_asmile_bordo_
+# Percorsi che NON devono mai andare sul repo pubblico (regex, uno per riga): qui solo quelli generici.
+# L'elenco completo dei percorsi privati sta fuori dal repo (letto dagli hook, fail-closed). Daniele 06/12, 14/12, 18/12.
 ^projects/asmile/fonderia/
 ^projects/asmile/RSA-centri-disabili-Italia\.csv$
 ^outreach/censimento-italia/.*\.csv$

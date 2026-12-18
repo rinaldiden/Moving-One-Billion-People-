@@ -154,3 +154,7 @@ Regola nuova (memoria feedback_deploy_freno_prove_obbligatorie): durata 20 min c
 
 ## 16/12 — v1.2.7: freno non mordeva e servizi del freno non partivano al riavvio (D035)
 Previsto male: credevo che la prova di catena sul Mac bastasse. Contava "servo mosso" senza leggere gli errori nei registri (che c'erano) e non riavviava mai il sistema. Da ora i cancelli A-F di D035 prima di ogni firma, e nessun "fatto" senza il primo avvio e il primo ON letti.
+- 2026-12-17 GIUSTO: audit UNO Q: produttori in parallelo, contro-agenti con solo artefatto+gate, avvertito bordo-snello che la scheda citava il modello sbagliato (PIDNet) invece dei ms misurati
+- 2026-12-17 SBAGLIATO: non ho trovato 'la foundry' come cartella: l'ho presa come gli agenti ai-native senza chiedere conferma prima di lanciarli
+- 2026-12-17 GIUSTO: hw 15k: verticali in parallelo, correzioni dei critici girate subito al produttore successivo; ripulite le righe di sicurezza dai file pubblici prima del commit
+- 2026-12-17 SBAGLIATO: non ho previsto che i bilanci e i verdetti degli agenti finissero con dettagli di sicurezza in registro.jsonl/lezioni (pubblici): nei brief va detto anche per palla.py

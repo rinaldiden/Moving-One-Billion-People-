@@ -40,7 +40,7 @@
 - 2026-11-30 15:36 001: camere dirette 30 fps (flag /data/camere_dirette) + avoid --diretta 2 core + latenza emergenza 1,4 s + compensazione eta' immagine + regole filo strada/cose in alto - CANDIDATO, da validare su strada 
 - 2026-12-01 14:21 001: alleggerito: niente desktop grafico (multi-user.target), packagekit masked, rpcbind/nfs/cups disabled — Daniele 01/12 deploy/deploy_alleggerisci_001_20261201.sh
 - 2026-12-01 14:35 001: usb_encoder_bridge meno CPU (15%->6%): lettura seriale a blocchi + scrive sterzo/ruota/posizione solo se cambiano o ogni 20 ms; wheel_cum a ogni riga; A/B su pty identico pi/steering/usb_encoder_bridge.py deploy/deploy_bridge_cpu_20261201.sh
-- 2026-12-01 21:27 001: freno: PWM del GPIO12 cercato per indirizzo (pwm@98000). Con la ventola montata pwmchip0 = PWM ventola (pwm@9c000): impulsi del freno finivano li', servo fermo. Sul Pi solo la patch sul suo hw.py del 25/11 (live + root-ro, .bak_20261201); stesso fix nel repo e negli script officina pi/autonomous/speed_limiter_v3/hw.py
+- 2026-12-01 21:27 001: freno: corretta la scelta del canale PWM del servo freno (con la ventola montata gli impulsi finivano sul canale sbagliato, servo fermo); dettaglio in locale. Stesso fix nel repo pi/autonomous/speed_limiter_v3/hw.py
 - 2026-12-02 10:55 001: giro 02/12 in ombra: avoid+piccolino+policy ombra, registratore inline; 4.4 Hz 
 - 2026-12-02 12:15 001: sensor_hub: nome file unico (no sovrascrittura con orologio finto) 
 - 2026-12-02 16:11 001: rimontaggio 02/12: calib = ritocco R (dy 0), montaggio h 0,821 pitch +0,85, pitch dal file di montaggio in seg_ombra e piano fisso avoid, corridoio seg_ombra 15 m; .bak_20261202m; solo servizi in ombra pi/autonomous/montaggio.py pi/autonomous/seg_ombra/servizio.py pi/autonomous/avoid_collision/percezione.py pi/autonomous/avoid_collision/decisione.py config/avoid_collision_001.json config/montaggio_camera_001.json logger/depth/calib_asmile-001.json
@@ -50,7 +50,7 @@
 - 2026-12-03 16:42 001: Asmile depth fine4 -> fine4_v3d in ombra (impara il lontano: >25 m visti <10 m 36%->7,8%; esame metro 1,7%); PASSA parziale asmile-occhio, ALLOW con condizioni asmile-sicurezza; prova catena sul Pi 0 errori config/asmile_001.json
 - 2026-12-07 14:50 001: Asmile v1.1 installata in ombra (non comanda) + sterzo per epoca: centro 2440, dx 344, sx 4520, verso invertito, trasmissione 1:18,75; backup SD del 07/12 fatto prima 
 - 2026-12-10 15:07 001: Asmile v1.2 in ombra (non comanda): regole v1.2e (stop a terra), visione s4m dal maestro M3 in uso (c1 come ritorno), sterzo epoca 1:5, catena completa 
-- 2026-12-10 17:33 001: Asmile v1.2.1: freno comandato dalle regole v1.2 via limiter (si accende con /data/asmile_comanda_ok e senza /data/limiter_ombra), sterzo in ombra, zeri 8150/3397/12877 
+- 2026-12-10 17:33 001: Asmile v1.2.1: freno comandato dalle regole v1.2 via limiter (si accende con l'interruttore software del freno), sterzo in ombra, zeri 8150/3397/12877 
 - 2026-12-10 18:21 001: freno di Asmile 10/12: richieste di Asmile prioritarie + limite 20 km/h (installato, NON ancora provato a ruota sollevata) 
 - 2026-12-11 14:24 001: Asmile v1.2.2: freno comandato dalle regole v1.2 + sterzo di Asmile (servizio persistente, ATTIVO solo con /data/asmile_sterzo_ok, finche manca e in ombra) 
 - 2026-12-14 10:31 001: zeri sterzo 14/12 (encoder 1:5 richiuso): centro 6491, SX 1748, DX 11116 in /data/steering_limits e config/epoche_sterzo_001.json (Pi vivo + root-ro); backup .pre_zeri_20261214 config/epoche_sterzo_001.json
@@ -62,3 +62,4 @@
 - 2026-12-16 10:26 001: Asmile v1.2.7: D030 scrittura fuori dai processi di guida, sterzo v1.2.7, distanza veloce, regole D031; freno tenuto durante il deploy 
 - 2026-12-16 15:23 001: Asmile v1.2.8: D030 scrittura fuori dai processi di guida, sterzo v1.2.8, distanza veloce, regole D031; freno tenuto durante il deploy 
 - 2026-12-16 16:27 001: Asmile v1.2.8: D030 scrittura fuori dai processi di guida, sterzo v1.2.8, distanza veloce, regole D031; freno tenuto durante il deploy 
+- 2026-12-16 16:3x 001: Asmile v1.2.8b (D039: buzzer sterzo che suona, niente sterzate verso il muro, correzioni brevi; tolleranza del fermo) — riga aggiunta il 17/12 dall'audit UNO Q (mancava)

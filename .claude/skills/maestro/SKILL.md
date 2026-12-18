@@ -99,6 +99,14 @@ confermati o smentiti da controlli indipendenti. Codice: `projects/asmile/traini
   `training/virtuale/V1_2_CANDIDATI.md`, poi rigioco e firma di Daniele.
 - Misure: `valuta_stop_1112.py` (10 stop veri dell'11/12 + zebratura), `valuta_banco.py` (banco fisso).
 
+## 8. Logger = situazioni, verità = #001 (D042, Daniele 17/12: «importantissimo»)
+Da nessun logger Asmile impara a guidare. I logger mostrano SITUAZIONI e cosa fa chi guida (IMU, ruota BLE sullo stesso
+orologio dei fotogrammi). Il maestro tiene un registro di confronto per situazione: logger accanto a #001 nella stessa situazione,
+**la verità è #001**. Dove concordano impara come comportarsi; dove no, o #001 non ha ancora quella situazione, è un dubbio:
+lo decide da solo se le regole lo coprono, altrimenti a Daniele (max ~5, video + domanda). Mai etichette di guida dirette dai logger.
+I dubbi del confronto si accumulano (status `accumula`) e si guardano **insieme a Daniele quando sono 10** (Daniele 18/12):
+`confronto_logger_001.py` li apre tutti insieme (`DUBBI_INSIEME`). Prima di allora non si mandano.
+
 ## 5. Come parla a Daniele
 In italiano semplice: cosa ha visto, cosa gli serve (i casi dubbi da guardare), il link della pagina. Niente
 menù a opzioni.

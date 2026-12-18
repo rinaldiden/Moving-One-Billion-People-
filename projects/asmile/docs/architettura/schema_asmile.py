@@ -83,7 +83,7 @@ B3s = box(BX - 140, 880, "registra,\nnon frena", "fine", w=100, h=48)
 freccia([(l(B3), B3["cy"]), (B3s["cx"], B3["cy"]), (B3s["cx"], t(B3s))], "sì (oggi)", l(B3) - 6, B3["cy"] - 12, anchor="end")
 B4 = box(BX, 975, "Sterzo VESC · 60 A fase\nprofilo curva, poi strada A→B", "fare", w=196, h=52)
 freccia([(r(A7), A7["cy"] + 10), (630, A7["cy"] + 10), (630, B4["cy"]), (l(B4), B4["cy"])], "da costruire", 624, 940, cls="f trat", anchor="end")
-B5 = box(BX, 1070, "Watchdog indipendente\n(ESP32) · visione persa\n→ passo d'uomo", "stop", w=196, h=64)
+B5 = box(BX, 1070, "Controllo di sicurezza\nindipendente · visione persa\n→ passo d'uomo", "stop", w=196, h=64)
 P2 = box(PX, 975, "Mani sul manubrio:\nriprende sempre", "uomo", w=160, h=52)
 P3 = box(PX, 1070, "Interruttore OFF:\nfreno libero, tutto chiuso", "uomo", w=170, h=52)
 freccia([(r(P3), P3["cy"]), (l(B5) - 4, P3["cy"])], None)
@@ -101,7 +101,7 @@ P4 = rombo(PX, 720, "Daniele:\nvai?", w=150, h=72, uomo=True)
 freccia([(M5["cx"], b(M5)), (M5["cx"], 720), (r(P4) + 4, 720)], "chiede il vai", 760, 708, anchor="middle")
 M6 = box(MX, 820, "Deploy dal Mac: controlli\nsicurezza, md5, copia .bak", w=200, h=52)
 freccia([(P4["cx"], b(P4)), (P4["cx"], 820), (l(M6), 820)], "sì", P4["cx"] + 8, 800)
-M7 = box(MX, 920, "OTA firmato A/B: firma\nall'armo, rollback da solo", "fare", w=200, h=52)
+M7 = box(MX, 920, "Aggiornamenti verificati\n(dettaglio in locale)", "fare", w=200, h=52)
 giu(M6, M7)
 A10 = box(AX + 60, 920, "Pacchetti a versione\n(root in sola lettura)", "store", w=210, h=52)
 freccia([(l(M6), M6["cy"] + 14), (r(A10), A10["cy"] - 10)], "installa", 760, 868, anchor="middle")
@@ -119,17 +119,17 @@ CHI = [("Accendere, spegnere, riprendere il manubrio", "Daniele", "Interruttore 
        ("Frenare o no, e quanto", "Asmile propone, il limiter esegue", "Oggi in ombra: registra, non frena."),
        ("Limite 15 km/h", "speed_limiter_v3", "Encoder della ruota, padrone unico del servo freno."),
        ("Dare il comando ad Asmile", "Daniele", "Solo con il suo file e il limiter fuori dall'ombra."),
-       ("Quale versione gira a bordo", "Daniele dice vai, il Mac installa", "Manifesto dei pacchetti, copia .bak, rollback."),
+       ("Quale versione gira a bordo", "Daniele dice vai, il Mac installa", "Pacchetti a versione, ritorno alla versione buona."),
        ("Se una versione nuova è buona", "Esame del metro + confronto con Daniele", "Se non passa non si pubblica.")]
 FARE = [("Si sta migliorando", ["Asmile depth: più dati da tutti i giri, fascia 10-15 m sotto il 3%",
                                 "Decisione: niente emergenze per persone e cose ferme di lato",
                                 "Asmile a bordo: prova con le camere vere, carico e ms sul Pi"]),
         ("Da costruire", ["Sterzo dentro Asmile: curva di piazza Salis, poi strada da A a B",
-                          "OTA firmato A/B con rollback da solo e firma controllata all'armo",
-                          "Watchdog indipendente su ESP32, rete spenta in guida",
+                          "Aggiornamenti verificati con ritorno alla versione buona",
+                          "Controllo di sicurezza indipendente",
                           "Freno e sensori dentro l'architettura di Asmile come pacchetti"]),
         ("Hardware", ["Riduzione 1:20 e AS5047P per lo sterzo (coppia, niente scatti)",
-                      "ESP32 guardiano non riflashabile dal Pi",
+                      "Controllo di sicurezza indipendente (hardware)",
                       "Trigger hardware FSIN per le camere (oggi sync software 0,02 ms)"])]
 
 righe = "".join(f"<tr><td>{html.escape(a)}</td><td><b>{html.escape(c)}</b></td><td>{html.escape(n)}</td></tr>" for a, c, n in CHI)

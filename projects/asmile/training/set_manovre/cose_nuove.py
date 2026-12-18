@@ -38,10 +38,23 @@ REGISTRO = os.path.join(ROOT, "training", "segmentation", "classi_nuove.jsonl")
 
 
 def unita_ok(unita):
-    """(ok, motivo). Mai fallback: calib per unita', e il passo stereo di questo file e' tarato su #001."""
-    cal = os.path.join(ROOT, "logger", "depth", f"calib_{unita}.json")
+    """(ok, motivo). Mai fallback: calib per unita', e il passo stereo di questo file e' tarato su #001.
+    18/12: la calib di un'unita' si cerca nel REGISTRO (logger/depth/registro_calib.json, file con la data, es.
+    calib_logger02.20261206.json), non con il nome fisso calib_<unita>.json: logger02 ha la calib VERDE ma quel nome non esiste."""
+    DD = os.path.join(ROOT, "logger", "depth")
+    cal = os.path.join(DD, f"calib_{unita}.json")
     if not os.path.exists(cal):
-        return False, f"nessuna calib validata per {unita} (manca logger/depth/calib_{unita}.json; i CANDIDATO non valgono)"
+        try:
+            sys.path.insert(0, DD)
+            import registro_calib
+            voci = registro_calib._carica()["calibrazioni"].get(unita) or []
+            ultima = sorted(voci, key=lambda v: v["da"])[-1] if voci else None
+        except Exception:
+            ultima = None
+        if ultima is None or "CANDIDATO" in ultima["file"]:
+            return False, f"nessuna calib validata per {unita} (ne' calib_{unita}.json ne' una voce non-CANDIDATO nel registro_calib)"
+        return False, (f"{unita} ha la calib {ultima['file']} (registro_calib), ma questo passo ha rettificatore e piano strada "
+                       f"solo di asmile-001 (nessun codice stereo validato per {unita}): saltata")
     if unita != "asmile-001":
         return False, f"calib_{unita}.json esiste ma questo passo ha rettificatore e piano strada solo di asmile-001 (nessun codice stereo validato per {unita})"
     return True, ""

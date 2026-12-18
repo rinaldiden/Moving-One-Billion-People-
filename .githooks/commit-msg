@@ -1,0 +1,3 @@
+#!/bin/bash
+# Il messaggio di commit va sul repo pubblico come il codice: stesso controllo (Daniele 18/12).
+exec bash "$(git rev-parse --show-toplevel)/.githooks/controlla_contenuto.sh" --msg "$1"

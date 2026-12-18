@@ -567,3 +567,31 @@ pittura del maestro (scritta STOP, zebrature) e rietichettare tutto, con negativ
 - Esito: obiettivi larghi = -3x pixel e -3x precisione depth (no); panorama a risoluzione piena +90..+175 ms (no); laterali USB
   mono con solo movimento ~2-4% di un core (si', per tenere d'occhio); seg ai lati solo con Hailo-8L, che libera il core 1
   (depth 3 thread misurata 53,7 vs 69,3). Depth su Hailo no: 7 GridSample. Pi spento: PCIe NON VERIFICATO.
+
+## 15/12 — P23. Distanza stereo veloce per la v1.2.7 (D023: «limare i tempi da visione ad azionamento»)
+Stessa rete fine4_v3d e stessi pesi, ri-esportata con le correlazioni come MatMul (1/8: MatMul+Gather; ritocco 1/4: 8 prodotti da
+MatMul + interpolazione lineare al posto di 7 GridSample) + onnxruntime senza ConvAddActivationFusion (Conv con somma residua NHWC
+4-6x piu' lenti). Mac 2 thread 8,01 -> 4,27 ms (1 thread 12,38 -> 5,62); ingresso 0,4 ms (niente da prendere). Uscite: 6,5e-4 px max.
+Rigioco Asmile vero (--replay --comanda, albero CONGELATO: gli altri agenti cambiavano le regole durante le prime corse) 07/12 171444
++ 165941: 5 656 decisioni, 0 decisioni v1.2 diverse, 0 richieste al limiter diverse, celle <15 m max 1,5e-5 relativo; 3 oggetti di lato
+del vecchio avoid a 1-2 cm. Esame del metro 1,665% = 1,665% (0,00 mm). Scartate: batch 2 camere (9,5 ms), Gather al posto di MatMul.
+Stima Pi in strada depth 104 -> ~52-56 ms p50. NON misurato sul Pi (spento): banco pronto prove/distanza_veloce/prova_pi_distanza.sh.
+Rapporto: training/virtuale/v1_2_7_distanza_veloce.md.
+
+
+## 17/12 — Asmile sulla Arduino UNO Q 4 GB (solo stima, nessun A53 raggiungibile)
+Ancora: benchmark ncnn pubblico misurato sulla UNO Q vera e sul Pi 5 (33 reti): UNO Q piu' lenta fp32 1t 7,5x (4,7-9,8), int8 1t 6,3x
+(4,4-8,7; sul Pi ncnn non usa SDOT, per ORT int8 uso 7x, 5,5-10). Sui ms MISURATI del Pi: seg p50 ~990 / p99 ~1 350 ms (Pi 195/266),
+distanza ~560 / ~890 (Pi 80/126), regole Python ~235 / ~625 (Pi 47/125); fotogramma->decisione ~850 / ~1 600 ms (Pi 182/291);
+1,2 decisioni/s (Pi 4,3); CPU richiesta ~6 core A53 su 4. Modello diverso (distanza 256x144 int8 + seg su GPU Adreno + micro + regole
+in C): p50 ~170-200, p99 ~250-300 e Asmile vede peggio (errore distanza x2). Verdetto: no, resta il Pi 5. Misura vera: banco_catena.py
+sulla UNO Q quando c'e'. Rapporto: agents/ricerche/uno_q/calcolo_uno_q_20261217.md.
+
+## 17/12 — Carico previsto per l'Asmile delle 15.000 (Fonderia; rapporto fuori da git in fonderia/hw15k_20261217/01_carico_previsto.md)
+- CALCOLATO dai grafi ONNX (shape inference, picco dei tensori vivi): seg corpo ~2,4 M elementi di picco, la coda (61 logit a 512x288)
+  9,0 M = 30% del traffico e quasi tutto il picco -> sull'NPU argmax a 1/4. Distanza: picco ~1,9 M (correlazione 72x128x128).
+- Previsione: min (reti di oggi a 15 fps) ~50 G MAC/s, picco 66 in <=50 ms; cons (seg 640x360 p40 6,5 + teste 1,0 + distanza 3,0 + fisheye
+  2x256x160 a 10 Hz) ~170 G MAC/s, picco ~240. Requisiti: NPU >=70 / >=250-500 G MAC/s effettivi sulle nostre reti (~1-2 / >=6 TOPS
+  nominali), 4 core A76-classe + MCU tempo reale, 2 / 4 GB, banda di picco >=8,5 / >=12,8 GB/s, 3 CSI-2 2 lane con FSIN, encoder
+  H.264 >= 46 Mpixel/s. STM32N6 (DS14791 Rev 11: 288 MAC/ciclo a 1 GHz, 4,2 MB SRAM, 1 CSI-2 2 lane, H.264 1080p15): al massimo il
+  min, da misurare; no per il cons. NON misurato su nessun NPU: prossimo passo ST Edge AI Developer Cloud + compilazione Hailo.
