@@ -90,3 +90,8 @@ Visto dai file scaricati (salute_*, errori_*), 10 avvii dalle 19:08 alle 00:00, 
 - correzione proposta (firmware: solo col si' di Daniele, OTA una scheda alla volta): dopo la protezione batteria la ripartenza
   NON fa l'avvio completo: arma solo la sveglia IMU e dorme (si accende e registra solo se la bici si muove, come sempre);
   in piu' ripartenza a una soglia piu' alta (es. 3,6 V veri) per non riaccendersi con la cella ancora vuota.
+- 18/12 confronto col 13/12 (Daniele: «l'ultima volta si e' caricato regolare»): il 13/12 e' ripartita UNA volta a 3,33 V, e' rimasta
+  accesa 7 min, si e' addormentata normalmente (bici ferma) a 3,40 V e ha continuato a caricare. Il 17/12 la cella era piu' vuota e
+  dopo ogni ripartenza il Mac scaricava i video: 10-30 min accesa col wifi, sotto 3,20 V prima di addormentarsi -> protezione -> giro.
+  Regola di Daniele 18/12: «se era sopra e si stava caricando mica si deve svegliare»: il controllo a tempo guarda solo la tensione,
+  senza servizi; sopra soglia NON fa l'avvio completo, resta a dormire con la sveglia IMU (e il modo carica). Si accende solo col moto.
