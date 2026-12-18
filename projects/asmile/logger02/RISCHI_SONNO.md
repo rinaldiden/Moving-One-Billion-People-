@@ -95,3 +95,16 @@ Visto dai file scaricati (salute_*, errori_*), 10 avvii dalle 19:08 alle 00:00, 
   dopo ogni ripartenza il Mac scaricava i video: 10-30 min accesa col wifi, sotto 3,20 V prima di addormentarsi -> protezione -> giro.
   Regola di Daniele 18/12: «se era sopra e si stava caricando mica si deve svegliare»: il controllo a tempo guarda solo la tensione,
   senza servizi; sopra soglia NON fa l'avvio completo, resta a dormire con la sveglia IMU (e il modo carica). Si accende solo col moto.
+- 18/12 Daniele: «verifica se c'e' altro che lo fa svegliare, non deve esserci. deve dormire. per tutti, anche il 3 e il 4».
+  Fonti di risveglio nel firmware (A): moto IMU (voluta); timer del ricontrollo batteria (la causa della notte); timer di 1 s
+  della guardia del sonno se l'IMU non era armata (riavvio completo per riprovare); timer di 1 s col cavo attaccato da sveglia
+  (solo modo carica, LED, niente servizi: va bene); g_dormi_prova_s (solo prove dal web). B: solo il pin WAKE dalla A.
+  Nei registri 07-18/12 (44 avvii): 11 dal timer della batteria (13/12 e notte 17-18/12) e **14 dal moto IMU con la bici
+  ferma** (10/12 12:13, 14:22, 16:38; 11/12 07:54, 14:39, 18:31, 21:16; 13/12 18:42, 19:50; 16/12 11:39, 12:12, 15:59,
+  16:12, 17:56, 19:39, 19:42 — nessun campione sopra 5 gradi/s per tutta l'accensione, 7 min ciascuna): la soglia al minimo
+  (MOT_THR 2, 1 campione) sente un colpo al banco.
+  Correzione (ramo logger02-carica-sveglio, commit firmware del 18/12, compila logger02 e JC 03/04, NON caricata):
+  ripartenza dopo la batteria = IMU armata e sonno; ogni risveglio dal moto o dalla guardia guarda l'IMU 8 s prima di camere,
+  wifi, saluto e B: parte solo con 0,5 s di moto vero, se no riarma l'IMU e ridorme. Rigiocata sui sensori dei 44 avvii:
+  tutte le accensioni a vuoto ridormono, le partenze vere partono a 0,5 s; dove la bici e' stata ferma 8-90 s prima di
+  partire ridorme e la sveglia il moto successivo. Da caricare solo col si' di Daniele, una scheda alla volta.
