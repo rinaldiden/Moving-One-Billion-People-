@@ -23,13 +23,14 @@ MODELLI = ["asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx", "asmil
            "asmile_piccolino_stereo_A.onnx",
            # 10/12 v1.2 (Daniele: "push su git e su hf della nuova release"): visione dal maestro M3 + c1 con la coda veloce
            "bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_s4m_s0_int8_nhwc_rs.onnx",
-           "bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8_nhwc_rs.onnx"]
+           "bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8_nhwc_rs.onnx",
+           "asmile_piccolino_stereo_fine4_v3d_veloce.onnx"]      # 18/12: distanza veloce della v1.2.7-1.2.8 (stessi pesi, -47% calcolo)
 CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modello_pi/*.json", "training/segmentation/modello_pi/*.sh",
           "training/segmentation/internet/*.py", "training/segmentation/internet/*.json", "training/segmentation/dataset_corridoio/*.py",
           "training/depth/esame_metro.py", "training/depth/stima_montaggio.py", "training/depth/allineamento_stereo.py",
           "training/depth/ritocca_rettifica.py", "training/depth/taratura_metro_001_20261202.py",
           "training/virtuale/video_piccolino.py", "training/virtuale/confronto_piccolino.py",
-          "pi/autonomous/asmile/*.py", "config/asmile_001.json", "deploy/deploy_asmile_001_20261203.sh",
+          "pi/autonomous/asmile/*.py", "config/asmile_001.json",
           "pi/autonomous/piccolino/*.py", "pi/autonomous/montaggio.py", "pi/autonomous/seg_ombra/servizio.py",
           "config/montaggio_camera_001.json", "config/epoche_camera_001.json", "config/avoid_collision_001.json",
           "config/soglie_attuazione_001.json", "config/policy_001.json", "logger/depth/calib_asmile-001.json",
@@ -47,6 +48,20 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
           
           "training/virtuale/asmile_v1_ombra.py", "training/virtuale/ferma_asmile.py", "training/virtuale/esclusioni_daniele.py",
           "training/virtuale/correzioni_114254.json", "training/virtuale/parametri_congelati_20261206_sera.json", "config/corridoio_001.json"]
+
+# 18/12 (Daniele: "aggiorna su HF il modello nuovo ... descrivi corretto lo stato dell'arte ... tieni traccia dell'evoluzione"):
+# il codice di BORDO della release firmata piu' recente, preso dal pacchetto, SOLO visione/regole/corridoio/sterzo. Fuori di proposito
+# (sicurezza non pubblica): firma, A/B, deploy, arbitro e riserva del freno, limiter, avoid collision, controlli all'accensione, scrittura.
+RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.2.8c/files"); BORDO_HF = "codice/bordo_v1_2_8c"
+BORDO = ["pi/autonomous/asmile/*.py", "pi/autonomous/policy/*.py", "pi/autonomous/piccolino/*.py", "pi/autonomous/corridoio.py",
+         "pi/autonomous/controllo_sterzo.py", "pi/autonomous/object_depth.py", "pi/autonomous/montaggio.py",
+         "pi/steering/sterzo_asmile.py", "pi/steering/sterzo_loop_001.py", "pi/steering/sterzo_fluido_001_1a5.py",
+         "pi/steering/buzzer_sterzo.py", "pi/steering/sterzo_calib.py", "training/virtuale/regole_asmile.py",
+         "training/virtuale/tracce_asmile.py", "training/virtuale/asmile_nuovo.py", "training/traiettoria/*.py",
+         "training/segmentation/modello_pi/*.json", "config/asmile_001.json", "config/corridoio_001.json", "config/policy_001.json",
+         "config/soglie_attuazione_001.json", "config/epoche_sterzo_001.json", "config/epoche_camera_001.json",
+         "config/montaggio_camera_001.json", "config/controllo_sterzo_001.json", "config/modello_attuatore_sterzo_001.json"]
+TOGLIERE = ["codice/deploy/deploy_asmile_001_20261203.sh"]     # 18/12: script di deploy finito su HF il 03/12 -> via (Daniele: deploy mai su HF)
 
 # SICUREZZA FIRST (Daniele 03/12: "sui repo nessun indirizzo deve comparire"): un file di codice con indirizzi IP privati o
 # Tailscale, password o sudo con password, chiavi o token NON si carica (il caricamento si ferma e dice dove).
@@ -114,12 +129,18 @@ def main():
             if (dove := controlla_segreti(p)):
                 sporchi.append(dove); continue
             ops.append(CommitOperationAdd(f"codice/{os.path.relpath(p, ASM)}", p))
+    for pat in BORDO:
+        for p in glob.glob(os.path.join(RILASCIO, pat)):
+            if (dove := controlla_segreti(p)):
+                sporchi.append(dove); continue
+            ops.append(CommitOperationAdd(f"{BORDO_HF}/{os.path.relpath(p, RILASCIO)}", p))
     if sporchi:
         raise SystemExit("STOP sicurezza: indirizzi/password/chiavi in " + ", ".join(sporchi) + " -> togliere prima di pubblicare")
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
-    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2.md")      # 10/12: scheda della release in corso (v1.2)
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2_8.md")    # 18/12: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
+    ops.append(CommitOperationAdd("EVOLUZIONE.md", os.path.join(HERE, "EVOLUZIONE.md")))   # storia versione per versione
     if not os.path.exists(sv1):
         sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")
     ops.append(CommitOperationAdd("README.md", open(sv1, "rb").read() if os.path.exists(sv1) else scheda().encode()))
@@ -128,6 +149,9 @@ def main():
         if os.path.exists(v1):
             j = json.load(open(v1)); j.pop("stato", None)          # lo stato parla di firma/installazione: resta sul Mac
             ops.append(CommitOperationAdd(f"v1/{nome}", json.dumps(j, ensure_ascii=False, indent=1).encode()))
+    from huggingface_hub import CommitOperationDelete
+    presenti = set(api.list_repo_files(REPO_M))
+    ops += [CommitOperationDelete(t) for t in TOGLIERE if t in presenti]
     api.create_commit(REPO_M, operations=ops, commit_message=f"Asmile: modelli, codice e risultati ({time.strftime('%Y-%m-%d %H:%M')})")
     print(f"{REPO_M}: {len(ops)} file", flush=True)
     if a.solo_modello:

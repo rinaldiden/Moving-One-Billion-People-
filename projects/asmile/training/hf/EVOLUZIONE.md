@@ -1,0 +1,252 @@
+# Asmile: evoluzione, versione per versione
+
+Questa pagina segue la crescita di Asmile, dalla prima versione reale a oggi:
+- cosa è cambiato in ogni versione;
+- cosa è successo davvero su strada;
+- le decisioni di Daniele che l'hanno guidata (D0xx, registro delle decisioni del progetto).
+
+Ogni versione nuova aggiunge una riga in cima. I dettagli della parte di sicurezza (firma, aggiornamento A/B, riserva del freno,
+controlli all'accensione, deploy) restano fuori di proposito.
+
+Legenda:
+- **strada** = provata su #001 con Daniele in sella;
+- **rigioco** = provata al computer sui giri registrati;
+- **ombra** = decide e registra, non comanda.
+
+## In una riga
+
+| data | versione | cosa porta | dove è arrivata |
+|---|---|---|---|
+| 17-18/12 | v1.2.8d (in preparazione) | sterzo con encoder sul motore e AMT22 sul piantone (D041), zero dello sterzo ricalcolato in marcia | banco con Daniele, poi firma |
+| 16/12 sera | v1.2.8c | buzzer dello sterzo che suona davvero, meno frenate inutili in curva e davanti al muro in fondo alla via | firmata, non installata (sensori sterzo cambiati) |
+| 16/12 | **v1.2.8b** | sterzate mai verso il muro, correzioni brevi come Daniele, buzzer scelto da Daniele | **su #001 oggi**, giri 16:37 e 16:42 |
+| 16/12 | v1.2.8 | sterzo che arriva all'angolo e lo tiene (35 A), margini dai lati scelti dal maestro, mancati del 10:29 corretti | strada (15:25) |
+| 15-16/12 | v1.2.7 | scrittura su SD fuori dalla guida (D030), distanza veloce, sterzo 35 A / 8 gradi, pre-carica 24 gradi | strada (10:29), dopo un primo deploy fallito |
+| 14/12 sera | v1.2.6 | corretto il freno che non riceveva le richieste, regole in curva, nomi nuovi dei servizi | strada (18:13) |
+| 14/12 | v1.2.5 | frenata in curva nel tempo (D020), sterzo al contrario corretto, pre-carica del freno | rigioco + deploy |
+| 14/12 | v1.2.4 | corretto un crash dopo 9 minuti (file aperti), sterzo che leggeva l'interruttore sbagliato | strada (16:38) |
+| 14/12 | v1.2.3 | segue chi ti precede, frenata tenuta, encoder dello sterzo controllato dal giroscopio, freno con arbitro e riserva | strada (14:26) |
+| 11/12 | v1.2.2 | **primo sterzo comandato** da Asmile (servizio a 400 Hz, tetto 6 gradi) | strada, primo giro comandato |
+| 11/12 | v1.2.1 | **primo freno comandato** da Asmile (regole v1.2) | strada |
+| 10/12 | v1.2 | segmentazione nuova insegnata dal maestro, stop a terra, regole dalle correzioni di Daniele | ombra |
+| 07/12 | v1.1 | una sola fonte per il centro e i finecorsa dello sterzo, per periodo | ombra |
+| 06/12 | v1 | prima versione reale fissata: 7 comparti, regole deterministiche | ombra |
+| 03/12 | (Asmile a bordo) | Asmile gira sul Pi di #001: camere, distanza, segmentazione, decisioni | ombra |
+
+## Le versioni nel dettaglio
+
+### v1.2.8d: in preparazione (17-18/12)
+
+**Hardware dello sterzo (D041).**
+- Un encoder AS5048A sull'albero del motore pilota il motore: FOC a encoder al posto dei sensori hall, con un moto più fluido.
+- Rilevazione nel VESC:
+  - offset 73,63, rapporto 7, verso normale;
+  - backup della configurazione prima e dopo;
+  - motore sano (R 29 mΩ, L 17 µH).
+- L'AMT22 è passato sotto il piantone, 1:1 col manubrio: centro, finecorsa a +50,4 e -49,2 gradi, controllo incrociato col
+  motore (11,25 giri di motore per giro di manubrio).
+
+**Software.**
+- Un solo adattatore all'ingresso riporta la lettura nuova nei numeri con cui lo sterzo è stato tarato e provato su strada.
+  Fisica identica, niente ritaratura alla cieca.
+- Lo zero dello sterzo si ricalcola in marcia:
+  - se l'encoder scivola, lo sterzo va in ombra;
+  - poi cerca due tratti dritti concordi e riprende;
+  - nel rigioco del giro 16/12 17:00 lo zero nuovo era a 0,16 gradi da quello vero, confermato 22 s dopo il salto.
+
+**Prossimi passi.**
+- Banco con Daniele alla bici:
+  - verso;
+  - passi di ±3 e ±8 gradi;
+  - rilascio a 35 A;
+  - controllo incrociato.
+- Poi firma e deploy.
+
+### v1.2.8c: firmata, non installata (16/12 sera)
+
+**Buzzer dello sterzo.**
+- Sul Pi si è misurato che il pin non si muoveva mai (0 campioni alti su 88): il suono partiva senza prima "prendere" il pin.
+- Ora suona nello stesso ciclo in cui Asmile chiede la correzione e tace quando smette.
+- Gli altri suoni sono identici.
+
+**Meno frenate inutili.**
+- Muro davanti in curva (B3): oltre 3,2 m rallenta, e frena solo se il muro resta nel percorso curvo e si avvicina.
+- Muro in fondo alla via (O1): fra 4 e 8 m rallenta soltanto.
+
+**Rigioco di 5 giri.**
+- Nessuna frenata vera persa, nessuna frenata nuova.
+- Sterzate verso il muro: 0.
+
+**Non installata.** Il 17/12 sono cambiati i sensori dello sterzo, quindi entra nella v1.2.8d.
+
+### v1.2.8b: su #001 (16/12)
+
+**Cosa cambia.**
+- Direzione: le correzioni dall'altro lato vincono subito e lo sterzo non va mai verso un lato sotto il margine minimo.
+  - Nel rigioco, correzioni verso il muro: 6 → 0, 4 → 0, 2 → 0.
+- Durata come Daniele: mediana da 0,57 s a 0,30-0,37 s.
+- Buzzer di sterzo: 1600 Hz, duty 3, 90/30 ms, scelto da Daniele.
+
+**Su strada (16:37 e 16:42).**
+- Sterzo:
+  - 44 corse, mai dalla parte sbagliata;
+  - il buzzer non suonava (corretto nella v1.2.8c).
+- Frenate prese:
+  - due stop;
+  - una persona davanti;
+  - una fioriera;
+  - un paletto;
+  - un muro a 2,1 m nell'angolo stretto e uno a 1,2 m in curva;
+  - una bici davanti.
+- Frenate di troppo in curva e davanti al muro in fondo alla via.
+- Il controllo all'accensione l'ha promossa a versione buona.
+
+### v1.2.8 (16/12)
+
+**Sterzo (D038).**
+- Arriva all'angolo chiesto e lo tiene.
+- Rilascio per forza solo a 35 A.
+- Niente falso "verso sbagliato" né falso "encoder saltato" dopo una fermata.
+
+**Margini dai lati (maestro).**
+- Minimo: 0,20 + 0,03 × v m.
+- Comodo: il minimo più 0,15 m.
+- Se lo sterzo non c'è, frena.
+
+**Mancati del giro 10:29.**
+- Spigolo: frenata tenuta, 0,8 s prima di Daniele.
+- Stop preso a 5,5 m.
+- Paletto: senza sterzo frena.
+- Persona vicina: non più scartata dai filtri.
+
+**Su strada (15:25).** Le sterzate a volte erano lunghe e verso il muro, e il buzzer era muto: da qui la v1.2.8b.
+
+### v1.2.7 (15-16/12)
+
+**Cosa cambia.**
+- **La scrittura su SD non rallenta più la guida (D030).**
+  - I processi di guida mettono le righe in memoria; le scrive su SD un processo a parte, con la priorità più bassa.
+  - Prima la scheda bloccava fino a 0,6 s ogni 31 s, e Asmile restava muto fino a 1,2 s.
+- **Distanza veloce:** il 47% di calcolo in meno, con decisioni identiche.
+- **Sterzo (D029):**
+  - tetto 35 A con rilascio immediato e ripresa dopo 0,2 s;
+  - fino a 8 gradi;
+  - niente limite di 2 s;
+  - ombra larga fino a 40 gradi.
+- **Pre-carica del freno a 24 gradi (D036):** pastiglie a contatto in allerta. In futuro il valore si correggerà da solo durante
+  le guide.
+
+**Su strada.**
+- **Il primo deploy del 16/12 è fallito: il freno non mordeva.** Un errore riportava il freno a 0 ogni 0,5 s, e un ciclo
+  nell'avvio dei servizi impediva al freno di partire dopo un riavvio.
+- Lezione (D035): cancelli obbligatori prima di ogni firma.
+  - Nomi non definiti: 0.
+  - Prova della catena intera del freno con tutti i registri letti.
+  - Prova dell'avvio a freddo.
+- La versione corretta ha girato il 16/12 alle 10:29. Daniele: «buono».
+  - Ha mancato uno stop, una persona da vicino e lo spigolo di un muro.
+  - Le sterzate si sentivano poco.
+
+### v1.2.6 (14/12 sera)
+
+**Il freno non lo prendeva in mano nessuno.**
+- Una richiesta del giro prima, rimasta in memoria, oscurava tutte le nuove.
+- Corretto, e provata la catena intera sul Mac: 19 frenate chieste su 19, massimo 23 ms dalla richiesta al primo comando.
+
+**Il resto.**
+- Regole in curva (D025/D026): in una curva fatta bene niente correzioni. Se il corridoio curvo porta contro un ostacolo che
+  resta, frena e sterza via.
+- Nomi nuovi dei servizi del freno (D019).
+
+**Su strada (18:13).** Note di Daniele sul video: D028.
+
+### v1.2.5 (14/12)
+
+**Frenata in curva nel tempo (D020).**
+- Un ostacolo che esce dal corridoio curvo mentre giri è la curva: niente frenata.
+- Un ostacolo che resta e si avvicina: frena.
+
+**Sterzo al contrario.** Era colpa delle regole, non del segno: sterzate dal lato opposto da 11 a 4 su 24.
+
+**Il resto.**
+- Centro dello sterzo dal giroscopio (D022).
+- Pre-carica del freno sotto il morso.
+- Misura del ritardo di ogni richiesta.
+
+### v1.2.4 (14/12)
+
+- Il processo dell'interruttore apriva un file 10 volte al secondo senza chiuderlo e dopo 9 minuti cadeva. Ora il file si apre
+  una volta sola.
+- Lo sterzo leggeva l'interruttore vecchio e restava in ombra.
+- Tolto il ramo "frena in ogni curva".
+
+### v1.2.3 (14/12)
+
+**Sterzo.** Non tira più contro i muri: passi verso un muro vicino da 352 a 1.
+
+**Freno.**
+- Frenata tenuta finché la causa c'è.
+- Segue chi ti precede: la persona che cammina davanti viene presa 5,6 s prima invece di 0,2 s prima.
+
+**Encoder.**
+- Lo sterzo si accorge da solo se l'encoder salta (giroscopio e camere).
+- L'encoder della ruota fermo con la bici in moto viene riconosciuto in 1,5 s.
+
+**Il servizio del freno.** L'11/12 era rimasto muto per 5 minuti e mezzo senza che nessuno se ne accorgesse. Da qui un unico
+padrone del pin del freno e una riserva che prende il comando.
+
+### v1.2.2 (11/12): primo sterzo comandato
+
+**Il servizio dello sterzo.**
+- Gira a 400 Hz e usa lo script provato a mano con Daniele.
+- Tetto di 6 gradi.
+- Sul banco finto: dalla richiesta al primo comando al motore 1,6 ms (massimo 3,6 ms).
+
+**Primo giro comandato con freno e sterzo.**
+- Persi alcuni stop.
+- Lo zero dello sterzo è scivolato.
+- Il servizio del freno è rimasto muto per alcuni minuti.
+
+Tutto questo ha portato alla v1.2.3.
+
+### v1.2.1 (11/12): primo freno comandato
+
+Il freno viene comandato dalle regole della v1.2 attraverso il limitatore. Lo sterzo è in ombra.
+
+### v1.2 (10/12)
+
+**Segmentazione dal maestro (DINOv2 grande, 23 691 fotogrammi).**
+- Linea di stop a terra: da 0,43 a 0,53.
+- Stop presi entro 10 m: da 4 a 6 su 8.
+- Riflessi di notte: da 293 a 14 pixel.
+
+**Regole.**
+- Stop: scritta e linea perpendicolare.
+- Persone sulle strisce: si decide in base al tempo alla velocità di quel momento.
+- Veicoli con i fari.
+
+### v1.1 (07/12) e v1 (06/12)
+
+**v1.** Prima versione reale fissata:
+- 7 comparti;
+- regole scritte;
+- distanza sempre dalle due camere, tarata col metro (esame fisso a 5 distanze).
+
+**v1.1.** Una sola fonte per il centro e i finecorsa dello sterzo, per periodo. Decisioni identiche alla v1.
+
+## Come cambia l'hardware dello sterzo
+
+| periodo | sensore del manubrio | motore |
+|---|---|---|
+| 04/12 → 17/12 | AMT22 sull'uscita del riduttore 1:5 (×2,25 rispetto al manubrio) | sensori hall (con un ripple per giro elettrico) |
+| dal 17/12 | **AMT22 sotto il piantone, 1:1** | **AS5048A sull'albero, FOC a encoder** |
+
+## Regole che restano sempre sopra a tutto
+
+- Distanza sempre dalle **due camere**.
+- **Frena sempre** per evitare una collisione, anche a 0,1 km/h. A bici ferma non si aziona niente.
+- **Freno mai oltre 50 gradi.**
+- **Mai sterzare verso un lato più vicino del margine minimo.**
+- **Ogni decisione a bordo viene registrata** con il suo ms, e il perché si può controllare.
+- Il motore dello sterzo si prova al banco solo con Daniele alla bici e il suo "vai".
+- Ogni versione nuova passa i cancelli D035, poi la firma di Daniele.
