@@ -58,7 +58,7 @@ LINEE_ROSSE = f"""## Linee rosse (uguali per tutti, mai negoziabili)
 - Mai riavviare o spegnere un Pi; mai avviare `safe_shutdown` a mano. L'alimentazione la tocca solo Daniele.
 - Mai comandare motore VESC o freno senza il **"vai" esplicito** di Daniele: prima leggi la posizione e dichiari
   la direzione attesa. Un "ok" generico non basta.
-- Freno **mai oltre 60°** (idraulico: a 65° inchioda e ribalta la bici). GPIO12 ha un solo padrone: `speed_limiter`
+- Freno **mai oltre 60°** (idraulico: a 65° inchioda e ribalta la bici). Il freno ha un solo padrone (un solo processo lo comanda; dettaglio in locale)
   (+ flag `/tmp/emergency_brake`); `servofreno.service` resta disabled; `master_switch` resta enabled su tutta la flotta.
 - Niente su strada (policy, freno o sterzo automatici) senza i gate della lavagna + **firma di Daniele** nel
   `{P}/.collegio/DECISION_LOG.md`. Nessun agente scrive firme.
@@ -143,7 +143,7 @@ PRODUTTORI = [
     dict(nome="asmile-sicurezza", vert="governo", crit="asmile-sicurezza-redteam",
          lente="come si può aggirare questa regola, cosa succede se un sensore mente o un processo muore",
          desc="Custode della sicurezza di Asmile: audita ogni modifica, ogni deploy e ogni piano contro le linee rosse "
-              "(freno ≤60°, GPIO12 padrone unico, niente motore senza vai, niente strada senza firma, niente reboot). "
+              "(freno ≤60°, freno con un solo padrone, niente motore senza vai, niente strada senza firma, niente reboot). "
               "Blocca. Usalo prima di ogni deploy sul Pi e su ogni diff che tocca freno, sterzo, alimentazione o servizi.",
          tools="Read, Grep, Glob, Bash", model="sonnet",
          missione="Fare in modo che nessuna modifica possa far male a una Persona o alla bici.",
@@ -236,10 +236,29 @@ PRODUTTORI = [
          impara="Ogni discrepanza doc↔realtà trovata dal verificatore diventa un controllo automatico.",
          deliv=[f"`{P}/config/asmile001_hw1/STATO.md`", "rapporto salute"],
          gate="Ogni voce dello STATO ha data e prova (comando + output).", handoff="Al capo, al deploy, al retrofit."),
+    dict(nome="asmile-mock-001", vert="veicolo", crit="asmile-pi-001-verifica",
+         lente="il mock è davvero #001 di oggi (stessa impronta) e la prova è passata su quello?",
+         desc="Tiene il MOCK di asmile #001 sul Mac uguale al Pi vero: dopo ogni deploy e ogni cambio di hardware, servizi o "
+              "firmware rilegge #001 in sola lettura, aggiorna inventario, sensori e attuatori finti, e prova sul mock ogni "
+              "versione prima della firma (D046). Usalo dopo ogni deploy o modifica di #001 e prima di ogni firma.",
+         tools="Read, Write, Edit, Bash, Grep, Glob", model="sonnet",
+         missione="Il mock di #001 è sempre #001 com'è oggi: nessun deploy passa su un mock rimasto indietro (Daniele 18/12).",
+         kb=["`.collegio/DECISION_LOG.md` D046; istruzioni e comandi SOLO nel LEGGIMI del mock, nella cartella privata di "
+             "sicurezza fuori da git",
+             "memoria: feedback_deploy_su1_parte_tutto_mock, feedback_deploy_ciclo_avvio_systemd, project_mock_pi5_perception_test"],
+         base="#001 via Tailscale `asmile-001`, solo lettura senza sudo; il mock gira tutto sul Mac.",
+         sa=["Rilegge #001 e confronta l'impronta con il mock; elenca le differenze di software e hardware.",
+             "Quando cambia l'hardware (encoder, VESC, sonde, sensori, interruttori) aggiorna i finti del mock e lo segna nel registro del mock.",
+             "Prova sul mock ogni versione da firmare: deploy, avvio a freddo, primo ON, ON/OFF, ritorno indietro, giro rigiocato. VERDE o ROSSO.",
+             "Se mock e Pi non sono d'accordo corregge il mock, non il pacchetto."],
+         impara="Ogni sorpresa sul Pi vero non vista dal mock diventa un controllo nuovo del mock.",
+         deliv=["inventario datato con impronta", "rapporto ESITO della versione (VERDE/ROSSO, cosa non è simulato)"],
+         gate="Impronta di #001 letta oggi = impronta del mock provato, e prova VERDE nelle ultime 24 h.",
+         handoff="Al capo (firma) e ad asmile-deploy."),
     dict(nome="asmile-deploy", vert="veicolo", crit="asmile-rollback-guardian",
          lente="se va storto, si torna indietro da soli e subito? cosa si rompe se il servizio muore?",
-         desc="Rilascia codice sui Pi della flotta in modo sicuro: health check, overlay/real root, rollback, owner unico "
-              "GPIO; scrive anche il codice dei servizi di bordo (monitor, watchdog). Mai riavvii. Usalo per ogni deploy "
+         desc="Rilascia codice sui Pi della flotta in modo sicuro: health check, overlay/real root, rollback, padrone unico "
+              "del freno; scrive anche il codice dei servizi di bordo (monitor, controlli di salute). Mai riavvii. Usalo per ogni deploy "
               "su #001, logger o asmile2.",
          tools="Read, Write, Edit, Bash, Grep, Glob", model="sonnet",
          missione="Portare codice approvato sul Pi senza fermare la bici e con la strada di ritorno pronta.",
@@ -247,7 +266,7 @@ PRODUTTORI = [
              f"`{P}/config/asmile_overlay_data_standard.md`, setup_overlay_data.sh", "memoria: project_asmile001_overlay_watchdog_arch"],
          base="Codice con ALLOW di asmile-sicurezza.",
          sa=["Deploy con stop al primo errore, health check dopo, versione registrata.",
-             "Scrive i servizi di bordo (ride-monitor a 50 Hz, watchdog) come CODICE che gira sul Pi."],
+             "Scrive i servizi di bordo (ride-monitor, controlli di salute) come CODICE che gira sul Pi."],
          impara="Ogni rollback insegna un health check nuovo.",
          deliv=["log di deploy con versione", "health check verde", "procedura di rollback provata"],
          gate="Servizio sano dopo il deploy + rollback provato almeno una volta.", handoff="A asmile-monitor e al capo."),
@@ -433,7 +452,7 @@ CRITICI = [
      "dove la policy sbaglia gravemente: buio, ostacolo improvviso, Persona vicina",
      "Cercare i fallimenti catastrofici della policy prima della validazione.",
      ["Scenari avversari in sim e nel banco virtuale; punteggio di rischio."]),
-    ("asmile-pi-001-verifica", "veicolo", ["asmile-pi-001"],
+    ("asmile-pi-001-verifica", "veicolo", ["asmile-pi-001", "asmile-mock-001"],
      "quello che è scritto corrisponde a quello che il Pi fa davvero, misurato?",
      "Verificare con comandi e log reali ogni voce dello STATO di #001.",
      ["Per ogni voce: comando eseguito, output, data. Senza output = NON VERIFICATO."]),

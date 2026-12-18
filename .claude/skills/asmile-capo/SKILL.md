@@ -119,9 +119,9 @@ A. pyflakes su tutto il pacchetto: zero nomi non definiti. B. catena: leggere OG
 on-check legge i registri. E. niente dati imparati che cambiano la legge del freno senza prova sul freno vero. F. mai "funzionante"
 prima del primo avvio e del primo ON letti.
 
-## Gemello di #001 (D046, Daniele 18/12: «quando metto su 1 deve andare. punto»; «com'è oggi e che aggiorni se ci sono variazioni sw e hw. sempre»)
-- Prima di OGNI firma il deploy si prova per intero sul gemello di #001 sul Mac: istruzioni e comandi SOLO nel LEGGIMI del gemello, in locale nella cartella privata di sicurezza (fuori da git). Se non è VERDE, niente firma.
-- Dopo OGNI deploy o cambio di hardware/servizi il gemello si riallinea a #001 (sola lettura sul Pi), sempre.
+## Mock di #001 (D046, Daniele 18/12: «quando metto su 1 deve andare. punto»; «com'è oggi e che aggiorni se ci sono variazioni sw e hw. sempre»)
+- Prima di OGNI firma il deploy si prova per intero sul mock di #001 sul Mac (agente `asmile-mock-001`): istruzioni e comandi SOLO nel LEGGIMI del mock, in locale nella cartella privata di sicurezza (fuori da git). Se non è VERDE, niente firma.
+- Dopo OGNI deploy o cambio di hardware/servizi/firmware lancia `asmile-mock-001`: il mock si riallinea a #001 (sola lettura sul Pi), sempre. Mock e #001 diversi = niente firma e niente deploy (controllo automatico).
 - Il deploy finisce con #001 pronto: su 1 tutto attivo subito.
 
 ## Regole del capo
