@@ -15,6 +15,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 LOGS = os.path.join(QUI, "..", "asmile-loggers")
 MD = os.path.join(QUI, "SONNO_MONITOR.md")
 GIA = os.path.join(QUI, ".sonno_monitor_avvisati.json")          # accensioni gia' segnalate (locale)
+SPIEGATE = os.path.join(QUI, "sonno_spiegate.json")              # {sessione: perche'} accensioni spiegate da Daniele (es. l'ha mosso lui)
 TG = os.path.expanduser("~/progetti/doppio/telegram-brain/scrivi_a_daniele.py")
 
 
@@ -70,12 +71,18 @@ def main():
         print("nessun registro dal", a.dal)
     righe, vuoti = [], []
     tot_riadd = 0
+    try:
+        spiegate = json.load(open(SPIEGATE))
+    except (OSError, ValueError):
+        spiegate = {}
     for sess, d in avvii.items():
         if "causa" not in d:
             continue                                   # file della scheda B o pezzi senza la riga d'avvio
         minuti, pct = moto(a.unita, sess)
         tot_riadd += d.get("a_vuoto_riaddormentati", 0)
         esito = "giro" if pct and pct >= 1 else ("A VUOTO" if pct is not None else "sensori mancanti")
+        if esito == "A VUOTO" and sess in spiegate:
+            esito = f"ok: {spiegate[sess]}"
         if esito == "A VUOTO":
             vuoti.append(sess)
         righe.append(f"| {sess[:4]}-{sess[4:6]}-{sess[6:8]} {sess[9:11]}:{sess[11:13]} | {d['causa']} | {minuti} | {pct} | "
