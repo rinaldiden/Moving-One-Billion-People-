@@ -63,3 +63,4 @@
 - 2026-12-16 15:23 001: Asmile v1.2.8: D030 scrittura fuori dai processi di guida, sterzo v1.2.8, distanza veloce, regole D031; freno tenuto durante il deploy 
 - 2026-12-16 16:27 001: Asmile v1.2.8: D030 scrittura fuori dai processi di guida, sterzo v1.2.8, distanza veloce, regole D031; freno tenuto durante il deploy 
 - 2026-12-16 16:3x 001: Asmile v1.2.8b (D039: buzzer sterzo che suona, niente sterzate verso il muro, correzioni brevi; tolleranza del fermo) — riga aggiunta il 17/12 dall'audit UNO Q (mancava)
+- 2026-12-18 15:36 001: Asmile v1.2.9 (D041: sterzo pilotato dal VESC in velocita' con l'encoder sul motore, AMT22 sotto il piantone con zeri 18/12, zero dello sterzo in marcia; dentro la 1.2.8c); freno tenuto durante il deploy, sterzo di Asmile ancora in pausa
