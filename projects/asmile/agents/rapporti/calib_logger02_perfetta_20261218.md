@@ -74,3 +74,24 @@ Una sessione all'aperto di ~15 min con la calibrazione attuale, A+B accese: mark
 - `logger/depth/calib_logger02.20261207_rimontaggio.json`, voce in `logger/depth/registro_calib.json`
 - `logger/depth/banco_fisso_logger02_20261218.json`
 - `logger02/calib_rimontaggio.py`
+
+## Critico (asmile-calib-critico, 18/12/2026)
+Rifatto da me con script mio (fuori dal repo, `nice`, 2 thread), mai sopra gli artefatti del produttore. Calib giudicata: `calib_logger02.20261207_rimontaggio.json`.
+
+**Misure rifatte**
+- Giro 07/12 15:23, fotogrammi MAI estratti dal produttore (frame%30==15; il produttore usava %30==0): 209 coppie, 87 393 punti SIFT. dy mediano +0,013 px; mediana per coppia p95 0,31 / max 0,41 px (0 coppie >0,5). Mediane per zona tra -0,08 e +0,08 px. Questo toglie il dubbio "pari/dispari vicine nel tempo": su fotogrammi nuovi il risultato è lo stesso. (Con 3 soli parametri di rotazione la fuga era comunque piccola.)
+- Officina 09/12 (altro giorno, A 152701 / B 152621, 336 coppie, 52 073 punti): dy mediano **-0,45 px** (come il -0,46 del produttore); mediana per coppia p95 0,65 / max 0,81 px (30% delle coppie >0,5). Mediane per zona da -0,16 a -0,81 px (<1). Ma per zona e per coppia il p95 arriva a 1,0-1,3 px e qualche massimo a 1,9-3,5 px (scena al chiuso, pochi punti per zona): il gate "<1 px per zona" su 09/12 regge sulle mediane, NON sul p95 per zona-coppia.
+- Punti lontani nel quarto alto (y<200): disparità mediana **-1,04 px** (produttore -0,9/-1,9): confermato. A 10 m (disparità ~25 px) = ~+4% di distanza, a 19,5 m (~12,6 px) ~+8-9% per oggetti in alto.
+- Strada (RANSAC per fascia sui miei punti, pochi fotogrammi con piano buono): altezza 0,710 m a 1,5-3 m (25 fotogrammi), 0,687 (-3,5%) a 3-4 m (16), 0,736 (+3%) a 4-5,5 m (4). Coerente col banco fisso entro ~3%; campioni piccoli, non rafforzano né smentiscono il ±2% del produttore. Marker non rifatti (detector non rieseguito): NON RIVERIFICATI da me, accettati come dichiarati.
+
+**(a) Usare la voce nuova al posto di quella del 06/12 per le sessioni dal 07/12: PASSA** (con `--parziale`, vedi sotto). Il guadagno è robusto e indipendente dal fit (dy da +2,8 px a ~0 sul giro, -0,45 px su un altro giorno) e non peggiora nulla di misurabile (lente e T identiche; yaw cambiato di 0,007 gradi, cioè 0,15 px).
+Condizioni:
+ 1. La voce vale oggi "dal 07/12 in poi" senza fine: verificata SOLO il 07/12 e il 09/12. La deriva tra le due è già 0,45 px (circa 0,02 gradi). Sessioni 10-18/12: NON VERIFICATO. Le pipeline devono tenere la correzione dy in corsa (per sessione) e non fidarsi del dy statico oltre 0,5-1 px.
+ 2. Sopra ~7,5 m e nel quarto alto dell'immagine non usare le distanze senza margine: +4% a 10 m, ~+9% a 19,5 m per punti alti (bias -1 px di disparità).
+ 3. Aggiungere nella nota del registro la fine di validità "da verificare" e il limite alto/7,5-10 m, così chi usa la voce lo legge.
+
+**(b) Dire "perfetta": NO.** Concordo col produttore e lo stringo: manca 7,5-10 m; lente non verificata in alto (confermato -1 px); zero griglia dedotto (0,28 m); yaw provato su un solo giro e il montaggio si è mosso di 0,13 gradi tra 06 e 07/12; 1-4 m del tabellone è del montaggio vecchio (-1,5/-2,9%). Gate "dy <1 px" per singolo punto non rispettato (p95 1,7-1,9 sul giro, 3,1 officina): rispettato per coppia e per zona (mediane), e il rapporto lo dice. Usare "buona, calibrata per l'epoca dal 07/12, dy <0,5 px per coppia", non "perfetta".
+
+**TIENI:** voce nuova nel registro, file calib e script `calib_rimontaggio.py`, banco fisso, il dy corretto, la scelta di non fittare yaw sui punti alti, il rifiuto dichiarato di usare la strada >7,5 m.
+**CORREGGI (solo questo):** (1) nota registro con limite di validità/alto/7,5-10 m; (2) sessione di 15 min già proposta in §6 (8,0 e 10,85 m col metro dalle lenti + 3 pose tabellone in alto), da cui chiudere zero griglia, yaw attuale e lente in alto; poi ripetere il dy su una sessione dopo il 09/12 per fissare la fine dell'epoca; (3) per "perfetta": chiudere i 5 limiti del §5.
+Nessuna sicurezza persa: nessun VETO.
