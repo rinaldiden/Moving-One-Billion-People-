@@ -1,0 +1,123 @@
+{
+ "unita": "logger02",
+ "data": "2026-12-18",
+ "calib": "logger/depth/calib_logger02.20261207_rimontaggio.json (epoca dal 07/12)",
+ "nota": "Punti MAI usati nel fit: il fit usa solo le corrispondenze naturali SIFT delle coppie pari del giro 07/12 15:23 (dy). Marker, strada, officina, coppie dispari sono tutti fuori dal fit. Origine della griglia dei marker (zero -0,28 m) NON misurata: e' dedotta, vedi rapporto.",
+ "dy": {
+  "giro_0712_coppie_dispari_mai_nel_fit": {
+   "corrispondenze": 38866,
+   "dy_mediano_px": 0.008,
+   "abs_mediana_px": 0.287,
+   "abs_p95_punti_px": 1.93,
+   "abs_p95_punti_sicure_px": 1.7,
+   "zone_mediana_max_abs_px": 0.109,
+   "mediana_per_coppia_p95_px": 0.3,
+   "prima_della_correzione": {
+    "dy_mediano_px": 2.88,
+    "abs_p95_punti_px": 3.96
+   }
+  },
+  "officina_0912_altro_giorno_mai_nel_fit": {
+   "corrispondenze": 51972,
+   "dy_mediano_px": -0.458,
+   "abs_mediana_px": 0.565,
+   "abs_p95_punti_px": 3.15,
+   "mediana_per_coppia_p95_px": 0.64,
+   "mediana_per_coppia_max_px": 0.8,
+   "nota": "scena al chiuso, oggetti vicini; senza correzione era +2,3 px"
+  },
+  "marker_giro_0712": {
+   "dy_medio_px": 0.0,
+   "nota": "7 pose/1000 coppie, mai nel fit; prima +2,8"
+  },
+  "punto_debole": "p95 dei singoli punti SIFT 1,7-1,9 px (3,1 su officina): e' rumore di localizzazione SIFT (sale con la grandezza del punto), non bias: per coppia il dy e' entro 0,3 px (giro) / 0,64 px (officina). Gate 'dy<1 px p95' vale per coppia e per zona, NON per il singolo punto."
+ },
+ "tabella_errore_per_fascia": [
+  {
+   "fascia_m": "1-4",
+   "riferimento": "strada, altezza camere 0,712 m (metro), piano per fascia, 208 coppie giro 07/12",
+   "stima": {
+    "2-3 m": 0.703,
+    "3-4 m": 0.71
+   },
+   "errore_pct": {
+    "2-3 m": -1.3,
+    "3-4 m": -0.3
+   },
+   "gate": "<=2%",
+   "esito": "OK"
+  },
+  {
+   "fascia_m": "1-4",
+   "riferimento": "marker A4 180 mm a mano con metro, 06/12, MONTAGGIO VECCHIO, calib 06/12",
+   "errore_pct_mediano": {
+    "1 m": -2.9,
+    "1,5 m": -2.2,
+    "2 m": -1.6,
+    "3 m": -1.5,
+    "4 m": -2.4
+   },
+   "n_pose": {
+    "1": 11,
+    "1.5": 14,
+    "2": 23,
+    "3": 38,
+    "4": 20
+   },
+   "esito": "entro 3%, non strettamente 2% a 1, 1,5 e 4 m; NON e' l'epoca attuale"
+  },
+  {
+   "fascia_m": "5-10",
+   "riferimento": "strada 4-5,5 e 5,5-7,5 m",
+   "errore_pct": {
+    "4-5,5": 1.4,
+    "5,5-7,5": -1.7
+   },
+   "esito": "OK"
+  },
+  {
+   "fascia_m": "5-10",
+   "riferimento": "marker 180 mm griglia Daniele 6,51 m (4 soste, 514 fotogrammi)",
+   "stereo_m": 6.21,
+   "lato_marker_m": 6.13,
+   "errore_pct_griglia_grezza": -4.7,
+   "errore_pct_con_zero_griglia_0_28": -0.4,
+   "errore_pct_vs_lato_marker": 1.3,
+   "esito": "OK solo se si accetta lo zero griglia dietro le lenti (non misurato); grezzo -4,7% (<5%)"
+  },
+  {
+   "fascia_m": "7,5-10",
+   "riferimento": "nessuno",
+   "esito": "NON VERIFICATO (strada: piano non affidabile, nessun marker)"
+  },
+  {
+   "fascia_m": "10-20",
+   "riferimento": "posa alla cieca (Daniele pensava 13,02)",
+   "stereo_m": 12.82,
+   "lato_marker_m": 13.02,
+   "errore_pct_vs_13_02": -1.5,
+   "esito": "OK ma riferimento incerto"
+  },
+  {
+   "fascia_m": "10-20",
+   "riferimento": "marker 19,53 m (3 letture indipendenti)",
+   "stereo_m": [
+    19.1,
+    19.72,
+    19.86
+   ],
+   "lato_marker_m": [
+    20.12,
+    19.7,
+    19.69
+   ],
+   "errore_pct_griglia_grezza_mediana": 1.0,
+   "esito": "OK entro il rumore (+-2%)"
+  }
+ ],
+ "limiti_dichiarati": {
+  "campo_alto": "Punti lontani (montagne, y<150) hanno disparita' -0,9...-1,9 px invece di ~0: la lente non e' verificata nel quarto alto dell'immagine (il tabellone non l'ha mai coperto: zone alto-sx vuota, alto-c 11 punti). Non toccato dal fit (yaw non fittato su questi punti). Effetto: oggetti alti a 10 m fino a ~6%.",
+  "stabilita": "Fine sessione 06/12: stereo/lato marker = 0,88-0,94 (disparita' +2,5 px) a 6-12 m; 07/12 = 1,01/0,98. Il montaggio B si e' mosso fra le due (anche dy +2,8). Un solo giro 07/12 + officina 09/12 provano la stabilita' del dy, non dello yaw.",
+  "origine_griglia": "Zero -0,28 m: coerente con la grandezza del marker (indipendente) ma non misurato direttamente."
+ }
+}

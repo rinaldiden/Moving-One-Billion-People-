@@ -39,6 +39,12 @@
     "file": "calib_logger02.20261206.json",
     "nota": "FISSATA da Daniele 07/12 («prendiamo la migliore e la fissiamo»): 141 pose ferme, hold-out 0,30/0,33 px, dy <=0,37 px (SIFT indipendente, 9 zone), |T| 197,6 mm, altezza dal piano 0,719 (metro 0,712), 1-4 m <=2%. Aperto: marker oltre 4 m -10% (2 misure di controllo da fare). La versione con tutte le 685 pose e' peggiore (dy fino a 1,54 px): scartata. | VERDE 07/12: marker 6,51/19,53 m letti 6,22/19,27 (scarto costante 0,28 m = zero griglia), strada 0,705/0,712; dopo il rimontaggio dy +2,8 px corretto sul giro.",
     "altezza_camere_m": 0.712
+   },
+   {
+    "da": "2026-12-07T00:00",
+    "file": "calib_logger02.20261207_rimontaggio.json",
+    "nota": "epoca dopo il rimontaggio del 07/12 (dy A-B +2,8 px): lente e T dal tabellone 06/12, R ruotata sulla B (pitch +0,128 gr, roll -0,014, yaw 0) fittata sul giro 07/12 15:23, verificata su coppie dispari, marker, strada, officina 09/12. Non sovrascrive la voce del 06/12 (valida fino al 07/12 00:00). Dati tra 06/12 17:35 e 07/12 15:23: nessuna sessione.",
+    "altezza_camere_m": 0.712
    }
   ],
   "asmile-001": [
