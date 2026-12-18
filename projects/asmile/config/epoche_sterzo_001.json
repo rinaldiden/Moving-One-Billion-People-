@@ -205,7 +205,7 @@
   {
    "nome": "17/12 AMT22 sotto il piantone 1:1",
    "dal": "2026-12-17T18:30:00",
-   "al": null,
+   "al": "2026-12-18T11:55:00",
    "sorgente_angolo": "amt22_piantone_1to1",
    "rapporto_encoder_manubrio": 1.0,
    "rapporto_encoder_fonte": "Daniele 17/12: AMT22 spostato direttamente sotto il piantone (1:1 col manubrio). AS5048A sull'albero del motore pilota il motore nel VESC (D041).",
@@ -231,6 +231,59 @@
    ],
    "fonte": "Letture in sola lettura da /tmp/encoder_steer di #001 il 14/12 (Claude con Daniele alla bici, nessun motore).",
    "dal_nota": "14/12 pomeriggio: zero riscivolato di ~10 gradi fra le 10:30 e le 14:00 (tutti e tre i punti spostati di +1000..1240 passi)."
+  },
+  {
+   "nome": "18/12 AMT22 rimontato sotto il piantone 1:1",
+   "dal": "2026-12-18T11:55:00",
+   "al": null,
+   "sorgente_angolo": "amt22_piantone_1to1",
+   "rapporto_encoder_manubrio": 1.0,
+   "rapporto_encoder_fonte": "Daniele 17/12: AMT22 spostato direttamente sotto il piantone (1:1 col manubrio). AS5048A sull'albero del motore pilota il motore nel VESC (D041).",
+   "centro": 9223,
+   "centro_nota": "Daniele 18/12 11:5x dopo il rimontaggio della bici: manubrio dritto 9223; meta' dei finecorsa 9225,5; centro 9223.",
+   "sale_verso": "DX",
+   "dx_max": 11534,
+   "dx_max_nota": "Daniele 18/12: tutto a DX 11534 (+2311 passi = +50,8 gradi), lettura che sale andando a destra come il 17/12.",
+   "sx_max": 6917,
+   "sx_max_nota": "Daniele 18/12: tutto a SX 6917 (-2306 passi = -50,7 gradi). Corsa 101,4 gradi (17/12: 99,6).",
+   "ripetibilita_centro_deg": 0.5,
+   "margine_salto_min_gradi_encoder": 20.0,
+   "margine_salto_nota": "calib_bordo rifiuta se un finecorsa e' a meno di 20 gradi di ENCODER (910 passi) dal salto 16383->0 o se il centro non sta fra i finecorsa (corsa che attraversa il salto).",
+   "rapporto_motore_piantone": 11.25,
+   "rapporto_fonte": "Daniele 07/12: riduzione 1:5 + puleggia 20 denti -> 45 denti sul piantone = 5 x 2,25 = 11,25 (09/11 era 1:5 diretto, 07/12 12:45 = 18,75). Coppia al manubrio a pari corrente = 2,25 volte quella del 09/11: guadagni e tetti degli script approvati NON ritoccati, si decidono con Daniele alla prova.",
+   "giri_elettrici_per_giro_piantone": 82.125,
+   "giri_elettrici_nota": "STIMA = 36,5 giri elettrici per giro dell'uscita 1:5 (misura 11/11, quando il piantone era sull'uscita della 1:5) x 2,25 = 82,125 per giro di manubrio; teorico 7 x 11,25 = 78,75. Per giro di ENCODER = 36,5 come il 09/11 (passi_per_giro_elettrico ~449). DA RIMISURARE (tach del VESC contro encoder) prima di usare erpm/angolo elettrico.",
+   "dritto_vero_deg": null,
+   "dritto_vero_nota": "DA RIMISURARE dai primi giri dell'epoca (training/traiettoria/sterzo_curvatura_001.py); fino ad allora 0 = centro segnato da Daniele.",
+   "motore_nota": "Il motore e i suoi fili non cambiano e la cinghia (fra alberi paralleli) non inverte il verso: motore.corrente_positiva_porta_a resta SX come dichiarato; DA RICONFERMARE col micro-impulso (impulso_verso_001.py) prima di sterzo_fluido.",
+   "da_segnare": [
+    "ripetibilita_centro_deg: lo zero e' scivolato 2 volte il 14/12, controllare dai registri del giro"
+   ],
+   "fonte": "Letture in sola lettura da /tmp/encoder_steer di #001 il 18/12 (Claude con Daniele alla bici, master ON, freno rilasciato, nessun motore).",
+   "dal_nota": "18/12: rimontando la bici l'AMT22 si e' spostato sull'albero (centro 12800 -> 9223, stesso verso).",
+   "pilotaggio": {
+    "modo": "vesc_velocita",
+    "nota": "18/12 Daniele: «il motore deve girare con il nuovo encoder sull'albero motore via VESC». Il VESC regola la velocita' del motore col suo encoder (AS5048A, FOC a encoder); il Pi manda COMM_SET_RPM lungo un profilo trapezio. Posizione per l'anello = angolo del motore (pid_pos del VESC) / 11,25, ancorato all'AMT22 all'avvio; AMT22 solo finecorsa e controllo incrociato.",
+    "erpm_per_grado_s": 13.125,
+    "segno_nota": "banco 18/12: corrente/ERPM POSITIVI fanno SALIRE l'AMT22 (= manubrio a DX) e crescere l'angolo del motore; con gli hall era il contrario (-1). Vale per SET_CURRENT (rilasci) e SET_RPM.",
+    "vmax_gradi_s": 20.0,
+    "amax_gradi_s2": 60.0,
+    "kp_corsa": 2.0,
+    "kp_fine": 4.0,
+    "ki_fine": 3.0,
+    "tetto_a": 35.0,
+    "gioco_max_gradi": 4.0,
+    "vesc_pid_velocita": {
+     "s_pid_kp": 0.02,
+     "s_pid_ki": 0.06,
+     "s_pid_kd": 0.0,
+     "s_pid_min_erpm": 10.0,
+     "s_pid_ramp_erpms_s": 2000.0
+    },
+    "vesc_backup": "mcconf_001_20261218_vesc_velocita_ok.bin (sha256 e7adfdb7...)",
+    "banco": "18/12: +-30, +-8, centro 7/7 arrivate entro 0,3 gradi, nessun disaccordo motore/AMT22, ondulazione di corrente 0,5-1,1 A (era 1,8-2,2 con kp 8 e 8-60 A di picco con gli hall). Scartati: posizione dall'AMT22 (insegue gli scatti di lettura), kp 8 (oscilla a 18-22 Hz), s_pid_kp 0,03 (22-25 Hz e disaccordo di 4 gradi).",
+    "segno_corrente_su": 1
+   }
   }
  ]
 }

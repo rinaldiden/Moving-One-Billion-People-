@@ -697,6 +697,13 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Da fare: software sul Mac (sterzo che usa l'angolo del motore dal VESC + AMT22 del piantone), poi con Daniele: rilevazione encoder del VESC (motore che gira), zeri dell'AMT22 nella nuova posizione, taratura; poi deploy dell'ultima versione.
 **D041 fatto (17/12 sera):** magnete ricentrato da Daniele -> encoder lineare (1,03 giri su 1,00 in anello aperto). Rilevazione VESC fw 5.02 a 10 A: offset 73,63, rapporto 7, verso normale. Scritti nel VESC SOLO offset (170-173) e foc_sensor_mode = ENCODER (198), riletti: il motore va a encoder; prova +3/-3 A: gira nei due versi, nessun guasto. Backup prima (mcconf_001_20261217_153146_prima_encoder.bin) e dopo (mcconf_001_20261217_183854_encoder_motore_ok.bin), Pi + Mac, sha256 uguali. AMT22 sotto il piantone 1:1: nuova epoca "17/12 AMT22 sotto il piantone 1:1" in config/epoche_sterzo_001.json: centro 12800, DX 15096 (+50,4 gradi), SX 10561 (-49,2 gradi). Sterzo di Asmile ancora in pausa: si riattiva col pacchetto che porta l'epoca nuova (e /data/steering_limits) e la prova al primo ON.
 
+**D041 18/12 (Daniele alla bici: «dev'essere il VESC a pilotare il motore adesso che ha controllo fine sulla rotazione», «il motore deve girare con il nuovo encoder sull'albero motore via VESC. punto e chiuso!»):**
+- Rimontando la bici l'AMT22 si e' spostato sul piantone: epoca nuova "18/12 AMT22 rimontato" centro 9223, SX 6917, DX 11534 (+-50,7 gradi), stesso verso.
+- Segno: con l'encoder sul motore corrente/ERPM POSITIVI portano il manubrio a DX (con gli hall era il contrario).
+- Pilotaggio (config/epoche_sterzo_001.json, "pilotaggio"): il VESC regola la VELOCITA' col suo encoder (PID di velocita' del VESC kp 0,02 ki 0,06, scritti in flash con backup prima/dopo); il Pi manda COMM_SET_RPM lungo un trapezio (20 gradi/s, 60 gradi/s2), kp 2 in corsa, a fine corsa kp 4 + integrale; posizione = angolo del motore / 11,25; AMT22 solo finecorsa e controllo incrociato (oltre 4 gradi = STOP).
+- Scartati al banco (misure): anello sull'AMT22 (insegue gli scatti di lettura), kp 8 (oscilla a 18-22 Hz), s_pid_kp 0,03 (22-25 Hz e disaccordo motore/AMT22 di 4 gradi). Tenuto: ondulazione di corrente 0,5-1,1 A (con gli hall picchi fino a 60 A), +-30/+-8/centro 7/7 entro 0,3 gradi.
+- Aperto: sonda di temperatura del motore staccata (-92 C) da ricollegare; gioco della trasmissione 0,5-1 grado.
+
 ## D042 — I logger mostrano le situazioni, la verità su come guidare è #001: registro di confronto del maestro (Daniele 17/12, «importantissimo»)
 **Data:** 2026-12-17 · **Stato:** DECISO DA DANIELE
 - Da nessun logger Asmile impara a guidare. I logger mostrano SITUAZIONI (non solo segmenti) e COSA FA chi guida (sensore di movimento, ruota BLE).
