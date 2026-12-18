@@ -68,6 +68,7 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - [ ] Comandi dal cellulare per il motore della pedalata (VESC + Bafang, livelli di assistenza): solo comandi non di sicurezza; freno e sterzo restano fuori dal cellulare.
 - [ ] Nel frattempo (prossima versione): suono apposta per "sonda motore staccata/caldo" e per "sterzo fermo per errore", diverso da quelli esistenti (i suoni che ci sono NON si toccano).
 - Da decidere con Daniele: collegamento (Bluetooth LE diretto dal Pi o Wi-Fi/hotspot), solo lettura all'inizio. Sicurezza: niente porta aperta senza autenticazione (fonderia D8).
+- [ ] PASSO DELLA WEB APP (Daniele 18/12: «telecomandare asmile per farti venire a prendere ... solo come telecomandata e con la visione dalle cam sul cell. tutto qui»): #001 TELECOMANDATA dal cellulare (avanti/sterzo/stop dati da Daniele) con il video delle camere sul cellulare; Asmile resta sopra con freno ed evitamento delle collisioni (vince la frenata). Niente guida da sola verso un punto. Prima in aree private, a passo d'uomo, stop sempre sul cellulare, collegamento perso = si ferma. Serve il motore della pedalata comandato.
 
 ### PIANO STERZO CON AMT22 SUL PIANTONE (deciso 17/12 sera, da fare alla ripresa)
 Trasmissione (Daniele 17/12): motore (AS5048A sull'albero) -> riduttore 1:5 -> cinghia 20:45 (x2,25) -> piantone (AMT22 diretto, 1:1). Motore:piantone = 11,25.
