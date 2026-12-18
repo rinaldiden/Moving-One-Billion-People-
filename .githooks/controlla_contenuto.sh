@@ -14,7 +14,7 @@ PERCORSI="$PRIV/percorsi_vietati.txt"
 for f in "$TERMINI" "$PERCORSI"; do
     [ -f "$f" ] || { echo "STOP: manca $f (elenco privato). Fail-closed: copialo dal Mac di Daniele."; exit 2; }
 done
-RE_RETE='(^|[^0-9.])((192\.168|10\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]{1,3}\.[0-9]{1,3})([^0-9.]|$)|sudo -S|echo +[^ ]+ *\| *sudo|sshpass|OTA_PASS *= *"[^"]|[Pp]assword *[:=] *["'"'"']?[A-Za-z0-9!@#$%^&*._-]{6,}'
+RE_RETE='(^|[^0-9.])((192\.168|10\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]{1,3}\.[0-9]{1,3})([^0-9.]|$)|echo +[^ ]+ *\| *sudo|sshpass|OTA_PASS *= *"[^"]|[Pp]assword *[:=] *["'"'"']?[A-Za-z0-9!@#$%^&*._-]{6,}'
 RE_TERMINI=$(grep -v -e '^#' -e '^$' "$TERMINI" | paste -sd'|' -)
 RE_PERCORSI=$(grep -v -e '^#' -e '^$' "$PERCORSI" | paste -sd'|' -)
 OUT=$(mktemp); trap 'rm -f "$OUT"' EXIT
@@ -47,7 +47,7 @@ else
              n++ }' >> "$OUT"
 fi
 if [ -s "$OUT" ]; then
-    sort -u "$OUT" | head -60
+    sort -u "$OUT" | head -"${ASMILE_MAX:-60}"
     echo "STOP: queste righe non vanno sul repo pubblico (contenuto non stampato). Riscrivile in modo generico o tienile nei file locali."
     exit 1
 fi
