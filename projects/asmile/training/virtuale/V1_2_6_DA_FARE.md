@@ -63,6 +63,12 @@ La v1.2.5 si chiude così com'è (deploy). Nella v1.2.6, con tutte le prove obbl
 - DA FARE per la prossima versione (v1.2.8d/v1.2.9): pacchetto con epoca nuova + /data/steering_limits aggiornato dal deploy + rapporto 1:1 nello sterzo (controllare ogni uso di rapporto_encoder_manubrio / 2.25 nel codice) + prova del controllo di posizione con il motore a encoder (Daniele alla bici); poi riattivare /data/asmile_sterzo_ok (ora .pausa_encoder_20261217). L'agente "sterzo encoder motore D041" si è fermato per il limite settimanale: riprenderlo (SendMessage) dopo il 21/12.
 - v1.2.8c firmata ma NON installata (zeri vecchi): va rifatta con l'epoca nuova.
 
+### INTERFACCIA SU CELLULARE (Daniele 18/12: «dobbiamo trovare un modo di segnalare gli errori a bordo ... interfaccia su cell, dove poi pilotiamo anche il motore della pedalata», forse settimana prossima)
+- [ ] App/pagina sul cellulare di Daniele collegata a #001: stato in tempo reale (versione attiva, freno/sterzo attivi o in ombra, sonde, encoder, VESC, batteria), ERRORI a bordo con il perche' (es. "sonda motore staccata: sterzo fermo"), storico del giro.
+- [ ] Comandi dal cellulare per il motore della pedalata (VESC + Bafang, livelli di assistenza): solo comandi non di sicurezza; freno e sterzo restano fuori dal cellulare.
+- [ ] Nel frattempo (prossima versione): suono apposta per "sonda motore staccata/caldo" e per "sterzo fermo per errore", diverso da quelli esistenti (i suoni che ci sono NON si toccano).
+- Da decidere con Daniele: collegamento (Bluetooth LE diretto dal Pi o Wi-Fi/hotspot), solo lettura all'inizio. Sicurezza: niente porta aperta senza autenticazione (fonderia D8).
+
 ### PIANO STERZO CON AMT22 SUL PIANTONE (deciso 17/12 sera, da fare alla ripresa)
 Trasmissione (Daniele 17/12): motore (AS5048A sull'albero) -> riduttore 1:5 -> cinghia 20:45 (x2,25) -> piantone (AMT22 diretto, 1:1). Motore:piantone = 11,25.
 Il loop dello sterzo (sterzo_fluido_001_1a5.py + sterzo_loop_001.py + sterzo_asmile.py) è tarato in passi dell'AMT22 sulla 1:5 (x2,25 rispetto al manubrio): vel 45, kp/kd, WRONG_COUNTS 102, EREV = 16384/35, finecorsa a 910 passi dal salto, soglie "/ 2.25".
