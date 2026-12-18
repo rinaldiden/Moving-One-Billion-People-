@@ -104,3 +104,5 @@
 | 2026-12-11 15:04 | logger04 A | nota | hw3-jc-20261209 (P4 v1.3, mono: una scheda) | C6 2.3.2→2.13.1 con /c6_ota; SD non trovata (ESP_ERR_TIMEOUT all'avvio: microSD da inserire, poi /formatta?si=cancella) |
 | 2026-12-11 15:06 | logger04 A | nota | hw3-jc-20261209 | microSD inserita: senza filesystem (err 13) -> /formatta?si=cancella, FAT32 59,7 GB, salute/errori scritti |
 | 2026-12-11 15:34 | logger04 A | nota | hw3-jc-20261209 | Tailscale: chiave monouso nel Portachiavi + NVS, nodo in rete (scadenza disattivata), IP in flotta.csv |
+| 2026-12-18 11:24 | logger02 A | hw3-def-20261207-batt32e Dec  7 2026 15:10:34 | hw3-def-20261218-dorme Dec 18 2026 05:44:49 | ok (freno-001-valida-20261125-1500-566-g6eb2872f-dirty) |
+| 2026-12-18 11:30 | logger02 B | hw3-def-20261207-batt32e Dec  7 2026 15:10:34 | hw3-def-20261218-dorme Dec 18 2026 05:44:49 | ok (freno-001-valida-20261125-1500-566-g6eb2872f-dirty) |
