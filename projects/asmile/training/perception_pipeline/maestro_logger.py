@@ -176,6 +176,8 @@ def situazioni_dopo():
 
 
 if __name__ == "__main__":
+    if "--solo-notte" in sys.argv and 7 <= time.localtime().tm_hour < 22:
+        sys.exit(0)                                       # Daniele 19/12: i video dei logger passano di notte (22-7), di giorno il Mac serve a #001
     os.makedirs(OUT, exist_ok=True)
     lock = open(os.path.join(OUT, ".lock"), "w")
     try:
