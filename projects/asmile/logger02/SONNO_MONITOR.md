@@ -1,6 +1,6 @@
 # Sonno di logger02 dal 2026-12-18 11:24 (firmware che deve dormire)
 
-Aggiornato 2026-12-18 21:24. Perfetto = nessuna accensione completa con la bici ferma.
+Aggiornato 2026-12-19 19:30. Perfetto = nessuna accensione completa con la bici ferma.
 
 - accensioni complete: 3; **a vuoto: 1**
 - risvegli a vuoto riaddormentati dal firmware prima di camere e wifi: 8

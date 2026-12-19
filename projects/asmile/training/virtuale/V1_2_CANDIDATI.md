@@ -131,6 +131,12 @@ Pacchetto `~/asmile_rilasci/asmile-v1.2.1` = v1.2 + visione **s4m_s0** (dal maes
 
 **10/12 Daniele: «questa diventa la v1.2 da deployare»** → il pacchetto `~/asmile_rilasci/asmile-v1.2` ORA è v1.2 = regole v1.2e + visione s4m DI DEFAULT (ritorno a c1: `echo c1 | sudo tee /data/asmile_seg_candidato`). La v1.2 solo c1 è in `asmile-v1.2_c1_v12e`. Prova da cartella vuota PASSA. Git push 99a24d1e, HF rinaldiden/asmile aggiornato (scheda v1.2, modello s4m).
 
+## v1.2.7 — distanza dalle due camere veloce (asmile-bordo-snello, 15/12)
+
+| cosa | perché migliora (numeri) | stato | manca | file |
+|---|---|---|---|---|
+| **Depth stereo veloce**: stessa rete fine4_v3d e stessi pesi ri-esportata (correlazioni come MatMul, niente GridSample) + onnxruntime senza ConvAddActivationFusion (`asmile/depth.py` 0.2.0) | Mac 2 thread 8,0 -> 4,3 ms (stima Pi in strada 104 -> ~52-56 ms, foto -> primo comando ~205 -> ~155). Rigioco 07/12 (5 656 decisioni): 0 decisioni e 0 richieste al limiter diverse; esame del metro 1,665% = 1,665% | MANCA PASSO | banco sul Pi (`prove/distanza_veloce/prova_pi_distanza.sh`) + PASSA di asmile-bordo-misura; al deploy copiare `asmile_piccolino_stereo_fine4_v3d_veloce.onnx` in /data/asmile/modelli | `training/virtuale/v1_2_7_distanza_veloce.md`; albero privato proposte/asmile_v1_2_7 |
+
 ## Per la prossima versione (segnalato da Daniele 11/12)
 - **Visione: muro letto come "persona" da s4m** (giro 10/12 17:37:28, fermo davanti al muro: quasi tutto il muro colorato persona, registro "persona 1,0 m"). Correggere nella visione (caso al maestro / etichette) prima della prossima versione.
 

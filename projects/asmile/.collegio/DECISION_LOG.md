@@ -772,3 +772,33 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Tetto 20 gradi di manubrio (D047) confermato anche se in velocità il limite di accelerazione laterale (1 m/s²) ne lascia meno.
 - Velocità massima: 20 gradi/s (D041). Giro 19/12: il motore ha comandato fino a 24,3 gradi/s (limite 1,5 x vmax per recuperare la posizione) → nella v1.2.10 tetto DURO 20 gradi/s sul comando al VESC.
 - Velocità scelta da Asmile (sotto i 20 gradi/s quando basta): v1.2.11, perché cambia il canale delle richieste e serve la catena intera (D035).
+
+## D052 — I sensori non si devono MAI fermare; suono per la frenata di emergenza (Daniele 19/12 ~19:00, dopo il giro v1.2.10)
+- «Ma i sensori non si devono mai fermare.» Nel giro del 19/12 18:05 il sensor_hub si è fermato 13 volte (~0,25 s), 8 volte entro
+  0,5 s da uno stop di errore dello sterzo. Un buco del hub NON è un evento normale da coprire col trillo: è un guasto da trovare
+  e togliere (causa vera, prova sul mock e su #001). Il trillo resta per i buchi veri ma non deve essere la risposta.
+- «Aggiungerei un suono anche quando c'è frenata di emergenza.» Suono nuovo, diverso da tutti gli altri (bip sterzo, sirena errore
+  sterzo, trillo ombra, taa-ti-taa ruota, suoni del freno/master/sicurezza), all'inizio di ogni frenata di EMERGENZA vera
+  (non precarica, non frena_dolce). Nella v1.2.11.
+- «Prova la 2 sul mock che vediamo»: causa dei buchi del hub dopo gli stop di errore dello sterzo, prima sul mock.
+- Sterzo: «dobbiamo lasciare più margine di intervento allo sterzo ad Asmile» (muro di lato troppo vicino nel giro): più margine
+  laterale e sterzate che arrivano davvero (v1.2.11, punti 2-3 di V1_2_11_DA_FARE.md).
+
+## D053 — Ombra dello sterzo dalla STRADA VISTA obbligatoria nel prossimo deploy (Daniele 19/12 sera)
+- «L'ombra che sceglie l'angolo guardando la strada davanti (D040) … al prossimo deploy deve esserci.»
+- Nella v1.2.11 (o qualunque deploy successivo) c'è un'ombra dello sterzo che sceglie l'angolo SOLO da ciò che le camere vedono
+  davanti (corridoio libero, bordi della via, curva prima che Daniele la cominci), senza usare imbardata, giroscopio o manubrio
+  di adesso. Resta OMBRA: registra, non comanda.
+- Si misura come l'ombra larga di oggi (giro 19/12 18:05: 97 % stesso verso ma in ritardo di ~0,5 s sul manubrio): verso, scarto,
+  e soprattutto ANTICIPO sul manubrio di Daniele. Senza questa ombra il pacchetto non va alla firma.
+
+## D054 — Bus I2C 1: INA219 letto poco e solo per i log; parcheggio del master invariato (Daniele 19/12 sera)
+- Sul bus I2C 1 di #001 ci sono solo IMU MPU6050 (0x68) e INA219 (0x40). I 14 buchi del hub del giro 19/12 18:05 sono blocchi del bus
+  (SDA stuck at low, timeout 1 s) che fermano anche l'IMU. Oggi l'INA219 lo leggono 5 programmi (sensor_hub, limiter v3, safe_shutdown,
+  health_logger, master_switch).
+- Daniele: «letta poche volte al sec ok e solo per log, quando parcheggia lascia, il master va su 0 e sicuro non sta guidando, non è lui che rompe.»
+  → INA219: UN solo lettore, poche volte al secondo, solo per i log; gli altri smettono di leggerlo. master_switch resta com'è (legge l'INA solo
+  al parcheggio, master su 0, bici non guidata).
+- Velocità/decelerazione: «effettivamente il primario è encoder ruota, quindi va già bene così.» Fonte primaria = encoder ruota; l'IMU resta
+  conferma. Nessun cambio.
+- Resta aperta la causa elettrica (prove a banco sirena/bip/motore). IMU su un bus I2C suo: sulla #002 (Daniele: «lo possiamo fare quando facciamo la 002»), vedi fleet/nuovo_asmile_pi.md.

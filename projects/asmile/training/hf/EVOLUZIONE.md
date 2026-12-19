@@ -17,7 +17,9 @@ Legenda:
 
 | data | versione | cosa porta | dove è arrivata |
 |---|---|---|---|
-| 17-18/12 | v1.2.8d (in preparazione) | sterzo con encoder sul motore e AMT22 sul piantone (D041), zero dello sterzo ricalcolato in marcia | banco con Daniele, poi firma |
+| 19/12 sera | v1.2.11 (pronta per la firma) | sensori mai fermi (il cicalino bloccava il bus dell'IMU), sterzo che arriva all'angolo con velocità scelta da Asmile, più margine dai lati, auto ferma in curva, STOP da più lontano, suono d'emergenza, ombra dello sterzo dalla strada vista (D053) | rigioco + mock, firma di Daniele |
+| 19/12 | **v1.2.10** | verso dell'AMT22 corretto (D049), sterzo fino a 20 gradi a max 20 gradi/s (D047, D051), bip udibile, oggetti bassi (D048) | **su #001**, giro 19/12 18:05 |
+| 18-19/12 | v1.2.9 (era la v1.2.8d) | sterzo con encoder sul motore e AMT22 sul piantone (D041) | strada 19/12: sterzo spento dopo 6 s (verso AMT22 al contrario) |
 | 16/12 sera | v1.2.8c | buzzer dello sterzo che suona davvero, meno frenate inutili in curva e davanti al muro in fondo alla via | firmata, non installata (sensori sterzo cambiati) |
 | 16/12 | **v1.2.8b** | sterzate mai verso il muro, correzioni brevi come Daniele, buzzer scelto da Daniele | **su #001 oggi**, giri 16:37 e 16:42 |
 | 16/12 | v1.2.8 | sterzo che arriva all'angolo e lo tiene (35 A), margini dai lati scelti dal maestro, mancati del 10:29 corretti | strada (15:25) |
@@ -34,6 +36,46 @@ Legenda:
 | 03/12 | (Asmile a bordo) | Asmile gira sul Pi di #001: camere, distanza, segmentazione, decisioni | ombra |
 
 ## Le versioni nel dettaglio
+
+### v1.2.11: pronta per la firma (19/12 sera)
+
+Dal giro della v1.2.10 del 19/12 18:05 (notte, porfido bagnato). Tutti i numeri sono **rigioco** sui giri veri, notte e giorno.
+
+**Sensori mai fermi (D052).** Ogni suono del cicalino disturbava il bus dei sensori e il registro dei sensori si fermava per 1 s
+(14 buchi su 14 con un suono in corso; al banco 6 blocchi su 12 suoni, 0 in silenzio). Ora i sensori si leggono a parte e la riga
+esce sempre ogni 20 ms; un blocco del bus dura al massimo ~0,1 s invece di 1 s. Il sensore di corrente del freno lo legge un solo
+programma (D054).
+
+**Sterzo che arriva (D051, D052).**
+- Asmile sceglie la velocità della sterzata, fra 6 e 20 gradi/s (il tetto resta duro).
+- La corsa tiene finché il manubrio arriva: gradi fatti 3,1 → 6,3 su 6,5 chiesti (simulato).
+- Il «verso sbagliato» si giudica solo dopo che il motore si è mosso: stop falsi 8 → 1.
+- Più margine dai lati: Jeep corretta 0,3 s prima fino a 12 gradi (prima 7,3); pilastro fino a 11,7 (prima 6,1).
+
+**Regole.**
+- Auto ferma che resta nel corridoio curvo (D020): rallenta da 14,2 m (prima niente).
+- STOP: «rallenta» dolce da 9-11 m, nessun falso stop.
+- Pre-carica del freno a 20 gradi e solo con un ostacolo vero: di notte 66 → 41 % del tempo in marcia.
+- Suono nuovo all'inizio di ogni frenata d'emergenza.
+
+**Ombra dello sterzo dalla strada vista (D053).** L'angolo viene solo dalle camere, prima che Daniele giri: stesso verso del
+manubrio 61 % di notte, 77 % di giorno, anticipo fino a 0,5 s. Non basta ancora per comandare.
+
+**Non entrato.** Furgone fermo di lato (la distanza del bordo è sbagliata), cordolo di sbieco di notte (le camere non lo vedono),
+linea dello STOP in piazza ancora sbagliata di ~1,6 m.
+
+### v1.2.10: su #001 (19/12)
+
+- Verso dell'AMT22 corretto (D049): sterzo vivo per tutto il giro, 78 corse, 63 finite bene, sempre dal lato giusto.
+- Sterzo fino a **20 gradi**, al massimo 20 gradi/s (D047, D051); bip a ogni sterzata.
+- Oggetti bassi sulla strada (D048). Zero righe di emergenza del freno (v1.2.9: 556).
+- Mancati del giro 18:05 (notte): uno STOP in piazza preso tardi, un furgone fermo preso tardi, un cordolo non visto, un'auto
+  ferma in curva non frenata. Correzioni nella v1.2.11.
+
+### v1.2.9 (18/12)
+
+Era la v1.2.8d. Su strada il 19/12 lo sterzo si è spento dopo 6 s: l'AMT22 rimontato sotto il piantone saliva dalla parte
+opposta a quella scritta, e il controllo incrociato col giroscopio ha spento lo sterzo. Corretto nella v1.2.10.
 
 ### v1.2.8d: in preparazione (17-18/12)
 

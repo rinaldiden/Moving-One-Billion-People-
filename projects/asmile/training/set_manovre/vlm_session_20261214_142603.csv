@@ -1,0 +1,2 @@
+n,frame,t_ms,v0_kmh,v1_kmh,perche_regola,motivo_vlm_v2,conf_vlm_v2,accordo_vlm_regola,perche_vlm_v2,scena_vlm,oggetti_vlm,cose_nuove_vlm,fotogrammi,secondi
+1,7688,2681089,11.9,8.34,unknown,nessun_motivo_visibile,bassa,False,"Nessun ostacolo, veicolo, persona o segnale pericoloso visibile. Guidatore ha frenato per un motivo non rilevabile dalle immagini.","Bici in un vicolo stretto tra edifici, con finestre e porte, senza ostacoli visibili sulla traiettoria.",,,7628 7643 7658 7673 7688 7703,10.1

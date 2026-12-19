@@ -1,0 +1,2 @@
+n,frame,t_ms,v0_kmh,v1_kmh,perche_regola,motivo_vlm_v2,conf_vlm_v2,accordo_vlm_regola,perche_vlm_v2,scena_vlm,oggetti_vlm,cose_nuove_vlm,fotogrammi,secondi
+1,11922,16595260,11.49,8.84,unknown,stop_linea_a_terra,alta,False,"La bici ha frenato perché ha visto una linea di stop bianca a terra, segnale di arresto obbligatorio.","Bici in un vicolo stretto e buio, con luci di strada a distanza variabile.",linea di stop a terra centro medio 5-15 m,,11862 11877 11892 11907 11922 11937,10.3

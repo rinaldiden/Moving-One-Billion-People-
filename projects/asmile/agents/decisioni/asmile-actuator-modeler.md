@@ -1,0 +1,6 @@
+# Decisioni di asmile-actuator-modeler
+
+Scritte con `palla.py decido` mentre lavora. Append-only: una decisione sbagliata non si cancella, se ne scrive una nuova che la corregge.
+
+- 2026-12-19 19:05 **v1.2.11 sterzo: verso giudicato dopo il motore** → verso AMT22 solo con motore >= 2 gradi; prima solo se AMT22 va indietro >= 1 grado DA QUANDO il motore si muove (>= 1 grado); motore contro comando resta 1,5. Perché: con solo i 2 gradi un segno invertito arrivava a -3,8 gradi (test base -3,5); il criterio ad ancora separa la mano (scatto col motore fermo) dal segno invertito. Scartato: soglia 1,5 o 1,75 sul motore (fuori dalla richiesta ~2 gradi); togliere il controllo motore-contro-comando. Evidenza: `rigioco 18:05: 7/8 stop verso spariscono, 0 nuovi; test_sterzo_vel_d041 7/7`.
+- 2026-12-19 19:05 **v1.2.11 sterzo: tenuta nei buchi brevi** → hub > 0,15 s = tieni (niente spinta, profilo in pausa); Asmile in ombra manda 'tieni' per 0,5 s invece di tacere; tenuta > 0,5 s = rilascio. Perché: senza il battito 'tieni' Asmile in ombra (hub fermo da 0,25 s) taceva e il servizio mollava per Asmile muto: il punto 17 non avrebbe mai funzionato. Scartato: lasciare guida.py muta in ombra. Evidenza: `test_sterzo_v1211 17a-17f, test_guida_sterzo_v1211`.

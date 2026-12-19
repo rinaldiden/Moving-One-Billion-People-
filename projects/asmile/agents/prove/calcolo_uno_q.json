@@ -1,0 +1,7 @@
+{
+ "gate": "calcolo_uno_q",
+ "artefatto": "agents/ricerche/uno_q/calcolo_uno_q_20261217.md",
+ "visto_critico": "asmile-bordo-misura",
+ "nota": "Rifatto io: README ncnn riletto (UNO Q QRB2210 e Pi5, stessi thread): ResNet18 fp32 1t 289.9/29.68=9.8x, int8 1t 199.9/36.4=5.5x, 4t 5.1x/4.0x: citati giusti. Verdetto NO regge anche nel caso piu favorevole alla UNO Q: ratio minimo 4.4x, fotogramma->decisione almeno ~540 ms (cam 40 + distanza ~310 + regole ~190) contro 200; anche solo regole Python x4 = ~190 ms. TIENI: tabelle ratio, bilancio 200 ms, CPU satura ~6 core su 4, S4-S6 marcate non provate, misura su A53 NON FATTA dichiarata, Pi5 meglio, micro accanto al Pi. CORREGGI (non cambia il verdetto): (1) i ms assoluti applicano il ratio ncnn a ms ONNX Runtime del Pi, ma ncnn sul Pi e molto piu efficiente di ORT (resnet18 ~50-60 GMAC/s 1t vs seg ORT 28.8 e distanza ~12 GMAC/s a 2t): distanza in ncnn nativo su A53 ~100-150 ms da sola, sotto il limite basso 240 dichiarato; aggiungere come limite favorevole (resta >200 con regole e camera). (2) salto int8 6.3x->7x (5.5-10) solo argomento qualitativo SDOT, non misurato; la seg non e sul percorso critico, dirlo. (3) errore distanza x2 a 1/4 pixel (S1), regole fattore 4-6 (Geekbench), carico 1.5 sono ipotesi: marcarle NON MISURATO. (4) a 2 thread il ratio distanza e un po piu basso di 7 (coperto dal 4.7). Il banco di 30 min su UNO Q resta la misura che chiude.",
+ "quando": "2026-12-17T22:40:43"
+}

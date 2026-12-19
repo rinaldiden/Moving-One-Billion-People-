@@ -65,3 +65,16 @@ Scritte da palla.py dai VETO dei contro-agenti. Leggile prima di ogni lavoro.
 - 2026-12-09 SBAGLIATO: il fix del 03/12 era rimasto in un ramo mai fuso: gli strumenti di main hanno continuato ad abbinare per indice per 6 giorni (test vero di oggi fatto sbagliato)
 - 2026-12-09 SBAGLIATO: le sfasate sono 21, non 6: il controllo per orario andava messo nel codice comune subito, non sessione per sessione
 - 2026-12-09 SBAGLIATO: classi_nuove.jsonl: 12 gruppi su 41 con esempi da sessioni sfasate, non rifatti (registro di altri)
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/regole/ESITO.md`): cache visione notte in 31 s su CPU, riusabile
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/regole/ESITO.md`): esame fisso base/nuova su 4 giri con episodi e frenate vere
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/regole/ESITO.md`): varianti che peggioravano il giorno misurate e tolte
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/regole/ESITO.md`): precarica 47%->~25-40% senza perdere frenate vere prese
+- 2026-12-19 SBAGLIATO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/regole/ESITO.md`): punto 4 furgone: frenata da 10 m non raggiunta (stereo mette il furgone fuori dal corridoio)
+- 2026-12-19 SBAGLIATO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/regole/ESITO.md`): punto 6 cordolo: nessun segnale stereo di notte
+- 2026-12-19 SBAGLIATO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/regole/ESITO.md`): rigioco d'accordo col bordo solo al 68%
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/ombra_strada/ESITO.md`): ombra dalla strada vista presente, misurata giorno/notte, non insegue piu' (notte +0,5 s, giorno ~0), 8 test, rigioco senza differenze nelle decisioni
+- 2026-12-19 SBAGLIATO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/ombra_strada/ESITO.md`): verso in curva solo 77% giorno / 61% notte, scarto 9-12 gradi: non pronta a comandare; prima versione col metodo passo sovrascritto da un attributo (trovato al primo rigioco)
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/stop/ESITO.md`): misurato prima: rallenta a 9-11,5 m su 3 STOP, 0 falsi fuori dagli STOP su 4 giri
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/stop/ESITO.md`): simulazione a giro chiuso ha mostrato che il fermo oltre la linea e' la distanza della L1, non il tempo
+- 2026-12-19 SBAGLIATO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/stop/ESITO.md`): fermo prima della linea in piazza NON raggiunto; piazza e 16:42 non provabili nel rigioco
+- 2026-12-19 SBAGLIATO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/stop/ESITO.md`): a 7,6 km/h il fermo simulato e' 0,2-0,6 m piu' avanti

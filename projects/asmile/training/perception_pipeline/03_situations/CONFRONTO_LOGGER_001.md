@@ -9,7 +9,7 @@ Aggiornato il 2026-12-18. Regola di Daniele (D042, 17/12): **da nessun logger As
 
 ## Numeri
 - Episodi #001 confrontabili (con sensori nella finestra): 503 (senza sensori: 980).
-- Episodi logger02: 1313, con reazione dalla IMU: 1197.
+- Episodi logger02: 1378, con reazione dalla IMU: 1259.
 - Situazioni: manca_001 = 2, manca_logger = 4, no = 3, si = 3.
 
 ## Tabella
@@ -17,7 +17,7 @@ Aggiornato il 2026-12-18. Regola di Daniele (D042, 17/12): **da nessun logger As
 | situazione | #001 (verita') | logger02 | concordano | chi decide |
 |---|---|---|---|---|
 | stop_richiesto | 55 ep: frena forte 22, prosegue 12, si ferma 8, rallenta 6 | 254 ep: prosegue 89, rallenta 33, frena forte + gira a destra 29, bici ferma 21 | no | maestro (regole) |
-| pedone_vicino | 67 ep: prosegue 21, frena forte 16, rallenta 10, gira 8 | 106 ep: bici ferma 64, prosegue 13, rallenta + gira a sinistra 6, frena forte + gira a sinistra 5 | si | maestro (impara) |
+| pedone_vicino | 67 ep: prosegue 21, frena forte 16, rallenta 10, gira 8 | 118 ep: bici ferma 76, prosegue 13, rallenta + gira a sinistra 6, frena forte + gira a sinistra 5 | si | maestro (impara) |
 | bici_pedone_gruppo | 27 ep: prosegue 6, frena forte 6, si ferma 6, rallenta 4 | 77 ep: bici ferma 33, prosegue 10, frena forte + gira a destra 6, rallenta 5 | no | maestro (regole) |
 | ostacolo_fermo | 108 ep: prosegue 40, frena forte 17, rallenta 16, gira 11 | 57 ep: bici ferma 17, frena forte + gira a destra 6, rallenta + gira a sinistra 6, prosegue 6 | no | maestro (regole) |
 | veicolo_in_arrivo | 11 ep: si ferma 5, prosegue 4, frena forte 1, rallenta 1 | 0 ep: nessun esempio | manca_logger | maestro (regole) |
@@ -25,7 +25,7 @@ Aggiornato il 2026-12-18. Regola di Daniele (D042, 17/12): **da nessun logger As
 | curva | 0 ep: nessun esempio | 0 ep: nessun esempio | manca_logger | maestro (regole) |
 | cordolo_marciapiede | 59 ep: prosegue 18, frena forte 14, gira 8, si ferma 6 | 129 ep: prosegue 35, rallenta 16, frena forte + gira a sinistra 14, frena forte + gira a destra 13 | si | maestro (impara) |
 | auto_ferma_laterale | 0 ep: nessun esempio | 0 ep: nessun esempio | manca_logger | maestro (regole) |
-| animale | 2 ep: frena forte 1, si ferma 1 | 21 ep: bici ferma 16, si ferma 1, frena forte 1, gira a destra 1 | manca_001 | **Daniele** |
+| animale | 2 ep: frena forte 1, si ferma 1 | 71 ep: bici ferma 65, prosegue 2, si ferma 1, frena forte 1 | manca_001 | **Daniele** |
 | semaforo | 2 ep: prosegue 1, frena forte + gira 1 | 13 ep: prosegue 5, frena forte 3, rallenta 2, frena forte + gira a destra 1 | manca_001 | **Daniele** |
 | strada_aperta | 73 ep: prosegue 43, frena forte 11, rallenta 10, gira 5 | 396 ep: bici ferma 166, prosegue 115, rallenta 31, frena forte + gira a sinistra 21 | si | maestro (impara) |
 
@@ -51,7 +51,7 @@ Aggiornato il 2026-12-18. Regola di Daniele (D042, 17/12): **da nessun logger As
   - esempio #001: session_20261203_171330 t=5169274 ms, v 11.5 km/h, prosegue, decel max 0.11 m/s2
   - esempio #001: session_20261216_170033 t=3114124 ms, v 6.6 km/h, prosegue, decel max 0.25 m/s2
 - Frenate/sterzate di Daniele su #001 etichettate in questa situazione: 12 (reazioni: frena forte 6, rallenta 3, si ferma 2, prosegue 1). Quando frena, decelerazione massima mediana 0.99 m/s2 su 8 frenate; sul logger quando frena 0.92 m/s2 su 12.
-- Logger02: 42 episodi in marcia in 67 sessioni / 8 giorni; rallenta/frena 52%, curva 45%, ferma 60% (sul totale); decel max mediana 0.48 m/s2.
+- Logger02: 42 episodi in marcia in 74 sessioni / 9 giorni; rallenta/frena 52%, curva 45%, ferma 64% (sul totale); decel max mediana 0.48 m/s2.
   - esempio logger: clip_20261207_152309/A_00003 t_video=53.0 s, prosegue, decel max 0.06 m/s2, imbardata picco 1.4 dps
   - esempio logger: clip_20261210_113754/A_00000 t_video=1.0 s, prosegue, decel max 0.27 m/s2, imbardata picco 15.0 dps
   - esempio logger: clip_20261217_113731/A_00004 t_video=18.0 s, gira a sinistra, decel max 0.28 m/s2, imbardata picco 30.3 dps
@@ -129,10 +129,10 @@ Aggiornato il 2026-12-18. Regola di Daniele (D042, 17/12): **da nessun logger As
 - #001 (verita'): 2 episodi in marcia in 2 sessioni; rallenta/frena 100%, frena forte 100%, curva 0%; decelerazione massima mediana 0.94 m/s2 (p90 1.01).
   - esempio #001: session_20261202_115849 t=1712526 ms, v 8.1 km/h, frena forte, decel max 1.03 m/s2
   - esempio #001: session_20261202_115849 t=1712526 ms, v 8.1 km/h, frena forte, decel max 1.03 m/s2
-- Logger02: 5 episodi in marcia in 13 sessioni / 2 giorni; rallenta/frena 60%, curva 40%, ferma 76% (sul totale); decel max mediana 0.7 m/s2.
+- Logger02: 6 episodi in marcia in 30 sessioni / 3 giorni; rallenta/frena 50%, curva 33%, ferma 92% (sul totale); decel max mediana 0.53 m/s2.
   - esempio logger: clip_20261211_143904/A_00006 t_video=2.0 s, si ferma, decel max 1.07 m/s2, imbardata picco 12.8 dps
   - esempio logger: clip_20261217_094149/A_00009 t_video=0.0 s, gira a destra, decel max 0.36 m/s2, imbardata picco -29.8 dps
-  - esempio logger: clip_20261217_190838/A_00002 t_video=0.0 s, prosegue, decel max 0.05 m/s2, imbardata picco 0.5 dps
+  - esempio logger: clip_20261218_111841/A_00015 t_video=17.0 s, prosegue, decel max 0.13 m/s2, imbardata picco -5.6 dps
 - **Decisione:** DUBBIO per Daniele: nessuna regola copre la situazione.
 - Dubbio creato: `training/perception_pipeline/casi_dubbi/queue/confronto_b77fb6886490.json`; clip: asmile-loggers/_clip_confronto_logger/b77fb6886490.mp4.
 

@@ -1,18 +1,18 @@
 {
  "riassunto": {
-  "sessioni": 48,
-  "km": 15.2,
-  "episodi_ombra": 1659,
-  "emergenza": 858,
-  "frenata": 245,
-  "stretto": 110,
-  "ombra_senza_frenata_daniele": 1420,
-  "per_km_senza_daniele": 93.42,
-  "frenate_daniele": 305,
-  "prese": 192,
-  "anticipo_mediano_s": 0.805,
-  "cieco_frac_medio": 0.236,
-  "evitamenti": 110,
+  "sessioni": 56,
+  "km": 17.85,
+  "episodi_ombra": 2070,
+  "emergenza": 1110,
+  "frenata": 300,
+  "stretto": 136,
+  "ombra_senza_frenata_daniele": 1756,
+  "per_km_senza_daniele": 98.36,
+  "frenate_daniele": 392,
+  "prese": 259,
+  "anticipo_mediano_s": 0.8,
+  "cieco_frac_medio": 0.215,
+  "evitamenti": 125,
   "profili": {
    "frenata": {
     "t": 1.2,
@@ -28,36 +28,36 @@
    }
   },
   "variante_avvicinamento": {
-   "sessioni": 48,
-   "km": 15.2,
-   "episodi_ombra": 1708,
-   "emergenza": 508,
-   "frenata": 113,
-   "stretto": 161,
-   "secondi_in_frenata": 3935.9,
-   "ombra_senza_frenata_daniele": 1453,
-   "per_km_senza_daniele": 95.59,
-   "frenate_daniele": 305,
-   "prese": 208,
-   "anticipo_mediano_s": 0.825,
-   "cieco_frac_medio": 0.236,
-   "evitamenti": 110
+   "sessioni": 56,
+   "km": 17.85,
+   "episodi_ombra": 2125,
+   "emergenza": 685,
+   "frenata": 153,
+   "stretto": 206,
+   "secondi_in_frenata": 4663.9,
+   "ombra_senza_frenata_daniele": 1788,
+   "per_km_senza_daniele": 100.15,
+   "frenate_daniele": 392,
+   "prese": 280,
+   "anticipo_mediano_s": 0.855,
+   "cieco_frac_medio": 0.215,
+   "evitamenti": 125
   },
   "base": {
-   "sessioni": 48,
-   "km": 15.2,
-   "episodi_ombra": 1659,
-   "emergenza": 858,
-   "frenata": 245,
-   "stretto": 110,
-   "secondi_in_frenata": 4150.9,
-   "ombra_senza_frenata_daniele": 1420,
-   "per_km_senza_daniele": 93.42,
-   "frenate_daniele": 305,
-   "prese": 192,
-   "anticipo_mediano_s": 0.805,
-   "cieco_frac_medio": 0.236,
-   "evitamenti": 110
+   "sessioni": 56,
+   "km": 17.85,
+   "episodi_ombra": 2070,
+   "emergenza": 1110,
+   "frenata": 300,
+   "stretto": 136,
+   "secondi_in_frenata": 4930.6,
+   "ombra_senza_frenata_daniele": 1756,
+   "per_km_senza_daniele": 98.36,
+   "frenate_daniele": 392,
+   "prese": 259,
+   "anticipo_mediano_s": 0.8,
+   "cieco_frac_medio": 0.215,
+   "evitamenti": 125
   }
  },
  "sessioni": [
@@ -21575,6 +21575,5115 @@
      "dec_picco": null
     }
    ]
+  },
+  {
+   "sessione": "session_20261216_095007",
+   "file_sensori": "sensors_20261030_180024_99f37b44.csv",
+   "campioni": 1366,
+   "cieco_frac": 0.177,
+   "campioni_moto": 657,
+   "km": 0.27,
+   "episodi": [
+    {
+     "t0": 680.31,
+     "dur": 0.8,
+     "f0": 2061,
+     "v0_kmh": 4.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 693.3,
+     "dur": 3.2,
+     "f0": 2256,
+     "v0_kmh": 9.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.89,
+     "daniele_dt": null
+    },
+    {
+     "t0": 697.3,
+     "dur": 5.0,
+     "f0": 2316,
+     "v0_kmh": 10.0,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 706.71,
+     "dur": 2.8,
+     "f0": 2457,
+     "v0_kmh": 8.6,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.04,
+     "daniele_dt": -1.19
+    },
+    {
+     "t0": 712.11,
+     "dur": 3.2,
+     "f0": 2538,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 4.36,
+     "daniele_dt": null
+    },
+    {
+     "t0": 716.5,
+     "dur": 5.0,
+     "f0": 2604,
+     "v0_kmh": 8.6,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.76,
+     "daniele_dt": -0.59
+    },
+    {
+     "t0": 722.11,
+     "dur": 3.6,
+     "f0": 2688,
+     "v0_kmh": 5.7,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.48,
+     "daniele_dt": 1.67
+    },
+    {
+     "t0": 728.9,
+     "dur": 2.4,
+     "f0": 2790,
+     "v0_kmh": 1.4,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.01,
+     "daniele_dt": null
+    },
+    {
+     "t0": 732.3,
+     "dur": 4.6,
+     "f0": 2841,
+     "v0_kmh": 7.6,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.69,
+     "daniele_dt": null
+    },
+    {
+     "t0": 739.9,
+     "dur": 1.0,
+     "f0": 2955,
+     "v0_kmh": 5.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 5.65,
+     "daniele_dt": null
+    },
+    {
+     "t0": 743.11,
+     "dur": 2.4,
+     "f0": 3003,
+     "v0_kmh": 8.7,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.65,
+     "daniele_dt": -0.59
+    },
+    {
+     "t0": 746.5,
+     "dur": 2.0,
+     "f0": 3054,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.58,
+     "daniele_dt": null
+    },
+    {
+     "t0": 750.11,
+     "dur": 1.6,
+     "f0": 3108,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.5,
+     "daniele_dt": null
+    },
+    {
+     "t0": 752.9,
+     "dur": 4.2,
+     "f0": 3150,
+     "v0_kmh": 7.6,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 4.43,
+     "daniele_dt": 1.39
+    },
+    {
+     "t0": 764.9,
+     "dur": 1.4,
+     "f0": 3330,
+     "v0_kmh": 9.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 10.39,
+     "daniele_dt": null
+    },
+    {
+     "t0": 770.3,
+     "dur": 4.6,
+     "f0": 3411,
+     "v0_kmh": 9.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 778.3,
+     "dur": 2.0,
+     "f0": 3531,
+     "v0_kmh": 5.1,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 4.88,
+     "daniele_dt": null
+    },
+    {
+     "t0": 780.9,
+     "dur": 2.0,
+     "f0": 3570,
+     "v0_kmh": 7.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 5.37,
+     "daniele_dt": null
+    },
+    {
+     "t0": 783.9,
+     "dur": 0.8,
+     "f0": 3615,
+     "v0_kmh": 10.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 5.18,
+     "daniele_dt": null
+    },
+    {
+     "t0": 794.1,
+     "dur": 1.2,
+     "f0": 3768,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 803.3,
+     "dur": 1.8,
+     "f0": 3906,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.36,
+     "daniele_dt": -1.75
+    }
+   ],
+   "frenate_daniele": 8,
+   "prese": [
+    -1.19,
+    -0.59,
+    1.67,
+    2.39,
+    2.61,
+    1.39,
+    null,
+    -1.75
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_095007",
+     "t_ms": "699218",
+     "ora": "2026-12-16T09:52:45",
+     "frame": 2334,
+     "v_kmh": 8.2,
+     "d_dritto_m": 1.54,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "21.3",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_095007",
+     "t_ms": "745258",
+     "ora": "2026-12-16T09:53:31",
+     "frame": 3015,
+     "v_kmh": 8.1,
+     "d_dritto_m": 1.5,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "61.4",
+     "frenata_insieme": "piccola",
+     "dec_picco": 0.512
+    },
+    {
+     "sessione": "session_20261216_095007",
+     "t_ms": "780958",
+     "ora": "2026-12-16T09:54:06",
+     "frame": 3579,
+     "v_kmh": 8.2,
+     "d_dritto_m": 1.46,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "5.8",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_102929",
+   "file_sensori": "sensors_20261216_102613.csv",
+   "campioni": 2901,
+   "cieco_frac": 0.113,
+   "campioni_moto": 2218,
+   "km": 0.999,
+   "episodi": [
+    {
+     "t0": 2919.16,
+     "dur": 0.8,
+     "f0": 225,
+     "v0_kmh": 0.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2924.56,
+     "dur": 0.8,
+     "f0": 306,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2979.16,
+     "dur": 1.4,
+     "f0": 1125,
+     "v0_kmh": 3.3,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 8.9,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2982.96,
+     "dur": 2.2,
+     "f0": 1182,
+     "v0_kmh": 6.6,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.95,
+     "daniele_dt": 1.48
+    },
+    {
+     "t0": 2987.36,
+     "dur": 1.4,
+     "f0": 1248,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 8.09,
+     "daniele_dt": -2.92
+    },
+    {
+     "t0": 2990.56,
+     "dur": 2.0,
+     "f0": 1296,
+     "v0_kmh": 7.6,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.91,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2994.96,
+     "dur": 1.4,
+     "f0": 1362,
+     "v0_kmh": 8.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.5,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2997.16,
+     "dur": 3.0,
+     "f0": 1395,
+     "v0_kmh": 9.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.5,
+     "daniele_dt": 0.58
+    },
+    {
+     "t0": 3009.76,
+     "dur": 1.2,
+     "f0": 1584,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.14,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3011.76,
+     "dur": 4.4,
+     "f0": 1614,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.24,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3021.96,
+     "dur": 0.8,
+     "f0": 1767,
+     "v0_kmh": 9.6,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.91,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3030.96,
+     "dur": 1.8,
+     "f0": 1902,
+     "v0_kmh": 10.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 7.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3041.36,
+     "dur": 4.0,
+     "f0": 2058,
+     "v0_kmh": 7.7,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.8,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3046.16,
+     "dur": 3.0,
+     "f0": 2130,
+     "v0_kmh": 9.7,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.3,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3057.16,
+     "dur": 1.2,
+     "f0": 2295,
+     "v0_kmh": 14.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 10.33,
+     "daniele_dt": -0.78
+    },
+    {
+     "t0": 3059.56,
+     "dur": 0.8,
+     "f0": 2331,
+     "v0_kmh": 13.1,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.51,
+     "daniele_dt": -0.84
+    },
+    {
+     "t0": 3061.76,
+     "dur": 4.4,
+     "f0": 2364,
+     "v0_kmh": 8.2,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 6.14,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3075.56,
+     "dur": 6.8,
+     "f0": 2571,
+     "v0_kmh": 5.7,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.69,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3087.36,
+     "dur": 0.8,
+     "f0": 2748,
+     "v0_kmh": 4.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 5.6,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3093.36,
+     "dur": 0.8,
+     "f0": 2838,
+     "v0_kmh": 7.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3097.16,
+     "dur": 3.2,
+     "f0": 2895,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 7.76,
+     "daniele_dt": 0.3
+    },
+    {
+     "t0": 3101.16,
+     "dur": 2.0,
+     "f0": 2955,
+     "v0_kmh": 1.8,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 3.85,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3105.16,
+     "dur": 0.8,
+     "f0": 3015,
+     "v0_kmh": 6.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3108.76,
+     "dur": 1.8,
+     "f0": 3069,
+     "v0_kmh": 5.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.93,
+     "daniele_dt": 0.8
+    },
+    {
+     "t0": 3114.36,
+     "dur": 2.6,
+     "f0": 3153,
+     "v0_kmh": 0.7,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3120.76,
+     "dur": 0.8,
+     "f0": 3249,
+     "v0_kmh": 8.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3122.56,
+     "dur": 0.8,
+     "f0": 3276,
+     "v0_kmh": 8.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3124.56,
+     "dur": 1.4,
+     "f0": 3306,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.61,
+     "daniele_dt": 1.58
+    },
+    {
+     "t0": 3126.56,
+     "dur": 2.2,
+     "f0": 3336,
+     "v0_kmh": 7.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.42
+    },
+    {
+     "t0": 3136.36,
+     "dur": 1.0,
+     "f0": 3483,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.81,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3143.36,
+     "dur": 0.8,
+     "f0": 3588,
+     "v0_kmh": 10.3,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3152.36,
+     "dur": 3.6,
+     "f0": 3723,
+     "v0_kmh": 13.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.03,
+     "daniele_dt": 0.36
+    },
+    {
+     "t0": 3164.56,
+     "dur": 28.6,
+     "f0": 3906,
+     "v0_kmh": 13.3,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.29,
+     "daniele_dt": -0.88
+    },
+    {
+     "t0": 3194.56,
+     "dur": 3.2,
+     "f0": 4356,
+     "v0_kmh": 11.9,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.55,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3199.16,
+     "dur": 1.2,
+     "f0": 4425,
+     "v0_kmh": 11.7,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.92,
+     "daniele_dt": -1.16
+    },
+    {
+     "t0": 3208.76,
+     "dur": 1.4,
+     "f0": 4569,
+     "v0_kmh": 11.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.69,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3216.16,
+     "dur": 0.8,
+     "f0": 4680,
+     "v0_kmh": 9.7,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3217.76,
+     "dur": 0.8,
+     "f0": 4704,
+     "v0_kmh": 10.3,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3221.16,
+     "dur": 4.2,
+     "f0": 4755,
+     "v0_kmh": 10.6,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.3,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3226.56,
+     "dur": 6.0,
+     "f0": 4836,
+     "v0_kmh": 10.7,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.58,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3233.36,
+     "dur": 1.4,
+     "f0": 4938,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 3.52,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3235.96,
+     "dur": 2.2,
+     "f0": 4977,
+     "v0_kmh": 6.2,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 9.02,
+     "daniele_dt": 0.78
+    },
+    {
+     "t0": 3243.36,
+     "dur": 3.6,
+     "f0": 5088,
+     "v0_kmh": 5.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 10.99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3247.76,
+     "dur": 4.2,
+     "f0": 5154,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 5.64,
+     "daniele_dt": -2.34
+    },
+    {
+     "t0": 3260.16,
+     "dur": 3.6,
+     "f0": 5340,
+     "v0_kmh": 8.7,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.21,
+     "daniele_dt": -1.06
+    },
+    {
+     "t0": 3277.76,
+     "dur": 1.8,
+     "f0": 5604,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 10.13,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3285.36,
+     "dur": 7.4,
+     "f0": 5718,
+     "v0_kmh": 10.1,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 4.76,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3297.36,
+     "dur": 2.4,
+     "f0": 5898,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.63,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3303.96,
+     "dur": 6.8,
+     "f0": 5997,
+     "v0_kmh": 7.1,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.44,
+     "daniele_dt": 0.14
+    },
+    {
+     "t0": 3312.76,
+     "dur": 3.4,
+     "f0": 6129,
+     "v0_kmh": 6.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.94,
+     "daniele_dt": -1.03
+    },
+    {
+     "t0": 3317.16,
+     "dur": 2.6,
+     "f0": 6195,
+     "v0_kmh": 2.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": -1.56
+    },
+    {
+     "t0": 3320.36,
+     "dur": 8.2,
+     "f0": 6243,
+     "v0_kmh": 0.1,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.28,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3335.96,
+     "dur": 4.0,
+     "f0": 6477,
+     "v0_kmh": 9.2,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3340.96,
+     "dur": 6.8,
+     "f0": 6552,
+     "v0_kmh": 8.4,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 3.97,
+     "daniele_dt": 0.39
+    },
+    {
+     "t0": 3350.76,
+     "dur": 1.0,
+     "f0": 6699,
+     "v0_kmh": 6.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 12.15,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3357.96,
+     "dur": 0.8,
+     "f0": 6807,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.39
+    },
+    {
+     "t0": 3360.96,
+     "dur": 2.4,
+     "f0": 6852,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.58,
+     "daniele_dt": 0.69
+    },
+    {
+     "t0": 3365.36,
+     "dur": 1.2,
+     "f0": 6918,
+     "v0_kmh": 3.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.56,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3369.56,
+     "dur": 0.8,
+     "f0": 6981,
+     "v0_kmh": 5.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3372.96,
+     "dur": 1.0,
+     "f0": 7032,
+     "v0_kmh": 3.7,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3375.56,
+     "dur": 2.6,
+     "f0": 7071,
+     "v0_kmh": 6.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.38,
+     "daniele_dt": 1.09
+    },
+    {
+     "t0": 3380.36,
+     "dur": 3.4,
+     "f0": 7143,
+     "v0_kmh": 0.2,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 9.52,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3386.96,
+     "dur": 1.0,
+     "f0": 7242,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 9.39,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3388.96,
+     "dur": 0.8,
+     "f0": 7272,
+     "v0_kmh": 9.7,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 7.75,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3392.16,
+     "dur": 0.8,
+     "f0": 7320,
+     "v0_kmh": 9.3,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 6.93,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3393.76,
+     "dur": 1.6,
+     "f0": 7344,
+     "v0_kmh": 9.2,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3397.96,
+     "dur": 1.4,
+     "f0": 7407,
+     "v0_kmh": 9.6,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 5.92,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3400.76,
+     "dur": 2.0,
+     "f0": 7449,
+     "v0_kmh": 9.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.53,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3409.36,
+     "dur": 3.0,
+     "f0": 7578,
+     "v0_kmh": 9.6,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 3.11,
+     "daniele_dt": -0.11
+    },
+    {
+     "t0": 3422.16,
+     "dur": 4.4,
+     "f0": 7770,
+     "v0_kmh": 10.5,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 6.14,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3428.16,
+     "dur": 0.8,
+     "f0": 7860,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.69
+    },
+    {
+     "t0": 3431.76,
+     "dur": 0.8,
+     "f0": 7914,
+     "v0_kmh": 1.6,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3435.56,
+     "dur": 0.8,
+     "f0": 7971,
+     "v0_kmh": 3.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3439.16,
+     "dur": 6.0,
+     "f0": 8025,
+     "v0_kmh": 7.4,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 4.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3462.76,
+     "dur": 1.0,
+     "f0": 8379,
+     "v0_kmh": 9.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.29
+    },
+    {
+     "t0": 3466.76,
+     "dur": 0.8,
+     "f0": 8439,
+     "v0_kmh": 4.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3470.57,
+     "dur": 2.2,
+     "f0": 8496,
+     "v0_kmh": 2.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3475.76,
+     "dur": 0.8,
+     "f0": 8574,
+     "v0_kmh": 0.3,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 30,
+   "prese": [
+    1.48,
+    2.78,
+    null,
+    -0.78,
+    1.56,
+    2.1,
+    null,
+    0.3,
+    0.8,
+    1.58,
+    0.36,
+    -0.88,
+    null,
+    -1.16,
+    null,
+    null,
+    0.78,
+    2.06,
+    -1.06,
+    0.14,
+    -1.03,
+    2.84,
+    0.39,
+    0.39,
+    0.69,
+    1.09,
+    -0.11,
+    -1.69,
+    null,
+    -1.29
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_102929",
+     "t_ms": "3103877",
+     "ora": "2026-12-16T10:32:49",
+     "frame": 2985,
+     "v_kmh": 5.8,
+     "d_dritto_m": 2.54,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "9.9",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_102929",
+     "t_ms": "3125297",
+     "ora": "2026-12-16T10:33:11",
+     "frame": 3303,
+     "v_kmh": 7.8,
+     "d_dritto_m": 1.61,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "20.8",
+     "frenata_insieme": "forte",
+     "dec_picco": 1.952
+    },
+    {
+     "sessione": "session_20261216_102929",
+     "t_ms": "3367277",
+     "ora": "2026-12-16T10:37:13",
+     "frame": 6927,
+     "v_kmh": 3.9,
+     "d_dritto_m": 1.53,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "13.9",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_102929",
+     "t_ms": "3382922",
+     "ora": "2026-12-16T10:37:28",
+     "frame": 7179,
+     "v_kmh": 5.1,
+     "d_dritto_m": 1.7,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "10.6",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_152540",
+   "file_sensori": "sensors_20261216_152303.csv",
+   "campioni": 1264,
+   "cieco_frac": 0.104,
+   "campioni_moto": 586,
+   "km": 0.244,
+   "episodi": [
+    {
+     "t0": 329.34,
+     "dur": 0.8,
+     "f0": 129,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 14.11,
+     "daniele_dt": null
+    },
+    {
+     "t0": 385.55,
+     "dur": 0.8,
+     "f0": 972,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 392.55,
+     "dur": 3.4,
+     "f0": 1077,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 422.15,
+     "dur": 3.8,
+     "f0": 1521,
+     "v0_kmh": 4.7,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 428.55,
+     "dur": 1.8,
+     "f0": 1617,
+     "v0_kmh": 1.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.5,
+     "daniele_dt": 1.7
+    },
+    {
+     "t0": 437.15,
+     "dur": 0.8,
+     "f0": 1746,
+     "v0_kmh": 2.8,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.28
+    },
+    {
+     "t0": 440.56,
+     "dur": 0.8,
+     "f0": 1797,
+     "v0_kmh": 5.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 441.96,
+     "dur": 3.4,
+     "f0": 1818,
+     "v0_kmh": 6.3,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.29,
+     "daniele_dt": null
+    },
+    {
+     "t0": 447.36,
+     "dur": 6.0,
+     "f0": 1899,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.52,
+     "daniele_dt": 0.3
+    },
+    {
+     "t0": 454.76,
+     "dur": 1.8,
+     "f0": 2010,
+     "v0_kmh": 6.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 457.76,
+     "dur": 6.0,
+     "f0": 2055,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.26,
+     "daniele_dt": 1.54
+    },
+    {
+     "t0": 465.16,
+     "dur": 0.8,
+     "f0": 2166,
+     "v0_kmh": 7.3,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 12.36,
+     "daniele_dt": null
+    },
+    {
+     "t0": 467.56,
+     "dur": 1.0,
+     "f0": 2202,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 9.44,
+     "daniele_dt": null
+    },
+    {
+     "t0": 469.76,
+     "dur": 1.0,
+     "f0": 2235,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 6.01,
+     "daniele_dt": null
+    },
+    {
+     "t0": 472.56,
+     "dur": 0.8,
+     "f0": 2277,
+     "v0_kmh": 6.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 479.36,
+     "dur": 0.8,
+     "f0": 2379,
+     "v0_kmh": 8.3,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 483.96,
+     "dur": 4.8,
+     "f0": 2448,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.32,
+     "daniele_dt": null
+    },
+    {
+     "t0": 491.76,
+     "dur": 1.6,
+     "f0": 2565,
+     "v0_kmh": 6.4,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 14.4,
+     "daniele_dt": -2.31
+    },
+    {
+     "t0": 497.36,
+     "dur": 2.2,
+     "f0": 2649,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 504.36,
+     "dur": 5.2,
+     "f0": 2754,
+     "v0_kmh": 2.9,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.48,
+     "daniele_dt": null
+    },
+    {
+     "t0": 517.96,
+     "dur": 2.2,
+     "f0": 2958,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.85,
+     "daniele_dt": null
+    },
+    {
+     "t0": 524.76,
+     "dur": 0.8,
+     "f0": 3060,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.89
+    },
+    {
+     "t0": 528.76,
+     "dur": 2.8,
+     "f0": 3120,
+     "v0_kmh": 0.1,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 533.97,
+     "dur": 0.8,
+     "f0": 3198,
+     "v0_kmh": 7.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 538.37,
+     "dur": 1.8,
+     "f0": 3264,
+     "v0_kmh": 10.1,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.63,
+     "daniele_dt": null
+    },
+    {
+     "t0": 544.97,
+     "dur": 1.0,
+     "f0": 3363,
+     "v0_kmh": 12.4,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.48,
+     "daniele_dt": null
+    },
+    {
+     "t0": 548.17,
+     "dur": 0.8,
+     "f0": 3411,
+     "v0_kmh": 13.2,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 10.18,
+     "daniele_dt": -0.93
+    },
+    {
+     "t0": 549.97,
+     "dur": 2.8,
+     "f0": 3438,
+     "v0_kmh": 11.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.35,
+     "daniele_dt": -2.73
+    },
+    {
+     "t0": 553.57,
+     "dur": 0.8,
+     "f0": 3492,
+     "v0_kmh": 11.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 555.37,
+     "dur": 1.0,
+     "f0": 3519,
+     "v0_kmh": 11.3,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.3,
+     "daniele_dt": null
+    },
+    {
+     "t0": 563.17,
+     "dur": 1.4,
+     "f0": 3636,
+     "v0_kmh": 6.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.25,
+     "daniele_dt": -2.51
+    }
+   ],
+   "frenate_daniele": 10,
+   "prese": [
+    1.7,
+    -1.28,
+    0.3,
+    1.54,
+    null,
+    2.49,
+    null,
+    -0.89,
+    2.27,
+    null
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_152540",
+     "t_ms": "497275",
+     "ora": "2026-12-16T15:28:41",
+     "frame": 2640,
+     "v_kmh": 4.3,
+     "d_dritto_m": 2.09,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "23.3",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_154351",
+   "file_sensori": "sensors_20261216_152303.csv",
+   "campioni": 54,
+   "cieco_frac": 0.0,
+   "campioni_moto": 0,
+   "km": 0.0,
+   "episodi": [],
+   "frenate_daniele": 0,
+   "prese": [],
+   "evitamenti": []
+  },
+  {
+   "sessione": "session_20261216_163753",
+   "file_sensori": "sensors_20261216_162710.csv",
+   "campioni": 832,
+   "cieco_frac": 0.065,
+   "campioni_moto": 475,
+   "km": 0.236,
+   "episodi": [
+    {
+     "t0": 1464.14,
+     "dur": 2.4,
+     "f0": 33,
+     "v0_kmh": 0.4,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.75,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1523.14,
+     "dur": 0.8,
+     "f0": 918,
+     "v0_kmh": 3.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.14,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1524.94,
+     "dur": 1.2,
+     "f0": 945,
+     "v0_kmh": 6.9,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 8.26,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1533.14,
+     "dur": 3.0,
+     "f0": 1068,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.36,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1536.74,
+     "dur": 3.2,
+     "f0": 1122,
+     "v0_kmh": 10.0,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 8.71,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1540.54,
+     "dur": 9.0,
+     "f0": 1179,
+     "v0_kmh": 9.3,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.31,
+     "daniele_dt": 0.09
+    },
+    {
+     "t0": 1553.14,
+     "dur": 1.0,
+     "f0": 1368,
+     "v0_kmh": 8.8,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.15
+    },
+    {
+     "t0": 1560.14,
+     "dur": 2.4,
+     "f0": 1473,
+     "v0_kmh": 10.9,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.58,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1566.54,
+     "dur": 1.6,
+     "f0": 1569,
+     "v0_kmh": 11.6,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.48,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1574.54,
+     "dur": 1.8,
+     "f0": 1689,
+     "v0_kmh": 10.5,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 14.6,
+     "daniele_dt": -2.23
+    },
+    {
+     "t0": 1577.14,
+     "dur": 4.6,
+     "f0": 1728,
+     "v0_kmh": 10.8,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 3.72,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1598.94,
+     "dur": 2.4,
+     "f0": 2055,
+     "v0_kmh": 9.2,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.03,
+     "daniele_dt": 0.81
+    },
+    {
+     "t0": 1604.34,
+     "dur": 2.4,
+     "f0": 2136,
+     "v0_kmh": 7.3,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.39,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1608.54,
+     "dur": 6.8,
+     "f0": 2199,
+     "v0_kmh": 11.7,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.87,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1619.54,
+     "dur": 0.8,
+     "f0": 2364,
+     "v0_kmh": 2.1,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1624.93,
+     "dur": 0.8,
+     "f0": 2445,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.96,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1627.54,
+     "dur": 2.4,
+     "f0": 2484,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.26,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 6,
+   "prese": [
+    0.09,
+    -0.15,
+    null,
+    null,
+    0.81,
+    null
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_163753",
+     "t_ms": "1540303",
+     "ora": "2026-12-16T16:39:16",
+     "frame": 1179,
+     "v_kmh": 9.3,
+     "d_dritto_m": 2.06,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "24.1",
+     "frenata_insieme": "forte",
+     "dec_picco": 1.789
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_164246",
+   "file_sensori": "sensors_20261216_162710.csv",
+   "campioni": 696,
+   "cieco_frac": 0.137,
+   "campioni_moto": 542,
+   "km": 0.262,
+   "episodi": [
+    {
+     "t0": 1754.07,
+     "dur": 2.8,
+     "f0": 42,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 4.93,
+     "daniele_dt": 1.2
+    },
+    {
+     "t0": 1759.47,
+     "dur": 1.4,
+     "f0": 123,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 2.87,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1769.87,
+     "dur": 0.8,
+     "f0": 279,
+     "v0_kmh": 6.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1775.87,
+     "dur": 1.0,
+     "f0": 369,
+     "v0_kmh": 9.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1779.47,
+     "dur": 1.0,
+     "f0": 423,
+     "v0_kmh": 12.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 9.31,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1781.66,
+     "dur": 0.8,
+     "f0": 456,
+     "v0_kmh": 12.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1783.46,
+     "dur": 1.8,
+     "f0": 483,
+     "v0_kmh": 11.3,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1787.87,
+     "dur": 0.8,
+     "f0": 549,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.34
+    },
+    {
+     "t0": 1789.87,
+     "dur": 1.6,
+     "f0": 579,
+     "v0_kmh": 4.7,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 8.83,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1792.46,
+     "dur": 0.8,
+     "f0": 618,
+     "v0_kmh": 0.6,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1797.07,
+     "dur": 0.8,
+     "f0": 687,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.26
+    },
+    {
+     "t0": 1799.46,
+     "dur": 4.4,
+     "f0": 723,
+     "v0_kmh": 1.2,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1808.07,
+     "dur": 2.0,
+     "f0": 852,
+     "v0_kmh": 4.1,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.34
+    },
+    {
+     "t0": 1811.66,
+     "dur": 0.8,
+     "f0": 906,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1824.27,
+     "dur": 0.8,
+     "f0": 1095,
+     "v0_kmh": 12.6,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 11.17,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1828.06,
+     "dur": 0.8,
+     "f0": 1152,
+     "v0_kmh": 12.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1833.46,
+     "dur": 1.2,
+     "f0": 1233,
+     "v0_kmh": 13.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 11.35,
+     "daniele_dt": -1.08
+    },
+    {
+     "t0": 1836.46,
+     "dur": 3.0,
+     "f0": 1278,
+     "v0_kmh": 13.5,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 4.94,
+     "daniele_dt": -0.03
+    },
+    {
+     "t0": 1840.26,
+     "dur": 2.6,
+     "f0": 1335,
+     "v0_kmh": 9.4,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1844.66,
+     "dur": 2.4,
+     "f0": 1401,
+     "v0_kmh": 12.1,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 6.34,
+     "daniele_dt": 0.12
+    },
+    {
+     "t0": 1856.26,
+     "dur": 4.8,
+     "f0": 1575,
+     "v0_kmh": 9.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.52,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1889.26,
+     "dur": 0.8,
+     "f0": 2070,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 9,
+   "prese": [
+    1.2,
+    2.06,
+    -1.26,
+    null,
+    -1.08,
+    2.97,
+    0.12,
+    2.66,
+    null
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_164246",
+     "t_ms": "1759529",
+     "ora": "2026-12-16T16:42:55",
+     "frame": 123,
+     "v_kmh": 4.5,
+     "d_dritto_m": 1.95,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "14.1",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_164246",
+     "t_ms": "1847449",
+     "ora": "2026-12-16T16:44:23",
+     "frame": 1422,
+     "v_kmh": 10.8,
+     "d_dritto_m": 6.34,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "7.8",
+     "frenata_insieme": "piccola",
+     "dec_picco": 0.665
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_170033",
+   "file_sensori": "sensors_20261216_162710.csv",
+   "campioni": 9212,
+   "cieco_frac": 0.133,
+   "campioni_moto": 2023,
+   "km": 0.642,
+   "episodi": [
+    {
+     "t0": 2821.99,
+     "dur": 0.8,
+     "f0": 51,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2826.99,
+     "dur": 0.8,
+     "f0": 126,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2829.19,
+     "dur": 0.8,
+     "f0": 159,
+     "v0_kmh": 0.1,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 1.66,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2847.99,
+     "dur": 5.0,
+     "f0": 441,
+     "v0_kmh": 5.8,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 3.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2864.59,
+     "dur": 0.8,
+     "f0": 690,
+     "v0_kmh": 6.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2867.79,
+     "dur": 0.8,
+     "f0": 738,
+     "v0_kmh": 6.8,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2871.19,
+     "dur": 4.0,
+     "f0": 789,
+     "v0_kmh": 7.7,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.37,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2875.99,
+     "dur": 1.6,
+     "f0": 861,
+     "v0_kmh": 7.5,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 4.32,
+     "daniele_dt": 0.56
+    },
+    {
+     "t0": 2878.59,
+     "dur": 3.6,
+     "f0": 900,
+     "v0_kmh": 1.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.29,
+     "daniele_dt": -2.04
+    },
+    {
+     "t0": 2882.99,
+     "dur": 2.0,
+     "f0": 966,
+     "v0_kmh": 5.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 9.99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2886.39,
+     "dur": 2.8,
+     "f0": 1017,
+     "v0_kmh": 4.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.67,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2894.59,
+     "dur": 4.2,
+     "f0": 1140,
+     "v0_kmh": 5.0,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.26,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2907.79,
+     "dur": 1.0,
+     "f0": 1338,
+     "v0_kmh": 6.3,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 6.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2909.59,
+     "dur": 3.6,
+     "f0": 1365,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2913.79,
+     "dur": 0.8,
+     "f0": 1428,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.84
+    },
+    {
+     "t0": 2915.59,
+     "dur": 2.8,
+     "f0": 1455,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": 0.04
+    },
+    {
+     "t0": 2923.19,
+     "dur": 1.0,
+     "f0": 1569,
+     "v0_kmh": 3.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2934.59,
+     "dur": 3.2,
+     "f0": 1740,
+     "v0_kmh": 6.3,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 1.37,
+     "daniele_dt": 0.5
+    },
+    {
+     "t0": 2940.99,
+     "dur": 5.4,
+     "f0": 1836,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.6,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2950.39,
+     "dur": 4.2,
+     "f0": 1977,
+     "v0_kmh": 3.6,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 9.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2956.19,
+     "dur": 0.8,
+     "f0": 2064,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 5.94,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2964.39,
+     "dur": 1.8,
+     "f0": 2187,
+     "v0_kmh": 8.2,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2969.99,
+     "dur": 1.2,
+     "f0": 2271,
+     "v0_kmh": 7.5,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.56
+    },
+    {
+     "t0": 2971.99,
+     "dur": 5.4,
+     "f0": 2301,
+     "v0_kmh": 6.3,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.38,
+     "daniele_dt": -1.44
+    },
+    {
+     "t0": 2978.59,
+     "dur": 1.2,
+     "f0": 2400,
+     "v0_kmh": 4.0,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.61,
+     "daniele_dt": -0.88
+    },
+    {
+     "t0": 2980.99,
+     "dur": 1.2,
+     "f0": 2436,
+     "v0_kmh": 2.6,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.36,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2984.19,
+     "dur": 2.6,
+     "f0": 2484,
+     "v0_kmh": 5.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 5.92,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2989.39,
+     "dur": 5.8,
+     "f0": 2562,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.68,
+     "daniele_dt": 1.74
+    },
+    {
+     "t0": 2995.99,
+     "dur": 1.2,
+     "f0": 2661,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2998.99,
+     "dur": 1.2,
+     "f0": 2706,
+     "v0_kmh": 3.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3000.79,
+     "dur": 0.8,
+     "f0": 2733,
+     "v0_kmh": 4.7,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3003.99,
+     "dur": 0.8,
+     "f0": 2781,
+     "v0_kmh": 5.7,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 10.44,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3008.19,
+     "dur": 6.2,
+     "f0": 2844,
+     "v0_kmh": 5.8,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": 1.06
+    },
+    {
+     "t0": 3021.99,
+     "dur": 2.0,
+     "f0": 3051,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.87,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3025.59,
+     "dur": 1.8,
+     "f0": 3105,
+     "v0_kmh": 4.8,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.76
+    },
+    {
+     "t0": 3028.59,
+     "dur": 2.2,
+     "f0": 3150,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.36,
+     "daniele_dt": -1.24
+    },
+    {
+     "t0": 3035.19,
+     "dur": 0.8,
+     "f0": 3249,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 10.19,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3037.99,
+     "dur": 2.0,
+     "f0": 3291,
+     "v0_kmh": 5.4,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.24
+    },
+    {
+     "t0": 3042.99,
+     "dur": 1.2,
+     "f0": 3366,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.21,
+     "daniele_dt": -0.18
+    },
+    {
+     "t0": 3047.19,
+     "dur": 2.0,
+     "f0": 3429,
+     "v0_kmh": 4.3,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3049.79,
+     "dur": 6.4,
+     "f0": 3468,
+     "v0_kmh": 4.1,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.94,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3062.99,
+     "dur": 1.4,
+     "f0": 3666,
+     "v0_kmh": 7.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.82,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3071.59,
+     "dur": 0.8,
+     "f0": 3795,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 8.19,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3073.19,
+     "dur": 2.0,
+     "f0": 3819,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 4.25,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3075.99,
+     "dur": 1.6,
+     "f0": 3861,
+     "v0_kmh": 6.2,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.49,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3083.59,
+     "dur": 0.8,
+     "f0": 3975,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 9.44,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3087.19,
+     "dur": 4.2,
+     "f0": 4029,
+     "v0_kmh": 7.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.95,
+     "daniele_dt": -0.64
+    },
+    {
+     "t0": 3093.59,
+     "dur": 4.8,
+     "f0": 4125,
+     "v0_kmh": 5.0,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.5,
+     "daniele_dt": 0.38
+    },
+    {
+     "t0": 3100.19,
+     "dur": 1.0,
+     "f0": 4224,
+     "v0_kmh": 0.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.48
+    },
+    {
+     "t0": 3105.19,
+     "dur": 0.8,
+     "f0": 4299,
+     "v0_kmh": 5.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3113.79,
+     "dur": 1.8,
+     "f0": 4428,
+     "v0_kmh": 7.7,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3121.99,
+     "dur": 1.4,
+     "f0": 4551,
+     "v0_kmh": 8.5,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3130.19,
+     "dur": 2.6,
+     "f0": 4674,
+     "v0_kmh": 0.9,
+     "livelli": [
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 3.12,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3137.99,
+     "dur": 1.0,
+     "f0": 4791,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 8.64,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3143.39,
+     "dur": 0.8,
+     "f0": 4872,
+     "v0_kmh": 7.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3148.19,
+     "dur": 2.4,
+     "f0": 4944,
+     "v0_kmh": 1.7,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.99,
+     "daniele_dt": -2.1
+    },
+    {
+     "t0": 3151.59,
+     "dur": 4.6,
+     "f0": 4995,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.49,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3156.99,
+     "dur": 0.8,
+     "f0": 5076,
+     "v0_kmh": 6.9,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3171.79,
+     "dur": 0.8,
+     "f0": 5298,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3174.79,
+     "dur": 1.0,
+     "f0": 5343,
+     "v0_kmh": 5.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.43,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3178.99,
+     "dur": 2.6,
+     "f0": 5406,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.5,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3185.19,
+     "dur": 1.2,
+     "f0": 5499,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3190.59,
+     "dur": 1.6,
+     "f0": 5580,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.82
+    },
+    {
+     "t0": 3193.99,
+     "dur": 0.8,
+     "f0": 5631,
+     "v0_kmh": 3.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.58
+    },
+    {
+     "t0": 3202.39,
+     "dur": 0.8,
+     "f0": 5757,
+     "v0_kmh": 3.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3207.39,
+     "dur": 3.6,
+     "f0": 5832,
+     "v0_kmh": 1.9,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.19,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3214.19,
+     "dur": 0.8,
+     "f0": 5934,
+     "v0_kmh": 3.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3216.59,
+     "dur": 1.0,
+     "f0": 5970,
+     "v0_kmh": 2.6,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3223.59,
+     "dur": 3.4,
+     "f0": 6075,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3236.59,
+     "dur": 1.0,
+     "f0": 6270,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 3.52,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3241.79,
+     "dur": 0.8,
+     "f0": 6348,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.95,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3243.99,
+     "dur": 0.8,
+     "f0": 6381,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 3.58,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3254.79,
+     "dur": 1.0,
+     "f0": 6543,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 3.5,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3265.39,
+     "dur": 0.8,
+     "f0": 6702,
+     "v0_kmh": 0.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 3.5,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3267.19,
+     "dur": 0.8,
+     "f0": 6729,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 3.29,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3287.39,
+     "dur": 1.0,
+     "f0": 7032,
+     "v0_kmh": 4.1,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3306.99,
+     "dur": 3.4,
+     "f0": 7326,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.58,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3312.19,
+     "dur": 0.8,
+     "f0": 7404,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.26
+    },
+    {
+     "t0": 3315.79,
+     "dur": 0.8,
+     "f0": 7458,
+     "v0_kmh": 5.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3320.39,
+     "dur": 0.8,
+     "f0": 7527,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3322.59,
+     "dur": 0.8,
+     "f0": 7560,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.28,
+     "daniele_dt": 1.8
+    },
+    {
+     "t0": 3325.39,
+     "dur": 1.0,
+     "f0": 7602,
+     "v0_kmh": 6.1,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 3.72,
+     "daniele_dt": -1.0
+    },
+    {
+     "t0": 3328.39,
+     "dur": 9.2,
+     "f0": 7647,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3344.39,
+     "dur": 3.2,
+     "f0": 7887,
+     "v0_kmh": 1.7,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 4.25,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3350.79,
+     "dur": 1.6,
+     "f0": 7983,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3358.39,
+     "dur": 2.8,
+     "f0": 8097,
+     "v0_kmh": 4.9,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.35,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3363.59,
+     "dur": 0.8,
+     "f0": 8175,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3372.99,
+     "dur": 1.0,
+     "f0": 8316,
+     "v0_kmh": 6.2,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 4.36,
+     "daniele_dt": 2.0
+    },
+    {
+     "t0": 3388.59,
+     "dur": 3.4,
+     "f0": 8550,
+     "v0_kmh": 2.9,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3417.59,
+     "dur": 1.4,
+     "f0": 8985,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.25,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3424.59,
+     "dur": 0.8,
+     "f0": 9090,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3426.99,
+     "dur": 0.8,
+     "f0": 9126,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3434.19,
+     "dur": 0.8,
+     "f0": 9234,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3444.39,
+     "dur": 0.8,
+     "f0": 9387,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3448.99,
+     "dur": 1.0,
+     "f0": 9456,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3454.79,
+     "dur": 1.0,
+     "f0": 9543,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3483.79,
+     "dur": 2.0,
+     "f0": 9978,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3487.79,
+     "dur": 7.0,
+     "f0": 10038,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3496.19,
+     "dur": 0.8,
+     "f0": 10164,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.84,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3497.99,
+     "dur": 1.6,
+     "f0": 10191,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.81,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3500.99,
+     "dur": 2.6,
+     "f0": 10236,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.36,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3504.99,
+     "dur": 1.8,
+     "f0": 10296,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.23,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3508.39,
+     "dur": 1.6,
+     "f0": 10347,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 1.83,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3510.99,
+     "dur": 1.4,
+     "f0": 10386,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.24,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3513.59,
+     "dur": 0.8,
+     "f0": 10425,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3515.19,
+     "dur": 0.8,
+     "f0": 10449,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3516.59,
+     "dur": 1.0,
+     "f0": 10470,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.41,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3519.99,
+     "dur": 1.8,
+     "f0": 10521,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3523.39,
+     "dur": 1.0,
+     "f0": 10572,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3527.19,
+     "dur": 4.2,
+     "f0": 10629,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3534.59,
+     "dur": 0.8,
+     "f0": 10740,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3536.19,
+     "dur": 0.8,
+     "f0": 10764,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3540.99,
+     "dur": 1.4,
+     "f0": 10836,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3548.99,
+     "dur": 0.8,
+     "f0": 10956,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.14,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3560.59,
+     "dur": 0.8,
+     "f0": 11130,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 8.16,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3567.39,
+     "dur": 1.0,
+     "f0": 11232,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3570.99,
+     "dur": 0.8,
+     "f0": 11286,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3574.39,
+     "dur": 0.8,
+     "f0": 11337,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3583.59,
+     "dur": 0.8,
+     "f0": 11475,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3596.39,
+     "dur": 1.0,
+     "f0": 11667,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3598.99,
+     "dur": 1.4,
+     "f0": 11706,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3616.39,
+     "dur": 0.8,
+     "f0": 11967,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3621.79,
+     "dur": 1.0,
+     "f0": 12048,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3632.19,
+     "dur": 1.0,
+     "f0": 12204,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3645.79,
+     "dur": 0.8,
+     "f0": 12408,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3647.59,
+     "dur": 0.8,
+     "f0": 12435,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.11,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3649.19,
+     "dur": 1.2,
+     "f0": 12459,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3652.19,
+     "dur": 1.0,
+     "f0": 12504,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3654.39,
+     "dur": 1.0,
+     "f0": 12537,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3660.79,
+     "dur": 1.6,
+     "f0": 12633,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3663.39,
+     "dur": 1.0,
+     "f0": 12672,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3668.19,
+     "dur": 1.4,
+     "f0": 12744,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3674.19,
+     "dur": 0.8,
+     "f0": 12834,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3678.19,
+     "dur": 1.8,
+     "f0": 12894,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3682.39,
+     "dur": 2.2,
+     "f0": 12957,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3694.99,
+     "dur": 1.0,
+     "f0": 13146,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3697.99,
+     "dur": 1.0,
+     "f0": 13191,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3708.59,
+     "dur": 0.8,
+     "f0": 13350,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3718.99,
+     "dur": 0.8,
+     "f0": 13506,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3729.79,
+     "dur": 0.8,
+     "f0": 13668,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3731.39,
+     "dur": 0.8,
+     "f0": 13692,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3735.19,
+     "dur": 0.8,
+     "f0": 13749,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3742.79,
+     "dur": 1.4,
+     "f0": 13863,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3751.99,
+     "dur": 1.0,
+     "f0": 14001,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3755.59,
+     "dur": 3.4,
+     "f0": 14055,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3762.59,
+     "dur": 0.8,
+     "f0": 14160,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3769.19,
+     "dur": 1.2,
+     "f0": 14259,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3773.99,
+     "dur": 0.8,
+     "f0": 14331,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3783.59,
+     "dur": 3.2,
+     "f0": 14475,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3792.99,
+     "dur": 1.0,
+     "f0": 14616,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3795.19,
+     "dur": 0.8,
+     "f0": 14649,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3799.59,
+     "dur": 0.8,
+     "f0": 14715,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3805.79,
+     "dur": 1.0,
+     "f0": 14808,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 3.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3808.99,
+     "dur": 0.8,
+     "f0": 14856,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3813.59,
+     "dur": 1.0,
+     "f0": 14925,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.12,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3825.79,
+     "dur": 1.8,
+     "f0": 15108,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3835.79,
+     "dur": 0.8,
+     "f0": 15258,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.04,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3844.39,
+     "dur": 1.8,
+     "f0": 15387,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 3.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3850.59,
+     "dur": 0.8,
+     "f0": 15480,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3852.79,
+     "dur": 0.8,
+     "f0": 15513,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3877.99,
+     "dur": 1.4,
+     "f0": 15891,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.04,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3884.59,
+     "dur": 1.4,
+     "f0": 15990,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3886.99,
+     "dur": 0.8,
+     "f0": 16026,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3893.18,
+     "dur": 0.8,
+     "f0": 16119,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3896.78,
+     "dur": 0.8,
+     "f0": 16173,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3898.99,
+     "dur": 0.8,
+     "f0": 16206,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3903.39,
+     "dur": 0.8,
+     "f0": 16272,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3907.39,
+     "dur": 0.8,
+     "f0": 16332,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3920.39,
+     "dur": 1.4,
+     "f0": 16527,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3922.39,
+     "dur": 0.8,
+     "f0": 16557,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3931.39,
+     "dur": 0.8,
+     "f0": 16692,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3940.39,
+     "dur": 1.2,
+     "f0": 16827,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3945.39,
+     "dur": 1.2,
+     "f0": 16902,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3947.39,
+     "dur": 0.8,
+     "f0": 16932,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3949.59,
+     "dur": 1.4,
+     "f0": 16965,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3953.78,
+     "dur": 0.8,
+     "f0": 17028,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3966.99,
+     "dur": 0.8,
+     "f0": 17226,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3969.39,
+     "dur": 2.2,
+     "f0": 17262,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3974.99,
+     "dur": 1.0,
+     "f0": 17346,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.04,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3982.39,
+     "dur": 1.2,
+     "f0": 17457,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3989.99,
+     "dur": 1.4,
+     "f0": 17571,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.04,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3992.99,
+     "dur": 0.8,
+     "f0": 17616,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3994.39,
+     "dur": 1.4,
+     "f0": 17637,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3997.59,
+     "dur": 1.2,
+     "f0": 17685,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4001.18,
+     "dur": 0.8,
+     "f0": 17739,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 7.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4005.39,
+     "dur": 0.8,
+     "f0": 17802,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4006.99,
+     "dur": 1.0,
+     "f0": 17826,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4009.39,
+     "dur": 1.0,
+     "f0": 17862,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4017.39,
+     "dur": 1.0,
+     "f0": 17982,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4019.39,
+     "dur": 0.8,
+     "f0": 18012,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4032.98,
+     "dur": 1.0,
+     "f0": 18216,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4034.98,
+     "dur": 1.4,
+     "f0": 18246,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4043.98,
+     "dur": 0.8,
+     "f0": 18381,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4046.38,
+     "dur": 1.4,
+     "f0": 18417,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4049.58,
+     "dur": 1.0,
+     "f0": 18465,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4058.18,
+     "dur": 2.0,
+     "f0": 18594,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4062.78,
+     "dur": 1.0,
+     "f0": 18663,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4065.58,
+     "dur": 0.8,
+     "f0": 18705,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4079.18,
+     "dur": 1.0,
+     "f0": 18909,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4101.78,
+     "dur": 2.0,
+     "f0": 19248,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.25,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4113.38,
+     "dur": 0.8,
+     "f0": 19422,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4116.38,
+     "dur": 1.0,
+     "f0": 19467,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4125.19,
+     "dur": 0.8,
+     "f0": 19599,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4126.98,
+     "dur": 2.2,
+     "f0": 19626,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4130.19,
+     "dur": 1.2,
+     "f0": 19674,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4135.39,
+     "dur": 0.8,
+     "f0": 19752,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4145.79,
+     "dur": 0.8,
+     "f0": 19908,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4154.99,
+     "dur": 1.2,
+     "f0": 20046,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4161.99,
+     "dur": 1.4,
+     "f0": 20151,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4169.39,
+     "dur": 1.0,
+     "f0": 20262,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4199.99,
+     "dur": 0.8,
+     "f0": 20721,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4204.99,
+     "dur": 0.8,
+     "f0": 20796,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4206.99,
+     "dur": 1.2,
+     "f0": 20826,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.77,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4210.6,
+     "dur": 1.8,
+     "f0": 20880,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.75,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4221.0,
+     "dur": 0.8,
+     "f0": 21036,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4231.2,
+     "dur": 0.8,
+     "f0": 21189,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.04,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4234.8,
+     "dur": 0.8,
+     "f0": 21243,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4241.4,
+     "dur": 1.2,
+     "f0": 21342,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4263.4,
+     "dur": 1.2,
+     "f0": 21672,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4267.4,
+     "dur": 2.0,
+     "f0": 21732,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4270.2,
+     "dur": 1.6,
+     "f0": 21774,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4273.4,
+     "dur": 1.0,
+     "f0": 21822,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4278.2,
+     "dur": 0.8,
+     "f0": 21894,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 7.69,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4283.8,
+     "dur": 1.0,
+     "f0": 21978,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 7.28,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4297.61,
+     "dur": 2.4,
+     "f0": 22185,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4301.81,
+     "dur": 0.8,
+     "f0": 22248,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4306.61,
+     "dur": 0.8,
+     "f0": 22320,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4312.61,
+     "dur": 0.8,
+     "f0": 22410,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4314.41,
+     "dur": 1.2,
+     "f0": 22437,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4327.01,
+     "dur": 1.0,
+     "f0": 22626,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4330.01,
+     "dur": 1.4,
+     "f0": 22671,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4341.61,
+     "dur": 1.4,
+     "f0": 22845,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4343.81,
+     "dur": 0.8,
+     "f0": 22878,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4346.41,
+     "dur": 0.8,
+     "f0": 22917,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4352.81,
+     "dur": 0.8,
+     "f0": 23013,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4365.61,
+     "dur": 0.8,
+     "f0": 23205,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4367.41,
+     "dur": 1.4,
+     "f0": 23232,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.48,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4377.61,
+     "dur": 0.8,
+     "f0": 23385,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4395.41,
+     "dur": 0.8,
+     "f0": 23652,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4408.22,
+     "dur": 1.0,
+     "f0": 23844,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.74,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 24,
+   "prese": [
+    null,
+    0.56,
+    2.58,
+    1.84,
+    0.5,
+    null,
+    0.56,
+    -0.88,
+    1.74,
+    1.06,
+    1.76,
+    1.24,
+    -0.18,
+    2.96,
+    0.38,
+    null,
+    2.7,
+    null,
+    0.82,
+    -0.26,
+    1.8,
+    null,
+    2.06,
+    2.0
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_170033",
+     "t_ms": "2831469",
+     "ora": "2026-12-16T17:00:47",
+     "frame": 174,
+     "v_kmh": 0.5,
+     "d_dritto_m": 1.6,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "8.8",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_170033",
+     "t_ms": "2939349",
+     "ora": "2026-12-16T17:02:35",
+     "frame": 1815,
+     "v_kmh": 3.7,
+     "d_dritto_m": 1.81,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "24.2",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_170033",
+     "t_ms": "2944109",
+     "ora": "2026-12-16T17:02:39",
+     "frame": 1863,
+     "v_kmh": 5.6,
+     "d_dritto_m": 1.6,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "22.8",
+     "frenata_insieme": "piccola",
+     "dec_picco": 0.654
+    },
+    {
+     "sessione": "session_20261216_170033",
+     "t_ms": "3000729",
+     "ora": "2026-12-16T17:03:36",
+     "frame": 2736,
+     "v_kmh": 5.0,
+     "d_dritto_m": 1.7,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "7.2",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_174444",
+   "file_sensori": "sensors_20261216_172710.csv",
+   "campioni": 40,
+   "cieco_frac": 0.0,
+   "campioni_moto": 0,
+   "km": 0.0,
+   "episodi": [
+    {
+     "t0": 5472.89,
+     "dur": 0.8,
+     "f0": 54,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 2.26,
+     "daniele_dt": null
+    },
+    {
+     "t0": 5475.09,
+     "dur": 2.8,
+     "f0": 87,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 0,
+   "prese": [],
+   "evitamenti": []
   }
  ],
  "sessioni_avvicinamento": [
@@ -43463,6 +48572,5170 @@
      "dec_picco": null
     }
    ]
+  },
+  {
+   "sessione": "session_20261216_095007",
+   "file_sensori": "sensors_20261030_180024_99f37b44.csv",
+   "campioni": 1366,
+   "cieco_frac": 0.177,
+   "campioni_moto": 657,
+   "km": 0.27,
+   "episodi": [
+    {
+     "t0": 680.31,
+     "dur": 0.8,
+     "f0": 2061,
+     "v0_kmh": 4.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 693.3,
+     "dur": 2.6,
+     "f0": 2256,
+     "v0_kmh": 9.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.82,
+     "daniele_dt": null
+    },
+    {
+     "t0": 697.3,
+     "dur": 5.2,
+     "f0": 2316,
+     "v0_kmh": 10.0,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 706.71,
+     "dur": 2.0,
+     "f0": 2457,
+     "v0_kmh": 8.6,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.04,
+     "daniele_dt": -1.19
+    },
+    {
+     "t0": 712.11,
+     "dur": 0.8,
+     "f0": 2538,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 7.15,
+     "daniele_dt": null
+    },
+    {
+     "t0": 713.5,
+     "dur": 7.6,
+     "f0": 2559,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.84,
+     "daniele_dt": null
+    },
+    {
+     "t0": 722.11,
+     "dur": 3.6,
+     "f0": 2688,
+     "v0_kmh": 5.7,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.6,
+     "daniele_dt": 1.67
+    },
+    {
+     "t0": 728.9,
+     "dur": 2.6,
+     "f0": 2790,
+     "v0_kmh": 1.4,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 732.3,
+     "dur": 4.6,
+     "f0": 2841,
+     "v0_kmh": 7.6,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.69,
+     "daniele_dt": null
+    },
+    {
+     "t0": 740.11,
+     "dur": 0.8,
+     "f0": 2958,
+     "v0_kmh": 5.3,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 5.65,
+     "daniele_dt": null
+    },
+    {
+     "t0": 743.11,
+     "dur": 2.4,
+     "f0": 3003,
+     "v0_kmh": 8.7,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.65,
+     "daniele_dt": -0.59
+    },
+    {
+     "t0": 746.5,
+     "dur": 1.2,
+     "f0": 3054,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.61,
+     "daniele_dt": null
+    },
+    {
+     "t0": 750.11,
+     "dur": 1.6,
+     "f0": 3108,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.5,
+     "daniele_dt": null
+    },
+    {
+     "t0": 754.5,
+     "dur": 2.6,
+     "f0": 3174,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.21
+    },
+    {
+     "t0": 764.9,
+     "dur": 1.4,
+     "f0": 3330,
+     "v0_kmh": 9.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 10.39,
+     "daniele_dt": null
+    },
+    {
+     "t0": 770.3,
+     "dur": 4.6,
+     "f0": 3411,
+     "v0_kmh": 9.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 778.3,
+     "dur": 2.0,
+     "f0": 3531,
+     "v0_kmh": 5.1,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 4.88,
+     "daniele_dt": null
+    },
+    {
+     "t0": 782.1,
+     "dur": 0.8,
+     "f0": 3588,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 783.9,
+     "dur": 0.8,
+     "f0": 3615,
+     "v0_kmh": 10.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 5.18,
+     "daniele_dt": null
+    },
+    {
+     "t0": 794.1,
+     "dur": 1.2,
+     "f0": 3768,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 803.3,
+     "dur": 1.8,
+     "f0": 3906,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.36,
+     "daniele_dt": -1.75
+    }
+   ],
+   "frenate_daniele": 8,
+   "prese": [
+    -1.19,
+    2.41,
+    1.67,
+    2.39,
+    2.41,
+    -0.21,
+    null,
+    -1.75
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_095007",
+     "t_ms": "699218",
+     "ora": "2026-12-16T09:52:45",
+     "frame": 2334,
+     "v_kmh": 8.2,
+     "d_dritto_m": 1.54,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "21.3",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_095007",
+     "t_ms": "745258",
+     "ora": "2026-12-16T09:53:31",
+     "frame": 3015,
+     "v_kmh": 8.1,
+     "d_dritto_m": 1.5,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "61.4",
+     "frenata_insieme": "piccola",
+     "dec_picco": 0.512
+    },
+    {
+     "sessione": "session_20261216_095007",
+     "t_ms": "780958",
+     "ora": "2026-12-16T09:54:06",
+     "frame": 3579,
+     "v_kmh": 8.2,
+     "d_dritto_m": 1.46,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "5.8",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_102929",
+   "file_sensori": "sensors_20261216_102613.csv",
+   "campioni": 2901,
+   "cieco_frac": 0.113,
+   "campioni_moto": 2218,
+   "km": 0.999,
+   "episodi": [
+    {
+     "t0": 2919.16,
+     "dur": 0.8,
+     "f0": 225,
+     "v0_kmh": 0.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2924.56,
+     "dur": 0.8,
+     "f0": 306,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2979.16,
+     "dur": 0.8,
+     "f0": 1125,
+     "v0_kmh": 3.3,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 14.7,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2982.96,
+     "dur": 1.4,
+     "f0": 1182,
+     "v0_kmh": 6.6,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.95,
+     "daniele_dt": 1.48
+    },
+    {
+     "t0": 2987.36,
+     "dur": 1.4,
+     "f0": 1248,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 8.09,
+     "daniele_dt": -2.92
+    },
+    {
+     "t0": 2990.56,
+     "dur": 1.4,
+     "f0": 1296,
+     "v0_kmh": 7.6,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2994.96,
+     "dur": 1.0,
+     "f0": 1362,
+     "v0_kmh": 8.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.5,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2997.16,
+     "dur": 3.0,
+     "f0": 1395,
+     "v0_kmh": 9.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.5,
+     "daniele_dt": 0.58
+    },
+    {
+     "t0": 3009.76,
+     "dur": 1.2,
+     "f0": 1584,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3011.76,
+     "dur": 1.2,
+     "f0": 1614,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.24,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3014.96,
+     "dur": 1.2,
+     "f0": 1662,
+     "v0_kmh": 8.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3021.96,
+     "dur": 0.8,
+     "f0": 1767,
+     "v0_kmh": 9.6,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3031.96,
+     "dur": 0.8,
+     "f0": 1917,
+     "v0_kmh": 11.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3041.36,
+     "dur": 3.6,
+     "f0": 2058,
+     "v0_kmh": 7.7,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 3.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3046.16,
+     "dur": 3.0,
+     "f0": 2130,
+     "v0_kmh": 9.7,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 7.25,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3057.16,
+     "dur": 1.0,
+     "f0": 2295,
+     "v0_kmh": 14.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 11.11,
+     "daniele_dt": -0.78
+    },
+    {
+     "t0": 3059.56,
+     "dur": 6.6,
+     "f0": 2331,
+     "v0_kmh": 13.1,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 6.14,
+     "daniele_dt": -0.84
+    },
+    {
+     "t0": 3075.56,
+     "dur": 6.8,
+     "f0": 2571,
+     "v0_kmh": 5.7,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.69,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3087.36,
+     "dur": 0.8,
+     "f0": 2748,
+     "v0_kmh": 4.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3093.36,
+     "dur": 0.8,
+     "f0": 2838,
+     "v0_kmh": 7.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3097.16,
+     "dur": 3.2,
+     "f0": 2895,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 7.76,
+     "daniele_dt": 0.3
+    },
+    {
+     "t0": 3101.16,
+     "dur": 2.0,
+     "f0": 2955,
+     "v0_kmh": 1.8,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 3.85,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3105.16,
+     "dur": 0.8,
+     "f0": 3015,
+     "v0_kmh": 6.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3108.76,
+     "dur": 1.8,
+     "f0": 3069,
+     "v0_kmh": 5.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.8
+    },
+    {
+     "t0": 3114.36,
+     "dur": 2.8,
+     "f0": 3153,
+     "v0_kmh": 0.7,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3120.76,
+     "dur": 0.8,
+     "f0": 3249,
+     "v0_kmh": 8.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3122.56,
+     "dur": 0.8,
+     "f0": 3276,
+     "v0_kmh": 8.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3124.56,
+     "dur": 0.8,
+     "f0": 3306,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.58
+    },
+    {
+     "t0": 3126.56,
+     "dur": 2.2,
+     "f0": 3336,
+     "v0_kmh": 7.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.42
+    },
+    {
+     "t0": 3136.36,
+     "dur": 1.4,
+     "f0": 3483,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3143.36,
+     "dur": 0.8,
+     "f0": 3588,
+     "v0_kmh": 10.3,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3152.76,
+     "dur": 3.6,
+     "f0": 3729,
+     "v0_kmh": 13.5,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 15.02,
+     "daniele_dt": -0.04
+    },
+    {
+     "t0": 3164.56,
+     "dur": 17.4,
+     "f0": 3906,
+     "v0_kmh": 13.3,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.29,
+     "daniele_dt": -0.88
+    },
+    {
+     "t0": 3183.96,
+     "dur": 2.0,
+     "f0": 4197,
+     "v0_kmh": 9.2,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3186.76,
+     "dur": 0.8,
+     "f0": 4239,
+     "v0_kmh": 10.3,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3188.56,
+     "dur": 4.6,
+     "f0": 4266,
+     "v0_kmh": 10.4,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.71,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3194.56,
+     "dur": 3.4,
+     "f0": 4356,
+     "v0_kmh": 11.9,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3199.16,
+     "dur": 1.0,
+     "f0": 4425,
+     "v0_kmh": 11.7,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.16
+    },
+    {
+     "t0": 3208.76,
+     "dur": 1.4,
+     "f0": 4569,
+     "v0_kmh": 11.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3216.16,
+     "dur": 0.8,
+     "f0": 4680,
+     "v0_kmh": 9.7,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3217.96,
+     "dur": 0.8,
+     "f0": 4707,
+     "v0_kmh": 10.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3221.16,
+     "dur": 3.4,
+     "f0": 4755,
+     "v0_kmh": 10.6,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.3,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3226.56,
+     "dur": 0.8,
+     "f0": 4836,
+     "v0_kmh": 10.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3228.96,
+     "dur": 3.6,
+     "f0": 4872,
+     "v0_kmh": 10.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.58,
+     "daniele_dt": 1.18
+    },
+    {
+     "t0": 3233.36,
+     "dur": 1.0,
+     "f0": 4938,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.61,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3236.56,
+     "dur": 1.6,
+     "f0": 4986,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.18
+    },
+    {
+     "t0": 3243.36,
+     "dur": 2.2,
+     "f0": 5088,
+     "v0_kmh": 5.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3247.76,
+     "dur": 4.2,
+     "f0": 5154,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 5.64,
+     "daniele_dt": -2.34
+    },
+    {
+     "t0": 3260.16,
+     "dur": 3.6,
+     "f0": 5340,
+     "v0_kmh": 8.7,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.21,
+     "daniele_dt": -1.06
+    },
+    {
+     "t0": 3277.76,
+     "dur": 1.8,
+     "f0": 5604,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3285.36,
+     "dur": 7.4,
+     "f0": 5718,
+     "v0_kmh": 10.1,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 4.76,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3297.36,
+     "dur": 2.4,
+     "f0": 5898,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.63,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3303.96,
+     "dur": 6.8,
+     "f0": 5997,
+     "v0_kmh": 7.1,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.44,
+     "daniele_dt": 0.14
+    },
+    {
+     "t0": 3312.76,
+     "dur": 3.4,
+     "f0": 6129,
+     "v0_kmh": 6.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.94,
+     "daniele_dt": -1.03
+    },
+    {
+     "t0": 3317.16,
+     "dur": 2.4,
+     "f0": 6195,
+     "v0_kmh": 2.5,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.27,
+     "daniele_dt": -1.56
+    },
+    {
+     "t0": 3320.36,
+     "dur": 3.6,
+     "f0": 6243,
+     "v0_kmh": 0.1,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3324.76,
+     "dur": 3.8,
+     "f0": 6309,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.28,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3335.96,
+     "dur": 4.0,
+     "f0": 6477,
+     "v0_kmh": 9.2,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3340.96,
+     "dur": 6.8,
+     "f0": 6552,
+     "v0_kmh": 8.4,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 3.97,
+     "daniele_dt": 0.39
+    },
+    {
+     "t0": 3350.76,
+     "dur": 1.0,
+     "f0": 6699,
+     "v0_kmh": 6.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 12.15,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3357.96,
+     "dur": 0.8,
+     "f0": 6807,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.39
+    },
+    {
+     "t0": 3360.96,
+     "dur": 2.0,
+     "f0": 6852,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.58,
+     "daniele_dt": 0.69
+    },
+    {
+     "t0": 3365.36,
+     "dur": 1.4,
+     "f0": 6918,
+     "v0_kmh": 3.5,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3369.56,
+     "dur": 0.8,
+     "f0": 6981,
+     "v0_kmh": 5.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3372.96,
+     "dur": 1.0,
+     "f0": 7032,
+     "v0_kmh": 3.7,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3375.56,
+     "dur": 2.6,
+     "f0": 7071,
+     "v0_kmh": 6.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.09
+    },
+    {
+     "t0": 3380.36,
+     "dur": 3.4,
+     "f0": 7143,
+     "v0_kmh": 0.2,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 9.52,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3386.96,
+     "dur": 1.0,
+     "f0": 7242,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 9.39,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3388.96,
+     "dur": 0.8,
+     "f0": 7272,
+     "v0_kmh": 9.7,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 7.75,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3393.76,
+     "dur": 1.6,
+     "f0": 7344,
+     "v0_kmh": 9.2,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3397.96,
+     "dur": 1.4,
+     "f0": 7407,
+     "v0_kmh": 9.6,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 5.92,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3400.76,
+     "dur": 2.0,
+     "f0": 7449,
+     "v0_kmh": 9.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3409.36,
+     "dur": 3.0,
+     "f0": 7578,
+     "v0_kmh": 9.6,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.11,
+     "daniele_dt": -0.11
+    },
+    {
+     "t0": 3422.16,
+     "dur": 1.4,
+     "f0": 7770,
+     "v0_kmh": 10.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3425.16,
+     "dur": 1.4,
+     "f0": 7815,
+     "v0_kmh": 9.3,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.14,
+     "daniele_dt": 1.31
+    },
+    {
+     "t0": 3428.16,
+     "dur": 0.8,
+     "f0": 7860,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.69
+    },
+    {
+     "t0": 3431.76,
+     "dur": 0.8,
+     "f0": 7914,
+     "v0_kmh": 1.6,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3435.56,
+     "dur": 0.8,
+     "f0": 7971,
+     "v0_kmh": 3.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3439.16,
+     "dur": 1.8,
+     "f0": 8025,
+     "v0_kmh": 7.4,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 9.39,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3442.56,
+     "dur": 1.0,
+     "f0": 8076,
+     "v0_kmh": 10.1,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 6.22,
+     "daniele_dt": 1.25
+    },
+    {
+     "t0": 3444.36,
+     "dur": 0.8,
+     "f0": 8103,
+     "v0_kmh": 9.3,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 5.64,
+     "daniele_dt": -0.55
+    },
+    {
+     "t0": 3462.76,
+     "dur": 1.0,
+     "f0": 8379,
+     "v0_kmh": 9.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.29
+    },
+    {
+     "t0": 3466.76,
+     "dur": 0.8,
+     "f0": 8439,
+     "v0_kmh": 4.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3470.57,
+     "dur": 2.2,
+     "f0": 8496,
+     "v0_kmh": 2.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3475.76,
+     "dur": 0.8,
+     "f0": 8574,
+     "v0_kmh": 0.3,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 30,
+   "prese": [
+    1.48,
+    2.78,
+    null,
+    -0.78,
+    1.56,
+    2.1,
+    null,
+    0.3,
+    0.8,
+    1.58,
+    -0.04,
+    -0.88,
+    null,
+    -1.16,
+    null,
+    1.18,
+    0.18,
+    2.06,
+    -1.06,
+    0.14,
+    -1.03,
+    2.84,
+    0.39,
+    0.39,
+    0.69,
+    1.09,
+    -0.11,
+    1.31,
+    1.25,
+    -1.29
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_102929",
+     "t_ms": "3103877",
+     "ora": "2026-12-16T10:32:49",
+     "frame": 2985,
+     "v_kmh": 5.8,
+     "d_dritto_m": 2.54,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "9.9",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_102929",
+     "t_ms": "3125297",
+     "ora": "2026-12-16T10:33:11",
+     "frame": 3303,
+     "v_kmh": 7.8,
+     "d_dritto_m": 1.61,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "20.8",
+     "frenata_insieme": "forte",
+     "dec_picco": 1.952
+    },
+    {
+     "sessione": "session_20261216_102929",
+     "t_ms": "3367277",
+     "ora": "2026-12-16T10:37:13",
+     "frame": 6927,
+     "v_kmh": 3.9,
+     "d_dritto_m": 1.53,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "13.9",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_102929",
+     "t_ms": "3382922",
+     "ora": "2026-12-16T10:37:28",
+     "frame": 7179,
+     "v_kmh": 5.1,
+     "d_dritto_m": 1.7,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "10.6",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_152540",
+   "file_sensori": "sensors_20261216_152303.csv",
+   "campioni": 1264,
+   "cieco_frac": 0.104,
+   "campioni_moto": 586,
+   "km": 0.244,
+   "episodi": [
+    {
+     "t0": 385.55,
+     "dur": 0.8,
+     "f0": 972,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 392.55,
+     "dur": 3.4,
+     "f0": 1077,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 422.15,
+     "dur": 3.8,
+     "f0": 1521,
+     "v0_kmh": 4.7,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 428.55,
+     "dur": 1.8,
+     "f0": 1617,
+     "v0_kmh": 1.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.5,
+     "daniele_dt": 1.7
+    },
+    {
+     "t0": 437.15,
+     "dur": 0.8,
+     "f0": 1746,
+     "v0_kmh": 2.8,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.28
+    },
+    {
+     "t0": 440.56,
+     "dur": 0.8,
+     "f0": 1797,
+     "v0_kmh": 5.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 441.96,
+     "dur": 3.2,
+     "f0": 1818,
+     "v0_kmh": 6.3,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.41,
+     "daniele_dt": null
+    },
+    {
+     "t0": 447.36,
+     "dur": 6.2,
+     "f0": 1899,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.6,
+     "daniele_dt": 0.3
+    },
+    {
+     "t0": 454.76,
+     "dur": 1.8,
+     "f0": 2010,
+     "v0_kmh": 6.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 457.76,
+     "dur": 6.0,
+     "f0": 2055,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.26,
+     "daniele_dt": 1.54
+    },
+    {
+     "t0": 469.76,
+     "dur": 1.0,
+     "f0": 2235,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 6.01,
+     "daniele_dt": null
+    },
+    {
+     "t0": 472.56,
+     "dur": 0.8,
+     "f0": 2277,
+     "v0_kmh": 6.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 479.36,
+     "dur": 0.8,
+     "f0": 2379,
+     "v0_kmh": 8.3,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 483.96,
+     "dur": 3.6,
+     "f0": 2448,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.62,
+     "daniele_dt": null
+    },
+    {
+     "t0": 491.76,
+     "dur": 1.6,
+     "f0": 2565,
+     "v0_kmh": 6.4,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.31
+    },
+    {
+     "t0": 497.36,
+     "dur": 2.2,
+     "f0": 2649,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 504.36,
+     "dur": 5.2,
+     "f0": 2754,
+     "v0_kmh": 2.9,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.48,
+     "daniele_dt": null
+    },
+    {
+     "t0": 517.96,
+     "dur": 2.2,
+     "f0": 2958,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 3.85,
+     "daniele_dt": null
+    },
+    {
+     "t0": 524.76,
+     "dur": 0.8,
+     "f0": 3060,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.89
+    },
+    {
+     "t0": 528.76,
+     "dur": 2.8,
+     "f0": 3120,
+     "v0_kmh": 0.1,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 533.97,
+     "dur": 0.8,
+     "f0": 3198,
+     "v0_kmh": 7.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 538.37,
+     "dur": 1.8,
+     "f0": 3264,
+     "v0_kmh": 10.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 8.79,
+     "daniele_dt": null
+    },
+    {
+     "t0": 545.17,
+     "dur": 0.8,
+     "f0": 3366,
+     "v0_kmh": 12.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.48,
+     "daniele_dt": null
+    },
+    {
+     "t0": 548.17,
+     "dur": 0.8,
+     "f0": 3411,
+     "v0_kmh": 13.2,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 10.18,
+     "daniele_dt": -0.93
+    },
+    {
+     "t0": 549.97,
+     "dur": 4.4,
+     "f0": 3438,
+     "v0_kmh": 11.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.73
+    },
+    {
+     "t0": 556.37,
+     "dur": 0.8,
+     "f0": 3534,
+     "v0_kmh": 11.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 563.17,
+     "dur": 1.4,
+     "f0": 3636,
+     "v0_kmh": 6.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.51
+    }
+   ],
+   "frenate_daniele": 10,
+   "prese": [
+    1.7,
+    -1.28,
+    0.3,
+    1.54,
+    null,
+    2.49,
+    null,
+    -0.89,
+    2.07,
+    null
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_152540",
+     "t_ms": "497275",
+     "ora": "2026-12-16T15:28:41",
+     "frame": 2640,
+     "v_kmh": 4.3,
+     "d_dritto_m": 2.09,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "23.3",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_154351",
+   "file_sensori": "sensors_20261216_152303.csv",
+   "campioni": 54,
+   "cieco_frac": 0.0,
+   "campioni_moto": 0,
+   "km": 0.0,
+   "episodi": [],
+   "frenate_daniele": 0,
+   "prese": [],
+   "evitamenti": []
+  },
+  {
+   "sessione": "session_20261216_163753",
+   "file_sensori": "sensors_20261216_162710.csv",
+   "campioni": 832,
+   "cieco_frac": 0.065,
+   "campioni_moto": 475,
+   "km": 0.236,
+   "episodi": [
+    {
+     "t0": 1464.14,
+     "dur": 2.4,
+     "f0": 33,
+     "v0_kmh": 0.4,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.75,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1523.14,
+     "dur": 0.8,
+     "f0": 918,
+     "v0_kmh": 3.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.14,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1524.94,
+     "dur": 1.2,
+     "f0": 945,
+     "v0_kmh": 6.9,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 8.26,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1533.14,
+     "dur": 4.4,
+     "f0": 1068,
+     "v0_kmh": 9.5,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.36,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1538.74,
+     "dur": 1.2,
+     "f0": 1152,
+     "v0_kmh": 8.6,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.89
+    },
+    {
+     "t0": 1540.74,
+     "dur": 8.8,
+     "f0": 1182,
+     "v0_kmh": 9.6,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.62,
+     "daniele_dt": -0.11
+    },
+    {
+     "t0": 1553.14,
+     "dur": 1.0,
+     "f0": 1368,
+     "v0_kmh": 8.8,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.15
+    },
+    {
+     "t0": 1560.14,
+     "dur": 2.4,
+     "f0": 1473,
+     "v0_kmh": 10.9,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1566.54,
+     "dur": 1.6,
+     "f0": 1569,
+     "v0_kmh": 11.6,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 6.48,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1574.54,
+     "dur": 1.8,
+     "f0": 1689,
+     "v0_kmh": 10.5,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 14.6,
+     "daniele_dt": -2.23
+    },
+    {
+     "t0": 1577.14,
+     "dur": 4.4,
+     "f0": 1728,
+     "v0_kmh": 10.8,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 9.57,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1598.94,
+     "dur": 1.8,
+     "f0": 2055,
+     "v0_kmh": 9.2,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.89,
+     "daniele_dt": 0.81
+    },
+    {
+     "t0": 1604.34,
+     "dur": 2.0,
+     "f0": 2136,
+     "v0_kmh": 7.3,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.81,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1608.54,
+     "dur": 4.8,
+     "f0": 2199,
+     "v0_kmh": 11.7,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 2.4,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1614.13,
+     "dur": 1.2,
+     "f0": 2283,
+     "v0_kmh": 10.2,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.68,
+     "daniele_dt": -1.93
+    },
+    {
+     "t0": 1619.54,
+     "dur": 0.8,
+     "f0": 2364,
+     "v0_kmh": 2.1,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1624.93,
+     "dur": 0.8,
+     "f0": 2445,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1627.54,
+     "dur": 2.4,
+     "f0": 2484,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.26,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 6,
+   "prese": [
+    1.89,
+    -0.15,
+    null,
+    null,
+    0.81,
+    -1.93
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_163753",
+     "t_ms": "1540303",
+     "ora": "2026-12-16T16:39:16",
+     "frame": 1179,
+     "v_kmh": 9.3,
+     "d_dritto_m": 2.06,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "24.1",
+     "frenata_insieme": "forte",
+     "dec_picco": 1.789
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_164246",
+   "file_sensori": "sensors_20261216_162710.csv",
+   "campioni": 696,
+   "cieco_frac": 0.137,
+   "campioni_moto": 542,
+   "km": 0.262,
+   "episodi": [
+    {
+     "t0": 1754.07,
+     "dur": 2.8,
+     "f0": 42,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 4.93,
+     "daniele_dt": 1.2
+    },
+    {
+     "t0": 1759.47,
+     "dur": 1.2,
+     "f0": 123,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1769.87,
+     "dur": 0.8,
+     "f0": 279,
+     "v0_kmh": 6.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1775.87,
+     "dur": 1.0,
+     "f0": 369,
+     "v0_kmh": 9.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1779.67,
+     "dur": 0.8,
+     "f0": 426,
+     "v0_kmh": 12.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1781.66,
+     "dur": 0.8,
+     "f0": 456,
+     "v0_kmh": 12.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1783.46,
+     "dur": 1.8,
+     "f0": 483,
+     "v0_kmh": 11.3,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1787.87,
+     "dur": 0.8,
+     "f0": 549,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.34
+    },
+    {
+     "t0": 1789.87,
+     "dur": 1.0,
+     "f0": 579,
+     "v0_kmh": 4.7,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 8.83,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1792.46,
+     "dur": 0.8,
+     "f0": 618,
+     "v0_kmh": 0.6,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1797.07,
+     "dur": 0.8,
+     "f0": 687,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.26
+    },
+    {
+     "t0": 1799.46,
+     "dur": 4.4,
+     "f0": 723,
+     "v0_kmh": 1.2,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1808.07,
+     "dur": 2.0,
+     "f0": 852,
+     "v0_kmh": 4.1,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.34
+    },
+    {
+     "t0": 1811.66,
+     "dur": 0.8,
+     "f0": 906,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1824.27,
+     "dur": 0.8,
+     "f0": 1095,
+     "v0_kmh": 12.6,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 11.17,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1828.06,
+     "dur": 0.8,
+     "f0": 1152,
+     "v0_kmh": 12.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1833.86,
+     "dur": 0.8,
+     "f0": 1239,
+     "v0_kmh": 12.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 11.35,
+     "daniele_dt": -1.48
+    },
+    {
+     "t0": 1836.46,
+     "dur": 2.8,
+     "f0": 1278,
+     "v0_kmh": 13.5,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 4.94,
+     "daniele_dt": -0.03
+    },
+    {
+     "t0": 1840.26,
+     "dur": 1.0,
+     "f0": 1335,
+     "v0_kmh": 9.4,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1842.06,
+     "dur": 0.8,
+     "f0": 1362,
+     "v0_kmh": 10.2,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 13.39,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1844.66,
+     "dur": 1.0,
+     "f0": 1401,
+     "v0_kmh": 12.1,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.12
+    },
+    {
+     "t0": 1856.26,
+     "dur": 3.0,
+     "f0": 1575,
+     "v0_kmh": 9.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.52,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1860.06,
+     "dur": 1.0,
+     "f0": 1632,
+     "v0_kmh": 10.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 1889.26,
+     "dur": 0.8,
+     "f0": 2070,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 9,
+   "prese": [
+    1.2,
+    2.06,
+    -1.26,
+    null,
+    -1.48,
+    2.57,
+    2.72,
+    2.66,
+    null
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_164246",
+     "t_ms": "1759529",
+     "ora": "2026-12-16T16:42:55",
+     "frame": 123,
+     "v_kmh": 4.5,
+     "d_dritto_m": 1.95,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "14.1",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_164246",
+     "t_ms": "1847449",
+     "ora": "2026-12-16T16:44:23",
+     "frame": 1422,
+     "v_kmh": 10.8,
+     "d_dritto_m": 6.34,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "7.8",
+     "frenata_insieme": "piccola",
+     "dec_picco": 0.665
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_170033",
+   "file_sensori": "sensors_20261216_162710.csv",
+   "campioni": 9212,
+   "cieco_frac": 0.133,
+   "campioni_moto": 2023,
+   "km": 0.642,
+   "episodi": [
+    {
+     "t0": 2821.99,
+     "dur": 0.8,
+     "f0": 51,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2826.99,
+     "dur": 0.8,
+     "f0": 126,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2829.19,
+     "dur": 0.8,
+     "f0": 159,
+     "v0_kmh": 0.1,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2847.99,
+     "dur": 5.0,
+     "f0": 441,
+     "v0_kmh": 5.8,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 3.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2864.59,
+     "dur": 0.8,
+     "f0": 690,
+     "v0_kmh": 6.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2867.79,
+     "dur": 0.8,
+     "f0": 738,
+     "v0_kmh": 6.8,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2871.19,
+     "dur": 1.6,
+     "f0": 789,
+     "v0_kmh": 7.7,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 1.63,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2873.99,
+     "dur": 1.2,
+     "f0": 831,
+     "v0_kmh": 7.6,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 10.39,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2875.99,
+     "dur": 1.6,
+     "f0": 861,
+     "v0_kmh": 7.5,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 4.32,
+     "daniele_dt": 0.56
+    },
+    {
+     "t0": 2878.59,
+     "dur": 3.6,
+     "f0": 900,
+     "v0_kmh": 1.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.04
+    },
+    {
+     "t0": 2882.99,
+     "dur": 2.0,
+     "f0": 966,
+     "v0_kmh": 5.4,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 9.99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2886.39,
+     "dur": 2.8,
+     "f0": 1017,
+     "v0_kmh": 4.8,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.67,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2894.59,
+     "dur": 4.2,
+     "f0": 1140,
+     "v0_kmh": 5.0,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.26,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2907.79,
+     "dur": 0.8,
+     "f0": 1338,
+     "v0_kmh": 6.3,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2909.59,
+     "dur": 3.6,
+     "f0": 1365,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2913.79,
+     "dur": 0.8,
+     "f0": 1428,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.84
+    },
+    {
+     "t0": 2915.59,
+     "dur": 2.6,
+     "f0": 1455,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.42,
+     "daniele_dt": 0.04
+    },
+    {
+     "t0": 2923.19,
+     "dur": 1.0,
+     "f0": 1569,
+     "v0_kmh": 3.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2934.59,
+     "dur": 3.2,
+     "f0": 1740,
+     "v0_kmh": 6.3,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 1.37,
+     "daniele_dt": 0.5
+    },
+    {
+     "t0": 2940.99,
+     "dur": 3.4,
+     "f0": 1836,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.6,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2945.39,
+     "dur": 1.0,
+     "f0": 1902,
+     "v0_kmh": 4.9,
+     "livelli": [
+      "emergenza",
+      "stretto"
+     ],
+     "dmin": 2.24,
+     "daniele_dt": -1.22
+    },
+    {
+     "t0": 2950.39,
+     "dur": 4.2,
+     "f0": 1977,
+     "v0_kmh": 3.6,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 9.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2956.19,
+     "dur": 0.8,
+     "f0": 2064,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 5.94,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2964.39,
+     "dur": 1.8,
+     "f0": 2187,
+     "v0_kmh": 8.2,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2969.99,
+     "dur": 1.2,
+     "f0": 2271,
+     "v0_kmh": 7.5,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.56
+    },
+    {
+     "t0": 2971.99,
+     "dur": 5.4,
+     "f0": 2301,
+     "v0_kmh": 6.3,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.68,
+     "daniele_dt": -1.44
+    },
+    {
+     "t0": 2978.59,
+     "dur": 1.2,
+     "f0": 2400,
+     "v0_kmh": 4.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.88
+    },
+    {
+     "t0": 2980.99,
+     "dur": 1.4,
+     "f0": 2436,
+     "v0_kmh": 2.6,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2984.19,
+     "dur": 2.6,
+     "f0": 2484,
+     "v0_kmh": 5.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 5.92,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2989.39,
+     "dur": 5.8,
+     "f0": 2562,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.68,
+     "daniele_dt": 1.74
+    },
+    {
+     "t0": 2995.99,
+     "dur": 1.2,
+     "f0": 2661,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 2998.99,
+     "dur": 1.2,
+     "f0": 2706,
+     "v0_kmh": 3.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3000.79,
+     "dur": 0.8,
+     "f0": 2733,
+     "v0_kmh": 4.7,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3003.99,
+     "dur": 0.8,
+     "f0": 2781,
+     "v0_kmh": 5.7,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 10.44,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3008.19,
+     "dur": 6.4,
+     "f0": 2844,
+     "v0_kmh": 5.8,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.39,
+     "daniele_dt": 1.06
+    },
+    {
+     "t0": 3021.99,
+     "dur": 1.8,
+     "f0": 3051,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3025.59,
+     "dur": 1.8,
+     "f0": 3105,
+     "v0_kmh": 4.8,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.76
+    },
+    {
+     "t0": 3028.59,
+     "dur": 2.4,
+     "f0": 3150,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.24
+    },
+    {
+     "t0": 3037.99,
+     "dur": 2.0,
+     "f0": 3291,
+     "v0_kmh": 5.4,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 1.24
+    },
+    {
+     "t0": 3042.99,
+     "dur": 1.2,
+     "f0": 3366,
+     "v0_kmh": 4.5,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.21,
+     "daniele_dt": -0.18
+    },
+    {
+     "t0": 3047.19,
+     "dur": 9.0,
+     "f0": 3429,
+     "v0_kmh": 4.3,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.94,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3062.99,
+     "dur": 1.4,
+     "f0": 3666,
+     "v0_kmh": 7.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.82,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3071.59,
+     "dur": 0.8,
+     "f0": 3795,
+     "v0_kmh": 5.5,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 8.19,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3073.19,
+     "dur": 2.0,
+     "f0": 3819,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 4.25,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3075.99,
+     "dur": 1.4,
+     "f0": 3861,
+     "v0_kmh": 6.2,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3083.59,
+     "dur": 0.8,
+     "f0": 3975,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 9.44,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3087.19,
+     "dur": 4.2,
+     "f0": 4029,
+     "v0_kmh": 7.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.64
+    },
+    {
+     "t0": 3093.59,
+     "dur": 5.6,
+     "f0": 4125,
+     "v0_kmh": 5.0,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.62,
+     "daniele_dt": 0.38
+    },
+    {
+     "t0": 3100.19,
+     "dur": 1.0,
+     "f0": 4224,
+     "v0_kmh": 0.5,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.48
+    },
+    {
+     "t0": 3105.19,
+     "dur": 0.8,
+     "f0": 4299,
+     "v0_kmh": 5.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3114.39,
+     "dur": 1.2,
+     "f0": 4437,
+     "v0_kmh": 7.1,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 4.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3121.99,
+     "dur": 1.4,
+     "f0": 4551,
+     "v0_kmh": 8.5,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 4.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3130.19,
+     "dur": 2.6,
+     "f0": 4674,
+     "v0_kmh": 0.9,
+     "livelli": [
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 3.12,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3137.99,
+     "dur": 1.0,
+     "f0": 4791,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 8.64,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3143.39,
+     "dur": 0.8,
+     "f0": 4872,
+     "v0_kmh": 7.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3148.19,
+     "dur": 2.4,
+     "f0": 4944,
+     "v0_kmh": 1.7,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.6,
+     "daniele_dt": -2.1
+    },
+    {
+     "t0": 3151.59,
+     "dur": 4.6,
+     "f0": 4995,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "emergenza",
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 4.49,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3156.99,
+     "dur": 0.8,
+     "f0": 5076,
+     "v0_kmh": 6.9,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3171.79,
+     "dur": 0.8,
+     "f0": 5298,
+     "v0_kmh": 4.2,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3174.79,
+     "dur": 1.2,
+     "f0": 5343,
+     "v0_kmh": 5.8,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3178.99,
+     "dur": 2.6,
+     "f0": 5406,
+     "v0_kmh": 6.5,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3185.19,
+     "dur": 1.2,
+     "f0": 5499,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3190.59,
+     "dur": 1.6,
+     "f0": 5580,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 0.82
+    },
+    {
+     "t0": 3193.99,
+     "dur": 0.8,
+     "f0": 5631,
+     "v0_kmh": 3.8,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -2.58
+    },
+    {
+     "t0": 3202.39,
+     "dur": 0.8,
+     "f0": 5757,
+     "v0_kmh": 3.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3207.39,
+     "dur": 4.0,
+     "f0": 5832,
+     "v0_kmh": 1.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 4.15,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3214.19,
+     "dur": 0.8,
+     "f0": 5934,
+     "v0_kmh": 3.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3216.59,
+     "dur": 1.0,
+     "f0": 5970,
+     "v0_kmh": 2.6,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3223.79,
+     "dur": 3.2,
+     "f0": 6078,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3236.59,
+     "dur": 1.0,
+     "f0": 6270,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3241.79,
+     "dur": 0.8,
+     "f0": 6348,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.95,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3243.99,
+     "dur": 0.8,
+     "f0": 6381,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3254.79,
+     "dur": 1.0,
+     "f0": 6543,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3265.39,
+     "dur": 0.8,
+     "f0": 6702,
+     "v0_kmh": 0.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3267.19,
+     "dur": 0.8,
+     "f0": 6729,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3287.39,
+     "dur": 1.0,
+     "f0": 7032,
+     "v0_kmh": 4.1,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3306.99,
+     "dur": 3.4,
+     "f0": 7326,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3312.19,
+     "dur": 0.8,
+     "f0": 7404,
+     "v0_kmh": 7.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -0.26
+    },
+    {
+     "t0": 3315.79,
+     "dur": 0.8,
+     "f0": 7458,
+     "v0_kmh": 5.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3320.39,
+     "dur": 0.8,
+     "f0": 7527,
+     "v0_kmh": 7.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3322.59,
+     "dur": 0.8,
+     "f0": 7560,
+     "v0_kmh": 7.8,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 6.28,
+     "daniele_dt": 1.8
+    },
+    {
+     "t0": 3325.39,
+     "dur": 1.6,
+     "f0": 7602,
+     "v0_kmh": 6.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": -1.0
+    },
+    {
+     "t0": 3328.39,
+     "dur": 0.8,
+     "f0": 7647,
+     "v0_kmh": 4.4,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3329.79,
+     "dur": 7.8,
+     "f0": 7668,
+     "v0_kmh": 6.1,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 3.8,
+     "daniele_dt": 1.66
+    },
+    {
+     "t0": 3344.39,
+     "dur": 3.2,
+     "f0": 7887,
+     "v0_kmh": 1.7,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 4.45,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3350.79,
+     "dur": 1.6,
+     "f0": 7983,
+     "v0_kmh": 8.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3358.39,
+     "dur": 3.4,
+     "f0": 8097,
+     "v0_kmh": 4.9,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3363.59,
+     "dur": 0.8,
+     "f0": 8175,
+     "v0_kmh": 8.1,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3372.99,
+     "dur": 1.0,
+     "f0": 8316,
+     "v0_kmh": 6.2,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": 2.0
+    },
+    {
+     "t0": 3388.59,
+     "dur": 3.0,
+     "f0": 8550,
+     "v0_kmh": 2.9,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.37,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3417.59,
+     "dur": 1.4,
+     "f0": 8985,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.25,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3424.59,
+     "dur": 0.8,
+     "f0": 9090,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3426.99,
+     "dur": 0.8,
+     "f0": 9126,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3434.19,
+     "dur": 0.8,
+     "f0": 9234,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3444.39,
+     "dur": 0.8,
+     "f0": 9387,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3448.99,
+     "dur": 0.8,
+     "f0": 9456,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3454.79,
+     "dur": 1.0,
+     "f0": 9543,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3483.79,
+     "dur": 2.0,
+     "f0": 9978,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3487.79,
+     "dur": 4.6,
+     "f0": 10038,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3493.39,
+     "dur": 1.0,
+     "f0": 10122,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3496.19,
+     "dur": 0.8,
+     "f0": 10164,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 1.87,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3497.99,
+     "dur": 1.8,
+     "f0": 10191,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 1.87,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3500.99,
+     "dur": 2.6,
+     "f0": 10236,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 1.36,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3504.99,
+     "dur": 2.4,
+     "f0": 10296,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.23,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3508.39,
+     "dur": 1.4,
+     "f0": 10347,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.85,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3510.99,
+     "dur": 1.4,
+     "f0": 10386,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.24,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3513.59,
+     "dur": 0.8,
+     "f0": 10425,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3515.19,
+     "dur": 0.8,
+     "f0": 10449,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3516.59,
+     "dur": 0.8,
+     "f0": 10470,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.41,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3519.99,
+     "dur": 1.6,
+     "f0": 10521,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3523.39,
+     "dur": 1.0,
+     "f0": 10572,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3527.19,
+     "dur": 0.8,
+     "f0": 10629,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.45,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3529.19,
+     "dur": 2.2,
+     "f0": 10659,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3534.59,
+     "dur": 0.8,
+     "f0": 10740,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3536.19,
+     "dur": 0.8,
+     "f0": 10764,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3541.19,
+     "dur": 1.0,
+     "f0": 10839,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3548.99,
+     "dur": 0.8,
+     "f0": 10956,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3560.99,
+     "dur": 1.0,
+     "f0": 11136,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3567.39,
+     "dur": 1.0,
+     "f0": 11232,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3570.99,
+     "dur": 0.8,
+     "f0": 11286,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3574.39,
+     "dur": 0.8,
+     "f0": 11337,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3596.39,
+     "dur": 0.8,
+     "f0": 11667,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3598.99,
+     "dur": 1.4,
+     "f0": 11706,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3616.39,
+     "dur": 0.8,
+     "f0": 11967,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3621.79,
+     "dur": 1.0,
+     "f0": 12048,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3632.19,
+     "dur": 0.8,
+     "f0": 12204,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3645.79,
+     "dur": 0.8,
+     "f0": 12408,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3647.59,
+     "dur": 0.8,
+     "f0": 12435,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3649.19,
+     "dur": 0.8,
+     "f0": 12459,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3652.19,
+     "dur": 1.0,
+     "f0": 12504,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3654.39,
+     "dur": 0.8,
+     "f0": 12537,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3660.79,
+     "dur": 1.6,
+     "f0": 12633,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3663.39,
+     "dur": 1.0,
+     "f0": 12672,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3668.19,
+     "dur": 1.4,
+     "f0": 12744,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3674.19,
+     "dur": 0.8,
+     "f0": 12834,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3678.19,
+     "dur": 1.8,
+     "f0": 12894,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3682.39,
+     "dur": 2.2,
+     "f0": 12957,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3694.99,
+     "dur": 1.0,
+     "f0": 13146,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.22,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3697.99,
+     "dur": 1.0,
+     "f0": 13191,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3708.59,
+     "dur": 0.8,
+     "f0": 13350,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3718.99,
+     "dur": 0.8,
+     "f0": 13506,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3729.79,
+     "dur": 0.8,
+     "f0": 13668,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3731.39,
+     "dur": 1.0,
+     "f0": 13692,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3735.19,
+     "dur": 0.8,
+     "f0": 13749,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3742.79,
+     "dur": 1.4,
+     "f0": 13863,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3751.99,
+     "dur": 0.8,
+     "f0": 14001,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3755.59,
+     "dur": 3.4,
+     "f0": 14055,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3762.59,
+     "dur": 0.8,
+     "f0": 14160,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3769.39,
+     "dur": 1.0,
+     "f0": 14262,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3773.99,
+     "dur": 0.8,
+     "f0": 14331,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3783.59,
+     "dur": 3.2,
+     "f0": 14475,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3792.99,
+     "dur": 1.0,
+     "f0": 14616,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3795.19,
+     "dur": 0.8,
+     "f0": 14649,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3800.19,
+     "dur": 0.8,
+     "f0": 14724,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3805.79,
+     "dur": 1.0,
+     "f0": 14808,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3808.99,
+     "dur": 0.8,
+     "f0": 14856,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3813.59,
+     "dur": 1.0,
+     "f0": 14925,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.12,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3825.79,
+     "dur": 1.8,
+     "f0": 15108,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3835.79,
+     "dur": 0.8,
+     "f0": 15258,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3844.39,
+     "dur": 1.8,
+     "f0": 15387,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3850.59,
+     "dur": 0.8,
+     "f0": 15480,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3852.79,
+     "dur": 0.8,
+     "f0": 15513,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3877.99,
+     "dur": 1.0,
+     "f0": 15891,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3884.59,
+     "dur": 1.4,
+     "f0": 15990,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3886.99,
+     "dur": 0.8,
+     "f0": 16026,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3893.18,
+     "dur": 0.8,
+     "f0": 16119,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3896.78,
+     "dur": 0.8,
+     "f0": 16173,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3898.99,
+     "dur": 0.8,
+     "f0": 16206,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3903.39,
+     "dur": 0.8,
+     "f0": 16272,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3907.39,
+     "dur": 0.8,
+     "f0": 16332,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3920.39,
+     "dur": 1.4,
+     "f0": 16527,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3922.39,
+     "dur": 0.8,
+     "f0": 16557,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3931.39,
+     "dur": 0.8,
+     "f0": 16692,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3940.59,
+     "dur": 1.0,
+     "f0": 16830,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3945.39,
+     "dur": 0.8,
+     "f0": 16902,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.2,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3947.39,
+     "dur": 0.8,
+     "f0": 16932,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3949.59,
+     "dur": 1.2,
+     "f0": 16965,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3953.78,
+     "dur": 0.8,
+     "f0": 17028,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3966.99,
+     "dur": 0.8,
+     "f0": 17226,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3969.39,
+     "dur": 0.8,
+     "f0": 17262,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3974.99,
+     "dur": 1.0,
+     "f0": 17346,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.04,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3982.39,
+     "dur": 0.8,
+     "f0": 17457,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3989.99,
+     "dur": 0.8,
+     "f0": 17571,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.04,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3992.99,
+     "dur": 0.8,
+     "f0": 17616,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3994.39,
+     "dur": 1.0,
+     "f0": 17637,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 3997.59,
+     "dur": 1.0,
+     "f0": 17685,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4005.39,
+     "dur": 0.8,
+     "f0": 17802,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.02,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4006.99,
+     "dur": 1.0,
+     "f0": 17826,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.05,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4009.39,
+     "dur": 1.0,
+     "f0": 17862,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4017.39,
+     "dur": 1.0,
+     "f0": 17982,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4019.39,
+     "dur": 0.8,
+     "f0": 18012,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4032.98,
+     "dur": 1.0,
+     "f0": 18216,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4034.98,
+     "dur": 1.0,
+     "f0": 18246,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4043.98,
+     "dur": 0.8,
+     "f0": 18381,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4046.38,
+     "dur": 2.2,
+     "f0": 18417,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4049.58,
+     "dur": 0.8,
+     "f0": 18465,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4058.38,
+     "dur": 1.8,
+     "f0": 18597,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4062.78,
+     "dur": 1.0,
+     "f0": 18663,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4065.58,
+     "dur": 0.8,
+     "f0": 18705,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4079.18,
+     "dur": 0.8,
+     "f0": 18909,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4101.78,
+     "dur": 2.0,
+     "f0": 19248,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.25,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4113.38,
+     "dur": 0.8,
+     "f0": 19422,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4116.38,
+     "dur": 1.0,
+     "f0": 19467,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4125.19,
+     "dur": 0.8,
+     "f0": 19599,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4126.98,
+     "dur": 2.2,
+     "f0": 19626,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4130.19,
+     "dur": 1.2,
+     "f0": 19674,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 1.21,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4135.39,
+     "dur": 0.8,
+     "f0": 19752,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4145.79,
+     "dur": 0.8,
+     "f0": 19908,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4154.99,
+     "dur": 1.2,
+     "f0": 20046,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.03,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4161.99,
+     "dur": 0.8,
+     "f0": 20151,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4169.39,
+     "dur": 1.0,
+     "f0": 20262,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4199.99,
+     "dur": 0.8,
+     "f0": 20721,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.27,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4204.99,
+     "dur": 0.8,
+     "f0": 20796,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4206.99,
+     "dur": 1.0,
+     "f0": 20826,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.79,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4210.6,
+     "dur": 1.4,
+     "f0": 20880,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.75,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4221.0,
+     "dur": 0.8,
+     "f0": 21036,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4231.2,
+     "dur": 0.8,
+     "f0": 21189,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4234.8,
+     "dur": 0.8,
+     "f0": 21243,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4241.4,
+     "dur": 1.0,
+     "f0": 21342,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4263.4,
+     "dur": 1.0,
+     "f0": 21672,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4267.4,
+     "dur": 2.0,
+     "f0": 21732,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4270.2,
+     "dur": 1.0,
+     "f0": 21774,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.09,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4273.4,
+     "dur": 1.0,
+     "f0": 21822,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4278.2,
+     "dur": 0.8,
+     "f0": 21894,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4297.61,
+     "dur": 1.0,
+     "f0": 22185,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4299.41,
+     "dur": 0.8,
+     "f0": 22212,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4301.81,
+     "dur": 0.8,
+     "f0": 22248,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4306.61,
+     "dur": 0.8,
+     "f0": 22320,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4312.61,
+     "dur": 0.8,
+     "f0": 22410,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.07,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4314.41,
+     "dur": 0.8,
+     "f0": 22437,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4327.01,
+     "dur": 0.8,
+     "f0": 22626,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4330.01,
+     "dur": 1.4,
+     "f0": 22671,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "frenata"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4341.61,
+     "dur": 1.4,
+     "f0": 22845,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza",
+      "pronto"
+     ],
+     "dmin": 2.08,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4343.81,
+     "dur": 0.8,
+     "f0": 22878,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4346.41,
+     "dur": 0.8,
+     "f0": 22917,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.1,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4353.01,
+     "dur": 0.8,
+     "f0": 23016,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4365.61,
+     "dur": 0.8,
+     "f0": 23205,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4367.41,
+     "dur": 1.4,
+     "f0": 23232,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 1.48,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4377.61,
+     "dur": 0.8,
+     "f0": 23385,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "emergenza"
+     ],
+     "dmin": 2.06,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4395.41,
+     "dur": 0.8,
+     "f0": 23652,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    },
+    {
+     "t0": 4408.22,
+     "dur": 1.0,
+     "f0": 23844,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "frenata",
+      "pronto"
+     ],
+     "dmin": 1.74,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 24,
+   "prese": [
+    null,
+    2.56,
+    2.58,
+    1.84,
+    0.5,
+    -1.22,
+    0.56,
+    -0.88,
+    1.74,
+    1.06,
+    1.76,
+    1.24,
+    -0.18,
+    2.96,
+    0.38,
+    null,
+    2.7,
+    null,
+    0.82,
+    -0.26,
+    1.8,
+    1.66,
+    2.06,
+    2.0
+   ],
+   "evitamenti": [
+    {
+     "sessione": "session_20261216_170033",
+     "t_ms": "2831469",
+     "ora": "2026-12-16T17:00:47",
+     "frame": 174,
+     "v_kmh": 0.5,
+     "d_dritto_m": 1.6,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "8.8",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_170033",
+     "t_ms": "2939349",
+     "ora": "2026-12-16T17:02:35",
+     "frame": 1815,
+     "v_kmh": 3.7,
+     "d_dritto_m": 1.81,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "24.2",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    },
+    {
+     "sessione": "session_20261216_170033",
+     "t_ms": "2944109",
+     "ora": "2026-12-16T17:02:39",
+     "frame": 1863,
+     "v_kmh": 5.6,
+     "d_dritto_m": 1.6,
+     "curvo_libero": false,
+     "sterzo_ampiezza_deg": "22.8",
+     "frenata_insieme": "piccola",
+     "dec_picco": 0.654
+    },
+    {
+     "sessione": "session_20261216_170033",
+     "t_ms": "3000729",
+     "ora": "2026-12-16T17:03:36",
+     "frame": 2736,
+     "v_kmh": 5.0,
+     "d_dritto_m": 1.7,
+     "curvo_libero": true,
+     "sterzo_ampiezza_deg": "7.2",
+     "frenata_insieme": "nessuna",
+     "dec_picco": null
+    }
+   ]
+  },
+  {
+   "sessione": "session_20261216_174444",
+   "file_sensori": "sensors_20261216_172710.csv",
+   "campioni": 40,
+   "cieco_frac": 0.0,
+   "campioni_moto": 0,
+   "km": 0.0,
+   "episodi": [
+    {
+     "t0": 5475.09,
+     "dur": 2.8,
+     "f0": 87,
+     "v0_kmh": 0.0,
+     "livelli": [
+      "pronto",
+      "stretto"
+     ],
+     "dmin": 99,
+     "daniele_dt": null
+    }
+   ],
+   "frenate_daniele": 0,
+   "prese": [],
+   "evitamenti": []
   }
  ]
 }

@@ -1,0 +1,8 @@
+# Lezioni di asmile-monitor
+
+Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima di ogni lavoro.
+
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/sensori_suoni/ESITO.md`): hub v1.2.11 mai fermo sul mock (1006->25 ms, 20 min piatti); scoperto che i suoni di Asmile non sono mai suonati (pin null + niente claim) e corretto; trillo e suono d'emergenza contati sui registri 18:05 e 14:46; encoder 40/418 s spiegati coi dati (GPS a fix perso, buco I2C), niente da fare alla bici
+- 2026-12-19 SBAGLIATO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/sensori_suoni/ESITO.md`): la premessa del punto 7 (buchi da 0,25 s) era falsa: i 14 buchi erano tutti da 1 s; niente provato sul Pi; il falso dei 418 s resta finche' lo stallo I2C dura 1 s (ioctl solo proposto)
+- 2026-12-19 GIUSTO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/unione/ESITO_hub.md`): unione hub+D054+ioctl 20 ms provata sul mock con adattatore condiviso: buco IMU 1013->120 ms hub, 1029->135 ms limiter, 0x40 79->9,4/s, master parcheggia a 46 senza ritardo con stallo prima delle letture; trovata e corretta caduta di main del limiter con LettoreSensori finto; scrittore_sd cresce gia' nella v1.2.10 (2,2 MB/10k righe)
+- 2026-12-19 SBAGLIATO (`/Users/danielerinaldi/asmile_sicurezza_privata/albero_v1_2_11_modifiche/unione/ESITO_hub.md`): primo stub teneva il lock del bus durante il calcolo del finto INA (buchi finti 300-524 ms nella prima durata, rifatte tutte le prove); primo copia dei test fra alberi non uniforme (fallimenti diversi per file di test diversi)

@@ -1,0 +1,7 @@
+{
+ "gate": "deploy_v1_2_11",
+ "artefatto": "/Users/danielerinaldi/asmile_sicurezza_privata/deploy_v1_2_11_001.sh",
+ "visto_critico": "asmile-rollback-guardian",
+ "nota": "Rifatti sul Mac: bash -n OK; --prova exit 0, 0 KO reali (3 match = testo descrittivo). Diff = note 4-5: health_prima salvato prima e rimesso fermo se era fermo; niente falso KO senza .bak. TIENI: tutto. CORREGGI: nulla. NON VERIFICATO su Pi vero: rollback reale health (solo simulato), prova durata 20 min, D030.",
+ "quando": "2026-12-19T19:48:33"
+}

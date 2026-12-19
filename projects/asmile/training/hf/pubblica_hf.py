@@ -52,11 +52,11 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
 # 18/12 (Daniele: "aggiorna su HF il modello nuovo ... descrivi corretto lo stato dell'arte ... tieni traccia dell'evoluzione"):
 # il codice di BORDO della release firmata piu' recente, preso dal pacchetto, SOLO visione/regole/corridoio/sterzo. Fuori di proposito
 # (sicurezza non pubblica): firma, A/B, deploy, arbitro e riserva del freno, limiter, avoid collision, controlli all'accensione, scrittura.
-RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.2.8c/files"); BORDO_HF = "codice/bordo_v1_2_8c"
+RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.2.11/files"); BORDO_HF = "codice/bordo_v1_2_11"   # 19/12: era v1.2.8c
 BORDO = ["pi/autonomous/asmile/*.py", "pi/autonomous/policy/*.py", "pi/autonomous/piccolino/*.py", "pi/autonomous/corridoio.py",
          "pi/autonomous/controllo_sterzo.py", "pi/autonomous/object_depth.py", "pi/autonomous/montaggio.py",
          "pi/steering/sterzo_asmile.py", "pi/steering/sterzo_loop_001.py", "pi/steering/sterzo_fluido_001_1a5.py",
-         "pi/steering/buzzer_sterzo.py", "pi/steering/sterzo_calib.py", "training/virtuale/regole_asmile.py",
+         "pi/steering/buzzer_sterzo.py", "pi/steering/sterzo_calib.py", "pi/steering/sterzo_vel_d041.py", "training/virtuale/regole_asmile.py",
          "training/virtuale/tracce_asmile.py", "training/virtuale/asmile_nuovo.py", "training/traiettoria/*.py",
          "training/segmentation/modello_pi/*.json", "config/asmile_001.json", "config/corridoio_001.json", "config/policy_001.json",
          "config/soglie_attuazione_001.json", "config/epoche_sterzo_001.json", "config/epoche_camera_001.json",
@@ -139,7 +139,7 @@ def main():
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
-    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2_8.md")    # 18/12: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2_11.md")   # 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
     ops.append(CommitOperationAdd("EVOLUZIONE.md", os.path.join(HERE, "EVOLUZIONE.md")))   # storia versione per versione
     if not os.path.exists(sv1):
         sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")

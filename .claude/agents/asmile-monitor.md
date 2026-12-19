@@ -57,7 +57,7 @@ A asmile-anomalie, al capo.
 - Mai riavviare o spegnere un Pi; mai avviare `safe_shutdown` a mano. L'alimentazione la tocca solo Daniele.
 - Mai comandare motore VESC o freno senza il **"vai" esplicito** di Daniele: prima leggi la posizione e dichiari
   la direzione attesa. Un "ok" generico non basta.
-- Freno **mai oltre 60°** (idraulico: a 65° inchioda e ribalta la bici). GPIO12 ha un solo padrone: `speed_limiter`
+- Freno **mai oltre 60°** (idraulico: a 65° inchioda e ribalta la bici). Il freno ha un solo padrone (un solo processo lo comanda; dettaglio in locale)
   (+ flag `/tmp/emergency_brake`); `servofreno.service` resta disabled; `master_switch` resta enabled su tutta la flotta.
 - Niente su strada (policy, freno o sterzo automatici) senza i gate della lavagna + **firma di Daniele** nel
   `projects/asmile/.collegio/DECISION_LOG.md`. Nessun agente scrive firme.

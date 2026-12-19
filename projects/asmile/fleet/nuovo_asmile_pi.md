@@ -53,3 +53,9 @@ Base di partenza: `config/setup_new_raspi.sh`. Questa lista dice cosa manca o co
 ## 8. Nei comandi e negli script
 - `pkill -f <nome>` / `pgrep -f` lanciati via ssh trovano anche la shell che li contiene e la chiudono:
   usare `[n]ome` o il PID.
+
+## IMU su un bus I2C tutto suo (Daniele 19/12 sera, D054: «lo possiamo fare quando facciamo la 002»)
+- Su #001 IMU MPU6050 (0x68) e INA219 (0x40) stanno sullo stesso bus I2C 1; il 19/12 il bus si è bloccato 14 volte (SDA stuck at low,
+  timeout 1 s) e con lui l'IMU. Sulla #002: IMU da sola su un'altra I2C del Pi 5 (overlay in config.txt + 4 fili), INA219 sul bus 1
+  (o senza, se a bordo non serve: oggi solo log). Fili I2C corti e lontani da motore sterzo, VESC e cicalino.
+- Il codice (sensor_hub, limiter) legge il numero del bus dalla config per unità, mai fisso a 1.

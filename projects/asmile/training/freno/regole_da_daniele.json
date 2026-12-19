@@ -1,6 +1,6 @@
 {
  "_cosa": "Regole per Asmile ricavate dalle guide di Daniele (maestro_video: perche' + distanze stereo; sensori: profilo). Prodotto da training/freno/regole_da_daniele.py, aggiornato da maestro_auto.py a ogni giro nuovo. PROPOSTA: pi/ e config/ non toccati.",
- "data": "2026-12-16 13:28",
+ "data": "2026-12-19 19:14",
  "stato": "PROPOSTA da firmare (Daniele)",
  "sessioni_usate": [
   "session_20261030_180026_73a4968b",
@@ -28,14 +28,18 @@
   "session_20261207_165941",
   "session_20261207_171444",
   "session_20261214_142603",
-  "session_20261214_181315"
+  "session_20261214_181315",
+  "session_20261216_102929",
+  "session_20261216_163753",
+  "session_20261216_164246",
+  "session_20261216_170033"
  ],
  "tenute_da_parte": [
   "session_20261203_114254",
   "session_20261203_171330",
   "session_20261203_173452"
  ],
- "frenate_usate": 286,
+ "frenate_usate": 289,
  "scarti": {
   "prova": 6,
   "anomale": 1,
@@ -44,42 +48,42 @@
  },
  "per_causa": {
   "stop": {
-   "n": 45,
+   "n": 46,
    "fino_a_fermo": 20,
    "v0_kmh": {
-    "n": 45,
-    "p10": 6.78,
-    "p50": 11.0,
-    "p90": 16.18
+    "n": 46,
+    "p10": 6.95,
+    "p50": 11.05,
+    "p90": 16.05
    },
    "dec_media": {
-    "n": 45,
+    "n": 46,
     "p10": 0.26,
-    "p50": 0.49,
+    "p50": 0.5,
     "p90": 0.88
    },
    "dec_picco": {
-    "n": 45,
+    "n": 46,
     "p10": 0.65,
-    "p50": 1.16,
-    "p90": 1.6
+    "p50": 1.09,
+    "p90": 1.59
    },
    "picco_frazione": {
-    "n": 45,
+    "n": 46,
     "p10": 0.24,
-    "p50": 0.58,
-    "p90": 0.84
+    "p50": 0.59,
+    "p90": 0.85
    },
    "dec_terzi_p50": [
     0.24,
-    0.68,
-    0.55
+    0.67,
+    0.56
    ],
    "spazio_m": {
-    "n": 45,
-    "p10": 2.87,
-    "p50": 6.55,
-    "p90": 15.11
+    "n": 46,
+    "p10": 2.96,
+    "p50": 6.71,
+    "p90": 15.06
    },
    "d_inizio": {
     "n": 7,
@@ -133,9 +137,9 @@
      "a_necessaria_inizio_n": 2
     },
     "12-16 km/h": {
-     "n": 12,
-     "dec_media_p50": 0.6,
-     "dec_picco_p50": 1.36,
+     "n": 13,
+     "dec_media_p50": 0.59,
+     "dec_picco_p50": 1.34,
      "d_inizio_p50": 12.43,
      "d_inizio_n": 2,
      "ttc_inizio_p50": 3.29,
@@ -274,42 +278,42 @@
    "pochi_casi": false
   },
   "persona_bici": {
-   "n": 15,
-   "fino_a_fermo": 5,
+   "n": 16,
+   "fino_a_fermo": 6,
    "v0_kmh": {
-    "n": 15,
-    "p10": 7.84,
-    "p50": 10.5,
-    "p90": 15.3
+    "n": 16,
+    "p10": 6.9,
+    "p50": 10.45,
+    "p90": 15.1
    },
    "dec_media": {
-    "n": 15,
+    "n": 16,
     "p10": 0.24,
-    "p50": 0.36,
-    "p90": 0.95
+    "p50": 0.39,
+    "p90": 1.05
    },
    "dec_picco": {
-    "n": 15,
-    "p10": 0.65,
+    "n": 16,
+    "p10": 0.66,
     "p50": 1.03,
-    "p90": 1.82
+    "p90": 1.98
    },
    "picco_frazione": {
-    "n": 15,
+    "n": 16,
     "p10": 0.53,
-    "p50": 0.63,
-    "p90": 0.96
+    "p50": 0.64,
+    "p90": 0.95
    },
    "dec_terzi_p50": [
     0.17,
-    0.56,
-    0.36
+    0.61,
+    0.41
    ],
    "spazio_m": {
-    "n": 15,
-    "p10": 3.6,
-    "p50": 6.02,
-    "p90": 12.6
+    "n": 16,
+    "p10": 2.93,
+    "p50": 5.75,
+    "p90": 12.45
    },
    "d_inizio": {
     "n": 9,
@@ -343,9 +347,9 @@
    },
    "per_fascia": {
     "0-8 km/h": {
-     "n": 2,
-     "dec_media_p50": 0.44,
-     "dec_picco_p50": 0.97,
+     "n": 3,
+     "dec_media_p50": 0.64,
+     "dec_picco_p50": 1.24,
      "d_inizio_p50": 1.78,
      "d_inizio_n": 2,
      "ttc_inizio_p50": 1.15,
@@ -384,48 +388,48 @@
    "pochi_casi": false
   },
   "stretto": {
-   "n": 35,
+   "n": 36,
    "fino_a_fermo": 18,
    "v0_kmh": {
-    "n": 35,
-    "p10": 5.72,
-    "p50": 9.4,
-    "p90": 13.44
+    "n": 36,
+    "p10": 5.85,
+    "p50": 9.45,
+    "p90": 13.35
    },
    "dec_media": {
-    "n": 35,
+    "n": 36,
     "p10": 0.31,
-    "p50": 0.46,
-    "p90": 0.89
+    "p50": 0.44,
+    "p90": 0.88
    },
    "dec_picco": {
-    "n": 35,
-    "p10": 0.6,
-    "p50": 0.99,
-    "p90": 1.87
+    "n": 36,
+    "p10": 0.61,
+    "p50": 0.96,
+    "p90": 1.85
    },
    "picco_frazione": {
-    "n": 35,
+    "n": 36,
     "p10": 0.36,
-    "p50": 0.72,
+    "p50": 0.71,
     "p90": 0.95
    },
    "dec_terzi_p50": [
     0.21,
     0.51,
-    0.63
+    0.58
    ],
    "spazio_m": {
-    "n": 35,
-    "p10": 2.43,
-    "p50": 4.92,
-    "p90": 12.15
+    "n": 36,
+    "p10": 2.5,
+    "p50": 4.91,
+    "p90": 12.0
    },
    "varco_min_m": {
-    "n": 35,
-    "p10": -0.01,
-    "p50": 1.88,
-    "p90": 2.75
+    "n": 36,
+    "p10": -0.07,
+    "p50": 1.28,
+    "p90": 2.73
    },
    "per_fascia": {
     "0-8 km/h": {
@@ -434,9 +438,9 @@
      "dec_picco_p50": 0.87
     },
     "8-12 km/h": {
-     "n": 18,
-     "dec_media_p50": 0.53,
-     "dec_picco_p50": 1.24
+     "n": 19,
+     "dec_media_p50": 0.51,
+     "dec_picco_p50": 1.17
     },
     "12-16 km/h": {
      "n": 6,
@@ -603,7 +607,7 @@
    "n": 7,
    "n_fino_a_fermo": 4,
    "n_linea_vista": 7,
-   "A_picco_max_ms2": 1.6,
+   "A_picco_max_ms2": 1.59,
    "d_inizio_fit_m_per_kmh": [
     1.297,
     -2.951
@@ -613,7 +617,7 @@
     -1.909
    ],
    "dec_media_fit_per_kmh": [
-    0.016,
+    0.015,
     0.356
    ],
    "t_latenza_s": 1.2,
@@ -658,8 +662,8 @@
    "A_inizio_ms2": 1.38,
    "D_residua_m": 2.33,
    "D_residua_n": 5,
-   "dec_media_ms2": 0.36,
-   "dec_picco_p90_ms2": 1.82,
+   "dec_media_ms2": 0.39,
+   "dec_picco_p90_ms2": 1.98,
    "formula": "inizia a frenare quando TTC = d / v_chiusura <= TTC_inizio (o a_nec per fermarsi a D_residua >= A_inizio); a_voluta = a_nec, picco <= dec_picco_p90",
    "pochi_casi": true
   },
@@ -670,27 +674,27 @@
       0.0,
       1.1
      ],
-     "n_fotogrammi": 41,
-     "v_p25_ms": 1.62,
+     "n_fotogrammi": 43,
+     "v_p25_ms": 1.91,
      "v_p50_ms": 2.6,
-     "v_p75_ms": 2.73
+     "v_p75_ms": 2.75
     },
     {
      "larghezza_m": [
       1.1,
       1.3
      ],
-     "n_fotogrammi": 13,
-     "v_p25_ms": 2.49,
-     "v_p50_ms": 2.57,
-     "v_p75_ms": 2.93
+     "n_fotogrammi": 14,
+     "v_p25_ms": 2.5,
+     "v_p50_ms": 2.6,
+     "v_p75_ms": 2.89
     },
     {
      "larghezza_m": [
       1.3,
       1.6
      ],
-     "n_fotogrammi": 65,
+     "n_fotogrammi": 67,
      "v_p25_ms": 2.73,
      "v_p50_ms": 3.01,
      "v_p75_ms": 3.48
@@ -700,18 +704,18 @@
       1.6,
       2.0
      ],
-     "n_fotogrammi": 81,
-     "v_p25_ms": 2.64,
-     "v_p50_ms": 2.85,
-     "v_p75_ms": 3.48
+     "n_fotogrammi": 89,
+     "v_p25_ms": 2.59,
+     "v_p50_ms": 2.84,
+     "v_p75_ms": 3.5
     },
     {
      "larghezza_m": [
       2.0,
       3.0
      ],
-     "n_fotogrammi": 299,
-     "v_p25_ms": 2.7,
+     "n_fotogrammi": 305,
+     "v_p25_ms": 2.68,
      "v_p50_ms": 3.26,
      "v_p75_ms": 3.74
     },
@@ -720,10 +724,10 @@
       3.0,
       9.0
      ],
-     "n_fotogrammi": 522,
+     "n_fotogrammi": 542,
      "v_p25_ms": 2.67,
-     "v_p50_ms": 3.07,
-     "v_p75_ms": 3.68
+     "v_p50_ms": 3.06,
+     "v_p75_ms": 3.67
     }
    ],
    "v_max_per_larghezza_proposta": [
@@ -733,7 +737,7 @@
     ],
     [
      1.2,
-     2.57
+     2.6
     ],
     [
      1.45,
@@ -741,7 +745,7 @@
     ],
     [
      1.8,
-     2.85
+     2.84
     ],
     [
      2.5,
@@ -749,7 +753,7 @@
     ],
     [
      6.0,
-     3.07
+     3.06
     ]
    ],
    "formula": "v_max(larghezza) = mediana della velocita' di Daniele con quel varco (traiettoria_001_*.csv, varco = sx + dx col piede a terra)",
@@ -759,57 +763,57 @@
       0.0,
       1.1
      ],
-     "n_fotogrammi": 1586,
-     "v_p50_ms": 2.03
+     "n_fotogrammi": 1833,
+     "v_p50_ms": 1.95
     },
     {
      "larghezza_m": [
       1.1,
       1.3
      ],
-     "n_fotogrammi": 90,
-     "v_p50_ms": 2.79
+     "n_fotogrammi": 110,
+     "v_p50_ms": 2.63
     },
     {
      "larghezza_m": [
       1.3,
       1.6
      ],
-     "n_fotogrammi": 129,
-     "v_p50_ms": 1.3
+     "n_fotogrammi": 170,
+     "v_p50_ms": 1.53
     },
     {
      "larghezza_m": [
       1.6,
       2.0
      ],
-     "n_fotogrammi": 156,
-     "v_p50_ms": 1.6
+     "n_fotogrammi": 246,
+     "v_p50_ms": 1.49
     },
     {
      "larghezza_m": [
       2.0,
       3.0
      ],
-     "n_fotogrammi": 4935,
-     "v_p50_ms": 2.53
+     "n_fotogrammi": 6439,
+     "v_p50_ms": 2.37
     },
     {
      "larghezza_m": [
       3.0,
       9.0
      ],
-     "n_fotogrammi": 570,
-     "v_p50_ms": 2.5
+     "n_fotogrammi": 813,
+     "v_p50_ms": 2.32
     }
    ],
    "frenate": {
-    "n": 35,
-    "p10": -0.01,
-    "p50": 1.88,
-    "p90": 2.75
+    "n": 36,
+    "p10": -0.07,
+    "p50": 1.28,
+    "p90": 2.73
    },
-   "dec_media_ms2": 0.46,
+   "dec_media_ms2": 0.44,
    "nota": "due misure del varco: traiettoria_vera (usata) e oggetti stereo del maestro attorno al percorso vero 0,5-3 m (tabella_stereo_maestro, NON monotona = rumorosa, non usata). Varchi < 1,10 m con Daniele a 2,7 m/s = misura sbagliata (la bici non ci passa): i numeri dei varchi stretti sono NON VERIFICATI a occhio"
   },
   "curva": {
@@ -823,11 +827,11 @@
       16.7,
       33.3
      ],
-     "n_fotogrammi": 3926,
-     "v_p50_ms": 2.69,
-     "v_p90_ms": 3.52,
-     "a_lat_p50": 0.3,
-     "a_lat_p90": 0.53
+     "n_fotogrammi": 4844,
+     "v_p50_ms": 2.65,
+     "v_p90_ms": 3.46,
+     "a_lat_p50": 0.29,
+     "a_lat_p90": 0.51
     },
     {
      "curvatura_1_m": [
@@ -838,11 +842,11 @@
       10.0,
       16.7
      ],
-     "n_fotogrammi": 1927,
-     "v_p50_ms": 2.54,
-     "v_p90_ms": 3.25,
-     "a_lat_p50": 0.48,
-     "a_lat_p90": 0.82
+     "n_fotogrammi": 2397,
+     "v_p50_ms": 2.46,
+     "v_p90_ms": 3.19,
+     "a_lat_p50": 0.45,
+     "a_lat_p90": 0.78
     },
     {
      "curvatura_1_m": [
@@ -853,11 +857,11 @@
       6.7,
       10.0
      ],
-     "n_fotogrammi": 1053,
-     "v_p50_ms": 2.38,
-     "v_p90_ms": 3.11,
-     "a_lat_p50": 0.67,
-     "a_lat_p90": 1.12
+     "n_fotogrammi": 1264,
+     "v_p50_ms": 2.25,
+     "v_p90_ms": 3.05,
+     "a_lat_p50": 0.62,
+     "a_lat_p90": 1.09
     },
     {
      "curvatura_1_m": [
@@ -868,11 +872,11 @@
       4.0,
       6.7
      ],
-     "n_fotogrammi": 941,
-     "v_p50_ms": 2.17,
-     "v_p90_ms": 2.75,
-     "a_lat_p50": 0.89,
-     "a_lat_p90": 1.45
+     "n_fotogrammi": 1112,
+     "v_p50_ms": 2.11,
+     "v_p90_ms": 2.72,
+     "a_lat_p50": 0.85,
+     "a_lat_p90": 1.42
     },
     {
      "curvatura_1_m": [
@@ -883,11 +887,11 @@
       2.5,
       4.0
      ],
-     "n_fotogrammi": 440,
-     "v_p50_ms": 1.94,
-     "v_p90_ms": 2.44,
-     "a_lat_p50": 1.13,
-     "a_lat_p90": 1.77
+     "n_fotogrammi": 486,
+     "v_p50_ms": 1.88,
+     "v_p90_ms": 2.43,
+     "a_lat_p50": 1.07,
+     "a_lat_p90": 1.76
     },
     {
      "curvatura_1_m": [
@@ -905,17 +909,17 @@
      "a_lat_p90": 1.65
     }
    ],
-   "a_lat_p50_ms2": 0.65,
-   "a_lat_p90_ms2": 1.28,
-   "a_lat_p99_ms2": 1.92,
-   "n_fotogrammi": 4407,
+   "a_lat_p50_ms2": 0.61,
+   "a_lat_p90_ms2": 1.22,
+   "a_lat_p99_ms2": 1.86,
+   "n_fotogrammi": 5305,
    "formula": "v_max(k) = sqrt(A_lat / k), A_lat = p90 dell'accelerazione laterale di Daniele in curva (k >= 0,06 1/m, raggio <= 17 m)",
    "v_max_esempi_ms": {
-    "raggio 3 m": 1.96,
-    "raggio 5 m": 2.53,
-    "raggio 8 m": 3.2,
-    "raggio 12 m": 3.92,
-    "raggio 20 m": 5.06
+    "raggio 3 m": 1.91,
+    "raggio 5 m": 2.47,
+    "raggio 8 m": 3.12,
+    "raggio 12 m": 3.83,
+    "raggio 20 m": 4.94
    },
    "frenate": {
     "n": 17,
@@ -956,7 +960,7 @@
    "regola": "nessuna regola deve frenare per queste (rallentamenti senza causa visibile): servono solo per il COME (decel)"
   },
   "profilo": {
-   "n": 286,
+   "n": 289,
    "picco_frazione_p50": 0.7,
    "dec_terzi_p50": [
     0.21,
@@ -964,11 +968,11 @@
     0.62
    ],
    "fino_a_fermo": {
-    "n": 91,
+    "n": 92,
     "dec_terzi_p50": [
      0.27,
      0.84,
-     0.83
+     0.85
     ],
     "picco_frazione_p50": 0.7
    }
@@ -994,7 +998,7 @@
   {
    "parametro": "decel per fermarsi allo stop (a_voluta)",
    "oggi": "max(1.1, nec) <= 1.6",
-   "daniele": "nec, fra 0.68 e 1.6",
+   "daniele": "nec, fra 0.68 e 1.59",
    "fonte": "frenate 'stop'",
    "n": 7,
    "giudizio": ""
@@ -1042,7 +1046,7 @@
   {
    "parametro": "decel tipica persona_bici (profilo frenata decel_ms2)",
    "oggi": 1.1,
-   "daniele": 0.36,
+   "daniele": 0.39,
    "fonte": "frenate 'persona_bici'",
    "n": 9,
    "giudizio": "Daniele piu' basso"
@@ -1061,9 +1065,9 @@
   {
    "parametro": "corridoio.varco_v_max_ms (varco 1,10-1,30)",
    "oggi": 2.2,
-   "daniele": 2.57,
+   "daniele": 2.6,
    "fonte": "fotogrammi in moto",
-   "n": 13,
+   "n": 14,
    "giudizio": "Daniele piu' alto"
   },
   {
@@ -1097,7 +1101,7 @@
     ],
     [
      1.2,
-     2.57
+     2.6
     ],
     [
      1.45,
@@ -1105,7 +1109,7 @@
     ],
     [
      1.8,
-     2.85
+     2.84
     ],
     [
      2.5,
@@ -1113,19 +1117,19 @@
     ],
     [
      6.0,
-     3.07
+     3.06
     ]
    ],
    "fonte": "fotogrammi in moto",
-   "n": 1021,
+   "n": 1060,
    "giudizio": ""
   },
   {
    "parametro": "curva: a_lat massima (oggi nessuna regola)",
    "oggi": null,
-   "daniele": 1.28,
+   "daniele": 1.22,
    "fonte": "fotogrammi in moto con k >= 0,06",
-   "n": 4407,
+   "n": 5305,
    "giudizio": "nuova"
   }
  ],
@@ -1133,7 +1137,7 @@
   "stop": {
    "D_residua_m": 2.45,
    "A_inizio_ms2": 0.68,
-   "A_picco_max_ms2": 1.6,
+   "A_picco_max_ms2": 1.59,
    "t_latenza_s": 1.2,
    "v_min_ms": 1.0,
    "fermo_s": 2.0,
@@ -1159,7 +1163,7 @@
     ],
     [
      1.2,
-     2.57
+     2.6
     ],
     [
      1.45,
@@ -1167,7 +1171,7 @@
     ],
     [
      1.8,
-     2.85
+     2.84
     ],
     [
      2.5,
@@ -1175,12 +1179,12 @@
     ],
     [
      6.0,
-     3.07
+     3.06
     ]
    ]
   },
   "curva": {
-   "a_lat_max_ms2": 1.28
+   "a_lat_max_ms2": 1.22
   }
  },
  "perche_mancava": "Il maestro produceva tutto il necessario ma nessuno lo trasformava in regole: (1) manovre_001.csv dava COME frena (v0, decel, spazio) senza il PERCHE' e senza distanze; (2) maestro_video.py dava il perche' di ogni frenata e le distanze stereo a 5 Hz, ma i suoi jsonl li leggevano solo i rigiochi e i video (per contare frenate prese/in piu'), mai per ricavare soglie; (3) maestro_video non era nemmeno nella catena automatica (maestro_auto.py): girava solo a mano; (4) i numeri della policy (profili_frenata, dec_dolce, varco_v_max, stop_davanti) sono stati presi una volta a mano da sottoinsiemi diversi (giro 30/11, manovre senza causa, traiettoria p25) e mai riaggiornati; (5) la regola dello stop non esisteva (solo 'ombra') e la proposta del 05/12 aveva numeri inventati. Ora regole_da_daniele.py fa il passaggio maestro -> regole a ogni giro nuovo (maestro_auto, dopo maestro_video), scrive solo file sul Mac, e il rigioco misura la differenza sui giri tenuti da parte.",
@@ -7339,9 +7343,72 @@
    ],
    "spazio_m": 3.75,
    "fermo": false
+  },
+  {
+   "sessione": "session_20261216_102929",
+   "t_video_s": 146.05,
+   "causa": "stretto",
+   "causa_da": "maestro_oggetti_stereo",
+   "classe": "umano",
+   "v0_kmh": 11.8,
+   "v1_kmh": 9.6,
+   "durata_s": 1.56,
+   "dec_media": 0.387,
+   "dec_picco": 0.722,
+   "picco_frazione": 0.62,
+   "terzi": [
+    0.128,
+    0.638,
+    0.394
+   ],
+   "spazio_m": 4.53,
+   "fermo": false,
+   "varco_min_m": -1.32
+  },
+  {
+   "sessione": "session_20261216_102929",
+   "t_video_s": 154.62,
+   "causa": "stop",
+   "causa_da": "vlm",
+   "classe": "umano",
+   "v0_kmh": 13.6,
+   "v1_kmh": 5.5,
+   "durata_s": 4.16,
+   "dec_media": 0.539,
+   "dec_picco": 1.023,
+   "picco_frazione": 0.85,
+   "terzi": [
+    0.365,
+    0.605,
+    0.646
+   ],
+   "spazio_m": 11.28,
+   "fermo": false
+  },
+  {
+   "sessione": "session_20261216_102929",
+   "t_video_s": 222.03,
+   "causa": "persona_bici",
+   "causa_da": "vlm",
+   "classe": "stop_umano",
+   "v0_kmh": 6.8,
+   "v1_kmh": 0.0,
+   "durata_s": 1.68,
+   "dec_media": 1.117,
+   "dec_picco": 2.439,
+   "picco_frazione": 0.75,
+   "terzi": [
+    0.003,
+    1.85,
+    1.497
+   ],
+   "spazio_m": 1.58,
+   "fermo": true,
+   "spazio_a_fermo_m": 1.58,
+   "a_fermo_inizio": 1.115
   }
  ],
- "minuti_mac": 0.1,
+ "minuti_mac": 0.12,
  "rigioco": {
   "file": "training/virtuale/risultati_regole_daniele.json",
   "data": "2026-12-05 14:47",
