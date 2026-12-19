@@ -241,11 +241,11 @@
    "rapporto_encoder_fonte": "Daniele 17/12: AMT22 spostato direttamente sotto il piantone (1:1 col manubrio). AS5048A sull'albero del motore pilota il motore nel VESC (D041).",
    "centro": 9223,
    "centro_nota": "Daniele 18/12 11:5x dopo il rimontaggio della bici: manubrio dritto 9223; meta' dei finecorsa 9225,5; centro 9223.",
-   "sale_verso": "DX",
-   "dx_max": 11534,
-   "dx_max_nota": "Daniele 18/12: tutto a DX 11534 (+2311 passi = +50,8 gradi), lettura che sale andando a destra come il 17/12.",
-   "sx_max": 6917,
-   "sx_max_nota": "Daniele 18/12: tutto a SX 6917 (-2306 passi = -50,7 gradi). Corsa 101,4 gradi (17/12: 99,6).",
+   "sale_verso": "SX",
+   "dx_max": 6917,
+   "dx_max_nota": "19/12 CORRETTO (D049): tutto a DX = 6917 (-2306 passi = -50,7 gradi di encoder). Il 18/12 era stato scritto DX 11534, ma era il finecorsa SINISTRO: il giro del 19/12 14:46 in marcia lo dimostra (AMT22 vs gz grezzo +0,86, vs flusso ottico della camera +0,85, flusso vs gz +0,91, immagine non specchiata; il 16/12 con l'encoder sulla 1:5 era -0,48). AMT22 e motore d'accordo (corr 0,987): cambia solo l'etichetta destra/sinistra, non il motore.",
+   "sx_max": 11534,
+   "sx_max_nota": "19/12 CORRETTO (D049): tutto a SX = 11534 (+2311 passi). Vedi dx_max_nota.",
    "ripetibilita_centro_deg": 0.5,
    "margine_salto_min_gradi_encoder": 20.0,
    "margine_salto_nota": "calib_bordo rifiuta se un finecorsa e' a meno di 20 gradi di ENCODER (910 passi) dal salto 16383->0 o se il centro non sta fra i finecorsa (corsa che attraversa il salto).",
@@ -283,7 +283,8 @@
     "vesc_backup": "mcconf_001_20261218_vesc_velocita_ok.bin (sha256 e7adfdb7...)",
     "banco": "18/12: +-30, +-8, centro 7/7 arrivate entro 0,3 gradi, nessun disaccordo motore/AMT22, ondulazione di corrente 0,5-1,1 A (era 1,8-2,2 con kp 8 e 8-60 A di picco con gli hall). Scartati: posizione dall'AMT22 (insegue gli scatti di lettura), kp 8 (oscilla a 18-22 Hz), s_pid_kp 0,03 (22-25 Hz e disaccordo di 4 gradi).",
     "segno_corrente_su": 1
-   }
+   },
+   "verso_nota": "19/12 (D049, Daniele: «fai con quelli»): sale_verso DX -> SX dopo il giro v1.2.9. Rapporto: agents/rapporti/giro_001_20261219_v1_2_9.md §4. A banco il 18/12 il lato DX era stato dedotto dall'epoca, mai visto in marcia."
   }
  ]
 }
