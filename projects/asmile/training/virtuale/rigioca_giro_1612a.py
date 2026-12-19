@@ -37,6 +37,33 @@ if os.environ.get("GIRO") == "1412c":            # 16/12: stesso rigioco sul gir
     QUANDO = "2026-12-14T18:13:00"
     NPZ = os.path.join(RUN, f"bordo_g1412c_{SESS[-6:]}_{MOTO}.npz")
     PREF = "1412c_"
+PKG_BORDO = os.path.join(RIL, "asmile-v1.2.7_corretta_non_firmata_20261216", "files")
+if os.environ.get("GIRO") == "1525":             # 16/12 sera: giro 15:25 con la v1.2.8 (visione di bordo del pacchetto v1.2.8)
+    SESS = "session_20261216_152540"
+    REG = os.path.join(LOGS, "giro_20261216_1525_registri", "asmile_20261216_152544.jsonl")
+    SENS = os.path.join(LOGS, "giro_20261216_1525_registri", "sensors_20261216_152303.csv")
+    QUANDO = "2026-12-16T15:25:00"
+    NPZ = os.path.join(RUN, f"bordo_g1612b_{SESS[-6:]}_{MOTO}.npz")
+    PREF = "1525_"
+    PKG_BORDO = os.path.join(ASM, "pi", "autonomous", "proposte", "asmile_v1_2_8")
+for _g, _s, _r in (("1637", "163753", "163757"), ("1642", "164246", "164246")):     # 16/12 sera: giri v1.2.8b (rapporto v1.2.8c)
+    if os.environ.get("GIRO") == _g:
+        SESS = f"session_20261216_{_s}"
+        REG = os.path.join(LOGS, f"giro_20261216_{_g}_registri", f"asmile_20261216_{_r}.jsonl")
+        SENS = os.path.join(LOGS, f"giro_20261216_{_g}_registri", "sensors_20261216_162710.csv")
+        QUANDO = "2026-12-16T16:37:00"
+        NPZ = os.path.join(RUN, f"bordo_g1612c_{SESS[-6:]}_{MOTO}.npz")
+        PREF = f"{_g}_"
+        PKG_BORDO = os.path.join(ASM, "pi", "autonomous", "proposte", "asmile_v1_2_8")
+if os.environ.get("GIRO") == "1912":            # 19/12 14:46 (v1.2.9 su #001, orologio finto 30/10): rigioco per la v1.2.10 (D049-D050)
+    SESS = "giro_20261219_1446_video"            # copia del maestro di session_20261030_180037 (video destro fino a 188 MB su 278)
+    _R = os.path.join(LOGS, "giro_20261219_1446_registri", "raw")
+    REG = os.path.join(_R, "asmile", "asmile_20261030_180042.jsonl")
+    SENS = os.path.join(_R, "sensors", "sensors_20261030_180026_dccc93f6.csv")
+    QUANDO = "2026-12-19T14:46:00"
+    NPZ = os.path.join(RUN, f"bordo_g1912_144600_{MOTO}.npz")
+    PREF = "1912_"
+    PKG_BORDO = os.path.expanduser("~/asmile_rilasci/_albero_v1_2_10")
 FRENI = ("frena_dolce", "stop_linea", "emergenza")
 SCR = os.environ.get("SCRATCH", "/tmp")
 
@@ -57,7 +84,7 @@ def passi_bordo():
 
 
 def passo_bordo():
-    pkg = os.path.join(RIL, "asmile-v1.2.7_corretta_non_firmata_20261216", "files")
+    pkg = PKG_BORDO
     sys.path[:0] = [os.path.join(pkg, "pi", "autonomous"), os.path.join(pkg, "logger", "depth")]
     from stereo_common import Calib
     from asmile import camere, ingresso, depth, segmentazione
@@ -68,7 +95,7 @@ def passo_bordo():
     dep = depth.Depth(os.path.join(pkg, "modelli", P["depth"]["modello"]), fB, 4)
     seg = segmentazione.Segmentazione(os.path.join(pkg, "modelli", P["segmentazione"]["modello"]), 4)
     passi = passi_bordo()
-    d = os.path.join(SCR, f"replay_g1612a_{MOTO}"); os.makedirs(d, exist_ok=True)
+    d = os.path.join(SCR, f"replay_g1612a_{PREF}{MOTO}"); os.makedirs(d, exist_ok=True)
     sd = os.path.join(LOGS, SESS)
     for lato in ("left", "right"):                 # camere.Replay vuole <d>_<lato>.h264 e <d>/frames_<lato>.csv
         for src, dst in ((f"{sd}/video_{lato}.h264", f"{d}_{lato}.h264"), (f"{sd}/frames_{lato}.csv", f"{d}/frames_{lato}.csv")):

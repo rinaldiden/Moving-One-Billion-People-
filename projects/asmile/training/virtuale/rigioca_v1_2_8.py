@@ -28,6 +28,16 @@ GIRI = {
                    sens=os.path.join(LOGS, "giro_20261214_1813_registri", "sensors_20261214_175012.csv"), quando="2026-12-14T18:13:00"),
     "g1612a": dict(npz="bordo_g1612a_102929_video.npz", reg=[os.path.join(LOGS, "giro_20261216_1029_registri", "asmile_20261216_102929.jsonl")],
                    sens=os.path.join(LOGS, "giro_20261216_1029_registri", "sensors_20261216_102613.csv"), quando="2026-12-16T10:29:00"),
+    # 16/12 sera: giro 15:25 con la v1.2.8 (npz da GIRO=1525 rigioca_giro_1612a.py bordo)
+    "g1612b": dict(npz="bordo_g1612b_152540_video.npz", reg=[os.path.join(LOGS, "giro_20261216_1525_registri", "asmile_20261216_152544.jsonl")],
+                   sens=os.path.join(LOGS, "giro_20261216_1525_registri", "sensors_20261216_152303.csv"), quando="2026-12-16T15:25:00"),
+    # 16/12 sera: giri 16:37 e 16:42 con la v1.2.8b (npz da GIRO=1637/1642 rigioca_giro_1612a.py bordo)
+    "g1637": dict(npz="bordo_g1612c_163753_video.npz", reg=[os.path.join(LOGS, "giro_20261216_1637_registri", "asmile_20261216_163757.jsonl")],
+                  sens=os.path.join(LOGS, "giro_20261216_1637_registri", "sensors_20261216_162710.csv"), quando="2026-12-16T16:37:00"),
+    "g1642": dict(npz="bordo_g1612c_164246_video.npz", reg=[os.path.join(LOGS, "giro_20261216_1642_registri", "asmile_20261216_164246.jsonl")],
+                  sens=os.path.join(LOGS, "giro_20261216_1642_registri", "sensors_20261216_162710.csv"), quando="2026-12-16T16:42:00"),
+    "g1912": dict(npz="bordo_g1912_144600_video.npz", reg=[os.path.join(LOGS, "giro_20261219_1446_registri", "raw", "asmile", "asmile_20261030_180042.jsonl")],
+                  sens=os.path.join(LOGS, "giro_20261219_1446_registri", "raw", "sensors", "sensors_20261030_180026_dccc93f6.csv"), quando="2026-12-19T14:46:00"),
 }
 FRENI = ("frena_dolce", "stop_linea", "emergenza")
 FERMO_S, PRIMA_S = 3.0, 3.0

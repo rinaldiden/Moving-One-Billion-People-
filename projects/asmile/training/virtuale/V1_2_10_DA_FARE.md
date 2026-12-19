@@ -63,3 +63,23 @@
     ogni corsa, nessun `encoder_saltato` falso.
 11. Schermata di firma: «cosa migliora» (D046) con i numeri del rigioco: corse attive su 684 richieste, emergenze per
     minuto prima/dopo.
+
+## STATO 19/12 sera (capo e4): PRONTA PER LA FIRMA
+Pacchetto della v1.2.10 pronto in locale (244 file, controllo del manifest ok, non firmato): la 1.2.9 + le correzioni del deploy preparate
+dall'altra sessione + D047-D050. Dettagli del pacchetto e del deploy nei file locali (non sul repo). Prove: `training/virtuale/prove_v1_2_10/`.
+
+| punto | stato | prova |
+|---|---|---|
+| A.1 verso AMT22 SX (D049) | FATTO | rigioco controllo 19/12: guadagno -0,91 -> +0,91, encoder_saltato 7 -> 0; 3 richieste "dx" -> target sotto la posizione (destra fisica) |
+| A.2 sterzo spento non muto | FATTO | suono "sterzo spento" ripetuto ogni 15 s (test nuovo) |
+| A.3 soglia motore<->AMT22 4 gradi | NON FATTO | serve la misura alla bici (gioco/elasticita') |
+| B tetto 20 gradi (D047) | FATTO | test_sterzo_tetto_d047 5/5; a_lat 1 m/s2 invariato (domanda 5 aperta) |
+| C bip udibile | FATTO | duty 3 -> 10 da config (file dei suoni identici alla 1.2.9); da ascoltare al primo ON |
+| D050 SN tolta | FATTO | test_regole 54/54 (nuovo test D050, ASMILE_REGOLE=v129 rifa' la 1.2.9) |
+| D048 oggetti bassi + paletti fuori sagoma | FATTO (di sbieco NON distinto) | test_decisione_d048 9/9 |
+| rigioco regole 19/12, 16/12 16:37/16:42 | FATTO | frenate 26 -> 14 (19,7 -> 10,9 s) sul 19/12 (5 min su 7: video destro incompleto); 16/12 identici; STOP tenuti |
+| rigioco avoid (oggetti registrati) | FATTO | emergenze 19/12 45 -> 31, 16:37 13 -> 11, 16:42 17 -> 15; 0 frenate nuove |
+| deploy: zeri della 1.2.9 per il ritorno, flag dello sterzo spento del 19/12, lettura del VESC | FATTO | con l'ok di Daniele («procedi»), dettagli nei file locali |
+| mock | VERDE 60/60 (17:20, anche col flag del 19/12 presente) | firma di prova del mock, NON quella di Daniele |
+| asmile-sicurezza sul pacchetto | DA FARE dal capo | controllo a mano: nessun riavvio, nessun comando nuovo a motore/freno, soglie freno invariate |
+| prova del mock contro la strada | DA FARE dopo il primo giro con la .10 | rigiocare QUEL giro nel mock con la .10 e confrontarlo decisione per decisione con #001 (LEGGIMI del mock) |

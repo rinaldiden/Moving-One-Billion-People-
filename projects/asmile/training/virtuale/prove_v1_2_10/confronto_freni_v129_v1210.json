@@ -1,0 +1,322 @@
+{
+ "g1912": {
+  "frenate": [
+   26,
+   14
+  ],
+  "secondi": [
+   19.7,
+   10.9
+  ],
+  "emergenze": [
+   0,
+   2
+  ],
+  "rallenta": [
+   7,
+   8
+  ],
+  "tolte": [
+   {
+    "t0": 65.643,
+    "t1": 66.376,
+    "regole": [
+     "SG"
+    ],
+    "mot": "bici 1.5 m davanti a 1.5 m, chiudo a 0.8 m/s: tengo 3.3 m (decel 1.60) + sterzo sx 0.50 m (B3) | sterzo tolto: passo d'u",
+    "n": 4,
+    "v": 0.83,
+    "emerg": false
+   },
+   {
+    "t0": 117.914,
+    "t1": 118.114,
+    "regole": [
+     "B3"
+    ],
+    "mot": "muri 1.9 m davanti in curva, niente passaggio: frena fino a fermi + sterzo sx 0.50 m (B3) | sterzo tolto: passo d'uomo",
+    "n": 2,
+    "v": 0.72,
+    "emerg": false
+   },
+   {
+    "t0": 118.647,
+    "t1": 119.914,
+    "regole": [
+     "B3",
+     "O1"
+    ],
+    "mot": "muri 1.9 m davanti in curva, niente passaggio: frena fino a fermi + sterzo sx 0.50 m (B3) | sterzo tolto: passo d'uomo",
+    "n": 6,
+    "v": 0.95,
+    "emerg": false
+   },
+   {
+    "t0": 132.648,
+    "t1": 132.848,
+    "regole": [
+     "B3",
+     "V1"
+    ],
+    "mot": "muri 2.4 m davanti in curva, niente passaggio: frena fino a fermi",
+    "n": 2,
+    "v": 2.41,
+    "emerg": false
+   },
+   {
+    "t0": 145.115,
+    "t1": 145.382,
+    "regole": [
+     "V1"
+    ],
+    "mot": "varco 0.88 m < 1,10 a 2.9 m",
+    "n": 2,
+    "v": 1.28,
+    "emerg": false
+   },
+   {
+    "t0": 151.382,
+    "t1": 152.115,
+    "regole": [
+     "O1"
+    ],
+    "mot": "muri 5.3 m al centro: decel 1.50 + sterzo dx 0.17 m (S8)",
+    "n": 4,
+    "v": 2.23,
+    "emerg": false
+   },
+   {
+    "t0": 156.915,
+    "t1": 158.649,
+    "regole": [
+     "B3"
+    ],
+    "mot": "muri 1.9 m davanti in curva, niente passaggio: frena fino a fermi",
+    "n": 9,
+    "v": 0.67,
+    "emerg": false
+   },
+   {
+    "t0": 166.049,
+    "t1": 166.582,
+    "regole": [
+     "O1"
+    ],
+    "mot": "muri 9.1 m al centro: decel 1.14",
+    "n": 3,
+    "v": 3.13,
+    "emerg": false
+   },
+   {
+    "t0": 185.383,
+    "t1": 185.649,
+    "regole": [
+     "O2"
+    ],
+    "mot": "muri 4.9 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena + sterzo sx 0.50 m (B3) | sterzo tolto: muro sx a 0",
+    "n": 2,
+    "v": 2.51,
+    "emerg": false
+   },
+   {
+    "t0": 226.184,
+    "t1": 226.451,
+    "regole": [
+     "V1"
+    ],
+    "mot": "varco 0.49 m < 1,10 a 5.2 m + sterzo dx 0.18 m (S8) | sterzo dx tolto: sx 0.3 s fa (isteresi)",
+    "n": 2,
+    "v": 2.23,
+    "emerg": false
+   },
+   {
+    "t0": 258.318,
+    "t1": 258.318,
+    "regole": [
+     "B3"
+    ],
+    "mot": "veicolo 2.3 m davanti in curva, niente passaggio: frena fino a fermi + sterzo dx 0.16 m (S8) | sterzo dx tolto: sx 0.9 s",
+    "n": 1,
+    "v": 1.29,
+    "emerg": false
+   },
+   {
+    "t0": 280.052,
+    "t1": 280.252,
+    "regole": [
+     "O1"
+    ],
+    "mot": "fioriera 7.6 m al centro: decel 1.04",
+    "n": 2,
+    "v": 2.67,
+    "emerg": false
+   },
+   {
+    "t0": 282.252,
+    "t1": 282.519,
+    "regole": [
+     "O2"
+    ],
+    "mot": "fioriera 5.8 m al centro, passaggio a dx: frena e sterza (paletto) | sterzo dx tolto: sx 0.8 s fa (isteresi)",
+    "n": 2,
+    "v": 2.37,
+    "emerg": false
+   },
+   {
+    "t0": 287.386,
+    "t1": 288.452,
+    "regole": [
+     "B3"
+    ],
+    "mot": "muri 3.4 m RESTA nel corridoio curvo e si avvicina (1.27 m/s su 0.7 s, 4 fotogrammi, k -0.21) dentro lo spazio di frenat",
+    "n": 6,
+    "v": 1.96,
+    "emerg": false
+   },
+   {
+    "t0": 310.92,
+    "t1": 311.32,
+    "regole": [
+     "B3",
+     "O1"
+    ],
+    "mot": "veicolo 2.9 m davanti in curva, niente passaggio: frena fino a fermi | tenuta breve dx (CC, 1.3 s): margine sx non misur",
+    "n": 2,
+    "v": 1.47,
+    "emerg": false
+   },
+   {
+    "t0": 316.253,
+    "t1": 316.253,
+    "regole": [
+     "SG"
+    ],
+    "mot": "persona 10.0 m davanti a 10.0 m, chiudo a 2.4 m/s: tengo 4.9 m (decel 1.23)",
+    "n": 1,
+    "v": 2.37,
+    "emerg": false
+   },
+   {
+    "t0": 316.72,
+    "t1": 316.72,
+    "regole": [
+     "SG"
+    ],
+    "mot": "persona 9.0 m davanti a 9.0 m, chiudo a 2.4 m/s: tengo 4.9 m (decel 1.60)",
+    "n": 1,
+    "v": 2.43,
+    "emerg": false
+   }
+  ],
+  "nuove": [
+   {
+    "t0": 64.909,
+    "t1": 65.309,
+    "regole": [
+     "E4P"
+    ],
+    "mot": "bici 2.2 m converge: entra da sx a 0.5 m/s fra 0.1 s, arriviamo fra 3.3 s (arresto normale 1.9 m) | c'e' tempo: frenata ",
+    "n": 3,
+    "v": 0.68,
+    "emerg": false
+   },
+   {
+    "t0": 69.843,
+    "t1": 70.043,
+    "regole": [
+     "O1",
+     "V1"
+    ],
+    "mot": "muri 2.0 m al centro: decel 1.15",
+    "n": 2,
+    "v": 0.67,
+    "emerg": false
+   },
+   {
+    "t0": 305.186,
+    "t1": 305.453,
+    "regole": [
+     "SG"
+    ],
+    "mot": "persona 7.0 m davanti a 7.0 m, chiudo a 2.2 m/s: tengo 4.7 m (decel 1.60)",
+    "n": 2,
+    "v": 2.21,
+    "emerg": false
+   },
+   {
+    "t0": 306.119,
+    "t1": 306.119,
+    "regole": [
+     "B3"
+    ],
+    "mot": "ostacolo (non auto: forma) 3.4 m RESTA nel corridoio curvo e si avvicina (1.80 m/s su 0.7 s, 4 fotogrammi, k -0.17) dent",
+    "n": 1,
+    "v": 1.97,
+    "emerg": false
+   },
+   {
+    "t0": 306.586,
+    "t1": 307.119,
+    "regole": [
+     "B3",
+     "E4P"
+    ],
+    "mot": "veicolo 3.0 m RESTA nel corridoio curvo e si avvicina (1.38 m/s su 1.1 s, 5 fotogrammi, k -0.22) dentro lo spazio di fre",
+    "n": 3,
+    "v": 1.77,
+    "emerg": false
+   },
+   {
+    "t0": 329.453,
+    "t1": 329.92,
+    "regole": [
+     "O1"
+    ],
+    "mot": "muri 10.0 m al centro: decel 1.23",
+    "n": 3,
+    "v": 3.46,
+    "emerg": false
+   }
+  ]
+ },
+ "g1637": {
+  "frenate": [
+   8,
+   8
+  ],
+  "secondi": [
+   5.4,
+   5.4
+  ],
+  "emergenze": [
+   0,
+   0
+  ],
+  "rallenta": [
+   11,
+   11
+  ],
+  "tolte": [],
+  "nuove": []
+ },
+ "g1642": {
+  "frenate": [
+   11,
+   11
+  ],
+  "secondi": [
+   7.8,
+   7.8
+  ],
+  "emergenze": [
+   1,
+   1
+  ],
+  "rallenta": [
+   6,
+   6
+  ],
+  "tolte": [],
+  "nuove": []
+ }
+}

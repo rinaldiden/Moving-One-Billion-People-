@@ -1,0 +1,63 @@
+{
+ "reg": "asmile_20261216_163757.jsonl",
+ "righe": 1046,
+ "v129": {
+  "episodi": 14,
+  "emergenze": 13,
+  "frenate_solo": 1
+ },
+ "v1210": {
+  "episodi": 15,
+  "emergenze": 11,
+  "frenate_solo": 4
+ },
+ "tolte": [],
+ "emergenza_diventa_frenata": [
+  {
+   "ora": "16:39:12",
+   "t": 1536.5,
+   "dur": 2.3,
+   "kmh": 9.7,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 2.71,
+    "h": 0.2,
+    "xr0": -0.09,
+    "xr1": 0.25,
+    "basso": false
+   }
+  },
+  {
+   "ora": "16:39:38",
+   "t": 1562.5,
+   "dur": 1.3,
+   "kmh": 11.6,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 9.19,
+    "h": 1.99,
+    "xr0": -1.4,
+    "xr1": -0.7,
+    "basso": false
+   }
+  },
+  {
+   "ora": "16:39:46",
+   "t": 1570.0,
+   "dur": 2.0,
+   "kmh": 12.0,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 5.24,
+    "h": 0.12,
+    "xr0": -0.06,
+    "xr1": 0.15,
+    "basso": false
+   }
+  }
+ ],
+ "nuove": []
+}

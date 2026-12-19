@@ -1,0 +1,1054 @@
+{
+ "albero": "/Users/danielerinaldi/asmile_rilasci/_albero_v1_2_9",
+ "csv": "sensors_20261030_180026_dccc93f6.csv",
+ "calib": "steering_limits_asmile-001.json",
+ "verso": "DX (destra)",
+ "campioni": 114422,
+ "guadagno_mediana": -0.913,
+ "guadagno_min": -0.925,
+ "guadagno_max": -0.743,
+ "guadagni_negativi": 2014,
+ "guadagni": 2014,
+ "eventi": {
+  "confronto_ripartito": 93,
+  "salto": 6,
+  "encoder_saltato": 7,
+  "encoder_zero_scartato": 2,
+  "non_segue": 1,
+  "zero_fuori": 1
+ },
+ "stato_finale": "SALTATO",
+ "dettaglio": [
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 122063,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 127323,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 134063,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 134203,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 134523,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 134643,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 134743,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 135203,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 139684,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 141803,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 145743,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 147883,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 148003,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 152463,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 152503,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 160943,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 171923,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 172283,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 172403,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 180723,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 182143,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 185803,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 185943,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 186003,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 186103,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 199803,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 205923,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 206063,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 206123,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 206803,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 215864,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 216043,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 222523,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 223524,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 224083,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "salto",
+   "t_ms": 227883,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "scarto_prima_deg": -0.56,
+   "scarto_dopo_deg": -17.24,
+   "salto_deg": -16.68,
+   "iqr_deg": 1.67,
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "encoder_saltato",
+   "t_ms": 227883,
+   "chi": "controllo_sterzo",
+   "motivo": "salto",
+   "n": 1,
+   "peso_encoder": 0.0,
+   "sterzo_asmile": "ombra",
+   "corridoio": "giroscopio",
+   "zero_corretto_in_corsa": true
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 228523,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 229183,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 229303,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 229403,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 229444,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 229543,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 229684,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 229723,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 229863,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 230523,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 230743,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "salto",
+   "t_ms": 235423,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "scarto_prima_deg": -17.24,
+   "scarto_dopo_deg": 0.33,
+   "salto_deg": 17.57,
+   "iqr_deg": 1.34,
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "encoder_saltato",
+   "t_ms": 235423,
+   "chi": "controllo_sterzo",
+   "motivo": "salto",
+   "n": 2,
+   "peso_encoder": 0.0,
+   "sterzo_asmile": "ombra",
+   "corridoio": "giroscopio",
+   "zero_corretto_in_corsa": true
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 242143,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 242364,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 242463,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 242603,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 242684,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 268244,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 268603,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 268683,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 269105,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 269324,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 269363,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 269663,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 270003,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 270103,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 270143,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 270324,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 270423,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 270543,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 271343,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 271563,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 272203,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "encoder_zero_scartato",
+   "t_ms": 279123,
+   "chi": "controllo_sterzo",
+   "motivo": "manubrio non fermo nel tratto (IQR 3.99 > 1.5)",
+   "t0_ms": 277623,
+   "durata_s": 1.5,
+   "n": 76,
+   "zero_deg": -2.05,
+   "iqr_deg": 3.99,
+   "frazione_camera": 0.0,
+   "accordo_camera_dps": null
+  },
+  {
+   "evento": "encoder_zero_scartato",
+   "t_ms": 284323,
+   "chi": "controllo_sterzo",
+   "motivo": "manubrio non fermo nel tratto (IQR 2.94 > 1.5)",
+   "t0_ms": 282823,
+   "durata_s": 1.5,
+   "n": 76,
+   "zero_deg": -2.33,
+   "iqr_deg": 2.94,
+   "frazione_camera": 0.0,
+   "accordo_camera_dps": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 284543,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 285003,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 285744,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 285883,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 286004,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 286083,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 286343,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 286743,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "non_segue",
+   "t_ms": 290943,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "guadagno": -0.83,
+   "std_att_deg": 7.9,
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "encoder_saltato",
+   "t_ms": 290943,
+   "chi": "controllo_sterzo",
+   "motivo": "non_segue",
+   "n": 3,
+   "peso_encoder": 0.0,
+   "sterzo_asmile": "ombra",
+   "corridoio": "giroscopio",
+   "zero_corretto_in_corsa": true
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 306563,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 306763,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 306823,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "salto",
+   "t_ms": 332184,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "scarto_prima_deg": -1.59,
+   "scarto_dopo_deg": 5.53,
+   "salto_deg": 7.12,
+   "iqr_deg": 1.72,
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "encoder_saltato",
+   "t_ms": 332184,
+   "chi": "controllo_sterzo",
+   "motivo": "salto",
+   "n": 4,
+   "peso_encoder": 0.0,
+   "sterzo_asmile": "ombra",
+   "corridoio": "giroscopio",
+   "zero_corretto_in_corsa": true
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 334223,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 334743,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 335083,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 335243,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 338743,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 341223,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 348163,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "zero_fuori",
+   "t_ms": 349703,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "scarto_deg": 4.59,
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "salto",
+   "t_ms": 351843,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "scarto_prima_deg": 3.23,
+   "scarto_dopo_deg": -6.14,
+   "salto_deg": -9.37,
+   "iqr_deg": 2.48,
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "encoder_saltato",
+   "t_ms": 351843,
+   "chi": "controllo_sterzo",
+   "motivo": "salto",
+   "n": 5,
+   "peso_encoder": 0.0,
+   "sterzo_asmile": "ombra",
+   "corridoio": "giroscopio",
+   "zero_corretto_in_corsa": true
+  },
+  {
+   "evento": "salto",
+   "t_ms": 354223,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "scarto_prima_deg": -6.14,
+   "scarto_dopo_deg": -0.5,
+   "salto_deg": 5.64,
+   "iqr_deg": 2.01,
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "encoder_saltato",
+   "t_ms": 354223,
+   "chi": "controllo_sterzo",
+   "motivo": "salto",
+   "n": 6,
+   "peso_encoder": 0.0,
+   "sterzo_asmile": "ombra",
+   "corridoio": "giroscopio",
+   "zero_corretto_in_corsa": true
+  },
+  {
+   "evento": "salto",
+   "t_ms": 363963,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "scarto_prima_deg": 0.55,
+   "scarto_dopo_deg": -7.96,
+   "salto_deg": -8.52,
+   "iqr_deg": 0.63,
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "encoder_saltato",
+   "t_ms": 363963,
+   "chi": "controllo_sterzo",
+   "motivo": "salto",
+   "n": 7,
+   "peso_encoder": 0.0,
+   "sterzo_asmile": "ombra",
+   "corridoio": "giroscopio",
+   "zero_corretto_in_corsa": true
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 366263,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 366343,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 371063,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 378943,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 379823,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 379923,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 381163,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  },
+  {
+   "evento": "confronto_ripartito",
+   "t_ms": 393643,
+   "chi": "controllo_sterzo",
+   "sorgente": "gyro",
+   "motivo": "fermata o buco del sensor_hub",
+   "accordo_camera_dps": null,
+   "camera_conferma": null
+  }
+ ]
+}

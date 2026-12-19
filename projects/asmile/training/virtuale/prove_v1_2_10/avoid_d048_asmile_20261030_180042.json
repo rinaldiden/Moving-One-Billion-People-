@@ -1,0 +1,229 @@
+{
+ "reg": "asmile_20261030_180042.jsonl",
+ "righe": 3156,
+ "v129": {
+  "episodi": 46,
+  "emergenze": 45,
+  "frenate_solo": 1
+ },
+ "v1210": {
+  "episodi": 45,
+  "emergenze": 31,
+  "frenate_solo": 14
+ },
+ "tolte": [
+  {
+   "ora": "14:50:31",
+   "t": 297.5,
+   "dur": 0.9,
+   "kmh": 12.6,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 2.89,
+    "h": 0.16,
+    "xr0": -0.09,
+    "xr1": 0.22,
+    "basso": false
+   }
+  }
+ ],
+ "emergenza_diventa_frenata": [
+  {
+   "ora": "14:48:06",
+   "t": 152.1,
+   "dur": 0.8,
+   "kmh": 7.3,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 1.79,
+    "h": 1.35,
+    "xr0": -1.07,
+    "xr1": -0.66,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:48:11",
+   "t": 157.1,
+   "dur": 0.9,
+   "kmh": 3.4,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 1.6,
+    "h": 1.61,
+    "xr0": -1.13,
+    "xr1": -0.65,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:48:34",
+   "t": 179.8,
+   "dur": 1.2,
+   "kmh": 4.1,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 8.57,
+    "h": 1.99,
+    "xr0": 0.87,
+    "xr1": 1.45,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:49:12",
+   "t": 218.6,
+   "dur": 0.9,
+   "kmh": 2.3,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 12.26,
+    "h": 1.93,
+    "xr0": 0.83,
+    "xr1": 0.99,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:49:24",
+   "t": 230.5,
+   "dur": 1.0,
+   "kmh": 5.7,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "vetro",
+    "d": 4.17,
+    "h": 0.5,
+    "xr0": -1.04,
+    "xr1": -1.0,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:50:14",
+   "t": 280.6,
+   "dur": 0.9,
+   "kmh": 8.7,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 8.41,
+    "h": 1.73,
+    "xr0": 0.95,
+    "xr1": 0.95,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:50:16",
+   "t": 282.5,
+   "dur": 1.7,
+   "kmh": 8.5,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 5.54,
+    "h": 1.98,
+    "xr0": 0.69,
+    "xr1": 1.43,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:50:24",
+   "t": 290.6,
+   "dur": 1.1,
+   "kmh": 10.2,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 4.07,
+    "h": 0.14,
+    "xr0": 0.34,
+    "xr1": 0.57,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:50:49",
+   "t": 315.1,
+   "dur": 1.3,
+   "kmh": 8.5,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "vetro",
+    "d": 9.38,
+    "h": 1.99,
+    "xr0": -1.21,
+    "xr1": -1.03,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:51:32",
+   "t": 358.2,
+   "dur": 0.9,
+   "kmh": 7.1,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 3.06,
+    "h": 1.98,
+    "xr0": 0.76,
+    "xr1": 1.13,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:51:39",
+   "t": 364.8,
+   "dur": 0.9,
+   "kmh": 11.7,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 5.51,
+    "h": 1.99,
+    "xr0": -1.46,
+    "xr1": -0.77,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:51:55",
+   "t": 381.1,
+   "dur": 1.3,
+   "kmh": 8.0,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 3.52,
+    "h": 1.99,
+    "xr0": -1.4,
+    "xr1": -0.71,
+    "basso": false
+   }
+  },
+  {
+   "ora": "14:53:02",
+   "t": 448.0,
+   "dur": 0.4,
+   "kmh": 2.6,
+   "emergenza": true,
+   "oggetto": {
+    "classe": "ostacolo",
+    "d": 3.09,
+    "h": 1.48,
+    "xr0": -0.62,
+    "xr1": -0.62,
+    "basso": false
+   }
+  }
+ ],
+ "nuove": []
+}
