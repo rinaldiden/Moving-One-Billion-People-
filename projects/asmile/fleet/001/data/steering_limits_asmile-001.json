@@ -1,11 +1,11 @@
 {
   "unit": "asmile-001",
-  "epoca": "14/12 sera centro dal giroscopio",
+  "epoca": "18/12 AMT22 rimontato sotto il piantone 1:1",
   "encoder_bits": 14,
   "encoder_steps_per_rev": 16384,
   "deg_per_step": 0.02197,
-  "encoder_center_raw": 7680,
-  "encoder_pos_increases_to": "DX (destra)",
+  "encoder_center_raw": 9223,
+  "encoder_pos_increases_to": "SX (sinistra)",
   "rapporto_motore_piantone": 11.25,
   "giri_elettrici_per_giro_piantone": 82.125,
   "motore": {
@@ -15,28 +15,28 @@
   },
   "dritto_vero_deg": null,
   "centro_stimato": false,
-  "rapporto_encoder_manubrio": 2.25,
-  "sorgente_angolo": "amt22_1to5",
-  "encoder_dx_max_raw": 12354,
-  "delta_dx_steps": 4674,
-  "delta_dx_deg": 45.64,
-  "gradi_dx_max": 45.64,
-  "encoder_sx_max_raw": 2786,
-  "delta_sx_steps": -4894,
-  "delta_sx_deg": -47.79,
-  "gradi_sx_max": -47.79,
-  "_comment": "Sterzo asmile-001, AMT22 sulla 1:5. Centro 7680 dal giroscopio in marcia (14/12 sera, Daniele ok), SX 2786, DX 12354. Backup: .pre_centro_giroscopio_20261214",
-  "date": "2026-12-14T15:37:00",
+  "rapporto_encoder_manubrio": 1.0,
+  "sorgente_angolo": "amt22_piantone_1to1",
+  "encoder_dx_max_raw": 6917,
+  "delta_dx_steps": -2306,
+  "delta_dx_deg": -50.66,
+  "gradi_dx_max": 50.66,
+  "encoder_sx_max_raw": 11534,
+  "delta_sx_steps": 2311,
+  "delta_sx_deg": 50.77,
+  "gradi_sx_max": -50.77,
+  "center_repeatability_deg": 0.5,
+  "date": "2026-12-18T11:55:00",
   "encoder_file": "/tmp/encoder_steer",
-  "stato": "COMPLETO: centro + dx max + sx max (Daniele 2026-12-14), sale verso DX",
   "centro_letture": [
-    7680
+    9223
   ],
   "dx_letture": [
-    12354
+    6917
   ],
   "sx_letture": [
-    2786
+    11534
   ],
-  "center_repeatability_deg": 0.3
+  "_comment": "Sterzo asmile-001, AMT22 sotto il piantone 1:1 (D041), rimontato 18/12: centro 9223, DX 6917, SX 11534, sale verso SX (D049 19/12: il 18/12 era scritto al contrario; misurato sul giro 19/12 con giroscopio, flusso della camera e motore).",
+  "stato": "COMPLETO: centro + dx max + sx max (Daniele 2026-12-18), verso corretto 19/12 (D049): sale verso SX"
 }

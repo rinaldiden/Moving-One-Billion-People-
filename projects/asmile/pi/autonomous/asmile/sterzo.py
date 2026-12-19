@@ -20,10 +20,10 @@ lo script molla da solo se lui fa forza (BLOCCATO). A 15 km/h 6 gradi darebbero 
 import math
 import os
 
-VERSIONE = "1.2.2"
+VERSIONE = "1.2.10"
 
-TETTO_GRADI = 6.0          # gradi di MANUBRIO per correzione (rispetto alla posizione all'inizio della correzione)
-TETTO_DURO = 8.0           # nemmeno il config puo' andare oltre
+TETTO_GRADI = 20.0         # gradi di MANUBRIO per correzione (rispetto alla posizione all'inizio della correzione). v1.2.7 D029.2: 6 -> 8; v1.2.10 D047: 8 -> 20
+TETTO_DURO = 20.0          # nemmeno il config puo' andare oltre (D047, Daniele 19/12: «non piu' 8 gradi ma 20 gradi di rotazione»)
 A_LAT_MAX = 1.0            # m/s2
 L_MIN = 2.5                # m
 T_MANOVRA = 1.5            # s

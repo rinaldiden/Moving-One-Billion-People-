@@ -83,6 +83,46 @@ class Decisore:
         self._t_slot = None                 # inizio della casella di storia corrente (periodo_storia_s)
         self.t_stop_fatto = -1e9            # A7: fermi alla linea di stop -> si riparte (linee ignorate per 10 s)
         self._v = 0.0
+        # v1.2.10 (D048 + emergenze false del 19/12): oggetti BASSI (< h_max_m) contati per traccia; accelerazione filtrata per
+        # sapere se Daniele sta gia' rallentando (arrivo dosato)
+        self.basso = dict(self.d.get("basso", {"attivo": False}))
+        self._basso_n = {}
+        self._tb, self._vb, self._ab = None, 0.0, 0.0
+
+    def e_basso(self, b):
+        B = self.basso
+        return (B.get("attivo") and b.get("fonte") != "stop" and b.get("classe") in B.get("classi", ("ostacolo", None))
+                and b.get("h") is not None and float(b["h"]) < B.get("h_max_m", 0.25))
+
+    def _bassi(self, t, v, blobs):
+        """D048: un oggetto basso conta solo se la stereo lo vede sopra il piano strada per 'campioni' fotogrammi DI FILA (stessa
+        traccia, h >= h_min_m); prima non e' un ostacolo (tombini, canaletta, riflessi: 19/12)."""
+        B = self.basso
+        if self._tb is not None and t > self._tb:
+            self._ab += min(1.0, (t - self._tb) / B.get("a_filtro_s", 0.5)) * ((v - self._vb) / (t - self._tb) - self._ab)
+        self._tb, self._vb = t, v
+        visti = set()
+        for b in blobs:
+            if not self.e_basso(b):
+                continue
+            tid = b.get("traccia")
+            sopra = float(b["h"]) >= B.get("h_min_m", 0.08)
+            n = (self._basso_n.get(tid, 0) + 1) if sopra else 0
+            self._basso_n[tid] = n; visti.add(tid)
+            b["_basso"], b["_basso_ok"] = True, n >= B.get("campioni", 3)
+        for tid in [k for k in self._basso_n if k not in visti]:
+            del self._basso_n[tid]
+
+    def arrivo_dosato(self, v):
+        """D048: Daniele ci arriva piano o sta gia' rallentando (lo sta affrontando apposta)."""
+        B = self.basso
+        return v < B.get("v_dosato_ms", 1.4) or self._ab <= -B.get("decel_dosato_ms2", 0.3)
+
+    def fuori_sagoma(self, b):
+        """D048: ostacolo fermo (paletto, cartello) col bordo fuori dalla sagoma della bici (1,10 m) ma dentro il corridoio 1,30."""
+        hs = self.basso.get("mezza_sagoma_m", 0.55)
+        return (b.get("classe") not in ("persona", "veicolo", "bici", "animale") and b.get("moto", "fermo") == "fermo"
+                and not (b["xr0"] <= hs and b["xr1"] >= -hs))
 
     def dentro(self, b):
         return b["d"] > 0 and b["xr0"] <= self.hw and b["xr1"] >= -self.hw
@@ -126,7 +166,9 @@ class Decisore:
                 self._af += min(1.0, (t - self._tv) / pv["a_filtro_s"]) * (a_ist - self._af)
             self._tv, self._vv = t, v
             v = v + max(0.0, self._af) * pv["ritardo_s"]
-        cand = [] if cieco else [b for b in blobs if self.minaccia(b, v)]
+        if self.basso.get("attivo") and not cieco:
+            self._bassi(t, v_vero, blobs)
+        cand = [] if cieco else [b for b in blobs if self.minaccia(b, v) and not (b.get("_basso") and not b.get("_basso_ok"))]
         # l'ostacolo che conta e' quello col minor tempo all'impatto (fermo o in movimento, stessa regola)
         crit = min(cand, key=lambda b: b["d"] / max(self.v_rel(b, v), 0.3), default=None)
         dmin = crit["d"] if crit else None
@@ -178,6 +220,14 @@ class Decisore:
                 # PRONTO (Daniele 30/11, muro da 2,65 m partendo da fermo): ostacolo nel corridoio e bici in moto verso di lui
                 # -> freno a 25 gradi (prepara, NON frena) cosi' se arriva l'emergenza il morso non aspetta la corsa a vuoto.
                 nuovo, motivo = "pronto", "ostacolo nel corridoio: freno pronto"
+        if self.basso.get("attivo") and crit is not None and nuovo in ("frenata", "emergenza"):
+            if crit.get("_basso"):                    # D048: mai emergenza su un oggetto basso; dipende da come ci si arriva
+                if self.arrivo_dosato(v_vero):
+                    nuovo, motivo = ("stretto", "oggetto basso, arrivo dosato: rallenta (D048)") if v_vero > 1.25 else (None, "oggetto basso, arrivo dosato (D048)")
+                else:
+                    nuovo, motivo = "frenata", "oggetto basso confermato, arrivo senza rallentare: frena dosato (D048)"
+            elif nuovo == "emergenza" and self.fuori_sagoma(crit):
+                nuovo, motivo = "frenata", "ostacolo fermo fuori dalla sagoma 1,10 m: frena dosato, niente emergenza (D048)"
         # sale subito, scende solo dopo rilascio_s senza conferma (niente su/giu' a ogni fotogramma)
         if ORDINE[nuovo] >= ORDINE[self.livello]:
             if nuovo:
