@@ -77,3 +77,12 @@ Pacchetto ~/asmile_rilasci/asmile-v1.2.11 (locale, manifest 1bb4b8de...). Prove 
   Mock finale sul pacchetto ricostruito: tagliato a 12 min (regola di Daniele 22:20: max 10 min): VERDE 46 OK / 0 KO su preflight, deploy, novità, avvio a freddo;
   primo ON/ON-OFF/ritorno/catena/durata NON rifatti su questo manifest (cambiati dopo le 21:44 solo: log I2C in try nel limiter, guardia pin 12 nei suoni, testo).
 - asmile-sicurezza: ALLOW CON CONDIZIONI (rilettura sul finale); rollback-guardian: PASSA; capo-critico: PASSA PARZIALE (chiedeva mock e sicurezza sul finale).
+
+## 19/12 23:12: FIRMATA da Daniele e INSTALLATA su #001 (deploy rc=0)
+- Mock finale sul pacchetto firmato (manifest 1bb4b8de): VERDE 79/0 alle 23:07 a Mac libero (deploy, avvio a freddo, primo ON, 3 ON/OFF, giro, ritorno),
+  catena freno (max 49,5 gradi, 45-112 ms) e sterzo (mai > 20 gradi/s) verdi, durata 20 min verde (597 disturbi I2C, hub passo max 53 ms). Quattro tentativi
+  prima NON validi per il carico del Mac (load fino a 9,7) e per processi orfani di una prova tagliata.
+- Deploy: tutti i file uguali al pacchetto firmato; freno tenuto per tutto il deploy; bip di inizio/fine.
+- registra_deploy: commit FERMATO dal controllo privato (fleet/001/codice_sul_pi.sha256 con righe di meccanismo): da rifare a mano tenendo quelle righe in locale.
+- Da fare al primo ON / dopo il giro: ascoltare i suoni (prima volta), ina_ma nel hub, I2C_TIMEOUT 20 ms in dmesg, «hub spento = avviso» a banco,
+  current_mA != -1 dopo il prossimo riavvio del Pi; mock da riallineare (aggiorna_mock.sh): impronta #001 ora 838d881b.
