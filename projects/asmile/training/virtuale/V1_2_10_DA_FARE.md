@@ -53,8 +53,8 @@
    - Proposte (da provare col rigioco, non toccano persone/veicoli in mezzo/STOP): **SN = solo rallenta** (mai
      `frenata`) oltre 4 m; **emergenza su oggetto basso < 0,25 m solo se confermato in 3 fotogrammi e dalla stereo
      sopra il piano strada** (tombini e canaletta stanno sul piano); paletti/cartelli col bordo fuori dalla sagoma
-     1,10 m = niente emergenza. **Dubbio per Daniele** (tocca «frena sempre»): oggetto basso sotto 0,25 m che sporge
-     davvero dal piano (gradino, sasso) → emergenza o rallenta?
+     1,10 m = niente emergenza. **Oggetto basso vero (gradino, sasso): D048**, Daniele «dipende da come mi approccio»
+     → di fronte e dosato = rallenta; di sbieco, o veloce senza rallentare = frena (dosato, non emergenza).
 9. Ogni correzione del freno si prova come da regola (D046 + prove obbligatorie freno): rigioco del 19/12 e dei giri
    buoni, durata, catena intera Asmile→servo sul mock, nessuna regressione per regola.
 

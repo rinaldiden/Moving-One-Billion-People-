@@ -745,3 +745,12 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Frenate: 9 frenate e 556 righe di emergenza (88 prima e 468 dopo lo spegnimento dello sterzo). Il giudizio lo dà il maestro sul video e nel confronto con la v1.2.8b; nessuna correzione del freno prima.
 - Aperto per Daniele: il tetto dell'accelerazione laterale (1 m/s²) resta sopra i 20 gradi? (a ~11 km/h limita a ~13 gradi). La soglia del controllo motore↔AMT22 (4 gradi) va rivista per corse fino a 20 gradi: prima si misura alla bici.
 - Niente deploy prima del ritorno di Daniele; prima della firma, prova completa sul mock (D046).
+
+## D048 — Oggetto basso che sporge dalla strada (gradino, sasso, < 25 cm): dipende da come ci arriva Daniele (Daniele 19/12)
+- Domanda del maestro dopo il giro v1.2.9: «oggetto basso sotto i 25 cm che sporge davvero dalla strada: frenare forte o solo rallentare?». Risposta di Daniele: **«dipende da come mi approccio».**
+- Lettura del maestro (da provare col rigioco, poi confermare sui primi episodi veri): Asmile non decide dall'oggetto da solo ma da **come la bici ci arriva**:
+  1. **Arrivo dosato** (Daniele sta già rallentando, dalla ruota, oppure sotto ~5 km/h) e gradino **di fronte** (angolo con la marcia >= ~45°): lo sta affrontando apposta (es. salire sul marciapiede) → **niente freno forte**, al massimo rallenta.
+  2. Gradino **di sbieco** (bordo quasi parallelo alla marcia, < ~30°: la ruota scivola lungo il bordo) → **frena**, a qualsiasi velocità.
+  3. **Arrivo veloce** (> ~10 km/h) con la ruota dritta sull'oggetto e nessun rallentamento → **frena** (dosato fino a una velocità da gradino, non emergenza a 49°).
+- Prima di tutto l'oggetto deve essere **vero**: le due camere lo vedono sopra il piano strada per 3 fotogrammi (tombini, canaletta e riflessi del 19/12 restano fuori).
+- Persone, veicoli, STOP e muri non cambiano. Entra nella v1.2.10 (V1_2_10_DA_FARE.md §D), firma di Daniele.
