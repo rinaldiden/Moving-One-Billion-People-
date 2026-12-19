@@ -754,3 +754,8 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
   3. **Arrivo veloce** (> ~10 km/h) con la ruota dritta sull'oggetto e nessun rallentamento → **frena** (dosato fino a una velocità da gradino, non emergenza a 49°).
 - Prima di tutto l'oggetto deve essere **vero**: le due camere lo vedono sopra il piano strada per 3 fotogrammi (tombini, canaletta e riflessi del 19/12 restano fuori).
 - Persone, veicoli, STOP e muri non cambiano. Entra nella v1.2.10 (V1_2_10_DA_FARE.md §D), firma di Daniele.
+
+## D049 — Encoder e VESC dello sterzo sono giusti (fissati e provati il 18/12): se il controllo li legge al contrario della versione prima, deploy v1.2.10 (Daniele 19/12 ~16:00)
+- «001 è accesa. Se è al contrario e abbiamo fissato encoder e fatto girare VESC ieri è tutto corretto; se è al contrario della versione precedente dobbiamo fare un deploy .10. Via.»
+- Quindi: l'hardware dello sterzo (AMT22 sotto il piantone, VESC in velocità con encoder sul motore, D041) è la verità. Se il disaccordo encoder/giroscopio del 19/12 è un segno della versione, si corregge il SOFTWARE (controllo_sterzo e chi legge l'epoca), non l'hardware.
+- Via al deploy v1.2.10 col contenuto di training/virtuale/V1_2_10_DA_FARE.md (D047, D048), con le prove D046 (mock) e D035 prima della firma.
