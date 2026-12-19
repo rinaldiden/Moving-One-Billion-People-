@@ -21,7 +21,7 @@ camere, **frena** e **corregge lo sterzo** mentre una Persona la guida. Progetto
 
 > **Stato vero, 19 dicembre 2026 sera.**
 >
-> **Sulla bici #001 gira la v1.2.10.** La **v1.2.11** è pronta e aspetta la firma di Daniele.
+> **Sulla bici #001 gira la v1.2.11** (firmata e installata il 19/12 alle 23:12). Il primo giro deve ancora farlo.
 > - Il **freno** è comandato da Asmile.
 > - Lo **sterzo** corregge fino a **20 gradi** di manubrio, al massimo 20 gradi al secondo.
 > - Daniele è sempre in sella con le mani sul manubrio e la leva del freno.
@@ -142,7 +142,7 @@ Le cose in ombra servono a confrontare Asmile con quello che fa Daniele, prima d
 
 ## Prossimi passi
 
-1. **v1.2.11 su strada**, dopo la firma di Daniele.
+1. **v1.2.11 su strada**: il primo giro.
 2. **La distanza dei bordi e delle linee a terra** (furgone, cordolo, linea dello STOP): comparti 2-3.
 3. **Ombra dello sterzo dalla strada vista** (D053) fino a coincidere con Daniele; solo allora gli angoli oltre 20 gradi.
 4. **Il decisore v2** in ombra (D043).

@@ -17,8 +17,8 @@ Legenda:
 
 | data | versione | cosa porta | dove è arrivata |
 |---|---|---|---|
-| 19/12 sera | v1.2.11 (pronta per la firma) | sensori mai fermi (il cicalino bloccava il bus dell'IMU), sterzo che arriva all'angolo con velocità scelta da Asmile, più margine dai lati, auto ferma in curva, STOP da più lontano, suono d'emergenza, ombra dello sterzo dalla strada vista (D053) | rigioco + mock, firma di Daniele |
-| 19/12 | **v1.2.10** | verso dell'AMT22 corretto (D049), sterzo fino a 20 gradi a max 20 gradi/s (D047, D051), bip udibile, oggetti bassi (D048) | **su #001**, giro 19/12 18:05 |
+| 19/12 sera | **v1.2.11** | sensori mai fermi (il cicalino bloccava il bus dell'IMU), sterzo che arriva all'angolo con velocità scelta da Asmile, più margine dai lati, auto ferma in curva, STOP da più lontano, suono d'emergenza, ombra dello sterzo dalla strada vista (D053) | **su #001** dal 19/12 23:12, primo giro da fare |
+| 19/12 | v1.2.10 | verso dell'AMT22 corretto (D049), sterzo fino a 20 gradi a max 20 gradi/s (D047, D051), bip udibile, oggetti bassi (D048) | strada, giro 19/12 18:05 |
 | 18-19/12 | v1.2.9 (era la v1.2.8d) | sterzo con encoder sul motore e AMT22 sul piantone (D041) | strada 19/12: sterzo spento dopo 6 s (verso AMT22 al contrario) |
 | 16/12 sera | v1.2.8c | buzzer dello sterzo che suona davvero, meno frenate inutili in curva e davanti al muro in fondo alla via | firmata, non installata (sensori sterzo cambiati) |
 | 16/12 | **v1.2.8b** | sterzate mai verso il muro, correzioni brevi come Daniele, buzzer scelto da Daniele | **su #001 oggi**, giri 16:37 e 16:42 |
@@ -37,7 +37,7 @@ Legenda:
 
 ## Le versioni nel dettaglio
 
-### v1.2.11: pronta per la firma (19/12 sera)
+### v1.2.11: su #001 dal 19/12 23:12
 
 Dal giro della v1.2.10 del 19/12 18:05 (notte, porfido bagnato). Tutti i numeri sono **rigioco** sui giri veri, notte e giorno.
 
@@ -64,7 +64,7 @@ manubrio 61 % di notte, 77 % di giorno, anticipo fino a 0,5 s. Non basta ancora 
 **Non entrato.** Furgone fermo di lato (la distanza del bordo è sbagliata), cordolo di sbieco di notte (le camere non lo vedono),
 linea dello STOP in piazza ancora sbagliata di ~1,6 m.
 
-### v1.2.10: su #001 (19/12)
+### v1.2.10 (19/12)
 
 - Verso dell'AMT22 corretto (D049): sterzo vivo per tutto il giro, 78 corse, 63 finite bene, sempre dal lato giusto.
 - Sterzo fino a **20 gradi**, al massimo 20 gradi/s (D047, D051); bip a ogni sterzata.
