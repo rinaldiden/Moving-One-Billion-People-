@@ -1,0 +1,1058 @@
+{
+ "etichetta": "base_durata12",
+ "albero": "/Users/danielerinaldi/asmile_rilasci/_albero_v1_2_10",
+ "ioctl_ko": false,
+ "secondi_fase1": 720.2,
+ "disturbi_fase1": 239,
+ "disturbo_s": 0.1,
+ "timeout_adattatore_unita": "100 (kernel)",
+ "hub": {
+  "righe": 24290,
+  "passo_mediano_ms": 20,
+  "passo_max_ms": 1016,
+  "passi_oltre_60ms": 240,
+  "passi_oltre_500ms": 240,
+  "righe_imu_vuote": 119,
+  "buco_imu_max_ms": 1016,
+  "i2c_eta_max_ms": null,
+  "ina_eta_max_ms": null,
+  "righe_con_servo_ma": 24280,
+  "info_i2c_timeout": null
+ },
+ "limiter": {
+  "n": 36251,
+  "imu_none": 12148,
+  "ciclo_max_ms": 6.097999999838066,
+  "buco_imu_max_ms": 1028.7379999999757,
+  "timeout_i2c": 249,
+  "saltate_i2c": 24056,
+  "eccezioni_i2c": 0,
+  "i2c_timeout": "base"
+ },
+ "limiter_imu_none_frazione": 0.337,
+ "i2c_al_secondo_fase1": {
+  "0x40": {
+   "limiter": 33.2,
+   "health_logger": 0.67,
+   "master": 0.02,
+   "hub": 67.14,
+   "safe_shutdown": 0.17
+  },
+  "0x68": {
+   "limiter": 33.53,
+   "hub": 33.58
+  }
+ },
+ "i2c_0x40_al_secondo_fase1": 101.2,
+ "i2c_0x68_al_secondo_fase1": 67.11,
+ "master_transazioni_0x40_totali": 18,
+ "parcheggi": 2,
+ "errori_i2c_per_ruolo": {
+  "master": {},
+  "safe_shutdown": {
+   "0x40": 13
+  },
+  "hub": {
+   "0x68": 119,
+   "0x40": 10
+  },
+  "health_logger": {},
+  "limiter": {
+   "0x68": 95,
+   "0x40": 3
+  }
+ },
+ "appesa_max_ms_per_ruolo": {
+  "master": 0.0,
+  "safe_shutdown": 1010.4,
+  "hub": 1010.9,
+  "health_logger": 0.0,
+  "limiter": 1010.5
+ },
+ "attesa_lock_max_ms_per_ruolo": {
+  "master": 726.3,
+  "safe_shutdown": 1009.2,
+  "hub": 1010.3,
+  "health_logger": 981.0,
+  "limiter": 1010.6
+ },
+ "ioctl_per_ruolo": {},
+ "parcheggio": [
+  {
+   "caso": "prima_delle_letture",
+   "angolo_finale": 46.0,
+   "arretramenti": 2,
+   "righe_arretra": [
+    "[SWITCH] stazionamento: corrente 1.41 A a pin libero -> arretro a 48\u00b0",
+    "[SWITCH] stazionamento: corrente 0.54 A a pin libero -> arretro a 46\u00b0"
+   ],
+   "s_comando_freno_50": 4.13,
+   "s_primo_arretramento": 5.95,
+   "s_pin_libero": 8.651,
+   "s_disturbo": 4.735,
+   "s_parcheggio_dal_comando": 4.521,
+   "errori_freno": []
+  },
+  {
+   "caso": "prima_delle_letture",
+   "angolo_finale": 46.0,
+   "arretramenti": 2,
+   "righe_arretra": [
+    "[SWITCH] stazionamento: corrente 1.41 A a pin libero -> arretro a 48\u00b0",
+    "[SWITCH] stazionamento: corrente 0.54 A a pin libero -> arretro a 46\u00b0"
+   ],
+   "s_comando_freno_50": 3.205,
+   "s_primo_arretramento": 5.014,
+   "s_pin_libero": 7.988,
+   "s_disturbo": 3.816,
+   "s_parcheggio_dal_comando": 4.783,
+   "errori_freno": []
+  }
+ ],
+ "processi_vivi_alla_fine": {
+  "scrittore": true,
+  "hub": true,
+  "limiter": true,
+  "safe_shutdown": true,
+  "health_logger": true
+ },
+ "risorse_prima": {
+  "t_s": 30.1,
+  "scrittore": {
+   "rss_kb": 14688,
+   "thread": 1,
+   "fd": 22
+  },
+  "hub": {
+   "rss_kb": 50800,
+   "thread": 2,
+   "fd": 29
+  },
+  "limiter": {
+   "rss_kb": 16624,
+   "thread": 4,
+   "fd": 27
+  },
+  "safe_shutdown": {
+   "rss_kb": 14624,
+   "thread": 2,
+   "fd": 21
+  },
+  "health_logger": {
+   "rss_kb": 14720,
+   "thread": 2,
+   "fd": 23
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ },
+ "risorse_ultima": {
+  "t_s": 690.2,
+  "scrittore": {
+   "rss_kb": 20064,
+   "thread": 1,
+   "fd": 22
+  },
+  "hub": {
+   "rss_kb": 51424,
+   "thread": 2,
+   "fd": 28
+  },
+  "limiter": {
+   "rss_kb": 17360,
+   "thread": 4,
+   "fd": 26
+  },
+  "safe_shutdown": {
+   "rss_kb": 16048,
+   "thread": 2,
+   "fd": 21
+  },
+  "health_logger": {
+   "rss_kb": 15856,
+   "thread": 2,
+   "fd": 21
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ },
+ "serie": [
+  {
+   "t_s": 0.0,
+   "scrittore": {
+    "rss_kb": 13776,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50480,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16208,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 13792,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 14224,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 30.1,
+   "scrittore": {
+    "rss_kb": 14688,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50800,
+    "thread": 2,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 16624,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 14624,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 14720,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 60.2,
+   "scrittore": {
+    "rss_kb": 14992,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50800,
+    "thread": 2,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 16640,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 14816,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 14720,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 90.1,
+   "scrittore": {
+    "rss_kb": 15296,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50832,
+    "thread": 2,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 16656,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 14848,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15024,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 120.1,
+   "scrittore": {
+    "rss_kb": 15616,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50864,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16688,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15472,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15296,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 150.2,
+   "scrittore": {
+    "rss_kb": 15840,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50880,
+    "thread": 2,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 16704,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 15616,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15312,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 180.1,
+   "scrittore": {
+    "rss_kb": 16080,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50880,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16720,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15696,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15344,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 210.1,
+   "scrittore": {
+    "rss_kb": 16320,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50896,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16736,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15728,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15376,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 240.1,
+   "scrittore": {
+    "rss_kb": 16544,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50912,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16736,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15760,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15392,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 270.2,
+   "scrittore": {
+    "rss_kb": 16768,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50912,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16736,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15776,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15408,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 300.1,
+   "scrittore": {
+    "rss_kb": 16992,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50928,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16736,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15776,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15456,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 330.2,
+   "scrittore": {
+    "rss_kb": 17216,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51216,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17072,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15792,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15520,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 360.1,
+   "scrittore": {
+    "rss_kb": 17472,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51232,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17104,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15856,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15536,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 390.2,
+   "scrittore": {
+    "rss_kb": 17696,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51248,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17136,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15856,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15584,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 420.1,
+   "scrittore": {
+    "rss_kb": 17936,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51248,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17136,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15872,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15616,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 450.1,
+   "scrittore": {
+    "rss_kb": 18160,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51264,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17168,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15888,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15632,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 480.1,
+   "scrittore": {
+    "rss_kb": 18416,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51280,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17168,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15904,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15680,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 510.1,
+   "scrittore": {
+    "rss_kb": 18640,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51328,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17184,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15920,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15712,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 540.1,
+   "scrittore": {
+    "rss_kb": 18880,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51344,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17184,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15936,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15776,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 570.2,
+   "scrittore": {
+    "rss_kb": 19120,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51360,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17200,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15936,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15776,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 600.1,
+   "scrittore": {
+    "rss_kb": 19360,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51360,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17200,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15936,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15808,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 630.2,
+   "scrittore": {
+    "rss_kb": 19584,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51392,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17344,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15968,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15824,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 660.1,
+   "scrittore": {
+    "rss_kb": 19840,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51424,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17360,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 15984,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15856,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 690.2,
+   "scrittore": {
+    "rss_kb": 20064,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51424,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 17360,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 16048,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 15856,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  }
+ ],
+ "freno_servo_finto": {
+  "n_eventi": 285,
+  "ko": [],
+  "avvisi": [
+   "pin LOW per 0.6 s dopo dtoverlay o dopo una CORSA DI PASSAGGIO (il rilascio del primo ha spento il PWM del secondo, che resta LOW finche' non rilascia): NON VERIFICATO sul Pi (dipende dal tempo reale)"
+  ],
+  "angolo_max_impulso": 50.0,
+  "angolo_fisico_max": 50.0,
+  "corrente_max_a": 1.81,
+  "n_impulsi": 0,
+  "processi": [
+   "run_master.py"
+  ],
+  "n_impulsi_passi": 4456,
+  "tenuta_a_fermo_max_s": 0.54,
+  "tenuta_da_t": [
+   7114.569423999999,
+   50.0
+  ],
+  "low_da_t": [
+   7115.107424,
+   50.0
+  ],
+  "pin_low_max_s": 0.05,
+  "angolo_finale": 46.0,
+  "inchiodato": false
+ }
+}

@@ -1,0 +1,4 @@
+18/12 17:30: decisioni in marcia 0; accendono la precarica: guida v1.2.10 0.0 % -> PATCH_guida (PC vecchio) 0.0 % (solo frena/rallenta 0.0 %)
+18/12 18:08: decisioni in marcia 0; accendono la precarica: guida v1.2.10 0.0 % -> PATCH_guida (PC vecchio) 0.0 % (solo frena/rallenta 0.0 %)
+19/12 14:46: decisioni in marcia 1090; accendono la precarica: guida v1.2.10 41.3 % -> PATCH_guida (PC vecchio) 22.1 % (solo frena/rallenta 18.5 %)
+19/12 18:05: decisioni in marcia 1633; accendono la precarica: guida v1.2.10 43.3 % -> PATCH_guida (PC vecchio) 24.4 % (solo frena/rallenta 13.0 %)

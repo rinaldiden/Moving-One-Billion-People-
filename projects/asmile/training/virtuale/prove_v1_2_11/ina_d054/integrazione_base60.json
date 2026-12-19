@@ -1,0 +1,118 @@
+{
+ "etichetta": "base60",
+ "albero": "/Users/danielerinaldi/asmile_rilasci/_albero_v1_2_10",
+ "secondi": 60.3,
+ "i2c_al_secondo": {
+  "0x40": {
+   "health_logger": 0.98,
+   "safe_shutdown": 0.2,
+   "limiter": 49.99,
+   "hub": 99.87
+  },
+  "0x68": {
+   "limiter": 49.99,
+   "hub": 49.94
+  }
+ },
+ "i2c_0x40_al_secondo_totale": 151.04,
+ "i2c_0x68_al_secondo_totale": 99.93,
+ "limiter": {
+  "n": 3251,
+  "ina_ok": 3251,
+  "ultimo": 27.0,
+  "timeout_i2c": 0
+ },
+ "limiter_ina_ok_frazione": 1.0,
+ "hub_csv": {
+  "righe": 3160,
+  "righe_con_servo_ma": 3160,
+  "ina_eta_ms_p50": null,
+  "ina_eta_ms_max": null
+ },
+ "safe_shutdown_current_mA_ultime": [
+  [
+   "27.0",
+   "27.0",
+   "27.0"
+  ],
+  13
+ ],
+ "health_logger_current_mA_ultime": [
+  [
+   "27.0",
+   "27.0",
+   "27.0"
+  ],
+  64
+ ],
+ "risorse_prima": {
+  "t_s": 20.0,
+  "scrittore": {
+   "rss_kb": 19680,
+   "thread": 1,
+   "fd": 25
+  },
+  "hub": {
+   "rss_kb": 54432,
+   "thread": 2,
+   "fd": 20
+  },
+  "limiter": {
+   "rss_kb": 28176,
+   "thread": 4,
+   "fd": 23
+  },
+  "safe_shutdown": {
+   "rss_kb": 16784,
+   "thread": 2,
+   "fd": 14
+  },
+  "health_logger": {
+   "rss_kb": 18448,
+   "thread": 2,
+   "fd": 14
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ },
+ "risorse_ultima": {
+  "t_s": 60.0,
+  "scrittore": {
+   "rss_kb": 20688,
+   "thread": 1,
+   "fd": 25
+  },
+  "hub": {
+   "rss_kb": 55104,
+   "thread": 2,
+   "fd": 20
+  },
+  "limiter": {
+   "rss_kb": 28560,
+   "thread": 4,
+   "fd": 23
+  },
+  "safe_shutdown": {
+   "rss_kb": 17856,
+   "thread": 2,
+   "fd": 14
+  },
+  "health_logger": {
+   "rss_kb": 19664,
+   "thread": 2,
+   "fd": 14
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ }
+}

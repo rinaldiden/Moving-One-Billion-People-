@@ -1,0 +1,181 @@
+{
+ "albero": "/private/tmp/claude-501/-Users-danielerinaldi-progetti-Moving-One-Billion-People-/6eb02c3e-de6e-4751-941a-cfa497f302d5/scratchpad/w/p/q/r/tree",
+ "velocita": "0.3.1-v1.2.11-20261219",
+ "soglia_trillo_s": 1.0,
+ "emergenza_in_suoni": true,
+ "giri": {
+  "20261219_1805_v1.2.10_sera": {
+   "durata_s": 474.9,
+   "righe_hub": 23537,
+   "buchi_hub_s": [
+    1.006,
+    1.012,
+    1.025,
+    1.025,
+    1.026,
+    1.034,
+    1.035,
+    1.037,
+    1.042,
+    1.045,
+    1.045,
+    1.046,
+    1.049,
+    1.051
+   ],
+   "ombra_hub_registro_pi": 14,
+   "ombra_hub_rigioco": 14,
+   "trillo_regola_v1_2_10_ombra_1s": 2,
+   "trillo_regola_v1_2_11_buco_1s": 14,
+   "trillo_hub_nuovo": 0,
+   "trillo_hub_nuovo_regola_vecchia": 0,
+   "trilli_v1_2_10_t": [
+    401.1,
+    415.6
+   ],
+   "trilli_v1_2_11_t": [
+    77.5,
+    83.0,
+    280.3,
+    342.1,
+    353.8,
+    364.4,
+    376.5,
+    396.0,
+    398.2,
+    401.1,
+    408.6,
+    415.6,
+    416.8,
+    459.8
+   ],
+   "durate_ombra_s": [
+    0.99,
+    0.98,
+    0.99,
+    0.99,
+    0.98,
+    0.96,
+    1.0,
+    0.98,
+    1.0,
+    1.01,
+    0.97,
+    1.01,
+    1.0,
+    1.0
+   ],
+   "emergenza": {
+    "richieste_in_emergenza": 33,
+    "suoni": 8,
+    "suoni_v_sopra_1ms": 4,
+    "ceduti_per_bip": 1,
+    "dettaglio": [
+     {
+      "t_mono_s": 11975.267,
+      "t_video_s": 13.5,
+      "v_ms": 0.3153,
+      "regola": "E1",
+      "bip_sterzo_occupato": false,
+      "attesa_s": 0.0,
+      "ceduto": false
+     },
+     {
+      "t_mono_s": 11979.067,
+      "t_video_s": 17.3,
+      "v_ms": 0.2017,
+      "regola": "E1",
+      "bip_sterzo_occupato": false,
+      "attesa_s": 0.0,
+      "ceduto": false
+     },
+     {
+      "t_mono_s": 11982.867,
+      "t_video_s": 21.1,
+      "v_ms": 0.2838,
+      "regola": "E1",
+      "bip_sterzo_occupato": false,
+      "attesa_s": 0.0,
+      "ceduto": false
+     },
+     {
+      "t_mono_s": 11985.134,
+      "t_video_s": 23.4,
+      "v_ms": 0.0492,
+      "regola": "E1",
+      "bip_sterzo_occupato": false,
+      "attesa_s": 0.0,
+      "ceduto": false
+     },
+     {
+      "t_mono_s": 12099.072,
+      "t_video_s": 137.3,
+      "v_ms": 2.6264,
+      "regola": "E1",
+      "bip_sterzo_occupato": false,
+      "attesa_s": 0.0,
+      "ceduto": false
+     },
+     {
+      "t_mono_s": 12104.339,
+      "t_video_s": 142.6,
+      "v_ms": 1.1322,
+      "regola": "E4",
+      "bip_sterzo_occupato": false,
+      "attesa_s": 0.0,
+      "ceduto": false
+     },
+     {
+      "t_mono_s": 12289.68,
+      "t_video_s": 327.9,
+      "v_ms": 1.8158,
+      "regola": "E1",
+      "bip_sterzo_occupato": true,
+      "attesa_s": 1.274,
+      "ceduto": true
+     },
+     {
+      "t_mono_s": 12339.416,
+      "t_video_s": 377.7,
+      "v_ms": 3.2322,
+      "regola": "E1",
+      "bip_sterzo_occupato": false,
+      "attesa_s": 0.0,
+      "ceduto": false
+     }
+    ]
+   }
+  },
+  "20261219_1446_v1.2.9_giorno": {
+   "durata_s": 439.4,
+   "righe_hub": 22471,
+   "buchi_hub_s": [],
+   "ombra_hub_registro_pi": 0,
+   "ombra_hub_rigioco": 0,
+   "trillo_regola_v1_2_10_ombra_1s": 0,
+   "trillo_regola_v1_2_11_buco_1s": 0,
+   "trillo_hub_nuovo": 0,
+   "trillo_hub_nuovo_regola_vecchia": 0,
+   "trilli_v1_2_10_t": [],
+   "trilli_v1_2_11_t": [],
+   "durate_ombra_s": [],
+   "emergenza": {
+    "richieste_in_emergenza": 4,
+    "suoni": 1,
+    "suoni_v_sopra_1ms": 0,
+    "ceduti_per_bip": 0,
+    "dettaglio": [
+     {
+      "t_mono_s": 458.79,
+      "t_video_s": null,
+      "v_ms": 0.408,
+      "regola": "E1",
+      "bip_sterzo_occupato": false,
+      "attesa_s": 0.0,
+      "ceduto": false
+     }
+    ]
+   }
+  }
+ }
+}

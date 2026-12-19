@@ -1,0 +1,142 @@
+{
+ "sintesi": {
+  "giro": "giro_20261219_1446",
+  "file": {
+   "sterzo": "sterzo_20261030_180042.jsonl",
+   "loop": "sterzo_asmile_loop_20261030_180042.csv",
+   "hub": "sensors_20261030_180026_dccc93f6.csv",
+   "asmile": "asmile_20261030_180042.jsonl"
+  },
+  "corse": 3,
+  "verso": {
+   "stop_verso_veri": 0,
+   "riprodotti_da_regola_v1210": 0,
+   "spariscono_con_v1211": 0,
+   "restano_con_v1211": [],
+   "nuovi_stop_v1211_su_corse_senza_stop": 0,
+   "stop_v1210_su_corse_finite_bene": 0,
+   "stop_gioco_veri_che_restano": 1
+  },
+  "corse_gradi": {
+   "mediana_chiesti": 5.5,
+   "mediana_fatti_registro": 5.91,
+   "mediana_sim_v1210": 5.3,
+   "mediana_sim_v1211": 5.3,
+   "arrivano_v1211": 3,
+   "arrivano_registro": 2,
+   "mediana_vel_v1211": 14.7,
+   "limiti_v1211": {
+    "altro_lato": 0,
+    "bici_ferma": 0,
+    "stop_vero": 1,
+    "buco_hub_lungo": 0
+   },
+   "scarto_cinematica_v1210_vs_registro_mediana": -0.62
+  },
+  "buchi_hub": {
+   "buchi_totali": 0,
+   "durate_ms": [],
+   "brevi_150_500ms": 0,
+   "corse_con_buco": 0,
+   "corse_tenute_buco_breve": 0,
+   "stop_hub_veri": 0,
+   "stop_hub_v1211": 0
+  }
+ },
+ "verso": [
+  {
+   "corsa": 1,
+   "t_ms": 121844,
+   "righe": 117,
+   "durata_s": 0.779,
+   "esito_vero": "FINE_RICHIESTA",
+   "motivo_vero": "Asmile non chiede piu' questa correzione da 0.3 s: rilascio",
+   "stop_v1210_ms": null,
+   "stop_v1211_ms": null,
+   "motore_max_g": 6.02
+  },
+  {
+   "corsa": 2,
+   "t_ms": 124620,
+   "righe": 258,
+   "durata_s": 1.741,
+   "esito_vero": "STOP",
+   "motivo_vero": "motore +6.37 e AMT22 +1.95 gradi dalla partenza: oltre il gioco 4.0 (cinghia? encoder?)",
+   "stop_v1210_ms": null,
+   "stop_v1211_ms": null,
+   "motore_max_g": 6.39
+  },
+  {
+   "corsa": 3,
+   "t_ms": 127494,
+   "righe": 89,
+   "durata_s": 0.593,
+   "esito_vero": "STOP_SERVIZIO",
+   "motivo_vero": "ombra: encoder sterzo saltato (controllo_sterzo: zero in ricalcolo sui tratti dritti, o da rifare con Daniele)",
+   "stop_v1210_ms": null,
+   "stop_v1211_ms": null,
+   "motore_max_g": 4.63
+  }
+ ],
+ "corse": [
+  {
+   "corsa": 1,
+   "t_ms": 121851,
+   "lato": "dx",
+   "chiesti": 5.3,
+   "fatti_registro": 6.59,
+   "sim_v1210": 5.3,
+   "vel_v1211": 14.1,
+   "sim_v1211": 5.3,
+   "arriva_v1211": true,
+   "esito_vero": "FINE_RICHIESTA",
+   "limite_v1211": null,
+   "durata_v1210_s": 0.778,
+   "durata_v1211_s": 0.683,
+   "buchi_hub_in_corsa": [],
+   "buchi_brevi_tenuti": 0,
+   "stop_hub_vero": false
+  },
+  {
+   "corsa": 2,
+   "t_ms": 124627,
+   "lato": "dx",
+   "chiesti": 6.2,
+   "fatti_registro": 1.95,
+   "sim_v1210": 6.2,
+   "vel_v1211": 16.5,
+   "sim_v1211": 6.2,
+   "arriva_v1211": true,
+   "esito_vero": "STOP",
+   "limite_v1211": null,
+   "durata_v1210_s": 1.741,
+   "durata_v1211_s": 0.723,
+   "buchi_hub_in_corsa": [],
+   "buchi_brevi_tenuti": 0,
+   "stop_hub_vero": false
+  },
+  {
+   "corsa": 3,
+   "t_ms": 127500,
+   "lato": "dx",
+   "chiesti": 5.5,
+   "fatti_registro": 5.91,
+   "sim_v1210": 5.29,
+   "vel_v1211": 14.7,
+   "sim_v1211": 5.21,
+   "arriva_v1211": true,
+   "esito_vero": "STOP_SERVIZIO",
+   "limite_v1211": "stop_vero",
+   "durata_v1210_s": 0.594,
+   "durata_v1211_s": 0.594,
+   "buchi_hub_in_corsa": [],
+   "buchi_brevi_tenuti": 0,
+   "stop_hub_vero": false
+  }
+ ],
+ "note": [
+  "Cinematica semplice (tempo morto 0,073 s, amax 60, vmax = velocita'): NON vede mano di Daniele, strada, 35 A.",
+  "Verso: i dati finiscono allo stop vero; 'sparisce' = la regola nuova non ferma nella finestra registrata (dopo, il motore avrebbe continuato: non registrato).",
+  "Richieste di Asmile da asmile_comando_sterzo (registrate quando cambiano e 1 al secondo): il cambio di lato puo' essere visto fino a ~1 s dopo (stima prudente: corse nuove piu' lunghe di quanto sarebbero)."
+ ]
+}

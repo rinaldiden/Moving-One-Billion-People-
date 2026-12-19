@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-19",
+ "albero": "base ~/asmile_rilasci/_albero_v1_2_10 + file del lavoro sterzo (copia in scratch, /usr/bin/python3 -m pytest)",
+ "nuovi": {"pi/steering/test_sterzo_v1211.py": {"passati": 22, "falliti": 0, "sulla_base_v1210": {"passati": 7, "falliti": 15}},
+           "pi/autonomous/test_guida_sterzo_v1211.py": {"passati": 5, "falliti": 0}},
+ "esistenti": {
+  "test_sterzo_asmile_v127.py": {"base": "4 passati, 6 saltati", "v1211": "4 passati, 6 saltati"},
+  "test_sterzo_asmile_v128.py": {"base": "14 passati, 4 falliti", "v1211": "14 passati, 4 falliti (stessi)", "nota": "falliti GIA' sulla base: il test aspetta il bip al 3% (config v1.2.10 = 10%, D047). Senza l'attesa del 3%: base 16/18, v1211 16/18 (test_5 e test_7 passano; restano test_10/test_11 = tono/ritmo dalla config)"},
+  "test_sterzo_vel_d041.py": {"base": "7/7", "v1211": "7/7"},
+  "test_sterzo_vmax_duro.py": {"base": "4/4", "v1211": "4/4"},
+  "test_encoder_virtuale.py": {"base": "3 passati, 2 falliti", "v1211": "identico (file non toccati: epoca SX D049)"},
+  "test_zero_in_marcia.py": {"base": "11 passati, 1 fallito", "v1211": "identico (giro vero 17:00 non presente)"},
+  "test_controllo_sterzo.py": {"base": "18 passati, 3 falliti, 1 saltato", "v1211": "identico (file non toccato)"},
+  "test_sterzo_tetto_d047.py (da proposte/asmile_v1_2_10)": {"base": "5/5", "v1211": "5/5"}
+ },
+ "pyflakes": 0
+}

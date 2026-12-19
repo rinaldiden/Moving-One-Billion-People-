@@ -1,0 +1,343 @@
+{
+ "verdetto": "VERDE",
+ "controlli": {
+  "socket_assente": {
+   "ok": true,
+   "messaggi_persi_prima_del_servizio": 36
+  },
+  "A_messaggio_nuovo_arriva": {
+   "ok": true,
+   "corse": [
+    {
+     "t": 3.068,
+     "lato": "dx",
+     "gradi": 8.0,
+     "vel_chiesta": 20.0,
+     "vmax": 20.0,
+     "esito": "FINE_RICHIESTA",
+     "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+     "gradi_fatti": 7.36,
+     "arrivato": true,
+     "ritardo_ms_da_ricezione": 12.91,
+     "ritardo_ms_invio": -2516.4,
+     "servizio": "sterzo_20261219_190355.jsonl",
+     "prima_del_servizio": false
+    }
+   ],
+   "nota": "arrivato = motore entro 0,5 gradi; gradi_fatti = AMT22 al rilascio (gioco 0,3 + molla del manubrio finto)"
+  },
+  "B_messaggio_vecchio": {
+   "ok": true,
+   "corse": [
+    {
+     "t": 7.042,
+     "lato": "sx",
+     "gradi": 6.0,
+     "vel_chiesta": null,
+     "vmax": 20.0,
+     "esito": "FINE_RICHIESTA",
+     "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+     "gradi_fatti": -6.01,
+     "arrivato": true,
+     "ritardo_ms_da_ricezione": 13.78,
+     "ritardo_ms_invio": -2516.94,
+     "servizio": "sterzo_20261219_190355.jsonl",
+     "prima_del_servizio": false
+    }
+   ]
+  },
+  "C_campi_assurdi": {
+   "ok": true,
+   "corse": [
+    {
+     "t": 11.036,
+     "lato": "dx",
+     "gradi": 6.0,
+     "vel_chiesta": NaN,
+     "vmax": 20.0,
+     "esito": "FINE_RICHIESTA",
+     "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+     "gradi_fatti": 5.25,
+     "arrivato": true,
+     "ritardo_ms_da_ricezione": 12.64,
+     "ritardo_ms_invio": -2515.62,
+     "servizio": "sterzo_20261219_190355.jsonl",
+     "prima_del_servizio": false
+    },
+    {
+     "t": 15.077,
+     "lato": "sx",
+     "gradi": 6.0,
+     "vel_chiesta": -5.0,
+     "vmax": 20.0,
+     "esito": "FINE_RICHIESTA",
+     "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+     "gradi_fatti": -5.24,
+     "arrivato": true,
+     "ritardo_ms_da_ricezione": 13.29,
+     "ritardo_ms_invio": -2511.33,
+     "servizio": "sterzo_20261219_190355.jsonl",
+     "prima_del_servizio": false
+    },
+    {
+     "t": 19.049,
+     "lato": "dx",
+     "gradi": 6.0,
+     "vel_chiesta": 1000.0,
+     "vmax": 20.0,
+     "esito": "FINE_RICHIESTA",
+     "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+     "gradi_fatti": 5.25,
+     "arrivato": true,
+     "ritardo_ms_da_ricezione": 13.12,
+     "ritardo_ms_invio": -2517.05,
+     "servizio": "sterzo_20261219_190355.jsonl",
+     "prima_del_servizio": false
+    }
+   ]
+  },
+  "D_master_off": {
+   "ok": true,
+   "corse": [
+    {
+     "t": 23.028,
+     "lato": "dx",
+     "gradi": 8.0,
+     "vel_chiesta": 20.0,
+     "vmax": 20.0,
+     "esito": "STOP_SERVIZIO",
+     "motivo": "master OFF",
+     "gradi_fatti": 2.0,
+     "arrivato": false,
+     "ritardo_ms_da_ricezione": 13.72,
+     "ritardo_ms_invio": -2515.72,
+     "servizio": "sterzo_20261219_190355.jsonl",
+     "prima_del_servizio": false
+    }
+   ]
+  },
+  "D_master_on_di_nuovo": {
+   "ok": true,
+   "corse": [
+    {
+     "t": 25.551,
+     "lato": "sx",
+     "gradi": 6.0,
+     "vel_chiesta": 16.0,
+     "vmax": 16.0,
+     "esito": "FINE_RICHIESTA",
+     "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+     "gradi_fatti": -5.23,
+     "arrivato": true,
+     "ritardo_ms_da_ricezione": 13.3,
+     "ritardo_ms_invio": -2515.44,
+     "servizio": "sterzo_20261219_190355.jsonl",
+     "prima_del_servizio": false
+    }
+   ]
+  },
+  "E_asmile_ucciso": {
+   "ok": true,
+   "corsa_aperta_quando_ucciso": [
+    29.04
+   ],
+   "fine_servizio": [
+    "Asmile morto (padre cambiato)",
+    "Asmile morto (padre cambiato)"
+   ],
+   "vesc_0_6s_dopo": {
+    "modo": "libero",
+    "theta": -4.804,
+    "theta_max_abs": 9.823,
+    "i_max": 6.14,
+    "n_rpm": 701,
+    "n_cur": 994,
+    "n_alive": 0,
+    "n_tel": 1463,
+    "n_mcconf": 0,
+    "crc_ko": 0,
+    "ignorati": {},
+    "fault": 0,
+    "w_erpm": -5.0,
+    "t": 1797703463.699578
+   },
+   "corse": []
+  },
+  "E_asmile_riparte": {
+   "ok": true,
+   "corse": [
+    {
+     "t": 33.567,
+     "lato": "sx",
+     "gradi": 6.0,
+     "vel_chiesta": 16.0,
+     "vmax": 16.0,
+     "esito": "FINE_RICHIESTA",
+     "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+     "gradi_fatti": -5.29,
+     "arrivato": true,
+     "ritardo_ms_da_ricezione": 13.83,
+     "ritardo_ms_invio": -365.37,
+     "servizio": "sterzo_20261219_190424.jsonl",
+     "prima_del_servizio": false
+    }
+   ]
+  },
+  "entro_un_ciclo": {
+   "ok": true,
+   "prima_corsa_dopo_avvio_servizio_ms": [
+    42.75
+   ],
+   "nota": "modo vesc_velocita: lettura dell'angolo del motore (q_vel) + 1 ciclo; sul Pi 19/12 18:05 mediana 13,05 ms (78 corse), ciclo 7-8 ms",
+   "ritardo_max_ms_da_ricezione": 42.75
+  },
+  "velocita_mai_oltre_20": {
+   "ok": true,
+   "vcmd_max_gradi_s": 20.0,
+   "set_erpm_max_vesc": 262.0,
+   "manubrio_vero_max_gradi_s": 17.02
+  }
+ },
+ "corse": [
+  {
+   "t": 3.068,
+   "lato": "dx",
+   "gradi": 8.0,
+   "vel_chiesta": 20.0,
+   "vmax": 20.0,
+   "esito": "FINE_RICHIESTA",
+   "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+   "gradi_fatti": 7.36,
+   "arrivato": true,
+   "ritardo_ms_da_ricezione": 12.91,
+   "ritardo_ms_invio": -2516.4,
+   "servizio": "sterzo_20261219_190355.jsonl",
+   "prima_del_servizio": false
+  },
+  {
+   "t": 7.042,
+   "lato": "sx",
+   "gradi": 6.0,
+   "vel_chiesta": null,
+   "vmax": 20.0,
+   "esito": "FINE_RICHIESTA",
+   "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+   "gradi_fatti": -6.01,
+   "arrivato": true,
+   "ritardo_ms_da_ricezione": 13.78,
+   "ritardo_ms_invio": -2516.94,
+   "servizio": "sterzo_20261219_190355.jsonl",
+   "prima_del_servizio": false
+  },
+  {
+   "t": 11.036,
+   "lato": "dx",
+   "gradi": 6.0,
+   "vel_chiesta": NaN,
+   "vmax": 20.0,
+   "esito": "FINE_RICHIESTA",
+   "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+   "gradi_fatti": 5.25,
+   "arrivato": true,
+   "ritardo_ms_da_ricezione": 12.64,
+   "ritardo_ms_invio": -2515.62,
+   "servizio": "sterzo_20261219_190355.jsonl",
+   "prima_del_servizio": false
+  },
+  {
+   "t": 15.077,
+   "lato": "sx",
+   "gradi": 6.0,
+   "vel_chiesta": -5.0,
+   "vmax": 20.0,
+   "esito": "FINE_RICHIESTA",
+   "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+   "gradi_fatti": -5.24,
+   "arrivato": true,
+   "ritardo_ms_da_ricezione": 13.29,
+   "ritardo_ms_invio": -2511.33,
+   "servizio": "sterzo_20261219_190355.jsonl",
+   "prima_del_servizio": false
+  },
+  {
+   "t": 19.049,
+   "lato": "dx",
+   "gradi": 6.0,
+   "vel_chiesta": 1000.0,
+   "vmax": 20.0,
+   "esito": "FINE_RICHIESTA",
+   "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+   "gradi_fatti": 5.25,
+   "arrivato": true,
+   "ritardo_ms_da_ricezione": 13.12,
+   "ritardo_ms_invio": -2517.05,
+   "servizio": "sterzo_20261219_190355.jsonl",
+   "prima_del_servizio": false
+  },
+  {
+   "t": 23.028,
+   "lato": "dx",
+   "gradi": 8.0,
+   "vel_chiesta": 20.0,
+   "vmax": 20.0,
+   "esito": "STOP_SERVIZIO",
+   "motivo": "master OFF",
+   "gradi_fatti": 2.0,
+   "arrivato": false,
+   "ritardo_ms_da_ricezione": 13.72,
+   "ritardo_ms_invio": -2515.72,
+   "servizio": "sterzo_20261219_190355.jsonl",
+   "prima_del_servizio": false
+  },
+  {
+   "t": 25.551,
+   "lato": "sx",
+   "gradi": 6.0,
+   "vel_chiesta": 16.0,
+   "vmax": 16.0,
+   "esito": "FINE_RICHIESTA",
+   "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+   "gradi_fatti": -5.23,
+   "arrivato": true,
+   "ritardo_ms_da_ricezione": 13.3,
+   "ritardo_ms_invio": -2515.44,
+   "servizio": "sterzo_20261219_190355.jsonl",
+   "prima_del_servizio": false
+  },
+  {
+   "t": 30.669,
+   "lato": "dx",
+   "gradi": 8.0,
+   "vel_chiesta": 20.0,
+   "vmax": 20.0,
+   "esito": "FINE_RICHIESTA",
+   "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+   "gradi_fatti": 7.53,
+   "arrivato": true,
+   "ritardo_ms_da_ricezione": 42.75,
+   "ritardo_ms_invio": -336.45,
+   "servizio": "sterzo_20261219_190424.jsonl",
+   "prima_del_servizio": true
+  },
+  {
+   "t": 33.567,
+   "lato": "sx",
+   "gradi": 6.0,
+   "vel_chiesta": 16.0,
+   "vmax": 16.0,
+   "esito": "FINE_RICHIESTA",
+   "motivo": "Asmile non chiede piu' questa correzione da 0.3 s e il manubrio e' arrivato: rilascio",
+   "gradi_fatti": -5.29,
+   "arrivato": true,
+   "ritardo_ms_da_ricezione": 13.83,
+   "ritardo_ms_invio": -365.37,
+   "servizio": "sterzo_20261219_190424.jsonl",
+   "prima_del_servizio": false
+  }
+ ],
+ "n_messaggi_asmile": 536,
+ "note": [
+  "VESC finto = modello del mock (fw 5.02, PID di velocita', gioco 0,3 gradi): NON e' il VESC vero.",
+  "manubrio_vero_max_gradi_s: velocita' del manubrio finto (finestra 50 ms), puo' superare di poco il comando per la dinamica del PID finto."
+ ]
+}

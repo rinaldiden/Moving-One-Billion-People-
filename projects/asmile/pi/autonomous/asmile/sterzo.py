@@ -20,13 +20,20 @@ lo script molla da solo se lui fa forza (BLOCCATO). A 15 km/h 6 gradi darebbero 
 import math
 import os
 
-VERSIONE = "1.2.10"
+VERSIONE = "1.2.11"
 
 TETTO_GRADI = 20.0         # gradi di MANUBRIO per correzione (rispetto alla posizione all'inizio della correzione). v1.2.7 D029.2: 6 -> 8; v1.2.10 D047: 8 -> 20
 TETTO_DURO = 20.0          # nemmeno il config puo' andare oltre (D047, Daniele 19/12: «non piu' 8 gradi ma 20 gradi di rotazione»)
 A_LAT_MAX = 1.0            # m/s2
 L_MIN = 2.5                # m
 T_MANOVRA = 1.5            # s
+# v1.2.11 (D051, Daniele 19/12: «Asmile comanda la velocita' della sterzata, <= 20 gradi/s, piu' bassa quando basta a spostare la
+# traiettoria»): la correzione si fa in T_MANOVRA di strada; il manubrio deve arrivare all'angolo entro FRAZ_ARRIVO di quel tempo (con
+# una rampa lineare fino all'angolo in T/4 lo spostamento laterale e' ~77 % di quello dell'arco pieno; a 20 gradi/s per 6,5 gradi la
+# rampa e' gia' 0,33 s = T/4,6: stessa resa di oggi, ma piu' dolce sulle correzioni piccole).
+VEL_MAX = 20.0             # gradi di manubrio/s: tetto DURO (lo stesso del servizio, sterzo_vel_d041.VMAX_DURO)
+VEL_MIN = 6.0              # gradi/s: sotto, la corsa diventa lunga quanto la manovra (2 gradi a 6 gradi/s = 0,33 s)
+FRAZ_ARRIVO = 0.25         # frazione di T_MANOVRA entro cui il manubrio arriva all'angolo
 GRADI_MIN = 0.5            # sotto mezzo grado di manubrio non si aziona (rumore delle regole, gioco della cinghia)
 ENC_PER_MANUBRIO = 2.25    # encoder AMT22 sull'uscita della 1:5: 2,25 gradi di encoder per grado di manubrio (puleggia 20 -> 45)
 CPR = 16384
@@ -50,6 +57,18 @@ def gradi_da_correzione(lato, metri, v, rapporto=0.55, passo=1.15, tetto=TETTO_G
         g, limitato = tetto, "tetto_gradi"
     return dict(gradi=round(g, 2), gradi_cinematica=round(g_cin, 2), L=round(L, 2), k=round(k, 4), limitato_da=limitato,
                 segno=1 if lato == "dx" else -1)
+
+
+def velocita_sterzata(gradi, urgente=False, t_manovra=T_MANOVRA, vmin=VEL_MIN, vmax=VEL_MAX):
+    """v1.2.11 (D051): gradi di manubrio/s con cui Asmile vuole la correzione: gradi / (FRAZ_ARRIVO x T_MANOVRA), fra vmin e vmax;
+    urgente = vmax. MAI oltre VEL_MAX (anche se config chiedesse di piu'). None se non c'e' correzione."""
+    vmax = min(float(vmax), VEL_MAX)
+    vmin = min(max(0.5, float(vmin)), vmax)
+    if gradi is None or not gradi > 0:
+        return None
+    if urgente:
+        return round(vmax, 1)
+    return round(min(vmax, max(vmin, float(gradi) / (FRAZ_ARRIVO * float(t_manovra)))), 1)
 
 
 def passi(gradi):

@@ -1,0 +1,439 @@
+{
+ "etichetta": "base_1s",
+ "albero": "/Users/danielerinaldi/asmile_rilasci/_albero_v1_2_10",
+ "ioctl_ko": false,
+ "secondi_fase1": 60.1,
+ "disturbi_fase1": 29,
+ "disturbo_s": 0.1,
+ "timeout_adattatore_unita": "100 (kernel)",
+ "hub": {
+  "righe": 3061,
+  "passo_mediano_ms": 20,
+  "passo_max_ms": 1019,
+  "passi_oltre_60ms": 31,
+  "passi_oltre_500ms": 31,
+  "righe_imu_vuote": 13,
+  "buco_imu_max_ms": 1015,
+  "i2c_eta_max_ms": null,
+  "ina_eta_max_ms": null,
+  "righe_con_servo_ma": 3057,
+  "info_i2c_timeout": null
+ },
+ "limiter": {
+  "n": 4701,
+  "imu_none": 1578,
+  "ciclo_max_ms": 8.302000000185217,
+  "buco_imu_max_ms": 1039.796000000024,
+  "timeout_i2c": 33,
+  "saltate_i2c": 3124,
+  "eccezioni_i2c": 0,
+  "i2c_timeout": "base"
+ },
+ "limiter_imu_none_frazione": 0.3507,
+ "i2c_al_secondo_fase1": {
+  "0x68": {
+   "hub": 26.36,
+   "limiter": 26.23
+  },
+  "0x40": {
+   "hub": 52.66,
+   "limiter": 25.77,
+   "safe_shutdown": 0.18,
+   "health_logger": 0.53
+  }
+ },
+ "i2c_0x40_al_secondo_fase1": 79.14,
+ "i2c_0x68_al_secondo_fase1": 52.59,
+ "master_transazioni_0x40_totali": 19,
+ "parcheggi": 3,
+ "errori_i2c_per_ruolo": {
+  "master": {
+   "0x40": 1
+  },
+  "health_logger": {},
+  "limiter": {
+   "0x68": 11,
+   "0x40": 1
+  },
+  "safe_shutdown": {
+   "0x40": 1
+  },
+  "hub": {
+   "0x68": 13,
+   "0x40": 4
+  }
+ },
+ "appesa_max_ms_per_ruolo": {
+  "master": 1009.3,
+  "health_logger": 0.0,
+  "limiter": 1010.3,
+  "safe_shutdown": 1007.3,
+  "hub": 1010.3
+ },
+ "attesa_lock_max_ms_per_ruolo": {
+  "master": 723.1,
+  "health_logger": 985.0,
+  "limiter": 1008.2,
+  "safe_shutdown": 1003.4,
+  "hub": 1009.6
+ },
+ "ioctl_per_ruolo": {},
+ "parcheggio": [
+  {
+   "caso": "senza_disturbo",
+   "angolo_finale": 46.0,
+   "arretramenti": 2,
+   "righe_arretra": [
+    "[SWITCH] stazionamento: corrente 1.41 A a pin libero -> arretro a 48\u00b0",
+    "[SWITCH] stazionamento: corrente 0.54 A a pin libero -> arretro a 46\u00b0"
+   ],
+   "s_comando_freno_50": 4.056,
+   "s_primo_arretramento": 5.131,
+   "s_pin_libero": 7.645,
+   "s_disturbo": null,
+   "s_parcheggio_dal_comando": 3.589,
+   "errori_freno": []
+  },
+  {
+   "caso": "prima_delle_letture",
+   "angolo_finale": 46.0,
+   "arretramenti": 2,
+   "righe_arretra": [
+    "[SWITCH] stazionamento: corrente 1.41 A a pin libero -> arretro a 48\u00b0",
+    "[SWITCH] stazionamento: corrente 0.54 A a pin libero -> arretro a 46\u00b0"
+   ],
+   "s_comando_freno_50": 3.452,
+   "s_primo_arretramento": 5.27,
+   "s_pin_libero": 7.883,
+   "s_disturbo": 4.058,
+   "s_parcheggio_dal_comando": 4.431,
+   "errori_freno": []
+  },
+  {
+   "caso": "sulla_lettura",
+   "angolo_finale": 50.0,
+   "arretramenti": 0,
+   "righe_arretra": [],
+   "s_comando_freno_50": 3.423,
+   "s_primo_arretramento": null,
+   "s_pin_libero": 5.318,
+   "s_disturbo": null,
+   "s_parcheggio_dal_comando": 1.895,
+   "errori_freno": []
+  }
+ ],
+ "processi_vivi_alla_fine": {
+  "scrittore": true,
+  "hub": true,
+  "limiter": true,
+  "safe_shutdown": true,
+  "health_logger": true
+ },
+ "risorse_prima": {
+  "t_s": 10.1,
+  "scrittore": {
+   "rss_kb": 14512,
+   "thread": 1,
+   "fd": 22
+  },
+  "hub": {
+   "rss_kb": 49296,
+   "thread": 2,
+   "fd": 29
+  },
+  "limiter": {
+   "rss_kb": 19408,
+   "thread": 4,
+   "fd": 27
+  },
+  "safe_shutdown": {
+   "rss_kb": 13456,
+   "thread": 2,
+   "fd": 22
+  },
+  "health_logger": {
+   "rss_kb": 14576,
+   "thread": 2,
+   "fd": 23
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ },
+ "risorse_ultima": {
+  "t_s": 50.1,
+  "scrittore": {
+   "rss_kb": 14976,
+   "thread": 1,
+   "fd": 22
+  },
+  "hub": {
+   "rss_kb": 49520,
+   "thread": 2,
+   "fd": 28
+  },
+  "limiter": {
+   "rss_kb": 19584,
+   "thread": 4,
+   "fd": 27
+  },
+  "safe_shutdown": {
+   "rss_kb": 14160,
+   "thread": 2,
+   "fd": 21
+  },
+  "health_logger": {
+   "rss_kb": 14656,
+   "thread": 2,
+   "fd": 23
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ },
+ "serie": [
+  {
+   "t_s": 0.0,
+   "scrittore": {
+    "rss_kb": 14192,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 48976,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 19232,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 13040,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 14384,
+    "thread": 2,
+    "fd": 21
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 10.1,
+   "scrittore": {
+    "rss_kb": 14512,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 49296,
+    "thread": 2,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 19408,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 13456,
+    "thread": 2,
+    "fd": 22
+   },
+   "health_logger": {
+    "rss_kb": 14576,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 20.1,
+   "scrittore": {
+    "rss_kb": 14656,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 49344,
+    "thread": 2,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 19456,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 13552,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 14624,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 30.2,
+   "scrittore": {
+    "rss_kb": 14768,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 49488,
+    "thread": 2,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 19536,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 14096,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 14656,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 40.2,
+   "scrittore": {
+    "rss_kb": 14896,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 49520,
+    "thread": 2,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 19568,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 14160,
+    "thread": 2,
+    "fd": 22
+   },
+   "health_logger": {
+    "rss_kb": 14656,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 50.1,
+   "scrittore": {
+    "rss_kb": 14976,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 49520,
+    "thread": 2,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 19584,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 14160,
+    "thread": 2,
+    "fd": 21
+   },
+   "health_logger": {
+    "rss_kb": 14656,
+    "thread": 2,
+    "fd": 23
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  }
+ ],
+ "freno_servo_finto": {
+  "n_eventi": 396,
+  "ko": [],
+  "avvisi": [],
+  "angolo_max_impulso": 50.0,
+  "angolo_fisico_max": 50.0,
+  "corrente_max_a": 1.81,
+  "n_impulsi": 0,
+  "processi": [
+   "run_master.py"
+  ],
+  "n_impulsi_passi": 6285,
+  "tenuta_a_fermo_max_s": 0.54,
+  "tenuta_da_t": [
+   5388.391656999999,
+   48.0
+  ],
+  "low_da_t": [
+   5388.931656999999,
+   48.0
+  ],
+  "pin_low_max_s": 0.05,
+  "angolo_finale": 50.0,
+  "inchiodato": false
+ }
+}

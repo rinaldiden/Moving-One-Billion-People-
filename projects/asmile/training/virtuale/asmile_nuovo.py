@@ -18,10 +18,14 @@ Uso: nice -n 10 ~/.asmile_depth_venv/bin/python training/virtuale/asmile_nuovo.p
 import argparse, json, math, os, sys, time
 import numpy as np
 
+# 14/12 v1.2.3 (COPIA di training/virtuale/asmile_nuovo.py, file attivo NON toccato): stessa catena, regole regole_asmile_v1_2_3 e
+# dopo ogni decisione lo strato con memoria di Daniele 14/12 (RA.dopo: freno TENUTO, emergenza dalla decel misurata, sterzo senza
+# alternanze sx/dx). HERE resta training/virtuale (dati e moduli di sempre), la cartella della copia va davanti nel path.
+# 14/12 UNITO: nel pacchetto questo file torna al suo posto (training/virtuale/asmile_nuovo.py) col nome di sempre.
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import rigioca_corridoio_v5 as V5          # noqa: E402  (sys.path: pi/autonomous, traiettoria, perception_pipeline, ...)
 import rigioca_moto_relativo as RG          # noqa: E402
-import regole_asmile as RA                  # noqa: E402
+import regole_asmile as RA                  # noqa: E402  (14/12 v1.2.3: le regole v1.2.3 al posto di sempre)
 import tracce_asmile as TA                  # noqa: E402
 import corridoio_curva as CC                # noqa: E402
 import prove_corridoio as PC                # noqa: E402
@@ -205,6 +209,7 @@ class OggettiRicchi:
                     h_top=round(float(hh.max()), 2), alto_fis=round(float(hh.max() - hh.min()) + 0.05, 2),
                     largo_fis=round(float(largo), 2), largo_tot=round(float(lt), 2), d50=round(float(z50 - MUSO), 2),
                     occl80_ok=not (tot >= 1 and imp80 / tot >= 0.5), tocca_fondo=bool(rr.max() >= o.hc - 1), celle=int(mk.sum()),
+                    tocca_cima=bool(rr.min() == 0),          # 15/12 v1.2.7 (D028, F8): tagliato in alto = persona vicina con la testa fuori
                     occlusione_ok=not (tot >= 1 and imp / tot >= 0.5), frac_muro=round(float(strut[ring].mean()) if ring.any() else 0.0, 2),
                     classe=classe, cat=cat, zona=zona, fonte="sfondo" if fr_strut >= 0.5 else "piccolino", classe_fine=fn,
                     bordo=bool(cc.min() <= getattr(self, "_c_sx", 0) + 1 or cc.max() >= getattr(self, "_c_dx", o.wc - 1) - 1 or rr.min() == 0))
@@ -355,6 +360,7 @@ class OggettiRicchi:
         """10/12 (v12e, caso 101): la SCRITTA "STOP" a terra (classe 'linea di stop a terra' a lettere separate) presa INSIEME + la RIGA di
         arresto cercata oltre la scritta. Vedi regole_asmile SC_*. -> dict(z, d, da='linea a terra (scritta+riga)', ...) o None."""
         o, P = self.o, RA.P
+        self._classi_sc = classi
         c2 = classi[::2, ::2]
         m = c2 == self.id["linea di stop a terra"]
         if m.sum() < P["SC_PX_MIN"]:
@@ -398,10 +404,27 @@ class OggettiRicchi:
         segni = np.isin(c2, self.id_linee + [self.id["linea di stop a terra"]])
         uu = o.x0 + (np.arange(c2.shape[1]) * 2 + 1) / o.sc
         z_riga = None
-        for q in range(int(r.min()) - 1, -1, -1):              # dal bordo lontano della scritta verso l'orizzonte
+        if RA.V128:
+            # 16/12 10:35:51 (D038.5): la riga di arresto e' dipinta ATTACCATA alle lettere (stessa classe, 0,1-0,4 m oltre): la si cerca
+            # anche fra le righe alte della scritta. Riga = banda PIENA (>= 75% dell'estensione, >= 1,0 m di lato): le lettere STOP
+            # hanno i buchi fra una e l'altra e non passano
+            mc = c2 == self.id["linea di stop a terra"]
+            for q in range(int(np.percentile(r, 40)), int(r.min()) - 1, -1):
+                zq = zr[q]
+                if not np.isfinite(zq):
+                    continue
+                X = (uu - o.cx) * zq / o.f
+                sel = mc[q] & (X >= g0 - P["SC_RIGA_SX"]) & (X <= g1 + 0.5)
+                if sel.sum() < 4:
+                    continue
+                ii = np.nonzero(sel)[0]
+                est = float(X[ii.max()] - X[ii.min()])
+                if est >= 1.0 and sel[ii.min():ii.max() + 1].mean() >= 0.75:
+                    z_riga = float(zq)
+        for q in range(int(r.min()) - 1, -1, -1) if z_riga is None else ():   # dal bordo lontano della scritta verso l'orizzonte
             zq = zr[q]
-            if not np.isfinite(zq) or zq < zfar + P["SC_RIGA_MIN"]:
-                continue
+            if not np.isfinite(zq) or zq < zfar + (0.0 if RA.V128 else P["SC_RIGA_MIN"]):
+                continue                                       # v1.2.8 (10:35:51): la riga puo' stare subito oltre le lettere
             if zq > zfar + P["SC_RIGA_MAX"]:
                 break
             X = (uu - o.cx) * zq / o.f
@@ -409,10 +432,54 @@ class OggettiRicchi:
             if sel.sum() >= 2 and float(X[sel].max() - X[sel].min()) >= P["SC_RIGA_LARGO"] and \
                     sel.sum() * (o.f / zq) ** -1 * 2 / o.sc >= 0.6 * P["SC_RIGA_LARGO"]:
                 z_riga = float(zq); break
+        da = "linea a terra (scritta+riga)"
+        if z_riga is None and RA.V128 and self._classi_sc is not None:
+            # 16/12 10:35:51 (D038.5): la riga sottile oltre le lettere a 6-8 m la segmentazione non la dipinge (strada). Seconda prova
+            # indipendente (maestro §7): oltre la scritta la strada si APRE di lato (incrocio). Scritta + incrocio = STOP; la linea si
+            # mette subito oltre le lettere. Le conferme di sempre restano (ferma nel mondo 3 su 5, vista una volta a >= 3,5 m)
+            for dz_ in (0.5, 1.5, 3.0):
+                if incrocio(self, self._classi_sc, zfar + dz_, xcor)[0]:
+                    z_riga = zfar + 0.3; da = "linea a terra (scritta+incrocio)"; break
         if z_riga is None:                                     # la scritta da sola non basta (155957 28:47: pezzi rossi sotto un furgone
             self.sc_scarto = "scritta senza riga"; return None  # in un vicolo, nessuna riga): Daniele "c'e' scritto E linea perpendicolare"
-        z = zst + (z_riga - zm); da = "linea a terra (scritta+riga)"
+        z = zst + (z_riga - zm)
         return dict(z=z, d=round(z - MUSO, 2), da=da, largo=round(a1 - a0, 1), lungo=round(dz, 1), dentro=round(float(dentro), 2))
+
+
+def veicolo_intero(bl):
+    """19/12 v1.2.11 (4, furgone 133-139 s): la segmentazione divide un veicolo nel pezzo DENTRO il corridoio e quello A LATO (e in
+    pezzetti di bordo): la traccia del pezzo dentro nasce e muore (sempre 1 misura, F10) e la regola guarda il pezzo a lato. Pezzi
+    'veicolo' alla stessa distanza (+-0,6 m + 12%) che si toccano di lato (buco <= 0,3 m) = UN veicolo: bordi esterni, distanza del piu'
+    vicino, 'dentro' se un pezzo e' dentro."""
+    vei = [b for b in bl if b.get("cat") == "veicolo"]
+    if len(vei) < 2:
+        return bl
+    vei.sort(key=lambda b: b["xr0"])
+    gruppi = []
+    for b in vei:
+        for g in gruppi:
+            if any(abs(b["d"] - c["d"]) <= 0.6 + 0.12 * min(b["d"], c["d"]) and b["xr0"] <= c["xr1"] + 0.3 and c["xr0"] <= b["xr1"] + 0.3 for c in g):
+                g.append(b); break
+        else:
+            gruppi.append([b])
+    out = [b for b in bl if b.get("cat") != "veicolo"]
+    for g in gruppi:
+        if len(g) == 1:
+            out.append(g[0]); continue
+        m = dict(min(g, key=lambda c: c["d"]))
+        n = sum(c.get("celle", 1) for c in g)
+        m.update(xr0=min(c["xr0"] for c in g), xr1=max(c["xr1"] for c in g), x0c=min(c.get("x0c", c["xr0"]) for c in g),
+                 x1c=max(c.get("x1c", c["xr1"]) for c in g), x=round(sum(c["x"] * c.get("celle", 1) for c in g) / n, 2),
+                 h_top=max(c["h_top"] for c in g), alto_fis=max(c["alto_fis"] for c in g), celle=n,
+                 largo_tot=max(c.get("largo_tot", c["largo_fis"]) for c in g),
+                 tocca_fondo=any(c["tocca_fondo"] for c in g), tocca_cima=any(c.get("tocca_cima") for c in g),
+                 bordo=any(c.get("bordo") for c in g), zona="dentro" if any(c["zona"] == "dentro" for c in g) else m["zona"],
+                 occlusione_ok=all(c["occlusione_ok"] for c in g), occl80_ok=all(c.get("occl80_ok", True) for c in g),
+                 q_veicolo=max(c.get("q_veicolo", 0.0) for c in g), pezzi=len(g))
+        m["largo_fis"] = round(max(m["x1c"] - m["x0c"], max(c["largo_fis"] for c in g)), 2)
+        out.append(m)
+    out.sort(key=lambda b: b["d"])
+    return out
 
 
 def forma_veicolo(b, conta=None):
@@ -646,11 +713,19 @@ class CatenaV1:
         self.lontane = []; self.c6_t = {}; self.t_riga = -99.0; self.TL = TA.Tracce(); self.v3_prima = set()     # 08/12 #7: tracce dei veicoli lontani (15-30 m)
         self.us = []; self.conta = dict(blob=0, vicini_dentro=0, vicini_tenuti=0, scarti={}, salti=0)
         self.prec_deg = None; self.t_prec = None
+        self.mem_v123 = RA.memoria_nuova()                   # 14/12 v1.2.3: freno tenuto / escalation / isteresi sterzo
+        self.k_firmata = []                                  # 15/12 v1.2.7 (D028.2/D028.4): (t, k) con segno, ultimi 1 s
+        self.sterzo_ok, self.sterzo_motivo = True, None      # 16/12 v1.2.8 (D038.4): sterzo disponibile? (no -> le regole frenano, SN)
 
-    def fotogramma(self, t, v, acc_mis, imbardata_dps, classi, Z, xc, s_row, ferma=False, ferma_vista=None):
+    def fotogramma(self, t, v, acc_mis, imbardata_dps, classi, Z, xc, s_row, ferma=False, ferma_vista=None, yaw_sterzo_dps=None):
         ferma_vista = ferma if ferma_vista is None else ferma_vista
         bl = self.R.misura(classi, Z, xc)
-        self.T.aggiorna(t, v, bl, MUSO, imbardata_dps)
+        vt = getattr(RA, "V1211", False) and RA.P.get("VT", True)
+        if vt:
+            bl = veicolo_intero(bl)                           # 19/12 v1.2.11 (4): il furgone a pezzi dentro/lato = UN veicolo
+        self.T.aggiorna(t, v, bl, MUSO, imbardata_dps, yaw_sterzo_dps)     # 15/12 D031.3: moto proprio vero (giroscopio + controllo sterzo)
+        if vt:
+            self.tieni_dentro(t, bl, float(s_row[0]))
         if RA.V11E:
             for b in bl:
                 forma_veicolo(b, self.conta)
@@ -698,7 +773,8 @@ class CatenaV1:
             else:
                 self.conta_linee["cartello_senza_incrocio"] = self.conta_linee.get("cartello_senza_incrocio", 0) + 1
         sl = min(acc, key=lambda q: q["d"], default=None)
-        self.storia = (self.storia + [(self.odo + sl["d"]) if sl else None])[-5:]
+        # v1.2.8 (10:35:51): la segmentazione vede lo STOP a sprazzi (10-11 m, poi 5-6 m): 3 viste ferme nel mondo negli ultimi 8 (prima 5)
+        self.storia = (self.storia + [(self.odo + sl["d"]) if sl else None])[-(8 if RA.V128 else 5):]
         # conferma: >= 3 degli ultimi 5 fotogrammi con la linea FERMA nel mondo (odometro + distanza) entro max(1 m, 15% d)
         pos = [x for x in self.storia if x is not None]
         conf = 0
@@ -747,12 +823,32 @@ class CatenaV1:
         self.n_centro = nc_new
         deg = s_row[3]; dsdt = 0.0 if self.prec_deg is None else (deg - self.prec_deg) / 0.2; self.prec_deg = deg
         self.kst = [(tt, kk) for tt, kk in self.kst if t - tt <= 2.0] + [(t, abs(s_row[0]))]
+        # 15/12 v1.2.7 (D028.2/D028.4): curvatura massima dell'ultimo secondo (sto raddrizzando?), curva TENUTA (|k| >= K_CURVA, stesso
+        # verso, da >= K_STABILE_S) e bordi degli oggetti rispetto al percorso a CURVATURA COSTANTE (arco di raggio 1/k dalla camera)
+        k_now = float(s_row[0])
+        self.k_firmata = [(tt, kk) for tt, kk in self.k_firmata if t - tt <= 1.0] + [(t, k_now)]
+        k_max_1s = max(abs(kk) for _, kk in self.k_firmata)
+        kk_t = [(tt, kk) for tt, kk in self.k_firmata if t - tt <= RA.P.get("K_STABILE_S", 0.5) + 0.05]
+        k_stabile = None
+        if kk_t and t - kk_t[0][0] >= RA.P.get("K_STABILE_S", 0.5) - 0.05 and all(abs(kk) >= RA.P["K_CURVA"] and (kk > 0) == (k_now > 0) for _, kk in kk_t):
+            k_stabile = float(np.median([kk for _, kk in kk_t]))
+        if getattr(RA, "V127", False):
+            for b in ogg:
+                if "x0c" in b:
+                    z = b["d"] + MUSO
+                    if abs(k_now) > 1e-4:
+                        R = 1.0 / abs(k_now); xa = math.copysign(R - math.sqrt(max(R * R - min(z, R) ** 2, 0.0)), k_now)
+                    else:
+                        xa = 0.0
+                    b["xa0"], b["xa1"] = round(b["x0c"] - xa, 2), round(b["x1c"] - xa, 2)
         st = dict(v=v, k=s_row[0], dk=s_row[1], dsterzo_dps=dsdt, oggetti=ogg, linea_stop=L, varco=None, margini=(None, None), fondo=fondo(self.R, classi, xc),
                   c6_n={i: sum(1 for x in tt if t - x <= RA.P["C6_RICORDA_S"]) for i, tt in self.c6_t.items()},
                   k_recente=max(kk for _, kk in self.kst), a_mis=max(-acc_mis, 0.0), frena_per=self.frena_per, frenando=self.frenando,
                   ferma=bool(ferma), strada=strada_lati(self.R, classi, xc), lontani=vl, v3_prima=self.v3_prima,
                   strisce=self.strisce_mem(t, v, strisce_davanti(self.R, classi, xc)), cieca=self.zona_cieca(t, classi, Z, xc),
-                  tenuti_prima=getattr(self, "tenuti_prima", set()))
+                  tenuti_prima=getattr(self, "tenuti_prima", set()), t=t, k_max_1s=k_max_1s, k_stabile=k_stabile,
+                  a_freno_proprio=getattr(self, "a_freno_proprio", None),
+                  sterzo_ok=bool(getattr(self, "sterzo_ok", True)), sterzo_motivo=getattr(self, "sterzo_motivo", None))
         # varco e margini dagli oggetti TENUTI (filtri F*) e non a terra
         ten = [b for b in ogg if RA.filtra(b, st)[0]]
         sx, dx, dsx, ddx, csx, cdx = -2.0, 2.0, None, None, None, None
@@ -780,7 +876,14 @@ class CatenaV1:
         if W is not None:
             W["conferme"] = sum(q is not None for q in self.varchi)          # 06/12: visto in 2 degli ultimi 3 fotogrammi
         st["varco"] = W; st["margini"] = (msx, mdx)
-        t0c = time.perf_counter(); dec = RA.decidi(st); self.us.append((time.perf_counter() - t0c) * 1e6)
+        # 14/12 v1.2.3 IC (IN PROVA, Daniele 9032 «incrocio cieco: deve capirlo e rallentare»): via fra i muri (muri a < 1 m dal
+        # corridoio da entrambi i lati, a 1,5-4 m) e la strada che si apre di lato piu' avanti (incrocio(), lo stesso delle linee di stop)
+        if getattr(RA, "V123", False) and msx is not None and mdx is not None and msx < RA.P["IC_MURO"] and mdx < RA.P["IC_MURO"]:
+            for dc in RA.P["IC_D"]:
+                if incrocio(self.R, classi, dc + MUSO, xc)[0]:
+                    st["incrocio_cieco"] = dc; break
+        t0c = time.perf_counter(); dec = RA.decidi(st); dec = RA.dopo(dec, st, self.mem_v123); self.us.append((time.perf_counter() - t0c) * 1e6)
+        self.ultimo_st = st                                   # 14/12: per il rigioco (margini, oggetti) — non entra nelle decisioni
         self.frenando = dec["azione"] in FRENA
         self.tenuti_prima = {b["id"] for b in bl if RA.filtra(b, st)[0]}       # 10/12: per E1 (tenuto anche al fotogramma prima)
         self.v3_prima = dec.get("v3_ids", set())
@@ -804,13 +907,34 @@ class CatenaV1:
             if q["misurato"]:
                 self.c6_t[q["id"]] = [x for x in self.c6_t.get(q["id"], []) if t - x <= RA.P["C6_RICORDA_S"]] + [t]
         self.conta["c6_occhio"] = self.conta.get("c6_occhio", 0) + len(occ); self.conta["c6_entra"] = self.conta.get("c6_entra", 0) + sum(q["entra"] for q in occ.values())
-        self.viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "vp_sig", "vx", "vx_p", "vx_psig", "vx0", "sx0", "vx1", "sx1", "eta_s", "da_lato", "largo_fis", "largo_tot", "d50", "occl80_ok", "tocca_fondo", "occlusione_ok")},
+        self.viste.append([dict({k: b[k] for k in ("d", "x", "xr0", "xr1", "h_top", "classe", "cat", "zona", "id", "n", "vp", "vp_sig", "vx", "vx_p", "vx_psig", "vx0", "sx0", "vx1", "sx1", "eta_s", "da_lato", "vm_lat", "vm_lat_sig", "vm_lon", "vm_lon_sig", "vm_n", "largo_fis", "largo_tot", "d50", "occl80_ok", "tocca_fondo", "occlusione_ok")},
                            tenuto=RA.filtra(b, st)[0], perche=RA.filtra(b, st)[1], occhio=occ.get(b["id"])) for b in bl[:14]] +
                      [dict(lontano=True, d=b["d"], x=b["x"], id=b["id"], n=b["n"], vp=b["vp"], eta_s=b["eta_s"]) for b in vl[:3]] +
                      ([dict(stop=True, d=L["d"], viste=L["viste"], da=L["da"])] if L else []) +
                      ([dict(varco=True, **W)] if W else []) + [dict(fondo=st["fondo"])])
         self.t_prec = t
         return dec
+
+    def tieni_dentro(self, t, bl, k_now):
+        """19/12 v1.2.11 (4, furgone fermo 133-139 s del giro 19/12 18:05): il furgone visto "dentro" a 10-11 m sparisce per 1,5 s e resta
+        solo il pezzo "a lato"; la regola guarda il pezzo a lato e frena solo a 3,3 m (emergenza). Un VEICOLO a >= VT_D_MIN m tiene il
+        BORDO verso il corridoio piu' interno visto negli ultimi 1,5 s (fisso nel mondo, tracce_asmile._bordi_tenuti: x0t/x1t), se non si
+        muove di lato da solo (moto proprio laterale non confermato): il pezzo dentro non si perde per 1-2 s. Chi si muove davvero lo
+        giudicano C6/P4/E4 come sempre."""
+        P = RA.P
+        for b in bl:
+            if b.get("cat") != "veicolo" or "x0c" not in b or b["d"] < P["VT_D_MIN"]:
+                continue
+            if abs(b.get("vm_lat", 0.0)) - 2 * b.get("vm_lat_sig", 9.0) >= 0.2:
+                continue                                         # si muove di lato davvero: niente memoria del bordo
+            if b["x0c"] + b["x1c"] < 0 and "x1t" in b and b["x1t"] > b["x1c"] + 0.05:      # a sinistra: bordo interno = destro
+                dx_ = min(b["x1t"] - b["x1c"], P["VT_MAX"])
+                b["vt_prima"] = (b["xr0"], b["xr1"]); b["xr1"] = round(b["xr1"] + dx_, 2); b["x1c"] = round(b["x1c"] + dx_, 2); b["_tenuta"] = True
+            elif b["x0c"] + b["x1c"] >= 0 and "x0t" in b and b["x0t"] < b["x0c"] - 0.05:   # a destra: bordo interno = sinistro
+                dx_ = min(b["x0c"] - b["x0t"], P["VT_MAX"])
+                b["vt_prima"] = (b["xr0"], b["xr1"]); b["xr0"] = round(b["xr0"] - dx_, 2); b["x0c"] = round(b["x0c"] - dx_, 2); b["_tenuta"] = True
+            if b.get("_tenuta") and RA.penetrazione(b)[0] > 0:
+                b["zona"] = "dentro"
 
     def zona_cieca(self, t, classi, Z, xc):
         """08/12 (Daniele C, 171444 00:35.6 f535: persona vicina a sinistra che entra, Daniele si ferma, v1.1 NIENTE). Le prime ~14

@@ -7,9 +7,12 @@ import os
 import threading
 import time
 
-VERSIONE = "0.3.0"     # 15/12 v1.2.7: con COMANDA regole v1.2 -> limiter/sterzo PRIMA del vecchio avoid (D023). 14/12 v1.2.3 unito: velocita' di riserva + controllo sterzo + encoder ruota fermo + ombra entro 0,3 s
+VERSIONE = "0.3.1"     # 19/12 v1.2.11 (sterzo): velocita' della sterzata nel messaggio (D051), "smetti", tenuta breve in ombra (punto 17)
+#                       era "0.3.0"     # 15/12 v1.2.7: con COMANDA regole v1.2 -> limiter/sterzo PRIMA del vecchio avoid (D023). 14/12 v1.2.3 unito: velocita' di riserva + controllo sterzo + encoder ruota fermo + ombra entro 0,3 s
 EFR_FINESTRA_S = 0.7           # 14/12 v1.2.3: finestra dell'espansione della camera (velocita.EFR_ESP_FINESTRA_S)
 V1_FRESCA_S = 0.5              # 10/12: decisione v1.2 piu' vecchia di cosi' = Asmile muto per il limiter (battito_max_s 0,5)
+OMBRA_TIENI_S = 0.5            # v1.2.11 punto 17: nei primi 0,5 s di ombra dichiarata Asmile dice allo sterzo "tieni" (niente nuova
+#                                spinta, posizione ferma) invece di tacere; dopo tace come prima (il servizio, muto 0,5 s, rilascia)
 
 
 def richiesta_v1(dec, v):
@@ -19,7 +22,9 @@ def richiesta_v1(dec, v):
     a = dec.get("decel") or 0.0
     # 14/12 PRE-CARICA (Daniele: frenate in ritardo): ogni decisione che dice "pericolo che si avvicina" (allerta, rallenta, frena) avvisa il limiter, che porta
     # il freno al punto di attesa SOTTO il morso (senza frenare) con le sue rampe. Rilascio 0,5 s dopo che non c'e' piu'.
-    pre = az in ("allerta", "rallenta", "frena_dolce", "stop_linea", "emergenza")      # NON sterzo_correzione (c'e' un passaggio: giro di oggi 40% del tempo in moto con la pre-carica, 51% con lo sterzo)
+    # 19/12 v1.2.11 (punto 15, Daniele: precarica nel 47 % del tempo in marcia): NON piu' per la sola "allerta" (oggetto a lato, lontano, tenuto
+    # d'occhio): la pre-carica solo quando si frena/rallenta o con un ostacolo VICINO NEL TEMPO (regola PC, regole_asmile.pc_nel_tempo)
+    pre = az in ("rallenta", "frena_dolce", "stop_linea", "emergenza")      # NON sterzo_correzione ne' allerta
     # 15/12 D031.6 (b), decisione del capo: anche con un ostacolo CONTATO nel corridoio entro lo spazio di frenata + 1 m (regole: dec['precarica'],
     # regola PC) anche se la decisione non frena ne' avvisa (giro 18:13: 14 frenate su 57 partite col servo a 0). Solo pre-carica: SOTTO il morso
     pre = pre or bool(dec.get("precarica"))
@@ -292,7 +297,28 @@ class Guida:
                                 fonte_v=self.fonte_v, ombra=self.ombra)
         if self.uscita and scrivi:
             self._scrivi(self.uscita, self._lim(msg))
+        self._suono_emergenza(msg.get("livello") if (scrivi and self.comanda and v >= 1.0) else None, t_ms, v, msg)   # capo 19/12: sotto 1 m/s (bici quasi ferma, 5 su 9 nel rigioco) niente suono   # v1.2.11 D052, DOPO la richiesta
         return scrivi
+
+    def _suono_emergenza(self, livello, t_ms, v, msg):
+        """v1.2.11 (D052): suono della frenata di EMERGENZA (asmile/suoni.py "emergenza", scala che sale x 3) all'INIZIO di ogni episodio
+        in cui Asmile manda al limiter il livello "emergenza" (non precarica, non frenata); una volta per episodio (fine = 2 s senza).
+        Riga 'emergenza_suono' nel registro anche sul Mac; suona solo sul Pi (uscita al limiter presente). Mai un'eccezione verso la guida."""
+        try:
+            from asmile import suoni
+            ep = getattr(self, "_ep_emerg", None)
+            if ep is None:
+                ep = self._ep_emerg = suoni.EpisodiEmergenza()
+            if ep.passo(t_ms / 1000.0, livello):
+                self.reg.scrivi("emergenza_suono", seq=self.seq, t_ms=t_ms, v=round(v, 2), episodio=ep.n, regola=msg.get("regola_v1"),
+                                motivo=msg.get("motivo_v1"), suona=bool(self.uscita))
+                if self.uscita:
+                    suoni.avvisa("frenata_emergenza", evento=lambda cosa, **k: self.reg.scrivi("emergenza_" + cosa, t_ms=t_ms, **k))
+        except Exception as e:
+            try:
+                self.reg.scrivi("errore", motivo=f"suono emergenza: {e!r}"[:300])
+            except Exception:
+                pass
 
     def _registro_e_policy(self, x, blobs, msg, t_ms, f, v, eta_cls_s, ms):
         from piccolino.oggetti import stato_moto
@@ -314,14 +340,20 @@ class Guida:
         -> datagramma al servizio sterzo (battito: se tace > 0,5 s il servizio mette la corrente a zero). Decisione vecchia o
         assente = nessun messaggio (= Asmile muto per lo sterzo). Nel registro di Asmile 'asmile_comando_sterzo' quando cambia la
         scelta, e almeno 1 al secondo; t_ms = stesso orologio di camere e sensor_hub. Cosa ha ATTUATO lo scrive il servizio."""
-        from asmile.sterzo import gradi_da_correzione, TETTO_DURO
+        from asmile.sterzo import gradi_da_correzione, TETTO_DURO, velocita_sterzata, T_MANOVRA
         ult = getattr(self, "v1_ult", None)
         fresca = ult is not None and time.monotonic() - ult[0] <= V1_FRESCA_S
         if self.ombra:                               # PROPOSTA 14/12: ombra dichiarata = nessun messaggio allo sterzo (il servizio,
             if getattr(self, "_st_prec", None) != "ombra":     # senza battito per 0,5 s, mette la corrente a zero)
                 self._st_prec, self._st_t = "ombra", time.monotonic()
+                self._ombra_da = time.monotonic()
                 self.reg.scrivi("asmile_comando_sterzo", seq=self.seq, t_ms=t_ms, v=round(v, 2), scritto=False,
                                 motivo="Asmile in ombra dichiarata: " + str(self.ombra))
+            # v1.2.11 punto 17: per i primi OMBRA_TIENI_S un messaggio "tieni" (nessuna correzione nuova, la corsa aperta tiene la
+            # posizione); poi silenzio come prima
+            if self._canale is not None and time.monotonic() - (getattr(self, "_ombra_da", None) or 0.0) <= OMBRA_TIENI_S:
+                self._canale.invia(dict(t_mono=round(time.monotonic(), 6), t_ms=t_ms, seq=self.seq, v=round(v, 3), lato=None, gradi=0.0,
+                                        tieni=True, ombra=str(self.ombra)[:120], comanda=self.comanda, fonte="asmile_v1_2", chi="asmile"))
             return
         if not fresca:
             if getattr(self, "_st_prec", None) != "muto":
@@ -335,17 +367,25 @@ class Guida:
         if c["gradi"] > 0 and d1.get("sterzo_gradi"):   # 16/12 v1.2.8 (D037.1/D038.4): gradi proporzionali al margine che manca (3-8), stesso tetto
             g = min(float(d1["sterzo_gradi"]), float(self.sterzo.get("tetto_gradi", 6.0)), TETTO_DURO)   # v1.2.10 D047: tetto duro da sterzo.py (20)
             c = dict(c, gradi=round(g, 2), limitato_da="margine")
+        # v1.2.11 (D051): velocita' della sterzata scelta da Asmile (<= 20 gradi/s; il servizio la limita comunque al tetto duro).
+        # Urgente (20 gradi/s) se le regole lo dicono (sterzo_urgente) o se e' un'emergenza.
+        vel = velocita_sterzata(c["gradi"], urgente=bool(d1.get("sterzo_urgente")) or d1.get("azione") == "emergenza",
+                                t_manovra=self.sterzo.get("t_manovra_s", T_MANOVRA), vmin=self.sterzo.get("vel_min_gradi_s", 6.0),
+                                vmax=self.sterzo.get("vel_max_gradi_s", 20.0)) if c["gradi"] > 0 else None
         ms = dict(t_mono=round(time.monotonic(), 4), t_ms=t_ms, seq=self.seq, t_mono_decisione=round(ult[0], 4), v=round(v, 3),
                   lato=d1.get("sterzo_lato") if c["gradi"] > 0 else None, metri=d1.get("sterzo_m"), gradi=c["gradi"],
                   gradi_cinematica=c["gradi_cinematica"], limitato_da=c["limitato_da"], L=c["L"], k=c["k"], segno=c["segno"],
                   azione=d1.get("azione"), regola=d1.get("regola"), motivo=d1.get("motivo"), ferma=d1.get("regola") == "Z0",
-                  comanda=self.comanda, fonte="asmile_v1_2", chi="asmile")
+                  comanda=self.comanda, fonte="asmile_v1_2", chi="asmile", vel_gradi_s=vel)
+        if c["gradi"] <= 0 and d1.get("sterzo_smetti"):   # v1.2.11 punto 3: le regole possono dire esplicitamente "smetti" (rilascio subito)
+            ms["smetti"] = True
         if self._canale is not None:
             ms["t_mono"] = round(time.monotonic(), 6)  # istante d'invio: il servizio misura il ritardo richiesta -> primo comando
             self._canale.invia(ms)
+        self._ombra_da = None
         chiave = (ms["lato"], round(ms["gradi"], 1), ms["regola"])
         if chiave != getattr(self, "_st_prec", None) or time.monotonic() - getattr(self, "_st_t", 0.0) >= 1.0:
             self._st_prec, self._st_t = chiave, time.monotonic()
             self.reg.scrivi("asmile_comando_sterzo", scritto=bool(self.sterzo_uscita),
                             **{k: ms[k] for k in ("seq", "t_ms", "v", "lato", "metri", "gradi", "gradi_cinematica", "limitato_da", "L",
-                                                  "azione", "regola", "motivo", "ferma", "comanda")})
+                                                  "azione", "regola", "motivo", "ferma", "comanda", "vel_gradi_s")})

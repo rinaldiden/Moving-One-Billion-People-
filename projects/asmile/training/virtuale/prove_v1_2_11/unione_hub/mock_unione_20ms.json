@@ -1,0 +1,450 @@
+{
+ "etichetta": "unione_20ms",
+ "albero": "/private/tmp/claude-501/-Users-danielerinaldi-progetti-Moving-One-Billion-People-/6eb02c3e-de6e-4751-941a-cfa497f302d5/scratchpad/radice/a/b/c/albero_hub",
+ "ioctl_ko": false,
+ "secondi_fase1": 60.1,
+ "disturbi_fase1": 29,
+ "disturbo_s": 0.1,
+ "timeout_adattatore_unita": "2",
+ "hub": {
+  "righe": 4510,
+  "passo_mediano_ms": 20,
+  "passo_max_ms": 29,
+  "passi_oltre_60ms": 0,
+  "passi_oltre_500ms": 0,
+  "righe_imu_vuote": 120,
+  "buco_imu_max_ms": 104,
+  "i2c_eta_max_ms": 125,
+  "ina_eta_max_ms": 419,
+  "righe_con_servo_ma": 4510,
+  "info_i2c_timeout": {
+   "ok": true,
+   "nota": "I2C_TIMEOUT=2 (20 ms)"
+  }
+ },
+ "limiter": {
+  "n": 4601,
+  "imu_none": 178,
+  "ciclo_max_ms": 23.686000000452623,
+  "buco_imu_max_ms": 141.40300000053685,
+  "timeout_i2c": 79,
+  "saltate_i2c": 99,
+  "eccezioni_i2c": 0,
+  "i2c_timeout": {
+   "ok": true,
+   "nota": "I2C_TIMEOUT=2 (20 ms)"
+  }
+ },
+ "limiter_imu_none_frazione": 0.0405,
+ "i2c_al_secondo_fase1": {
+  "0x68": {
+   "hub": 48.49,
+   "limiter": 48.75
+  },
+  "0x40": {
+   "hub": 9.43
+  }
+ },
+ "i2c_0x40_al_secondo_fase1": 9.43,
+ "i2c_0x68_al_secondo_fase1": 97.24,
+ "master_transazioni_0x40_totali": 19,
+ "parcheggi": 3,
+ "errori_i2c_per_ruolo": {
+  "master": {
+   "0x40": 1
+  },
+  "limiter": {
+   "0x68": 60
+  },
+  "hub": {
+   "0x68": 56,
+   "0x40": 5
+  }
+ },
+ "appesa_max_ms_per_ruolo": {
+  "master": 30.3,
+  "limiter": 30.3,
+  "hub": 30.6
+ },
+ "attesa_lock_max_ms_per_ruolo": {
+  "master": 0.3,
+  "limiter": 30.1,
+  "hub": 47.5
+ },
+ "ioctl_per_ruolo": {
+  "limiter": [
+   [
+    5500.779,
+    "0x702",
+    2
+   ]
+  ],
+  "hub": [
+   [
+    5500.774,
+    "0x702",
+    2
+   ]
+  ]
+ },
+ "parcheggio": [
+  {
+   "caso": "senza_disturbo",
+   "angolo_finale": 46.0,
+   "arretramenti": 2,
+   "righe_arretra": [
+    "[SWITCH] stazionamento: corrente 1.41 A a pin libero -> arretro a 48\u00b0",
+    "[SWITCH] stazionamento: corrente 0.54 A a pin libero -> arretro a 46\u00b0"
+   ],
+   "s_comando_freno_50": 4.078,
+   "s_primo_arretramento": 5.149,
+   "s_pin_libero": 7.729,
+   "s_disturbo": null,
+   "s_parcheggio_dal_comando": 3.651,
+   "errori_freno": []
+  },
+  {
+   "caso": "prima_delle_letture",
+   "angolo_finale": 46.0,
+   "arretramenti": 2,
+   "righe_arretra": [
+    "[SWITCH] stazionamento: corrente 1.41 A a pin libero -> arretro a 48\u00b0",
+    "[SWITCH] stazionamento: corrente 0.54 A a pin libero -> arretro a 46\u00b0"
+   ],
+   "s_comando_freno_50": 3.371,
+   "s_primo_arretramento": 4.463,
+   "s_pin_libero": 6.999,
+   "s_disturbo": 3.974,
+   "s_parcheggio_dal_comando": 3.628,
+   "errori_freno": []
+  },
+  {
+   "caso": "sulla_lettura",
+   "angolo_finale": 50.0,
+   "arretramenti": 0,
+   "righe_arretra": [],
+   "s_comando_freno_50": 3.348,
+   "s_primo_arretramento": null,
+   "s_pin_libero": 4.286,
+   "s_disturbo": null,
+   "s_parcheggio_dal_comando": 0.938,
+   "errori_freno": []
+  }
+ ],
+ "processi_vivi_alla_fine": {
+  "scrittore": true,
+  "hub": true,
+  "limiter": true,
+  "safe_shutdown": true,
+  "health_logger": true
+ },
+ "risorse_prima": {
+  "t_s": 10.2,
+  "scrittore": {
+   "rss_kb": 14752,
+   "thread": 1,
+   "fd": 22
+  },
+  "hub": {
+   "rss_kb": 51040,
+   "thread": 3,
+   "fd": 28
+  },
+  "limiter": {
+   "rss_kb": 16048,
+   "thread": 4,
+   "fd": 26
+  },
+  "safe_shutdown": {
+   "rss_kb": 11680,
+   "thread": 1,
+   "fd": 14
+  },
+  "health_logger": {
+   "rss_kb": 12512,
+   "thread": 1,
+   "fd": 14
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ },
+ "risorse_ultima": {
+  "t_s": 50.2,
+  "scrittore": {
+   "rss_kb": 15952,
+   "thread": 1,
+   "fd": 22
+  },
+  "hub": {
+   "rss_kb": 51696,
+   "thread": 3,
+   "fd": 28
+  },
+  "limiter": {
+   "rss_kb": 16576,
+   "thread": 4,
+   "fd": 26
+  },
+  "safe_shutdown": {
+   "rss_kb": 12160,
+   "thread": 1,
+   "fd": 14
+  },
+  "health_logger": {
+   "rss_kb": 13792,
+   "thread": 1,
+   "fd": 14
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ },
+ "serie": [
+  {
+   "t_s": 0.0,
+   "scrittore": {
+    "rss_kb": 14464,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 50848,
+    "thread": 3,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 15792,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 11536,
+    "thread": 1,
+    "fd": 14
+   },
+   "health_logger": {
+    "rss_kb": 12112,
+    "thread": 1,
+    "fd": 14
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 10.2,
+   "scrittore": {
+    "rss_kb": 14752,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51040,
+    "thread": 3,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16048,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 11680,
+    "thread": 1,
+    "fd": 14
+   },
+   "health_logger": {
+    "rss_kb": 12512,
+    "thread": 1,
+    "fd": 14
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 20.1,
+   "scrittore": {
+    "rss_kb": 15040,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51056,
+    "thread": 3,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16112,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 11888,
+    "thread": 1,
+    "fd": 14
+   },
+   "health_logger": {
+    "rss_kb": 12544,
+    "thread": 1,
+    "fd": 14
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 30.1,
+   "scrittore": {
+    "rss_kb": 15696,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51680,
+    "thread": 3,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16544,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 11904,
+    "thread": 1,
+    "fd": 14
+   },
+   "health_logger": {
+    "rss_kb": 13728,
+    "thread": 1,
+    "fd": 14
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 40.1,
+   "scrittore": {
+    "rss_kb": 15840,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51696,
+    "thread": 3,
+    "fd": 29
+   },
+   "limiter": {
+    "rss_kb": 16544,
+    "thread": 4,
+    "fd": 27
+   },
+   "safe_shutdown": {
+    "rss_kb": 12112,
+    "thread": 1,
+    "fd": 14
+   },
+   "health_logger": {
+    "rss_kb": 13728,
+    "thread": 1,
+    "fd": 14
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  },
+  {
+   "t_s": 50.2,
+   "scrittore": {
+    "rss_kb": 15952,
+    "thread": 1,
+    "fd": 22
+   },
+   "hub": {
+    "rss_kb": 51696,
+    "thread": 3,
+    "fd": 28
+   },
+   "limiter": {
+    "rss_kb": 16576,
+    "thread": 4,
+    "fd": 26
+   },
+   "safe_shutdown": {
+    "rss_kb": 12160,
+    "thread": 1,
+    "fd": 14
+   },
+   "health_logger": {
+    "rss_kb": 13792,
+    "thread": 1,
+    "fd": 14
+   },
+   "vivi": {
+    "scrittore": true,
+    "hub": true,
+    "limiter": true,
+    "safe_shutdown": true,
+    "health_logger": true
+   }
+  }
+ ],
+ "freno_servo_finto": {
+  "n_eventi": 396,
+  "ko": [],
+  "avvisi": [
+   "pin LOW per 0.3 s dopo dtoverlay o dopo una CORSA DI PASSAGGIO (il rilascio del primo ha spento il PWM del secondo, che resta LOW finche' non rilascia): NON VERIFICATO sul Pi (dipende dal tempo reale)"
+  ],
+  "angolo_max_impulso": 50.0,
+  "angolo_fisico_max": 50.0,
+  "corrente_max_a": 1.81,
+  "n_impulsi": 0,
+  "processi": [
+   "run_master.py"
+  ],
+  "n_impulsi_passi": 6259,
+  "tenuta_a_fermo_max_s": 0.54,
+  "tenuta_da_t": [
+   5573.224254999999,
+   48.0
+  ],
+  "low_da_t": [
+   5581.500254999999,
+   50.0
+  ],
+  "pin_low_max_s": 0.06,
+  "angolo_finale": 50.0,
+  "inchiodato": false
+ }
+}

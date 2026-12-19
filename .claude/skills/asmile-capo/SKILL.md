@@ -120,7 +120,7 @@ on-check legge i registri. E. niente dati imparati che cambiano la legge del fre
 prima del primo avvio e del primo ON letti.
 
 ## Mock di #001 (D046, Daniele 18/12: «quando metto su 1 deve andare. punto»; «com'è oggi e che aggiorni se ci sono variazioni sw e hw. sempre»)
-- Prima di OGNI firma il deploy si prova per intero sul mock di #001 sul Mac (agente `asmile-mock-001`): istruzioni e comandi SOLO nel LEGGIMI del mock, in locale nella cartella privata di sicurezza (fuori da git). Se non è VERDE, niente firma.
+- Prima di OGNI firma il deploy si prova per intero sul mock di #001 sul Mac (agente `asmile-mock-001`): istruzioni e comandi SOLO nel LEGGIMI del mock, in locale nella cartella privata di sicurezza (fuori da git). Se non è VERDE, niente firma. **Il giro nel mock dura al massimo 10 minuti** (Daniele 19/12 22:20: «prossimo giro nel mock deve metterci 10 min o non si fa»): un solo mock finale sul pacchetto da firmare; se non ci sta, taglia e scrivi nella FIRMA cosa è stato tagliato (memoria feedback_mock_max_10_min).
 - Dopo OGNI deploy o cambio di hardware/servizi/firmware lancia `asmile-mock-001`: il mock si riallinea a #001 (sola lettura sul Pi), sempre. Mock e #001 diversi = niente firma e niente deploy (controllo automatico).
 - Il deploy finisce con #001 pronto: su 1 tutto attivo subito.
 

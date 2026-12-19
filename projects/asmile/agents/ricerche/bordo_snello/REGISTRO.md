@@ -595,3 +595,9 @@ sulla UNO Q quando c'e'. Rapporto: agents/ricerche/uno_q/calcolo_uno_q_20261217.
   nominali), 4 core A76-classe + MCU tempo reale, 2 / 4 GB, banda di picco >=8,5 / >=12,8 GB/s, 3 CSI-2 2 lane con FSIN, encoder
   H.264 >= 46 Mpixel/s. STM32N6 (DS14791 Rev 11: 288 MAC/ciclo a 1 GHz, 4,2 MB SRAM, 1 CSI-2 2 lane, H.264 1080p15): al massimo il
   min, da misurare; no per il cons. NON misurato su nessun NPU: prossimo passo ST Edge AI Developer Cloud + compilazione Hailo.
+
+## 19/12 sera — notte v1.2.11 (punti 5 e 16): misura PRIMA di allenare (notte_stop.py)
+Seg in uso s4m_s0 sull'ingresso di bordo, 3,75 Hz: prima vista STOP notte 148,5 s (14,0 m piano) e 305,1 s (12,6 m piano, ~15 m alla linea),
+giorno 13-15 m piano. Prima azione L1 sempre a decel 0,68-0,77 (5,6 m a 2,4 m/s): il ritardo e' la soglia della regola, non la visione.
+Furgone 133-138 s 'auto' in ogni fotogramma; cordolo 289-296 s visto a 3-10 m. NESSUNA copia allenata (guadagno nullo, rischio falsi del 14/12).
+Esito: ~/asmile_sicurezza_privata/albero_v1_2_11_modifiche/notte/ESITO.md; numeri training/virtuale/prove_v1_2_11/notte/esame_in_uso.json.

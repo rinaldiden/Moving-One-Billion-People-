@@ -1,0 +1,115 @@
+{
+ "etichetta": "mod60",
+ "albero": "/private/tmp/claude-501/-Users-danielerinaldi-progetti-Moving-One-Billion-People-/6eb02c3e-de6e-4751-941a-cfa497f302d5/scratchpad/mod",
+ "secondi": 60.3,
+ "i2c_al_secondo": {
+  "0x68": {
+   "limiter": 50.0,
+   "hub": 49.99
+  },
+  "0x40": {
+   "hub": 9.59
+  }
+ },
+ "i2c_0x40_al_secondo_totale": 9.59,
+ "i2c_0x68_al_secondo_totale": 99.99,
+ "limiter": {
+  "n": 3251,
+  "ina_ok": 3145,
+  "ultimo": 27.0,
+  "timeout_i2c": 0
+ },
+ "limiter_ina_ok_frazione": 1.0,
+ "hub_csv": {
+  "righe": 3160,
+  "righe_con_servo_ma": 3160,
+  "ina_eta_ms_p50": 98,
+  "ina_eta_ms_max": 199
+ },
+ "safe_shutdown_current_mA_ultime": [
+  [
+   "27.0",
+   "27.0",
+   "27.0"
+  ],
+  13
+ ],
+ "health_logger_current_mA_ultime": [
+  [
+   "27.0",
+   "27.0",
+   "27.0"
+  ],
+  64
+ ],
+ "risorse_prima": {
+  "t_s": 20.0,
+  "scrittore": {
+   "rss_kb": 20656,
+   "thread": 1,
+   "fd": 25
+  },
+  "hub": {
+   "rss_kb": 54464,
+   "thread": 2,
+   "fd": 20
+  },
+  "limiter": {
+   "rss_kb": 28768,
+   "thread": 4,
+   "fd": 23
+  },
+  "safe_shutdown": {
+   "rss_kb": 17120,
+   "thread": 1,
+   "fd": 13
+  },
+  "health_logger": {
+   "rss_kb": 18016,
+   "thread": 1,
+   "fd": 13
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ },
+ "risorse_ultima": {
+  "t_s": 60.0,
+  "scrittore": {
+   "rss_kb": 21120,
+   "thread": 1,
+   "fd": 25
+  },
+  "hub": {
+   "rss_kb": 54592,
+   "thread": 2,
+   "fd": 20
+  },
+  "limiter": {
+   "rss_kb": 28896,
+   "thread": 4,
+   "fd": 23
+  },
+  "safe_shutdown": {
+   "rss_kb": 17776,
+   "thread": 1,
+   "fd": 13
+  },
+  "health_logger": {
+   "rss_kb": 18160,
+   "thread": 1,
+   "fd": 13
+  },
+  "vivi": {
+   "scrittore": true,
+   "hub": true,
+   "limiter": true,
+   "safe_shutdown": true,
+   "health_logger": true
+  }
+ }
+}

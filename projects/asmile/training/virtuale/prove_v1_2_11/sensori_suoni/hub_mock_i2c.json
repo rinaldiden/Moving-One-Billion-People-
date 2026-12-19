@@ -1,0 +1,44 @@
+{
+ "prova": "sensor_hub v1.2.11 sul mock di #001 (sandbox mock_001/lib/sbx, stub smbus2 con stallo da 1,0 s come 'controller timed out')",
+ "stalli_30s": {
+  "vecchio_v1_2_10": {
+   "righe": 1002,
+   "passo_max_ms": 1006,
+   "passi_oltre_60ms": 8,
+   "stalli": 8
+  },
+  "nuovo_v1_2_11": {
+   "righe": 1396,
+   "passo_max_ms": 25,
+   "passi_oltre_60ms": 0,
+   "imu_vuote": 393,
+   "i2c_eta_ms_max": 1023
+  }
+ },
+ "durata_20min_stallo_ogni_3s": {
+  "righe": 59896,
+  "passo_mediano_ms": 20,
+  "passo_max_ms": 57,
+  "passi_oltre_60ms": 0,
+  "stalli_circa": 398,
+  "imu_vuote": 19596,
+  "tick_senza_i2c_nuovo": 19877,
+  "lettura_i2c_max_ms": 1008,
+  "rss_kb_inizio_meta_fine": [
+   54384,
+   54960,
+   48416
+  ],
+  "rss_kb_max": 54960,
+  "thread_min_max": [
+   2,
+   2
+  ],
+  "file_aperti_min_max": [
+   22,
+   22
+  ],
+  "campioni": 40
+ },
+ "nota": "Mac carico (seg_teacher_student su MPS): un passo da 57 ms in 20 min; sul mock senza carico max 25 ms. Il GPS manca nel mock (pyserial assente): thread GPS non attivo."
+}

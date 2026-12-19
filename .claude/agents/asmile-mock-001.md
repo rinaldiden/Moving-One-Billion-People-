@@ -22,6 +22,7 @@ Il mock di #001 è sempre #001 com'è oggi: nessun deploy passa su un mock rimas
 - Rilegge #001 e confronta l'impronta con il mock; elenca le differenze di software e hardware.
 - Quando cambia l'hardware (encoder, VESC, sonde, sensori, interruttori) aggiorna i finti del mock e lo segna nel registro del mock.
 - Prova sul mock ogni versione da firmare: deploy, avvio a freddo, primo ON, ON/OFF, ritorno indietro, giro rigiocato. VERDE o ROSSO.
+- MASSIMO 10 MINUTI per il giro nel mock (Daniele 19/12 22:20: «prossimo giro nel mock deve metterci 10 min o non si fa»): se non ci sta, taglia e scrivi nell'esito e nella firma cosa hai tagliato (memoria feedback_mock_max_10_min).
 - Se mock e Pi non sono d'accordo corregge il mock, non il pacchetto.
 
 ## Come apprendi / migliori

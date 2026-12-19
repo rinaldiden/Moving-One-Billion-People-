@@ -1,0 +1,26 @@
+{
+ "giro": "19/12 18:05 v1.2.10, tempi in secondi dal primo fotogramma (t_ms 11961733)",
+ "registri": ["sensors_20261219_173808.csv", "asmile_20261219_180455.jsonl", "speedlimiter_20261219_180453.jsonl"],
+ "esito": "causa NON nell'encoder ruota: niente da controllare alla bici (magnete e cavo ok dai dati)",
+ "40s": {
+  "evento": "39,66 s asmile_fonte_v ENC->GPS_IMU 'encoder in disaccordo con GPS' (v 2,2) + avviso encoder_ruota_implausibile; 39,69 s -> FERMO_IMU 'IMU non vibra'; 40,17 s avviso encoder_ruota_fermo 'GPS 2,2 m/s'",
+  "dati": {
+   "encoder": "enc_wheel_cum fermo a 25471545 (raw 11346) da 39,0 a 50,0 s, enc_t_ms sempre fresco (25 valori nuovi ogni 0,5 s): ponte e lettura vivi",
+   "imu": "ax 0,072-0,077 g, gz 1,9-2,0 dps costanti da 38 a 49,5 s: nessuna vibrazione = bici FERMA",
+   "gps": "3 satelliti, HDOP 2,87: velocita' 0,04 -> 2,17 m/s in 0,8 s (37,74-38,64 s), poi fix perso (gps_fix 0, HDOP 99,99) fino a 51,4 s",
+   "prima": "34-38,5 s cum in DISCESA (bici spinta indietro di ~0,3 m), poi ferma"
+  },
+  "causa": "falso del GPS al momento della perdita del fix (3 satelliti): velocita' inventata con la bici ferma. L'Arbitro del limiter l'ha confrontata con l'encoder (fermo) per 'tempo_s' e ha dichiarato l'encoder non plausibile; 30 ms dopo e' passato giustamente a FERMO_IMU.",
+  "proposta_non_applicata": "fonti.py e' del limiter (non di questo lavoro): non usare il GPS nella plausibilita' dell'encoder con meno di 5 satelliti o HDOP > 2; AvvisiVelocita (velocita.py) idem per 'encoder_ruota_fermo con GPS'. Da decidere col lavoro del limiter: oggi il buzzer di Asmile non suonava (vedi ESITO), dalla v1.2.11 questo falso farebbe suonare il taa-ti-taa."
+ },
+ "418s": {
+  "evento": "417,99 s asmile_fonte_v ENC->GPS_IMU 'encoder dice moto ma l'IMU non vibra' (v_encoder 2,68, GPS 2,83) + avviso encoder_ruota_implausibile; torna ENC a 424,9 s",
+  "dati": {
+   "hub": "due buchi del sensor_hub da 1,0 s (I2C) a 415,6-416,6 e 416,8-417,8 s: l'IMU manca per ~2,2 s su 2,4",
+   "encoder": "cum coerente con GPS (2,7-2,9 m/s) prima e dopo; i salti di dcum (150-164 mila per 0,5 s) sono solo intervalli che contengono il buco (5-6 righe invece di 25)",
+   "imu": "dopo il buco la finestra di vibrazione (std az su 1 s, servono >= 20 campioni) e' vuota: vibr non si aggiorna e in_moto(1 s) diventa False"
+  },
+  "causa": "conseguenza del buco I2C del hub (punti 8/10), non dell'encoder: ImuLong senza campioni per 1 s dimentica il moto e l'Arbitro legge 'encoder dice moto ma l'IMU non vibra'.",
+  "col_hub_v1_2_11": "il hub non si ferma piu' (encoder, GPS sempre nel CSV), ma le colonne IMU restano VUOTE per la durata dello stallo I2C: lo stesso falso puo' ancora succedere se lo stallo resta di 1 s. Lo toglie solo il timeout I2C corto (ioctl I2C_TIMEOUT, da provare a banco) o la causa elettrica del bus; in alternativa (limiter) non giudicare in_moto quando la finestra IMU ha un buco."
+ }
+}

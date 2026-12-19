@@ -33,6 +33,16 @@ L_LEVA = 0.0
 # torna veicolo solo sotto il 20%.
 VOTO_DECAD, VOTO_CAMBIO, VULN_SU, VULN_GIU = 0.85, 1.5, 0.35, 0.20
 VULN = ("persona", "bici", "animale")
+# 15/12 v1.2.7 D031.3 (Daniele 9952: «la bici era FERMA, non entrava»): MOTO PROPRIO VERO nel mondo. La bici integra la sua posa
+# (X, Y, psi) con la velocita' della ruota e la rotazione del giroscopio (gz, zero tolto; lo sterzo v*k fa da controllo: se i due non
+# vanno d'accordo l'incertezza laterale cresce). Ogni misura di una traccia (centro x, z in camera) diventa un punto FISSO nel mondo se
+# l'oggetto e' fermo; la velocita' propria e' la pendenza ai minimi quadrati dei punti degli ultimi 1,5 s (almeno N_MONDO misure in
+# >= T_MONDO s), con la sua incertezza (residui, mai sotto l'errore della stereo). Niente Kalman a guadagni fissi (sfarfalla sui bordi).
+N_MONDO, T_MONDO = 3, 0.35
+
+
+def sigma_lat(z):
+    return 0.05 + 0.01 * z
 
 
 def classe_votata(tr, misurata):
@@ -66,11 +76,20 @@ class Tracce:
     def __init__(self):
         self.tr, self.nid, self.salti, self.s, self.t = [], 0, 0, 0.0, None
         self.cambi_grezzi = self.cambi_tenuti = 0             # 08/12: cambi di classe misurati / tenuti (voto + isteresi)
+        self.X = self.Y = self.psi = 0.0                      # 15/12 D031.3: posa della bici nel mondo (m, m, rad; psi + = destra)
+        self.rot_inc = 0.0                                    # rad/s: disaccordo giroscopio / sterzo (media lenta)
 
-    def aggiorna(self, t, v, blobs, muso, yaw_dps=0.0):
-        """blobs: dict con z (m dalla camera), x (m, centro laterale in camera), cat, zona. Aggiunge i campi della traccia."""
+    def aggiorna(self, t, v, blobs, muso, yaw_dps=0.0, yaw_sterzo_dps=None):
+        """blobs: dict con z (m dalla camera), x (m, centro laterale in camera), cat, zona. Aggiunge i campi della traccia.
+        yaw_dps: rotazione dal giroscopio (+ destra); yaw_sterzo_dps: la stessa dallo sterzo (v*k), solo come controllo."""
         if self.t is not None:
-            self.s += v * max(t - self.t, 0.0)          # odometro: posizione "a terra" di un oggetto = z + s (ferma se e' fermo)
+            dtp = max(t - self.t, 0.0)
+            self.s += v * dtp                           # odometro: posizione "a terra" di un oggetto = z + s (ferma se e' fermo)
+            w = math.radians(yaw_dps)
+            pm = self.psi + 0.5 * w * dtp
+            self.X += v * dtp * math.cos(pm); self.Y += v * dtp * math.sin(pm); self.psi += w * dtp
+            if yaw_sterzo_dps is not None:
+                self.rot_inc += min(dtp / 0.6, 1.0) * (abs(w - math.radians(yaw_sterzo_dps)) - self.rot_inc)
         self.t = t
         cand = []
         for bi, b in enumerate(blobs):
@@ -116,12 +135,14 @@ class Tracce:
             for k in ("x0c", "x1c"):                       # bordi dell'oggetto in camera (il bordo verso il corridoio dice se ENTRA)
                 if k in b:
                     tr["h" + k] = [q for q in tr.get("h" + k, []) if t - q[0] <= 1.5] + [(t, b[k] + tr["rot"])]
+            self._mondo(tr, t, b)
             self._vp_robusta(tr)
             tr["vx_r"], tr["vx_sig"] = self._pendenza_x(tr, tr["hx"])
             for k in ("x0c", "x1c"):
                 tr["v" + k], tr["s" + k] = self._pendenza_x(tr, tr.get("h" + k, []))
             b.pop("_salto", None)
             self._scrivi(b, tr, t, muso)
+            self._bordi_tenuti(b, tr)
         for bi, b in enumerate(blobs):
             if bi in usati_b:
                 continue
@@ -131,11 +152,80 @@ class Tracce:
             tr = dict(id=self.nid, g=g, z=b["z"], x=b["x"], vp=0.0, vx=0.0, t=t, t0=t, n=1, d_primo=b["z"] - muso, da_lato=b["zona"] != "dentro",
                       h=[(t, b["z"] + self.s)], vp_r=0.0, vp_sig=9.0, rot=0.0, hx=[(t, b["x"])], vx_r=0.0, vx_sig=9.0,
                       hx0c=[(t, b["x0c"])] if "x0c" in b else [], hx1c=[(t, b["x1c"])] if "x1c" in b else [],
-                      voti={(b["classe"], b["cat"]): 1.0}, cl=(b["classe"], b["cat"]), ult=(b["classe"], b["cat"]))
+                      voti={(b["classe"], b["cat"]): 1.0}, cl=(b["classe"], b["cat"]), ult=(b["classe"], b["cat"]), hw=[], hw0=[], hw1=[])
+            self._mondo(tr, t, b)
             b["classe_mis"] = b["classe"]
             self.nid += 1; self.tr.append(tr); self._scrivi(b, tr, t, muso)
         self.tr = [tr for tr in self.tr if t - tr["t"] <= PERDI_S]
         return blobs
+
+    def _mondo(self, tr, t, b):
+        """D031.3: punti nel mondo della misura (centro dell'oggetto e i due bordi) e velocita' propria VERA (pendenza su 1,5 s, tolto il
+        moto della bici). Scrive in tr: vm_lat (m/s, + verso destra della bici ADESSO), vm_lon (+ nel nostro verso), le sigma, vm_n
+        (misure usate) e vm_lat0 / vm_lat1 (+ sigma): moto di lato dei bordi sinistro e destro. Un oggetto che ENTRA davvero sposta il
+        centro E il bordo verso di noi; una traccia che 'salta' fra due bici parcheggiate vicine sposta il centro ma non il bordo."""
+        z = b["z"]
+        c, s_ = math.cos(self.psi), math.sin(self.psi)
+
+        def mondo(x):
+            return (self.X + z * c - x * s_, self.Y + z * s_ + x * c, z)
+        for k, x in (("hw", b["x"]), ("hw0", b.get("x0c")), ("hw1", b.get("x1c"))):
+            h = [q for q in tr.get(k, []) if t - q[0] <= 1.5]
+            if x is not None:
+                h.append((t,) + mondo(x))
+            tr[k] = h
+        tr["vm_n"] = len(tr["hw"])
+        # SALTO: la velocita' piu' alta fra due misure di fila nel mondo. Una traccia che passa da una bici parcheggiata a quella davanti
+        # (14/12 14:35:06: da 3,0 a 1,8 m in 0,4 s andando a 1 m/s) 'si muove' di 2-3 m/s: quella velocita' non e' moto proprio
+        hw_ = tr["hw"]
+        tr["vm_salto"] = max((math.hypot(b2[1] - a2[1], b2[2] - a2[2]) / max(b2[0] - a2[0], 0.05) for a2, b2 in zip(hw_, hw_[1:])), default=0.0)
+        tr["vm_lat"], tr["vm_lon"], tr["vm_lat_sig"], tr["vm_lon_sig"] = self._pendenza_mondo(tr, tr["hw"])
+        tr["vm_lat0"], _, tr["vm_lat0_sig"], _ = self._pendenza_mondo(tr, tr["hw0"])
+        tr["vm_lat1"], _, tr["vm_lat1_sig"], _ = self._pendenza_mondo(tr, tr["hw1"])
+
+    def _bordi_tenuti(self, b, tr):
+        """19/12 v1.2.11 (4, furgone fermo 133-139 s): i BORDI dell'oggetto visti negli ultimi 1,5 s, fissi nel mondo (hw0/hw1: punti dei
+        bordi sinistro e destro integrati con ruota + giroscopio) e riportati nella camera di ADESSO: x0t = il bordo sinistro piu' a
+        sinistra, x1t = il destro piu' a destra. Un pezzo del veicolo che per 1-2 s la segmentazione/stereo non vede (il pezzo "dentro")
+        resta cosi' nella traccia. Solo per i veicoli (gruppo mob, classe veicolo)."""
+        if b.get("cat") != "veicolo":
+            return
+        c, s_ = math.cos(self.psi), math.sin(self.psi)
+
+        def cam(q):
+            dx, dy = q[1] - self.X, q[2] - self.Y
+            return -dx * s_ + dy * c
+        h0, h1 = tr.get("hw0") or [], tr.get("hw1") or []
+        if len(h0) >= 2:
+            b["x0t"] = round(min(cam(q) for q in h0), 2)
+        if len(h1) >= 2:
+            b["x1t"] = round(max(cam(q) for q in h1), 2)
+
+    def _pendenza_mondo(self, tr, h):
+        """(v_lat, v_lon, sigma_lat, sigma_lon) dei punti nel mondo h = [(t, X, Y, z)], negli assi della bici ADESSO; 0 / 9 se pochi."""
+        if tr["g"] == "fermo" or len(h) < N_MONDO or h[-1][0] - h[0][0] < T_MONDO:
+            return 0.0, 0.0, 9.0, 9.0
+        c, s_ = math.cos(self.psi), math.sin(self.psi)
+        ts = [q[0] for q in h]; n = len(h); mt = sum(ts) / n
+        sxx = sum((q - mt) ** 2 for q in ts)
+        zm = sum(q[3] for q in h) / n
+        out = []
+        for k in (1, 2):
+            ys = [q[k] for q in h]; my = sum(ys) / n
+            bb = sum((a - mt) * (y - my) for a, y in zip(ts, ys)) / sxx
+            res = sum((y - my - bb * (a - mt)) ** 2 for a, y in zip(ts, ys)) / max(n - 2, 1)
+            # pendenza ROBUSTA (Theil-Sen: mediana delle pendenze a coppie): un punto saltato (la segmentazione che per un fotogramma
+            # attacca la bici vicina) non fa 'entrare' un oggetto fermo; l'incertezza resta quella dei minimi quadrati (salto compreso)
+            pp = sorted((ys[j] - ys[i]) / (ts[j] - ts[i]) for i in range(n) for j in range(i + 1, n) if ts[j] - ts[i] > 1e-3)
+            if pp:
+                bb = pp[len(pp) // 2] if len(pp) % 2 else 0.5 * (pp[len(pp) // 2 - 1] + pp[len(pp) // 2])
+            out.append((bb, res))
+        (vX, rX), (vY, rY) = out
+        # floor della stereo ruotato negli assi del mondo: lungo l'asse della bici l'errore della distanza, di traverso quello laterale
+        fz, fx = sigma_z(zm) ** 2, sigma_lat(zm) ** 2
+        sX = math.sqrt(max(rX, fz * c * c + fx * s_ * s_) / sxx); sY = math.sqrt(max(rY, fz * s_ * s_ + fx * c * c) / sxx)
+        # rotazione incerta (giroscopio e sterzo non d'accordo): un punto fermo a z scivola di lato di z * errore
+        return (-vX * s_ + vY * c, vX * c + vY * s_, math.hypot(sX * s_, sY * c) + 0.5 * zm * self.rot_inc, math.hypot(sX * c, sY * s_))
 
     @staticmethod
     def _vp_robusta(tr):
@@ -169,4 +259,8 @@ class Tracce:
     def _scrivi(b, tr, t, muso):
         b.update(id=tr["id"], eta_s=round(t - tr["t0"], 2), n=tr["n"], d_primo=round(tr["d_primo"], 2), da_lato=tr["da_lato"],
                  vp=round(tr.get("vp_r", 0.0), 2), vp_sig=round(tr.get("vp_sig", 9.0), 2), vx=round(tr["vx"], 2), vx_p=round(tr.get("vx_r", 0.0), 2), vx_psig=round(tr.get("vx_sig", 9.0), 2),
-                 vx0=round(tr.get("vx0c", 0.0), 2), sx0=round(tr.get("sx0c", 9.0), 2), vx1=round(tr.get("vx1c", 0.0), 2), sx1=round(tr.get("sx1c", 9.0), 2), d_filtrata=round(tr["z"] - muso, 2))
+                 vx0=round(tr.get("vx0c", 0.0), 2), sx0=round(tr.get("sx0c", 9.0), 2), vx1=round(tr.get("vx1c", 0.0), 2), sx1=round(tr.get("sx1c", 9.0), 2), d_filtrata=round(tr["z"] - muso, 2),
+                 vm_lat=round(tr.get("vm_lat", 0.0), 2), vm_lat_sig=round(tr.get("vm_lat_sig", 9.0), 2), vm_lon=round(tr.get("vm_lon", 0.0), 2),
+                 vm_lon_sig=round(tr.get("vm_lon_sig", 9.0), 2), vm_n=tr.get("vm_n", 0),
+                 vm_lat0=round(tr.get("vm_lat0", 0.0), 2), vm_lat0_sig=round(tr.get("vm_lat0_sig", 9.0), 2),
+                 vm_lat1=round(tr.get("vm_lat1", 0.0), 2), vm_lat1_sig=round(tr.get("vm_lat1_sig", 9.0), 2), vm_salto=round(tr.get("vm_salto", 0.0), 2))

@@ -297,6 +297,33 @@ P = dict(
     TENUTA_LAT_MAX_V128B=1.0, # oltre 1 s solo se l'ostacolo e' ANCORA misurato sotto il minimo (resta); tetto duro 3 s
     TENUTA_LAT_DURA_V128B=3.0,
     TENUTA_LAT_PERSO_V128B=0.3,   # margine del lato protetto non misurato per 0,3 s = mollo (prima 0,6)
+    # ---- 19/12 sera v1.2.11 (lavoro REGOLE, giro 19/12 18:05 di notte + giri di giorno; prima/dopo: training/virtuale/esame_v1_2_11.py) ----
+    MARGINE_BASE_V1211=0.30,  # 13 (D052 «piu' margine allo sterzo, comincia a correggere prima»): S8/CC intervengono sotto 0,30 + 0,03 v (0,36 m
+                              #   a 2 m/s; prima 0,20 + 0,03 v). Il minimo DURO (vie strette = stare al centro, mai sterzare verso il muro
+                              #   dell'altro lato: R1 14/12) resta 0,20 + 0,03 v (margine_duro)
+    GRADI_MIN_V1211=4.0, GRADI_MAX_V1211=12.0,   # 13: gradi della correzione di margine 4-12 (prima 3-8; tetto sterzo 20 gradi D047/D051)
+    PC_N=2, PC_ETA=0.4,       # 15 precarica SOLO con un ostacolo vicino NEL TEMPO: nel corridoio in >= 2 fotogrammi di fila (o seguito >= 0,4 s
+                              #   nel percorso curvo) e che si avvicina (tempo all'arrivo <= PC_T_S)
+    PC_T_S=3.0,
+    O1V_A=0.30,               # 4/12: veicolo FERMO al centro (traccia confermata, >= 3 misure in 0,6 s): rallenta gia' con decel per restare a 3 m
+                              #   >= 0,30 (Daniele all'auto ferma 245 s: ~0,5 m/s2 da 10 m), frena da 0,68 come sempre (O1)
+    O1V_N=3, O1V_ETA=0.6,
+    D020_GIRA=os.environ.get("ASMILE_D020_GIRA", "0") == "1",   # 12: seconda storia D020 con |k| >= K_GIRA (solo rallenta): PROVATA
+                              #   e TOLTA (esame 19/12: niente sulla notte, +7/+5/+14 "rallenta" B3 di giorno)
+    B1V=os.environ.get("ASMILE_B1V", "0") == "1",               # 4: veicolo fermo sul bordo entro 1,5 x sf: rallenta: PROVATA e
+                              #   TOLTA (esame 19/12: furgone uguale, +7 "rallenta" B1 di giorno al giro 16:37)
+    VT=os.environ.get("ASMILE_VT", "1") == "1",
+    # 5 STOP (lavoro STOP v1.2.11, Daniele 19/12 «lo STOP va preso a ~10 m»): la L1 frena SOLO da decel necessaria 0,68 (A_INIZIO, di
+    #   Daniele: NON cambia) = 4,5-5,6 m a 8-11 km/h; la seg vede lo STOP gia' a 12-15 m. Con la STESSA linea confermata della L1 (stesse
+    #   condizioni: piano strada, ferma nel mondo 3 di 5, viste >= 2, non ignorata) entro STOP_RALL_D m e decel necessaria >= STOP_RALL_A_MIN
+    #   (sotto: alla nostra velocita' ci si ferma prima della linea anche senza: niente rallenta, se no ci fermeremmo lontano dalla linea)
+    #   -> RALLENTA dolce a STOP_RALL_A (pinza in contatto, v cala), poi la L1 come oggi. ASMILE_STOP_RALL=0 = come il lavoro REGOLE.
+    STOP_RALL=os.environ.get("ASMILE_STOP_RALL", "1") == "1",
+    STOP_RALL_D=12.0, STOP_RALL_A=0.30, STOP_RALL_A_MIN=0.20,
+    STOP_RALL_A_TIENI=0.10,   #   gia' frenando (pinza in contatto): il rallenta resta fino a decel necessaria 0,10 (simulazione a giro chiuso:
+                              #   senza, a 7,6 km/h la pinza si apre e la L1 riparte con la latenza: fermo 0,4-0,5 m piu' avanti)
+    VT_D_MIN=4.0, VT_MAX=1.0,   # 4 (furgone 135 s): un VEICOLO a >= 4 m che non si muove di lato da solo tiene il bordo verso il corridoio piu'
+                              #   interno visto negli ultimi 1,5 s (fisso nel mondo; al massimo 1 m piu' in dentro): asmile_nuovo.tieni_dentro
     O2_SAGOMA_DENTRO=0.15,    # O2 nella sagoma sul bordo: l'ostacolo entra nella sagoma di >= 0,15 m (diritto E sull'arco). Spigolo 10:33:57: 0,30 m;
                               #   muri accanto, falsi (16/12 3051, 14/12 16585, 11/12 1666/1820): 0,0-0,1 m            # D020 nel tempo: un fotogramma senza il muro non azzera la sua storia
 )
@@ -331,10 +358,24 @@ V128C = V128B and REGOLE != "v128b"
 # frena e non rallenta piu', toglie solo la sterzata; restano le frenate delle altre regole e di avoid collision; (2) D048 + emergenze
 # false del 19/12 (tombini, canaletta, riflessi): vedi oggetto_basso_vero() e la tabella (OB).
 V1210 = V128C and REGOLE != "v129"
+# 19/12 sera v1.2.11 (lavoro REGOLE): ASMILE_REGOLE=v1210 = la v1.2.10 (per il prima/dopo sullo stesso albero). Cambia: (4) veicolo fermo
+# tenuto "dentro" nel tempo e giudicato intero (asmile_nuovo), rallenta da decel 0,30 (O1V); (12) D020 nel tempo anche con la curvatura
+# che sfarfalla (|k| >= K_GIRA, non solo >= K_CURVA) e rallenta gia' fino a 1,5 x spazio di frenata; (13) margine laterale di intervento
+# piu' largo e gradi 4-12; (15) precarica solo con ostacolo vicino nel tempo. Vedi P (V1211) e prove_v1_2_11/regole/ESITO
+# (5, lavoro STOP) linea di STOP confermata entro 12 m: rallenta dolce 0,30 prima della frenata L1 (P STOP_RALL*, prove_v1_2_11/stop/)
+V1211 = V1210 and REGOLE != "v1210"
 
 
 def margine_min(v):
-    """margine laterale minimo dal bordo della bici (m) a velocita' v: v1.2.8 0,20 + 0,03 v (dai giri di Daniele), prima 0,30 + 0,05 v."""
+    """margine laterale minimo dal bordo della bici (m) a velocita' v: v1.2.8 0,20 + 0,03 v (dai giri di Daniele), prima 0,30 + 0,05 v.
+    v1.2.11 (13, D052): margine di INTERVENTO 0,30 + 0,03 v (si comincia a correggere prima); il minimo duro e' margine_duro()."""
+    if V1211:
+        return P["MARGINE_BASE_V1211"] + P["MARGINE_PER_MS_V128"] * v
+    return margine_duro(v)
+
+
+def margine_duro(v):
+    """v1.2.11: il minimo DURO dal bordo della bici (vie strette = centro, mai sterzare verso il muro dell'altro lato) = margine_min della v1.2.10."""
     if V128:
         return P["MARGINE_BASE_V128"] + P["MARGINE_PER_MS_V128"] * v
     return P["MARGINE_BASE"] + P["MARGINE_PER_MS"] * v
@@ -350,7 +391,8 @@ def obiettivo_margine(mmin):
 def gradi_margine(manca):
     """v1.2.8: gradi di manubrio per una correzione di margine, proporzionali a quanto manca al margine COMODO (3-8)."""
     f = min(max(manca, 0.0) / P["GRADI_PIENI_M"], 1.0)
-    return round(P["GRADI_MIN_V128"] + (P["GRADI_MAX_V128"] - P["GRADI_MIN_V128"]) * f, 1)
+    g0, g1 = (P["GRADI_MIN_V1211"], P["GRADI_MAX_V1211"]) if V1211 else (P["GRADI_MIN_V128"], P["GRADI_MAX_V128"])
+    return round(g0 + (g1 - g0) * f, 1)
 
 GRAVITA = {"niente": 0, "allerta": 1, "sterzo_correzione": 2, "rallenta": 3, "frena_dolce": 4, "stop_linea": 5, "emergenza": 6}
 
@@ -570,6 +612,17 @@ def filtra(o, st):
     if o["n"] < P["N_CONF"] or o["eta_s"] < P["ETA_CONF_S"]:
         return False, "F10"
     return True, None
+
+
+def pc_nel_tempo(o, v, k):
+    """v1.2.11 (15, Daniele 19/12: precarica nel 47 % del tempo in marcia): la pre-carica vale solo per un ostacolo VICINO NEL TEMPO:
+    al CENTRO del corridoio in >= PC_N fotogrammi di fila (n_centro dalla catena), o nel percorso curvo (in curva) seguito >= PC_ETA s con
+    >= PC_N misure, e ci arriviamo entro PC_T_S (d / v). Chi sta solo sul bordo non la accende (decidono B1/S8/O2)."""
+    if o["d"] / max(v, 0.3) > P["PC_T_S"]:
+        return False
+    if o.get("n_centro", 0) >= P["PC_N"]:
+        return True                                                   # al centro del corridoio in >= 2 fotogrammi di fila
+    return ("xa0" in o and abs(k) >= P["K_GIRA"] and in_sagoma_arco(o, P["HW"]) and o["n"] >= P["PC_N"] and o["eta_s"] >= P["PC_ETA"])
 
 
 # ------------------------------------------------------------------------------------------------ decisione
@@ -848,7 +901,7 @@ def _cc(best, contati, st, v, k):
         # (margini di S8) sotto il minimo, niente sterzo di CC: mai verso il muro
         mg = st.get("margini") or (None, None)
         verso = mg[0] if sp < 0 else mg[1]
-        if verso is not None and verso + P["HW"] - P["MEZZO_BICI"] < mmin:
+        if verso is not None and verso + P["HW"] - P["MEZZO_BICI"] < margine_duro(v):
             sp = 0.0
     if best is None:
         best = dict(azione="niente", decel=0.0, regola="-", motivo="libero", sterzo_lato=None, sterzo_m=0.0, oid=None)
@@ -941,6 +994,11 @@ def decidi(st):
         a = a_necessaria(v, L["d"] - P["D_RES_STOP"], P["T_LAT_STOP"])
         if a >= P["A_INIZIO"]:
             best = _proponi(best, "stop_linea", "L1", f"STOP a {L['d']:.1f} m: decel {min(a, P['A_PICCO']):.2f}", min(a, P["A_PICCO"]))
+        elif V1211 and P["STOP_RALL"] and L["d"] <= P["STOP_RALL_D"] and \
+                a >= (P["STOP_RALL_A_TIENI"] if st.get("frenando") else P["STOP_RALL_A_MIN"]):
+            # 5 (v1.2.11 STOP): linea confermata entro 12 m, la frenata L1 non serve ancora (decel < 0,68): rallenta dolce da adesso
+            best = _proponi(best, "rallenta", "L1", f"STOP a {L['d']:.1f} m: rallenta (decel necessaria {a:.2f} < {P['A_INIZIO']:.2f})",
+                            P["STOP_RALL_A"])
     # V1/V2: varco
     W = st.get("varco")
     if W and W.get("conferme", 0) >= P["VARCO_CONF"] and v > 0.3:
@@ -1204,7 +1262,13 @@ def decidi(st):
                 # 14/12 (R1): oltre 1,5 x lo spazio di frenata non si sposta (muri lontani 8-14 m: la via che gira)
                 best = _proponi(best, "allerta", "B1", f"{nome} sul bordo {'sx' if lato < 0 else 'dx'}, lontano ({d:.1f} m > 1,5 x {sf:.1f}): niente sterzo")
                 continue
-            if libero_b:
+            if V1211 and P["B1V"] and cat == "veicolo" and not mobile and d <= P["LONTANO_X_SF"] * sf and v > _interp(P["V_VARCO"], 1.30) + 0.1:
+                # 4 (furgone fermo 135 s): veicolo FERMO sul bordo entro 1,5 x spazio di frenata, piu' veloci di 10 km/h: si passa piano
+                # (rallenta, come B4 per i veicoli al centro) e si sterza dal lato libero se c'e'
+                best = _proponi(best, "rallenta", "B1", f"{nome} fermo sul bordo {'sx' if lato < 0 else 'dx'}: rallenta" +
+                                (f" e sterza {quanto:.2f} m" if libero_b else ", niente spazio di lato"), P["A_RALLENTA"],
+                                ("dx" if lato < 0 else "sx", quanto) if libero_b else None, oid=o.get("id"))
+            elif libero_b:
                 rid = "B2" if (in_curva and not mobile) else "B1"
                 best = _proponi(best, "sterzo_correzione", rid, f"{nome} sul bordo {'sx' if lato < 0 else 'dx'}: sterzo {quanto:.2f} m",
                                 sterzo=("dx" if lato < 0 else "sx", quanto))
@@ -1233,12 +1297,26 @@ def decidi(st):
                                 P["A_RALLENTA"] if frena else 0.0, ("dx" if sp > 0 else "sx", abs(sp)))
                 continue
         # fermo al centro del corridoio
-        if V127:
+        o1v = V1211 and cat == "veicolo" and not mobile and o["n"] >= P["O1V_N"] and o["eta_s"] >= P["O1V_ETA"]
+        if o1v and girando_v127(st) and o.get("n_centro", 0) < P["O1V_N"]:
+            o1v = False                                               # 12: in curva vale solo se RESTA al centro del corridoio curvo (3 fotogrammi di fila)
+        if V127 and not o1v:
             if (cat == "struttura" or not mobile) and girando_v127(st):     # D020.4/D028.3: ogni ostacolo fermo in curva si giudica nel tempo
                 best = _b3(best, o, d, k, sf, v, tl, contati, st, nome)
                 continue
         elif cat == "struttura" and (in_curva or abs(k) >= P["K_GIRA"] or abs(st.get("dsterzo_dps", 0.0)) >= P["DSTERZO_GIRA"]):
             best = _b3(best, o, d, k, sf, v, tl, contati, st, nome)
+            continue
+        if o1v:
+            # 4/12 (giro 19/12 18:05: furgone 135 s, auto ferma 245 s): veicolo FERMO al centro, traccia confermata: si rallenta gia' quando
+            # per restare a 3 m serve >= 0,30 m/s2 (Daniele ~0,5 da 10 m), si frena da 0,68 (O1) anche oltre 1,5 x lo spazio di frenata
+            a = a_necessaria(v, d - P["D_MOBILI"], tl)
+            if a >= P["A_INIZIO"]:
+                best = _proponi(best, "frena_dolce", "O1", f"{nome} fermo al centro: decel {min(a, P['A_PICCO']):.2f}", min(max(a, P["A_INIZIO"]), P["A_PICCO"]), oid=o.get("id"))
+            elif a >= P["O1V_A"]:
+                best = _proponi(best, "rallenta", "O1", f"{nome} fermo al centro: rallenta (decel per restare a 3 m {a:.2f})", P["A_RALLENTA"], oid=o.get("id"))
+            else:
+                best = _proponi(best, "allerta", "A1", f"{nome} fermo al centro" + (" lontano" if d > P["LONTANO_X_SF"] * sf else ""))
             continue
         if d > P["LONTANO_X_SF"] * sf:
             best = _proponi(best, "allerta", "A1", f"{nome} lontano")
@@ -1416,7 +1494,7 @@ def decidi(st):
         best = _proponi(best, "rallenta", "S7", "sopra 15 km/h", P["A_RALLENTA"])
     # S8 margine dal muro
     m = st.get("margini") or (None, None)
-    mmin = margine_min(v)
+    mmin = margine_min(v); mduro = margine_duro(v)                    # v1.2.11: intervento piu' largo, minimo duro com'era
     mbs = [None if mm is None else mm + P["HW"] - P["MEZZO_BICI"] for mm in m]   # margini dal bordo della BICI (sx, dx)
     niente_sterzo = None
     s8_curva_forte = D1412 and abs(st.get("k", 0.0)) > P["S8_K_MAX"]        # 14/12 sterzo al contrario (§5.3)
@@ -1427,7 +1505,7 @@ def decidi(st):
         # margine da un lato solo (S8 saltava sx/dx e spingeva verso l'altro muro). Se il centro non lascia il margine: niente sterzo,
         # rallenta alla velocita' di Daniele per quella larghezza.
         spazio = mbs[0] + mbs[1]
-        if spazio < 2 * mmin:
+        if spazio < 2 * mduro:
             larg = spazio + 2 * P["MEZZO_BICI"]
             niente_sterzo = f"via stretta {larg:.2f} m (sx {mbs[0]:.2f} dx {mbs[1]:.2f}): niente sterzo"
             vv = _interp(P["V_VARCO"], max(larg, P["V_VARCO"][0][0]))
@@ -1458,10 +1536,10 @@ def decidi(st):
         tolto = None
         if niente_sterzo:
             tolto = niente_sterzo
-        elif ml is not None and ml - mmin <= 0.05:
-            tolto = f"muro {best['sterzo_lato']} a {ml:.2f} m dal bordo bici (margine {mmin:.2f})"
-        elif ml is not None and best["sterzo_m"] > ml - mmin:
-            best["sterzo_m"] = round(ml - mmin, 2); best["motivo"] += f" | sterzo ridotto a {best['sterzo_m']:.2f} m (muro {best['sterzo_lato']})"
+        elif ml is not None and ml - mduro <= 0.05:
+            tolto = f"muro {best['sterzo_lato']} a {ml:.2f} m dal bordo bici (margine {mduro:.2f})"
+        elif ml is not None and best["sterzo_m"] > ml - mduro:
+            best["sterzo_m"] = round(ml - mduro, 2); best["motivo"] += f" | sterzo ridotto a {best['sterzo_m']:.2f} m (muro {best['sterzo_lato']})"
         if tolto:
             best["motivo"] += f" | sterzo tolto: {tolto}"; best["sterzo_lato"], best["sterzo_m"] = None, 0.0
             if best["azione"] == "sterzo_correzione":
@@ -1488,6 +1566,8 @@ def decidi(st):
         for o in sorted(contati, key=lambda q: q["d"]):
             if o["d"] > lim_pc:
                 break
+            if V1211 and not pc_nel_tempo(o, v, k):
+                continue                                              # 15: solo un ostacolo vicino NEL TEMPO
             if penetrazione(o)[0] > 0 or ("xa0" in o and abs(k) >= P["K_GIRA"] and in_sagoma_arco(o, P["HW"])):
                 best["precarica"] = True
                 best["precarica_motivo"] = f"PC: {o.get('classe', o['cat'])} {o['d']:.1f} m nel corridoio entro {lim_pc:.1f} m"
@@ -1598,6 +1678,28 @@ def _causa_v127(st, mem, sf):
     return False, None
 
 
+def _d020_storia(st, mem, chiave, k_min, t, v, dec):
+    """D020: storia (ultimi B3_FINESTRA_S) dell'ostacolo piu' vicino nel corridoio CURVO con |k| >= k_min -> (cand, pericolo, chiusura, dt, h).
+    pericolo = c'e' da >= B3_N_MIN fotogrammi / B3_DURATA_MIN_S e si avvicina davvero (non per un salto della stereo, v1.2.11)."""
+    cand = _b3_candidato(st) if abs(st.get("k", 0.0)) >= k_min else None
+    h = [q for q in mem.setdefault(chiave, []) if t - q[0] <= P["B3_FINESTRA_S"]]
+    if cand is not None:
+        h.append((t, cand["d"], cand.get("id")))
+    elif not (V128 and h and t - h[-1][0] <= P["B3_BUCO_S"]):       # v1.2.8: un fotogramma senza il muro non azzera la storia
+        h = []                                                      # il muro non e' piu' nel corridoio curvo (o curva finita): storia azzerata
+    mem[chiave] = h
+    pericolo, chiusura, dt = False, 0.0, 0.0
+    if cand is not None and len(h) >= P["B3_N_MIN"] and h[-1][0] - h[0][0] >= P["B3_DURATA_MIN_S"]:
+        dt = h[-1][0] - h[0][0]
+        chiusura = (h[0][1] - h[-1][1]) / dt                        # m/s: quanto l'ostacolo si avvicina davvero (non solo perche' avanzo)
+        pericolo = chiusura >= max(P["B3_CHIUSURA_FRAZ"] * v, P["B3_CHIUSURA_ABS"])
+        if V1211 and chiusura > v + P["E3_SALTO_MS"]:
+            pericolo = False                                        # 12: si avvicina piu' veloce di quanto possiamo: salto della stereo
+    if V127B and cand is not None and cand.get("id") in dec.get("cc_ids", ()):
+        pericolo = False                                            # D031.1: e' accanto e la bici ci passa (CC): niente frenata
+    return cand, pericolo, chiusura, dt, h
+
+
 def dopo(dec, st, mem):
     """-> la decisione dopo tenuta, emergenza E3 e isteresi dello sterzo (vedi sopra). Senza V123: dec invariata."""
     if not V123:
@@ -1619,28 +1721,28 @@ def dopo(dec, st, mem):
         # D020 (Daniele 14/12 sera, episodi 9000-9007): in curva il muro si giudica NEL TEMPO rispetto al corridoio CURVO. Esce dal corridoio mentre
         # giro = e' la curva, niente frenata. RESTA nel corridoio curvo e si AVVICINA (distanza che cala su piu' fotogrammi, dentro lo spazio di
         # frenata) = frenare, anche in curva, fino a fermi; poi la frenata e' TENUTA dal meccanismo di sempre finche' il muro resta nel corridoio curvo.
-        cand = _b3_candidato(st) if abs(st.get("k", 0.0)) >= P["K_CURVA"] else None
-        h = [q for q in mem.setdefault("b3", []) if t - q[0] <= P["B3_FINESTRA_S"]]
-        if cand is not None:
-            h.append((t, cand["d"], cand.get("id")))
-        elif not (V128 and h and t - h[-1][0] <= P["B3_BUCO_S"]):       # v1.2.8: un fotogramma senza il muro non azzera la storia
-            h = []                                                      # il muro non e' piu' nel corridoio curvo (o curva finita): storia azzerata
-        mem["b3"] = h
         sf3 = spazio_frenata(v)
-        pericolo_curvo = False
-        if cand is not None and len(h) >= P["B3_N_MIN"] and h[-1][0] - h[0][0] >= P["B3_DURATA_MIN_S"]:
-            dt = h[-1][0] - h[0][0]
-            chiusura = (h[0][1] - h[-1][1]) / dt                        # m/s: quanto l'ostacolo si avvicina davvero (non solo perche' avanzo)
-            pericolo_curvo = chiusura >= max(P["B3_CHIUSURA_FRAZ"] * v, P["B3_CHIUSURA_ABS"])
-        if V127B and cand is not None and cand.get("id") in dec.get("cc_ids", ()):
-            pericolo_curvo = False                                      # D031.1: e' accanto e la bici ci passa (CC): niente frenata
-        if pericolo_curvo and cand["d"] <= sf3 and GRAVITA[dec["azione"]] < GRAVITA["frena_dolce"]:   # regola GENERALE per qualunque ostacolo nel corridoio (D026: niente eccezioni per classe)
+        cand, pericolo_curvo, chiusura, dt, h = _d020_storia(st, mem, "b3", P["K_CURVA"], t, v, dec)
+        curva_vera = True
+        if V1211 and P["D020_GIRA"]:
+            # 12 (v1.2.11): una seconda storia con la curvatura che SFARFALLA (|k| >= K_GIRA, auto ferma 245 s: k +-0,05-0,10, mai >= 0,12):
+            # se RESTA nel corridoio curvo e si avvicina -> solo RALLENTA (la frenata resta alla storia con la curva vera, come la v1.2.10)
+            cand_g, per_g, chi_g, dt_g, h_g = _d020_storia(st, mem, "b3g", P["K_GIRA"], t, v, dec)
+            if not pericolo_curvo and per_g:
+                cand, pericolo_curvo, chiusura, dt, h, curva_vera = cand_g, per_g, chi_g, dt_g, h_g, False
+        if pericolo_curvo and cand["d"] <= sf3 and GRAVITA[dec["azione"]] < GRAVITA["frena_dolce"] and curva_vera:   # regola GENERALE per qualunque ostacolo nel corridoio (D026: niente eccezioni per classe)
 
             a3 = a_necessaria(v, cand["d"] - P["C_FERMI"], P["T_LAT_IN_FRENATA"] if (st.get("a_mis", 0.0) >= 0.3 or st.get("frenando")) else P["T_LAT"])
             if cand["d"] <= 0.5 * sf3:                                  # D026 (9803 «hai frenato poco, devi frenare meglio»): ostacolo vicino = decel fino al picco
                 a3 = P["A_PICCO"]
             dec.update(azione="frena_dolce", decel=round(min(max(a3, P["A_INIZIO"]), P["A_PICCO"]), 2), regola="B3", oid=cand.get("id"),
                        motivo=f"{cand.get('classe') or cand.get('cat') or 'ostacolo'} {cand['d']:.1f} m RESTA nel corridoio curvo e si avvicina ({chiusura:.2f} m/s su {dt:.1f} s, {len(h)} fotogrammi, k {st.get('k', 0.0):+.2f}) dentro lo spazio di frenata ({cand['d']:.1f} <= {sf3:.1f} m): frena fino a fermi (D020)")
+        elif V1211 and pericolo_curvo and cand["d"] <= P["LONTANO_X_SF"] * sf3 and GRAVITA[dec["azione"]] < GRAVITA["rallenta"] \
+                and (cand["d"] > sf3 or not curva_vera):
+            # 12 (giro 19/12 18:05, auto ferma 243-250 s «davanti ma si sta curvando» mai frenata): RESTA nel corridoio curvo e si avvicina
+            # oltre lo spazio di frenata (fino a 1,5 x): rallenta dolce gia' adesso; dentro lo spazio di frenata frena (sopra)
+            dec.update(azione="rallenta", decel=P["A_RALLENTA"], regola="B3", oid=cand.get("id"),
+                       motivo=f"{cand.get('classe') or cand.get('cat') or 'ostacolo'} {cand['d']:.1f} m RESTA nel corridoio curvo e si avvicina ({chiusura:.2f} m/s su {dt:.1f} s, k {st.get('k', 0.0):+.2f}): rallenta (D020, frena entro {sf3:.1f} m) | prima: {dec.get('motivo', '')[:80]}")
         # D025 (Daniele 14/12 sera, giro 16:38: «le correzioni allo sterzo mi sembravano poche e quelle in curva inutili: stavo facendo la curva bene»):
         # in curva (|k| >= K_CURVA) NESSUNA correzione di sterzo (S8, B1, B2, B3, B4, SG, O1, O2...) se il corridoio curvo non porta contro un ostacolo che
         # RESTA nel corridoio e si avvicina entro il doppio dello spazio di frenata (stessa logica nel tempo della D020); altrimenti si corregge. Il freno non cambia.
@@ -1834,7 +1936,7 @@ def _tenuta_breve(dec, st, mem, t, v):
         fine = "tetto 3 s"
     elif durata >= P["TENUTA_LAT_MAX_V128B"] and not (lat["mb"] is not None and lat["mb"] < mmin):
         fine = "1 s e l'ostacolo non resta sotto il minimo"
-    elif verso is not None and verso < mmin:
+    elif verso is not None and verso < margine_duro(v):
         fine = f"il lato {lat['lato']} e' a {verso:.2f} m: mai verso il muro"
     elif dec.get("sterzo_lato") and dec["sterzo_lato"] != lat["lato"]:
         fine = "richiesta nuova dall'altro lato"

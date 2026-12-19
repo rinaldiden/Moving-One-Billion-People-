@@ -1,0 +1,1159 @@
+{
+ "base": "base",
+ "nuova": "nuova",
+ "giri": {
+  "n1912": {
+   "base": {
+    "decisioni_in_marcia": 1589,
+    "per_regola": {
+     "emergenza/E1": 6,
+     "emergenza/E2": 1,
+     "emergenza/E3": 2,
+     "emergenza/E4": 18,
+     "frena_dolce/B3": 40,
+     "frena_dolce/E4": 9,
+     "frena_dolce/E4P": 2,
+     "frena_dolce/O1": 24,
+     "frena_dolce/O2": 17,
+     "frena_dolce/O3": 10,
+     "frena_dolce/P1": 1,
+     "frena_dolce/SG": 75,
+     "frena_dolce/V1": 59,
+     "rallenta/B3": 7,
+     "rallenta/B4": 2,
+     "rallenta/C1": 3,
+     "rallenta/O2": 1,
+     "rallenta/P1": 8,
+     "rallenta/P5": 34,
+     "rallenta/V1": 1,
+     "rallenta/V2": 1,
+     "sterzo_correzione/B1": 39,
+     "sterzo_correzione/B2": 2,
+     "sterzo_correzione/B3": 5,
+     "sterzo_correzione/B4": 15,
+     "sterzo_correzione/CC": 46,
+     "sterzo_correzione/P1": 1,
+     "sterzo_correzione/S8": 177,
+     "stop_linea/L1": 14
+    },
+    "episodi_frenata": 59,
+    "episodi_emergenza": 12,
+    "precarica_pct": 65.6,
+    "sterzate": 389
+   },
+   "nuova": {
+    "decisioni_in_marcia": 1589,
+    "per_regola": {
+     "emergenza/E1": 5,
+     "emergenza/E2": 1,
+     "emergenza/E3": 2,
+     "emergenza/E4": 13,
+     "frena_dolce/B3": 41,
+     "frena_dolce/E1": 1,
+     "frena_dolce/E4": 3,
+     "frena_dolce/O1": 26,
+     "frena_dolce/O2": 13,
+     "frena_dolce/O3": 7,
+     "frena_dolce/P1": 1,
+     "frena_dolce/P3": 4,
+     "frena_dolce/SG": 77,
+     "frena_dolce/V1": 58,
+     "rallenta/B3": 8,
+     "rallenta/B4": 1,
+     "rallenta/C1": 3,
+     "rallenta/O1": 21,
+     "rallenta/O2": 1,
+     "rallenta/P1": 8,
+     "rallenta/P5": 34,
+     "rallenta/SG": 1,
+     "rallenta/V1": 1,
+     "rallenta/V2": 1,
+     "sterzo_correzione/B1": 42,
+     "sterzo_correzione/B2": 2,
+     "sterzo_correzione/B3": 5,
+     "sterzo_correzione/B4": 17,
+     "sterzo_correzione/CC": 67,
+     "sterzo_correzione/P1": 1,
+     "sterzo_correzione/S8": 202,
+     "stop_linea/L1": 14
+    },
+    "episodi_frenata": 57,
+    "episodi_emergenza": 9,
+    "precarica_pct": 40.6,
+    "sterzate": 439
+   },
+   "frenate_nuove": [
+    {
+     "t": 298.9,
+     "dur": 0.2,
+     "kmh": 7.2,
+     "emergenza": false,
+     "regole": [
+      "O2"
+     ],
+     "motivo": "ostacolo (non auto: forma) 1.1 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena | sterzo dx tolto: sx 1.1 s f"
+    }
+   ],
+   "frenate_tolte": [
+    {
+     "t": 182.7,
+     "dur": 1.1,
+     "kmh": 9.9,
+     "emergenza": false,
+     "regole": [
+      "O1"
+     ],
+     "motivo": "veicolo 11.6 m al centro: decel 0.73"
+    },
+    {
+     "t": 271.1,
+     "dur": 0.7,
+     "kmh": 8.6,
+     "emergenza": false,
+     "regole": [
+      "O2"
+     ],
+     "motivo": "ostacolo (non auto: forma) 1.1 m dentro la sagoma sul bordo dx: lo sterzo non basta, frena | sterzo sx tolto: dx 1.1 s f"
+    }
+   ],
+   "emergenze_nuove": [],
+   "emergenze_tolte": [
+    {
+     "t": 142.8,
+     "dur": 0.7,
+     "kmh": 3.5,
+     "emergenza": true,
+     "regole": [
+      "B3",
+      "E4"
+     ],
+     "motivo": "veicolo 1.1 m converge: entra da sx a 0.6 m/s fra 0.2 s, arriviamo fra 1.2 s (arresto normale 3.1 m)"
+    },
+    {
+     "t": 168.3,
+     "dur": 0.5,
+     "kmh": 2.8,
+     "emergenza": true,
+     "regole": [
+      "E4",
+      "SG"
+     ],
+     "motivo": "persona 1.4 m davanti a 1.4 m, chiudo a 0.8 m/s: tengo 3.3 m (decel 1.60)"
+    },
+    {
+     "t": 384.3,
+     "dur": 0.8,
+     "kmh": 1.9,
+     "emergenza": true,
+     "regole": [
+      "E4",
+      "E4P",
+      "O2"
+     ],
+     "motivo": "veicolo 0.8 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena"
+    }
+   ],
+   "frenate_vere": {
+    "n": 15,
+    "prese_base": 14,
+    "prese_nuova": 14,
+    "perse_dalla_nuova": [],
+    "precarica_prima_base": 15,
+    "precarica_prima_nuova": 14,
+    "precarica_persa": [
+     {
+      "t": 352.9,
+      "da_kmh": 7.6,
+      "a_kmh": 1.7,
+      "decel": 0.99,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": false
+     }
+    ],
+    "tutte": [
+     {
+      "t": 76.3,
+      "da_kmh": 10.8,
+      "a_kmh": 1.6,
+      "decel": 1.36,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 82.7,
+      "da_kmh": 7.9,
+      "a_kmh": 2.2,
+      "decel": 1.39,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 124.2,
+      "da_kmh": 8.4,
+      "a_kmh": 1.8,
+      "decel": 0.89,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 136.3,
+      "da_kmh": 10.8,
+      "a_kmh": 0.4,
+      "decel": 0.84,
+      "presa_base": false,
+      "presa_nuova": false,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 153.1,
+      "da_kmh": 9.0,
+      "a_kmh": 2.7,
+      "decel": 0.87,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 309.3,
+      "da_kmh": 8.8,
+      "a_kmh": 0.3,
+      "decel": 0.69,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 352.9,
+      "da_kmh": 7.6,
+      "a_kmh": 1.7,
+      "decel": 0.99,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": false
+     },
+     {
+      "t": 376.1,
+      "da_kmh": 12.3,
+      "a_kmh": 2.4,
+      "decel": 2.6,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 377.9,
+      "da_kmh": 11.3,
+      "a_kmh": 0.2,
+      "decel": 0.95,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 394.0,
+      "da_kmh": 10.5,
+      "a_kmh": 2.4,
+      "decel": 0.77,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 397.4,
+      "da_kmh": 9.2,
+      "a_kmh": 2.3,
+      "decel": 1.15,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 400.7,
+      "da_kmh": 7.8,
+      "a_kmh": 1.6,
+      "decel": 1.53,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 407.0,
+      "da_kmh": 11.6,
+      "a_kmh": 2.2,
+      "decel": 1.05,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 414.9,
+      "da_kmh": 10.6,
+      "a_kmh": 2.1,
+      "decel": 1.69,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 418.0,
+      "da_kmh": 9.9,
+      "a_kmh": 0.4,
+      "decel": 0.87,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     }
+    ]
+   },
+   "episodi": [
+    {
+     "base": {
+      "episodio": "furgone fermo",
+      "finestra": [
+       133.0,
+       139.5
+      ],
+      "scopo": "migliorare",
+      "decisioni": 27,
+      "primo_rallenta_o_frena": {
+       "t": 136.9,
+       "kmh": 11.0,
+       "regola": "B4",
+       "az": "rallenta",
+       "d": 5.3,
+       "motivo": "veicolo 5.3 m al centro, passaggio a dx: sposta 0.97 m"
+      },
+      "prima_frenata": {
+       "t": 137.5,
+       "kmh": 9.7,
+       "regola": "E1",
+       "az": "emergenza",
+       "d": 3.3,
+       "motivo": "collisione con veicolo 3.3 m: dolce non basta (1.8) + sterzo dx 0.17 m (S8)"
+      },
+      "prima_emergenza": {
+       "t": 137.5,
+       "kmh": 9.7,
+       "regola": "E1",
+       "az": "emergenza",
+       "d": 3.3,
+       "motivo": "collisione con veicolo 3.3 m: dolce non basta (1.8) + sterzo dx 0.17 m (S8)"
+      },
+      "n_frena_o_rallenta": 11,
+      "n_emergenza": 3
+     },
+     "nuova": {
+      "episodio": "furgone fermo",
+      "finestra": [
+       133.0,
+       139.5
+      ],
+      "scopo": "migliorare",
+      "decisioni": 27,
+      "primo_rallenta_o_frena": {
+       "t": 137.1,
+       "kmh": 10.7,
+       "regola": "B4",
+       "az": "rallenta",
+       "d": 4.7,
+       "motivo": "veicolo 4.7 m al centro, passaggio a dx: sposta 0.91 m"
+      },
+      "prima_frenata": {
+       "t": 137.5,
+       "kmh": 9.7,
+       "regola": "O1",
+       "az": "frena_dolce",
+       "d": 3.3,
+       "motivo": "veicolo 3.3 m fermo al centro: decel 1.60"
+      },
+      "prima_emergenza": {
+       "t": 137.7,
+       "kmh": 9.4,
+       "regola": "E1",
+       "az": "emergenza",
+       "d": 2.8,
+       "motivo": "collisione con veicolo 2.8 m: dolce non basta (2.2)"
+      },
+      "n_frena_o_rallenta": 10,
+      "n_emergenza": 5
+     }
+    },
+    {
+     "base": {
+      "episodio": "auto ferma",
+      "finestra": [
+       243.0,
+       250.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 30,
+      "primo_rallenta_o_frena": null,
+      "prima_frenata": null,
+      "prima_emergenza": null,
+      "n_frena_o_rallenta": 0,
+      "n_emergenza": 0
+     },
+     "nuova": {
+      "episodio": "auto ferma",
+      "finestra": [
+       243.0,
+       250.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 30,
+      "primo_rallenta_o_frena": {
+       "t": 244.0,
+       "kmh": 9.1,
+       "regola": "O1",
+       "az": "rallenta",
+       "d": 14.2,
+       "motivo": "veicolo 14.2 m fermo al centro: rallenta (decel per restare a 3 m 0.39)"
+      },
+      "prima_frenata": null,
+      "prima_emergenza": null,
+      "n_frena_o_rallenta": 3,
+      "n_emergenza": 0
+     }
+    },
+    {
+     "base": {
+      "episodio": "veicolo 277-285",
+      "finestra": [
+       276.0,
+       281.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 21,
+      "primo_rallenta_o_frena": {
+       "t": 278.6,
+       "kmh": 6.7,
+       "regola": "O1",
+       "az": "frena_dolce",
+       "d": 6.9,
+       "motivo": "veicolo 6.9 m al centro: decel 1.04"
+      },
+      "prima_frenata": {
+       "t": 278.6,
+       "kmh": 6.7,
+       "regola": "O1",
+       "az": "frena_dolce",
+       "d": 6.9,
+       "motivo": "veicolo 6.9 m al centro: decel 1.04"
+      },
+      "prima_emergenza": {
+       "t": 279.3,
+       "kmh": 6.6,
+       "regola": "E1",
+       "az": "emergenza",
+       "d": 4.1,
+       "motivo": "collisione con veicolo 4.1 m: dolce non basta (1.9) + sterzo dx 0.50 m (V3)"
+      },
+      "n_frena_o_rallenta": 11,
+      "n_emergenza": 5
+     },
+     "nuova": {
+      "episodio": "veicolo 277-285",
+      "finestra": [
+       276.0,
+       281.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 21,
+      "primo_rallenta_o_frena": {
+       "t": 277.1,
+       "kmh": 6.2,
+       "regola": "O1",
+       "az": "rallenta",
+       "d": 8.8,
+       "motivo": "veicolo 8.8 m fermo al centro: rallenta (decel per restare a 3 m 0.40)"
+      },
+      "prima_frenata": {
+       "t": 278.8,
+       "kmh": 6.8,
+       "regola": "O1",
+       "az": "frena_dolce",
+       "d": 4.3,
+       "motivo": "veicolo 5.9 m fermo al centro: decel 0.78"
+      },
+      "prima_emergenza": {
+       "t": 279.8,
+       "kmh": 6.1,
+       "regola": "E4",
+       "az": "emergenza",
+       "d": 1.8,
+       "motivo": "persona 1.6 m converge: entra da dx a 0.8 m/s fra 0.0 s, arriviamo fra 1.0 s (arresto normale 5.9 m) + sterzo dx 0.14 m "
+      },
+      "n_frena_o_rallenta": 13,
+      "n_emergenza": 3
+     }
+    },
+    {
+     "base": {
+      "episodio": "cordolo di sbieco",
+      "finestra": [
+       289.0,
+       295.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 23,
+      "primo_rallenta_o_frena": {
+       "t": 291.2,
+       "kmh": 8.7,
+       "regola": "SG",
+       "az": "frena_dolce",
+       "d": null,
+       "motivo": "persona 1.8 m davanti a 1.8 m, chiudo a 2.4 m/s: tengo 4.9 m (decel 1.60) + sterzo dx 0.50 m (S8)"
+      },
+      "prima_frenata": {
+       "t": 291.2,
+       "kmh": 8.7,
+       "regola": "SG",
+       "az": "frena_dolce",
+       "d": null,
+       "motivo": "persona 1.8 m davanti a 1.8 m, chiudo a 2.4 m/s: tengo 4.9 m (decel 1.60) + sterzo dx 0.50 m (S8)"
+      },
+      "prima_emergenza": null,
+      "n_frena_o_rallenta": 1,
+      "n_emergenza": 0
+     },
+     "nuova": {
+      "episodio": "cordolo di sbieco",
+      "finestra": [
+       289.0,
+       295.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 23,
+      "primo_rallenta_o_frena": {
+       "t": 291.2,
+       "kmh": 8.7,
+       "regola": "SG",
+       "az": "frena_dolce",
+       "d": null,
+       "motivo": "persona 1.8 m davanti a 1.8 m, chiudo a 2.4 m/s: tengo 4.9 m (decel 1.60) + sterzo dx 0.50 m (S8)"
+      },
+      "prima_frenata": {
+       "t": 291.2,
+       "kmh": 8.7,
+       "regola": "SG",
+       "az": "frena_dolce",
+       "d": null,
+       "motivo": "persona 1.8 m davanti a 1.8 m, chiudo a 2.4 m/s: tengo 4.9 m (decel 1.60) + sterzo dx 0.50 m (S8)"
+      },
+      "prima_emergenza": null,
+      "n_frena_o_rallenta": 1,
+      "n_emergenza": 0
+     }
+    },
+    {
+     "base": {
+      "episodio": "Jeep a destra",
+      "finestra": [
+       262.0,
+       268.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 25,
+      "prima_sterzata": {
+       "t": 262.1,
+       "lato": "sx",
+       "regola": "CC",
+       "gradi": 7.3,
+       "margini": [
+        null,
+        -0.14
+       ]
+      },
+      "n_sterzo": 10,
+      "gradi_max": 7.3,
+      "margine_min_misurato": -0.27,
+      "n_frena": 5
+     },
+     "nuova": {
+      "episodio": "Jeep a destra",
+      "finestra": [
+       262.0,
+       268.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 25,
+      "prima_sterzata": {
+       "t": 262.1,
+       "lato": "sx",
+       "regola": "CC",
+       "gradi": 12.0,
+       "margini": [
+        null,
+        -0.14
+       ]
+      },
+      "n_sterzo": 13,
+      "gradi_max": 12.0,
+      "margine_min_misurato": -0.27,
+      "n_frena": 2
+     }
+    },
+    {
+     "base": {
+      "episodio": "pilastro del portico",
+      "finestra": [
+       331.0,
+       339.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 36,
+      "prima_sterzata": {
+       "t": 332.6,
+       "lato": "sx",
+       "regola": "B1",
+       "gradi": null,
+       "margini": [
+        null,
+        0.02
+       ]
+      },
+      "n_sterzo": 17,
+      "gradi_max": 6.1,
+      "margine_min_misurato": -0.85,
+      "n_frena": 12
+     },
+     "nuova": {
+      "episodio": "pilastro del portico",
+      "finestra": [
+       331.0,
+       339.0
+      ],
+      "scopo": "migliorare",
+      "decisioni": 36,
+      "prima_sterzata": {
+       "t": 332.6,
+       "lato": "sx",
+       "regola": "B1",
+       "gradi": null,
+       "margini": [
+        null,
+        0.02
+       ]
+      },
+      "n_sterzo": 18,
+      "gradi_max": 11.7,
+      "margine_min_misurato": -0.85,
+      "n_frena": 12
+     }
+    },
+    {
+     "base": {
+      "episodio": "STOP piazza",
+      "finestra": [
+       303.0,
+       312.0
+      ],
+      "scopo": "non peggiorare (visione di notte: altro lavoro)",
+      "decisioni": 38,
+      "primo_stop": null
+     },
+     "nuova": {
+      "episodio": "STOP piazza",
+      "finestra": [
+       303.0,
+       312.0
+      ],
+      "scopo": "non peggiorare (visione di notte: altro lavoro)",
+      "decisioni": 38,
+      "primo_stop": null
+     }
+    },
+    {
+     "base": {
+      "episodio": "persone 280 s",
+      "finestra": [
+       279.0,
+       283.0
+      ],
+      "scopo": "non peggiorare",
+      "decisioni": 17,
+      "primo_rallenta_o_frena": {
+       "t": 279.1,
+       "kmh": 6.8,
+       "regola": "SG",
+       "az": "frena_dolce",
+       "d": null,
+       "motivo": "veicolo 5.0 m davanti a 5.0 m, chiudo a 3.3 m/s: tengo 4.9 m (decel 1.60)"
+      },
+      "prima_frenata": {
+       "t": 279.1,
+       "kmh": 6.8,
+       "regola": "SG",
+       "az": "frena_dolce",
+       "d": null,
+       "motivo": "veicolo 5.0 m davanti a 5.0 m, chiudo a 3.3 m/s: tengo 4.9 m (decel 1.60)"
+      },
+      "prima_emergenza": {
+       "t": 279.3,
+       "kmh": 6.6,
+       "regola": "E1",
+       "az": "emergenza",
+       "d": null,
+       "motivo": "collisione con veicolo 4.1 m: dolce non basta (1.9) + sterzo dx 0.50 m (V3)"
+      },
+      "n_frena_o_rallenta": 16,
+      "n_emergenza": 6
+     },
+     "nuova": {
+      "episodio": "persone 280 s",
+      "finestra": [
+       279.0,
+       283.0
+      ],
+      "scopo": "non peggiorare",
+      "decisioni": 17,
+      "primo_rallenta_o_frena": {
+       "t": 279.1,
+       "kmh": 6.8,
+       "regola": "O1",
+       "az": "frena_dolce",
+       "d": null,
+       "motivo": "veicolo 4.9 m fermo al centro: decel 1.28 + sterzo sx 0.26 m (S8)"
+      },
+      "prima_frenata": {
+       "t": 279.1,
+       "kmh": 6.8,
+       "regola": "O1",
+       "az": "frena_dolce",
+       "d": null,
+       "motivo": "veicolo 4.9 m fermo al centro: decel 1.28 + sterzo sx 0.26 m (S8)"
+      },
+      "prima_emergenza": {
+       "t": 279.8,
+       "kmh": 6.1,
+       "regola": "E4",
+       "az": "emergenza",
+       "d": 1.6,
+       "motivo": "persona 1.6 m converge: entra da dx a 0.8 m/s fra 0.0 s, arriviamo fra 1.0 s (arresto normale 5.9 m) + sterzo dx 0.14 m "
+      },
+      "n_frena_o_rallenta": 16,
+      "n_emergenza": 3
+     }
+    },
+    {
+     "base": {
+      "episodio": "persone 342 s",
+      "finestra": [
+       340.0,
+       346.0
+      ],
+      "scopo": "non peggiorare",
+      "decisioni": 25,
+      "primo_rallenta_o_frena": {
+       "t": 340.9,
+       "kmh": 5.5,
+       "regola": "P1",
+       "az": "rallenta",
+       "d": 5.6,
+       "motivo": "persona 5.6 m sul bordo, niente posto di lato: passa piano + sterzo sx 0.16 m (S8)"
+      },
+      "prima_frenata": {
+       "t": 341.7,
+       "kmh": 5.2,
+       "regola": "SG",
+       "az": "frena_dolce",
+       "d": 2.4,
+       "motivo": "persona 2.4 m davanti a 2.4 m, chiudo a 1.4 m/s: tengo 3.9 m (decel 1.60)"
+      },
+      "prima_emergenza": null,
+      "n_frena_o_rallenta": 10,
+      "n_emergenza": 0
+     },
+     "nuova": {
+      "episodio": "persone 342 s",
+      "finestra": [
+       340.0,
+       346.0
+      ],
+      "scopo": "non peggiorare",
+      "decisioni": 25,
+      "primo_rallenta_o_frena": {
+       "t": 340.9,
+       "kmh": 5.5,
+       "regola": "P1",
+       "az": "rallenta",
+       "d": 5.6,
+       "motivo": "persona 5.6 m sul bordo, niente posto di lato: passa piano + sterzo sx 0.26 m (S8)"
+      },
+      "prima_frenata": {
+       "t": 341.7,
+       "kmh": 5.2,
+       "regola": "SG",
+       "az": "frena_dolce",
+       "d": 2.4,
+       "motivo": "persona 2.4 m davanti a 2.4 m, chiudo a 1.4 m/s: tengo 3.9 m (decel 1.60)"
+      },
+      "prima_emergenza": null,
+      "n_frena_o_rallenta": 10,
+      "n_emergenza": 0
+     }
+    },
+    {
+     "base": {
+      "episodio": "STOP 152 s",
+      "finestra": [
+       148.0,
+       155.0
+      ],
+      "scopo": "non peggiorare",
+      "decisioni": 29,
+      "primo_stop": {
+       "t": 151.7,
+       "kmh": 11.2,
+       "motivo": "STOP a 8.0 m: decel 0.78"
+      }
+     },
+     "nuova": {
+      "episodio": "STOP 152 s",
+      "finestra": [
+       148.0,
+       155.0
+      ],
+      "scopo": "non peggiorare",
+      "decisioni": 29,
+      "primo_stop": {
+       "t": 151.7,
+       "kmh": 11.2,
+       "motivo": "STOP a 8.0 m: decel 0.78"
+      }
+     }
+    }
+   ]
+  },
+  "g1912": {
+   "base": {
+    "decisioni_in_marcia": 811,
+    "per_regola": {
+     "emergenza/E3": 1,
+     "emergenza/E4": 1,
+     "frena_dolce/B3": 4,
+     "frena_dolce/E4P": 4,
+     "frena_dolce/O1": 10,
+     "frena_dolce/O2": 11,
+     "frena_dolce/SG": 2,
+     "frena_dolce/V1": 2,
+     "rallenta/B3": 3,
+     "rallenta/B4": 1,
+     "rallenta/C1": 1,
+     "rallenta/P5": 2,
+     "rallenta/V1": 1,
+     "sterzo_correzione/B1": 16,
+     "sterzo_correzione/B3": 2,
+     "sterzo_correzione/B4": 6,
+     "sterzo_correzione/CC": 16,
+     "sterzo_correzione/S8": 34,
+     "stop_linea/L1": 14
+    },
+    "episodi_frenata": 13,
+    "episodi_emergenza": 2,
+    "precarica_pct": 48.3,
+    "sterzate": 86
+   },
+   "nuova": {
+    "decisioni_in_marcia": 811,
+    "per_regola": {
+     "emergenza/E3": 1,
+     "frena_dolce/B3": 4,
+     "frena_dolce/E4P": 3,
+     "frena_dolce/O1": 13,
+     "frena_dolce/O2": 11,
+     "frena_dolce/SG": 2,
+     "frena_dolce/V1": 2,
+     "rallenta/B3": 5,
+     "rallenta/C1": 1,
+     "rallenta/P5": 2,
+     "sterzo_correzione/B1": 17,
+     "sterzo_correzione/B3": 3,
+     "sterzo_correzione/B4": 6,
+     "sterzo_correzione/CC": 17,
+     "sterzo_correzione/S8": 40,
+     "stop_linea/L1": 14
+    },
+    "episodi_frenata": 13,
+    "episodi_emergenza": 1,
+    "precarica_pct": 18.7,
+    "sterzate": 93
+   },
+   "frenate_nuove": [],
+   "frenate_tolte": [],
+   "emergenze_nuove": [],
+   "emergenze_tolte": [
+    {
+     "t": 202.4,
+     "dur": 0.0,
+     "kmh": 2.9,
+     "emergenza": true,
+     "regole": [
+      "E4"
+     ],
+     "motivo": "veicolo 1.5 m converge: entra da sx a 0.5 m/s fra 0.3 s, arriviamo fra 1.9 s (arresto normale 2.2 m)"
+    }
+   ],
+   "frenate_vere": {
+    "n": 3,
+    "prese_base": 1,
+    "prese_nuova": 1,
+    "perse_dalla_nuova": [],
+    "precarica_prima_base": 3,
+    "precarica_prima_nuova": 1,
+    "precarica_persa": [
+     {
+      "t": 184.6,
+      "da_kmh": 10.7,
+      "a_kmh": 0.1,
+      "decel": 1.26,
+      "presa_base": false,
+      "presa_nuova": false,
+      "precarica_base": true,
+      "precarica_nuova": false
+     },
+     {
+      "t": 197.8,
+      "da_kmh": 10.5,
+      "a_kmh": 0.3,
+      "decel": 0.76,
+      "presa_base": false,
+      "presa_nuova": false,
+      "precarica_base": true,
+      "precarica_nuova": false
+     }
+    ],
+    "tutte": [
+     {
+      "t": 140.4,
+      "da_kmh": 8.9,
+      "a_kmh": 0.4,
+      "decel": 0.63,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 184.6,
+      "da_kmh": 10.7,
+      "a_kmh": 0.1,
+      "decel": 1.26,
+      "presa_base": false,
+      "presa_nuova": false,
+      "precarica_base": true,
+      "precarica_nuova": false
+     },
+     {
+      "t": 197.8,
+      "da_kmh": 10.5,
+      "a_kmh": 0.3,
+      "decel": 0.76,
+      "presa_base": false,
+      "presa_nuova": false,
+      "precarica_base": true,
+      "precarica_nuova": false
+     }
+    ]
+   }
+  },
+  "g1637": {
+   "base": {
+    "decisioni_in_marcia": 400,
+    "per_regola": {
+     "frena_dolce/B3": 6,
+     "frena_dolce/O1": 4,
+     "frena_dolce/SG": 1,
+     "frena_dolce/V1": 7,
+     "rallenta/B3": 5,
+     "rallenta/B4": 3,
+     "rallenta/IC": 1,
+     "rallenta/P5": 1,
+     "rallenta/V2": 1,
+     "sterzo_correzione/B1": 15,
+     "sterzo_correzione/B3": 8,
+     "sterzo_correzione/B4": 3,
+     "sterzo_correzione/CC": 5,
+     "sterzo_correzione/S8": 46,
+     "stop_linea/L1": 7
+    },
+    "episodi_frenata": 5,
+    "episodi_emergenza": 0,
+    "precarica_pct": 48.1,
+    "sterzate": 90
+   },
+   "nuova": {
+    "decisioni_in_marcia": 400,
+    "per_regola": {
+     "frena_dolce/B3": 6,
+     "frena_dolce/O1": 4,
+     "frena_dolce/SG": 1,
+     "frena_dolce/V1": 7,
+     "rallenta/B3": 5,
+     "rallenta/B4": 4,
+     "rallenta/IC": 1,
+     "rallenta/P5": 1,
+     "rallenta/V2": 1,
+     "sterzo_correzione/B1": 15,
+     "sterzo_correzione/B3": 8,
+     "sterzo_correzione/B4": 4,
+     "sterzo_correzione/CC": 5,
+     "sterzo_correzione/S8": 55,
+     "stop_linea/L1": 7
+    },
+    "episodi_frenata": 5,
+    "episodi_emergenza": 0,
+    "precarica_pct": 26.3,
+    "sterzate": 101
+   },
+   "frenate_nuove": [],
+   "frenate_tolte": [],
+   "emergenze_nuove": [],
+   "emergenze_tolte": [],
+   "frenate_vere": {
+    "n": 1,
+    "prese_base": 1,
+    "prese_nuova": 1,
+    "perse_dalla_nuova": [],
+    "precarica_prima_base": 1,
+    "precarica_prima_nuova": 1,
+    "precarica_persa": [],
+    "tutte": [
+     {
+      "t": 1612.0,
+      "da_kmh": 12.0,
+      "a_kmh": 0.3,
+      "decel": 0.63,
+      "presa_base": true,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     }
+    ]
+   }
+  },
+  "g1642": {
+   "base": {
+    "decisioni_in_marcia": 454,
+    "per_regola": {
+     "emergenza/E4": 2,
+     "frena_dolce/B3": 4,
+     "frena_dolce/E4": 2,
+     "frena_dolce/O1": 8,
+     "frena_dolce/O2": 5,
+     "frena_dolce/P3": 1,
+     "frena_dolce/SG": 10,
+     "frena_dolce/V1": 4,
+     "rallenta/B3": 3,
+     "rallenta/O1": 2,
+     "rallenta/O2": 2,
+     "rallenta/P5": 3,
+     "rallenta/S7": 7,
+     "sterzo_correzione/B1": 3,
+     "sterzo_correzione/B2": 1,
+     "sterzo_correzione/B3": 6,
+     "sterzo_correzione/B4": 7,
+     "sterzo_correzione/CC": 15,
+     "sterzo_correzione/S8": 20
+    },
+    "episodi_frenata": 10,
+    "episodi_emergenza": 1,
+    "precarica_pct": 55.7,
+    "sterzate": 71
+   },
+   "nuova": {
+    "decisioni_in_marcia": 454,
+    "per_regola": {
+     "emergenza/E4": 2,
+     "frena_dolce/B3": 4,
+     "frena_dolce/O1": 7,
+     "frena_dolce/O2": 5,
+     "frena_dolce/P3": 2,
+     "frena_dolce/SG": 10,
+     "frena_dolce/V1": 8,
+     "rallenta/B3": 3,
+     "rallenta/O1": 4,
+     "rallenta/O2": 2,
+     "rallenta/P5": 3,
+     "rallenta/S7": 7,
+     "sterzo_correzione/B1": 3,
+     "sterzo_correzione/B2": 1,
+     "sterzo_correzione/B3": 6,
+     "sterzo_correzione/B4": 10,
+     "sterzo_correzione/CC": 18,
+     "sterzo_correzione/S8": 35
+    },
+    "episodi_frenata": 11,
+    "episodi_emergenza": 1,
+    "precarica_pct": 26.0,
+    "sterzate": 93
+   },
+   "frenate_nuove": [],
+   "frenate_tolte": [],
+   "emergenze_nuove": [],
+   "emergenze_tolte": [],
+   "frenate_vere": {
+    "n": 2,
+    "prese_base": 0,
+    "prese_nuova": 1,
+    "perse_dalla_nuova": [],
+    "precarica_prima_base": 2,
+    "precarica_prima_nuova": 1,
+    "precarica_persa": [
+     {
+      "t": 1859.9,
+      "da_kmh": 10.5,
+      "a_kmh": 5.3,
+      "decel": 3.6,
+      "presa_base": false,
+      "presa_nuova": false,
+      "precarica_base": true,
+      "precarica_nuova": false
+     }
+    ],
+    "tutte": [
+     {
+      "t": 1795.5,
+      "da_kmh": 7.7,
+      "a_kmh": 0.3,
+      "decel": 0.65,
+      "presa_base": false,
+      "presa_nuova": true,
+      "precarica_base": true,
+      "precarica_nuova": true
+     },
+     {
+      "t": 1859.9,
+      "da_kmh": 10.5,
+      "a_kmh": 5.3,
+      "decel": 3.6,
+      "presa_base": false,
+      "presa_nuova": false,
+      "precarica_base": true,
+      "precarica_nuova": false
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "in_uso": {
+  "notte": {
+   "luce": "notte",
+   "stop": {
+    "notte_152": {
+     "t_l1": 151.5,
+     "d_l1_prima": [
+      8.6
+     ],
+     "t_prima_vista": 148.522,
+     "d_prima_vista_odo": 16.2,
+     "z_prima_vista_piano": 14.0,
+     "fotogrammi_visti": 23,
+     "fotogrammi": 77
+    },
+    "notte_309": {
+     "t_l1": 308.9,
+     "d_l1_prima": [
+      5.6
+     ],
+     "t_prima_vista": 305.062,
+     "d_prima_vista_odo": 15.0,
+     "z_prima_vista_piano": 12.62,
+     "fotogrammi_visti": 12,
+     "fotogrammi": 58
+    }
+   },
+   "falsi_fotogrammi_150px": 12,
+   "falsi_episodi": 5,
+   "t_episodi": [
+    225.325,
+    249.593,
+    276.794,
+    378.132,
+    381.865
+   ],
+   "n_fuori": 1584
+  },
+  "g1446": {
+   "luce": "giorno",
+   "stop": {
+    "g1446_182": {
+     "t_l1": 181.9,
+     "d_l1_prima": [
+      6.2
+     ],
+     "t_prima_vista": 175.726,
+     "d_prima_vista_odo": 20.8,
+     "z_prima_vista_piano": 14.82,
+     "fotogrammi_visti": 25,
+     "fotogrammi": 61
+    }
+   },
+   "falsi_fotogrammi_150px": 2,
+   "falsi_episodi": 1,
+   "t_episodi": [
+    272.262
+   ],
+   "n_fuori": 1027
+  },
+  "g1637": {
+   "luce": "giorno (16:37, tramonto)",
+   "stop": {
+    "g1637_126": {
+     "t_l1": 126.1,
+     "d_l1_prima": [
+      7.9
+     ],
+     "t_prima_vista": 121.851,
+     "d_prima_vista_odo": 19.9,
+     "z_prima_vista_piano": 13.27,
+     "fotogrammi_visti": 23,
+     "fotogrammi": 61
+    }
+   },
+   "falsi_fotogrammi_150px": 0,
+   "falsi_episodi": 0,
+   "t_episodi": [],
+   "n_fuori": 540
+  },
+  "g1642": {
+   "luce": "giorno (16:42, tramonto)",
+   "stop": {
+    "g1642_44": {
+     "t_l1": 44.1,
+     "d_l1_prima": [
+      4.2
+     ],
+     "t_prima_vista": 35.453,
+     "d_prima_vista_odo": 15.8,
+     "z_prima_vista_piano": 12.94,
+     "fotogrammi_visti": 23,
+     "fotogrammi": 62
+    }
+   },
+   "falsi_fotogrammi_150px": 0,
+   "falsi_episodi": 0,
+   "t_episodi": [],
+   "n_fuori": 438
+  }
+ }
+}
