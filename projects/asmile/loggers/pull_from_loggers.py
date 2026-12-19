@@ -51,6 +51,7 @@ LOGGERS = [
 ]
 
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+            "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4",   # 19/12: link caduto a meta' = chiuso in ~1 min, non ore (lock fermo per tutti)
             "-o", "StrictHostKeyChecking=accept-new"]
 
 
@@ -119,7 +120,7 @@ def pull_logger(lg):
             local = os.path.join(dest, f"{stem}_{sha256_remote(lg, remote)[:8]}_{idx}")
             print(f"  {name}: nome già usato da un altro boot -> {os.path.basename(local)}")
         rc = subprocess.run(
-            ["rsync", "-a", "-e", "ssh " + " ".join(SSH_OPTS),
+            ["rsync", "-a", "--timeout=60", "-e", "ssh " + " ".join(SSH_OPTS),
              f"{lg['user']}@{lg['host']}:{remote}", local]).returncode
         if rc != 0:
             print(f"  {name}: rsync fallito"); continue
@@ -191,7 +192,7 @@ def pull_sessions(lg):
             local = (os.path.join(dest, f"{sess}_{name[len('video_'):]}")
                      if name.startswith("video_") and name.endswith(".h264")
                      else os.path.join(side, name))
-            rc = subprocess.run(["rsync", "-a", "--partial", "-e", "ssh " + " ".join(SSH_OPTS),   # --partial: un giro interrotto riprende
+            rc = subprocess.run(["rsync", "-a", "--timeout=60", "--partial", "-e", "ssh " + " ".join(SSH_OPTS),   # --partial: un giro interrotto riprende
                                  f"{lg['user']}@{lg['host']}:{rem}", local]).returncode
             if rc != 0 or sha256_local(local) != sha256_remote(lg, rem):
                 ok = False
@@ -235,7 +236,7 @@ def sync_sensors(lg, dest):
     sens = os.path.join(dest, "_sensors")
     for src in lg.get("sensors", []):
         os.makedirs(os.path.join(sens, os.path.basename(src)), exist_ok=True)
-        subprocess.run(["rsync", "-a", "-e", "ssh " + " ".join(SSH_OPTS),
+        subprocess.run(["rsync", "-a", "--timeout=60", "-e", "ssh " + " ".join(SSH_OPTS),
                         f"{lg['user']}@{lg['host']}:{src}/", os.path.join(sens, os.path.basename(src)) + "/"],
                        stderr=subprocess.DEVNULL)
     for src, cart in lg.get("bordo", {}).items():
@@ -252,7 +253,7 @@ def sync_sensors(lg, dest):
         try:          # ingest-critico 04/12: un errore qui (disco pieno) non deve togliere la sessione dalla coda del maestro
             lista = os.path.join(loc, ".da_copiare.txt")
             open(lista, "w").write("\n".join(nomi) + "\n")
-            r = subprocess.run(["rsync", "-a", "--backup", "--backup-dir", os.path.join(loc, "_sostituiti", time.strftime("%Y%m%d_%H%M%S")),
+            r = subprocess.run(["rsync", "-a", "--timeout=60", "--backup", "--backup-dir", os.path.join(loc, "_sostituiti", time.strftime("%Y%m%d_%H%M%S")),
                                 "--files-from", lista, "-e", "ssh " + " ".join(SSH_OPTS),
                                 f"{lg['user']}@{lg['host']}:{src}/", loc + "/"], capture_output=True, text=True)
             print(f"  registro di bordo: {len(nomi)} file", "ok" if r.returncode == 0 else f"rsync {r.returncode}: {r.stderr.strip()[-200:]}")
@@ -260,7 +261,7 @@ def sync_sensors(lg, dest):
             print("  registro di bordo NON copiato (riprovo al prossimo scarico):", e)
     if lg.get("frames_glob"):
         os.makedirs(os.path.join(sens, "frames"), exist_ok=True)
-        subprocess.run(["rsync", "-a", "-e", "ssh " + " ".join(SSH_OPTS),
+        subprocess.run(["rsync", "-a", "--timeout=60", "-e", "ssh " + " ".join(SSH_OPTS),
                         f"{lg['user']}@{lg['host']}:{lg['src']}/{lg['frames_glob']}", os.path.join(sens, "frames") + "/"],
                        stderr=subprocess.DEVNULL)
         # stesso nome riusato a ogni boot (ora finta): copia anche per boot, così un boot non cancella l'altro
@@ -268,7 +269,7 @@ def sync_sensors(lg, dest):
         if boot:
             per = os.path.join(sens, "frames", "per_boot", boot)
             os.makedirs(per, exist_ok=True)
-            subprocess.run(["rsync", "-a", "-e", "ssh " + " ".join(SSH_OPTS),
+            subprocess.run(["rsync", "-a", "--timeout=60", "-e", "ssh " + " ".join(SSH_OPTS),
                             f"{lg['user']}@{lg['host']}:{lg['src']}/{lg['frames_glob']}", per + "/"],
                            stderr=subprocess.DEVNULL)
 
