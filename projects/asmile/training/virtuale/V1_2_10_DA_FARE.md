@@ -50,8 +50,7 @@
      = tombini, canaletta di pietra al centro della via, riflessi del bagnato, cartello appoggiato al muro, paletti in
      fila sul bordo (46 righe su 129); (b) muri dello sfondo a 2,5-6 m nei vicoli in curva (corridoio senza sterzo);
      (c) auto parcheggiate a lato frenate fino a 0 (14:48:52, 14:50:40). Servo fino a 49° a 8-12 km/h.
-   - Proposte (da provare col rigioco, non toccano persone/veicoli in mezzo/STOP): **SN = solo rallenta** (mai
-     `frenata`) oltre 4 m; **emergenza su oggetto basso < 0,25 m solo se confermato in 3 fotogrammi e dalla stereo
+   - Proposte (da provare col rigioco, non toccano persone/veicoli in mezzo/STOP): **SN tolta (D050, Daniele: «non freni quando avrebbe sterzato»):** senza sterzo frena/rallenta solo avoid collision dove serve; **emergenza su oggetto basso < 0,25 m solo se confermato in 3 fotogrammi e dalla stereo
      sopra il piano strada** (tombini e canaletta stanno sul piano); paletti/cartelli col bordo fuori dalla sagoma
      1,10 m = niente emergenza. **Oggetto basso vero (gradino, sasso): D048**, Daniele «dipende da come mi approccio»
      → di fronte e dosato = rallenta; di sbieco, o veloce senza rallentare = frena (dosato, non emergenza).

@@ -759,3 +759,9 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - «001 è accesa. Se è al contrario e abbiamo fissato encoder e fatto girare VESC ieri è tutto corretto; se è al contrario della versione precedente dobbiamo fare un deploy .10. Via.»
 - Quindi: l'hardware dello sterzo (AMT22 sotto il piantone, VESC in velocità con encoder sul motore, D041) è la verità. Se il disaccordo encoder/giroscopio del 19/12 è un segno della versione, si corregge il SOFTWARE (controllo_sterzo e chi legge l'epoca), non l'hardware.
 - Via al deploy v1.2.10 col contenuto di training/virtuale/V1_2_10_DA_FARE.md (D047, D048), con le prove D046 (mock) e D035 prima della firma.
+
+## D050 — Senza sterzo Asmile NON frena al posto della sterzata: rallenta o frena solo dove serve, con avoid collision (Daniele 19/12 ~16:30)
+- «Direi che se non c'è lo sterzo rallenti o freni dove c'è bisogno e necessità con avoid, non freni quando avrebbe sterzato. È più sensato.»
+- La regola SN («senza sterzo: rallenta», 62 frenate su 95 nel giro del 19/12) si toglie: una sterzata non fatta non diventa più una frenata.
+- Con lo sterzo assente o in ombra restano solo le frenate/rallentamenti che avoid collision e le regole del freno chiedono per un bisogno vero (ostacolo nel corridoio, spazio di frenata/emergenza, persone, veicoli, STOP, D048).
+- Sostituisce la proposta del maestro «SN = solo rallenta oltre 4 m» in V1_2_10_DA_FARE.md §D. Prova: rigioco del 19/12 senza SN, nessuna frenata vera persa (persone, veicoli, paletti, STOP).
