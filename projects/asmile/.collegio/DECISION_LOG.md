@@ -766,3 +766,9 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Con lo sterzo assente o in ombra restano solo le frenate/rallentamenti che avoid collision e le regole del freno chiedono per un bisogno vero (ostacolo nel corridoio, spazio di frenata/emergenza, persone, veicoli, STOP, D048).
 - **Vale dalla v1.2.10 in poi, per tutte le versioni, fino a ordine diverso di Daniele** («questo rimane così dalla v.10 in poi»).
 - Sostituisce la proposta del maestro «SN = solo rallenta oltre 4 m» in V1_2_10_DA_FARE.md §D. Prova: rigioco del 19/12 senza SN, nessuna frenata vera persa (persone, veicoli, paletti, STOP).
+
+## D051 — Sterzo: tetto 20 gradi confermato, velocità massima della sterzata 20 gradi/s fissa; Asmile può chiederne meno (Daniele 19/12 ~17:45)
+- «Si lascia 20°, verifica di aver fissato la velocità della sterzata max come abbiamo già messo in precedenza. Ovviamente Asmile può comandare anche meno velocità se stima di spostare la traiettoria abbastanza.»
+- Tetto 20 gradi di manubrio (D047) confermato anche se in velocità il limite di accelerazione laterale (1 m/s²) ne lascia meno.
+- Velocità massima: 20 gradi/s (D041). Giro 19/12: il motore ha comandato fino a 24,3 gradi/s (limite 1,5 x vmax per recuperare la posizione) → nella v1.2.10 tetto DURO 20 gradi/s sul comando al VESC.
+- Velocità scelta da Asmile (sotto i 20 gradi/s quando basta): v1.2.11, perché cambia il canale delle richieste e serve la catena intera (D035).
