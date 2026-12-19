@@ -39,6 +39,22 @@
 8. Il maestro scarica il video del 19/12 alla prossima accensione e fa il confronto per minuto di marcia e per regola con
    la v1.2.8b del 16/12. Da separare: corridoio piegato male dopo lo spegnimento dello sterzo (88 → 468 righe di
    emergenza), distanza veloce della v1.2.8c, emergenze vere. Max 5 dubbi a Daniele.
+   **FATTO dal maestro 19/12 15:50** (video sinistro intero, registri copiati in
+   `asmile-loggers.noindex/asmile-001/giro_20261219_1446_{registri,video,maestro}`; fogli `maestro/em_*.jpg`):
+   - Frenate (livello `frenata`) su decisioni in moto: 16/12 16:42 **11%**, 16:37 **16%**, 19/12 **22%**. Delle 95 del
+     19/12, **62 sono SN «senza sterzo: rallenta»** (sterzo non disponibile per il latch dell'encoder), 33 le altre
+     (**8%**, meglio dei giri buoni). → il peggioramento è quasi tutto lo **sterzo spento che diventa freno**: SN frena
+     anche per muri a 10-12 m «al centro, passaggio a dx». Sistemato A.1, sparisce.
+   - Emergenze nuove («spazio di emergenza») per decisione in moto: 0,36 / 0,44 (16/12) → 0,30 (19/12): **non
+     peggiorate, ma erano già troppe**. Sul video quasi tutte false: (a) oggetti bassi 0,12-0,46 m della rete piccola
+     = tombini, canaletta di pietra al centro della via, riflessi del bagnato, cartello appoggiato al muro, paletti in
+     fila sul bordo (46 righe su 129); (b) muri dello sfondo a 2,5-6 m nei vicoli in curva (corridoio senza sterzo);
+     (c) auto parcheggiate a lato frenate fino a 0 (14:48:52, 14:50:40). Servo fino a 49° a 8-12 km/h.
+   - Proposte (da provare col rigioco, non toccano persone/veicoli in mezzo/STOP): **SN = solo rallenta** (mai
+     `frenata`) oltre 4 m; **emergenza su oggetto basso < 0,25 m solo se confermato in 3 fotogrammi e dalla stereo
+     sopra il piano strada** (tombini e canaletta stanno sul piano); paletti/cartelli col bordo fuori dalla sagoma
+     1,10 m = niente emergenza. **Dubbio per Daniele** (tocca «frena sempre»): oggetto basso sotto 0,25 m che sporge
+     davvero dal piano (gradino, sasso) → emergenza o rallenta?
 9. Ogni correzione del freno si prova come da regola (D046 + prove obbligatorie freno): rigioco del 19/12 e dei giri
    buoni, durata, catena intera Asmile→servo sul mock, nessuna regressione per regola.
 
