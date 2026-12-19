@@ -736,3 +736,12 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Prima di ogni firma: deploy completo, avvio a freddo, primo ON e giro rigiocato sul MOCK di #001 (Pi e sensori simulati come sono oggi), aggiornato a ogni cambio di hardware o servizi.
 - 18/12 sera (Daniele): si chiama **mock**, non gemello (è una copia simulata per le prove, non un gemello digitale legato al Pi in tempo reale). Lo tiene aggiornato un agente, `asmile-mock-001`. Mock e #001 si confrontano in automatico: la prova si fa solo sul mock appena riletto da #001, si firma solo con prova VERDE recente, e se prima del deploy #001 non è più uguale al mock provato il deploy si ferma (proposta del Doppio: «lo garantisce un controllo, non una persona che se ne ricorda»).
 
+
+## D047 — Sterzo riattivato con 20 gradi di rotazione e bip a ogni azionamento; frenate della v1.2.9 da rivedere col maestro (Daniele 19/12)
+**Data:** 2026-12-19 · **Stato:** DETTO DA DANIELE (voce); attuazione = PROPOSTA del Doppio da firmare
+«Sono appena uscito con la 0.9 e lo sterzo non funziona per niente [...] va messo a posto con la prossima: non lasciamo più 8 gradi ma 20 gradi di rotazione, con il bip che deve fare quando viene azionato. Ed è peggiorata molto sulle frenate, quindi non va bene assolutamente. Il maestro guarda il video, poi torno e vediamo come fare.»
+- Prossima versione (v1.2.10): tetto dello sterzo di Asmile **20 gradi di manubrio** per correzione (era 8, D029); bip a ogni azionamento, che si senta in strada.
+- Registri del 19/12 (lettura del Doppio, `agents/rapporti/giro_001_20261219_v1_2_9.md`): lo sterzo era deployato e attivo, ha fatto 3 corse in 6 s, poi `controllo_sterzo` ha visto l'AMT22 con guadagno −0,79 sul giroscopio (verso invertito dopo il rimontaggio sotto il piantone, D041) e l'ha messo in ombra fino allo spegnimento: 0 corse su 684 richieste dopo t = 128 s. Da qui i punti A1-A2 di `training/virtuale/V1_2_10_DA_FARE.md`.
+- Frenate: 9 frenate e 556 righe di emergenza (88 prima e 468 dopo lo spegnimento dello sterzo). Il giudizio lo dà il maestro sul video e nel confronto con la v1.2.8b; nessuna correzione del freno prima.
+- Aperto per Daniele: il tetto dell'accelerazione laterale (1 m/s²) resta sopra i 20 gradi? (a ~11 km/h limita a ~13 gradi). La soglia del controllo motore↔AMT22 (4 gradi) va rivista per corse fino a 20 gradi: prima si misura alla bici.
+- Niente deploy prima del ritorno di Daniele; prima della firma, prova completa sul mock (D046).

@@ -1,0 +1,50 @@
+# Asmile v1.2.10 — da fare (Daniele 19/12, rientrato col giro della v1.2.9)
+
+> «Va messo a posto con la prossima, adesso che lo riattiviamo: non lasciamo più 8 gradi ma 20 gradi di rotazione, con
+> il bip che deve fare quando viene azionato. Ed è peggiorata molto sulle frenate, quindi non va bene assolutamente.»
+> Diagnosi del giro: `agents/rapporti/giro_001_20261219_v1_2_9.md`. Decisione: D047.
+> Stato: **PROPOSTA del Doppio da firmare**. Niente deploy finché il maestro non ha guardato il video e Daniele non è
+> tornato («poi torno e vediamo come fare»).
+
+## A. Sterzo che resta acceso (prima causa del «non funziona per niente»)
+1. **Riallineare il controllo dell'encoder all'AMT22 sotto il piantone (D041, epoca 18/12):** verso, rapporto
+   ruota/colonna e `gz_segno` presi dall'epoca attiva di `config/epoche_sterzo_001.json`, una sola verità come per gli zeri.
+   Prova: rigiocare i registri del 19/12 (t = 121–471 s) → guadagno encoder/giroscopio **positivo**, 0 `encoder_saltato`
+   nelle curve normali.
+2. **Niente spegnimento muto per tutto il giro:** se il controllo mette lo sterzo in ombra, il suono deve essere lungo e
+   ripetuto finché resta in ombra (oggi sono 3 toni una volta). Proposta del Doppio: il latch «fino al riavvio» resta
+   solo per un salto confermato dalla camera; per il solo disaccordo col giroscopio, sterzo di nuovo attivo dopo
+   N secondi di accordo sul dritto. **Da firmare:** tocca la sicurezza.
+3. **Controllo incrociato motore↔AMT22 (corsa 2 del 19/12: motore 6,37, AMT22 1,95, STOP):** misurare alla bici, con
+   Daniele, gioco ed elasticità con l'encoder sul motore e il rapporto 11,25. Con corse fino a 20 gradi una soglia fissa
+   di 4 gradi va rivista (assoluta + in proporzione alla corsa + tempo). Prima si misura, poi si cambia.
+
+## B. 20 gradi di rotazione (D047)
+4. `TETTO_GRADI` / `TETTO_DURO` in `pi/autonomous/asmile/sterzo.py` e `pacchetti.sterzo.tetto_gradi` in
+   `config/asmile_001.json`: da 8 a **20 gradi di manubrio** per correzione. Restano: finecorsa software dell'epoca,
+   tetto 35 A con rilascio, verso giusto, bici in moto, master ON.
+5. **Dubbio per Daniele:** il tetto dell'accelerazione laterale (1,0 m/s²) taglia ancora i gradi alle velocità normali.
+   Esempio: a 3 m/s (~11 km/h) si arriva a ~13 gradi di manubrio, i 20 si raggiungono solo sotto ~2 m/s. Lo teniamo
+   così (20 = tetto, la fisica decide sotto) o vuoi 20 gradi anche più veloce?
+6. Rigioco dei giri 14/12, 16/12 e 19/12 con il tetto 20: quante corse arrivano oltre 8, quanti A, quanti rilasci a 35 A,
+   quanti «verso sbagliato». Modello dell'attuatore da rifare con l'encoder sul motore (quello del 15/12 è con gli hall).
+
+## C. Bip quando lo sterzo viene azionato
+7. Il bip c'è già (D039: suona per tutta la corsa e cede all'allarme del freno): il 19/12 si è acceso 4 volte, solo nei
+   primi 6 secondi, perché poi lo sterzo era spento. Da fare: un bip **a ogni azionamento**, che si senta in strada
+   (volume e frequenza da sentire con Daniele al primo ON, oggi 2500 Hz al 50% mai misurati) e diverso dal suono
+   «sterzo spento/ombra» del punto 2.
+
+## D. Frenate «peggiorate molto» — prima il maestro, poi le correzioni
+8. Il maestro scarica il video del 19/12 alla prossima accensione e fa il confronto per minuto di marcia e per regola con
+   la v1.2.8b del 16/12. Da separare: corridoio piegato male dopo lo spegnimento dello sterzo (88 → 468 righe di
+   emergenza), distanza veloce della v1.2.8c, emergenze vere. Max 5 dubbi a Daniele.
+9. Ogni correzione del freno si prova come da regola (D046 + prove obbligatorie freno): rigioco del 19/12 e dei giri
+   buoni, durata, catena intera Asmile→servo sul mock, nessuna regressione per regola.
+
+## E. Prima della firma (D046, senza eccezioni)
+10. Mock di #001 riletto da #001 (`asmile-mock-001`) con l'epoca AMT22 del 18/12 e il pilotaggio a encoder del motore;
+    deploy completo, avvio a freddo, primo ON, rigioco del 19/12 sul mock: **sterzo attivo per tutto il giro**, bip a
+    ogni corsa, nessun `encoder_saltato` falso.
+11. Schermata di firma: «cosa migliora» (D046) con i numeri del rigioco: corse attive su 684 richieste, emergenze per
+    minuto prima/dopo.
