@@ -764,4 +764,5 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - «Direi che se non c'è lo sterzo rallenti o freni dove c'è bisogno e necessità con avoid, non freni quando avrebbe sterzato. È più sensato.»
 - La regola SN («senza sterzo: rallenta», 62 frenate su 95 nel giro del 19/12) si toglie: una sterzata non fatta non diventa più una frenata.
 - Con lo sterzo assente o in ombra restano solo le frenate/rallentamenti che avoid collision e le regole del freno chiedono per un bisogno vero (ostacolo nel corridoio, spazio di frenata/emergenza, persone, veicoli, STOP, D048).
+- **Vale dalla v1.2.10 in poi, per tutte le versioni, fino a ordine diverso di Daniele** («questo rimane così dalla v.10 in poi»).
 - Sostituisce la proposta del maestro «SN = solo rallenta oltre 4 m» in V1_2_10_DA_FARE.md §D. Prova: rigioco del 19/12 senza SN, nessuna frenata vera persa (persone, veicoli, paletti, STOP).
