@@ -10,4 +10,12 @@ menu "logger02"
         help
             23/11: stessi pixel di asmile #001 (OV9281 1280x800 con rpicam), per training e guida autonoma.
             Spento = 1280x720 (modo Espressif, finestra centrale: righe 40..759 del 1280x800).
+
+    config L02_SCHEDA_JC
+        bool "Scheda Guition JC-ESP32P4-M3-DEV (logger03, logger04) invece della Waveshare"
+        default n
+        help
+            09/12: pettine a 26 pin, console USB (CH340) su GPIO37/38, codec su GPIO48, batteria di bordo su GPIO53,
+            PA su GPIO11, SD sempre alimentata (GPIO45 non collegato). Tabella pin in logger02.h, cablaggio in
+            ../../logger/hw3/PIN_logger03_JC.md. Va con CONFIG_ESP32P4_SELECTS_REV_LESS_V3 (chip P4 v1.3).
 endmenu

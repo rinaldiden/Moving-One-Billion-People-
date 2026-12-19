@@ -12,7 +12,6 @@
 #include "esp_timer.h"
 #include "esp_log.h"
 #include "logger02.h"
-#include "logger02_wake_logic.h"
 
 static const char *TAG = "link";
 
@@ -32,6 +31,7 @@ static double s_fase_us = 1e9, s_fase_max_us;     /* B: sfasamento fotogrammi B 
 static double s_fase_hist[N_FIT];
 static int s_fh;
 static bool s_valido;
+static volatile uint32_t s_rx_byte, s_rx_righe, s_rx_sporchi, s_tx_righe;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 
 static void IRAM_ATTR sync_isr(void *arg)
@@ -86,8 +86,10 @@ int64_t logger02_t_a(int64_t t)
 
 void logger02_link_invia(const char *riga)
 {
-    uart_write_bytes(UARTN, riga, strlen(riga));
-    uart_write_bytes(UARTN, "\n", 1);
+    char b[100];                                     /* 25/11: riga e \n in UNA scrittura: due task (sync e imu) non si mescolano */
+    int n = snprintf(b, sizeof(b), "%s\n", riga);
+    uart_write_bytes(UARTN, b, n < (int)sizeof(b) ? n : (int)sizeof(b) - 1);
+    s_tx_righe++;
     uart_wait_tx_done(UARTN, pdMS_TO_TICKS(100));    /* esce davvero dal filo (prima del deep sleep) */
 }
 
@@ -98,32 +100,16 @@ static void wake_task(void *arg)
     vTaskDelay(pdMS_TO_TICKS(20000));                /* all'avvio la A deve avere il tempo di alzarlo */
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(500));
+        /* 26/11: mai mentre formatta la SD, e i 20 s di tolleranza contano da quando la SD e' montata
+         * (se la SD non si monta, dopo 2 min si torna al controllo normale) */
+        int64_t m = logger02_sd_montata_us(), t = esp_timer_get_time();
+        if (logger02_sd_formatto() || ((m == 0 || t - m < 20000000LL) && t < 120000000LL)) { basso = 0; continue; }
         basso = gpio_get_level(L02_PIN_WAKE) ? 0 : basso + 1;
         if (basso >= 6) logger02_dormi("la A ha abbassato WAKE");
     }
 }
 
-static volatile int64_t s_b_vista;                  /* A: ultima riga ricevuta dalla B (0 = mai da quando la A e' accesa) */
-
-/* A: se la B non si fa sentire, ri-alzo WAKE con un impulso (vedi logger02_wake_logic.h, test in host_test) */
-static void wake_ripulsa_task(void *arg)
-{
-    int fatti = 0;
-    while (fatti < 2) {
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        if (l02_wake_impulso(esp_timer_get_time(), s_b_vista, fatti)) {
-            ESP_LOGW(TAG, "la B non risponde: impulso su WAKE (%d)", ++fatti);
-            gpio_set_level(L02_PIN_WAKE, 0);
-            vTaskDelay(pdMS_TO_TICKS(WAKE_IMPULSO_MS));
-            gpio_set_level(L02_PIN_WAKE, 1);
-        } else if (s_b_vista > 0) {
-            break;
-        }
-    }
-    vTaskDelete(NULL);
-}
-
-static volatile int s_b_pend = -1;
+static volatile int s_b_pend = -1, s_b_tutti = -1;
 static volatile int64_t s_b_pend_t;
 
 int logger02_b_da_scaricare(void)
@@ -131,9 +117,13 @@ int logger02_b_da_scaricare(void)
     return esp_timer_get_time() - s_b_pend_t < 30000000LL ? s_b_pend : -1;
 }
 
+int logger02_b_da_scaricare_tutti(void)           /* 06/12: tutti i pezzi della B (B vecchia senza totale: i soli in moto) */
+{
+    return esp_timer_get_time() - s_b_pend_t < 30000000LL ? (s_b_tutti >= 0 ? s_b_tutti : s_b_pend) : -1;
+}
+
 static void comando(const char *riga)
 {
-    if (logger02_ruolo()->is_a) s_b_vista = esp_timer_get_time();     /* sulla A ogni riga UART viene dalla B */
     if (riga[0] == 'S' && !logger02_ruolo()->is_a) {
         unsigned seq, fa = 0;
         long long ta, tfa = -1;
@@ -183,15 +173,21 @@ static void comando(const char *riga)
         logger02_rec_pausa(true);
     } else if (!strcmp(riga, "R") && !logger02_ruolo()->is_a) {
         logger02_rec_pausa(false);
+    } else if (!strcmp(riga, "M") && !logger02_ruolo()->is_a) {
+        logger02_rec_moto();                         /* 25/11: la A ha visto movimento vero */
     } else if (riga[0] == 'N' && logger02_ruolo()->is_a) {
-        int n;
-        if (sscanf(riga, "N %d", &n) == 1) { s_b_pend = n; s_b_pend_t = esp_timer_get_time(); }
+        int n, tot;
+        int k = sscanf(riga, "N %d %d", &n, &tot);     /* "N <in moto> <tutti>" (06/12); la B vecchia manda solo "N <in moto>" */
+        if (k >= 1) { s_b_pend = n; s_b_tutti = k == 2 ? tot : -1; s_b_pend_t = esp_timer_get_time(); }
     } else if (!strcmp(riga, "Z")) {
         logger02_dormi("comando dalla A");
     } else if (!strncmp(riga, "L ", 2)) {
         ESP_LOGI(TAG, "dall'altra scheda: %s", riga + 2);
     }
 }
+
+/* 01/12: contatori della seriale (la B non riceveva niente dopo il rimontaggio): byte arrivati, righe, byte non
+ * stampabili (= segnale sporco o velocita' sbagliata). In /api/stato sync.uart_rx */
 
 static void rx_task(void *arg)
 {
@@ -200,9 +196,11 @@ static void rx_task(void *arg)
     uint8_t c;
     while (1) {
         if (uart_read_bytes(UARTN, &c, 1, portMAX_DELAY) == 1) {
+            s_rx_byte++;
+            if (c != '\n' && c != '\r' && (c < 0x20 || c > 0x7e)) s_rx_sporchi++;
             if (c == '\n' || n == sizeof(riga) - 1) {
                 riga[n] = 0;
-                if (n) comando(riga);
+                if (n) { s_rx_righe++; comando(riga); }
                 n = 0;
             } else if (c != '\r') {
                 riga[n++] = c;
@@ -237,7 +235,7 @@ static void sync_task(void *arg)
 
 esp_err_t logger02_link_init(void)
 {
-    uart_config_t cfg = {.baud_rate = 921600, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
+    uart_config_t cfg = {.baud_rate = 115200,   /* 01/12: era 921600; una riga S (~50 B) = 4 ms, la B la aspetta 500 ms */ .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
                          .stop_bits = UART_STOP_BITS_1, .flow_ctrl = UART_HW_FLOWCTRL_DISABLE, .source_clk = UART_SCLK_DEFAULT};
     ESP_ERROR_CHECK(uart_driver_install(UARTN, 2048, 2048, 0, NULL, 0));
     ESP_ERROR_CHECK(uart_param_config(UARTN, &cfg));
@@ -250,7 +248,6 @@ esp_err_t logger02_link_init(void)
         gpio_set_level(L02_PIN_SYNC_A, 0);
         gpio_set_level(L02_PIN_WAKE, 1);            /* sveglia la B (resta alto finché A è sveglia) */
         xTaskCreate(sync_task, "sync", 3072, NULL, 10, NULL);
-        xTaskCreate(wake_ripulsa_task, "wake_rp", 3072, NULL, 3, NULL);
     } else {
         gpio_config_t wk = {.pin_bit_mask = 1ULL << L02_PIN_WAKE, .mode = GPIO_MODE_INPUT,
                             .pull_down_en = GPIO_PULLDOWN_ENABLE};
@@ -269,7 +266,9 @@ esp_err_t logger02_link_init(void)
 void logger02_sync_stato(char *json, size_t n)
 {
     if (logger02_ruolo()->is_a) {
-        snprintf(json, n, "{\"ruolo\":\"A\",\"nota\":\"orologio di riferimento\"}");
+        snprintf(json, n, "{\"ruolo\":\"A\",\"nota\":\"orologio di riferimento\",\"uart\":{\"baud\":115200,"
+                 "\"tx_righe\":%lu,\"rx_byte\":%lu,\"rx_righe\":%lu,\"rx_sporchi\":%lu}}", (unsigned long)s_tx_righe,
+                 (unsigned long)s_rx_byte, (unsigned long)s_rx_righe, (unsigned long)s_rx_sporchi);
         return;
     }
     int nh = s_fh < N_FIT ? s_fh : N_FIT;
@@ -279,8 +278,10 @@ void logger02_sync_stato(char *json, size_t n)
              "{\"ruolo\":\"B\",\"valido\":%s,\"campioni\":%lu,\"fronti\":%lu,\"offset_us\":%.1f,"
              "\"deriva_ppm\":%.3f,\"scarto_orologi_rms_us\":%.2f,\"scarto_orologi_max_us\":%.2f,"
              "\"fase_camere_us\":%.1f,\"fase_camere_media_30s_us\":%.1f,\"fase_camere_max_30s_us\":%.1f,"
-             "\"riga_us\":%.2f,\"correzioni\":%lu}",
+             "\"riga_us\":%.2f,\"correzioni\":%lu,\"uart\":{\"baud\":115200,\"tx_righe\":%lu,\"rx_byte\":%lu,"
+             "\"rx_righe\":%lu,\"rx_sporchi\":%lu}}",
              s_valido ? "true" : "false", (unsigned long)s_campioni, (unsigned long)s_fronti, s_a, s_b,
              s_resid_us, s_resid_max_us, s_fase_us, nh ? somma / nh : -1, mx, logger02_rec_riga_us(),
-             (unsigned long)logger02_rec_correzioni());
+             (unsigned long)logger02_rec_correzioni(), (unsigned long)s_tx_righe, (unsigned long)s_rx_byte,
+             (unsigned long)s_rx_righe, (unsigned long)s_rx_sporchi);
 }

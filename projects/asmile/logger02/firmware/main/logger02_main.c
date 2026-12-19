@@ -42,6 +42,10 @@ static void guardia_ota(void *arg)
 {
     esp_ota_img_states_t st;
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY) {
+        /* 25/11: firmware in prova = niente deep sleep finche' la guardia non decide (2 + 3 min). Il 25/11 15:13 la A col
+         * firmware nuovo, bici ferma e nessun pezzo in moto, sarebbe andata a dormire a ~3 min, prima della conferma:
+         * al risveglio il bootloader sarebbe tornato da solo al firmware vecchio. */
+        logger02_prova_sveglio(600);
         if (!(xEventGroupWaitBits(s_ev, 1, pdFALSE, pdTRUE, pdMS_TO_TICKS(120000)) & 1)) {
             ESP_LOGE(TAG, "firmware nuovo senza rete: torno al precedente");
             esp_ota_mark_app_invalid_rollback_and_reboot();
@@ -73,7 +77,7 @@ static void rete_task(void *arg)
                     snprintf(m, sizeof(m), "I " IPSTR, IP2STR(&ip.ip));
                     logger02_link_invia(m);
                 }
-                snprintf(m, sizeof(m), "N %d", logger02_rec_da_scaricare());   /* pezzi ancora da scaricare */
+                snprintf(m, sizeof(m), "N %d %d", logger02_rec_da_scaricare_moto(), logger02_rec_da_scaricare());   /* in moto, tutti (06/12) */
                 logger02_link_invia(m);
                 vTaskDelay(pdMS_TO_TICKS(10000));
             }
@@ -85,22 +89,30 @@ static void rete_task(void *arg)
 
 void app_main(void)
 {
+    logger02_batt_risveglio();             /* 07/12: spenta per batteria, risveglio a tempo: legge, riparte sopra 3,30 V o ridorme */
     esp_err_t r = nvs_flash_init();
     if (r == ESP_ERR_NVS_NO_FREE_PAGES || r == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         ESP_ERROR_CHECK(nvs_flash_erase());
         ESP_ERROR_CHECK(nvs_flash_init());
     }
+    logger02_cane_avvio();                 /* 02/12: da qui in poi se si pianta qualcosa riparte da solo */
+    logger02_carica_risveglio();           /* 02/12: risveglio a tempo dormendo = controllo carica e ridorme (o modo carica) */
+    logger02_conferma_moto();              /* 18/12: risveglio senza moto vero = IMU riarmata e ridorme, prima di camere e wifi */
+    logger02_batt_avvio();                 /* 07/12: A sotto 3,3 V = non avvio e mi spengo del tutto (prima di camere e wifi) */
     logger02_salute_presto();
     logger02_riavvio_init();               /* 25/11: stato salvato da un riavvio pulito della rete di sicurezza */
     /* al risveglio dal deep sleep: sblocca i pin tenuti fermi (la C6 poi la gestisce esp_hosted, come prima) */
     const int sblocca[] = {L02_PIN_C6_EN, L02_PIN_SD_PWR, L02_PIN_PA, L02_PIN_WAKE, L02_PIN_ETH_RST};
     for (size_t i = 0; i < sizeof(sblocca) / sizeof(sblocca[0]); i++) gpio_hold_dis(sblocca[i]);
     ESP_ERROR_CHECK(example_video_init());
-    logger02_batt_avvio();                 /* A: batteria < 3,1 V = non avvio e dormo senza risvegli (Daniele 24/11) */
+    logger02_traccia(TRACCIA_CAMERA);
     logger02_led_start();                  /* A: LED che respira col colore della batteria (Daniele 26/11) */
     logger02_saluto();
     const logger02_ruolo_t *ru = logger02_ruolo();
-    ESP_LOGI(TAG, "scheda %c, risveglio: %d", ru->is_a ? 'A' : 'B', (int)esp_sleep_get_wakeup_cause());
+    if (ru->is_a) ESP_LOGI(TAG, "scheda A, risveglio: %d", (int)esp_sleep_get_wakeup_cause());   /* dettaglio in imu_start */
+    else ESP_LOGW(TAG, "scheda B, risveglio: causa %d%s", (int)esp_sleep_get_wakeup_cause(),
+                  logger02_guardia_sonno_scattata() ? ", GUARDIA SONNO scattata" : "");
+    logger02_crash_precedente();           /* 27/11: riassunto del core dump dell'ultimo crash nel registro errori */
 
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
@@ -109,6 +121,7 @@ void app_main(void)
     netbiosns_init();
     netbiosns_set_name(ru->nome);
     logger02_link_init();                  /* prima del wifi: SYNC e WAKE subito attivi */
+    logger02_traccia(TRACCIA_RETE);
     s_ev = xEventGroupCreate();
     logger02_rete_sicurezza_start();       /* 25/11: eventi wifi nel registro + (A) rete di sicurezza */
     xTaskCreate(rete_task, "rete", 6144, NULL, 5, NULL);
@@ -120,11 +133,13 @@ void app_main(void)
     if (logger02_sd_monta() == ESP_OK) {
         logger02_rec_start();
         logger02_salute_start();
+        logger02_carica_registro();        /* 02/12: ultima carica vista dormendo -> registro errori */
     }
-    logger02_batt_start();                 /* A: protezione 3 V, task proprio (non dipende dall'IMU) */
     if (ru->is_a) {
         logger02_imu_start();
+        logger02_ruota_start();             /* 26/11: sensore ruota BLE, accoppiamento automatico */
     }
     logger02_web_start();
+    logger02_cane_pronto();
     ESP_LOGI(TAG, "pronto");
 }
