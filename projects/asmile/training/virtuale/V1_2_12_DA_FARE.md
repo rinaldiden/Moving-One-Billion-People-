@@ -21,3 +21,10 @@
 Finita la segmentazione dei video passati e pronte le teste (stop, cordoli/marciapiedi e gli altri segmenti visti nei video),
 si valuta con Daniele se rivedere il comparto 1 (segmentazione) e quelli collegati (2 distanza, 3 oggetti, 6 corridoio, 7 regole: COMPARTI.md).
 Da portare: per ogni segmento cosa vede la rete di bordo, cosa la testa, dove sbagliano, ms sul Pi; quali classi unire o separare.
+
+## Dopo i dubbi veri (Daniele 21/12 sera): aggiornare anche gli altri comparti, non solo la vista
+«dopo vediamo quali sono i dubbi veri per il maestro così rispondo e oltre alla visione aggiorniamo anche altri scomparti».
+Dalle risposte di Daniele e dalle decisioni del maestro (D064, D065, casi ombra del freno) ogni errore va al suo comparto (COMPARTI.md):
+2 distanza (muri a margine negativo letti male?), 3 oggetti (albero/palo scartati, auto chiamata prato), 4 tracce (Persona che si
+allontana vista ferma), 5 filtri (F10: una sola misura scartava l'albero), 6 corridoio (strisce e frecce come ostacolo/stop), 7 regole
+(già in guida_v1212). Si cambia e si prova solo il comparto toccato (feedback_scomparti_asmile), rigioco sui 4 giri del 21/12.
