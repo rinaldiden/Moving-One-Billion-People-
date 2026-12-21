@@ -144,7 +144,7 @@ Script e dati: `maestro_tolte_v1212_d065.py`, misure in `d065_tolte_v1212_1003_m
 
 | esito | episodi | dettaglio |
 |---|---|---|
-| **toglierla è giusto** | 24 | curva con il muro che esce dal corridoio vero 8, ostacolo vero fuori dalla traiettoria vera 8, passaggio stretto 3, bici quasi ferma in manovra 3, ostacolo che non c'era 1, veicolo che si allontana 1 |
+| **toglierla è giusto** | 24 | curva con il muro che esce dal corridoio vero 7, ostacolo vero fuori dalla traiettoria vera 8, passaggio stretto 3, bici quasi ferma in manovra 3, ostacolo che non c'era 1, veicolo che si allontana 1, frenata spostata ma non persa 1 |
 | ...di cui "spostata, non persa" | (1) | 937,9 s: fioriera vera; la v1.2.12 frena comunque con O1 a 939,3 s |
 | **frenata giusta persa** | 4 | vedi sotto: la guida va corretta |
 | **dubbio a Daniele** (pagina 8766) | 3 episodi, 1 caso | auto in retromarcia verso la bici quasi ferma |
