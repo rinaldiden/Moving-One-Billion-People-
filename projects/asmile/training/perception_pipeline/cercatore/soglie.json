@@ -37,5 +37,9 @@
  },
  "dubbi_max": 5,
  "R_fuori_Z1_A_max": 0.3,
- "lista_area_min_px": 400
+ "lista_area_min_px": 400,
+ "gruppo_metri": 25.0,
+ "gruppo_secondi": 20.0,
+ "P1_fotogrammi_min": 3,
+ "P1_segmenti_max": 5
 }

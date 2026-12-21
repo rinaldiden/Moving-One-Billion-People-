@@ -1,33 +1,33 @@
 # Cercatore di cose nuove — session_20261221_100308
 
-Versione 1 (Fonderia 21/12/2026). Modello di Asmile in uso: sha 0d3954fcb59ece2d (bordo: 0d3954fcb59ece2d). Fotogrammi col maestro: 1151, segmenti 56280, record del registro di bordo 10623, righe di velocita' dall'encoder 68340, vocali 0. Durata 35.9 s ({'fotogrammi_s': 28.9, 'S_s': 0.4}).
+Versione 1 (Fonderia 21/12/2026). Modello di Asmile in uso: sha 0d3954fcb59ece2d (bordo: 0d3954fcb59ece2d). Fotogrammi col maestro: 1151, segmenti 56280, record del registro di bordo 10623, righe di velocita' dall'encoder 68340, vocali 0. Durata 33.4 s ({'fotogrammi_s': 26.9, 'S_s': 0.4}).
 
 ## Primi dubbi per Daniele (max 5: fotogramma intero, il nome e' una domanda)
 
 | id | tipo | livello | secondo | perche' |
 |---|---|---|---|---|
 | 20261221_100308_000 | S | P1 | 387.1 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 0.62 m e la regola ha detto 'libero' (maestro: alberi) |
-| 20261221_100308_007 | S2 | P1 | 1284.5 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di emergenza') per un 'ostacolo' a 1.26 m, ma li' il maestro vede 'segnaletica orizzontale' piatto (alto solo il 0%) |
-| 20261221_100308_010 | NB | P1 | 37.1 | cosa alta 0.71 m nel corridoio che nessuna classe del maestro copre (Asmile: edifici) |
-| 20261221_100308_012 | N-asmile | P1 | 618.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_095 | R | P1 | 945.1 | il maestro vede 'auto' in Z1, Asmile dice 'prato' (accordo 30%, cella bene_non_benissimo) |
+| 20261221_100308_005 | S2 | P1 | 882.9 | Asmile ha frenato ('tengo (emergenza)') per un 'ostacolo' a 2.53 m, ma li' il maestro vede STRISCE PEDONALI piatte (alto solo il 0%) |
+| 20261221_100308_007 | NB | P1 | 37.1 | cosa alta 0.71 m nel corridoio che nessuna classe del maestro copre (Asmile: edifici) |
+| 20261221_100308_009 | N-asmile | P1 | 618.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
+| 20261221_100308_273 | R | P2 | 945.1 | il maestro vede 'auto' in Z1, Asmile dice 'prato' (accordo 30%, cella bene_non_benissimo) |
 
 - **20261221_100308_000**: Che cos'e' questa cosa al secondo 387? Il maestro dice 'alberi', Asmile dice 'ostacolo'. E' nuova, e' gia' buona, o non e' una cosa?
-- **20261221_100308_007**: Che cos'e' questa cosa al secondo 1285? Il maestro dice 'segnaletica orizzontale', Asmile dice 'ostacolo'. E' nuova, e' gia' buona, o non e' una cosa?
-- **20261221_100308_010**: Che cos'e' questa cosa al secondo 37? Il maestro non ha un nome, Asmile dice 'edifici'. E' nuova, e' gia' buona, o non e' una cosa?
-- **20261221_100308_012**: Che cos'e' questa cosa al secondo 618? Il maestro dice 'cordolo', Asmile dice 'strada'. E' nuova, e' gia' buona, o non e' una cosa?
-- **20261221_100308_095**: Che cos'e' questa cosa al secondo 945? Il maestro dice 'auto', Asmile dice 'prato'. E' nuova, e' gia' buona, o non e' una cosa?
+- **20261221_100308_005**: Che cos'e' questa cosa al secondo 883? Il maestro dice 'strisce', Asmile dice 'ostacolo'. E' nuova, e' gia' buona, o non e' una cosa?
+- **20261221_100308_007**: Che cos'e' questa cosa al secondo 37? Il maestro non ha un nome, Asmile dice 'edifici'. E' nuova, e' gia' buona, o non e' una cosa?
+- **20261221_100308_009**: Che cos'e' questa cosa al secondo 618? Il maestro dice 'cordolo', Asmile dice 'strada'. E' nuova, e' gia' buona, o non e' una cosa?
+- **20261221_100308_273**: Che cos'e' questa cosa al secondo 945? Il maestro dice 'auto', Asmile dice 'prato'. E' nuova, e' gia' buona, o non e' una cosa?
 
 ## Conteggi per tipo e livello
 
 | tipo | P1 | P2 | P3 |
 |---|---|---|---|
-| S | 7 | 4 | 0 |
-| S2 | 3 | 14 | 23 |
+| S | 5 | 6 | 0 |
+| S2 | 2 | 14 | 20 |
 | NB | 2 | 1 | 0 |
 | NS | 0 | 0 | 0 |
-| N-asmile | 83 | 234 | 9 |
-| R | 32 | 12 | 10 |
+| N-asmile | 5 | 238 | 9 |
+| R | 0 | 31 | 10 |
 
 ## Celle classe x zona (Z1 corridoio 0-6 m, Z2 corridoio 6-15 m, Z3 lati, Z4 resto)
 
@@ -41,44 +41,44 @@ Versione 1 (Fonderia 21/12/2026). Modello di Asmile in uso: sha 0d3954fcb59ece2d
 | id | tipo | livello | secondo | perche' |
 |---|---|---|---|---|
 | 20261221_100308_000 | S | P1 | 387.1 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 0.62 m e la regola ha detto 'libero' (maestro: alberi) |
-| 20261221_100308_001 | S | P1 | 96.6 | Asmile aveva un 'vetro' DENTRO il corridoio a 0.76 m e la regola ha detto 'libero' (maestro: non visto) |
-| 20261221_100308_002 | S | P1 | 219.1 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 2.36 m e la regola ha detto 'libero' (maestro: non visto) |
-| 20261221_100308_003 | S | P1 | 1344.0 | Asmile aveva un 'vetro' DENTRO il corridoio a 0.94 m e la regola ha detto 'libero' (maestro: edifici) |
-| 20261221_100308_004 | S | P1 | 41.5 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 1.86 m e la regola ha detto 'libero' (maestro: edifici) |
-| 20261221_100308_005 | S | P1 | 201.2 | Asmile aveva un 'persona' DENTRO il corridoio a 1.66 m e la regola ha detto 'libero' (maestro: persona) |
-| 20261221_100308_006 | S | P1 | 108.3 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 1.99 m e la regola ha detto 'libero' (maestro: edifici) |
-| 20261221_100308_007 | S2 | P1 | 1284.5 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di emergenza') per un 'ostacolo' a 1.26 m, ma li' il maestro vede 'segnaletica orizzontale' piatto (alto solo il 0%) |
-| 20261221_100308_008 | S2 | P1 | 882.9 | Asmile ha frenato ('tengo (emergenza)') per un 'ostacolo' a 2.53 m, ma li' il maestro vede 'segnaletica orizzontale' piatto (alto solo il 0%) |
-| 20261221_100308_009 | S2 | P1 | 1046.9 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di emergenza') per un 'ostacolo' a 3.49 m, ma li' il maestro vede 'segnaletica orizzontale' piatto (alto solo il 0%) |
-| 20261221_100308_010 | NB | P1 | 37.1 | cosa alta 0.71 m nel corridoio che nessuna classe del maestro copre (Asmile: edifici) |
-| 20261221_100308_011 | NB | P1 | 96.1 | cosa alta 0.94 m nel corridoio che nessuna classe del maestro copre (Asmile: porta) |
-| 20261221_100308_012 | N-asmile | P1 | 618.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_013 | N-asmile | P1 | 944.1 | il maestro vede 'persona' in Z1, Asmile dice 'alberi' (accordo 9%, cella poco) |
-| 20261221_100308_014 | N-asmile | P1 | 937.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 10%, cella poco) |
-| 20261221_100308_015 | N-asmile | P1 | 543.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 45%, cella poco) |
-| 20261221_100308_016 | N-asmile | P1 | 463.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 13%, cella poco) |
-| 20261221_100308_017 | N-asmile | P1 | 399.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 31%, cella poco) |
-| 20261221_100308_018 | N-asmile | P1 | 830.1 | il maestro vede 'linea di stop a terra' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_019 | N-asmile | P1 | 860.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_020 | N-asmile | P1 | 1323.2 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_021 | N-asmile | P1 | 522.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_022 | N-asmile | P1 | 123.1 | il maestro vede 'buca' in Z1, Asmile dice 'griglia' (accordo 10%, cella poco) |
-| 20261221_100308_023 | N-asmile | P1 | 609.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_024 | N-asmile | P1 | 683.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 1%, cella poco) |
-| 20261221_100308_025 | N-asmile | P1 | 1265.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_026 | N-asmile | P1 | 1306.2 | il maestro vede 'buca' in Z1, Asmile dice 'griglia' (accordo 0%, cella poco) |
-| 20261221_100308_027 | N-asmile | P1 | 389.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_028 | N-asmile | P1 | 1010.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 1%, cella poco) |
-| 20261221_100308_029 | N-asmile | P1 | 1045.1 | il maestro vede 'linea di stop a terra' in Z1, Asmile dice 'strisce' (accordo 0%, cella poco) |
-| 20261221_100308_030 | N-asmile | P1 | 748.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 4%, cella poco) |
-| 20261221_100308_031 | N-asmile | P1 | 879.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_032 | N-asmile | P1 | 917.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 5%, cella poco) |
-| 20261221_100308_033 | N-asmile | P1 | 963.1 | il maestro vede 'buca' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_034 | N-asmile | P1 | 501.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_035 | N-asmile | P1 | 566.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'muri' (accordo 1%, cella poco) |
-| 20261221_100308_036 | N-asmile | P1 | 640.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'cordolo' (accordo 61%, cella poco) |
-| 20261221_100308_037 | N-asmile | P1 | 892.1 | il maestro vede 'persona' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
-| 20261221_100308_038 | N-asmile | P1 | 155.1 | il maestro vede 'buca' in Z1, Asmile dice 'griglia' (accordo 0%, cella poco) |
-| 20261221_100308_039 | N-asmile | P1 | 196.1 | il maestro vede 'buca' in Z1, Asmile dice 'tombino' (accordo 0%, cella poco) |
+| 20261221_100308_001 | S | P1 | 1344.0 | Asmile aveva un 'vetro' DENTRO il corridoio a 0.94 m e la regola ha detto 'libero' (maestro: edifici) |
+| 20261221_100308_002 | S | P1 | 41.5 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 1.86 m e la regola ha detto 'libero' (maestro: edifici) |
+| 20261221_100308_003 | S | P1 | 201.2 | Asmile aveva un 'persona' DENTRO il corridoio a 1.66 m e la regola ha detto 'libero' (maestro: persona) |
+| 20261221_100308_004 | S | P1 | 108.3 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 1.99 m e la regola ha detto 'libero' (maestro: edifici) |
+| 20261221_100308_005 | S2 | P1 | 882.9 | Asmile ha frenato ('tengo (emergenza)') per un 'ostacolo' a 2.53 m, ma li' il maestro vede STRISCE PEDONALI piatte (alto solo il 0%) |
+| 20261221_100308_006 | S2 | P1 | 1046.9 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di emergenza') per un 'ostacolo' a 3.49 m, ma li' il maestro vede STRISCE PEDONALI piatte (alto solo il 0%) |
+| 20261221_100308_007 | NB | P1 | 37.1 | cosa alta 0.71 m nel corridoio che nessuna classe del maestro copre (Asmile: edifici) |
+| 20261221_100308_008 | NB | P1 | 96.1 | cosa alta 0.94 m nel corridoio che nessuna classe del maestro copre (Asmile: porta) |
+| 20261221_100308_009 | N-asmile | P1 | 618.1 | il maestro vede 'cordolo' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
+| 20261221_100308_010 | N-asmile | P1 | 944.1 | il maestro vede 'persona' in Z1, Asmile dice 'alberi' (accordo 9%, cella poco) |
+| 20261221_100308_011 | N-asmile | P1 | 385.1 | il maestro vede 'gradino' in Z1, Asmile dice 'palo' (accordo 0%, cella poco) |
+| 20261221_100308_012 | N-asmile | P1 | 606.1 | il maestro vede 'barriera' in Z1, Asmile dice 'muri' (accordo 0%, cella poco) |
+| 20261221_100308_013 | N-asmile | P1 | 588.1 | il maestro vede 'paletto' in Z1, Asmile dice 'muri' (accordo 0%, cella poco) |
+| 20261221_100308_014 | S | P2 | 96.6 | Asmile aveva un 'vetro' DENTRO il corridoio a 0.76 m e la regola ha detto 'libero' (maestro: non visto) |
+| 20261221_100308_015 | S | P2 | 219.1 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 2.36 m e la regola ha detto 'libero' (maestro: non visto) |
+| 20261221_100308_016 | S | P2 | 415.4 | Asmile aveva un 'veicolo' DENTRO il corridoio a 0.74 m e la regola ha detto 'libero' (maestro: non visto) |
+| 20261221_100308_017 | S | P2 | 1352.6 | Asmile aveva un 'ostacolo' DENTRO il corridoio a 0.55 m e la regola ha detto 'libero' (maestro: non visto) |
+| 20261221_100308_018 | S | P2 | 1147.5 | Asmile aveva un 'persona' DENTRO il corridoio a 1.72 m e la regola ha detto 'libero' (maestro: non visto) |
+| 20261221_100308_019 | S | P2 | 817.5 | Asmile aveva un 'persona' DENTRO il corridoio a 0.71 m e la regola ha detto 'libero' (maestro: non visto) |
+| 20261221_100308_020 | S2 | P2 | 681.4 | Asmile ha frenato ('tengo (emergenza)') per un 'ostacolo' a 0.87 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_021 | S2 | P2 | 1284.5 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di emergenza') per un 'ostacolo' a 1.26 m, ma li' il maestro vede 'segnaletica orizzontale' piatte (alto solo il 0%) |
+| 20261221_100308_022 | S2 | P2 | 698.2 | Asmile ha frenato ('tengo (frenata)') per un 'ostacolo' a 2.59 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_023 | S2 | P2 | 1309.2 | Asmile ha frenato ('tengo (frenata)') per un 'ostacolo' a 2.45 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_024 | S2 | P2 | 1319.8 | Asmile ha frenato ('tengo (emergenza)') per un 'ostacolo' a 2.5 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_025 | S2 | P2 | 95.6 | Asmile ha frenato ('ostacolo fermo fuori dalla sagoma 1,10 m: frena dosato, niente emergenza (D048)') per un 'vetro' a 2.4 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_026 | S2 | P2 | 1039.7 | Asmile ha frenato ('tengo (emergenza)') per un 'ostacolo' a 2.75 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_027 | S2 | P2 | 878.7 | Asmile ha frenato ('tengo (emergenza)') per un 'ostacolo' a 2.68 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_028 | S2 | P2 | 658.4 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di emergenza') per un 'ostacolo' a 3.07 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 2%) |
+| 20261221_100308_029 | S2 | P2 | 1133.4 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di emergenza') per un 'ostacolo' a 2.6 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_030 | S2 | P2 | 614.1 | Asmile ha frenato ('tengo (emergenza)') per un 'ostacolo' a 3.67 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 0%) |
+| 20261221_100308_031 | S2 | P2 | 920.4 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di emergenza') per un 'ostacolo' a 5.8 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 12%) |
+| 20261221_100308_032 | S2 | P2 | 631.4 | Asmile ha frenato ('ostacolo nel corridoio entro lo spazio di frenata') per un 'ostacolo' a 6.04 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 16%) |
+| 20261221_100308_033 | S2 | P2 | 186.9 | Asmile ha frenato ('tengo (emergenza)') per un 'persona' a 6.28 m, ma li' il maestro vede 'marciapiede' piatte (alto solo il 19%) |
+| 20261221_100308_034 | NB | P2 | 920.1 | cosa alta 1.04 m nel corridoio che nessuna classe del maestro copre (Asmile: palo) |
+| 20261221_100308_035 | N-asmile | P2 | 926.1 | il maestro vede 'marciapiede' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
+| 20261221_100308_036 | N-asmile | P2 | 597.1 | il maestro vede 'marciapiede' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
+| 20261221_100308_037 | N-asmile | P2 | 853.1 | il maestro vede 'marciapiede' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
+| 20261221_100308_038 | N-asmile | P2 | 74.1 | il maestro vede 'marciapiede' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
+| 20261221_100308_039 | N-asmile | P2 | 628.1 | il maestro vede 'marciapiede' in Z1, Asmile dice 'strada' (accordo 0%, cella poco) |
 
 Immagini intere con maschera: solo sul Mac, in asmile-loggers/_cercatore/<sessione>/immagini/ (mai su git).

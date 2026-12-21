@@ -152,37 +152,58 @@ def leggi_registro(p):
     return rec, sha, scarto
 
 
-def velocita_sessione(sess, t_a, t_b, scarto_s=None):
-    """(t_ms[], v[]) dall'encoder ruota del file sensori DELLO STESSO GIORNO che copre [t_a, t_b]; ([], []) se non c'e'.
-    t_ms e' l'orologio di avvio del Pi: si ripete fra un giorno e l'altro, quindi prima il giorno (nome del file), poi t_ms."""
-    giorno = sess.split("_")[1]
-    for p in sorted(glob.glob(os.path.join(SENS, f"sensors_{giorno}_*.csv"))):
-        with open(p, errors="replace") as fh:
-            fh.readline(); r1 = fh.readline().split(",")
+def scarto_sessione(sess, scarto_registro=None):
+    """ora vera - orologio di avvio (s) della sessione: metadata.json (clock_map_start, come maestro_auto.sensori_sessione),
+    altrimenti dal record 'sessione' del registro di bordo."""
+    try:
+        return float(json.load(open(os.path.join(LOGS, "asmile-001", sess, "metadata.json")))["clock_map_start"]["wall_minus_boottime_s"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return scarto_registro
+
+
+def file_sensori(t_a, t_b, scarto_s):
+    """file sensor_hub della STESSA accensione che copre [t_a, t_b] (t_ms, stesso orologio di camere e registro).
+    MAI per nome/data: dopo un avvio l'orologio di #001 parte finto (sensors_20261030_1800xx_*.csv sono giri del 21/12).
+    Stessa accensione = scarto wall - t_ms dell'ULTIMA riga (gia' sincronizzata) entro 2 s da quello della sessione."""
+    for p in sorted(glob.glob(os.path.join(SENS, "sensors_*.csv"))):
         try:
-            t1 = int(r1[0])
-            sc = datetime.fromisoformat(r1[1]).timestamp() - t1 / 1000.0
-        except (ValueError, IndexError):
+            with open(p, "rb") as fh:
+                head = fh.readline().decode().strip().split(","); first = fh.readline().decode().strip().split(",")
+                fh.seek(0, 2); n = fh.tell(); fh.seek(max(0, n - 4000))
+                last = fh.read().decode(errors="ignore").strip().splitlines()[-1].split(",")
+            it, iw = head.index("t_ms"), head.index("wall")
+            a0, a1 = int(first[it]), int(last[it])
+            o = datetime.fromisoformat(last[iw]).timestamp() - a1 / 1000.0
+        except (OSError, ValueError, IndexError):
             continue
-        if t1 > t_a:
+        if a0 <= t_a + 60000 and a1 >= t_b - 60000 and (scarto_s is None or abs(o - scarto_s) < 2.0):
+            return p
+    return None
+
+
+def velocita_sessione(sess, t_a, t_b, scarto_s=None):
+    """(t_ms[], v[]) SOLO dall'encoder ruota (velocita_ruota.py) del file sensori agganciato per t_ms + wall; ([], []) se non c'e'."""
+    p = file_sensori(t_a, t_b, scarto_sessione(sess, scarto_s))
+    if p is None:
+        return [], []
+    T, C = [], []
+    for x in csv.DictReader(open(p, errors="replace")):
+        try:
+            t = int(x["t_ms"])
+        except (ValueError, TypeError):
             continue
-        if scarto_s is not None and abs(sc - scarto_s) > 120:
-            continue                            # stesso giorno ma un'altra accensione del Pi (t_ms ripartito da zero)
-        T, C = [], []
-        for x in csv.DictReader(open(p, errors="replace")):
-            try:
-                t = int(x["t_ms"])
-            except (ValueError, TypeError):
-                continue
-            if t < t_a - 5000:
-                continue
-            if t > t_b + 5000:
-                break
-            c = x.get("enc_wheel_cum")
-            T.append(t); C.append(float(c) if c not in (None, "") else None)
-        if T and T[-1] >= t_b - 60000:
-            return T, [v if v is not None else float("nan") for v in velocita_ruota(T, C)]
-    return [], []
+        if t < t_a - 5000:
+            continue
+        if t > t_b + 5000:
+            break
+        c = x.get("enc_wheel_cum")
+        try:
+            C.append(float(c)); T.append(t)
+        except (TypeError, ValueError):
+            T.append(t); C.append(None)
+    if not T:
+        return [], []
+    return T, [v if v is not None else float("nan") for v in velocita_ruota(T, C)]
 
 
 def v_a(T, V, t):
@@ -397,7 +418,12 @@ def guarda_in_3d(sess, fot_idx, t_obj, d, xr0, xr1, v):
             return None, 0.0
         b = np.bincount(a); c = int(b.argmax()); return c, float(b[c] / a.size)
     cm, fm = magg(M, m); ca, fa = magg(A, m); cmh, fmh = magg(M, alto)
-    return dict(i=i, tf=round(tf, 2), pixel=int(m.sum()), quota_alta=round(float(alto.sum() / m.sum()), 2),
+    basso = np.zeros_like(m); basso[int(float(z["cy"])) + 10:, :] = True
+    vern = ((M == 32) & basso).astype(np.uint8)          # solo le bande SAM 3: lo sfondo 'strisce' le unisce in un pezzo
+    k, _, st, _ = cv2.connectedComponentsWithStats(vern, connectivity=8)
+    # bande delle strisce pedonali: pezzi larghi e bassi (w >= 3 h, w >= 60 px); una canalina o una freccia non lo sono
+    pezzi = int(sum(1 for j in range(1, k) if st[j, 4] >= 40 and st[j, 2] >= 3 * st[j, 3] and st[j, 2] >= 60))
+    return dict(i=i, tf=round(tf, 2), pixel=int(m.sum()), pezzi_vernice=pezzi, quota_alta=round(float(alto.sum() / m.sum()), 2),
                 maestro=cm, maestro_quota=round(fm, 2), maestro_alto=cmh, asmile=ca, asmile_quota=round(fa, 2),
                 h90=round(float(np.percentile(H[m], 90)), 2))
 
@@ -449,6 +475,9 @@ def rileva_S(sess, rec, t0, T, V, fot_idx):
                 # albero/palo/persona davanti e nessuna regola: grave se la bici si muoveva
                 # senza sensori (non scaricati) la velocita' non si sa: per prudenza P1 (sicurezza prima)
                 c["livello"] = "P1" if (vmax is None and not T) or (vmax or 0) >= s["S_v_P1_ms"] else "P2"
+                if c["livello"] == "P1" and g is not None and gm is None and e["classe"] != "persona":
+                    c["livello"] = "P2"             # il maestro guarda li' e non vede niente di alto: dubbio, non priorita' massima
+                    # (senza fotogramma del maestro vicino, g None, resta P1 per prudenza)
                 c["perche"] = (f"Asmile aveva un '{e['classe']}' DENTRO il corridoio a {e['d']} m e la regola ha detto 'libero'"
                                f" (maestro: {NOME.get(gm, 'nessuna classe') if gm is not None else 'non visto'})")
             else:
@@ -458,10 +487,89 @@ def rileva_S(sess, rec, t0, T, V, fot_idx):
                 c["livello"] = "P1" if g.get("maestro") in (44, 33, 32, 40, 54) else ("P3" if g.get("maestro") == 43 else "P2")
                 if g.get("maestro") == 43:      # strada libera: e' una frenata fantasma (oggetti/regole), non un segmento nuovo
                     c["segmento_nuovo"] = False
+                c["strisce"] = g.get("maestro") in (32, 44) and (g.get("pezzi_vernice") or 0) >= 2   # zebra: >= 2 bande larghe
+                if c["strisce"]:
+                    c["classe_maestro"] = 44
+                elif c["livello"] == "P1":
+                    c["livello"] = "P2"             # vernice/canalina che non e' una zebra: da guardare, non priorita' massima
                 c["perche"] = (f"Asmile ha frenato ('{e['motivo']}') per un '{e['classe']}' a {e['d']} m, ma li' il maestro vede "
-                               f"'{NOME.get(g['maestro'])}' piatto (alto solo il {int(100 * g['quota_alta'])}%)")
+                               + ("STRISCE PEDONALI" if c["strisce"] else f"'{NOME.get(g['maestro'])}'")
+                               + f" piatte (alto solo il {int(100 * g['quota_alta'])}%)")
             cand.append(c)
     return cand
+
+
+# ---------------------------------------------------------------- gruppi: un rappresentante per luogo x aspetto
+def odometro(T, V):
+    """metri percorsi (dall'encoder ruota: integrale di velocita_ruota) a ogni t_ms di T."""
+    if not T:
+        return None
+    v = np.nan_to_num(np.asarray(V, float), nan=0.0); v[v < 0] = 0
+    dt = np.diff(np.asarray(T, float), prepend=T[0]) / 1000.0
+    return np.cumsum(v * dt)
+
+
+def raggruppa(cand, T, V, t0_ms):
+    """stesso ASPETTO (tipo, gruppo di classe, zona) e stesso LUOGO (metri di ruota entro soglie.gruppo_metri; senza ruota:
+    secondi entro gruppo_secondi) -> UN rappresentante, gli altri in 'altri_t_s'. Il rappresentante e' il piu' grave
+    (S: piu' veloce/vicino; segmenti: piu' fotogrammi, accordo piu' basso). La sicurezza non si perde: livello = il piu' alto."""
+    s = SOGLIE
+    od = odometro(T, V)
+    def pos(c):
+        tm = t0_ms + c["t_s"] * 1000.0
+        if od is not None and T[0] - 2000 <= tm <= T[-1] + 2000:
+            j = min(max(bisect.bisect_left(T, tm), 0), len(T) - 1)
+            return float(od[j]), "m"
+        return float(c["t_s"]), "s"
+    fam = {"S": "S", "S2": "S2", "NB": "NB", "NS": "NS", "N-asmile": "seg", "R": "seg"}
+    per = defaultdict(list)
+    for c in cand:
+        k = (fam[c["tipo"]], GR.get(c.get("cls"), c.get("cls")), c.get("zona"), c.get("strisce", False),
+             c.get("segmento_nuovo", True))
+        per[k].append(c)
+    ordine = {"P1": 0, "P2": 1, "P3": 2, "P4": 3}
+    out = []
+    for k, L in per.items():
+        L = sorted(L, key=lambda c: pos(c)[0])
+        gruppi = []
+        for c in L:
+            p, u = pos(c)
+            lim = s["gruppo_metri"] if u == "m" else s["gruppo_secondi"]
+            if gruppi and p - gruppi[-1][-1][0] <= lim:
+                gruppi[-1].append((p, c))
+            else:
+                gruppi.append([(p, c)])
+        for g in gruppi:
+            cs = [c for _, c in g]
+            b = max(cs, key=lambda c: ((c.get("v_max_3s_ms") or 0) / max(c.get("d_min_m") or 9.0, 0.3),
+                                       c.get("fotogrammi") or 1, -(c.get("A") or 0)))
+            b = dict(b)
+            b["livello"] = min((c["livello"] for c in cs), key=lambda x: ordine[x])
+            b["gruppo_n"] = len(cs)
+            b["altri_t_s"] = sorted(round(c["t_s"], 1) for c in cs)[:30] if len(cs) > 1 else []
+            b["luogo_m"] = round(g[0][0], 1) if pos(cs[0])[1] == "m" else None
+            out.append(b)
+    # per ASPETTO (classe x zona) resta in P1 solo il gruppo piu' grave e persistente; gli altri luoghi scendono a P2 (restano
+    # nell'elenco del maestro, non spariscono). Il registro di bordo (S, S2) e i blocchi senza classe restano come sono.
+    per_asp = defaultdict(list)
+    for b in out:
+        if b["tipo"] in ("N-asmile", "R") and b["livello"] == "P1":
+            per_asp[(GR.get(b.get("cls"), b.get("cls")), b.get("zona"))].append(b)
+    for L in per_asp.values():
+        tot = lambda b: sum(1 for _ in b.get("altri_t_s") or [0]) * (b.get("fotogrammi") or 1)
+        L.sort(key=lambda b: (-tot(b), b.get("A") or 0))
+        for k, b in enumerate(L):
+            if k > 0 or tot(b) < s["P1_fotogrammi_min"]:
+                b["livello"] = "P2"
+            else:
+                b["luoghi_stesso_aspetto"] = len(L)
+    # al massimo P1_segmenti_max aspetti in P1 (persone e cose di sicurezza prima, poi i piu' persistenti)
+    p1 = [b for b in out if b["tipo"] in ("N-asmile", "R") and b["livello"] == "P1"]
+    rango = {0: 0, 46: 1, 31: 2, 15: 3, 17: 4, 28: 4, 27: 4, 30: 6}
+    p1.sort(key=lambda b: (rango.get(GR.get(b.get("cls"), b.get("cls")), 5), -(b.get("fotogrammi") or 1)))
+    for b in p1[s["P1_segmenti_max"]:]:
+        b["livello"] = "P2"
+    return out
 
 
 # ---------------------------------------------------------------- N-blocco e N-superficie
@@ -630,8 +738,14 @@ def aggiorna_catalogo(sess, cel, cand, sha, oggi):
         if nuovo != r["stato"]:
             r["storia"].append(dict(quando=oggi, da_stato=r["stato"], a_stato=nuovo, chi="cercatore", perche=f"misura dopo {sess}"))
             r["stato"] = nuovo
-    # prove dal giro: segmenti segnati (non molto_bene) e rilevatori S/S2/NB/NS
-    for c in cand:
+    # prove dal giro: segmenti segnati (non molto_bene) e rilevatori S/S2/NB/NS. Un giro rifatto SOSTITUISCE le sue prove e le
+    # sue righe 'nuovo' (mai doppioni da una corsa precedente); le righe confermate da Daniele non si toccano.
+    for rid in [k for k, r in cat.items() if r.get("natura") == "nuovo" and r.get("stato") == "nuovo" and f"_{sess[8:]}_" in k
+                and not r.get("conferme")]:
+        del cat[rid]
+    for r in cat.values():
+        r["prove"] = [q for q in r.get("prove") or [] if q.get("sessione") != sess]
+    for c in [c for c in cand if c["livello"] in ("P1", "P2", "P3")]:
         cls = c.get("cls")
         if c["tipo"] in ("NB",):
             rid = f"seg_nuovo_{sess[8:]}_{int(c['t_s'])}"
@@ -718,7 +832,10 @@ def cerca(sess, immagini=True, catalogo=True, log=print):
         c["sessione"] = sess
     ordine = {"P1": 0, "P2": 1, "P3": 2, "P4": 3}
     pr_tipo = {"S": 0, "S2": 1, "NB": 2, "N-asmile": 3, "NS": 4, "R": 5}
-    tutti.sort(key=lambda c: (ordine[c["livello"]], not c["vocale"], pr_tipo[c["tipo"]],
+    n_prima = len(tutti)
+    tutti = raggruppa(tutti, T, V, t0)
+    log(f"  gruppi per luogo x aspetto: {n_prima} -> {len(tutti)} righe")
+    tutti.sort(key=lambda c: (ordine[c["livello"]], not c["vocale"], pr_tipo[c["tipo"]], not c.get("strisce", False),
                               -((c.get("v_max_3s_ms") or 0) / max(c.get("d_min_m") or 9.0, 0.3)),   # S: piu' veloce e piu' vicino prima
                               -(c.get("t_fine_s", c["t_s"]) - c.get("t_inizio_s", c["t_s"]))))
     for k, c in enumerate(tutti):

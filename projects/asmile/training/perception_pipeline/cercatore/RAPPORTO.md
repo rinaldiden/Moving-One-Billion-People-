@@ -7,8 +7,9 @@ riconosciuti bene ma non benissimo.
 ## Come funziona (versione 1)
 - `cercatore.py <sessione>`: legge le maschere del maestro (`_seg_auto/<sess>/cn_left`), Asmile in uso (rete di bordo s4m int8,
   dalla cache della testa cordoli; se manca la fa `cordoli_estrai.py`, lavoro leggero), il registro di bordo (`_asmile_bordo`,
-  sessione trovata dal record `sessione`), la velocità SOLO dall'encoder ruota (`velocita_ruota.py`, file sensori dello stesso
-  giorno E della stessa accensione del Pi), i vocali se ci sono. Tempi dei fotogrammi da `tempi_video.py`.
+  sessione trovata dal record `sessione`), la velocità SOLO dall'encoder ruota (`velocita_ruota.py`; il file sensori si aggancia
+  per t_ms + colonna wall dell'ultima riga, come `maestro_auto.sensori_sessione`, MAI per nome/data: dopo un avvio l'orologio di
+  #001 è finto e i file si chiamano `sensors_20261030_1800xx_*.csv`), i vocali se ci sono. Tempi dei fotogrammi da `tempi_video.py`.
 - Rilevatori, in ordine:
   - **S** — oggetto DENTRO il corridoio a < 2,5 m ma decisione `libero` (costo zero, dal registro);
   - **S2** — Asmile frena su una cosa che per il maestro è PIATTA (strisce, segnaletica); su strada libera è una "frenata
@@ -27,12 +28,21 @@ riconosciuti bene ma non benissimo.
   visto (al massimo 2 per volta).
 - Costo misurato: 33-38 s per il giro da 22 min (1151 fotogrammi del maestro, 56 280 segmenti), una sola CPU-ish, niente GPU.
 
+## Gruppi e priorità (correzione 21/12 sera)
+- Un rappresentante per gruppo: stesso ASPETTO (tipo, gruppo di classe, zona) e stesso LUOGO (entro 25 m di ruota, integrale della
+  velocità dall'encoder; senza ruota 20 s). Gli altri passaggi restano nel rappresentante (`altri_t_s`, `gruppo_n`).
+- In P1 resta solo il gruppo più grave di ogni aspetto, se dura >= 3 fotogrammi, e al massimo 5 aspetti di segmenti
+  (persone, cordolo, gradino, paletto, barriera prima). S senza niente di alto per il maestro (che guardava) scende a P2;
+  S2 su vernice che non è una zebra scende a P2. Zebra = >= 2 bande SAM 3 "road marking" larghe e basse (w >= 3 h).
+- 10:03: 434 -> 343 righe, **P1 da 127 a 14** (S 5, S2 strisce 2, blocchi 2, segmenti 5). I 5 dubbi: albero 387 s, strisce 883 s,
+  blocco senza classe 37 s, cordolo 618 s, auto chiamata "prato" 945 s.
+
 ## Banco: cosa trova sul 10:03 (session_20261221_100308)
 
 | voce richiesta | trovata? | come | numeri |
 |---|---|---|---|
 | albero dritto davanti ~386 s | **SÌ**, dubbio n. 1 | S, P1 | 387,1 s: "ostacolo" dentro a 0,62 m, v 3,7 m/s nei 3 s prima, decisione `libero`; il maestro lì vede "alberi" |
-| strisce dove Asmile si è fermata | **SÌ** | S2, P1 | 882,9 s e 1046,9 s: Asmile frena (emergenza) a 2,5 e 3,5 m su strisce pedonali che il maestro chiama "segnaletica orizzontale", piatte (0% alte). Terzo S2 P1 a 1284,5 s: canalina con griglia sul pavé (non strisce) |
+| strisce dove Asmile si è fermata | **SÌ**, dubbio n. 2 | S2, P1 "STRISCE PEDONALI" | 882,9 s e 1046,9 s: Asmile frena (emergenza) a 2,5 e 3,5 m su strisce pedonali (bande SAM 3), piatte (0% alte). La canalina con griglia a 1284,5 s non è più presa per strisce (P2) |
 | cordolini del parchetto 430-660 s | **SÌ** | N-asmile (cella cordolo `poco`) | 28 episodi nel tratto, 11 in P1 (Z1); es. 618 s bordo dell'aiuola: maestro "cordolo", Asmile "strada" (accordo 0%) |
 | viale sterrato chiamato "marciapiede" | **SÌ** | N-asmile (cella marciapiede Z1 `poco`: n 620, ok 16) | 12 episodi Z1 nel parchetto; il più lungo a 597 s (33 fotogrammi): maestro "marciapiede", Asmile "strada" |
 | semaforo | **SÌ** (debole) | N-asmile, P3 | 2 episodi (lontano, Z4): Asmile lo chiama palo/edifici/alberi; dopo il filtro dei frammenti piccoli (< 400 px) restano solo i più grandi |
@@ -58,16 +68,13 @@ strada torna come segmento nuovo, o se cielo/edifici/muri tornano in P1/P2.
 Sono la fotografia vera: a livello di segmento quasi niente è "molto bene" (come già misurato dall'aiengineer per pixel).
 
 ## Altre sessioni (stasera)
-- 19/12 18:04: 411 fotogrammi del maestro, 106 candidati (P1 24), 13 s.
-- 21/12 11:34, 16:55, 17:01: il maestro non le ha ancora segmentate (in corso) e i sensori di quelle accensioni non sono sul Mac:
-  per ora solo il registro di bordo (S/S2: 10, 3, 4 righe, tutte P1 per prudenza perché la velocità non si sa). Si rifanno da sole:
+- 19/12 18:04: 411 fotogrammi del maestro, 92 righe (P1 6), 11 s.
+- 21/12 11:34, 16:55, 17:01: il maestro non le ha ancora segmentate (in corso). Velocità dall'encoder trovata (sensori a data finta
+  agganciati per t_ms + wall: 34 851, 16 090, 20 556 righe). Per ora solo il registro di bordo: 7, 3, 2 righe. Si rifanno da sole:
   16:55 e 17:01 dentro `maestro_auto` (passo cercatore), 11:34 (iniziata col codice vecchio) come arretrato al passo della sessione dopo.
 
 ## Cosa manca (v2)
-- Troppi P1 (127 sul 10:03, la Fonderia chiedeva < 15): sono soprattutto N-asmile in Z1 (cordolo, buca di SAM 3, alberi, marciapiede).
-  Serve raggrupparli per luogo/aspetto (una riga per "cosa", non per episodio) e la storia delle celle su più giri.
+- Il luogo è solo "metri di ruota vicini nello stesso giro": manca il luogo fra giri diversi (GPS) e la storia delle celle su più giri.
 - Stabilità nel tempo (`S` dell'aiengineer), conferma geometrica dei bordi (cordoli_geo) e N-superficie vera (tratti della rete) non ci sono.
-- Le strisce il maestro le chiama "segnaletica orizzontale" (SAM 3 road marking) più che "strisce" (Mask2Former): la domanda a Daniele
-  lo dice; i dubbi scelgono una riga per tipo e per classe, quindi fra 882/1046/1284 va su la canalina a 1284 s (più vicina).
 - Le immagini sono nella camera di Asmile (grigio 512x288 ingrandito); i mini-video 3 s prima/dopo non ci sono ancora.
 - Il catalogo non è ancora collegato a `classi_nuove.jsonl` (migrazione), alle decisioni di Daniele né al registro delle situazioni.

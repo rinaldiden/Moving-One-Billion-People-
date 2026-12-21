@@ -76,6 +76,31 @@ def test_albero_10_03():
     assert albero[0]["d_min_m"] < 1.0
 
 
+def test_sensori_aggancio_11_34():
+    """i sensori del giro 11:34 stanno in un file col nome a DATA FINTA (orologio finto all'avvio): si agganciano per t_ms+wall."""
+    s = "session_20261221_113424"
+    reg = C.registro_di(s)
+    if not reg or not os.path.isdir(os.path.join(C.LOGS, "asmile-001", s)):
+        _salta("giro 11:34 non sul Mac")
+    _, _, scarto = C.leggi_registro(reg)
+    tL, tR, t0 = C.tempi_sessione(s)
+    T, Vv = C.velocita_sessione(s, tL[0], tL[-1], scarto)
+    assert len(T) > 1000, "velocita' dell'11:34 non trovata: i sensori vanno agganciati per t_ms + wall, mai per nome/data"
+    assert 1.0 < max(v for v in Vv if v == v) < 8.0
+
+
+def test_pochi_P1_e_dubbio_strisce_10_03():
+    p = os.path.join(OUT, "elenco.jsonl")
+    if not os.path.exists(p):
+        _salta("elenco del 10:03 non ancora calcolato")
+    righe = [json.loads(l) for l in open(p)]
+    p1 = [r for r in righe if r["livello"] == "P1"]
+    assert len(p1) < 15, f"{len(p1)} righe P1 (la Fonderia ne chiede < 15)"
+    strisce = [r for r in righe if r.get("strisce")]
+    assert any(abs(r["t_s"] - 883) < 3 for r in strisce) and any(abs(r["t_s"] - 1047) < 3 for r in strisce), strisce
+    assert not any(abs(r["t_s"] - 1284.5) < 2 for r in strisce), "la canalina a 1284 s non e' una zebra"
+
+
 def test_strada_mai_nuova_10_03():
     p = os.path.join(OUT, "elenco.jsonl"); pc = os.path.join(OUT, "celle.json")
     if not os.path.exists(p):
