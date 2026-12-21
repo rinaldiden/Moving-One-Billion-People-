@@ -354,18 +354,25 @@ def classifica_vernice(M, larghezza_strada, Cl=None):
     Una striscia con >= 2 compagne PARALLELE vicine (zebratura, pedonali, tratteggio) non e' una linea di stop."""
     ST = []; P = parole(M, ST)
     in_parola = {i for p in P for i in p["ids"]}
-    linee, oblique, lungo = [], [], []
+    linee, oblique, lungo, frecce = [], [], [], []
     parola = None
     for m in M:
         if m["i"] in in_parola:
             continue
-        z = m["z"]; tol_sp = 0.75 + max(0.0, z - 7) * 0.12                       # lontano la vista dall'alto allunga lo spessore
-        forma = m["lung"] >= max(1.0, 0.4 * larghezza_strada) and 0.25 <= m["spess"] <= tol_sp and m["pieno"] > 0.4
+        z = m["z"]; tol_sp = 0.9 + max(0.0, z - 7) * 0.12                        # lontano la vista dall'alto allunga lo spessore
+        # (21/12: 0,75 -> 0,9: la linea vera della 10:03 a 752 s misura 0,84 da vicino)
+        # D064 (Daniele 21/12): «quella di traverso larga come questa e' stop, solo per la corsia di marcia»: basta che copra la
+        # NOSTRA corsia (>= 1 m, larga >= 0,3 m, davanti alla bici |x| <= 2 m), non tutta la strada (16:55, 50-52 s: 1,4 m su 3,8)
+        corsia = m["lung"] >= 1.0 and m["spess"] >= 0.3 and abs(m["x"]) <= 2.0
+        forma = (m["lung"] >= max(1.0, 0.4 * larghezza_strada) or corsia) and 0.25 <= m["spess"] <= tol_sp and m["pieno"] > 0.4
+        if m["pieno"] < 0.45 and m["spess"] > 0.7 and m["lung"] >= 1.5:          # (10:03 741-742 s: freccia a T 0,30-0,34;
+                                                                                  #  la linea vera fusa col bordo a 751 s 0,58)
+            frecce.append(m); continue                                            # D064: freccia/segnaletica di direzione, non stop
         comp = [o for o in M if o is not m and o["i"] not in in_parola and _dang(o["theta"], m["theta"]) < 12 and o["lung"] > 0.6
                 and math.hypot(o["x"] - m["x"], o["z"] - m["z"]) < 2.0]
         pw = [p for p in P if _dang(p["theta"], m["theta"]) < 25 and math.hypot(p["x"] - m["x"], p["z"] - m["z"]) < 4.5]
         so = strada_oltre(m, Cl) if Cl is not None else None
-        if forma and len(comp) < 2 and (m["ang"] < 35 or pw) and (so is None or so >= 0.6):
+        if forma and len(comp) < 2 and (m["ang"] < 45 or pw) and (so is None or so >= 0.6):   # 21/12: 35 -> 45 (si entra di sbieco, 16:55 50 s)
             m["strada_oltre"] = so; linee.append(m)
             if pw and parola is None:
                 parola = dict(pw[0], linea=m["i"])
@@ -382,8 +389,11 @@ def classifica_vernice(M, larghezza_strada, Cl=None):
     zebra = zebra or bool(pettine)
     ped = [m for m in lungo if m["lung"] > 1.5 and 0.3 <= m["spess"] <= 0.8]
     pedonali = (len(ped) >= 3 and parola is None) or bool(ST)                 # 21/12: barre piene in fila = strisce pedonali
-    no_ids = [i for g in ST for i in g] + [m["i"] for m in pettine] + ([m["i"] for m in obl if sum(1 for o in obl if _dang(o["theta"], m["theta"]) < 12) >= 3]) \
+    no_ids = [i for g in ST for i in g] + [m["i"] for m in pettine] + [m["i"] for m in frecce] \
+        + ([m["i"] for m in obl if sum(1 for o in obl if _dang(o["theta"], m["theta"]) < 12) >= 3]) \
         + ([m["i"] for m in ped] if pedonali else [])
+    classifica_vernice.extra = dict(frecce=[dict(z=m["z"], x=m["x"]) for m in frecce],
+                                    ped_z0=min([m["z0"] for m in ped] + [q["z0"] for g in ST for q in M if q["i"] in g], default=None))
     return linee, parola, zebra, pedonali, oblique, no_ids
 
 
@@ -516,12 +526,13 @@ class Maestro:
         larg = float(np.median(rr.sum(1)) * DX) if rr.size else 3.0
         M, Lab = macchie(m)
         linee, parola, zebra, pedonali, oblique, no_ids = classifica_vernice(M, max(1.5, min(larg, 6.0)), Clb)
+        ex = getattr(classifica_vernice, "extra", {})
         ott = ottagoni(U, rif, disp, n, d, classi)
         cand = dict(in_uso=int((np.isin(classi, (33, 11)) & COR).sum()),
                     testa=int(((testa_p > 0.95) & COR).sum()) if testa_p is not None else 0,
                     sam3=int(sam3_stop) if sam3_stop is not None else None)
         return dict(t=round(t, 3), rif=rif, classi=classi, testa_p=testa_p, piano=fonte, n=n, d=d, linee=linee, parola=parola, zebra=zebra,
-                    pedonali=pedonali, no_ids=no_ids, n_oblique=len(oblique), ottagoni=ott, cand=cand, Lab=Lab, mu=mu, mv=mv, larg=larg)
+                    pedonali=pedonali, no_ids=no_ids, frecce=ex.get("frecce", []), ped_z0=ex.get("ped_z0"), n_oblique=len(oblique), ottagoni=ott, cand=cand, Lab=Lab, mu=mu, mv=mv, larg=larg)
 
 
 def maschera_ids(F, ids, dil=3):
@@ -619,16 +630,31 @@ def strisce_maestro(nome):
             z = np.load(f, allow_pickle=True)
             if k is None:
                 k = json.loads(str(z["stuff"])).index("strisce")
-            out.append((int(z["t_ms"]) / 1000.0, int(((z["lab"] == k) & trap).sum())))
+            out.append((int(z["t_ms"]) / 1000.0, ((z["lab"] == k) & trap).sum(1).astype(np.int32)))   # per riga (400)
         except (OSError, ValueError, KeyError):
             continue
     return out or None
 
 
 SOGLIA_STRISCE = 5000
+OCCHIO = os.path.join(QUI, "verifiche_a_occhio.json")
 
 
-def decidi(ev, Fs, E, strisce=None):
+def verifiche_occhio(nome):
+    """eventi guardati a occhio o decisi da Daniele (verifiche_a_occhio.json): [(t0 assoluto, t1 assoluto, esito, perche)]."""
+    try:
+        V = json.load(open(OCCHIO)).get(nome, [])
+    except (OSError, ValueError):
+        return []
+    if not V or not nome.startswith("session_"):
+        return []
+    t = tempi_video.tempi(os.path.join(LOGS, "asmile-001", nome, "frames_right.csv"))
+    if not t:
+        return []
+    return [(t[0] / 1000.0 + v["a"], t[0] / 1000.0 + v["b"], v["esito"], v["perche"]) for v in V]
+
+
+def decidi(ev, Fs, E, strisce=None, occhio=()):
     """prove per evento -> positivo / dubbio / scartato; e negativi difficili per fotogramma."""
     byt = {F["t"]: F for F in Fs}
     for e in ev:
@@ -651,10 +677,17 @@ def decidi(ev, Fs, E, strisce=None):
             if E.rallenta(e["t1"], arrivo + 3.0):
                 prove.append("Daniele rallenta/si ferma")
         e["prove"] = prove; e["osm"] = o
-        contro = [F for F in fin if F["zebra"] or F["pedonali"]]
+        # le strisce DOPO la linea (linea d'arresto prima delle pedonali, 10:03 752 s) non smentiscono: solo se la linea non sta davanti
+        zf = {f["t"]: f["z"] for f in e["f"]}
+        contro = [F for F in fin if F["zebra"] or (F["pedonali"] and not (F.get("ped_z0") is not None and zf[F["t"]] < F["ped_z0"] - 0.3))]
         e["contro"] = (["zebratura/pedonali nello stesso fotogramma"] if len(contro) > len(fin) / 2 else [])
         if strisce:
-            sm = max([px for t, px in strisce if e["t0"] - 2 <= t <= e["t1"] + 1], default=0)
+            # D064: solo le strisce ALLA linea o piu' vicine (righe sotto la linea): le pedonali subito DOPO una linea d'arresto vera
+            # (10:03 752 s) non la smentiscono; una striscia pedonale presa per linea si' (e' la linea stessa)
+            sm = 0
+            for f in e["f"]:
+                r0 = max(0, int(f.get("v400", 0)) - 8)
+                sm = max([sm] + [int(px[r0:].sum()) for t, px in strisce if abs(t - f["t"]) <= 1.0])
             e["strisce_maestro_px"] = sm
             if sm >= SOGLIA_STRISCE:
                 e["contro"].append(f"strisce pedonali per il maestro ({sm} px davanti)")
@@ -673,6 +706,14 @@ def decidi(ev, Fs, E, strisce=None):
             pos = ng >= 2 and e["coerente"] and ok_prove
             dub = (not pos) and ng >= 2 and len(prove) >= 1
         e["esito"] = "positivo" if pos else ("dubbio" if dub else "scartato")
+        for a, b, esito, perche in occhio:                                       # verifica a occhio / risposta di Daniele: vince
+            if e["t0"] <= b and e["t1"] >= a:
+                if esito == "no":
+                    e["esito"] = "scartato"; e["contro"].append("smentito: " + perche)
+                elif esito == "dubbio" and e["esito"] == "positivo":
+                    e["esito"] = "dubbio"; e["contro"].append("dubbio: " + perche)
+                elif esito == "si" and ng >= 2:
+                    e["esito"] = "positivo"; e["prove"].append("confermato: " + perche)
     # negativi difficili: un candidato vede stop davanti, nessun evento positivo/dubbio vicino, e le prove esterne non sostengono
     finestre = [(e["t0"] - 10, e["t1"] + 2) for e in ev if e["esito"] in ("positivo", "dubbio")]   # -10 s: lo stop era gia' li', lontano
     neg, dub_neg = [], []
@@ -680,7 +721,8 @@ def decidi(ev, Fs, E, strisce=None):
         c = F["cand"]
         if not (c["in_uso"] >= 150 or c["testa"] >= 150 or (c["sam3"] or 0) >= 150):
             continue
-        if any(a <= F["t"] <= b for a, b in finestre):
+        smentito = any(a <= F["t"] <= b and es == "no" for a, b, es, _ in occhio)
+        if any(a <= F["t"] <= b for a, b in finestre) and not F.get("frecce") and not smentito:   # D064: la freccia e' un negativo
             continue
         o = E.osm_vicino(F["t"]) if E and E.ok else None
         v = E.vel(F["t"]) if E and E.ok else None
@@ -690,9 +732,11 @@ def decidi(ev, Fs, E, strisce=None):
             perche.append("zebratura")
         if F["pedonali"]:
             perche.append("strisce pedonali")
+        if F.get("frecce"):
+            perche.append("freccia/segnaletica di direzione a terra (D064)")
         if not F["linee"]:
             perche.append("nessuna striscia trasversale sul piano strada")
-        sostegno = bool(ferma) and (o is None or o["incrocio"] <= 25 or o["stop_osm"] <= 40)
+        sostegno = bool(ferma) and (o is None or o["incrocio"] <= 25 or o["stop_osm"] <= 40) and not smentito
         r = dict(t=F["t"], cand=c, perche=perche, osm=o, v=v, ferma=ferma)
         (dub_neg if sostegno else neg).append(r)
     return neg, dub_neg
@@ -706,7 +750,17 @@ def analizza(unita, nome, coppie, U, E=None, sam3=None, salva=True, nota=""):
         F["ott_ok"] = []
         Fs.append(F)
     Fs.sort(key=lambda F: F["t"])
-    ev = eventi_da(Fs, E); neg, dub_neg = decidi(ev, Fs, E, strisce_maestro(nome))
+    ev = eventi_da(Fs, E)
+    byt0 = {F["t"]: F for F in Fs}
+    for e in ev:                                                                  # riga della linea nell'immagine del maestro (400x640)
+        for f in e["f"]:
+            F = byt0[f["t"]]
+            try:
+                _, vv = bev_a_img(U, F["n"], F["d"], np.array([f["x"]]), np.array([max(f["z"], 1.3)]))
+                f["v400"] = round((float(vv[0]) / SC + CY0) / 2.0, 1)
+            except Exception:
+                f["v400"] = 0
+    neg, dub_neg = decidi(ev, Fs, E, strisce_maestro(nome), verifiche_occhio(nome))
     # SENNO DI POI: per ogni linea positiva, i 10 s prima (fino a 25 m) con la posizione riportata indietro dalla ruota
     for e in ev:
         if e["tipo"] != "linea" or e["esito"] != "positivo":
@@ -768,7 +822,10 @@ def scrivi_set(unita, nome, Fs, ev, neg, res):
                 m |= mm
             lab = np.full((H512, W512), 255, np.uint8); lab[m] = 1
             righe.append(_salva(D, unita, nome, F, lab, "positivo", dict(e, prove=e["prove"] + ["senno di poi (ruota)"])))
-    for r in neg:
+    gia = {r["t"] for r in righe}                                                 # 21/12: un fotogramma gia' positivo (senno di poi)
+    for r in neg:                                                                 # non si sovrascrive con un negativo (stesso file)
+        if r["t"] in gia:
+            continue
         F = byt[r["t"]]
         lab = np.full((H512, W512), 255, np.uint8)
         c = np.isin(F["classi"], (33, 11)) | (False if "testa_p" not in F else False)

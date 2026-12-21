@@ -3,48 +3,62 @@
 Daniele 21/12 sera: «dobbiamo fermarci meglio agli stop, vederli tutti» (D062) e «riconoscere la luce del semaforo» (D063).
 Comparto 1 (segmentazione) e il maestro che la insegna. Solo Mac: niente Pi, niente guida, niente candidata senza esame e firma.
 
-**STATO 21/12 19:15: etichette pulite e criterio stop alzato PRIMA della notte. L'allenamento è uno solo, quello della rete
-intera (`../rete_intera_20261221/notte.sh`, parte quando il maestro finisce 11:34/16:55/17:01); la testa stop si riallena DOPO,
-in coda (`dopo_notte.sh`). Il numero sul banco stop della rete nuova esce stanotte: oggi NON è migliorato niente a bordo.**
+**STATO 21/12 20:25: etichette stop rifatte con le risposte di Daniele (D064) e criterio stop alzato PRIMA della notte.
+L'allenamento è uno solo, quello della rete intera (`../rete_intera_20261221/notte.sh`, alle 20:12 aspetta ancora il maestro su
+16:55); la testa stop si riallena DOPO, in coda (`dopo_notte.sh`). Il numero sul banco stop della rete nuova esce stanotte: oggi
+NON è migliorato niente a bordo.**
 
 ## 1. STOP
 
 ### Cosa ho trovato (prima di allenare qualsiasi cosa)
 Il maestro dello stop (`training/perception_pipeline/stop/stop_maestro.py`) non girava più sui giri di #001 dal 17/12 (lo
 chiamava solo `maestro_logger`) e sui giri di oggi non trovava né i video (ora stanno accanto alla cartella) né i sensori (file a
-data finta). Sistemato, l'ho fatto girare sui 4 giri di oggi e **ho guardato a occhio ogni stop che dava come vero**:
+data finta). Sistemato, l'ho fatto girare sui 4 giri di oggi e **ho guardato a occhio ogni stop che dava come vero**.
+Tempi = secondi del video della camera di Asmile (`tempi_video.py`).
 
-| giro 10:03 | eventi "stop vero" del maestro | veri a occhio | strisce pedonali prese per STOP |
+| giro 10:03 | eventi "stop vero" | veri | sbagliati |
 |---|---|---|---|
-| PRIMA (regole del 14/12) | 11 | 2 (333 s, 710 s) | 9 (251, 276, 369, 751-827, 877, 1011, 1040, 1050 s) |
-| DOPO (regole del 21/12) | 3 | 3 (333 s scritta + linea, 710 s linea) | 0 |
+| PRIMA (regole del 14/12) | 11 | 2 (336 s, 712 s) | 9 strisce pedonali (254, 279, 372, 754-830, 880, 1014, 1043, 1053 s) |
+| 1° giro di correzioni (21/12 19:00) | 3 | 3 (336 s scritta + linea, 712 s) | 0, ma 4 stop veri persi |
+| DOPO (D064, 21/12 20:20) | 7 | 7: 231 s, 336 s, 368 s, 712 s, 752 s, 1023 s (+ scritta 336 s) | 0 (guardati a occhio) |
 
-Perché sbagliava: le strisce pedonali viste di fronte sono 3-6 barre lunghe lungo la marcia, come le lettere di STOP. Due
-correzioni, misurate sulla 10:03:
-- le barre tutte piene (riempiono il loro rettangolo >= 0,75, senza buchi) sono strisce, non lettere: S, T, O, P non riempiono
-  (la scritta vera a 333 s ha una lettera a 0,59);
-- **contro-prova del maestro**: pixel "strisce" del maestro (Mask2Former) nella strada davanti. Sugli stop veri 0-16 px, sulle
-  strisce pedonali 5 000-28 000. Sopra 5 000 l'evento non è uno stop (diventa un negativo difficile, cioè proprio il caso in cui
-  Asmile oggi vede uno stop che non c'è).
+Correzioni, tutte misurate sulla 10:03 e sulla 16:55:
+- **strisce pedonali non sono lettere**: barre tutte piene (riempimento >= 0,75, senza buchi) = strisce (la scritta vera ha una
+  lettera a 0,59);
+- **contro-prova del maestro**: pixel "strisce" del maestro (Mask2Former) nella strada davanti, ma SOLO alla linea o più vicino
+  (le pedonali subito dopo una linea d'arresto vera non la smentiscono, 10:03 752 s). Stop veri 0-16 px, strisce prese per stop
+  5 000-28 000;
+- **D064, linea di traverso larga solo sulla nostra corsia = STOP** (Daniele: «quella di traverso larga come questa è stop, solo
+  per la corsia di marcia»): basta >= 1 m davanti alla bici, larga >= 0,3 m, entro 45 gradi (si arriva di sbieco). Così il maestro
+  prende lo stop in fondo alla discesa della 16:55 (49,7-51,3 s, prima perso) e la seconda linea della 10:03 (752 s);
+- **D064, freccia a terra = negativo**: la freccia a T che indica le direzioni (10:03 740-744 s) non è uno stop; i suoi fotogrammi
+  entrano come negativi anche se cadono nei 10 s prima dello stop vero;
+- **verifiche a occhio** (`stop/verifiche_a_occhio.json`, vincono sulle regole, si correggono con le risposte di Daniele): smentiti
+  foglie sui ciottoli (10:03 64 s), bordo in pietra dei parcheggi (434 s), righe dei parcheggi (11:34 302 s); dubbio la barra corta
+  all'uscita del vicolo (10:03 129 s).
 
-Altri giri di oggi: 11:34 nessuno stop (42 negativi), 16:55 e 17:01 nessuno stop (4 e 3 negativi; si rifanno da soli con la
-contro-prova quando il maestro finisce la segmentazione). Velocità solo dalla ruota (`velocita_ruota.py`), tempi da `tempi_video.py`.
+Set stop dei giri di oggi: 10:03 79 positivi e 106 negativi (7 stop), 11:34 0 e 40, 16:55 4 e 4 (1 stop), 17:01 0 e 3.
+Ricontrollati con la regola D064 anche 11:34 e 17:01: nessuna linea di traverso sulla corsia (11:34 218 s e 378 s restano dubbi
+deboli, a occhio niente linea). Velocità solo dalla ruota (`velocita_ruota.py`).
 
 ### Asmile in uso sui giri di oggi (registro di bordo, regola L1 "STOP", guardati a occhio)
-| giro | episodi L1 | stop veri | falsi |
-|---|---|---|---|
-| 10:03 | 7 | 337 s, 712 s, 743 s (linea al semaforo rosso), 1022 s (scritta STOP) | 576 s (vialetto), 829 s (strisce pedonali); 226 s dubbio |
-| 11:34 | 2 | 0 | 202 s (muro in curva), 284 s (bordo strada) |
-| 16:55, 17:01 | 0 | - | - |
+| giro | episodi L1 | stop veri presi | falsi | stop veri persi |
+|---|---|---|---|---|
+| 10:03 | 7 | 226 s, 337 s, 712 s, 1022 s | 576 s (vialetto), 829 s (strisce pedonali), 743 s (la FRECCIA, D064: la seconda linea a 752 s è stata superata) | 368 s, 752 s |
+| 11:34 | 2 | - | 202 s (muro in curva), 284 s (bordo strada) | - |
+| 16:55 | 0 | - | - | 50 s (fondo della discesa, D064) |
+| 17:01 | 0 | - | - | - |
 
-Stop veri che il maestro automatico NON ha preso sulla 10:03 (servono per il senno di poi; vanno a Daniele come dubbi, max 4):
-746 s (linea al semaforo), 1025 s (scritta STOP a sinistra), 1109 s (cartello), 226 s (linea all'incrocio, forse precedenza).
+In attesa di Daniele (pagina altri.html, id 3000015-3000017): 10:03 a 1025, 1109 e 226 s; quando risponde si scrive in
+`verifiche_a_occhio.json` e si rifà la sessione.
 
 ### Il set della rete intera (coordinato con la notte)
-La rete intera di stanotte impara anche lo stop. Prima di oggi la sua etichetta di stop veniva da SAM 3 da solo, che sulla
-10:03 chiama "linea di stop" le strisce pedonali. Ora (`prepara_set.stop_confermati`) lo stop entra solo dentro gli eventi
-confermati dal maestro dello stop; fuori diventa "strisce" (se il maestro vede strisce) o "ignora".
-Fotogrammi della 10:03 con linea di stop nel set: **71 -> 7**. Niente immagini su git.
+La rete intera di stanotte impara anche lo stop. Prima la sua etichetta di stop veniva da SAM 3 da solo, che sulla 10:03 chiama
+"linea di stop" le strisce pedonali. Ora (`prepara_set.stop_confermati`, legge il set stop quando parte) lo stop entra solo dentro
+gli eventi confermati; fuori diventa "strisce" (se il maestro vede strisce) o "ignora"; nei fotogrammi positivi entra la maschera
+geometrica della linea. Fotogrammi della 10:03 con linea di stop nel set: **SAM 3 71 -> confermati 27** (7 alle 19:00, prima di
+D064). La 16:55 entra quando notte.sh fa la sua cache. Niente immagini su git.
+
 
 ### Criterio stop del giudizio della rete intera (alzato PRIMA degli esami, `giudica.py` C5)
 Era "non peggiore". Ora: sul banco del giro 11/12 (10 stop veri, corretti a mano) **presi >= in uso + 3** (in uso 2, quindi
@@ -114,7 +128,8 @@ segmentazione trova il corpo. La rete intera di stanotte impara "traffic light" 
 ## 3. Cosa è cambiato nel codice (su git) e cosa resta locale
 - `training/perception_pipeline/stop/stop_maestro.py`: video accanto alla cartella; sensori agganciati per t_ms + wall; velocità
   da `velocita_ruota.py`; niente più filtro t < 1000 s (giri nella prima ora dall'avvio); barre piene = strisce; contro-prova
-  strisce del maestro; scrittura atomica dell'indice.
+  strisce del maestro (solo alla linea o più vicino); linea di traverso sulla sola corsia = stop e freccia a terra = negativo
+  (D064); `verifiche_a_occhio.json`; un fotogramma positivo non si sovrascrive con un negativo; scrittura atomica dell'indice.
 - `training/perception_pipeline/maestro_auto.py`: passi `stop_maestro` e `semaforo_maestro` dopo il cercatore per #001 (non rendono
   la sessione "parziale"). Valgono dal prossimo avvio di maestro_auto.
 - `training/segmentation/rete_intera_20261221/prepara_set.py` (stop solo confermato) e `giudica.py` (C5 alzato).

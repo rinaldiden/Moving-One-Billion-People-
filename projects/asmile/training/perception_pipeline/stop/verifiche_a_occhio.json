@@ -1,0 +1,51 @@
+{
+ "_nota": "Eventi stop guardati a occhio sui fotogrammi della camera di Asmile (asmile-bordo-snello, 21/12 sera) o decisi da Daniele (D064). Tempi in secondi dal primo fotogramma della camera right (tempi_video). esito: no = non e' uno stop (diventa negativo), dubbio = alla coda di Daniele, si = stop vero. Si toglie/corregge quando Daniele risponde (pagina altri.html, risposte_daniele_<sessione>.jsonl).",
+ "session_20261221_100308": [
+  {
+   "a": 62.0,
+   "b": 66.0,
+   "esito": "no",
+   "perche": "foglie sui ciottoli, nessuna linea (occhio)"
+  },
+  {
+   "a": 127.0,
+   "b": 131.0,
+   "esito": "dubbio",
+   "perche": "barra bianca corta all'uscita del vicolo: linea della corsia? (occhio)"
+  },
+  {
+   "a": 432.0,
+   "b": 437.0,
+   "esito": "no",
+   "perche": "bordo in pietra dei parcheggi (occhio)"
+  },
+  {
+   "a": 740.0,
+   "b": 744.0,
+   "esito": "no",
+   "perche": "freccia a terra che indica le direzioni (Daniele D064)"
+  },
+  {
+   "a": 750.0,
+   "b": 753.0,
+   "esito": "si",
+   "perche": "seconda linea, stop vero superato (Daniele D064)"
+  }
+ ],
+ "session_20261221_113424": [
+  {
+   "a": 300.0,
+   "b": 304.0,
+   "esito": "no",
+   "perche": "righe dei parcheggi (occhio)"
+  }
+ ],
+ "session_20261221_165542": [
+  {
+   "a": 48.0,
+   "b": 53.0,
+   "esito": "si",
+   "perche": "linea di traverso larga solo sulla nostra corsia in fondo alla via = stop (Daniele D064)"
+  }
+ ]
+}
