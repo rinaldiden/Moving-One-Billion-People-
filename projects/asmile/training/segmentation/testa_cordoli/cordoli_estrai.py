@@ -49,6 +49,7 @@ def tempi(sd, lato):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("sess"); ap.add_argument("--da", type=float, default=0); ap.add_argument("--a", type=float, default=1e9)
+    ap.add_argument("--hz", type=float, default=0, help="fotogrammi in piu' a questa frequenza anche senza maschere del maestro (m2f = 255)")
     a = ap.parse_args()
     os.nice(10)
     sd = os.path.join(LOGS, "asmile-001", a.sess); cn = os.path.join(SEG, a.sess, "cn_left")
@@ -59,6 +60,11 @@ def main():
         i = int(os.path.basename(p)[1:7])
         if i < len(tL) and a.da <= (tL[i] - t0) / 1000.0 <= a.a:
             voglio[i] = p
+    if a.hz > 0:                                                               # 21/12 (2o giro): anche dove il maestro non c'e'
+        passo = 1000.0 / a.hz; ult = -1e9
+        for i, t in enumerate(tL):
+            if a.da <= (t - t0) / 1000.0 <= a.a and t - ult >= passo - 1:
+                voglio.setdefault(i, None); ult = t
     out = os.path.join(CACHE, a.sess); os.makedirs(out, exist_ok=True)
     fatti = {int(os.path.basename(p)[1:7]) for p in glob.glob(os.path.join(out, "f*.npz"))}
     voglio = {i: p for i, p in voglio.items() if i not in fatti}
@@ -94,8 +100,11 @@ def main():
         classi = seg.run(None, {"gray": rif.astype(np.float32)[None, None]})[0].reshape(288, 512).astype(np.uint8)
         disp = st.run(None, {"rif": rif[None, None].astype(np.float32), "altra": alt[None, None].astype(np.float32)})[0][0, 0]
         nn, dd, fonte = S.piano(U, disp, classi)
-        z = np.load(voglio[i], allow_pickle=True)
-        lab = z["lab"]; cose = z["cose_cls"] if "cose_cls" in z.files else np.zeros_like(lab)
+        if voglio[i] is not None:
+            z = np.load(voglio[i], allow_pickle=True)
+            lab = z["lab"]; cose = z["cose_cls"] if "cose_cls" in z.files else np.zeros_like(lab)
+        else:
+            lab = np.full((400, 640), 255, np.uint8); cose = np.zeros((400, 640), np.uint8)
         # maestro (camera left grezza 640x400) -> altra rettificata 288x512 -> rif con la disparita'
         la = cv2.remap(lab, U.ing.m["altra"][0], U.ing.m["altra"][1], cv2.INTER_NEAREST, borderValue=255)
         ca = cv2.remap(cose, U.ing.m["altra"][0], U.ing.m["altra"][1], cv2.INTER_NEAREST, borderValue=0)

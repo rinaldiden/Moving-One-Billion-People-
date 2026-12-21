@@ -24,6 +24,9 @@ IN_USO = os.path.expanduser("~/.asmile_seg_models/pi/bordo_snello/chirurgia/asmi
 FEAT = "/net/Concat_4_output_0_DequantizeLinear_Output"
 PARCO = ("session_20261221_100308", 430.0, 660.0)
 FUORI = ("session_20261216_170033", "session_20261219_180454")
+# 2o giro 21/12: soglia scelta su dati di CONTROLLO separati (mai negli esami, mai in allenamento)
+CONTROLLO = ("session_20261216_102929", "session_20261214_181315")
+GIRO_OGGI = ("session_20261221_100308", "session_20261221_113424")        # banco di Daniele: pesano di piu' in allenamento
 COR = np.zeros((288, 512), np.uint8); cv2.fillPoly(COR, [np.array([[96, 287], [416, 287], [296, 150], [216, 150]], np.int32)], 1); COR = COR > 0
 
 
@@ -34,6 +37,8 @@ def gruppo(sess, t):
         return "stacco"
     if sess in FUORI:
         return "fuori"
+    if sess in CONTROLLO:
+        return "controllo"
     return "allena"
 
 
@@ -48,7 +53,7 @@ def sess_feat(th=3):
     return ort.InferenceSession(p, so, providers=["CPUExecutionProvider"])
 
 
-def fai_set(k_neg=500):
+def fai_set(k_neg=500, feat=False):
     """etichette per ogni fotogramma in cache (salvate in set_cordoli/lab/<sess>/fNNNNNN.png + indice.jsonl con provenienza) e
     feature campionate per allenare: tutti i positivi, tutti i negativi difficili (fino a 400), k_neg negativi a caso."""
     os.nice(10)
@@ -72,7 +77,7 @@ def fai_set(k_neg=500):
                                       px_neg_diff=info["px_neg_diff"], piano=info["piano"],
                                       pezzi=[q for q in info["pezzi"] if q["ok"]],
                                       provenienza="candidati (Asmile in uso/maestro/confine/stereo) + gradino stereo 5-40 cm, pezzi >= 1 m")) + "\n")
-            if g != "allena":
+            if g != "allena" or not feat:
                 continue
             _, f = s.run(None, {nin: z["rif"].astype(np.float32)[None, None]}); f = f[0]
             hh, ww = f.shape[1:]
@@ -89,6 +94,8 @@ def fai_set(k_neg=500):
                     X.append(f[:, q[:, 0], q[:, 1]].T.astype(np.float16)); Y.append(y[q[:, 0], q[:, 1]]); W.append(np.full(len(q), peso, np.float32))
                     Gr.extend([sess] * len(q))
     ind.close()
+    if not feat:
+        json.dump(tot, open(BASE + "set_stato.json", "w"), indent=1); print("set", tot); return
     X = np.concatenate(X); Y = (np.concatenate(Y) == 1).astype(np.uint8); W = np.concatenate(W)
     np.savez(BASE + "feat.npz", X=X, Y=Y, W=W, G=np.array(Gr))
     tot.update(pixel=len(Y), pixel_pos=int(Y.sum())); json.dump(tot, open(BASE + "set_stato.json", "w"), indent=1)
@@ -149,7 +156,10 @@ def valuta(onnx_p=None, soglie=(0.7, 0.9, 0.95, 0.98), gruppi=("parco", "fuori")
     for gname in gruppi:
         acc = {}
         def add(k, pred, lab):
-            a = acc.setdefault(k, dict(tp=0, fp=0, fn=0, fp_cor=0, fantasmi=0, n=0, pezzi=0, pezzi_visti=0))
+            a = acc.setdefault(k, dict(tp=0, fp=0, fn=0, fp_cor=0, fantasmi=0, n=0, pezzi=0, pezzi_visti=0, tm=0, fm=0, nm=0))
+            # quanto si avvicina al MAESTRO: IoU contro (maestro 'cordolo' E stereo) sui pixel etichettati (Daniele 21/12)
+            Tm = (m2_ == 3) & (lab == 1); ok_ = lab != 255
+            a["tm"] += int((pred & Tm).sum()); a["fm"] += int((pred & ~Tm & ok_).sum()); a["nm"] += int((~pred & Tm).sum())
             # FANTASMA: cordolo visto nel corridoio davanti lontano (> ~15 px, ~0,3-0,6 m) da ogni cordolo confermato: una
             # fascia un po' piu' larga attorno a un cordolo vero non e' un cordolo inventato
             lontano = cv2.dilate((lab == 1).astype(np.uint8), np.ones((31, 31), np.uint8)) == 0
@@ -165,19 +175,24 @@ def valuta(onnx_p=None, soglie=(0.7, 0.9, 0.95, 0.98), gruppi=("parco", "fuori")
         for r in R:
             if r["gruppo"] != gname:
                 continue
-            z = np.load(f"{CACHE}{r['sessione']}/{r['f']}.npz"); lab = cv2.imread(f"{BASE}lab/{r['sessione']}/{r['f']}.png", 0)
+            z = np.load(f"{CACHE}{r['sessione']}/{r['f']}.npz")
+            m2_ = z["m2f"]
+            if (m2_ == 255).mean() > 0.95:
+                continue                                                         # solo i fotogrammi col maestro: confronto alla pari
+            lab = cv2.imread(f"{BASE}lab/{r['sessione']}/{r['f']}.png", 0)
             o = s.run(None, {"gray": z["rif"].astype(np.float32)[None, None]})
-            cl = o[0].reshape(288, 512); p = o[1][0, 0]
+            cl = o[0].reshape(288, 512); p = o[1].reshape(288, 512)
             assert (cl == z["classi"]).mean() > 0.999, "le 61 classi devono restare identiche"
             add("maestro", z["m2f"] == 3, lab); add("in_uso", cl == 46, lab)
             for so_ in soglie:
-                add(f"testa_{so_}", p > so_, lab); add(f"uso_o_testa_{so_}", (cl == 46) | (p > so_), lab)
+                add(f"testa_{so_}", p > so_, lab)
         for k, a in acc.items():
             a["recall"] = round(a["tp"] / max(a["tp"] + a["fn"], 1), 3); a["precisione"] = round(a["tp"] / max(a["tp"] + a["fp"], 1), 3)
             a["iou"] = round(a["tp"] / max(a["tp"] + a["fp"] + a["fn"], 1), 3)
             a["pezzi_recall"] = round(a["pezzi_visti"] / max(a["pezzi"], 1), 3)
+            a["iou_maestro"] = round(a["tm"] / max(a["tm"] + a["fm"] + a["nm"], 1), 3)
         ris[gname] = acc
-        print(gname, json.dumps({k: {x: a[x] for x in ("recall", "precisione", "iou", "pezzi_recall", "fp_cor", "fantasmi", "n")} for k, a in acc.items()}, indent=0), flush=True)
+        print(gname, json.dumps({k: {x: a[x] for x in ("recall", "precisione", "iou", "iou_maestro", "pezzi_recall", "fp_cor", "fantasmi", "n")} for k, a in acc.items()}, indent=0), flush=True)
     if salva:
         json.dump(ris, open(salva, "w"), indent=1)
     return ris
@@ -197,8 +212,10 @@ def feat_mappe(n_max=2200):
     R = [json.loads(l) for l in open(BASE + "indice.jsonl")]
     R = [r for r in R if r["gruppo"] == "allena"]
     rng = np.random.RandomState(0)
-    pos = [r for r in R if r["px_cordolo"] > 0]; neg = [r for r in R if r["px_cordolo"] == 0]
-    sel = list(rng.permutation(pos))[:int(n_max * 0.7)] + list(rng.permutation(neg))[:int(n_max * 0.3)]
+    oggi = [r for r in R if r["sessione"] in GIRO_OGGI]; resto = [r for r in R if r["sessione"] not in GIRO_OGGI]
+    pos = [r for r in resto if r["px_cordolo"] > 0]; neg = [r for r in resto if r["px_cordolo"] == 0]
+    n_r = max(0, n_max - len(oggi))
+    sel = oggi + list(rng.permutation(pos))[:int(n_r * 0.7)] + list(rng.permutation(neg))[:int(n_r * 0.3)]
     F = np.lib.format.open_memmap(BASE + "mappe_X.npy", "w+", np.float16, (len(sel), 93, 72 - R0, 128))
     Y = np.zeros((len(sel), 72 - R0, 128), np.uint8)
     for k, r in enumerate(sel):
@@ -271,6 +288,115 @@ def onnx_conv(pt=None, out=None):
                    helper.make_node("Sigmoid", ["tc_lu"], ["cordolo_p"])])
     g.output.append(helper.make_tensor_value_info("cordolo_p", TensorProto.FLOAT, [1, 1, 288, 512]))
     onnx.save(m, out); print("ONNX", out); return out
+
+
+# ------------------------------------------------------------------------------------------------ testa v3: anche l'IMMAGINE a 1/2
+# 21/12 2o giro (Daniele: lo studente deve vedere la fascia del cordolo come il maestro). Le feature di Asmile arrivano al
+# massimo a 1/4 (72x128): un cordolino lontano e' 1-3 celle. La v3 aggiunge un ramo piccolo sull'immagine a META' risoluzione
+# (144x256), solo sotto la riga 96 (il cordolo sta sempre sotto l'orizzonte): conv3x3 1->8, 8->8; il ramo delle feature (v2)
+# ricampionato a 1/2 si unisce (16+8) -> conv3x3 24->8 -> conv1x1 8->1 -> 288x512. ~110 M MAC (~4-5% della rete).
+V0 = 96                                                                     # riga 512x288 da cui lavora la testa (= R0 * 4)
+
+
+def salva_img():
+    righe = json.load(open(BASE + "mappe_righe.json"))
+    I = np.zeros((len(righe), 288 - V0, 512), np.uint8)
+    for k, r in enumerate(righe):
+        I[k] = np.load(f"{CACHE}{r['sessione']}/{r['f']}.npz")["rif"][V0:]
+    np.save(BASE + "mappe_I.npy", I); return I
+
+
+def rete_v3():
+    import torch, torch.nn as nn
+    class R(nn.Module):
+        def __init__(s):
+            super().__init__()
+            s.f1 = nn.Conv2d(93, 32, 1); s.f2 = nn.Conv2d(32, 16, 3, padding=1)
+            s.i1 = nn.Conv2d(1, 8, 3, padding=1); s.i2 = nn.Conv2d(8, 8, 3, padding=1)
+            s.u1 = nn.Conv2d(24, 8, 3, padding=1); s.u2 = nn.Conv2d(8, 1, 1)
+        def forward(s, f, img):
+            F_ = lambda t: torch.nn.functional.leaky_relu(t, 0.1)       # 21/12: con ReLU la v3 moriva (p massima 0,498 = logit <= 0)                                             # f: (B,93,48,128) normalizzate; img: (B,1,192,512) 0..255
+            a = F_(s.f2(F_(s.f1(f))))
+            a = torch.nn.functional.interpolate(a, scale_factor=2, mode="bilinear", align_corners=False)
+            x = torch.nn.functional.avg_pool2d(img / 255.0 - 0.5, 2)
+            b = F_(s.i2(F_(s.i1(x))))
+            return s.u2(F_(s.u1(torch.cat([a, b], 1))))          # logit (B,1,96,256)
+    return R()
+
+
+def allena_v3(epoche=14, pw=3.0, out=None, seme=0, peso_oggi=2.0):
+    import torch
+    torch.set_num_threads(4); os.nice(10)
+    F = np.load(BASE + "mappe_X.npy", mmap_mode="r")
+    Y = np.load(BASE + "mappe_Yf.npy") if os.path.exists(BASE + "mappe_Yf.npy") else lab_piena()
+    I = np.load(BASE + "mappe_I.npy") if os.path.exists(BASE + "mappe_I.npy") else salva_img()
+    righe = json.load(open(BASE + "mappe_righe.json"))
+    w_r = np.array([peso_oggi if r["sessione"] in GIRO_OGGI else 1.0 for r in righe], np.float32)
+    n = len(Y); sub = F[np.random.RandomState(1).choice(n, min(300, n), replace=False)].astype(np.float32)
+    mu = torch.tensor(sub.mean((0, 2, 3))); sd = torch.tensor(sub.std((0, 2, 3)) + 1e-3)
+    torch.manual_seed(seme); net = rete_v3(); opt = torch.optim.AdamW(net.parameters(), 2e-3, weight_decay=1e-4)
+    nb = (n + 31) // 32; sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epoche * nb)
+    for e in range(epoche):
+        perm = np.random.RandomState(100 * seme + e).permutation(n); tl = 0
+        for i in range(0, n, 32):
+            b = np.sort(perm[i:i + 32])
+            f = (torch.tensor(F[b].astype(np.float32)) - mu[None, :, None, None]) / sd[None, :, None, None]
+            im = torch.tensor(I[b].astype(np.float32))[:, None]; yb = torch.tensor(Y[b])
+            if np.random.rand() < 0.5:
+                f, im, yb = torch.flip(f, [3]), torch.flip(im, [3]), torch.flip(yb, [2])
+            if np.random.rand() < 0.5:                                       # luce diversa (giorno/notte)
+                im = (im * float(np.random.uniform(0.6, 1.4)) + float(np.random.uniform(-20, 20))).clamp(0, 255)
+            lo = torch.nn.functional.interpolate(net(f, im), size=yb.shape[1:], mode="bilinear", align_corners=False)[:, 0]
+            m = yb != 255; wb = torch.tensor(w_r[b])[:, None, None].expand_as(yb)
+            l = (torch.nn.functional.binary_cross_entropy_with_logits(lo[m], (yb[m] == 1).float(), pos_weight=torch.tensor(pw), reduction="none") * wb[m]).mean()
+            opt.zero_grad(); l.backward(); opt.step(); sched.step(); tl += float(l)
+        print("epoca", e, round(tl / nb, 4), flush=True)
+    out = out or OUT + f"testa_cordoli_v3_s{seme}.pt"
+    torch.save(dict(net=net.state_dict(), mu=mu, sd=sd), out); print("allenata", out); return out
+
+
+def onnx_v3(pt, out):
+    """in uso + testa v3: 'classi' IDENTICA + 'cordolo_p' 1x1x288x512 (righe sopra V0 = 0)."""
+    import torch, onnx
+    from onnx import helper, numpy_helper, TensorProto
+    d = torch.load(pt); w = {k: v.numpy() for k, v in d["net"].items()}; mu = d["mu"].numpy(); sd = d["sd"].numpy()
+    W1 = w["f1.weight"]; W1n = (W1 / sd[None, :, None, None]).astype(np.float32); b1n = (w["f1.bias"] - (W1[:, :, 0, 0] * (mu / sd)[None]).sum(1)).astype(np.float32)
+    m = onnx.load(IN_USO); g = m.graph; gin = g.input[0].name
+    I = lambda n, a: numpy_helper.from_array(np.asarray(a), n)
+    g.initializer.extend([I("t3_f1w", W1n), I("t3_f1b", b1n), I("t3_f2w", w["f2.weight"]), I("t3_f2b", w["f2.bias"]),
+                          I("t3_i1w", (w["i1.weight"] / 255.0).astype(np.float32)), I("t3_i1b", (w["i1.bias"] - 0.5 * w["i1.weight"].sum((1, 2, 3))).astype(np.float32)),
+                          I("t3_i2w", w["i2.weight"]), I("t3_i2b", w["i2.bias"]), I("t3_u1w", w["u1.weight"]), I("t3_u1b", w["u1.bias"]),
+                          I("t3_u2w", w["u2.weight"]), I("t3_u2b", w["u2.bias"]),
+                          I("t3_s0", np.array([R0], np.int64)), I("t3_s1", np.array([72], np.int64)), I("t3_ax", np.array([2], np.int64)),
+                          I("t3_v0", np.array([V0], np.int64)), I("t3_v1", np.array([288], np.int64)),
+                          I("t3_sz2", np.array([1, 16, 96, 256], np.int64)), I("t3_szf", np.array([1, 1, 288 - V0, 512], np.int64)),
+                          I("t3_pad", np.array([0, 0, V0, 0, 0, 0, 0, 0], np.int64)), I("t3_padv", np.array(-30.0, np.float32))])
+    N = helper.make_node
+    g.node.extend([
+        N("Slice", [FEAT, "t3_s0", "t3_s1", "t3_ax"], ["t3_fs"]),
+        N("Conv", ["t3_fs", "t3_f1w", "t3_f1b"], ["t3_a1"]), N("LeakyRelu", ["t3_a1"], ["t3_a1r"], alpha=0.1),
+        N("Conv", ["t3_a1r", "t3_f2w", "t3_f2b"], ["t3_a2"], pads=[1, 1, 1, 1]), N("LeakyRelu", ["t3_a2"], ["t3_a2r"], alpha=0.1),
+        N("Resize", ["t3_a2r", "", "", "t3_sz2"], ["t3_au"], mode="linear"),
+        N("Slice", [gin, "t3_v0", "t3_v1", "t3_ax"], ["t3_gs"]),
+        N("AveragePool", ["t3_gs"], ["t3_gp"], kernel_shape=[2, 2], strides=[2, 2]),
+        N("Conv", ["t3_gp", "t3_i1w", "t3_i1b"], ["t3_b1"], pads=[1, 1, 1, 1]), N("LeakyRelu", ["t3_b1"], ["t3_b1r"], alpha=0.1),
+        N("Conv", ["t3_b1r", "t3_i2w", "t3_i2b"], ["t3_b2"], pads=[1, 1, 1, 1]), N("LeakyRelu", ["t3_b2"], ["t3_b2r"], alpha=0.1),
+        N("Concat", ["t3_au", "t3_b2r"], ["t3_c"], axis=1),
+        N("Conv", ["t3_c", "t3_u1w", "t3_u1b"], ["t3_u1"], pads=[1, 1, 1, 1]), N("LeakyRelu", ["t3_u1"], ["t3_u1r"], alpha=0.1),
+        N("Conv", ["t3_u1r", "t3_u2w", "t3_u2b"], ["t3_l"]),
+        N("Resize", ["t3_l", "", "", "t3_szf"], ["t3_lf"], mode="linear"),
+        N("Pad", ["t3_lf", "t3_pad", "t3_padv"], ["t3_lp"]),
+        N("Sigmoid", ["t3_lp"], ["cordolo_p"])])
+    g.output.append(helper.make_tensor_value_info("cordolo_p", TensorProto.FLOAT, [1, 1, 288, 512]))
+    onnx.save(m, out); print("ONNX", out); return out
+
+
+def scegli_soglia(onnx_p, soglie=(0.3, 0.4, 0.5, 0.6, 0.7)):
+    """soglia sui dati di CONTROLLO (mai esami): la piu' bassa con fantasmi <= Asmile in uso; a parita', piu' pezzi visti."""
+    r = valuta(onnx_p, soglie=soglie, gruppi=("controllo",))["controllo"]
+    lim = r["in_uso"]["fantasmi"]; ok = [x for x in soglie if r[f"testa_{x}"]["fantasmi"] <= lim]
+    so = max(ok, key=lambda x: (r[f"testa_{x}"]["pezzi_recall"], -x)) if ok else max(soglie)
+    print("soglia scelta sul controllo:", so, "(fantasmi in uso", lim, ")"); return so, r
 
 
 if __name__ == "__main__":

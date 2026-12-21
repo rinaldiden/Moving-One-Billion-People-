@@ -164,7 +164,30 @@ def etichetta(z, zmax=8.0, debug=False):
         pezzi.append(dict(lung=round(lung, 2), gradino=round(g, 3), z=round(float(np.median(Z[m])), 2), px=int(m.sum()), ok=ok, da=da))
         lab[m] = 1 if ok else 255
     # ignora: candidati non confermati e non piatti, il bordo attorno ai positivi, il fondo oltre zmax
-    neg_diff = (c_uso | c_m2f) & piatto
+    # FASCIA INTERA (2o giro 21/12, Daniele: «li devi vedere tutti anche tu maestro»): la conferma della stereo cade sul piede
+    # del cordolo; l'etichetta e' tutta la fascia fra il piano strada e il piano sopra (alzata + spigolo):
+    #  a) pezzi del maestro 'cordolo' che toccano un pezzo confermato e che la stereo non smentisce (non piatti, sotto 45 cm);
+    #  b) SOLO dove il maestro non c'e' (fotogrammi senza maschere): l'alzata, pixel entro ~12 cm dal pezzo confermato fra 2 cm e il
+    #     70% del lato alto (con la disparita' liscia, di piu' allagava il prato e le collinette dietro: guardato 21/12).
+    conf1 = lab == 1
+    fascia = np.zeros_like(conf1)
+    senza_maestro = bool((m2 == 255).mean() > 0.95)
+    if conf1.any():
+        km, Lm = cv2.connectedComponents((c_m2f & valido).astype(np.uint8), connectivity=8)
+        tocca = set(np.unique(Lm[dil(conf1, 3) & (Lm > 0)]).tolist())
+        for i in tocca:
+            mm = Lm == i
+            if (piatto[mm].mean() < 0.5) and (H[mm] < 0.45).mean() > 0.9:
+                fascia |= mm
+        Hm = cv2.medianBlur(H.astype(np.float32), 5)
+        vic = np.zeros_like(conf1); v0 = int(max(0, cy + 2))
+        for b in range(v0, H512, 8):                                       # ~25 cm sul piano: raggio in pixel che cresce in basso
+            r = int(np.clip(0.14 * (b + 4 - cy), 2, 15)); a_, e_ = max(0, b - r), min(H512, b + 8 + r)
+            vic[b:b + 8] = cv2.dilate(conf1[a_:e_].astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))[b - a_:b - a_ + min(8, H512 - b)] > 0
+        if senza_maestro:
+            fascia |= vic & valido & (Hm > 0.02) & (Hm < basso + 0.7 * (alto_lato - basso)) & (alto_lato - basso < 0.40)
+    lab[fascia] = 1
+    neg_diff = (c_uso | c_m2f) & piatto & (lab != 1)
     incerto = (cand & ~neg_diff & (lab != 1)) | (dil(lab == 1, 2) & (lab != 1)) | ((vv > cy + 3) & ~valido)
     lab[incerto] = 255
     info = dict(piano=dict(n=[round(float(x), 4) for x in n], d=round(float(d), 3), frac=round(float(frac), 2)), pezzi=pezzi,
