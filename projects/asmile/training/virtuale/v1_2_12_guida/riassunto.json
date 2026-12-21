@@ -1,11 +1,21 @@
 {
  "1003": {
   "d065": {
+   "confermati": [
+    8,
+    8,
+    2
+   ],
+   "probabili": [
+    16,
+    16,
+    1
+   ],
    "negativi": 24,
    "frenati_prima": 24,
    "frenati_dopo": 3,
-   "errori": 3,
-   "avvisi": 0,
+   "errori": 2,
+   "avvisi": 1,
    "positivi": 4,
    "positivi_persi": 0,
    "per_motivo": {
@@ -253,11 +263,21 @@
  },
  "1134": {
   "d065": {
+   "confermati": [
+    41,
+    14,
+    7
+   ],
+   "probabili": [
+    32,
+    22,
+    12
+   ],
    "negativi": 73,
    "frenati_prima": 36,
    "frenati_dopo": 19,
-   "errori": 19,
-   "avvisi": 0,
+   "errori": 7,
+   "avvisi": 12,
    "positivi": 0,
    "positivi_persi": 0,
    "per_motivo": {
@@ -421,11 +441,21 @@
  },
  "1655": {
   "d065": {
+   "confermati": [
+    14,
+    4,
+    2
+   ],
+   "probabili": [
+    26,
+    11,
+    5
+   ],
    "negativi": 40,
    "frenati_prima": 15,
    "frenati_dopo": 7,
-   "errori": 7,
-   "avvisi": 0,
+   "errori": 2,
+   "avvisi": 5,
    "positivi": 2,
    "positivi_persi": 0,
    "per_motivo": {
@@ -545,11 +575,21 @@
  },
  "1701": {
   "d065": {
+   "confermati": [
+    1,
+    1,
+    0
+   ],
+   "probabili": [
+    7,
+    4,
+    3
+   ],
    "negativi": 8,
    "frenati_prima": 5,
    "frenati_dopo": 3,
-   "errori": 3,
-   "avvisi": 0,
+   "errori": 0,
+   "avvisi": 3,
    "positivi": 0,
    "positivi_persi": 0,
    "per_motivo": {

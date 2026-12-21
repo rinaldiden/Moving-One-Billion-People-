@@ -1,5 +1,15 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento D066 (stato_prova delle decisioni del maestro)
+Un negativo conta come ERRORE solo se `stato_prova == "confermata"` (valida_decisioni_maestro.py); "probabile" e' solo avviso (non e'
+un'etichetta). I casi "frenare" restano obbligatori qualunque sia lo stato. Limite del test: 25 % sui confermati.
+
+| | 10:03 | 11:34 | 16:55 | 17:01 | totale |
+|---|---|---|---|---|---|
+| negativi CONFERMATI frenati, v1.2.11 -> v1.2.12 (errori) | 8 -> 2 (su 8) | 14 -> 7 (su 41) | 4 -> 2 (su 14) | 1 -> 0 (su 1) | **27 -> 11 su 64 (17 %)** |
+| negativi PROBABILI frenati, v1.2.11 -> v1.2.12 (avvisi) | 16 -> 1 (su 16) | 22 -> 12 (su 32) | 11 -> 5 (su 26) | 4 -> 3 (su 7) | **53 -> 21 su 81** |
+| casi "frenare" persi / frenate giuste perse | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | **0 / 0** |
+
 ## Aggiornamento D065 bis (il maestro sulle 31 frenate tolte al 10:03: 24 giusto, 4 frenate giuste perse)
 - **Varco piu' stretto della bici (V1) torna a frenare**: se visto in 3 fotogrammi in 0,8 s, o quasi chiuso (< 0,30 m), o entro 1,5 s;
   se no prima rallenta; in curva che entra o in manovra resta D065. 10:03 **103,4 s** (angolo a 90 gradi) e **1340,5 s** (vicolo a 5 cm): frenano.

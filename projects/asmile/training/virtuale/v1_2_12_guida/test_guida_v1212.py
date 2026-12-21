@@ -307,13 +307,14 @@ class GiriVeri(unittest.TestCase):
         self.assertTrue(fr and fr[0] <= 87.0, fr)                              # D064.4: prima era O3 a 88,1 s
 
     def test_d065_negativi_del_maestro(self):
-        """D065: nei 121 negativi decisi dal maestro (decisioni_maestro.jsonl, «se Daniele non ha frenato c'era un motivo») la guida non
-        deve frenare: errori (fiducia >= 0,65) al massimo 25 % (v1.2.11: 80 su 145 con le 24 del 10:03; v1.2.12 oggi: 32); i casi
-        "frenare" (D064.4) e le 4 "frenate giuste perse" del 10:03 mai perse."""
+        """D065 + D066: nei negativi CONFERMATI dal maestro (stato_prova == "confermata", valida_decisioni_maestro.py) la guida non deve
+        frenare: errori al massimo 25 % dei confermati; i probabili sono solo avvisi. I casi "frenare" (D064.4, le 4 del 10:03) mai persi,
+        qualunque sia lo stato."""
         tot = err = 0
         for g, (G_, fot) in self.giri.items():
             d = self.R.misura_d065(G_, fot)
-            tot += d["negativi"]; err += len(d["errori_dopo"])
+            tot += d["confermati"]; err += len(d["errori_dopo"])
+            self.assertEqual(err >= 0 and all(e["stato"] == "confermata" for e in d["errori_dopo"]), True)
             self.assertEqual(d["positivi_persi"], [], g)
         if tot:
             self.assertLessEqual(err, 0.25 * tot, (err, tot))

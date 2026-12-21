@@ -159,7 +159,8 @@ def rigioca(G_, semichiuso=False):
 DECISIONI = os.path.join(TV, "..", "perception_pipeline", "casi_dubbi", "decisioni_maestro.jsonl")
 NEGATIVI = ("non_frenare", "rallentare_non_emergenza", "togliere_giusto")
 POSITIVI = ("frenare", "frenata_giusta_persa")        # "frenare_ok" = la frenata di Asmile era accettabile: non obbligatoria
-FIDUCIA_ERRORE = 0.65          # sotto: il caso conta come AVVISO, non come errore (coordinatore 21/12 sera)
+# D066: un negativo e' ERRORE solo se stato_prova == "confermata" (valida_decisioni_maestro.py); "probabile" / "da_chiedere" = AVVISO
+# (non sono etichette). I casi "frenare" restano obbligatori qualunque sia lo stato (sicurezza).
 
 
 def decisioni_d065(sess):
@@ -175,7 +176,7 @@ def decisioni_d065(sess):
         if d.get("sessione") == sess and d.get("t_video_s"):
             last[d["caso_id"]] = d
     return [dict(caso_id=k, a=float(d["t_video_s"][0]), b=float(d["t_video_s"][-1]), decisione=d.get("decisione"),
-                 motivo=d.get("motivo"), fiducia=float(d.get("fiducia") or 0.0)) for k, d in last.items()]
+                 motivo=d.get("motivo"), fiducia=float(d.get("fiducia") or 0.0), stato=d.get("stato_prova")) for k, d in last.items()]
 
 
 def in_negativo(tv, negs, marg=0.2):
@@ -187,7 +188,8 @@ def misura_d065(G_, fot):
     positivo (frenare) non frenato = frenata giusta persa."""
     cas = decisioni_d065(GIRI[G_["nome"]]["sess"])
     out = dict(negativi=0, negativi_frenati_prima=0, negativi_frenati_dopo=0, errori_dopo=[], avvisi_dopo=[], positivi=0, positivi_persi=[],
-               per_motivo={})
+               per_motivo={}, confermati=0, confermati_frenati_prima=0, confermati_frenati_dopo=0, probabili=0,
+               probabili_frenati_prima=0, probabili_frenati_dopo=0)
     for c in cas:
         sub = [f for f in fot if c["a"] - 0.2 <= f["tv"] <= c["b"] + 0.2]
         fp = [f for f in sub if frena(f["prima"])]
@@ -196,12 +198,16 @@ def misura_d065(G_, fot):
             out["negativi"] += 1
             out["negativi_frenati_prima"] += bool(fp)
             out["negativi_frenati_dopo"] += bool(fd)
+            conf = c.get("stato") == "confermata"
+            q = "confermati" if conf else "probabili"
+            out[q] += 1; out[q + "_frenati_prima"] += bool(fp); out[q + "_frenati_dopo"] += bool(fd)
             pm = out["per_motivo"].setdefault(c["motivo"], [0, 0, 0])
             pm[0] += 1; pm[1] += bool(fp); pm[2] += bool(fd)
             if fd:
                 r = dict(caso=c["caso_id"], tv=round(c["a"], 1), motivo=c["motivo"], fiducia=c["fiducia"],
                          regole=sorted({f["dopo"]["regola"] for f in fd}), esempio=fd[0]["dopo"]["motivo"][:110])
-                (out["errori_dopo"] if c["fiducia"] >= FIDUCIA_ERRORE else out["avvisi_dopo"]).append(r)
+                r["stato"] = c.get("stato")
+                (out["errori_dopo"] if conf else out["avvisi_dopo"]).append(r)
         elif c["decisione"] in POSITIVI:
             out["positivi"] += 1
             # finestra larga: i tempi del caso sono quelli dell'ombra del freno (la signora: caso a 93,2 s, SG frena da 95,6 s)
@@ -478,7 +484,8 @@ def main():
         tutto[nome] = r
         fr, sv, sz = r["frenate"], r["servo"], r["sterzo"]
         dd = r["d065"]
-        riass[nome] = dict(d065=dict(negativi=dd["negativi"], frenati_prima=dd["negativi_frenati_prima"], frenati_dopo=dd["negativi_frenati_dopo"],
+        riass[nome] = dict(d065=dict(confermati=(dd["confermati"], dd["confermati_frenati_prima"], dd["confermati_frenati_dopo"]),
+                                     probabili=(dd["probabili"], dd["probabili_frenati_prima"], dd["probabili_frenati_dopo"]), negativi=dd["negativi"], frenati_prima=dd["negativi_frenati_prima"], frenati_dopo=dd["negativi_frenati_dopo"],
                                      errori=len(dd["errori_dopo"]), avvisi=len(dd["avvisi_dopo"]), positivi=dd["positivi"],
                                      positivi_persi=len(dd["positivi_persi"]), per_motivo=dd["per_motivo"]), minuti=r["minuti"], servo_frenate_vere=sv["frenate_vere"], servo_tenute_45=sv["tenute_45"],
                            richieste_prima=fr["prima"], richieste_dopo=fr["dopo"], giuste=fr["giuste"], evitabili=fr["evitabili"],
