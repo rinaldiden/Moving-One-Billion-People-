@@ -216,6 +216,32 @@ class Freni(unittest.TestCase):
         self.assertLessEqual(G.gradi_cinematica(0.5, 1.5, 1.2), 45.0)
         self.assertNotIn("GRADI_MAX_MARGINE_LENTO", G.G)
 
+    def test_d065_veicolo_che_si_avvicina_non_e_mai_fermo(self):
+        """10:03 1041,9 s furgone che entra letto "fermo"; 984-995 s auto in retromarcia: un veicolo la cui distanza cala piu' in fretta
+        di noi (o che va verso il corridoio) non e' una causa fissa: niente "manovra", la frenata resta."""
+        m = G.memoria_nuova()
+        r = None
+        for i, d in enumerate((3.2, 3.0, 2.7, 2.4)):
+            ven = dict(classe="veicolo", d=d, xr0=-0.4, xr1=0.9, tenuto=True)
+            r = G.correggi(dict(azione="frena_dolce", regola="O1", decel=1.6, motivo=f"veicolo {d} m fermo al centro: decel 1.60"),
+                           st(10.0 + 0.25 * i, v=0.5, ten=[ven]), m)
+        self.assertEqual(r["azione"], "frena_dolce", r["motivo"])
+        m = G.memoria_nuova()                                         # veicolo davvero fermo, bici in manovra: rallenta (D065)
+        for i, d in enumerate((3.2, 3.15, 3.1, 3.05)):
+            ven = dict(classe="veicolo", d=d, xr0=-0.4, xr1=0.9, tenuto=True)
+            r = G.correggi(dict(azione="frena_dolce", regola="O1", decel=1.6, motivo=f"veicolo {d} m fermo al centro: decel 1.60"),
+                           st(10.0 + 0.25 * i, v=0.5, ten=[ven]), m)
+        self.assertNotIn(r["azione"], G.FRENI, r["motivo"])
+
+    def test_d065_varco_piu_stretto_della_bici_frena(self):
+        """10:03 1340,5 s vicolo a 5 cm: si frena; 103,4 s varco 1,04 m visto in 3 fotogrammi: si frena."""
+        d = G.correggi(dict(azione="frena_dolce", regola="V1", decel=1.6, motivo="varco 0.05 m < 1,10 a 2.3 m"), st(10.0, v=2.0), G.memoria_nuova())
+        self.assertEqual(d["azione"], "frena_dolce", d["motivo"])
+        m = G.memoria_nuova()
+        for i, (w, dd) in enumerate(((1.04, 6.3), (1.09, 5.7), (0.58, 5.2))):
+            d = G.correggi(dict(azione="frena_dolce", regola="V1", decel=1.6, motivo=f"varco {w} m < 1,10 a {dd} m"), st(10.0 + 0.25 * i, v=2.5), m)
+        self.assertEqual(d["azione"], "frena_dolce", d["motivo"])
+
     def test_d063_semaforo_in_ombra(self):
         for stato, att in (("rosso", "stop_linea"), ("giallo", "stop_linea"), ("verde", "allerta")):
             d = G.correggi(niente(), st(10.0, v=2.0, semaforo=dict(stato=stato, d_linea=3.0, conferme=2)), G.memoria_nuova())
@@ -282,7 +308,8 @@ class GiriVeri(unittest.TestCase):
 
     def test_d065_negativi_del_maestro(self):
         """D065: nei 121 negativi decisi dal maestro (decisioni_maestro.jsonl, «se Daniele non ha frenato c'era un motivo») la guida non
-        deve frenare: errori (fiducia >= 0,65) al massimo 25 % (v1.2.11: 56 su 121; v1.2.12 oggi: 26); i casi "frenare" (D064.4) mai persi."""
+        deve frenare: errori (fiducia >= 0,65) al massimo 25 % (v1.2.11: 80 su 145 con le 24 del 10:03; v1.2.12 oggi: 32); i casi
+        "frenare" (D064.4) e le 4 "frenate giuste perse" del 10:03 mai perse."""
         tot = err = 0
         for g, (G_, fot) in self.giri.items():
             d = self.R.misura_d065(G_, fot)
@@ -290,6 +317,13 @@ class GiriVeri(unittest.TestCase):
             self.assertEqual(d["positivi_persi"], [], g)
         if tot:
             self.assertLessEqual(err, 0.25 * tot, (err, tot))
+
+    def test_d065_quattro_frenate_giuste_1003(self):
+        """il maestro sulle 31 tolte al 10:03: 103,4 s (angolo a 90 gradi), 1038,8 s (auto sulle strisce), 1041,9 s (furgone in moto
+        letto fermo), 1340,5 s (vicolo a 5 cm) sono frenate GIUSTE: la v1.2.12 deve frenare."""
+        G_, fot = self.giri["1003"]
+        for a, b in ((103.4, 104.1), (1038.8, 1039.0), (1041.9, 1043.2), (1340.5, 1341.3)):
+            self.assertTrue(any(f["dopo"]["azione"] in G.FRENI for f in fot if a - 0.3 <= f["tv"] <= b + 0.3), (a, b))
 
     def test_mai_oltre_20_gradi_sopra_8_kmh(self):
         for g, (G_, fot) in self.giri.items():

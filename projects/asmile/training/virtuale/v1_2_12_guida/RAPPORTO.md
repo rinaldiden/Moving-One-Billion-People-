@@ -1,5 +1,22 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento D065 bis (il maestro sulle 31 frenate tolte al 10:03: 24 giusto, 4 frenate giuste perse)
+- **Varco piu' stretto della bici (V1) torna a frenare**: se visto in 3 fotogrammi in 0,8 s, o quasi chiuso (< 0,30 m), o entro 1,5 s;
+  se no prima rallenta; in curva che entra o in manovra resta D065. 10:03 **103,4 s** (angolo a 90 gradi) e **1340,5 s** (vicolo a 5 cm): frenano.
+- **Paletti** oltre max(3,5 m, **1,7 s**) prima rallenta: **1038,8 s** (palo a 4,3 m, poi l'auto sulle strisce) frena.
+- **Veicolo letto "fermo" che si muove** (distanza che cala piu' in fretta di noi di >= 0,3 m/s, o verso il corridoio >= 0,25 m/s,
+  dalla sua storia in 0,4-1,2 s): mai causa fissa, la frenata resta. **1041,9 s** (furgone sulle strisce) frena. Il dubbio 984-995 s
+  (auto in retromarcia) resta a Daniele: con questa regola un veicolo che si avvicina non e' mai trattato come fermo.
+- I 24 "giusto toglierle" sono negativi nel giudizio; le 4 sono casi "frenare" nei test.
+
+| | 10:03 | 11:34 | 16:55 | 17:01 | totale |
+|---|---|---|---|---|---|
+| negativi (D065 + 24 del 10:03) frenati v1.2.11 -> v1.2.12 | 24 -> 3 | 36 -> 19 | 15 -> 7 | 5 -> 3 | **80 -> 32 su 145** |
+| casi "frenare" persi (4 del 10:03 + 2 D064.4) | 0 | - | 0 | - | **0** |
+| frenate giuste (protette) perse | 0 | 0 | 0 | 0 | **0** |
+| episodi di frenata chiesti | 110 -> 92 | 69 -> 48 | 39 -> 29 | 14 -> 12 | |
+Test: 32 (nuovi: le 4 del 10:03, veicolo che si avvicina mai fermo, varco piu' stretto della bici); errori sui negativi <= 25 %.
+
 ## Aggiornamento D065 (maestro: «se Daniele non ha frenato c'era un motivo», 121 negativi dei giri 11:34, 16:55, 17:01)
 Il giudizio del rigioco e i test leggono ora `training/perception_pipeline/casi_dubbi/decisioni_maestro.jsonl` (ultima riga per caso):
 una frenata dentro un negativo deciso NON conta piu' come giusta; fiducia < 0,65 = avviso, non errore; i casi "frenare" (D064.4) non si

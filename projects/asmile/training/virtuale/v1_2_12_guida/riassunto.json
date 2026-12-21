@@ -1,24 +1,60 @@
 {
  "1003": {
   "d065": {
-   "negativi": 0,
-   "frenati_prima": 0,
-   "frenati_dopo": 0,
-   "errori": 0,
+   "negativi": 24,
+   "frenati_prima": 24,
+   "frenati_dopo": 3,
+   "errori": 3,
    "avvisi": 0,
-   "positivi": 0,
+   "positivi": 4,
    "positivi_persi": 0,
-   "per_motivo": {}
+   "per_motivo": {
+    "curva_ostacolo_esce_dal_corridoio_vero": [
+     7,
+     7,
+     1
+    ],
+    "passaggio_stretto_daniele_passa": [
+     3,
+     3,
+     0
+    ],
+    "bici_quasi_ferma_manovra": [
+     3,
+     3,
+     0
+    ],
+    "ostacolo_vero_fuori_traiettoria_vera": [
+     8,
+     8,
+     1
+    ],
+    "ostacolo_che_non_c_era": [
+     1,
+     1,
+     0
+    ],
+    "frenata_spostata_non_persa": [
+     1,
+     1,
+     0
+    ],
+    "veicolo_che_si_allontana": [
+     1,
+     1,
+     1
+    ]
+   }
   },
   "minuti": 22.6,
   "servo_frenate_vere": 79,
   "servo_tenute_45": 27,
   "richieste_prima": 110,
-  "richieste_dopo": 86,
-  "giuste": 63,
-  "evitabili": 47,
-  "tolte": 31,
-  "tolte_evitabili": 31,
+  "richieste_dopo": 92,
+  "giuste": 66,
+  "evitabili": 43,
+  "tolte": 23,
+  "tolte_evitabili": 23,
   "sg": [
    27,
    6
@@ -219,8 +255,8 @@
   "d065": {
    "negativi": 73,
    "frenati_prima": 36,
-   "frenati_dopo": 16,
-   "errori": 16,
+   "frenati_dopo": 19,
+   "errori": 19,
    "avvisi": 0,
    "positivi": 0,
    "positivi_persi": 0,
@@ -228,12 +264,12 @@
     "bici_quasi_ferma_manovra": [
      6,
      5,
-     0
+     1
     ],
     "curva_ostacolo_esce_dal_corridoio_vero": [
      43,
      22,
-     12
+     14
     ],
     "ostacolo_vero_fuori_traiettoria_vera": [
      8,
@@ -266,11 +302,11 @@
   "servo_frenate_vere": 44,
   "servo_tenute_45": 15,
   "richieste_prima": 69,
-  "richieste_dopo": 42,
-  "giuste": 24,
-  "evitabili": 39,
-  "tolte": 29,
-  "tolte_evitabili": 29,
+  "richieste_dopo": 48,
+  "giuste": 25,
+  "evitabili": 35,
+  "tolte": 25,
+  "tolte_evitabili": 23,
   "sg": [
    11,
    1
@@ -434,11 +470,11 @@
   "servo_frenate_vere": 18,
   "servo_tenute_45": 5,
   "richieste_prima": 39,
-  "richieste_dopo": 25,
-  "giuste": 12,
-  "evitabili": 22,
-  "tolte": 14,
-  "tolte_evitabili": 14,
+  "richieste_dopo": 29,
+  "giuste": 13,
+  "evitabili": 20,
+  "tolte": 11,
+  "tolte_evitabili": 11,
   "sg": [
    12,
    0

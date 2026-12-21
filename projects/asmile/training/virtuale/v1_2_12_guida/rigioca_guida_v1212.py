@@ -157,8 +157,8 @@ def rigioca(G_, semichiuso=False):
 # ------------------------------------------------------------------------------------------------ misure
 # ------------------------------------------------------------------------------------------------ D065: verita' del maestro
 DECISIONI = os.path.join(TV, "..", "perception_pipeline", "casi_dubbi", "decisioni_maestro.jsonl")
-NEGATIVI = ("non_frenare", "rallentare_non_emergenza")
-POSITIVI = ("frenare",)        # "frenare_ok" = la frenata di Asmile era accettabile: non obbligatoria
+NEGATIVI = ("non_frenare", "rallentare_non_emergenza", "togliere_giusto")
+POSITIVI = ("frenare", "frenata_giusta_persa")        # "frenare_ok" = la frenata di Asmile era accettabile: non obbligatoria
 FIDUCIA_ERRORE = 0.65          # sotto: il caso conta come AVVISO, non come errore (coordinatore 21/12 sera)
 
 
