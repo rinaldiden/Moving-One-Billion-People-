@@ -15,7 +15,9 @@ while true; do
   echo "$(date '+%T') catena aspetta:$occ"; sleep 600
 done
 echo "catena: video stop del logger02 finiti $(date '+%T'): parte la rete"
-zsh $QUI/notte.sh
+# 21/12 23:20 (asmile-bordo-snello): notte.sh SENZA variabili rifaceva il 1o tentativo (ri21, quota 0,35, studente_morbido) e ne
+# sovrascriveva i risultati; il 2o tentativo deciso e' ri21b: studente_ri.py, quota 0,65, KD dalla rete in uso, M3 spento su 45,46.
+TAG=ri21b STUDENTE=$QUI/studente_ri.py QUOTA=0.65 EXTRA_ARGS="--kd-uso 1 --kd-maestro-via 45,46" SALTA_SET=1 zsh $QUI/notte.sh
 echo "catena: notte.sh uscita $? $(date '+%T')"
 zsh $QUI/coda_p2.sh notte.sh 0
 echo "catena: FINITA $(date '+%F %T')"
