@@ -73,7 +73,11 @@ G = dict(
     SEMAFORO_COMANDA=False,   # D063: la regola del semaforo resta in OMBRA finche' la testa del maestro (stato della lampada) non e' firmata
     SEMAFORO_CONFERME=2,      # D063: stato della lampada uguale in 2 fotogrammi
     SEM_D_MAX=25.0, SEM_RICORDA_S=12.0,   # D069: semaforo presente = visto negli ultimi 12 s entro 25 m
-    SEM_DOPO_VERDE_S=10.0,    # D069: "dopo il verde" = entro 10 s da quando la bici era quasi ferma col semaforo presente
+    SEM_DOPO_VERDE_S=10.0,
+    INC_SEM_D=8.0, INC_SEM_S=20.0,        # D069: ripartiti col verde dopo l'attesa al semaforo: una "linea" entro 8 m vista nei primi 4 m e'
+                              #   la stessa intersezione (10:03 829,7 s: le strisce a 3,8 m); lo STOP vero a 11,5 m (751 s) resta
+    INC_LINEA_RAGGIUNTA_M=1.0,            # fermi ALLA linea = l'ultima L1 diceva <= 1 m
+    INC_STRISCE_M=4.0, INC_STRISCE_D=6.0, # D069: ripartiti da una linea: nei primi 4 m una "linea" entro 6 m sono le strisce dopo la linea    # D069: "dopo il verde" = entro 10 s da quando la bici era quasi ferma col semaforo presente
     SEM_VA_VIA_FRAZ=0.0,      # il veicolo davanti "va via" solo se la sua distanza NON cala mentre noi avanziamo (piu' veloce di noi): mai per uno che si avvicina
     X1_GAP=0.30,              # 5(d): persona fuori dal corridoio di almeno 0,30 m (P5_GAP di regole_asmile) ...
     X1_D_MIN=2.5,             #   ... e oltre 2,5 m ...
@@ -865,6 +869,7 @@ def semaforo_d069(dec, st, mem, t, v):
       - stato NON noto (o testa in ombra) con semaforo presente: la linea NON fa frenare forte, al massimo rallenta (anche senza testa);
       - DOPO IL VERDE (semaforo presente, la bici era quasi ferma e riparte): un veicolo davanti che va via con noi (la sua distanza non cala)
         non e' un ostacolo: niente frenata (rischio tamponamento), al massimo rallenta. Un veicolo fermo o che si avvicina frena come sempre."""
+    _incrocio(dec, st, mem, t, v)
     sem = [b for b in (st.get("oggetti_tutti") or (st.get("tenuti") or []) + (st.get("f10") or [])) if "semafor" in (b.get("classe") or "")
            and (b.get("d") or 99) <= G["SEM_D_MAX"]]
     sm = mem.setdefault("sem", dict(t=-99.0, piano_t=-99.0))
@@ -873,10 +878,16 @@ def semaforo_d069(dec, st, mem, t, v):
     presente = t - sm["t"] <= G["SEM_RICORDA_S"]
     if presente and v < 0.5:
         sm["piano_t"] = t                                         # fermi/quasi fermi al semaforo
+    r, az = dec.get("regola"), dec.get("azione")
+    inc = mem.get("incrocio") or {}
+    if inc.get("dopo") and r == "L1" and az in FRENI_E_RALL:
+        dec = dict(dec)
+        dec.update(azione="allerta", decel=0.0, precarica=False, d069=True,
+                   motivo=f"{inc['dopo']}: nessuno stop sulla stessa intersezione (D069) | prima: {(dec.get('motivo') or '')[:70]}")
+        return dec
     if not presente:
         return dec
     stato = (st.get("semaforo") or {}).get("stato") if G["SEMAFORO_COMANDA"] else None
-    r, az = dec.get("regola"), dec.get("azione")
     if r == "L1" and az in FRENI_E_RALL:
         dec = dict(dec)
         if stato == "verde":
@@ -899,6 +910,56 @@ def semaforo_d069(dec, st, mem, t, v):
             dec.update(azione="rallenta", decel=RA.P["A_RALLENTA"], v_obiettivo_min=max(v - 0.5, G["V_STOP_MIN"]), d069=True,
                        motivo=f"dopo il verde: il veicolo davanti va via con noi, niente frenata (D069) | prima: {(dec.get('motivo') or '')[:70]}")
     return dec
+
+
+def _incrocio(dec, st, mem, t, v):
+    """D069 (evento 10:03 829,7-832 s: dopo 73 s fermi al rosso si riparte col verde e la L1 frena a 49 gradi per "STOP a 3,8 m" che erano
+    le STRISCE subito dopo la linea, quasi tamponati). Memoria dell'intersezione:
+      (1) attesa al SEMAFORO: stato della lampada confermato (rosso/giallo, >= 2 conferme, da semaforo_maestro.StatoPerGuida, ricordato
+          12 s) e la bici si ferma: finche' resta ferma l'attesa vale; alla ripartenza (= verde) nessuno stop sulla stessa intersezione per
+          la prima "linea" entro INC_SEM_D m vista nei primi INC_STRISCE_M metri (fino a quando e' passata);
+      (2) fermi a una LINEA (L1 negli ultimi 3 s prima di fermarsi): alla ripartenza, nei primi INC_STRISCE_M metri, una "linea" a
+          <= INC_STRISCE_D m sono le strisce dopo la linea (D061/D064/D067), non uno stop. Uno stop vero piu' avanti (10:03 751 s,
+          11,5 m dopo la freccia) resta."""
+    inc = mem.setdefault("incrocio", dict(t_sem=-99.0, t_l1=-99.0, fermo_t=None, attesa=False, linea=False, fatti=0.0, t_rip=None, dopo=None, t_prec=t))
+    dt = max(0.0, min(t - inc["t_prec"], 0.5)); inc["t_prec"] = t
+    sm = st.get("semaforo") or {}
+    if sm.get("stato") in ("rosso", "giallo") and (sm.get("conferme") or 0) >= G["SEMAFORO_CONFERME"]:
+        inc["t_sem"] = t
+    if dec.get("regola") == "L1":
+        inc["t_l1"] = t
+        inc["d_l1"] = _d_causa(dec.get("motivo"))                 # distanza della linea all'ultima L1 (raggiunta = <= 1 m)
+    if v < 0.1:
+        if inc["fermo_t"] is None:
+            inc["fermo_t"] = t
+            inc["attesa"] = inc["attesa"] or t - inc["t_sem"] <= G["SEM_RICORDA_S"]
+            inc["linea"] = t - inc["t_l1"] <= 3.0 and (inc.get("d_l1") or 99.0) <= G["INC_LINEA_RAGGIUNTA_M"]
+            # (fermi PRIMA della linea, 10:20:12 a 4,7 m: alla ripartenza quella linea e' ancora lo stop da rispettare, 3000015)
+        elif t - inc["t_sem"] <= G["SEM_RICORDA_S"]:
+            inc["attesa"] = True
+        return
+    if inc["fermo_t"] is not None and v >= 0.3:                   # ripartenza
+        if t - inc["fermo_t"] >= 0.5 and (inc["attesa"] or inc["linea"]):
+            inc.update(t_rip=t, fatti=0.0, sem=inc["attesa"], lin=inc["linea"], fino=None)
+        inc.update(fermo_t=None, attesa=False, linea=False)
+    if inc.get("t_rip") is not None:
+        inc["fatti"] += v * dt
+        d = _d_causa(dec.get("motivo")) if dec.get("regola") == "L1" else None
+        if inc.get("fino") is not None:                           # la "linea" subito dopo la ripartenza si ignora finche' non e' passata
+            inc["dopo"] = inc["perche"] if inc["fatti"] <= inc["fino"] else None
+            if inc["dopo"] is None:
+                inc.update(t_rip=None, fino=None)
+        elif d is not None and inc["fatti"] <= G["INC_STRISCE_M"] and d <= (G["INC_SEM_D"] if inc.get("sem") else G["INC_STRISCE_D"]):
+            inc["fino"] = inc["fatti"] + d + 3.0
+            inc["perche"] = ("ripartiti col verde dopo l'attesa al semaforo" if inc.get("sem")
+                             else "strisce subito dopo la linea dello stop")
+            inc["dopo"] = inc["perche"]
+        else:
+            inc["dopo"] = None
+            if inc["fatti"] > G["INC_STRISCE_M"] or t - inc["t_rip"] > G["INC_SEM_S"]:
+                inc["t_rip"] = None                               # una linea piu' avanti e' un'altra intersezione: lo stop vale
+    else:
+        inc["dopo"] = None
 
 
 def veicolo_va_via(mem, d, v):

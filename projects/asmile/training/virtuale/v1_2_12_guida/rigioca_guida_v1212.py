@@ -131,6 +131,18 @@ def _spost(dec):
     return 0.0 if l is None else (1.0 if l == "dx" else -1.0) * float(dec.get("sterzo_m") or 0.0)
 
 
+SEM_MAESTRO = os.path.expanduser("~/.asmile_seg_models/pi/bordo_snello/semaforo")
+
+
+def semaforo_maestro(G_):
+    """D069: stato della lampada confermato dal maestro del semaforo (semaforo_maestro.per_guida -> <sess>_guida.jsonl), per t_ms."""
+    sess = GIRI.get(G_["nome"], {}).get("sess")
+    f = os.path.join(SEM_MAESTRO, f"{sess}_guida.jsonl") if sess else None
+    if not f or not os.path.exists(f):
+        return []
+    return sorted(((d["t_ms"], d["semaforo"]) for d in jl(f)), key=lambda x: x[0])
+
+
 def rigioca(G_, semichiuso=False):
     """-> lista di fotogrammi: dict(t, ora, v, prima, dopo). semichiuso=True: anello chiuso LEGGERO per lo sterzo: la differenza fra lo
     spostamento chiesto dalla v1.2.12 e quello chiesto dalla v1.2.11 sposta la bici di lato (primo ordine, TAU_S) rispetto alla strada
@@ -138,6 +150,7 @@ def rigioca(G_, semichiuso=False):
     mem = G.memoria_nuova()
     out, ks = [], []
     dy, t_prec = 0.0, None
+    sems = semaforo_maestro(G_); tsem = [x[0] for x in sems]
     for d in G_["v1"]:
         t = d["t_ms"] / 1000.0
         r = riga_sens(G_, d["t_ms"])
@@ -154,7 +167,9 @@ def rigioca(G_, semichiuso=False):
         if semichiuso and dy:
             f10 = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in f10]
             f5 = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in f5]
-        st = dict(t=t, v=v, k=k, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, f5=f5, oggetti_tutti=d.get("oggetti") or [], ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
+        js = bisect.bisect_right(tsem, d["t_ms"]) - 1
+        sem_st = dict(sems[js][1], conferme=2) if (js >= 0 and d["t_ms"] - tsem[js] <= 1000) else None   # il maestro: 1 riga/s confermata
+        st = dict(t=t, v=v, k=k, semaforo=sem_st, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, f5=f5, oggetti_tutti=d.get("oggetti") or [], ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
                   sterzo_ok=True)
         dopo = G.correggi(dict(dec), st, mem, dict(raw))
         if semichiuso:
@@ -230,6 +245,8 @@ D067_CASI = [
     ("170120", 49.5, 52.5, "frenare", "d067_3000020_muri_50"),
     # maestro 21/12 sera (percorso vero dopo le fermate): 11:34 a 596 s era da FRENARE (prova Daniele); oggi frena gia' con E1 da 595,9 s
     ("113424", 595.6, 597.0, "frenare", "maestro_596_frenare"),
+    # D069: ripartiti col verde, la L1 frena per le strisce subito dopo la linea (quasi tamponati): NON frenare
+    ("100308", 829.5, 832.5, "non_frenare", "d069_evento_verde_strisce"),
 ]
 
 

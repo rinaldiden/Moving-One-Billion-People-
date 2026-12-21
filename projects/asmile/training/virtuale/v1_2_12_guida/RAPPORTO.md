@@ -1,5 +1,19 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento D069 bis: l'evento di oggi (10:03, 829,5-832,5 s) non frena piu'
+Evento (agente della vista, `training/segmentation/stop_semaforo_20261221/RAPPORTO.md`): rosso a 738-756 s, fermi alla linea fino a 829 s,
+ripartenza col verde, poi la L1 vede "STOP a 3,8 m" che sono le STRISCE subito dopo la linea: freno a 49 gradi, da 7,3 a 1,5 km/h.
+Correzione (`_incrocio`, memoria dell'intersezione):
+- **attesa al semaforo**: stato della lampada confermato (rosso/arancione, >= 2 conferme, dall'uscita del maestro `StatoPerGuida`, ricordato
+  12 s) e la bici si ferma: finche' resta ferma l'attesa vale; alla ripartenza (= verde, la lampada vicina non si vede da fermi) la prima
+  "linea" entro 8 m vista nei primi 4 m e' la stessa intersezione: nessuno stop finche' non e' passata;
+- **strisce dopo la linea**: fermi ALLA linea (ultima L1 <= 1 m), alla ripartenza una "linea" entro 6 m nei primi 4 m sono le strisce
+  (D061/D064/D067). Fermi PRIMA della linea (10:20:12 a 4,7 m) la linea resta lo stop da rispettare (3000015); lo STOP vero a 11,5 m
+  dopo la freccia (751 s, D064.5) resta.
+Rigioco: 829,8-831,9 s nessuna frenata (prima stop_linea fino a 0,1 m); cambia anche 581,9 s (L1 a 0,3 m mentre la bici avanza piano dopo
+essersi fermata alla linea). 0 frenate giuste perse; test dell'evento (`evento_verde_d069.json`) che passa. Test: 44.
+Nel rigioco lo stato della lampada viene dal maestro del semaforo (`~/.asmile_seg_models/pi/bordo_snello/semaforo/<sess>_guida.jsonl`).
+
 ## Aggiornamento D069 (il semaforo comanda lo stop: verde = NON fermarsi)
 Regola `semaforo_d069` (prima della vecchia `semaforo` in ombra):
 - **semaforo presente** = un oggetto "semaforo" (anche un pezzo scartato dai filtri) visto negli ultimi 12 s entro 25 m;
@@ -15,9 +29,7 @@ Rigioco: nei 4 giri la linea L1 col semaforo presente non c'e' (gli stop di oggi
 cambia 12 fotogrammi al 10:03: 307,7-309,2 s (coda dietro un'auto che riparte dopo il semaforo, 2 km/h, frena_dolce -> rallenta) e 990,1-990,6 /
 998,5-998,7 s (stessa cosa). **Attenzione**: 984-995 s e' il dubbio aperto per Daniele (auto in retromarcia verso la bici): li' la
 distanza misurata NON cala (l'auto va via), percio' la regola rallenta invece di frenare: da guardare con lui. 0 frenate giuste perse.
-**L'evento di oggi** (frenata pochi secondi dopo il verde) lo indica l'agente della vista: il test `test_d069_evento_frenata_dopo_il_verde`
-legge `evento_verde_d069.json` e oggi si SALTA perche' il file non c'e' ancora (candidato visto da me, non confermato: 10:03 315,2-316,2 s,
-O1 "veicolo 9,4 m al centro" e E4P a 9-10 km/h dopo la coda al semaforo di 306-310 s: la v1.2.12 li' frena ancora).
+**L'evento di oggi**: vedi "D069 bis" (829,5-832,5 s; il mio candidato 315 s non era l'evento).
 Test: 44 (1 saltato).
 
 ## Aggiornamento curve (maestro: il "percorso vero" continuava dopo le fermate) — D068 NON implementata
