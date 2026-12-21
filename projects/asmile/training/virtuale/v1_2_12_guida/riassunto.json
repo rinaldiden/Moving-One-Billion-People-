@@ -295,21 +295,21 @@
  "1134": {
   "d065": {
    "confermati": [
-    46,
-    21,
+    50,
+    22,
     12
    ],
    "probabili": [
-    24,
-    10,
+    19,
+    8,
     6
    ],
-   "negativi": 70,
-   "frenati_prima": 31,
+   "negativi": 69,
+   "frenati_prima": 30,
    "frenati_dopo": 18,
    "errori": 12,
    "avvisi": 6,
-   "positivi": 8,
+   "positivi": 10,
    "positivi_persi": 0,
    "positivi_mancati": [
     [
@@ -319,8 +319,8 @@
    ],
    "per_motivo": {
     "curva_ostacolo_esce_dal_corridoio_vero": [
-     44,
-     23,
+     43,
+     22,
      15
     ],
     "ostacolo_vero_fuori_traiettoria_vera": [
@@ -359,11 +359,11 @@
   "servo_frenate_vere": 44,
   "servo_tenute_45": 15,
   "richieste_prima": 69,
-  "richieste_dopo": 50,
+  "richieste_dopo": 51,
   "giuste": 30,
   "evitabili": 29,
-  "tolte": 19,
-  "tolte_evitabili": 17,
+  "tolte": 18,
+  "tolte_evitabili": 16,
   "sg": [
    11,
    1
@@ -479,20 +479,20 @@
  "1655": {
   "d065": {
    "confermati": [
-    21,
-    3,
-    3
+    20,
+    2,
+    2
    ],
    "probabili": [
-    14,
-    6,
-    5
+    15,
+    7,
+    6
    ],
    "negativi": 35,
    "frenati_prima": 9,
    "frenati_dopo": 8,
-   "errori": 3,
-   "avvisi": 5,
+   "errori": 2,
+   "avvisi": 6,
    "positivi": 11,
    "positivi_persi": 0,
    "positivi_mancati": [
@@ -673,7 +673,7 @@
   "servo_frenate_vere": 9,
   "servo_tenute_45": 2,
   "richieste_prima": 14,
-  "richieste_dopo": 16,
+  "richieste_dopo": 15,
   "giuste": 12,
   "evitabili": 0,
   "tolte": 0,

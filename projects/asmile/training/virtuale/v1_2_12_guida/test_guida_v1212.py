@@ -290,6 +290,22 @@ class Freni(unittest.TestCase):
                 self.assertLessEqual(d["sterzo_m"], 0.5 * (mdx - msx) + 1e-6, (msx, mdx, d))
                 self.assertLessEqual(d["sterzo_m"], RA.obiettivo_margine(RA.margine_min(3.0)) - msx + 1e-6)
 
+    def test_curva_vera_prima_dell_ostacolo(self):
+        """maestro 21/12 sera (percorso vero dopo le fermate): "in curva il muro esce" vale solo se la bici gira DAVVERO, in moto (>= 1 m/s,
+        curvatura misurata in piu' fotogrammi) e non subito dopo una fermata. Gira davvero a 7 km/h: rallenta; appena ripartita da ferma
+        con la stessa curvatura (manubrio girato, bici che non gira ancora): la frenata resta."""
+        fr = lambda d: dict(azione="frena_dolce", regola="B3", decel=1.6, motivo=f"muri {d} m RESTA nel corridoio curvo e si avvicina (k -0.25)")
+        m = G.memoria_nuova(); r = None
+        for i, d in enumerate((3.6, 3.4, 3.2, 3.0)):
+            r = G.correggi(fr(d), st(10.0 + 0.2 * i, v=1.9, k=-0.25), m)
+        self.assertEqual(r["azione"], "rallenta", r["motivo"])
+        m = G.memoria_nuova()
+        for i in range(4):                                            # ferma
+            G.correggi(niente(), st(10.0 + 0.2 * i, v=0.0, k=-0.25), m)
+        for i, d in enumerate((3.6, 3.4, 3.2)):                       # riparte: entro 2 s la curvatura non conta
+            r = G.correggi(fr(d), st(11.0 + 0.2 * i, v=1.9, k=-0.25), m)
+        self.assertEqual(r["azione"], "frena_dolce", r["motivo"])
+
     def test_d063_semaforo_in_ombra(self):
         for stato, att in (("rosso", "stop_linea"), ("giallo", "stop_linea"), ("verde", "allerta")):
             d = G.correggi(niente(), st(10.0, v=2.0, semaforo=dict(stato=stato, d_linea=3.0, conferme=2)), G.memoria_nuova())
@@ -412,6 +428,11 @@ class GiriVeri(unittest.TestCase):
             g0 = max([f["prima"].get("sterzo_gradi") or 0 for f in w if f["prima"].get("sterzo_lato") == via] or [0])
             g1 = max([f["dopo"].get("sterzo_gradi") or 0 for f in w if f["dopo"].get("sterzo_lato") == via] or [0])
             self.assertTrue(g1 >= g0 - 0.5 or any(f["dopo"]["azione"] in G.FRENI for f in w), (g, s_, g0, g1))
+
+    def test_1134_596_frena(self):
+        """maestro (prova Daniele): 11:34 a 596 s era da FRENARE; la v1.2.12 frena (E1 da 595,9 s)."""
+        G_, fot = self.giri["1134"]
+        self.assertTrue(any(f["dopo"]["azione"] in G.FRENI for f in fot if 595.6 <= f["tv"] <= 597.0))
 
     def test_mai_oltre_20_gradi_sopra_8_kmh(self):
         for g, (G_, fot) in self.giri.items():

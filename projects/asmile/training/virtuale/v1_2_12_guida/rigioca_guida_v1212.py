@@ -58,16 +58,26 @@ def ora(tw):
     return datetime.datetime.fromtimestamp(tw).strftime("%H:%M:%S")
 
 
-def carica(nome):
+def carica(nome, bordo_file=None, sensori=None):
+    """un giro: i 4 del 21/12 per nome, o un altro giro col file del registro di bordo e i file dei sensori (fermate_a_zero.json)."""
+    if bordo_file is not None:
+        GIRI.setdefault(nome, dict(b=None, s=sensori[0], sens_tutti=sensori, sess=None, tv0=None))
     g = GIRI[nome]
-    bordo = jl(os.path.join(LOG, "_asmile_bordo", f"asmile_20261221_{g['b']}.jsonl"))
-    sterzo = jl(os.path.join(LOG, "_asmile_bordo", f"sterzo_20261221_{g['b']}.jsonl"))
-    T0 = next(d["t_ms_reg"] for d in bordo if d.get("cosa") == "sessione")
+    bordo = jl(os.path.join(LOG, "_asmile_bordo", bordo_file or f"asmile_20261221_{g['b']}.jsonl"))
+    sp = os.path.join(LOG, "_asmile_bordo", (bordo_file or "").replace("asmile_", "sterzo_")) if bordo_file else \
+        os.path.join(LOG, "_asmile_bordo", f"sterzo_20261221_{g['b']}.jsonl")
+    sterzo = jl(sp) if os.path.exists(sp) else []
+    T0 = next((d["t_ms_reg"] for d in bordo if d.get("cosa") == "sessione"), None)
+    if T0 is None:
+        T0 = min(d.get("t_ms") or d.get("t_ms_reg") or 10 ** 12 for d in bordo)
+    if g.get("tv0") is None:
+        g["tv0"] = T0
     T1 = max(d.get("t_ms", 0) for d in bordo)
     v1 = sorted([d for d in bordo if d.get("cosa") == "asmile_v1"], key=lambda d: d["t_ms"])
     ev = [d for d in bordo if d.get("cosa") in ("stretto", "emergenza", "frenata", "pronto", "campione")]
     sens = []
-    for x in csv.DictReader(open(os.path.join(LOG, "_sensors", "sensors", g["s"]), errors="replace")):
+    righe = (x for f in g.get("sens_tutti", [g["s"]]) for x in csv.DictReader(open(os.path.join(LOG, "_sensors", "sensors", f), errors="replace")))
+    for x in righe:
         try:
             t = int(float(x["t_ms"]))
         except (TypeError, ValueError):
@@ -84,6 +94,7 @@ def carica(nome):
     vv = velocita_ruota([r["t"] for r in sens], [r["cum"] for r in sens])
     for r, v in zip(sens, vv):
         r["v"] = v
+    sens.sort(key=lambda r: r["t"])
     return dict(nome=nome, T0=T0, TV0=g["tv0"], T1=T1, v1=v1, ev=ev, sterzo=sterzo, sens=sens, ts=[r["t"] for r in sens])
 
 
@@ -217,6 +228,8 @@ D067_CASI = [
     ("113424", 203.5, 206.5, "frenare", "d067_3000018_muretto_206"),
     ("165542", 189.5, 192.0, "frenare", "d067_3000019_muro_letto_persona_191"),
     ("170120", 49.5, 52.5, "frenare", "d067_3000020_muri_50"),
+    # maestro 21/12 sera (percorso vero dopo le fermate): 11:34 a 596 s era da FRENARE (prova Daniele); oggi frena gia' con E1 da 595,9 s
+    ("113424", 595.6, 597.0, "frenare", "maestro_596_frenare"),
 ]
 
 

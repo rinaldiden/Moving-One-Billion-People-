@@ -1,5 +1,20 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento curve (maestro: il "percorso vero" continuava dopo le fermate) — D068 NON implementata
+- La curvatura conta (regole "in curva il muro esce dal corridoio vero") solo se la bici gira DAVVERO prima dell'ostacolo: curvatura
+  misurata (giroscopio/ruota) con la bici in moto (>= 1 m/s), in piu' fotogrammi dello stesso verso, mai entro 2 s da una ripartenza;
+  la curvatura scritta dalla regola (manubrio) non basta. In curva lenta col muro che resta davanti e la bici che non gira: si frena.
+- 11:34 a 596 s: caso da FRENARE (prova Daniele): frena (E1 da 595,9 s), test.
+- D068 (rilascio dopo la fermata, "stesso ostacolo alla ripartenza"): **non implementata** (Daniele: «non scegli niente ora», decide classe
+  per classe dopo i video). Tolta dalla guida, dal rigioco e dalla copia privata del limiter.
+
+| | 10:03 | 11:34 | 16:55 | 17:01 | totale |
+|---|---|---|---|---|---|
+| negativi confermati frenati, v1.2.11 -> v1.2.12 | 9 -> 2 (su 12) | 22 -> 12 (su 50) | 2 -> 2 (su 20) | 0 | **33 -> 16 su 82 (20 %)** |
+| negativi probabili frenati (avvisi) | 13 -> 1 (su 19) | 8 -> 6 (su 19) | 7 -> 6 (su 15) | 4 -> 4 (su 6) | **32 -> 17 su 59** |
+| casi "frenare" persi / frenate giuste perse | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | **0 / 0** |
+Test: 41.
+
 ## Aggiornamento P5 (giudizio del maestro sulle 13 frenate nuove per Persone: 1 giusta, 12 inutili)
 P5 frena SOLO se la Persona ENTRA davvero nel percorso: il suo bordo verso di noi va verso il centro a >= 0,5 m/s, visto in due intervalli di
 fila (niente salti di traccia), ed e' gia' dentro la sagoma della bici. Ferma o di lato fuori dalla sagoma e non entra: niente (allerta).

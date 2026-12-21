@@ -58,6 +58,7 @@ G = dict(
     P5_ENTRA_MS=0.5,          # P5 frena solo se la Persona entra verso il centro a >= 0,5 m/s (10:03 1071,3 s: 1,2 m/s; le 12 inutili: < 0,4)
     D065_CONTATTO_M=1.0, D065_CONTATTO_S=1.0,   # D065: entro 1 m o 0,8 s dall'ostacolo la frenata resta sempre
     D065_LATERALE_M=0.8,      # D065 passaggi stretti (V1, O2 su muro sul bordo): la frenata resta solo entro 0,8 m
+    CURVA_V_MIN=1.0, CURVA_DOPO_FERMO_S=2.0,   # la curvatura conta solo con la bici in moto (>= 1 m/s) e non entro 2 s da una ripartenza
     D065_K_CRESCE=0.03,       # D065: "entra nella curva" = |k| cresce di >= 0,03 1/m in 0,6 s
     D065_V_MANOVRA=5.0 / 3.6, # D065: sotto 5 km/h = manovra
     D065_V_PASSO=0.8,         # D065: "rallenta" porta al massimo a passo d'uomo (2,9 km/h), mai a fermi
@@ -708,6 +709,19 @@ def _persone_che_entrano(dec, st, mem, t, v):
     return dec
 
 
+def storia_curvatura(st, mem, t, v):
+    """curvatura misurata (giroscopio/ruota) degli ultimi 0,6 s, SOLO con la bici in moto (>= 1 m/s) e non entro 2 s da una ripartenza
+    (maestro 21/12: il "percorso vero" continuava dopo le fermate). A ogni fotogramma, prima delle regole che la usano."""
+    mo = mem.setdefault("moto", dict(t_fermo=None, t_riparte=-99.0))
+    if v < 0.1:
+        mo["t_fermo"] = mo["t_fermo"] if mo["t_fermo"] is not None else t
+    elif v >= 0.15 and mo["t_fermo"] is not None:
+        mo["t_fermo"], mo["t_riparte"] = None, t                  # ripartito dopo una fermata
+    in_moto = v >= G["CURVA_V_MIN"] and mo["t_fermo"] is None and t - mo["t_riparte"] > G["CURVA_DOPO_FERMO_S"]
+    hk = [q for q in mem.get("k_storia", []) if t - q[0] <= 0.6]
+    mem["k_storia"] = hk + [(t, st.get("k") or 0.0)] if in_moto else []
+
+
 def _d065(dec, st, mem, t, v):
     """D065 (maestro, 21/12 sera: 121 casi "Asmile frena, Daniele no" dei giri 11:34, 16:55, 17:01, «se non ho frenato c'era un motivo»).
     Solo frenate per cause FISSE (muri, edifici, griglie, varchi fra muri, sfondo, paletti lontani, veicoli FERMI in manovra); persone,
@@ -745,12 +759,11 @@ def _d065(dec, st, mem, t, v):
     elif d is not None and (d <= G["D065_CONTATTO_M"] or d / max(v, 0.3) <= G["D065_CONTATTO_S"]):
         return dec                                                # contatto imminente: resta
     # storia della curvatura (sta girando o raddrizzando?)
-    hk = [q for q in mem.get("k_storia", []) if t - q[0] <= 0.6] + [(t, st.get("k") or 0.0)]
-    mem["k_storia"] = hk
-    k = st.get("k") or 0.0
-    km = re.search(r"k ([+-][\d.]+)\)", mot)
-    if km and abs(float(km.group(1))) > abs(k):
-        k = float(km.group(1))                                    # la curvatura della regola (dallo sterzo) se dice di piu'
+    # la bici sta DAVVERO girando PRIMA dell'ostacolo (maestro 21/12: il "percorso vero" continuava dopo le fermate, 20 "curva" sbagliate):
+    # curvatura misurata (giroscopio/ruota) con la bici IN MOTO (>= 1 m/s), mai dopo una fermata recente; la curvatura scritta dalla
+    # regola (sterzo) non basta: a bici quasi ferma il manubrio gira senza che la bici giri
+    hk = mem.get("k_storia", [])                                  # aggiornata a OGNI fotogramma da storia_curvatura()
+    k = hk[-1][1] if (hk and hk[-1][0] == t) else 0.0
     # entra nella curva: gira (|k| >= 0,05) e la curvatura CRESCE nello stesso verso (maestro D065 n. 2). A curvatura costante resta la
     # D020 di Daniele (muro che RESTA nel corridoio curvo e si avvicina = frena, 9503)
     gira = (abs(k) >= RA.P["K_GIRA"] and len(hk) >= 2 and hk[0][1] * k >= 0
@@ -774,7 +787,8 @@ def _d065(dec, st, mem, t, v):
             perche, nuovo = "varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi)", "rallenta"
     elif gira and not paletto and v >= G["D065_V_MANOVRA"]:           # (sotto 5 km/h si frena: D067)
         perche, nuovo = f"in curva (k {k:+.2f}): il muro esce dal corridoio vero (D020)", "rallenta"
-    elif abs(k) >= RA.P["K_CURVA"] and not paletto and not any(w in c for w in MOBILI) and v >= G["D065_V_MANOVRA"]:
+    elif abs(k) >= RA.P["K_CURVA"] and len(hk) >= 2 and all(q[1] * k > 0 and abs(q[1]) >= RA.P["K_GIRA"] for q in hk) \
+            and not paletto and not any(w in c for w in MOBILI) and v >= G["D065_V_MANOVRA"]:
         # D067: Daniele conferma il gruppo 11:34 "in curva il muro esce dal corridoio vero" (anche a curvatura costante): in curva si
         # rallenta, si frena solo a contatto (<= 1 m o <= 1 s, sopra)
         perche, nuovo = f"in curva (k {k:+.2f}): il muro esce dal corridoio vero (D020, D067)", "rallenta"
@@ -862,6 +876,7 @@ def correggi(dec, st, mem, raw=None):
     out = _x1(out, st, mem, t, v)
     out = _davanti(out, st, mem, t, v)
     aggiorna_veicoli(st, mem, t, v)
+    storia_curvatura(st, mem, t, v)
     out = _persone_che_entrano(out, st, mem, t, v)
     out = _manovra_dolce(out, v)
     out = _d065(out, st, mem, t, v)
