@@ -95,9 +95,13 @@ def main():
                 X.append(x); Z.append(z)
         return np.array(Z), np.array(X)
     sess_dir = a.sessione
-    import csv
-    tms = [int(r["t_ms"]) for r in csv.DictReader(open(os.path.join(sess_dir, "frames_left.csv"), errors="ignore"))
-           if (r.get("t_ms") or "").strip().isdigit()]
+    if not os.path.isdir(sess_dir):   # 21/12: maestro_auto passa il NOME della sessione (fallito dal 19/12): cartella di #001
+        sess_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "asmile-loggers", "asmile-001",
+                                os.path.basename(a.sessione))
+    import sys as _s
+    _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "perception_pipeline"))
+    import tempi_video   # 21/12: tempi del fotogramma DECODIFICATO del video che si legge (right = camera di Asmile)
+    tms = tempi_video.tempi(os.path.join(sess_dir, "frames_right.csv"))
     cw, ch, y0 = CROP; x0 = (1280 - cw) // 2; sc = W_IN / cw
     vid = sess_dir + "_right.h264" if os.path.exists(sess_dir + "_right.h264") else os.path.join(sess_dir, "video_right.h264")
     p = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "quiet", "-f", "h264", "-i", vid, "-fps_mode", "passthrough",

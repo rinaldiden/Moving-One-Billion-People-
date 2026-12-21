@@ -80,6 +80,10 @@ class Unita:
         self.h0 = float(m.get("altezza_m", 0.828 if unita == "asmile-001" else 0.712)); self.pitch0 = math.radians(float(m.get("pitch_deg", 0.0)))
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import tempi_video  # noqa: E402
+
+
 def leggi_frames(p):
     out = []
     for r in csv.DictReader(open(p)):
@@ -107,7 +111,8 @@ def coppie_001(sd, pezzo="", hz=2.0, finestre=None, indici=None):
     pre = (pezzo + "_") if pezzo else ""
     vr = os.path.join(sd, f"{pre}right.h264") if pezzo else os.path.join(sd, "video_right.h264")
     vl = os.path.join(sd, f"{pre}left.h264") if pezzo else os.path.join(sd, "video_left.h264")
-    tR = leggi_frames(os.path.join(sd, f"{pre}frames_right.csv")); tL = leggi_frames(os.path.join(sd, f"{pre}frames_left.csv"))
+    # 21/12: t_ms del fotogramma DECODIFICATO (tempi_video: pts + scarto), non della riga del csv (la right ha perso 12 fotogrammi)
+    tR = tempi_video.tempi(os.path.join(sd, f"{pre}frames_right.csv")); tL = tempi_video.tempi(os.path.join(sd, f"{pre}frames_left.csv"))
     passo = 1000.0 / hz; voglio = {}; ult = -1e9
     for i, t in enumerate(tR):
         if finestre and not any(a * 1000 <= t <= b * 1000 for a, b in finestre):

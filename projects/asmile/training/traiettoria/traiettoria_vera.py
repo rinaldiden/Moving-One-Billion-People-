@@ -635,6 +635,8 @@ def cmd_verifica(a):
     starts = [j for j in sorted(segs) if j % 5 == 0 and odo.stato(tf[j])[0] > 1.5 and j + DT < len(tf)]
     print("partenze:", len(starts))
     need = set(); [need.update(range(j, j + DT + 1)) for j in starts]
+    if not need:   # 21/12: senza fotogrammi segmentati in SEG (formato f*.json) non c'e' niente da fare: dirlo, non crollare
+        print(f"niente fotogrammi segmentati in {SEG}: traiettoria saltata"); return
     vL, vR = video_paths(); act = {}; errs = []; tracce = []
     lag = a.lag
     for i, (Lr, Rr) in enumerate(CS.zip_coppie(vL, vR)):
@@ -701,6 +703,8 @@ def cmd_run(a):
     segs = [j for j in segs if j % 5 == 0]                     # griglia 3 Hz (i fotogrammi extra delle frenate fuori)
     ctrl = set(int(x) for x in a.controllo.split(",")) if a.controllo else set()
     need = set(segs) | {j + a.dopo for j in ctrl}
+    if not need:   # 21/12: senza fotogrammi segmentati in SEG (formato f*.json) non c'e' niente da fare: dirlo, non crollare
+        print(f"niente fotogrammi segmentati in {SEG}: traiettoria saltata"); return
     vL, vR = video_paths(); righe = []; js_prev = None; t_prev = None
     T0 = tf[0]; pend = {}; cams = {}
     os.makedirs(IMG_DIR, exist_ok=True)
