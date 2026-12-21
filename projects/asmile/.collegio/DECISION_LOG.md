@@ -879,3 +879,10 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - «lasciamo in sospeso la parte di tenuta del freno dopo che Asmile mi ha fermato. lasciamo com'è adesso senza intervenire e proseguiamo con il resto.»
 - Nella v1.2.12 il comportamento dopo una fermata resta quello della v1.2.11 (nessuna regola di rilascio o di tenuta nuova). L'elenco delle fermate (training/virtuale/v1_2_12_guida/fermate_a_zero.md) e la pagina per classe restano per quando si riprende.
 - Precisazione di Daniele: «il freno dopo avermi frenato torna come in tutte le v precedenti». Misurato su 158 fermate dal 14/12 (fermate_a_zero.md): il servo comincia a scendere ~0,4 s prima che la ruota si fermi e torna sotto 18 gradi in ~0,7 s (mediana). La v1.2.12 non lo cambia (regola di rilascio D068 tolta da guida, rigioco e limiter).
+
+## D070 — Ultime risposte di Daniele (pagina casi 8766, 21/12 22:53-23:01)
+- Auto che viene contro nel vicolo (11:34 ~544-548 s): «giusto freno. quando ci sarà anche motore di trazione sarebbe top levarsi dalla traiettoria che ci sta venendo contro» → frenare è giusto; IDEA FUTURA (con motore di trazione): manovra per togliersi dalla traiettoria del veicolo che arriva.
+- Persona che cammina VERSO la bici (16:55 287-290 s): sì, doveva frenare → risolve la contraddizione D064.4/D065: una Persona che si avvicina frontalmente nel percorso fa frenare.
+- Auto in retromarcia (10:03 984-995 s): sì, doveva frenare; «Asmile deve capire che questa macchina è ferma [o si muove verso di noi]: è un ostacolo dritto davanti al corridoio».
+- Casi "Daniele frena, Asmile no" (11:34): uno «ostacolo/Persona davanti: Asmile doveva vederlo»; uno «incrocio/precedenza/stop»; uno «ma dove lo vedi un veicolo? qui c'è un vicolo con muri: ho frenato perché stavo andando contro il muro e non mi ha sterzato» → classe sbagliata (muro letto veicolo) e sterzo che doveva correggere.
+- Stop 10:03 a 129 s (barra corta all'uscita del vicolo): SÌ, STOP.
