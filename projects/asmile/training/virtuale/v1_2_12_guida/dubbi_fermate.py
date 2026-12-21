@@ -6,7 +6,7 @@ macchine, semaforo, muro o altro»). Dati: fermate_a_zero.json (fermate_a_zero.p
 """
 import html, json, os, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dubbi_v1212 import OUT, clip, LOGS  # noqa: E402
+from dubbi_v1212 import OUT, clip, LOGS, GIRI_DAL  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 FISSI = {"alberi", "paletto", "ostacolo (non auto: forma)", "ostacolo", "edifici", "porta", "fioriera", "griglia", "cancello", "ringhiera"}
@@ -42,10 +42,14 @@ def main():
         rip = [f["aspetta_s"] for f in casi if f.get("ripartito") and f.get("aspetta_s") is not None and f["aspetta_s"] < 120]
         rif = sum(1 for f in casi if f.get("rifrena"))
         # due esempi con il video sul Mac: uno in cui Asmile rifrena alla ripartenza, uno in cui no (se ci sono)
-        con = [f for f in casi if ha_video(f["sess"])]
+        # solo giri della versione in prova (dubbi_v1212.GIRI_DAL): niente video vecchi (Daniele 21/12)
+        con = [f for f in casi if ha_video(f["sess"]) and f["sess"].split("_")[1] >= GIRI_DAL]
         es = ([x for x in con if x.get("rifrena")][:1] + [x for x in con if not x.get("rifrena")][:1]) or con[:2]
         if len(es) < 2:
             es = con[:2]
+        if not es:
+            sez.append(f'<section><h2>{html.escape(NOMI.get(k, k))}</h2><p class="a">{len(casi)} fermate dal 14/12, nessuna nei giri di oggi: niente video.</p></section>')
+            continue
         vid = ""
         for j, f in enumerate(es):
             s = f["s_video"]; da, a = max(0, int(s) - 6), int(s) + 9
@@ -63,7 +67,7 @@ def main():
                    f'<textarea placeholder="nota (si salva da sola)"></textarea><span class="s"></span></section>')
     base = open(os.path.join(OUT, "index.html")).read()
     pagina = (base.split("<h1>")[0].replace("<title>Dubbi guida v1.2.12</title>", "<title>Fermate per classe</title>")
-              + "<h1>Fermate a zero, per classe</h1><p>Tutte le volte che il freno di Asmile ti ha portato a fermo (dal 14/12). Due video per classe: "
+              + "<h1>Fermate a zero, per classe</h1><p>IN SOSPESO (D068 bis). Numeri: tutte le fermate dal 14/12; video: solo giri di oggi. Due video per classe: "
                 "da lì decidiamo come comportarsi dopo la fermata. Semafori: nessuna fermata (Asmile oggi non li riconosce). "
                 "Ogni risposta e ogni nota si salvano da sole.</p>" + "".join(sez) + base[base.index("<script>"):])
     open(os.path.join(OUT, "fermate.html"), "w").write(pagina)

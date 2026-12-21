@@ -64,8 +64,16 @@ DUBBI = [
 ]
 
 
-def clip(sess, da, a, nome):
+# 21/12 Daniele: «perché mi hai fatto rivedere video vecchi?» — le pagine di dubbi mostrano solo giri della versione in prova
+# (da GIRI_DAL in poi); un giro più vecchio solo se chiesto apposta (vecchi=True). Il controllo sta qui perché tutte le pagine passano da clip().
+GIRI_DAL = os.environ.get("ASMILE_DUBBI_GIRI_DAL", "20261221")
+
+
+def clip(sess, da, a, nome, vecchi=False):
     """ritaglio [da, a] s (secondi dal primo fotogramma) dal video della camera di Asmile (right), tempi veri dei fotogrammi."""
+    giorno = sess.split("_")[1] if sess.count("_") >= 2 else ""
+    if not vecchi and giorno < GIRI_DAL:
+        raise ValueError(f"{sess}: giro più vecchio di {GIRI_DAL} in una pagina di dubbi (Daniele 21/12: niente video vecchi se non chiesti)")
     t = tempi_video.tempi(os.path.join(LOGS, sess, "frames_right.csv"))
     k0 = next(i for i, x in enumerate(t) if (x - t[0]) / 1000.0 >= da)
     k1 = next((i for i, x in enumerate(t) if (x - t[0]) / 1000.0 > a), len(t) - 1)
