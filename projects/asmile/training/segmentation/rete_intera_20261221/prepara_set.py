@@ -56,7 +56,13 @@ def stop_confermati():
     return _stop
 
 
+sys.path.insert(0, os.path.join(ASM, "agents", "ricerche", "bordo_snello"))
+import fuga                                                                 # stesse regole di studente_morbido.py (split_round3 + rigioco)
+
+
 def gruppo(sess, t):
+    if fuga.vietata(sess):
+        return "vietata"                                                    # 21/12 notte: giri del rigioco / prova / val: mai in allenamento
     if sess == T.PARCO[0] and T.PARCO[1] - 20 <= t <= T.PARCO[2] + 20:
         return "esame_parco" if T.PARCO[1] <= t <= T.PARCO[2] else "stacco"
     if sess in ESAME:
@@ -144,6 +150,12 @@ def etichetta61(z, sess, lab_c):
     return lab
 
 
+def controlla(tr):
+    """PRIMA di allenare (bloccante): le stesse due prove di fuga di studente_morbido.py, per nome e per indice."""
+    fuga.controlla([r["sessione"] for r in tr], "rete intera"); fuga.controlla_file([r["file"] for r in tr], "rete intera")
+    print(f"fuga di dati: PULITO ({len(tr)} fotogrammi, {len({r['sessione'] for r in tr})} sessioni)", flush=True)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     righe = []; n = {}
@@ -153,7 +165,7 @@ def main():
             continue
         for p in sorted(glob.glob(sd + "/f*.npz")):
             z = dict(np.load(p)); z["_frame"] = int(os.path.basename(p)[1:7]); t = float(z["t_video"]); g = gruppo(sess, t)
-            if g == "stacco" or (z["m2f"] == 255).mean() > 0.95:
+            if g in ("stacco", "vietata") or (z["m2f"] == 255).mean() > 0.95:
                 continue                                                     # senza maestro: niente etichetta a 61 classi
             fr = os.path.basename(p)[:-4]
             lc = cv2.imread(f"{T.BASE}lab/{sess}/{fr}.png", 0)
@@ -171,13 +183,17 @@ def main():
     with open(OUT + "set.jsonl", "w") as f:
         for r in righe:
             f.write(json.dumps(r) + "\n")
+    tr = [r for r in righe if r["insieme"] == "allena"]
+    controlla(tr)
     with open(OUT + "allena.jsonl", "w") as f:
-        for r in righe:
-            if r["insieme"] == "allena":
-                f.write(json.dumps(r) + "\n")
+        for r in tr:
+            f.write(json.dumps(r) + "\n")
     print("set", n, "sessioni", len({r["sessione"] for r in righe}))
     json.dump(dict(gruppi=n, sessioni=sorted({r["sessione"] for r in righe})), open(OUT + "set_stato.json", "w"), indent=1)
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--controlla"]:                                     # solo il controllo, sull'allena.jsonl gia' scritto
+        controlla([json.loads(l) for l in open(OUT + "allena.jsonl")])
+    else:
+        main()

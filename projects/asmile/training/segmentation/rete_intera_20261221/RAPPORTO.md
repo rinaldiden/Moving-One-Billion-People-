@@ -4,9 +4,7 @@ Daniele 21/12 ~18:10: «fai partire il maestro con le nuove correzioni a segment
 la rete di Asmile completa con le nuove etichette. e DEVE uscire NETTAMENTE MIGLIORE di quella che ci gira ora.»
 Comparto 1 (segmentazione). Solo Mac: niente Pi, niente deploy.
 
-**STATO (21/12 18:45): set e comandi pronti, criterio scritto. L'allenamento parte da solo (`notte.sh`, in attesa) quando il
-maestro ha finito 113424, 165542 e 170120 e non gira nessun seg_teacher_student.py (controllo ogni 10 minuti). Risultati sotto
-quando escono.**
+**ESITO (21/12 22:03): NON candidata, nessuno dei due semi. Asmile in uso resta. Il cordolo nel parchetto sale appena (somiglianza al maestro 0,54 → 0,56, serviva 0,75) e gli ostacoli inventati davanti aumentano.**
 
 ## Perché la rete intera e non una testa
 Il secondo giro della testa cordoli (`../testa_cordoli/RAPPORTO.md`) ha misurato il TETTO di una testa sopra Asmile congelato:
@@ -68,8 +66,54 @@ Banco stop in uso: giro 11/12 2 stop presi su 10, zebratura no; banco fisso 3 fo
 ms Mac 1 thread: p50 23,1, p99 25,1.
 (Prova a vuoto della catena: in uso contro sé stesso → "NON candidata: C1, C2", come deve.)
 
-## DOPO
-(si riempie quando `notte.sh` ha finito: `~/.asmile_seg_models/pi/bordo_snello/rete_intera/ri21_s{0,1}/verdetto.json`)
+## DOPO (21/12 sera, due semi, stessa ricetta)
+Prima notte (20:49): studente_morbido.py si è rifiutato, giustamente, per FUGA DI DATI. Nel set c'erano 4 giri del rigioco
+(03/12 17:13, 17:34; 07/12 16:59, 17:14). La catena ha scritto FINITO lo stesso. Corretto così:
+- tolte le sessioni vietate da `fuga.vietata` (877 fotogrammi), allenamento con 4 204 fotogrammi nuovi;
+- `prepara_set.py --controlla` blocca prima di allenare se c'è una fuga;
+- `notte.sh` esce con ERRORE (mai FINITO) se manca il modello o l'export, e aspetta anche gli altri allenamenti.
+
+| | parchetto | 16/12 17:00 | 19/12 notte |
+|---|---|---|---|
+| mIoU macro: in uso / seme 0 / seme 1 | 0,332 / 0,342 / 0,346 | 0,206 / 0,208 / 0,205 | 0,307 / 0,307 / 0,309 |
+| differenza (IC 95%) seme 0 | +0,002…+0,024 | −0,002…+0,008 | −0,005…+0,008 |
+| ostacoli inventati: in uso / s0 / s1 | 35 / 57 / 52 | 67 / 80 / 76 | 82 / 88 / 87 |
+| cordolo IoU maestro: in uso / s0 / s1 | 0,54 / 0,56 / 0,56 | 0,15 / 0,14 / 0,14 | 0,13 / 0,14 / 0,14 |
+| cordolo pezzi: in uso / s0 / s1 | 0,50 / 0,49 / 0,50 | 0,28 / 0,26 / 0,27 | 0,33 / 0,32 / 0,34 |
+| cordoli inventati: in uso / s0 / s1 | 15 / 20 / 19 | 15 / 18 / 20 | 14 / 17 / 19 |
+
+Classi di sicurezza peggiori oltre il rumore:
+- seme 0: persona nel parchetto 0,66 → 0,60; cordolo il 16/12 0,30 → 0,27;
+- seme 1: le stesse, più persona di notte 0,53 → 0,49 e veicolo di notte 0,81 → 0,79.
+
+Banco stop: giro 11/12 in uso 2 presi, seme 0 1, seme 1 3. Banco fisso: stop falsi davanti 3 / 2 / 3, ma l'IoU della linea scende
+(0,35 → 0,28 col seme 1). Il criterio C5 alzato dall'agente della vista non è passato.
+ms Mac uguali (22,2 contro 22,2): il grafo è lo stesso.
+
+| criterio | seme 0 | seme 1 |
+|---|---|---|
+| C1 cordolo | NO | NO |
+| C2 tutte le classi | NO | NO |
+| C3 sicurezza | NO | NO |
+| C4 ostacoli inventati | NO | NO |
+| C5 stop | NO | NO |
+| C6 ms | sì | sì |
+
+**Perché non è servito** (la mia lettura, da provare):
+- I fotogrammi nuovi sono solo il 35% dei campioni. Il resto (dataset SAM 3 e distillazione M3 su 24 000 fotogrammi) porta la vecchia
+  idea di "cordolo" (una striscia bassa) e tira indietro.
+- In 8 000 passi a lr 0,001 la rete si è mossa poco sul cordolo, e intanto ha perso qualcosa su persone e ostacoli. Le etichette
+  del maestro portate dall'altra camera sono più rumorose sugli oggetti: occlusioni, cose senza classe prima del 19/12.
+
+**Prossimo passo proposto** (non fatto: serve il via, ~1 h di Mac a prova):
+1. Quota del set nuovo 0,6-0,7.
+2. Distillazione M3 tolta sui pixel cordolo/marciapiede del dataset.
+3. Peso della classe cordolo più alto.
+4. Persone e veicoli protetti con la distillazione dalla rete in uso (`--kd`) fuori dalla fascia del cordolo.
+Stesso criterio, stessi esami.
+
+Immagini: non le ho fatte, perché nessun seme è candidato. Si fanno con `../testa_cordoli/cordoli_immagini.py` sull'ONNX del seme,
+che è in `~/.asmile_seg_models/pi/bordo_snello/rete_intera/ri21_s*/`.
 
 ## Da sapere (comparti 6-7, solo informativo)
 Il maestro chiama "marciapiede" i viali del parco e "veicolo" le auto. Se la rete nuova lo copia, il fondo strada/marciapiede
