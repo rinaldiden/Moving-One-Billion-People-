@@ -38,7 +38,7 @@ FLEET = {
                                "/data/logging/speed_limiter", "/data/logging/training_data_pi",   # formato vecchio
                                "/data/logging/limiter_v3"],    # registro del limiter v3 (ombra/attivo, 24/11)
                    # 04/12 Daniele: "i dubbi arrivano dall'ombra di Asmile valutata dal maestro" -> registro di bordo di
-                   # Asmile (decisioni in ombra, asmile_<data>_<ora>.jsonl) in asmile-001/_asmile_bordo/ per maestro_auto
+                   # Asmile (decisioni in ombra, asmile_<data>_<ora>.jsonl) e sterzo di bordo (sterzo_*.jsonl, 21/12) in asmile-001/_asmile_bordo/ per maestro_auto
                    "bordo": {"/data/logging/asmile": "_asmile_bordo"}},
 }
 
@@ -246,7 +246,7 @@ def sync_sensors(lg, dest):
         # <cart>/_sostituiti/<istante>/. rsync verifica ogni file trasferito col suo checksum.
         loc = os.path.join(dest, cart)
         os.makedirs(loc, exist_ok=True)
-        fermi = ssh(lg, f"cd {shlex.quote(src)} 2>/dev/null && find . -maxdepth 1 -name 'asmile_*.jsonl' -mmin +3 -printf '%f\\n'")
+        fermi = ssh(lg, f"cd {shlex.quote(src)} 2>/dev/null && find . -maxdepth 1 \\( -name 'asmile_*.jsonl' -o -name 'sterzo_*.jsonl' \\) -mmin +3 -printf '%f\\n'")
         nomi = [x for x in fermi.stdout.split() if x.endswith(".jsonl")]
         if not nomi:
             continue
