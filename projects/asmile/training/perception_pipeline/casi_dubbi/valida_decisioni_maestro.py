@@ -44,6 +44,10 @@ def main():
     c, gruppi = Counter(), Counter()
     for d in righe:
         d["stato_prova"], d["stato_perche"] = stato(d)
+    # 21/12 D067: si conta solo l'ULTIMA riga per caso (il registro si aggiunge soltanto: le righe nuove superano le vecchie);
+    # prima le righe di correzione contavano due volte e i gruppi mostrati a Daniele erano gonfiati (16:55 manovra 11 invece di 8)
+    ultime = {d.get("caso_id") or id(d): d for d in righe}
+    for d in ultime.values():
         c[d["stato_prova"]] += 1
         if d["stato_prova"] != "confermata":
             gruppi[(d.get("sessione"), d.get("gruppo") or d.get("motivo"))] += 1

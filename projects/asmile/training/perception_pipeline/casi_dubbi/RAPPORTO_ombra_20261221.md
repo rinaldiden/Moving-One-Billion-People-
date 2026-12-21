@@ -175,3 +175,59 @@ Script e dati: `maestro_tolte_v1212_d065.py`, misure in `d065_tolte_v1212_1003_m
 - Nelle frenate perse, la decelerazione è di Daniele perché il servo di Asmile in quel momento era sotto 21 gradi.
 - Nelle frenate tolte con il servo di Asmile già oltre 30 gradi (la maggior parte), il "Daniele non frena" è più
   debole: lì ho deciso con fotogrammi, percorso vero e risposte già date.
+
+---
+
+# Risposte di Daniele ai gruppi (D067, 21/12 ~21:40) e cosa cambia
+| gruppo | risposta di Daniele | cosa ho fatto nel registro |
+|---|---|---|
+| 11:34 curva, il muro esce dal corridoio vero (12 probabili) | 3000101 «sì, il motivo è giusto» | confermati: prova = risposta di Daniele, fiducia 0,9 |
+| 16:55 l'ostacolo non c'era (9) | 3000103 «sì, il motivo è giusto» | confermati, come sopra |
+| 16:55 bici quasi ferma in manovra (8) | 3000102 «no: lì andava frenato» | **ribaltati**: decisione `frenare`, motivo `bici_quasi_ferma_ma_andava_frenato`; non sono più negativi |
+| 11:34 bici quasi ferma in manovra (6) | 3000104 «no: lì andava frenato» | **ribaltati**, come sopra |
+| 17:01 bici quasi ferma (3) e 10:03 tolte "manovra" (3) | (non chieste) | per analogia: `frenare` / `frenata_giusta_persa`, fiducia 0,7, restano da confermare (gruppo 5 sulla pagina) |
+| 11:34 l'ostacolo non c'era (6) | 3000105 «non capisco cosa intendi» | rispiegati con il fotogramma e l'ostacolo evidenziato (sotto) |
+
+I gruppi mostrati a Daniele erano più grandi del vero: 11 invece di 8 alle 16:55 e 8 invece di 6 alle 11:34.
+`valida_decisioni_maestro.py` contava anche le righe di correzione. Ora `valida_decisioni_maestro.py` e `dubbi_gruppi.py`
+contano solo l'ultima riga per caso. Dopo `valida_decisioni_maestro.py --scrivi` le decisioni sono 100 confermate e 52
+probabili.
+
+## La lezione: "bici quasi ferma" non vuol dire "freno inutile"
+Il maestro aveva sbagliato motivo. Dalla velocità bassa (sotto 5 km/h) ho dedotto che il freno non servisse, ma la
+velocità bassa dice solo che la frenata è dolce, non che è inutile. Davanti a un muro, a un'auto o a uno spigolo dentro
+la strada si frena anche a passo d'uomo. Le conseguenze:
+- La regola della v1.2.12 "sotto 5 km/h niente emergenza, al massimo rallenta" va tolta (D067).
+- Nel giro delle 10:03, le 3 frenate tolte "per manovra" diventano frenate giuste perse (per analogia, da confermare):
+  162,0 s sotto l'arco, 196,1 s accanto all'auto parcheggiata e 923,0 s nella piazza con le bici.
+- Il maestro non usa più la velocità come motivo da sola. Un "non frenare" a passo d'uomo deve avere anche un motivo
+  di posto: ostacolo fuori dalla strada vera, ostacolo che non c'era, oppure Daniele che si ferma da solo.
+
+## 11:34 "l'ostacolo non c'era": rispiegato (e 3 su 6 corretti)
+Ho preparato i fotogrammi del video di confronto con evidenziato in giallo quello per cui Asmile ha frenato, più una
+frase semplice. Le immagini sono in `asmile-loggers/_clip_casi_001/session_20261221_100308/rispiega_*.jpg`, fuori da git.
+- **160,1 s, 411,1 s, 424,3 s: l'ostacolo davvero non c'era.** Asmile mette un punto sul pavé o sulla terra vuota e
+  Daniele ci passa sopra.
+- **535,7 s: mi correggo.** L'ostacolo c'era: è l'auto bianca parcheggiata a sinistra, che Daniele passa a destra.
+  Motivo: ostacolo vero ma fuori dalla sua strada.
+- **596,1 s: mi correggo.** È il muro dell'angolo e Daniele gira a sinistra: motivo curva.
+- **665,4 s: mi correggo.** Asmile chiama "vetro" a 1,2 m lo spigolo del muro, che però è di lato: ostacolo vero fuori
+  dalla strada.
+
+Tutti e 6 restano probabili finché Daniele non risponde. Le righe nuove hanno il campo `immagine` e i vecchi motivi
+sono in `motivo_prima`.
+
+## 3000012 (10:03 a 37 s, "cosa alta nel corridoio")
+L'immagine del cercatore aveva il riquadro solo nelle due viste segmentate in basso, su una parte del pezzo, e niente
+sul fotogramma vero. Ne ho fatta una nuova, `rispiega_3000012_37s.jpg`:
+- sul fotogramma vero il pezzo è riempito di rosso e indicato da una freccia;
+- a destra c'è lo stesso pezzo ingrandito.
+
+È la parte bassa del cartellone appoggiato al muro, che Asmile chiama "edifici".
+
+## Pagina
+Pagina: http://localhost:8765/casi/session_20261221_100308/gruppi.html, rigenerata da `dubbi_gruppi.py`. Le risposte già
+date (3000101-3000105) restano valide. La pagina contiene:
+- i 5 gruppi probabili più grandi, con id nuovi da 3000111;
+- la sezione "Rispiegato" con le 6 immagini (3000121);
+- la domanda 3000012 con l'immagine nuova (stesso id: la risposta nuova supera «non so cosa intendi»).
