@@ -79,7 +79,8 @@ deboli, a occhio niente linea). Velocità solo dalla ruota (`velocita_ruota.py`)
 
 Risposte di Daniele (D067, id 3000015-3000017, scritte in `verifiche_a_occhio.json`, 10:03 rifatta): 226 s STOP sì («si vede
 benissimo»), 1025 s STOP sì (erano già positivi), 1109 s NESSUNO STOP (il "cartello dubbio" diventa 5 negativi, 1106-1110 s).
-10:03 ora: 7 stop veri, 111 negativi. Classi (cercatore, `catalogo_segmenti.jsonl`, conferme di Daniele): 945 s FIORIERA (né auto
+10:03 ora: 7 stop veri, 111 negativi. D070: anche 129 s (barra corta all'uscita del vicolo) è STOP: 10:03 = 8 stop veri, 85 positivi.
+D070 classi: 11:34 447,9 s muro letto VEICOLO (errore di classe, conferma di Daniele in `seg_veicolo` e `seg_muri` del catalogo). Classi (cercatore, `catalogo_segmenti.jsonl`, conferme di Daniele): 945 s FIORIERA (né auto
 né prato: sbagliavano maestro e Asmile), 618 s CORDOLO sì.
 
 ### Stop dal logger02 (Daniele 21/12 ~22:15: «altri stop o cordoli - abbiamo allenato queste?»)
