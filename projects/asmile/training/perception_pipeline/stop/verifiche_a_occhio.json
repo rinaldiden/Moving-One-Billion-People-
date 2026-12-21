@@ -1,5 +1,5 @@
 {
- "_nota": "Eventi stop guardati a occhio sui fotogrammi della camera di Asmile (asmile-bordo-snello, 21/12 sera) o decisi da Daniele (D064). Tempi in secondi dal primo fotogramma della camera right (tempi_video). esito: no = non e' uno stop (diventa negativo), dubbio = alla coda di Daniele, si = stop vero. Si toglie/corregge quando Daniele risponde (pagina altri.html, risposte_daniele_<sessione>.jsonl).",
+ "_nota": "Eventi stop guardati a occhio sui fotogrammi della camera di Asmile (asmile-bordo-snello, 21/12 sera) o decisi da Daniele (D064). Tempi in secondi dal primo fotogramma della camera right (tempi_video). esito: no = non e' uno stop (diventa negativo), dubbio = alla coda di Daniele, si = stop vero. Si toglie/corregge quando Daniele risponde (pagina altri.html, risposte_daniele_<sessione>.jsonl). Logger02: chiavi ta/tb = secondi assoluti dell'orologio della camera A (t_a_us/1e6).",
  "session_20261221_100308": [
   {
    "a": 62.0,
@@ -64,6 +64,48 @@
    "b": 53.0,
    "esito": "si",
    "perche": "linea di traverso larga solo sulla nostra corsia in fondo alla via = stop (Daniele D064)"
+  }
+ ],
+ "clip_20261207_152309": [
+  {
+   "ta": 364.89,
+   "tb": 377.62,
+   "esito": "no",
+   "perche": "disegno del selciato / sole / bordo del lastricato, non stop (occhio)"
+  },
+  {
+   "ta": 400.11,
+   "tb": 403.72,
+   "esito": "no",
+   "perche": "disegno del selciato / sole / bordo del lastricato, non stop (occhio)"
+  },
+  {
+   "ta": 448.26,
+   "tb": 454.55,
+   "esito": "no",
+   "perche": "disegno del selciato / sole / bordo del lastricato, non stop (occhio)"
+  },
+  {
+   "ta": 450.4,
+   "tb": 452.94,
+   "esito": "no",
+   "perche": "disegno del selciato / sole / bordo del lastricato, non stop (occhio)"
+  }
+ ],
+ "clip_20261219_151253": [
+  {
+   "ta": 179.79,
+   "tb": 191.44,
+   "esito": "no",
+   "perche": "gradino di ciottoli e canaletta, non stop (occhio)"
+  }
+ ],
+ "clip_20261221_183350": [
+  {
+   "ta": 70.58,
+   "tb": 74.73,
+   "esito": "no",
+   "perche": "abbagliamento di notte, non stop (occhio)"
   }
  ]
 }

@@ -502,6 +502,35 @@ class Esterne:
         return dict(stop_osm=round(st), incrocio=round(inc), lat=g[1], lon=g[2])
 
 
+class ImuLogger:
+    """logger02 (niente GPS ne' ruota nei file: solo IMU): 'Daniele si ferma' = la vibrazione dell'accelerometro (dev. std del
+    modulo su 1 s) scende sotto 0,02 g. Misurato su clip_20261217_094149: fermo 0,001-0,002 g, in moto 0,06-0,3 g. Stesso orologio
+    delle clip (t_us = t_a_us della camera A)."""
+    ok = False
+
+    def __init__(self, pref):
+        T, M = [], []
+        for f in sorted(glob.glob(pref.replace("clip_", "sensors_") + "_*.csv")):
+            for r in csv.DictReader(open(f, errors="ignore")):
+                try:
+                    T.append(int(r["t_us"]) / 1e6); M.append(math.sqrt(sum(float(r[k]) ** 2 for k in ("imu_ax_g", "imu_ay_g", "imu_az_g"))))
+                except (ValueError, KeyError, TypeError):
+                    continue
+        self.n = len(T)
+        if self.n < 200:
+            self.T = None; return
+        T, M = np.array(T), np.array(M); o = np.argsort(T); T, M = T[o], M[o]
+        b = np.floor(T).astype(np.int64); u, inv = np.unique(b, return_inverse=True)
+        s1 = np.bincount(inv, M); s2 = np.bincount(inv, M * M); n = np.bincount(inv)
+        self.T = u.astype(float) + 0.5; self.sd = np.sqrt(np.maximum(s2 / np.maximum(n, 1) - (s1 / np.maximum(n, 1)) ** 2, 0))
+
+    def fermo(self, t0, t1):
+        if self.T is None:
+            return None
+        w = self.sd[(self.T >= t0) & (self.T <= t1)]
+        return bool(len(w) and w.min() < 0.02)
+
+
 # ------------------------------------------------------------------------------------------------ analisi di una sessione
 class Maestro:
     def __init__(self, U, con_stereo=True):
@@ -620,6 +649,16 @@ def strisce_maestro(nome):
     """21/12: pixel 'strisce' (pedonali) del MAESTRO (Mask2Former, camera left, 1 Hz) nella strada davanti, per t (s). Sulla 10:03 le
     strisce pedonali prese per linea/scritta STOP hanno 5 000-28 000 px, le due linee di stop vere 0-16. None se il maestro non c'e'."""
     fs = sorted(glob.glob(os.path.join(LOGS, "_seg_auto", nome, "cn_left", "f*.npz")))
+    tlog = {}
+    if not fs and nome.startswith("clip_"):                                       # logger02: maestro sulla camera A per clip
+        for d in sorted(glob.glob(os.path.join(LOGS, "_seg_auto", "loggers", "logger02", nome, "cn_A_*"))):
+            n = d.rsplit("_", 1)[1]; fa = os.path.join(LOGS, "logger02", f"{nome}_A_{n}_frames.csv")
+            if os.path.exists(fa):
+                tA = [int(r["t_a_us"]) // 1000 for r in csv.DictReader(open(fa))]
+                for f in sorted(glob.glob(os.path.join(d, "f*.npz"))):
+                    i = int(os.path.basename(f)[1:-4])
+                    if i < len(tA):
+                        fs.append(f); tlog[f] = tA[i] / 1000.0
     if not fs:
         return None
     trap = np.zeros((400, 640), np.uint8); cv2.fillPoly(trap, [np.array([[80, 399], [560, 399], [380, 230], [260, 230]], np.int32)], 1)
@@ -630,7 +669,7 @@ def strisce_maestro(nome):
             z = np.load(f, allow_pickle=True)
             if k is None:
                 k = json.loads(str(z["stuff"])).index("strisce")
-            out.append((int(z["t_ms"]) / 1000.0, ((z["lab"] == k) & trap).sum(1).astype(np.int32)))   # per riga (400)
+            out.append((tlog.get(f, int(z["t_ms"]) / 1000.0), ((z["lab"] == k) & trap).sum(1).astype(np.int32)))   # per riga (400)
         except (OSError, ValueError, KeyError):
             continue
     return out or None
@@ -646,6 +685,8 @@ def verifiche_occhio(nome):
         V = json.load(open(OCCHIO)).get(nome, [])
     except (OSError, ValueError):
         return []
+    if V and nome.startswith("clip_"):                                           # logger02: tempi assoluti (s) dell'orologio di A
+        return [(v["ta"], v["tb"], v["esito"], v["perche"]) for v in V]
     if not V or not nome.startswith("session_"):
         return []
     t = tempi_video.tempi(os.path.join(LOGS, "asmile-001", nome, "frames_right.csv"))
@@ -671,6 +712,8 @@ def decidi(ev, Fs, E, strisce=None, occhio=()):
         o = E.osm_vicino(e["t1"]) if E and E.ok else None
         if o and (o["stop_osm"] <= 40 or o["incrocio"] <= 25):
             prove.append(f"OSM (stop {o['stop_osm']} m, incrocio {o['incrocio']} m)")
+        if E is not None and not E.ok and hasattr(E, "fermo") and E.fermo(e["t1"], e["t1"] + 6.0):
+            prove.append("Daniele si ferma (IMU del logger)")
         v = E.vel(e["t1"]) if E and E.ok else None
         if v is not None:
             arrivo = e["t1"] + e["f"][-1]["z"] / max(v, 0.8)
@@ -706,6 +749,11 @@ def decidi(ev, Fs, E, strisce=None, occhio=()):
             pos = ng >= 2 and e["coerente"] and ok_prove
             dub = (not pos) and ng >= 2 and len(prove) >= 1
         e["esito"] = "positivo" if pos else ("dubbio" if dub else "scartato")
+        if e["esito"] == "positivo" and E is not None and not E.ok and hasattr(E, "fermo") \
+                and not any(e["t0"] <= b and e["t1"] >= a and es == "si" for a, b, es, _ in occhio):
+            # 21/12: sulle clip del logger02 i 6 "stop" automatici erano tutti falsi (selciato, sole, gradini, abbagliamento):
+            # sul logger un positivo entra nel set solo se confermato a occhio o da Daniele
+            e["esito"] = "dubbio"; e["contro"].append("logger02: positivo solo dopo verifica a occhio")
         for a, b, esito, perche in occhio:                                       # verifica a occhio / risposta di Daniele: vince
             if e["t0"] <= b and e["t1"] >= a:
                 if esito == "no":
@@ -726,7 +774,7 @@ def decidi(ev, Fs, E, strisce=None, occhio=()):
             continue
         o = E.osm_vicino(F["t"]) if E and E.ok else None
         v = E.vel(F["t"]) if E and E.ok else None
-        ferma = E.rallenta(F["t"], F["t"] + 6) if E and E.ok else None
+        ferma = E.rallenta(F["t"], F["t"] + 6) if E and E.ok else (E.fermo(F["t"], F["t"] + 6) if hasattr(E, "fermo") else None)
         perche = []
         if F["zebra"]:
             perche.append("zebratura")
@@ -966,9 +1014,10 @@ def fai_sessione(unita, nome, hz=2.0, finestre=None):
         if p is None:
             return dict(unita=unita, sessione=nome, saltata="nessuna calib validata per la sessione")
         U = Unita(unita, os.path.join(ASM, "logger", "depth", p) if not os.path.isabs(p) else p)
-        res, Fs, ev = analizza(unita, nome, coppie_logger02(os.path.join(LOGS, "logger02", nome), hz), U, None,
+        res, Fs, ev = analizza(unita, nome, coppie_logger02(os.path.join(LOGS, "logger02", nome), hz), U,
+                               ImuLogger(os.path.join(LOGS, "logger02", nome)),
                                nota="logger02: A+B (stereo per piano e cartelli), niente GPS/ruota: geometria + tempo + rete, due prove visive")
-    res["coda_dubbi"] = dubbi_in_coda(res)
+    res["coda_dubbi"] = dubbi_in_coda(res) if os.environ.get("STOP_DUBBI", "1") != "0" else None   # 21/12: lotti -> max 5 a mano
     return res
 
 

@@ -54,6 +54,26 @@ benissimo»), 1025 s STOP sì (erano già positivi), 1109 s NESSUNO STOP (il "ca
 10:03 ora: 7 stop veri, 111 negativi. Classi (cercatore, `catalogo_segmenti.jsonl`, conferme di Daniele): 945 s FIORIERA (né auto
 né prato: sbagliavano maestro e Asmile), 618 s CORDOLO sì.
 
+### Stop dal logger02 (Daniele 21/12 ~22:15: «altri stop o cordoli - abbiamo allenato queste?»)
+Per la VISTA le immagini del logger vanno bene (D042 vieta solo la guida dai logger). Cosa ho trovato:
+- **Sul Mac ci sono solo 73 minuti di video del logger02** (12 giri: 07/12 15:23, 19/12 14:59 e 15:12, nove giri del 21/12). Le
+  "migliaia di clip" sono le righe dei csv: i video degli altri giorni sono su TeraBox. Ho fatto riscaricare i giri con più stop
+  visti dal maestro (10/12 11:12, 11:15, 11:37 e 11/12 10:57, 10:58, 11:07, 11:19, 11:38: ~1,8 GB, ~170 KB/s, finisce stanotte).
+- `stop_maestro.py` ora lavora anche sul logger02: calib del logger02 per sessione (`registro_calib.json`, mai #001); "Daniele si
+  ferma" dall'IMU del logger (vibrazione sotto 0,02 g: fermo 0,001-0,002, in moto 0,06-0,3 g; il logger non ha GPS né ruota nei
+  file); strisce del maestro dalle clip A; regole D064/D067; verifiche a occhio con tempi dell'orologio della camera A.
+- **Tutti i "stop" automatici del logger02 guardati a occhio erano falsi**: i 6 nuovi (disegno del selciato, sole, gradini di
+  ciottoli, abbagliamento di notte) e i **12 già nel set dal 17/12** (tratteggio, dosso, strisce pedonali). Questi 12 insegnavano
+  alla testa stop che strisce e dossi sono stop: li ho girati in negativi. La camera del logger (esposizione, sole) e la mancanza
+  di GPS/ruota rendono le prove automatiche deboli: **sul logger02 un positivo entra solo dopo verifica a occhio o di Daniele**
+  (altrimenti resta dubbio), e un negativo con la bici che si ferma subito dopo resta dubbio (potrebbe essere uno stop perso).
+- Set stop adesso: #001 191 positivi (9 giri), logger02 0 positivi; negativi #001 531, logger02 669.
+- `stop_logger02.sh` (in coda): aspetta la fine della rete intera e dei riscarichi, rifà tutti i giri del logger02 sul Mac e
+  riallena la testa stop UNA volta col cancello di sempre. Risultato sotto quando esce.
+- **Dubbi a Daniele**: nessuno ancora (max 5, con video): i positivi dei giri riscaricati li guardo prima io.
+- **Cordoli dal logger02: NON fatti stanotte.** `cordoli_estrai` è scritto per #001 (video, calib, ruota); per il logger servono
+  calib e IMU come sopra e, visto quanto sbagliano le prove automatiche sul logger, una verifica a occhio. Prossimo giro.
+
 ### Primi numeri della notte (21/12 21:55)
 - **Testa stop** (`dopo_notte.sh`, 20:56-21:00, con le etichette D064 ma prima di D067): **NON passa**. A soglia 0,90 prende 6 stop
   su 10 sul banco 11/12 (in uso 2) ma con 46 fotogrammi di stop falso davanti sul banco fisso (in uso 3); a 0,995 torna 2 e 3.
