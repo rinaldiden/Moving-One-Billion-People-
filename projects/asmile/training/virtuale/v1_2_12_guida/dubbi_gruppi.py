@@ -59,6 +59,24 @@ def main():
                    'davvero non c\'era (pavé o terra vuota); in 3 mi correggo: c\'era, ma era di lato o era il muro della curva.</p>'
                    f'{imgs}<p class="q">Adesso i motivi sono giusti?</p><div class="o">{opz}</div>'
                    '<textarea placeholder="nota (si salva da sola)"></textarea><span class="s"></span></section>')
+    # D065 contro D067: curva lenta in manovra col muro che esce dal percorso (le due risposte di Daniele si contraddicono)
+    CURVE_LENTE = [("session_20261221_113424", 96.0, 98.1, "11:34, 96 s: 4 km/h, curva di 45 gradi, muro davanti all'esterno"),
+                   ("session_20261221_113424", 508.9, 511.3, "11:34, 509 s: 3,6 km/h, tornante di 115 gradi contro il muro"),
+                   ("session_20261221_165542", 188.5, 188.9, "16:55, 188 s: 3,5 km/h, angolo di 56 gradi nel vicolo")]
+    vid = ""
+    for j, (sess, t0, t1, txt) in enumerate(CURVE_LENTE):
+        da, a_ = max(0, int(t0) - 6), int(t1) + 4
+        vid += (f'<video src="{clip(sess, da, a_, f"curva_lenta_{j}.mp4")}" controls playsinline preload="metadata"></video>'
+                f'<p class="a">{html.escape(txt)} (video da {da} a {a_} s; Asmile frena a {t0:.0f} s)</p>')
+    opz = "".join(f'<label><input type="radio" name="r3000122" value="{html.escape(o)}"> {html.escape(o)}</label>' for o in
+                  ["frenare (dolce): anche piano, il muro davanti va rispettato", "no: in curva il muro esce dal percorso, basta girare",
+                   "rallentare un po', non frenare", "dipende (nota)"])
+    sez.append('<section data-id="3000122"><h2>Curva lenta in manovra col muro che esce dal percorso: frenare o no?</h2>'
+               '<p class="a">Due tue risposte qui si toccano: «in curva il muro esce dal tuo corridoio vero» (11:34, confermato) e «bici '
+               'quasi ferma in manovra: lì andava frenato» (11:34 e 16:55). In questi 3 casi vai piano (3,5-4 km/h) e giri, e il muro '
+               'davanti esce dal tuo percorso. Il maestro non sa quale delle due vale.</p>'
+               f'{vid}<p class="q">Curva lenta in manovra col muro che esce dal percorso: frenare o no?</p><div class="o">{opz}</div>'
+               '<textarea placeholder="nota (si salva da sola)"></textarea><span class="s"></span></section>')
     im12 = "rispiega_3000012_37s.jpg"
     if os.path.exists(os.path.join(OUT, im12)):
         opz = "".join(f'<label><input type="radio" name="r3000012" value="{html.escape(o)}"> {html.escape(o)}</label>' for o in

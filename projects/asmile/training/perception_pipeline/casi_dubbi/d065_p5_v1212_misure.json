@@ -1,0 +1,1660 @@
+[
+ {
+  "giro": "1003",
+  "sessione": "session_20261221_100308",
+  "tv": 177.9,
+  "ora": "10:06:07",
+  "motivo": "persona 2.5 m a lato a 0.29 m dal corridoio | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 2.5,
+  "v_kmh_rigioco": 5.0,
+  "v0_kmh": 5.1,
+  "vmin_kmh": 4.3,
+  "daniele_frena_s": null,
+  "daniele_dec_max": -0.1,
+  "servo_max_deg": 39.9,
+  "giro_3s_deg": -3.4,
+  "traccia_n": 5,
+  "gap_min_m": 0.9,
+  "gap_inizio_m": 0.9,
+  "d_pendenza_ms": -0.0,
+  "velocita_persona_ms": 1.42,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.29,
+    "d": 2.75,
+    "xr": [
+     -1.47,
+     -0.96
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.9
+   },
+   {
+    "t": -0.09,
+    "d": 2.49,
+    "xr": [
+     -1.5,
+     -0.94
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.91
+   },
+   {
+    "t": 0.11,
+    "d": 3.1,
+    "xr": [
+     1.13,
+     1.86
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.21
+   },
+   {
+    "t": 0.38,
+    "d": 2.83,
+    "xr": [
+     1.16,
+     1.78
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.25
+   },
+   {
+    "t": 0.58,
+    "d": 2.59,
+    "xr": [
+     1.06,
+     1.83
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.17
+   }
+  ],
+  "seg": {
+   "dt_ms": 112,
+   "cose": {
+    "person": 4,
+    "railing": 2,
+    "fence": 2,
+    "car": 2,
+    "street lamp": 1,
+    "pole": 1,
+    "barrier": 2,
+    "traffic light": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     33.5
+    ],
+    [
+     "ringhiera",
+     20.3
+    ],
+    [
+     "cielo",
+     17.0
+    ],
+    [
+     "persona",
+     13.9
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1003",
+  "sessione": "session_20261221_100308",
+  "tv": 203.1,
+  "ora": "10:06:32",
+  "motivo": "persona 2.7 m a lato a 0.02 m dal corridoio + sterzo sx 0.27 m (B1) | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 2.7,
+  "v_kmh_rigioco": 3.7,
+  "v0_kmh": 3.8,
+  "vmin_kmh": 2.2,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.0,
+  "servo_max_deg": 21.6,
+  "giro_3s_deg": -37.3,
+  "traccia_n": 6,
+  "gap_min_m": 0.97,
+  "gap_inizio_m": 0.97,
+  "d_pendenza_ms": -0.28,
+  "velocita_persona_ms": 0.78,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.22,
+    "d": 2.71,
+    "xr": [
+     0.65,
+     0.81
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.97
+   },
+   {
+    "t": -0.02,
+    "d": 2.69,
+    "xr": [
+     0.67,
+     1.03
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.03
+   },
+   {
+    "t": 0.25,
+    "d": 2.63,
+    "xr": [
+     0.69,
+     1.39
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.97
+   },
+   {
+    "t": 0.45,
+    "d": 2.55,
+    "xr": [
+     0.8,
+     1.18
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.07
+   },
+   {
+    "t": 0.71,
+    "d": 2.44,
+    "xr": [
+     1.08,
+     1.42
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.31
+   },
+   {
+    "t": 0.98,
+    "d": 2.4,
+    "xr": [
+     1.32,
+     2.19
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.57
+   }
+  ],
+  "seg": {
+   "dt_ms": -86,
+   "cose": {
+    "person": 1,
+    "trash can": 1,
+    "bollard": 1,
+    "shop window": 5,
+    "door": 2,
+    "shop sign": 4,
+    "arch": 2,
+    "step": 1,
+    "road marking": 2,
+    "metal grille": 2
+   },
+   "stuff": [
+    [
+     "edifici",
+     64.4
+    ],
+    [
+     "strada",
+     25.1
+    ],
+    [
+     "persona",
+     8.4
+    ],
+    [
+     "bidone",
+     0.4
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1003",
+  "sessione": "session_20261221_100308",
+  "tv": 904.9,
+  "ora": "10:18:14",
+  "motivo": "persona 5.8 m a lato a 0.01 m dal corridoio | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 5.8,
+  "v_kmh_rigioco": 9.8,
+  "v0_kmh": 9.8,
+  "vmin_kmh": 6.4,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.0,
+  "servo_max_deg": 42.2,
+  "giro_3s_deg": 0.5,
+  "traccia_n": 13,
+  "gap_min_m": 0.42,
+  "gap_inizio_m": 0.77,
+  "d_pendenza_ms": -0.72,
+  "velocita_persona_ms": 2.0,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.1,
+    "d": 5.76,
+    "xr": [
+     0.66,
+     1.08
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.77
+   },
+   {
+    "t": 0.16,
+    "d": 5.41,
+    "xr": [
+     0.67,
+     1.1
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.65
+   },
+   {
+    "t": 0.43,
+    "d": 5.01,
+    "xr": [
+     0.62,
+     0.64
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.42
+   },
+   {
+    "t": 0.9,
+    "d": 4.5,
+    "xr": [
+     0.71,
+     1.1
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.59
+   },
+   {
+    "t": 1.1,
+    "d": 4.39,
+    "xr": [
+     0.6,
+     0.64
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.53
+   },
+   {
+    "t": 1.3,
+    "d": 4.17,
+    "xr": [
+     0.77,
+     1.16
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.67
+   },
+   {
+    "t": 1.49,
+    "d": 4.11,
+    "xr": [
+     0.87,
+     1.23
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.76
+   },
+   {
+    "t": 1.7,
+    "d": 3.95,
+    "xr": [
+     0.84,
+     1.33
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.75
+   },
+   {
+    "t": 1.9,
+    "d": 3.93,
+    "xr": [
+     0.84,
+     1.38
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.77
+   },
+   {
+    "t": 2.1,
+    "d": 3.77,
+    "xr": [
+     0.77,
+     1.33
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.75
+   },
+   {
+    "t": 2.36,
+    "d": 3.81,
+    "xr": [
+     0.79,
+     0.91
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.83
+   },
+   {
+    "t": 2.56,
+    "d": 3.67,
+    "xr": [
+     0.88,
+     1.23
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.95
+   }
+  ],
+  "seg": {
+   "dt_ms": 162,
+   "cose": {
+    "person": 2,
+    "trash can": 1,
+    "car": 1,
+    "planter": 2,
+    "bench": 2,
+    "pole": 4,
+    "railing": 2,
+    "shop sign": 1,
+    "traffic sign": 1,
+    "road marking": 5,
+    "shop window": 3,
+    "bollard": 1,
+    "door": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     31.2
+    ],
+    [
+     "alberi",
+     23.4
+    ],
+    [
+     "marciapiede",
+     19.0
+    ],
+    [
+     "cielo",
+     7.4
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1003",
+  "sessione": "session_20261221_100308",
+  "tv": 930.5,
+  "ora": "10:18:39",
+  "motivo": "persona 1.6 m a lato a 0.01 m dal corridoio + sterzo dx 0.28 m (S8) | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 1.6,
+  "v_kmh_rigioco": 3.7,
+  "v0_kmh": 3.9,
+  "vmin_kmh": 3.3,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.16,
+  "servo_max_deg": 25.9,
+  "giro_3s_deg": 22.3,
+  "traccia_n": 1,
+  "gap_min_m": 0.76,
+  "gap_inizio_m": 0.76,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.1,
+    "d": 1.65,
+    "xr": [
+     -1.67,
+     -0.66
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.76
+   }
+  ],
+  "seg": {
+   "dt_ms": -436,
+   "cose": {
+    "person": 3,
+    "car": 9,
+    "trash can": 2,
+    "pole": 2,
+    "road marking": 3,
+    "planter": 2,
+    "street lamp": 2,
+    "traffic sign": 1,
+    "stop sign": 1,
+    "door": 1
+   },
+   "stuff": [
+    [
+     "cielo",
+     36.3
+    ],
+    [
+     "marciapiede",
+     17.4
+    ],
+    [
+     "alberi",
+     13.6
+    ],
+    [
+     "edifici",
+     13.1
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1003",
+  "sessione": "session_20261221_100308",
+  "tv": 1069.1,
+  "ora": "10:20:58",
+  "motivo": "persona 5.6 m a lato a 0.26 m dal corridoio + sterzo sx 0.27 m 5.4 gradi (margine dx 0.18 m < 0.40) | persona che entra nel corridoio: frena",
+  "classe": "persona",
+  "d": 5.6,
+  "v_kmh_rigioco": 12.5,
+  "v0_kmh": 12.5,
+  "vmin_kmh": 12.1,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.34,
+  "servo_max_deg": 25.8,
+  "giro_3s_deg": 12.0,
+  "traccia_n": 3,
+  "gap_min_m": 0.28,
+  "gap_inizio_m": 1.13,
+  "d_pendenza_ms": 0.16,
+  "velocita_persona_ms": 3.63,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.29,
+    "d": 6.78,
+    "xr": [
+     1.47,
+     1.79
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.13
+   },
+   {
+    "t": -0.03,
+    "d": 5.58,
+    "xr": [
+     0.91,
+     1.82
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.57
+   },
+   {
+    "t": 2.84,
+    "d": 6.74,
+    "xr": [
+     0.67,
+     0.72
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.28
+   }
+  ],
+  "seg": {
+   "dt_ms": -27,
+   "cose": {
+    "person": 2,
+    "road marking": 4,
+    "car": 6,
+    "street lamp": 1,
+    "gate": 1,
+    "metal grille": 1,
+    "arrow road marking": 1,
+    "railing": 2,
+    "fence": 2,
+    "door": 3,
+    "pothole": 1,
+    "pole": 1,
+    "shop window": 3
+   },
+   "stuff": [
+    [
+     "edifici",
+     28.9
+    ],
+    [
+     "cielo",
+     25.4
+    ],
+    [
+     "strada",
+     22.9
+    ],
+    [
+     "alberi",
+     6.2
+    ]
+   ],
+   "linea_stop": "1"
+  }
+ },
+ {
+  "giro": "1003",
+  "sessione": "session_20261221_100308",
+  "tv": 1071.3,
+  "ora": "10:21:00",
+  "motivo": "persona 8.1 m a lato a 0.01 m dal corridoio + sterzo sx 0.26 m (B1) | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 8.1,
+  "v_kmh_rigioco": 12.5,
+  "v0_kmh": 12.4,
+  "vmin_kmh": 4.9,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.34,
+  "servo_max_deg": 47.9,
+  "giro_3s_deg": 11.7,
+  "traccia_n": 14,
+  "gap_min_m": 0.0,
+  "gap_inizio_m": 0.05,
+  "d_pendenza_ms": -1.77,
+  "velocita_persona_ms": 1.67,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.29,
+    "d": 8.39,
+    "xr": [
+     1.03,
+     1.38
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.05
+   },
+   {
+    "t": -0.03,
+    "d": 8.53,
+    "xr": [
+     0.49,
+     0.58
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.36
+   },
+   {
+    "t": 0.24,
+    "d": 7.64,
+    "xr": [
+     1.01,
+     1.39
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.51
+   },
+   {
+    "t": 0.44,
+    "d": 7.36,
+    "xr": [
+     0.68,
+     1.04
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.36
+   },
+   {
+    "t": 0.64,
+    "d": 6.88,
+    "xr": [
+     0.69,
+     0.78
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.29
+   },
+   {
+    "t": 0.84,
+    "d": 6.23,
+    "xr": [
+     -0.26,
+     0.46
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.0
+   },
+   {
+    "t": 1.04,
+    "d": 6.2,
+    "xr": [
+     0.03,
+     0.6
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.0
+   },
+   {
+    "t": 1.31,
+    "d": 5.48,
+    "xr": [
+     -0.09,
+     0.45
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.09
+   },
+   {
+    "t": 1.57,
+    "d": 4.96,
+    "xr": [
+     -0.21,
+     0.43
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.0
+   },
+   {
+    "t": 1.77,
+    "d": 4.58,
+    "xr": [
+     -0.21,
+     0.38
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.0
+   },
+   {
+    "t": 2.04,
+    "d": 4.19,
+    "xr": [
+     -0.17,
+     0.36
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.0
+   },
+   {
+    "t": 2.24,
+    "d": 3.89,
+    "xr": [
+     -0.15,
+     0.33
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.01
+   }
+  ],
+  "seg": {
+   "dt_ms": -227,
+   "cose": {
+    "road marking": 2,
+    "person": 1,
+    "metal grille": 3,
+    "car": 5,
+    "street lamp": 1,
+    "arrow road marking": 2,
+    "railing": 2,
+    "door": 2,
+    "glass storefront": 1,
+    "pole": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     35.9
+    ],
+    [
+     "cielo",
+     25.5
+    ],
+    [
+     "strada",
+     12.7
+    ],
+    [
+     "marciapiede",
+     11.6
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1003",
+  "sessione": "session_20261221_100308",
+  "tv": 1088.8,
+  "ora": "10:21:18",
+  "motivo": "persona 3.8 m a lato a 0.19 m dal corridoio + sterzo sx 0.14 m (S8) | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 3.8,
+  "v_kmh_rigioco": 9.6,
+  "v0_kmh": 9.5,
+  "vmin_kmh": 9.4,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.04,
+  "servo_max_deg": 19.5,
+  "giro_3s_deg": 7.7,
+  "traccia_n": 1,
+  "gap_min_m": 0.92,
+  "gap_inizio_m": 0.92,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.06,
+    "d": 3.83,
+    "xr": [
+     0.84,
+     1.87
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.92
+   }
+  ],
+  "seg": {
+   "dt_ms": 275,
+   "cose": {
+    "person": 5,
+    "car": 4,
+    "trash can": 2,
+    "truck": 1,
+    "door": 5,
+    "railing": 5,
+    "pothole": 2,
+    "shop window": 17,
+    "shop sign": 2,
+    "planter": 4,
+    "metal grille": 2,
+    "glass door": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     54.2
+    ],
+    [
+     "strada",
+     26.4
+    ],
+    [
+     "cielo",
+     6.7
+    ],
+    [
+     "persona",
+     6.2
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1134",
+  "sessione": "session_20261221_113424",
+  "tv": 69.5,
+  "ora": "11:35:37",
+  "motivo": "persona 1.9 m a lato a 0.04 m dal corridoio + sterzo sx 0.25 m (S8) | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 1.9,
+  "v_kmh_rigioco": 4.7,
+  "v0_kmh": 4.8,
+  "vmin_kmh": 4.2,
+  "daniele_frena_s": null,
+  "daniele_dec_max": -0.1,
+  "servo_max_deg": 19.6,
+  "giro_3s_deg": 4.5,
+  "traccia_n": 2,
+  "gap_min_m": 0.57,
+  "gap_inizio_m": 0.76,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.3,
+    "d": 2.68,
+    "xr": [
+     0.91,
+     1.91
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.76
+   },
+   {
+    "t": -0.1,
+    "d": 1.89,
+    "xr": [
+     0.69,
+     1.2
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.57
+   }
+  ],
+  "seg": {
+   "dt_ms": -298,
+   "cose": {
+    "person": 1,
+    "dog": 1,
+    "animal": 1,
+    "railing": 3,
+    "fence": 2,
+    "pothole": 1,
+    "metal grille": 2,
+    "gate": 1,
+    "bollard": 1,
+    "pole": 1,
+    "arch": 1,
+    "shop window": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     40.2
+    ],
+    [
+     "strada",
+     24.5
+    ],
+    [
+     "cielo",
+     6.1
+    ],
+    [
+     "persona",
+     5.7
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1134",
+  "sessione": "session_20261221_113424",
+  "tv": 77.3,
+  "ora": "11:35:45",
+  "motivo": "persona 1.2 m a lato a 0.08 m dal corridoio | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 1.2,
+  "v_kmh_rigioco": 0.9,
+  "v0_kmh": 1.3,
+  "vmin_kmh": 0.1,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.14,
+  "servo_max_deg": 30.3,
+  "giro_3s_deg": -58.9,
+  "traccia_n": 2,
+  "gap_min_m": 0.9,
+  "gap_inizio_m": 0.91,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.3,
+    "d": 1.17,
+    "xr": [
+     0.72,
+     0.78
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.91
+   },
+   {
+    "t": -0.1,
+    "d": 1.2,
+    "xr": [
+     0.73,
+     1.52
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.9
+   }
+  ],
+  "seg": {
+   "dt_ms": -97,
+   "cose": {
+    "pothole": 2,
+    "fence": 1,
+    "bollard": 1
+   },
+   "stuff": [
+    [
+     "muri",
+     69.7
+    ],
+    [
+     "strada",
+     10.2
+    ],
+    [
+     "alberi",
+     9.1
+    ],
+    [
+     "cielo",
+     7.6
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1134",
+  "sessione": "session_20261221_113424",
+  "tv": 272.1,
+  "ora": "11:38:59",
+  "motivo": "animale 5.2 m a lato a 0.01 m dal corridoio | persona che entra nel corridoio: frena (D067)",
+  "classe": "animale",
+  "d": 5.2,
+  "v_kmh_rigioco": 7.2,
+  "v0_kmh": 7.0,
+  "vmin_kmh": 4.2,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.72,
+  "servo_max_deg": 19.6,
+  "giro_3s_deg": 67.6,
+  "traccia_n": 3,
+  "gap_min_m": null,
+  "gap_inizio_m": null,
+  "d_pendenza_ms": 0.85,
+  "velocita_persona_ms": 2.79,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.29,
+    "d": 5.1,
+    "xr": [
+     0.36,
+     0.63
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": null
+   },
+   {
+    "t": -0.09,
+    "d": 5.16,
+    "xr": [
+     -0.72,
+     -0.66
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": null
+   },
+   {
+    "t": 0.17,
+    "d": 5.48,
+    "xr": [
+     -0.92,
+     -0.9
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": null
+   }
+  ],
+  "seg": {
+   "dt_ms": 109,
+   "cose": {
+    "door": 2,
+    "railing": 1,
+    "street lamp": 3,
+    "pole": 2,
+    "barrier": 1,
+    "fence": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     35.4
+    ],
+    [
+     "cielo",
+     25.7
+    ],
+    [
+     "alberi",
+     14.5
+    ],
+    [
+     "marciapiede",
+     11.9
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1655",
+  "sessione": "session_20261221_165542",
+  "tv": 102.3,
+  "ora": "16:57:34",
+  "motivo": "persona 1.7 m a lato a 0.01 m dal corridoio + sterzo dx 0.27 m (S8) | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 1.7,
+  "v_kmh_rigioco": 3.7,
+  "v0_kmh": 3.8,
+  "vmin_kmh": 3.4,
+  "daniele_frena_s": null,
+  "daniele_dec_max": -0.06,
+  "servo_max_deg": 27.7,
+  "giro_3s_deg": 9.5,
+  "traccia_n": 1,
+  "gap_min_m": 1.88,
+  "gap_inizio_m": 1.88,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.3,
+    "d": 8.28,
+    "xr": [
+     -1.99,
+     -1.69
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.88
+   }
+  ],
+  "seg": {
+   "dt_ms": 105,
+   "cose": {
+    "person": 1,
+    "shop sign": 2,
+    "trash can": 1,
+    "planter": 1,
+    "glass storefront": 2,
+    "shop window": 5,
+    "road marking": 1,
+    "door": 2,
+    "stop line": 1,
+    "glass door": 2,
+    "arch": 2
+   },
+   "stuff": [
+    [
+     "edifici",
+     59.1
+    ],
+    [
+     "marciapiede",
+     14.2
+    ],
+    [
+     "persona",
+     6.2
+    ],
+    [
+     "cielo",
+     5.9
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1655",
+  "sessione": "session_20261221_165542",
+  "tv": 122.7,
+  "ora": "16:57:54",
+  "motivo": "persona 1.8 m a lato a 0.13 m dal corridoio | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 1.8,
+  "v_kmh_rigioco": 3.5,
+  "v0_kmh": 3.3,
+  "vmin_kmh": 1.3,
+  "daniele_frena_s": null,
+  "daniele_dec_max": -0.17,
+  "servo_max_deg": 39.2,
+  "giro_3s_deg": 19.1,
+  "traccia_n": 6,
+  "gap_min_m": 0.72,
+  "gap_inizio_m": 0.72,
+  "d_pendenza_ms": -0.06,
+  "velocita_persona_ms": 0.86,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.23,
+    "d": 1.82,
+    "xr": [
+     -0.63,
+     -0.62
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.72
+   },
+   {
+    "t": -0.03,
+    "d": 1.76,
+    "xr": [
+     -1.39,
+     -0.78
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.87
+   },
+   {
+    "t": 0.17,
+    "d": 1.55,
+    "xr": [
+     -1.02,
+     -0.76
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.81
+   },
+   {
+    "t": 0.37,
+    "d": 1.64,
+    "xr": [
+     -2.91,
+     -0.89
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.93
+   },
+   {
+    "t": 0.57,
+    "d": 1.71,
+    "xr": [
+     -2.86,
+     -0.93
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.96
+   },
+   {
+    "t": 0.77,
+    "d": 1.75,
+    "xr": [
+     -2.77,
+     -1.05
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.06
+   }
+  ],
+  "seg": {
+   "dt_ms": -295,
+   "cose": {
+    "car": 1,
+    "person": 2,
+    "door": 2,
+    "road marking": 1,
+    "step": 2,
+    "glass storefront": 2,
+    "arch": 3,
+    "shop sign": 2,
+    "shop window": 4,
+    "pole": 1,
+    "street lamp": 1,
+    "railing": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     60.4
+    ],
+    [
+     "strada",
+     20.7
+    ],
+    [
+     "persona",
+     10.3
+    ],
+    [
+     "cielo",
+     3.7
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1655",
+  "sessione": "session_20261221_165542",
+  "tv": 158.1,
+  "ora": "16:58:30",
+  "motivo": "persona 4.4 m a lato a 0.17 m dal corridoio | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 4.4,
+  "v_kmh_rigioco": 7.6,
+  "v0_kmh": 7.8,
+  "vmin_kmh": 6.2,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.34,
+  "servo_max_deg": 35.9,
+  "giro_3s_deg": -1.8,
+  "traccia_n": 9,
+  "gap_min_m": 0.84,
+  "gap_inizio_m": 0.96,
+  "d_pendenza_ms": -1.87,
+  "velocita_persona_ms": 0.3,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.29,
+    "d": 5.04,
+    "xr": [
+     1.01,
+     1.72
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.96
+   },
+   {
+    "t": -0.03,
+    "d": 4.9,
+    "xr": [
+     0.97,
+     0.99
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.02
+   },
+   {
+    "t": 0.17,
+    "d": 4.55,
+    "xr": [
+     1.1,
+     1.15
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.27
+   },
+   {
+    "t": 0.37,
+    "d": 3.65,
+    "xr": [
+     1.01,
+     1.04
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.16
+   },
+   {
+    "t": 0.57,
+    "d": 3.33,
+    "xr": [
+     1.07,
+     1.14
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.23
+   },
+   {
+    "t": 0.77,
+    "d": 3.64,
+    "xr": [
+     1.01,
+     1.04
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.17
+   },
+   {
+    "t": 1.04,
+    "d": 2.23,
+    "xr": [
+     0.77,
+     1.63
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.84
+   },
+   {
+    "t": 1.24,
+    "d": 1.95,
+    "xr": [
+     0.8,
+     1.05
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.85
+   },
+   {
+    "t": 1.51,
+    "d": 2.25,
+    "xr": [
+     0.73,
+     1.95
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.84
+   }
+  ],
+  "seg": {
+   "dt_ms": 306,
+   "cose": {
+    "person": 1,
+    "trash can": 1,
+    "glass storefront": 1,
+    "shop window": 4,
+    "railing": 2,
+    "bollard": 1,
+    "door": 7,
+    "glass door": 3,
+    "street lamp": 1,
+    "arch": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     67.7
+    ],
+    [
+     "marciapiede",
+     22.5
+    ],
+    [
+     "alberi",
+     5.3
+    ],
+    [
+     "persona",
+     3.2
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1701",
+  "sessione": "session_20261221_170120",
+  "tv": 86.9,
+  "ora": "17:02:48",
+  "motivo": "persona 6.3 m a lato a 0.28 m dal corridoio | persona che entra nel corridoio: frena (D067)",
+  "classe": "persona",
+  "d": 6.3,
+  "v_kmh_rigioco": 9.6,
+  "v0_kmh": 9.6,
+  "vmin_kmh": 7.0,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.53,
+  "servo_max_deg": 32.5,
+  "giro_3s_deg": -8.1,
+  "traccia_n": 4,
+  "gap_min_m": 0.86,
+  "gap_inizio_m": 0.87,
+  "d_pendenza_ms": -1.39,
+  "velocita_persona_ms": 1.28,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.1,
+    "d": 6.28,
+    "xr": [
+     -1.08,
+     -0.93
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.87
+   },
+   {
+    "t": 0.1,
+    "d": 5.9,
+    "xr": [
+     -0.97,
+     -0.75
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.86
+   },
+   {
+    "t": 0.37,
+    "d": 5.54,
+    "xr": [
+     -1.14,
+     -0.89
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.1
+   },
+   {
+    "t": 0.57,
+    "d": 5.34,
+    "xr": [
+     -0.8,
+     -0.66
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.9
+   }
+  ],
+  "seg": {
+   "dt_ms": 102,
+   "cose": {
+    "metal grille": 1,
+    "door": 1,
+    "road marking": 1,
+    "person": 1,
+    "street lamp": 1,
+    "bicycle": 1,
+    "step": 1,
+    "arch": 3
+   },
+   "stuff": [
+    [
+     "edifici",
+     78.9
+    ],
+    [
+     "marciapiede",
+     16.4
+    ],
+    [
+     "cielo",
+     2.9
+    ],
+    [
+     "veicolo",
+     1.6
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ },
+ {
+  "giro": "1701",
+  "sessione": "session_20261221_170120",
+  "tv": 88.1,
+  "ora": "17:02:50",
+  "motivo": "bici 3.6 m a lato a 0.06 m dal corridoio + sterzo dx 0.26 m (S8) | persona che entra nel corridoio: frena (D067)",
+  "classe": "bici",
+  "d": 3.6,
+  "v_kmh_rigioco": 9.1,
+  "v0_kmh": 9.0,
+  "vmin_kmh": 3.7,
+  "daniele_frena_s": 2.0,
+  "daniele_dec_max": 1.01,
+  "servo_max_deg": 32.5,
+  "giro_3s_deg": 21.0,
+  "traccia_n": 6,
+  "gap_min_m": 0.66,
+  "gap_inizio_m": 0.7,
+  "d_pendenza_ms": 0.89,
+  "velocita_persona_ms": 3.39,
+  "moto": null,
+  "traccia": [
+   {
+    "t": -0.23,
+    "d": 3.61,
+    "xr": [
+     -0.65,
+     -0.64
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.7
+   },
+   {
+    "t": -0.03,
+    "d": 3.61,
+    "xr": [
+     -1.37,
+     -0.71
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 0.66
+   },
+   {
+    "t": 0.5,
+    "d": 4.48,
+    "xr": [
+     -1.46,
+     -1.41
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.57
+   },
+   {
+    "t": 0.7,
+    "d": 4.55,
+    "xr": [
+     1.8,
+     2.0
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": 1.49
+   },
+   {
+    "t": 0.9,
+    "d": 4.42,
+    "xr": [
+     1.69,
+     1.99
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": null
+   },
+   {
+    "t": 1.17,
+    "d": 4.8,
+    "xr": [
+     2.11,
+     2.14
+    ],
+    "zona": null,
+    "moto": null,
+    "gap": null
+   }
+  ],
+  "seg": {
+   "dt_ms": -98,
+   "cose": {
+    "motorcycle": 1,
+    "road marking": 1,
+    "bicycle": 2,
+    "street lamp": 1,
+    "arch": 1,
+    "metal grille": 1,
+    "step": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     76.6
+    ],
+    [
+     "marciapiede",
+     15.7
+    ],
+    [
+     "veicolo",
+     4.6
+    ],
+    [
+     "cielo",
+     3.0
+    ]
+   ],
+   "linea_stop": "0"
+  }
+ }
+]

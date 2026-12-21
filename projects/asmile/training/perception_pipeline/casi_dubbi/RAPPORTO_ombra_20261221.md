@@ -231,3 +231,48 @@ date (3000101-3000105) restano valide. La pagina contiene:
 - i 5 gruppi probabili più grandi, con id nuovi da 3000111;
 - la sezione "Rispiegato" con le 6 immagini (3000121);
 - la domanda 3000012 con l'immagine nuova (stesso id: la risposta nuova supera «non so cosa intendi»).
+
+---
+
+# Frenate nuove della regola P5 nella v1.2.12 (42ac0396): «persona che entra nel corridoio: frena»
+Nel rigioco le frenate nuove P5 sono **15** sui 4 giri: 13 per una Persona, 1 per un "animale" e 1 per una "bici".
+Per ognuna ho controllato quattro cose:
+- **La Persona nel tempo.** Ho seguito la Persona nelle righe del registro di bordo e, a ogni lettura, ho misurato la
+  distanza e lo scarto dal percorso vero di Daniele (ruota e giroscopio).
+- **Daniele frena?** Conta solo quando il servo di Asmile è sotto 21 gradi.
+- **La segmentazione** del maestro al fotogramma più vicino.
+- **I fotogrammi** a -0,3, +1 e +2,5 s, guardati da me.
+
+Script: `maestro_p5_d065.py`. Misure: `d065_p5_v1212_misure.json`. Decisioni: `decisioni_maestro.jsonl` (`tipo:
+v1212_frenata_nuova_P5`).
+
+| | frenate | dove |
+|---|---|---|
+| **giusta** (la Persona è sul percorso vero e ci si avvicina) | 1 | 10:03 1071,3 s: Persona in mezzo alla strada nella stessa direzione, scarto 0, distanza che cala di 1,8 m/s da 8 m (D064.4) |
+| **accettabile** (Daniele si ferma da solo) | 1 | 17:01 88,1 s: le bici sono parcheggiate e non entrano, ma Daniele frena 2 s dopo e si ferma accanto |
+| **inutile, da togliere** | 13 | Persone ferme ai lati 4 (10:03 177,9 e 930,5 s; 16:55 122,7 e 158,1 s); Persona di lato che viene incontro o è già passata 3 (10:03 1069,1 e 1088,8 s; 16:55 102,3 s); Persona che va nella stessa direzione e si allontana, quindi rallentare e non frenare (D064.4), 2 (10:03 203,1 e 904,9 s); Persona o animale che nei fotogrammi non c'è 4 (11:34 69,5, 77,3 e 272,1 s; 17:01 86,9 s) |
+
+Contando solo le 13 frenate per una Persona: **1 giusta, 12 inutili**.
+
+Le inutili restano "probabili" (fiducia 0,6-0,7). In quasi tutte il servo della v1.2.11 frenava già, quindi "Daniele
+non frena" pesa poco. La giusta del 1071,3 s è "confermata".
+
+**Cosa cambierebbe nella P5** (solo proposta, il codice della guida non l'ho toccato): la P5 frena solo se la Persona
+entra davvero sul percorso, cioè se lo scarto dal centro bici scende sotto la mezza bici più 0,3 m e la distanza cala più
+veloce di come va la Persona. Altrimenti:
+- se la Persona cammina nella stessa direzione: SG, cioè seguire rallentando (D064.4);
+- se la Persona è ferma o di lato: niente;
+- se la Persona non c'è in 3 fotogrammi di fila: niente.
+
+## Dubbio a Daniele: curva lenta in manovra col muro che esce dal percorso
+Due sue risposte qui si toccano:
+- 3000101: in curva il muro esce dal corridoio vero, quindi non frenare;
+- 3000102 e 3000104: bici quasi ferma in manovra, «lì andava frenato».
+
+Ho scelto 3 casi tipici:
+- 11:34 a 96 s, 4 km/h, curva di 45 gradi;
+- 11:34 a 509 s, 3,6 km/h, tornante di 115 gradi;
+- 16:55 a 188 s, 3,5 km/h, angolo di 56 gradi.
+
+Sono **un solo dubbio** sulla pagina dei gruppi (id 3000122): «Curva lenta in manovra col muro che esce dal percorso:
+frenare o no?».
