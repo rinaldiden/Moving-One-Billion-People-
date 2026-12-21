@@ -22,6 +22,7 @@ from corridoio import Corridoio, VelRuota                  # noqa: E402
 import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 from stereo_common import Calib                            # noqa: E402
 from costruisci import _leggi_uno                          # noqa: E402
+import percorso_vero as PV                                 # noqa: E402  UNICA funzione del percorso vero
 from video_piccolino import colore                         # noqa: E402
 from video_confronto import leggi_registro, COL, IN_MOTO, FRENA_DANIELE   # noqa: E402
 
@@ -77,14 +78,11 @@ def main():
         return int((cx + f * X / Z - x0) * sc * k2), int((cy + f * math.tan(ang) - y0) * sc * k2)
 
     def percorso_vero(t, bias):
-        j = int(np.searchsorted(tv, t)); x, z, psi, s_ = -cor.x_cam, 0.0, 0.0, 0.0; X, Z = [x], [z]
-        while j + 1 < len(tv) and s_ < Z_MAX and tv[j] - t < 30:
-            dt = tv[j + 1] - tv[j]; ds = vv[j] * dt
-            psi += math.radians(cor.par["gz_segno"] * (gza[j] - bias)) * dt
-            x += math.sin(psi) * ds; z += math.cos(psi) * ds; s_ += ds; j += 1
-            if ds > 0:
-                X.append(x); Z.append(z)
-        return np.array(Z), np.array(X)
+        """percorso vero: UNICA funzione training/virtuale/percorso_vero.py (finisce alla fermata, Daniele 21/12 22:13)."""
+        i0 = int(np.searchsorted(tv, t)); i1 = int(np.searchsorted(tv, t + 30.5))
+        P = PV.percorso_vero(tv[i0:i1], vv[i0:i1], cor.par["gz_segno"] * (gza[i0:i1] - bias), t, smax=Z_MAX, tmax=30.0)
+        Z, X = P.avanti()
+        return Z, X - cor.x_cam
 
     rR = {"j": -1, "b": None}
 

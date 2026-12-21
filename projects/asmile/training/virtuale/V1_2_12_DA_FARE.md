@@ -31,3 +31,21 @@ Dalle risposte di Daniele e dalle decisioni del maestro (D064, D065, casi ombra 
 2 distanza (muri a margine negativo letti male?), 3 oggetti (albero/palo scartati, auto chiamata prato), 4 tracce (Persona che si
 allontana vista ferma), 5 filtri (F10: una sola misura scartava l'albero), 6 corridoio (strisce e frecce come ostacolo/stop), 7 regole
 (già in guida_v1212). Si cambia e si prova solo il comparto toccato (feedback_scomparti_asmile), rigioco sui 4 giri del 21/12.
+
+## Percorso vero che finisce alla fermata (Daniele 21/12 22:13, 11:34 a 596 s «qui sembra che il muro ci sono andato dritto»)
+FATTO nel codice: UNA funzione `training/virtuale/percorso_vero.py` (ruota + giroscopio in avanti, in ordine di strada, finisce quando
+la bici resta ferma 0,5 s sotto 0,1 m/s). Test: `test_percorso_vero.py` (caso vero 596 s: si ferma dopo 2,2 s / 3,7 m, x +0,18 m,
+6,5 gradi; come prima curvava di 1,2-2,2 m a sinistra) e `test_fonte_percorso.py` (script nuovi che integrano ruota + giroscopio
+senza la funzione unica = errore; 9 vecchi in elenco DA SISTEMARE). La usano: video_confronto, video_asmile_vede, spiega_casi_ombra,
+maestro_ombra_d065 (e quindi verifica_curve_d065, maestro_tolte_v1212_d065, maestro_p5_d065), traiettoria_vera (futuro e k a 3 s),
+confronto_giro_* / episodi_giro_* / prova_controllo_sterzo_1112.
+**Da rifare quando il Mac e' libero (NON ora: sta allenando), un lavoro pesante alla volta:**
+1. video di confronto dei giri del 21/12 (e di chi si vuole rivedere), per ogni sessione:
+   `~/.asmile_depth_venv/bin/python training/virtuale/video_confronto.py <sessione> <file sensori dello stesso avvio> <registro _asmile_bordo/asmile_*.jsonl> <asmile-loggers/.../confronto_<sessione>_<tag>.mp4>`
+   poi `training/virtuale/casi_confronto.py <stesso .md>` (sono i passi `ombra_asmile` / `ombra_asmile_casi` di maestro_auto.py:
+   rilanciare maestro_auto sulla sessione li rifa' con gli stessi argomenti).
+2. misure del maestro D065 (percorso vero nuovo): `training/perception_pipeline/casi_dubbi/maestro_ombra_d065.py misura --sessioni ... --out ...`,
+   poi `verifica_curve_d065.py --out ...` (le 64 "curva" gia' riviste a mano il 21/12: confrontare, non registrare due volte).
+3. traiettoria: `training/traiettoria/traiettoria_vera.py run --sessione <sessione>` (CSV traiettoria_001_*.csv: colonne k_fut_3s, dpsi_3s_deg, x_5m, x_10m).
+Nota: il bias del giroscopio preso da fermo su finestre corte e' sporcato dalle svolte fatte da fermo (596 s: 6,1 gradi/s sui 30 s
+del caso, -5,6 nella finestra del maestro, 1,94 su tutto il giro): da prendere su tutto il giro (da sistemare in imbardata_dps/maestro).

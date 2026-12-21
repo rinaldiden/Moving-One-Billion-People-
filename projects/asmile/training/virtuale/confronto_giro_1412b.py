@@ -97,17 +97,12 @@ def sensori():
 
 def percorso_vero(D, ti, zmax=16.0):
     """(z, x) del percorso VERO di Daniele dopo ti (ruota + giroscopio, gz negativo = destra), riferimento bici in ti."""
-    i0 = int(np.searchsorted(D["t"], ti))
-    s0 = D["s"][i0] if i0 < len(D["s"]) else D["s"][-1]
-    j = int(np.searchsorted(D["s"], s0 + zmax + 2))
-    j = min(max(j, i0 + 2), len(D["t"]) - 1, int(np.searchsorted(D["t"], ti + 12.0)))
-    if j <= i0 + 1 or D["s"][j] - s0 < 1.0:                      # ferma o quasi: dritto
-        return np.array([0.0, zmax]), np.array([0.0, 0.0])
-    tt = D["t"][i0:j]; ds = np.diff(D["s"][i0:j], prepend=D["s"][i0])
-    yaw = np.cumsum(np.radians(-(D["gz"][i0:j] - 0.2)) * np.diff(tt, prepend=tt[0]))   # + = destra
-    z = np.cumsum(ds * np.cos(yaw)); x = np.cumsum(ds * np.sin(yaw))
-    o = np.argsort(z)
-    return z[o], x[o]
+    # 21/12: UNICA funzione training/virtuale/percorso_vero.py (finisce quando la bici resta ferma 0,5 s, Daniele 21/12 22:13); prima integrava 12 s anche dopo le fermate e la svolta fatta da fermo sembrava una curva
+    import percorso_vero as PV
+    i0 = int(np.searchsorted(D["t"], ti)); i1 = int(np.searchsorted(D["t"], ti + 12.5))
+    P = PV.percorso_vero(D["t"][i0:i1], D["v"][i0:i1], -(D["gz"][i0:i1] - 0.2), ti, smax=zmax + 2, tmax=12.0, s=D["s"][i0:i1])
+    o = np.argsort(P.z, kind="stable")
+    return P.z[o], P.x[o]
 
 
 

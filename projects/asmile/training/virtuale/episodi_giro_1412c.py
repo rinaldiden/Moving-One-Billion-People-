@@ -160,13 +160,11 @@ def _poli(z, x, hw, smin, smax):
 def _vero(t, smax=16.0):
     """percorso VERO in ordine di strada: ruota + giroscopio dopo t (come confronto_giro_comandato.percorso_vero, senza ordinare per z)"""
     G = _geo(); np = G["np"]; D = G["D"]
-    i0 = int(np.searchsorted(D["t"], t)); i0 = min(i0, len(D["t"]) - 2)
-    j = min(int(np.searchsorted(D["s"], D["s"][i0] + smax + 1)), int(np.searchsorted(D["t"], t + 12.0)), len(D["t"]) - 1)
-    if j <= i0 + 2:
-        return np.array([0.0, smax]), np.array([0.0, 0.0])
-    tt = D["t"][i0:j]; ds = np.diff(D["s"][i0:j], prepend=D["s"][i0])
-    yaw = np.cumsum(np.radians(-(D["gz"][i0:j] - 0.2)) * np.diff(tt, prepend=tt[0]))
-    return np.concatenate([[0.0], np.cumsum(ds * np.cos(yaw))]), np.concatenate([[0.0], np.cumsum(ds * np.sin(yaw))])
+    # 21/12: UNICA funzione training/virtuale/percorso_vero.py (finisce quando la bici resta ferma 0,5 s, Daniele 21/12 22:13)
+    import percorso_vero as PV
+    i0 = int(np.searchsorted(D["t"], t)); i1 = int(np.searchsorted(D["t"], t + 12.5))
+    P = PV.percorso_vero(D["t"][i0:i1], D["v"][i0:i1], -(D["gz"][i0:i1] - 0.2), t, smax=smax + 1, tmax=12.0, s=D["s"][i0:i1])
+    return P.z, P.x
 
 
 def disegna_corridoi(img, t):

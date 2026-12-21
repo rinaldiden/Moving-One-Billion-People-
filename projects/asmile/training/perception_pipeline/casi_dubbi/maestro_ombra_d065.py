@@ -27,6 +27,7 @@ LOGS = os.path.join(ASM, "asmile-loggers", "asmile-001")
 SEG = os.path.join(ASM, "asmile-loggers", "_seg_auto")
 sys.path.insert(0, os.path.join(ASM, "training", "virtuale")); sys.path.insert(0, os.path.join(ASM, "pi", "steering"))
 from velocita_ruota import velocita_ruota      # noqa: E402  UNICA fonte della velocita'
+import percorso_vero as PV                     # noqa: E402  UNICA funzione del percorso vero
 import sterzo_calib as SC                      # noqa: E402
 
 FRENI = ("frenata", "emergenza")
@@ -105,23 +106,10 @@ def finestra(S, a, b):
 
 
 def percorso_vero(S, t_s, zmax=14.0, tmax=8.0):
-    """(z, x) del percorso vero da t_s (x + destra), integrando ruota e imbardata."""
-    i = int(np.searchsorted(S["t"], t_s)); z = x = psi = 0.0; zs, xs, ts = [0.0], [0.0], [S["t"][min(i, len(S["t"]) - 1)]]
-    fermo = 0.0
-    for j in range(i, len(S["t"]) - 1):
-        dt = S["t"][j + 1] - S["t"][j]
-        if dt <= 0 or dt > 0.5:
-            continue
-        # 21/12 22:13 (Daniele, 11:34 a 596 s): se la bici si FERMA (0,5 s sotto 1 km/h) il percorso vero finisce li': la svolta
-        # fatta dopo, da fermo davanti al muro, non e' "la curva che fa uscire il muro" (prima si integrava fino a 8 s)
-        fermo = fermo + dt if float(S["vs"][j]) < 0.28 else 0.0
-        if fermo >= 0.5 and z > 0.2:
-            break
-        ds = max(float(S["vs"][j]), 0.0) * dt; psi += math.radians(float(S["yaw"][j])) * dt
-        z += ds * math.cos(psi); x += ds * math.sin(psi); zs.append(z); xs.append(x); ts.append(S["t"][j + 1])
-        if z >= zmax or S["t"][j + 1] - t_s > tmax:
-            break
-    return np.array(zs), np.array(xs), np.array(ts)
+    """(z, x, t) del percorso vero da t_s (x + destra): UNICA funzione training/virtuale/percorso_vero.py (ruota + imbardata, finisce
+    quando la bici resta ferma 0,5 s: Daniele 21/12 22:13, 11:34 a 596 s, prima si integrava anche la svolta fatta da fermo)."""
+    P = PV.percorso_vero(S["t"], S["v"], S["yaw"], t_s, smax=zmax, tmax=tmax)
+    return P.z, P.x, P.t
 
 
 def leggi_ombra(sess):

@@ -30,6 +30,8 @@ SENS = os.path.join(LOGS, "_sensors", "sensors")
 sys.path.insert(0, os.path.join(ASM, "pi", "autonomous"))
 from corridoio import Corridoio, VelRuota                 # noqa: E402
 import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import percorso_vero as PV                                # noqa: E402  UNICA funzione del percorso vero
 
 FRENI = ("frenata", "emergenza")
 REGOLE = os.path.join(ASM, "training", "perception_pipeline", "knowledge", "regole_maestro_ombra.json")
@@ -166,24 +168,19 @@ def misura_daniele(sens, t0, t1, cor):
     m = (tv >= a) & (tv <= b); dopo = (tv >= a) & (tv <= b + 3); m1 = (tv >= a) & (tv <= b + 1)
     if not m.any():
         return None
-    return dict(_tv=tv, _vs=vs, _yaw=yaw, v0=float(vs[m][0]), v1=float(vs[m1].min()), vmax=float(vs[m].max()), dec=float(max(0.0, -acc[m].min())),
+    return dict(_tv=tv, _vv=vv, _vs=vs, _yaw=yaw, v0=float(vs[m][0]), v1=float(vs[m1].min()), vmax=float(vs[m].max()), dec=float(max(0.0, -acc[m].min())),
                 yaw=float(yaw[m].mean()), yaw_dopo=float(yaw[dopo].mean()), yaw_max=float(np.abs(yaw[dopo]).max()))
 
 
 def percorsi(dan, t_s, zmax=12.0):
-    """percorso VERO dell'asse anteriore da t_s (integra velocita' ruota e imbardata, + = destra) e curvatura dell'istante
-    (cio' che il corridoio di Asmile proietta in avanti, approssimato col solo giroscopio). Ritorna (z, x_vero, k0)."""
+    """percorso VERO dell'asse anteriore da t_s (UNICA funzione training/virtuale/percorso_vero.py: ruota + imbardata, + = destra,
+    finisce quando la bici resta ferma 0,5 s, Daniele 21/12 22:13) e curvatura dell'istante (cio' che il corridoio di Asmile proietta
+    in avanti, approssimato col solo giroscopio). Ritorna (z, x_vero, k0)."""
     tv, vs, yaw = dan["_tv"], dan["_vs"], np.radians(dan["_yaw"])
     i = int(np.searchsorted(tv, t_s)); i = min(i, len(tv) - 1)
     v0 = max(float(vs[i]), 0.3); k0 = float(yaw[i]) / v0
-    x = z = psi = 0.0; zs, xs = [0.0], [0.0]
-    for j in range(i, len(tv) - 1):
-        dt = tv[j + 1] - tv[j]; ds = max(float(vs[j]), 0.0) * dt
-        psi += float(yaw[j]) * dt; z += ds * math.cos(psi); x += ds * math.sin(psi)
-        zs.append(z); xs.append(x)
-        if z >= zmax:
-            break
-    return np.array(zs), np.array(xs), k0
+    P = PV.percorso_vero(tv, dan["_vv"], dan["_yaw"], t_s, smax=zmax, tmax=60.0)
+    return P.z, P.x, k0
 
 
 def gira(y):

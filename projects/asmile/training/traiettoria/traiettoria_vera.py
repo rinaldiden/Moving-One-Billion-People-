@@ -50,6 +50,8 @@ import depth_seg_001 as D            # Rect (calib VALIDATA #001), gray_frames, 
 import perche_frenate_001 as P       # carica_sensori: encoder ruota C=0.3374, sterzo 4112, gz segno, i 2 file sensori del giro
 sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
 import coppie_stereo as CS   # noqa: E402  09/12: sinistra/destra per orario di scatto, mai per indice
+sys.path.insert(0, os.path.join(ROOT, "training", "virtuale"))
+import percorso_vero as PV   # noqa: E402  21/12: UNICA regola della fine del percorso vero (fermata 0,5 s)
 
 SESS = "session_20261125_095037"
 SEG = os.path.join(ROOT, "asmile-loggers", "_seg_sam3", "frenate_001_20261125")
@@ -180,8 +182,13 @@ class Odo:
         dF, dR = np.asarray(F) - F0, np.asarray(R) - R0
         return -dF * np.sin(p0) + dR * np.cos(p0), dF * np.cos(p0) + dR * np.sin(p0)
 
+    def fine(self, tt, T=FUT_S):
+        """istante in cui finisce il percorso vero da tt: UNICA regola di training/virtuale/percorso_vero.py (la bici resta ferma
+        0,5 s -> finisce li'; Daniele 21/12 22:13, 11:34 a 596 s: la svolta fatta da fermo non e' la curva che la bici faceva)."""
+        return PV.fine_percorso(self.t, self.v, tt, smax=1e9, tmax=T, s=self.s)[0]
+
     def futuro(self, tt, T=FUT_S, step=0.05):
-        ts = np.arange(tt, tt + T + 1e-9, step)
+        ts = np.arange(tt, max(self.fine(tt, T), tt) + 1e-9, step)
         X, Z = self.to_body(tt, self.at(ts, self.Fa), self.at(ts, self.Ra))
         return ts, X, Z
 
@@ -735,7 +742,8 @@ def cmd_run(a):
         sl = spazio_libero(cam, lib, nome, X, Z, vis) if v > 0.3 else dict(sx=None, dx=None, varco=None, frac_libero=None)
         obs = ostacoli(rc, cam, dL, dR, js, stuff) if v > 0.3 else None
         ris = distanze(obs, X, Z, vis) if obs is not None else dict(sx=None, dx=None, varco=None, sul_percorso=0)
-        psi3 = float(odo.at(t + 3, odo.psi) - odo.at(t, odo.psi)); s3 = float(odo.at(t + 3, odo.s) - odo.at(t, odo.s))
+        t3 = min(t + 3, odo.fine(t, 3.0))                              # 21/12: niente svolte fatte da fermo dopo la fermata
+        psi3 = float(odo.at(t3, odo.psi) - odo.at(t, odo.psi)); s3 = float(odo.at(t3, odo.s) - odo.at(t, odo.s))
         k3 = psi3 / s3 if s3 > 1.0 else np.nan
         sacc = np.concatenate([[0], np.cumsum(np.hypot(np.diff(X), np.diff(Z)))])
         mono = lambda zmax: np.all(np.diff(Z[Z <= zmax + 0.5]) >= -1e-3)

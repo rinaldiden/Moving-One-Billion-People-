@@ -22,6 +22,8 @@ from corridoio import Corridoio, VelRuota                  # noqa: E402
 import sterzo_calib as SC   # noqa: E402  calib sterzo per EPOCA del file (07/12: dal 04/12 l'encoder sale verso SX)
 from stereo_common import Calib                            # noqa: E402
 from costruisci import _leggi_uno                          # noqa: E402
+sys.path.insert(0, HERE)
+import percorso_vero as PV                                 # noqa: E402  UNICA funzione del percorso vero
 
 LIVELLI = ["normale", "pronto", "stretto", "frenata", "emergenza"]
 COL = {"normale": (0, 160, 0), "pronto": (0, 200, 200), "stretto": (0, 200, 255), "frenata": (0, 140, 255), "emergenza": (0, 0, 255)}
@@ -84,21 +86,13 @@ def main():
     gza = np.array([s_[3] for s_ in sens])
 
     def percorso_vero(t, bias, zmax=Z_MAX):
-        """CORRIDOIO REALE (col senno di poi): da t in avanti integro ruota + giroscopio fino a zmax metri percorsi.
-        Coordinate camera come Corridoio.percorso (asse bici a -x_cam, x + destra)."""
-        j = int(np.searchsorted(tv, t)); x, z, psi, s_ = -cor.x_cam, 0.0, 0.0, 0.0; X, Z = [x], [z]; fermo = 0.0
-        while j + 1 < len(tv) and s_ < zmax and tv[j] - t < 30:
-            dt = tv[j + 1] - tv[j]; ds = vv[j] * dt
-            # 21/12 (Daniele 22:13, 11:34 a 596 s «ci sono andato dritto»): se la bici si FERMA (0,5 s sotto 1 km/h) il percorso vero
-            # finisce li'; prima continuava dopo la fermata e disegnava come "curva" la svolta fatta da fermo davanti al muro
-            fermo = fermo + dt if vv[j] < 0.28 else 0.0
-            if fermo >= 0.5 and s_ > 0.2:
-                break
-            psi += math.radians(cor.par["gz_segno"] * (gza[j] - bias)) * dt
-            x += math.sin(psi) * ds; z += math.cos(psi) * ds; s_ += ds; j += 1
-            if ds > 0:
-                X.append(x); Z.append(z)
-        return np.array(Z), np.array(X)
+        """CORRIDOIO REALE (col senno di poi): UNICA funzione training/virtuale/percorso_vero.py da t fino a zmax metri (30 s al
+        massimo); finisce quando la bici resta ferma 0,5 s (Daniele 21/12 22:13, 11:34 a 596 s «ci sono andato dritto»: prima la
+        svolta fatta da fermo davanti al muro sembrava una curva). Coordinate camera come Corridoio.percorso (asse bici a -x_cam)."""
+        i0 = int(np.searchsorted(tv, t)); i1 = int(np.searchsorted(tv, t + 30.5))
+        P = PV.percorso_vero(tv[i0:i1], vv[i0:i1], cor.par["gz_segno"] * (gza[i0:i1] - bias), t, smax=zmax, tmax=30.0)
+        Z, X = P.avanti()
+        return Z, X - cor.x_cam
     sess_dir = a.sessione
     if not os.path.isdir(sess_dir):   # 21/12: maestro_auto passa il NOME della sessione (fallito dal 19/12): cartella di #001
         sess_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "asmile-loggers", "asmile-001",
