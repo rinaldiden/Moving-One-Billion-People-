@@ -97,6 +97,9 @@ Per la VISTA le immagini del logger vanno bene (D042 vieta solo la guida dai log
   di GPS/ruota rendono le prove automatiche deboli: **sul logger02 un positivo entra solo dopo verifica a occhio o di Daniele**
   (altrimenti resta dubbio), e un negativo con la bici che si ferma subito dopo resta dubbio (potrebbe essere uno stop perso).
 - Set stop adesso: #001 191 positivi (9 giri), logger02 0 positivi; negativi #001 531, logger02 669.
+- **10/12 riscaricato e guardato a occhio (23:30)**: 2 stop veri del logger02 (11:37 117 s scritta STOP + linea; 11:15 557 s linea
+  di traverso sulla corsia, D064) -> 11 positivi; 6 eventi falsi (ciottoli, panche, foglie) -> negativi; tolti 2 fotogrammi del
+  "senno di poi" finiti sulle strisce pedonali. 11/12 in riscarico: si etichetta nella catena, positivi solo dopo verifica.
 - `stop_logger02.sh` (in coda): aspetta la fine della rete intera e dei riscarichi, rifà tutti i giri del logger02 sul Mac e
   riallena la testa stop UNA volta col cancello di sempre. Risultato sotto quando esce.
 - **Dubbi a Daniele**: nessuno ancora (max 5, con video): i positivi dei giri riscaricati li guardo prima io.

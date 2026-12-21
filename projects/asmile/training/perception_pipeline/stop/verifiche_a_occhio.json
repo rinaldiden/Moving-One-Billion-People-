@@ -107,5 +107,47 @@
    "esito": "no",
    "perche": "abbagliamento di notte, non stop (occhio)"
   }
+ ],
+ "clip_20261210_113754": [
+  {
+   "ta": 116.0,
+   "tb": 118.7,
+   "esito": "si",
+   "perche": "scritta STOP a terra davanti (occhio, 10/12)"
+  },
+  {
+   "ta": 33.5,
+   "tb": 60.2,
+   "esito": "no",
+   "perche": "ciottoli della piazza, niente stop (occhio)"
+  },
+  {
+   "ta": 217.2,
+   "tb": 228.4,
+   "esito": "no",
+   "perche": "foglie e lastre, muro: niente stop (occhio)"
+  }
+ ],
+ "clip_20261210_111552": [
+  {
+   "ta": 556.8,
+   "tb": 558.3,
+   "esito": "si",
+   "perche": "linea di traverso larga sulla nostra corsia all incrocio = stop (occhio, regola D064)"
+  },
+  {
+   "ta": 47.8,
+   "tb": 49.4,
+   "esito": "no",
+   "perche": "bancale/panca davanti, niente stop (occhio)"
+  }
+ ],
+ "clip_20261210_111252": [
+  {
+   "ta": 557.2,
+   "tb": 558.8,
+   "esito": "no",
+   "perche": "bancale/panca davanti, niente stop (occhio)"
+  }
  ]
 }
