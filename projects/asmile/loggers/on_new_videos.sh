@@ -13,6 +13,10 @@ PY="$HOME/.asmile_depth_venv/bin/python"; [ -x "$PY" ] || PY=python3
 LOG="$BASE/ingest.log"
 ts() { date '+%Y-%m-%d %H:%M:%S'; }
 echo "[$(ts)] on_new_videos START ($BASE)" >> "$LOG"
+# Vocali di Daniele detti durante il giro (Telegram, Daniele 21/12): abbinati a video+sensori a ogni scarico.
+# Leggero (secondi): gira anche con l'elaborazione in pausa.
+python3 "$HERE/../training/perception_pipeline/03_situations/vocali_giro.py" --unita asmile-001 >> "$LOG" 2>&1 \
+  || echo "[$(ts)] vocali_giro FALLITO" >> "$LOG"
 # Pausa voluta (Daniele 2026-11-13: prima la calibrazione delle camere del logger, poi si elabora):
 # con il file $BASE/.pausa_elaborazione si scarica soltanto.
 if [ -f "$BASE/.pausa_elaborazione" ]; then echo "[$(ts)] elaborazione IN PAUSA ($BASE/.pausa_elaborazione): solo download" >> "$LOG"; exit 0; fi

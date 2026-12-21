@@ -59,6 +59,10 @@ larghezza del varco. Casi dubbi della traiettoria con stage `traiettoria`, nello
   (`projects/asmile/agents/palla.py bilancio`).
 
 ## 6. Dopo un giro comandato (Daniele 11-14/12)
+- **PRIMA i vocali di Daniele detti in bici (21/12)**: `training/perception_pipeline/03_situations/vocali_giro.py` (gira da solo
+  a ogni scarico) li abbina a sessione, fotogramma e sensori → `<sessione>/vocali_daniele.json` e `03_situations/vocali_giro.jsonl`.
+  Ogni vocale è un giudizio di Daniele: il maestro guarda la `finestra_maestro_s` (20 s prima del vocale → fine) e lo mette nella
+  riga DANIELE della pagina rivedi già scritto; non gli richiede quello che ha già detto a voce. «Non abbinato» = dirlo a Daniele.
 - **A Daniele solo i DUBBI (14/12: «non 70 cose!»)**: il maestro decide da solo tutto quello che le regole del DECISION_LOG e la
   verità (ruota, giroscopio, immagini) coprono; a Daniele una pagina con al massimo ~5 dubbi veri, ognuno col video e una domanda a scelta.
   L'elenco completo resta nel rapporto.
