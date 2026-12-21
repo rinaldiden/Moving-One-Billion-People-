@@ -28,6 +28,32 @@ SEG = os.path.join(ASM, "asmile-loggers", "_seg_auto")
 ESAME = ("session_20261216_170033", "session_20261219_180454")
 CONTROLLO = ("session_20261216_102929", "session_20261214_181315")
 CORDOLO = KEY["sfondo:cordolo"]
+STOP_L, STRISCE = KEY["cose:stop line"], KEY["sfondo:strisce"]
+SET_STOP = os.path.expanduser("~/.asmile_seg_models/pi/bordo_snello/set_stop/")
+_stop = None
+
+
+def stop_confermati():
+    """21/12 (D062): lo STOP nell'etichetta solo dove il maestro dello stop (stop_maestro.py: geometria delle due camere + OSM +
+    Daniele che rallenta + contro-prova strisce del maestro) l'ha confermato. SAM 3 da solo prende le strisce pedonali per linea di
+    stop (10:03: 9 eventi su 11). Ritorna {sessione: (finestre positive [(t0-10, t1+2)], {t: lab dello stop})} per le sessioni fatte."""
+    global _stop
+    if _stop is None:
+        _stop = {}
+        fatte = json.load(open(SET_STOP + "fatte.json")) if os.path.exists(SET_STOP + "fatte.json") else {}
+        for k in fatte:
+            if k.startswith("asmile-001/"):
+                _stop[k.split("/", 1)[1]] = ([], {})
+        if os.path.exists(SET_STOP + "indice.jsonl"):
+            for l in open(SET_STOP + "indice.jsonl"):
+                r = json.loads(l)
+                if r["unita"] != "asmile-001" or r["tipo"] != "positivo" or r["sessione"] not in _stop:
+                    continue
+                pv = r["provenienza"]; fin, pos = _stop[r["sessione"]]
+                if pv.get("t0") is not None:
+                    fin.append((pv["t0"] - 10, pv["t1"] + 2))
+                pos[round(r["t"], 2)] = SET_STOP + r["lab"]
+    return _stop
 
 
 def gruppo(sess, t):
@@ -92,6 +118,20 @@ def etichetta61(z, sess, lab_c):
     if tutte is not None:
         lab[tutte & ~mc] = 255                                              # cosa senza classe: ignora, mai 'strada'
         mc = mc | tutte
+    # stop solo se confermato dal maestro dello stop (D062): fuori dagli eventi positivi la 'stop line' di SAM 3 diventa strisce dove
+    # il maestro vede strisce, altrimenti ignora; nei fotogrammi positivi la maschera geometrica dello stop entra come 'stop line'
+    sc = stop_confermati().get(sess)
+    if sc is not None:
+        t = float(z["t_ms"]) / 1000.0; fin, pos = sc
+        if not any(a <= t <= b for a, b in fin):
+            m = lab == STOP_L
+            lab[m & (ls[z["m2f"]] == STRISCE)] = STRISCE
+            lab[m & (ls[z["m2f"]] != STRISCE)] = 255
+        k = min(pos, key=lambda x: abs(x - t)) if pos else None
+        if k is not None and abs(k - t) <= 0.06:
+            ls_ = cv2.imread(pos[k], 0)
+            if ls_ is not None:
+                lab[(ls_ == 1) & ~mc] = STOP_L
     # cordolo dalla stereo: fascia confermata sopra lo sfondo (non sopra le cose del maestro)
     if lab_c is not None:
         lab[(lab_c == 1) & ~mc] = CORDOLO

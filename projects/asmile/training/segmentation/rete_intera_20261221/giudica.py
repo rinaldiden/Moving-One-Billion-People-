@@ -9,8 +9,9 @@
   C3 nessuna classe di sicurezza peggiore oltre il rumore su nessun gruppo d'esame (intervallo al 95% tutto sotto zero E calo
      > 0,02): persona, veicolo, bici, palo, albero, muri, cordolo, marciapiede, strisce, linea di stop, semaforo.
   C4 ostacoli inventati nel corridoio davanti: non piu' di in uso su ogni gruppo d'esame.
-  C5 banco stop: stop presi sul giro 11/12 (10 veri) >= in uso, zebratura 14:44:58 non presa, fotogrammi con stop falso
-     davanti sul banco fisso <= in uso.
+  C5 banco stop (ALZATO il 21/12 ~19:10, D062 «vederli tutti», PRIMA di ogni esame): stop presi sul giro 11/12 (10 veri)
+     >= in uso + 3 (in uso 2 -> almeno 5 su 10), zebratura 14:44:58 non presa, fotogrammi con stop falso davanti sul banco fisso
+     <= in uso (3). Obiettivo D062 (si riporta, non decide qui): >= 7 su 10.
   C6 tempo sul Mac (1 thread, p50 e p99) entro +-5% di in uso (poi misura sul Pi prima della firma).
 Uso: giudica.py <dir del risultato>   (legge valuta_rete.json, stop.json, ms.json; scrive verdetto.json)"""
 import json, os, sys
@@ -34,10 +35,11 @@ for g in esami:
 c["C3"] = dict(ok=not peggio, peggiori=peggio)
 c["C4"] = dict(ok=all(V[g]["nuova"]["ostacoli_inventati"] <= V[g]["in_uso"]["ostacoli_inventati"] for g in esami),
                gruppi={g: (V[g]["in_uso"]["ostacoli_inventati"], V[g]["nuova"]["ostacoli_inventati"]) for g in esami})
-c["C5"] = dict(ok=S["nuova"]["giro_presi"] >= S["in_uso"]["giro_presi"] and not S["nuova"]["zebratura"]
+c["C5"] = dict(ok=S["nuova"]["giro_presi"] >= S["in_uso"]["giro_presi"] + 3 and not S["nuova"]["zebratura"]
                and S["nuova"]["fisso_falsi_corridoio"] <= S["in_uso"]["fisso_falsi_corridoio"], **S)
 c["C6"] = dict(ok=abs(M["nuova"]["p50"] / M["in_uso"]["p50"] - 1) <= 0.05 and abs(M["nuova"]["p99"] / M["in_uso"]["p99"] - 1) <= 0.05, **M)
-ver = dict(criteri=c, passa=all(v["ok"] for v in c.values()))
+ver = dict(criteri=c, passa=all(v["ok"] for v in c.values()),
+           obiettivo_D062_stop=dict(presi=S["nuova"]["giro_presi"], su=10, raggiunto=S["nuova"]["giro_presi"] >= 7))
 ver["verdetto"] = ("CANDIDATA (passa tutti i criteri): riga IN PROVA, palla ad asmile-bordo-misura, misura sul Pi, firma di Daniele"
                    if ver["passa"] else "NON candidata: non passa " + ", ".join(k for k, v in c.items() if not v["ok"]))
 json.dump(ver, open(os.path.join(D, "verdetto.json"), "w"), indent=1, ensure_ascii=False, default=str)

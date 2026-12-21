@@ -410,6 +410,14 @@ def lavora(m, prova):
         # blocchi senza classe; max 5 dubbi. Uscite in asmile-loggers/_cercatore/<sess>/ + catalogo_segmenti.jsonl. Leggero.
         stato["passi"]["cercatore"] = passo("cercatore", [VENV, "training/perception_pipeline/cercatore/cercatore.py", sess,
                                             "--unita", unita], prova)
+        if unita == "asmile-001":
+            # 21/12 D062-D063 (asmile-bordo-snello): dal 17/12 gli stop di #001 non si etichettavano piu' (lo faceva solo
+            # maestro_logger). Stop confermati dal maestro (due camere + OSM + Daniele + contro-prova strisce) e stato del semaforo
+            # (lampada accesa, mono) dopo la segmentazione. CPU leggera; se falliscono la sessione NON diventa 'parziale'.
+            stato["passi"]["stop_maestro"] = passo("stop_maestro", [VENV, "training/perception_pipeline/stop/stop_maestro.py",
+                                                   "sessione", unita, sess], prova)
+            stato["passi"]["semaforo_maestro"] = passo("semaforo_maestro", [VENV,
+                                                       "training/segmentation/stop_semaforo_20261221/semaforo_maestro.py", sess], prova)
     # 03/12 Daniele: registro delle situazioni di guida (cosa c'e', cosa manca) -> 03_situations/VIDEO_DA_FARE.md; solo CPU leggera,
     # deterministico; a mano: python3 training/perception_pipeline/registro_situazioni.py. Se fallisce NON rende 'parziale' la sessione.
     stato["passi"]["registro_situazioni"] = passo("registro_situazioni", [PY, "training/perception_pipeline/registro_situazioni.py"], prova)
@@ -420,7 +428,8 @@ def lavora(m, prova):
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
     # le cose nuove sono un extra: se falliscono la sessione NON diventa 'parziale' (TeraBox aspetterebbe per sempre, disco pieno)
     # maestro_video / regole_da_daniele (05/12): se falliscono si vede nel log, ma TeraBox non resta bloccato (disco)
-    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "cercatore", "registro_situazioni", "ombra_asmile", "maestro_video", "regole_da_daniele"))]
+    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "cercatore", "registro_situazioni", "ombra_asmile", "maestro_video", "regole_da_daniele",
+                                                  "stop_maestro", "semaforo_maestro"))]
     stato["esito"] = "buio" if buio else ("ok" if not ko_veri else "parziale")
     log(f"{unita}/{sess}: fatto ({', '.join(ok) or '-'}), falliti: {', '.join(ko) or 'nessuno'}, casi dubbi nuovi {nuovi}")
     if nuovi > 0 and not prova:

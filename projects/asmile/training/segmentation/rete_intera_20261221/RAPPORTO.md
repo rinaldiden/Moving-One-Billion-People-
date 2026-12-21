@@ -24,9 +24,13 @@ riallenare la rete.
   differenza tutto sotto zero E calo > 0,02. Classi: persona, veicolo, bici, palo, albero, muri, cordolo, marciapiede, strisce,
   linea di stop, semaforo. Il rumore si stima ricampionando 300 volte a blocchi di 60 s.
 - **C4** ostacoli inventati nel corridoio davanti: non più di in uso su ogni esame.
-- **C5 banco stop**: sul giro 11/12 presi >= in uso sui 10 stop veri e zebratura 14:44:58 non presa; stop falsi davanti sul banco
-  fisso (658 fotogrammi) <= in uso. `valuta_banco.py` e `valuta_stop_1112.py` misurano le etichette del maestro dello stop, non
+- **C5 banco stop (alzato il 21/12 ~19:10, D062, prima di ogni esame)**: sul giro 11/12 presi >= in uso + 3 (in uso 2: almeno
+  5 su 10), zebratura 14:44:58 non presa; stop falsi davanti sul banco fisso (658 fotogrammi) <= in uso (3). Obiettivo D062
+  riportato a parte (>= 7 su 10). `valuta_banco.py` e `valuta_stop_1112.py` misurano le etichette del maestro dello stop, non
   una rete: per la rete si usano le stesse due prove con `testa_stop_valuta.giro/fisso`, come `riallena_testa.py`.
+  Lo stop nell'etichetta del set viene SOLO dagli eventi confermati dal maestro dello stop (`prepara_set.stop_confermati`):
+  10:03 da 71 a 7 fotogrammi con "linea di stop" (SAM 3 prendeva le strisce pedonali per stop). Vedi
+  `../stop_semaforo_20261221/RAPPORTO.md`.
 - **C6 ms**: sul Mac, 1 thread, p50 e p99 entro ±5% di in uso. Poi misura sul Pi prima della firma.
 
 ## Il set (`prepara_set.py`, locale in `~/.asmile_seg_models/pi/bordo_snello/rete_intera/`)

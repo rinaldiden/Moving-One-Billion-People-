@@ -111,6 +111,8 @@ def coppie_001(sd, pezzo="", hz=2.0, finestre=None, indici=None):
     pre = (pezzo + "_") if pezzo else ""
     vr = os.path.join(sd, f"{pre}right.h264") if pezzo else os.path.join(sd, "video_right.h264")
     vl = os.path.join(sd, f"{pre}left.h264") if pezzo else os.path.join(sd, "video_left.h264")
+    if not pezzo and not os.path.exists(vr) and os.path.exists(sd.rstrip("/") + "_right.h264"):
+        vr, vl = sd.rstrip("/") + "_right.h264", sd.rstrip("/") + "_left.h264"      # dal 19/12 i video stanno accanto alla cartella
     # 21/12: t_ms del fotogramma DECODIFICATO (tempi_video: pts + scarto), non della riga del csv (la right ha perso 12 fotogrammi)
     tR = tempi_video.tempi(os.path.join(sd, f"{pre}frames_right.csv")); tL = tempi_video.tempi(os.path.join(sd, f"{pre}frames_left.csv"))
     passo = 1000.0 / hz; voglio = {}; ult = -1e9
@@ -302,7 +304,7 @@ def strada_oltre(m, Cl):
     return float(np.isin(v, list(STRADA)).mean())
 
 
-def parole(M):
+def parole(M, strisce=None):
     """scritta STOP sul piano: 2-5 lettere (macchie alte 0,6-2,8 m) affiancate lungo una riga, ognuna col suo asse lungo
     PERPENDICOLARE alla riga, riga lunga 1,0-3,6 m. Una freccia e' una macchia sola; una zebratura ha strisce parallele alla fila
     ma non 'lettere' perpendicolari a una riga corta. Vale a qualunque angolo (la bici arriva spesso di lato, 14:44:45)."""
@@ -331,6 +333,13 @@ def parole(M):
         perp = sum(1 for q in g if _dang(q["theta"], th) > 55)
         span = float(np.ptp((C - c) @ (ax / max(np.linalg.norm(ax), 1e-6)))) + 0.4
         alt = float(np.median([q["lung"] for q in g]))
+        # 21/12: le STRISCE PEDONALI viste di fronte sono 3-6 barre lunghe lungo la marcia, perpendicolari alla fila, come le lettere.
+        # Le lettere S, T, O, P non riempiono il loro rettangolo (S e T ~0,6, O e P col buco); le barre si' (>= 0,8). 10:03: 9 "scritte"
+        # su 11 erano strisce (251, 276, 369, 751, 877, 1011, 1040, 1050 s); la sola scritta vera (333 s) ha una lettera a 0,59.
+        if perp >= len(g) - 1 and min(q["pieno"] for q in g) >= 0.75 and sum(q.get("buchi", 0) for q in g) == 0:
+            if strisce is not None:
+                strisce.append([q["i"] for q in g])
+            continue
         if perp >= len(g) - 1 and 1.2 <= span <= 3.6 and 0.6 <= alt <= 2.8:
             out.append(dict(x=float(c[0]), z=float(c[1]), theta=th, n=len(g), ids=[q["i"] for q in g], alt=alt))
             usate |= {q["i"] for q in g}
@@ -343,7 +352,7 @@ def classifica_vernice(M, larghezza_strada, Cl=None):
     (asse lungo entro 35 gradi dalla laterale: in curva la linea arriva a 25-30 gradi, 14:48:28) OPPURE parallela alla riga di una
     scritta STOP vicina (entro 4,5 m; la bici che entra di lato vede linea e scritta girate, 14:44:45).
     Una striscia con >= 2 compagne PARALLELE vicine (zebratura, pedonali, tratteggio) non e' una linea di stop."""
-    P = parole(M)
+    ST = []; P = parole(M, ST)
     in_parola = {i for p in P for i in p["ids"]}
     linee, oblique, lungo = [], [], []
     parola = None
@@ -372,8 +381,8 @@ def classifica_vernice(M, larghezza_strada, Cl=None):
     pettine = [m for m in M if m["lung"] >= 3.0 and m["spess"] >= 0.8 and m["pieno"] < 0.6]
     zebra = zebra or bool(pettine)
     ped = [m for m in lungo if m["lung"] > 1.5 and 0.3 <= m["spess"] <= 0.8]
-    pedonali = len(ped) >= 3 and parola is None
-    no_ids = [m["i"] for m in pettine] + ([m["i"] for m in obl if sum(1 for o in obl if _dang(o["theta"], m["theta"]) < 12) >= 3]) \
+    pedonali = (len(ped) >= 3 and parola is None) or bool(ST)                 # 21/12: barre piene in fila = strisce pedonali
+    no_ids = [i for g in ST for i in g] + [m["i"] for m in pettine] + ([m["i"] for m in obl if sum(1 for o in obl if _dang(o["theta"], m["theta"]) < 12) >= 3]) \
         + ([m["i"] for m in ped] if pedonali else [])
     return linee, parola, zebra, pedonali, oblique, no_ids
 
@@ -435,7 +444,7 @@ class Esterne:
                 t = int(r["t_ms"]) / 1000.0; s = float(r["enc_wheel_cum"]) * m_count
             except (ValueError, KeyError, TypeError):
                 continue
-            if t < 1000:
+            if t <= 0:                                                            # 21/12: i giri nella prima ora dall avvio hanno t < 1000 s
                 continue
             T.append(t); S.append(s)
             if r.get("gps_lat") and r.get("gps_fix") not in ("", "0", None):
@@ -446,8 +455,12 @@ class Esterne:
         if len(T) < 100:
             return
         T, S = np.array(T), np.array(S); o = np.argsort(T); T, S = T[o], S[o]
-        k = 25; ss = np.convolve(S, np.ones(k) / k, mode="same"); v = np.gradient(ss, T); v[:k] = v[k]; v[-k:] = v[-k - 1]
-        self.T, self.v, self.S = T, np.clip(np.convolve(v, np.ones(15) / 15, mode="same"), 0, None), ss
+        k = 25; ss = np.convolve(S, np.ones(k) / k, mode="same")
+        # 21/12: velocita' SOLO da velocita_ruota.py (unica fonte, encoder ruota); i buchi si riempiono per interpolazione
+        sys.path.insert(0, os.path.join(ASM, "training", "virtuale")); from velocita_ruota import velocita_ruota
+        v = np.array([np.nan if x is None else x for x in velocita_ruota((T * 1000).tolist(), (S / m_count).tolist())], float)
+        ok = np.isfinite(v); v = np.interp(T, T[ok], v[ok]) if ok.sum() > 10 else np.zeros_like(T)
+        self.T, self.v, self.S = T, np.clip(v, 0, None), ss
         self.G = G; self.gt = [g[0] for g in G]; self.osm = json.load(open(OSM)); self.ok = True
 
     def strada(self, t):
@@ -592,7 +605,30 @@ def eventi_da(Fs, E):
     return ev
 
 
-def decidi(ev, Fs, E):
+def strisce_maestro(nome):
+    """21/12: pixel 'strisce' (pedonali) del MAESTRO (Mask2Former, camera left, 1 Hz) nella strada davanti, per t (s). Sulla 10:03 le
+    strisce pedonali prese per linea/scritta STOP hanno 5 000-28 000 px, le due linee di stop vere 0-16. None se il maestro non c'e'."""
+    fs = sorted(glob.glob(os.path.join(LOGS, "_seg_auto", nome, "cn_left", "f*.npz")))
+    if not fs:
+        return None
+    trap = np.zeros((400, 640), np.uint8); cv2.fillPoly(trap, [np.array([[80, 399], [560, 399], [380, 230], [260, 230]], np.int32)], 1)
+    trap = trap > 0; out = []
+    k = None
+    for f in fs:
+        try:
+            z = np.load(f, allow_pickle=True)
+            if k is None:
+                k = json.loads(str(z["stuff"])).index("strisce")
+            out.append((int(z["t_ms"]) / 1000.0, int(((z["lab"] == k) & trap).sum())))
+        except (OSError, ValueError, KeyError):
+            continue
+    return out or None
+
+
+SOGLIA_STRISCE = 5000
+
+
+def decidi(ev, Fs, E, strisce=None):
     """prove per evento -> positivo / dubbio / scartato; e negativi difficili per fotogramma."""
     byt = {F["t"]: F for F in Fs}
     for e in ev:
@@ -617,6 +653,11 @@ def decidi(ev, Fs, E):
         e["prove"] = prove; e["osm"] = o
         contro = [F for F in fin if F["zebra"] or F["pedonali"]]
         e["contro"] = (["zebratura/pedonali nello stesso fotogramma"] if len(contro) > len(fin) / 2 else [])
+        if strisce:
+            sm = max([px for t, px in strisce if e["t0"] - 2 <= t <= e["t1"] + 1], default=0)
+            e["strisce_maestro_px"] = sm
+            if sm >= SOGLIA_STRISCE:
+                e["contro"].append(f"strisce pedonali per il maestro ({sm} px davanti)")
         ng = len(e["f"])
         vis = [p for p in prove if p.startswith("scritta") or p.startswith("rete")]
         est = [p for p in prove if p.startswith("OSM") or p.startswith("Daniele")]
@@ -624,10 +665,10 @@ def decidi(ev, Fs, E):
         ok_prove = (len(vis) >= 1 and len(est) >= 1) or (senza_est and len(vis) >= 2)
         if e["tipo"] == "linea":
             pos = ng >= 2 and e["coerente"] and ok_prove and not e["contro"]
-            dub = (not pos) and ng >= 2 and e["coerente"] and len(prove) >= 1
+            dub = (not pos) and ng >= 2 and e["coerente"] and len(prove) >= 1 and not e["contro"]
         elif e["tipo"] == "scritta":                                              # la scritta e' gia' una prova visiva forte
-            pos = ng >= 2 and e["coerente"] and (len(est) >= 1 or "rete/SAM 3 d'accordo" in vis)
-            dub = (not pos) and ng >= 2 and e["coerente"]
+            pos = ng >= 2 and e["coerente"] and (len(est) >= 1 or "rete/SAM 3 d'accordo" in vis) and not e["contro"]
+            dub = (not pos) and ng >= 2 and e["coerente"] and not e["contro"]
         else:
             pos = ng >= 2 and e["coerente"] and ok_prove
             dub = (not pos) and ng >= 2 and len(prove) >= 1
@@ -665,7 +706,7 @@ def analizza(unita, nome, coppie, U, E=None, sam3=None, salva=True, nota=""):
         F["ott_ok"] = []
         Fs.append(F)
     Fs.sort(key=lambda F: F["t"])
-    ev = eventi_da(Fs, E); neg, dub_neg = decidi(ev, Fs, E)
+    ev = eventi_da(Fs, E); neg, dub_neg = decidi(ev, Fs, E, strisce_maestro(nome))
     # SENNO DI POI: per ogni linea positiva, i 10 s prima (fino a 25 m) con la posizione riportata indietro dalla ruota
     for e in ev:
         if e["tipo"] != "linea" or e["esito"] != "positivo":
@@ -691,7 +732,10 @@ def analizza(unita, nome, coppie, U, E=None, sam3=None, salva=True, nota=""):
                piano_stereo=sum(F["piano"] == "stereo" for F in Fs),
                eventi=[{k: v for k, v in e.items()} for e in ev if e["esito"] != "scartato"],
                scartati=sum(e["esito"] == "scartato" for e in ev), negativi=neg, dubbi_negativi=dub_neg)
-    if salva:
+    if salva and not Fs:                                                          # 21/12: video assente (es. 11/12 su TeraBox) -> non
+        res["saltata"] = "nessun fotogramma (video non sul Mac): set della sessione lasciato com'era"   # cancellare il set vecchio
+        print(res["saltata"], flush=True)
+    elif salva:
         scrivi_set(unita, nome, Fs, ev, neg, res)
     return res, Fs, ev
 
@@ -736,7 +780,9 @@ def scrivi_set(unita, nome, Fs, ev, neg, res):
     idx = os.path.join(SET, "indice.jsonl")
     vecchie = [l for l in open(idx)] if os.path.exists(idx) else []
     vecchie = [l for l in vecchie if json.loads(l)["sessione"] != nome or json.loads(l)["unita"] != unita]
-    open(idx, "w").write("".join(vecchie) + "".join(json.dumps(r, default=float) + "\n" for r in righe))
+    with open(idx + ".tmp", "w") as fh:                                           # 21/12: atomico (prepara_set lo legge mentre gira)
+        fh.write("".join(vecchie) + "".join(json.dumps(r, default=float) + "\n" for r in righe))
+    os.replace(idx + ".tmp", idx)
     res["set"] = dict(positivi=sum(r["tipo"] == "positivo" for r in righe), negativi=sum(r["tipo"] == "negativo" for r in righe),
                       eventi_positivi=sum(e["esito"] == "positivo" for e in ev))
     json.dump(res, open(os.path.join(D, "eventi.json"), "w"), indent=1, default=float)
@@ -826,10 +872,20 @@ def sessioni_nuove():
 
 
 def registro_sensori_001(nome):
-    """il registro sensori del giro: cartella giro_<data>_registri (sensors_*.csv) con la stessa data della sessione."""
+    """il registro sensori del giro: cartella giro_<data>_registri (sensors_*.csv) con la stessa data della sessione; se non c'e'
+    (dal 19/12), il file sensor_hub della STESSA accensione agganciato per t_ms + wall (cercatore.file_sensori, mai per nome: dopo
+    un avvio l'orologio di #001 parte finto)."""
     data = nome.split("_")[1]
     c = sorted(glob.glob(os.path.join(LOGS, "asmile-001", f"giro_{data}_registri", "sensors_*.csv")))
-    return c[0] if c else None
+    if c:
+        return c[0]
+    try:
+        sys.path.insert(0, os.path.join(QUI, "..", "cercatore")); import cercatore as CE
+        t = tempi_video.tempi(os.path.join(LOGS, "asmile-001", nome, "frames_right.csv"))
+        reg = CE.registro_di(nome); sc = CE.leggi_registro(reg)[2] if reg else None   # scarto dal registro di bordo (come il cercatore)
+        return CE.file_sensori(t[0], t[-1], sc if sc is not None else CE.scarto_sessione(nome)) if t else None
+    except Exception:
+        return None
 
 
 def fai_sessione(unita, nome, hz=2.0, finestre=None):
@@ -885,7 +941,7 @@ if __name__ == "__main__":
             fin = [tuple(float(x) for x in w.split("-")) for w in sys.argv[sys.argv.index("--finestre") + 1].split(",")]
         hz = float(sys.argv[sys.argv.index("--hz") + 1]) if "--hz" in sys.argv else 2.0
         r = fai_sessione(sys.argv[2], sys.argv[3], hz, fin)
-        if not fin:
+        if not fin and not r.get("saltata"):
             fatte = json.load(open(FATTE)) if os.path.exists(FATTE) else {}
             fatte[f"{sys.argv[2]}/{sys.argv[3]}"] = dict(quando=time.strftime("%Y-%m-%dT%H:%M"), eventi=len(r.get("eventi", [])), set=r.get("set"))
             json.dump(fatte, open(FATTE, "w"), indent=1, default=float)
