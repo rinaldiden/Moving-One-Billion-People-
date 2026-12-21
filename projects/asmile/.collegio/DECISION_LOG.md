@@ -816,3 +816,8 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 ## D057 — Zero dello sterzo controllato all'accensione e in marcia (21/12)
 - Il giro del 21/12 mattina ha guidato con la lettura dell'AMT22 spostata di ~68 gradi (dritto = 6072 invece di 9223); dopo una riaccensione è tornata 9269. Lo sterzo non correggeva (701 scelte scartate). Daniele: bici ferma in officina, Arduino non toccato.
 - Controllo nella v1.2.12: nei primi rettilinei (giroscopio fermo, ruota > 2,5 m/s) il centro misurato deve stare entro 5 gradi dal centro segnato; se no lo sterzo non comanda, buzzer e riga nel registro. Sul Mac il maestro fa lo stesso controllo dopo ogni giro.
+
+## D058 — Lontano dai muri con più decisione (Daniele 21/12 ~12:40, giro 11:34)
+- «poteva tenermi lontano dai muri con più decisione. si, questo si».
+- Misura (registro di bordo del giro 11:34, 11,5 min): 93 episodi di margine sotto soglia, 54 sotto 0,15 m. Asmile chiede quasi sempre 12 gradi (anche a 0,10 m dal muro) e li ottiene circa metà delle volte: 19 corse fermate dal controllo motore/encoder (gioco > 4 gradi), altre rilasciate prima di arrivare.
+- Per la v1.2.12: la correzione deve crescere con quanto il margine è sotto soglia (non 12 gradi fissi), arrivare prima (dalla distanza, non quando il margine è gia' stretto) e tenere finché il margine torna sopra soglia; insieme a D055 (45 gradi sotto 8 km/h). Rigioco sui due giri del 21/12 prima della firma.
