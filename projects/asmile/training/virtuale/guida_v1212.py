@@ -55,6 +55,7 @@ G = dict(
     CONF_S=0.45,              # 5(b): "il fotogramma prima" = entro 0,45 s (le regole girano a ~5 Hz)
     V_STOP_MIN=1.2,           # 5(c): il rallenta della linea di STOP non scende sotto 1,2 m/s (4,3 km/h); poi la L1 frena fino alla linea
     SG_MENO=0.3, SG_VP_MIN=0.5,   # SG: si segue chi precede a (sua velocita' - 0,3 m/s); sotto 0,5 m/s e' fermo: fino a fermi come prima
+    P5_ENTRA_MS=0.5,          # P5 frena solo se la Persona entra verso il centro a >= 0,5 m/s (10:03 1071,3 s: 1,2 m/s; le 12 inutili: < 0,4)
     D065_CONTATTO_M=1.0, D065_CONTATTO_S=1.0,   # D065: entro 1 m o 0,8 s dall'ostacolo la frenata resta sempre
     D065_LATERALE_M=0.8,      # D065 passaggi stretti (V1, O2 su muro sul bordo): la frenata resta solo entro 0,8 m
     D065_K_CRESCE=0.03,       # D065: "entra nella curva" = |k| cresce di >= 0,03 1/m in 0,6 s
@@ -663,13 +664,47 @@ def _manovra_dolce(dec, v):
     return dec
 
 
-def _persone_che_entrano(dec, v):
-    """D067 (3000034, Daniele: «ci sono persone che entrano nel corridoio e devi frenare»): P5 (persona/bici a meno di 0,30 m dal
-    corridoio che si avvicina, entro lo spazio di frenata) non solo rallenta: FRENA (dolce, decel per fermarsi prima)."""
-    if dec.get("regola") == "P5" and dec.get("azione") == "rallenta":
-        dec = dict(dec)
+def _persone_che_entrano(dec, st, mem, t, v):
+    """P5 (persona/bici a meno di 0,30 m dal corridoio, entro lo spazio di frenata). D067 (3000034 «persone che entrano nel corridoio:
+    devi frenare») + giudizio del maestro sulle 13 frenate nuove (1 giusta: 10:03 1071,3 s; 12 inutili):
+      - FRENA solo se la Persona ENTRA davvero: il suo bordo verso di noi va verso il centro del corridoio a >= 0,5 m/s (storia >= 0,4 s,
+        stesso lato, niente salti di traccia > 1 m);
+      - ferma o di lato FUORI dalla sagoma della bici e non entra: niente (allerta);
+      - altrimenti (sul bordo, stessa direzione): rallenta e segue, come la v1.2.11."""
+    hw = RA.P["MEZZO_BICI"]
+    pers = [b for b in (st.get("tenuti") or []) + (st.get("f10") or [])
+            if any(w in (b.get("classe") or "") for w in ("person", "bici", "ciclist", "pedon", "anim"))]
+    h = [q for q in mem.get("p5", []) if t - q[0] <= 1.2]
+    for b in pers:
+        lato = "dx" if (b["xr0"] + b["xr1"]) > 0 else "sx"
+        bordo = b["xr0"] if lato == "dx" else -b["xr1"]            # distanza del bordo verso di noi dal centro (cala = entra)
+        h.append((t, b["d"], lato, bordo))
+    mem["p5"] = h
+    if dec.get("regola") != "P5" or dec.get("azione") != "rallenta":
+        return dec
+    d = _d_causa(dec.get("motivo"))
+    ora = [q for q in h if q[0] == t and (d is None or abs(q[1] - d) <= 1.0)]
+    if not ora:
+        return dec
+    q = min(ora, key=lambda x: x[3])
+
+    def stessa(x):                                                # stessa Persona: ferma (d cala con noi) o che va come noi (d uguale)
+        return x[2] == q[2] and (abs(x[1] - q[1]) <= 1.0 or abs(x[1] - (q[1] + v * (t - x[0]))) <= 1.0)
+    lontani = [x for x in h if 0.4 <= t - x[0] <= 1.2 and stessa(x)]
+    vicini = [x for x in h if 0.1 <= t - x[0] < 0.4 and stessa(x)]
+    entra = None
+    if lontani and vicini:                                        # l'ingresso si vede in DUE intervalli di fila (niente salti di traccia)
+        p = min(lontani, key=lambda x: abs(x[3] - q[3]))
+        m = min(vicini, key=lambda x: abs(x[3] - q[3]))
+        if p[3] >= m[3] >= q[3] and p[3] - q[3] <= 1.2:
+            entra = (p[3] - q[3]) / (t - p[0])
+    dec = dict(dec)
+    if entra is not None and entra >= G["P5_ENTRA_MS"] and q[3] < hw:   # ...ed e' gia' dentro la sagoma della bici (nel percorso)
         dec.update(azione="frena_dolce", decel=max(RA.P["A_INIZIO"], dec.get("decel") or 0.0))
-        dec["motivo"] = (dec.get("motivo") or "") + " | persona che entra nel corridoio: frena (D067)"
+        dec["motivo"] = (dec.get("motivo") or "") + f" | la persona ENTRA ({entra:.1f} m/s verso il centro): frena (D067)"
+    elif q[3] >= hw + 0.05 and (entra is None or entra < 0.2):
+        dec.update(azione="allerta", decel=0.0)
+        dec["motivo"] = (dec.get("motivo") or "") + " | di lato fuori dalla sagoma e non entra: niente (maestro, P5)"
     return dec
 
 
@@ -827,7 +862,7 @@ def correggi(dec, st, mem, raw=None):
     out = _x1(out, st, mem, t, v)
     out = _davanti(out, st, mem, t, v)
     aggiorna_veicoli(st, mem, t, v)
-    out = _persone_che_entrano(out, v)
+    out = _persone_che_entrano(out, st, mem, t, v)
     out = _manovra_dolce(out, v)
     out = _d065(out, st, mem, t, v)
     out = _strisce_d061(out, st)

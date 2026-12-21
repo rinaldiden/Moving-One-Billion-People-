@@ -253,9 +253,23 @@ class Freni(unittest.TestCase):
         self.assertEqual(d["azione"], "emergenza")
 
     def test_d067_persone_che_entrano_frena(self):
-        """3000034 «ci sono persone che entrano nel corridoio e devi frenare»: P5 frena, non solo rallenta."""
-        d = G.correggi(dict(azione="rallenta", regola="P5", decel=0.5, motivo="persona 3.0 m a lato a 0.10 m dal corridoio"), st(10.0, v=2.0), G.memoria_nuova())
-        self.assertEqual(d["azione"], "frena_dolce")
+        """3000034 «persone che entrano nel corridoio: devi frenare» + maestro sulle 13 P5 nuove: frena SOLO se la Persona entra davvero
+        (bordo verso il centro >= 0,5 m/s in due intervalli di fila, gia' dentro la sagoma); ferma di lato fuori dalla sagoma = niente;
+        sul bordo senza entrare = rallenta (v1.2.11)."""
+        p5 = lambda d: dict(azione="rallenta", regola="P5", decel=0.5, motivo=f"persona {d} m a lato a 0.01 m dal corridoio")
+        pers = lambda d, x0: dict(classe="persona", d=d, xr0=x0, xr1=x0 + 0.4, tenuto=True)
+        m = G.memoria_nuova(); r = None
+        for t, d, x0 in ((10.0, 8.7, 1.29), (10.27, 8.6, 1.03), (10.53, 8.5, 0.49)):        # 10:03 1071,3 s
+            r = G.correggi(p5(d), st(t, v=3.4, ten=[pers(d, x0)]), m)
+        self.assertEqual(r["azione"], "frena_dolce", r["motivo"])
+        m = G.memoria_nuova()                                         # ferma di lato, fuori dalla sagoma: niente
+        for t, d in ((10.0, 3.0), (10.27, 2.4), (10.53, 1.8)):
+            r = G.correggi(p5(d), st(t, v=2.2, ten=[pers(d, 0.70)]), m)
+        self.assertEqual(r["azione"], "allerta", r["motivo"])
+        m = G.memoria_nuova()                                         # sul bordo, non entra: rallenta come prima
+        for t, d in ((10.0, 6.8), (10.27, 6.5), (10.53, 6.2)):
+            r = G.correggi(p5(d), st(t, v=2.7, ten=[pers(d, 0.45)]), m)
+        self.assertEqual(r["azione"], "rallenta", r["motivo"])
 
     def test_d067_muro_letto_persona_da_f5(self):
         """16:55 190,9-191,3 s: un muro a 1,0 -> 0,6 m dentro la sagoma, letto "persona" e scartato da F5: confermato dalla zona -> frena."""
@@ -376,6 +390,19 @@ class GiriVeri(unittest.TestCase):
             G_, fot = self.giri[g]
             for a, b in w:
                 self.assertFalse(any(f["dopo"]["azione"] in G.FRENI for f in fot if a <= f["tv"] <= b), (g, a))
+
+    def test_p5_maestro_1_giusta_12_inutili(self):
+        """maestro sulle 13 frenate nuove della P5: 10:03 1071,3 s FRENA; le altre 12 (Persone ferme ai lati, di lato che vengono incontro
+        o gia' passate, stessa direzione, fantasmi) NON frenano per la P5."""
+        G_, fot = self.giri["1003"]
+        self.assertTrue(any(f["dopo"]["azione"] in G.FRENI and f["dopo"]["regola"] == "P5" for f in fot if 1071.0 <= f["tv"] <= 1072.2))
+        inutili = {"1003": [177.9, 203.1, 904.9, 930.5, 1069.1, 1088.8], "1134": [69.5, 77.3, 272.1], "1655": [102.3, 122.7, 158.1],
+                   "1701": [86.9, 88.1]}
+        for g, ts in inutili.items():
+            G_, fot = self.giri[g]
+            for t0 in ts:
+                self.assertFalse(any(f["dopo"]["azione"] in G.FRENI and f["dopo"]["regola"] == "P5" for f in fot
+                                     if t0 - 0.3 <= f["tv"] <= t0 + 0.8), (g, t0))
 
     def test_d067_troppo_vicino_corregge_prima_o_di_piu(self):
         """3000031/37/38 «troppo vicino»: la v1.2.12 sterza via dal muro almeno quanto e quando la v1.2.11 (o frena)."""

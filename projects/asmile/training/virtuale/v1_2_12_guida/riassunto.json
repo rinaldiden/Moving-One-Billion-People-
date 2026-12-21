@@ -7,16 +7,16 @@
     2
    ],
    "probabili": [
-    13,
+    19,
     13,
     1
    ],
-   "negativi": 25,
+   "negativi": 31,
    "frenati_prima": 22,
    "frenati_dopo": 3,
    "errori": 2,
    "avvisi": 1,
-   "positivi": 9,
+   "positivi": 10,
    "positivi_persi": 0,
    "positivi_mancati": [],
    "per_motivo": {
@@ -50,6 +50,21 @@
      1,
      1
     ],
+    "persone_ferme_ai_lati_fuori_traiettoria": [
+     2,
+     0,
+     0
+    ],
+    "persona_che_si_allontana_rallentare": [
+     2,
+     0,
+     0
+    ],
+    "persona_di_lato_viene_incontro_fuori_traiettoria": [
+     2,
+     0,
+     0
+    ],
     "d067_3000011_strisce_883": [
      1,
      0,
@@ -76,7 +91,7 @@
   "servo_frenate_vere": 79,
   "servo_tenute_45": 27,
   "richieste_prima": 110,
-  "richieste_dopo": 107,
+  "richieste_dopo": 101,
   "giuste": 67,
   "evitabili": 42,
   "tolte": 19,
@@ -109,7 +124,7 @@
    "con_evento_avoid_stretto_emergenza": 52
   },
   "giuste_perse": 0,
-  "nuove": 11,
+  "nuove": 5,
   "stop": [
    [
     "10:06:55",
@@ -285,15 +300,15 @@
     12
    ],
    "probabili": [
-    21,
+    24,
     10,
-    7
+    6
    ],
-   "negativi": 67,
+   "negativi": 70,
    "frenati_prima": 31,
-   "frenati_dopo": 19,
+   "frenati_dopo": 18,
    "errori": 12,
-   "avvisi": 7,
+   "avvisi": 6,
    "positivi": 8,
    "positivi_persi": 0,
    "positivi_mancati": [
@@ -316,7 +331,7 @@
     "persona_o_veicolo_fuori_traiettoria_o_si_allontana": [
      1,
      0,
-     1
+     0
     ],
     "ostacolo_che_non_c_era": [
      3,
@@ -332,6 +347,11 @@
      4,
      2,
      0
+    ],
+    "persona_non_vista": [
+     3,
+     0,
+     0
     ]
    }
   },
@@ -339,7 +359,7 @@
   "servo_frenate_vere": 44,
   "servo_tenute_45": 15,
   "richieste_prima": 69,
-  "richieste_dopo": 53,
+  "richieste_dopo": 50,
   "giuste": 30,
   "evitabili": 29,
   "tolte": 19,
@@ -365,7 +385,7 @@
    "con_evento_avoid_stretto_emergenza": 30
   },
   "giuste_perse": 0,
-  "nuove": 4,
+  "nuove": 1,
   "stop": [
    [
     "11:37:50",
@@ -464,18 +484,23 @@
     3
    ],
    "probabili": [
-    11,
+    14,
     6,
     5
    ],
-   "negativi": 32,
+   "negativi": 35,
    "frenati_prima": 9,
    "frenati_dopo": 8,
    "errori": 3,
    "avvisi": 5,
    "positivi": 11,
    "positivi_persi": 0,
-   "positivi_mancati": [],
+   "positivi_mancati": [
+    [
+     102.2,
+     "bici_quasi_ferma_ma_andava_frenato"
+    ]
+   ],
    "per_motivo": {
     "persona_o_veicolo_fuori_traiettoria_o_si_allontana": [
      3,
@@ -506,6 +531,16 @@
      2,
      1,
      1
+    ],
+    "persona_di_lato_viene_incontro_fuori_traiettoria": [
+     1,
+     0,
+     0
+    ],
+    "persone_ferme_ai_lati_fuori_traiettoria": [
+     2,
+     0,
+     0
     ]
    }
   },
@@ -513,7 +548,7 @@
   "servo_frenate_vere": 18,
   "servo_tenute_45": 5,
   "richieste_prima": 39,
-  "richieste_dopo": 43,
+  "richieste_dopo": 40,
   "giuste": 20,
   "evitabili": 13,
   "tolte": 3,
@@ -539,7 +574,7 @@
    "con_evento_avoid_stretto_emergenza": 13
   },
   "giuste_perse": 0,
-  "nuove": 6,
+  "nuove": 3,
   "stop": [],
   "margine": {
    "prima": [
@@ -594,11 +629,11 @@
     0
    ],
    "probabili": [
-    5,
+    6,
     4,
     4
    ],
-   "negativi": 5,
+   "negativi": 6,
    "frenati_prima": 4,
    "frenati_dopo": 4,
    "errori": 0,
@@ -626,6 +661,11 @@
      1,
      1,
      1
+    ],
+    "persona_non_vista": [
+     1,
+     0,
+     0
     ]
    }
   },
@@ -633,7 +673,7 @@
   "servo_frenate_vere": 9,
   "servo_tenute_45": 2,
   "richieste_prima": 14,
-  "richieste_dopo": 18,
+  "richieste_dopo": 16,
   "giuste": 12,
   "evitabili": 0,
   "tolte": 0,
@@ -657,7 +697,7 @@
    "con_evento_avoid_stretto_emergenza": 7
   },
   "giuste_perse": 0,
-  "nuove": 3,
+  "nuove": 1,
   "stop": [],
   "margine": {
    "prima": [

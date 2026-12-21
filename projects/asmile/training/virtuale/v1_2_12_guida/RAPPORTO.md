@@ -1,5 +1,21 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento P5 (giudizio del maestro sulle 13 frenate nuove per Persone: 1 giusta, 12 inutili)
+P5 frena SOLO se la Persona ENTRA davvero nel percorso: il suo bordo verso di noi va verso il centro a >= 0,5 m/s, visto in due intervalli di
+fila (niente salti di traccia), ed e' gia' dentro la sagoma della bici. Ferma o di lato fuori dalla sagoma e non entra: niente (allerta).
+Sul bordo senza entrare (stessa direzione): rallenta e segue, come la v1.2.11 (D064.4).
+- 10:03 **1071,3 s** (Persona in mezzo alla strada, bordo 1,29 -> 1,03 -> 0,49 m in 0,5 s): **frena** (test).
+- le 12 inutili (10:03 177,9 / 203,1 / 904,9 / 930,5 / 1069,1 / 1088,8 s; 11:34 69,5 / 77,3 / 272,1 s; 16:55 102,3 / 122,7 / 158,1 s;
+  17:01 86,9 / 88,1 s): nessuna frenata P5 (test). Frenate nuove nei 4 giri: P5 da 13 a 1.
+
+| | 10:03 | 11:34 | 16:55 | 17:01 | totale |
+|---|---|---|---|---|---|
+| negativi confermati frenati, v1.2.11 -> v1.2.12 | 9 -> 2 (su 12) | 21 -> 12 (su 46) | 3 -> 3 (su 21) | 0 | **33 -> 17 su 79 (22 %)** |
+| negativi probabili / in contraddizione frenati (avvisi) | 13 -> 1 (su 19) | 10 -> 6 (su 24) | 6 -> 5 (su 14) | 4 -> 4 (su 6) | **33 -> 16 su 63** |
+| casi "frenare" persi / frenate giuste perse | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | **0 / 0** |
+| mancati anche nella v1.2.11 (serve vista) | - | 405 s | 102,2 s (bici quasi ferma, ma per il maestro la signora era gia' passata) | 3,7 s | |
+Test: 39.
+
 ## Aggiornamento D067 (risposte di Daniele ai gruppi, ai muri e agli "altri", 21/12 ~21:40)
 | risposta | cosa ho cambiato | rigioco |
 |---|---|---|
