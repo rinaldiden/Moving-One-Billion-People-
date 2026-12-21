@@ -1,0 +1,441 @@
+#!/usr/bin/env python3
+"""rigioca_guida_v1212.py — (21/12 sera, maestro GUIDA, solo Mac, LEGGERO: niente reti, niente video, niente Pi)
+
+Rigioca a GIRO APERTO sui registri dei 4 giri del 21/12 lo strato di guida della v1.2.12 (training/virtuale/guida_v1212.py) sopra le
+decisioni VERE della v1.2.11 di bordo (righe asmile_v1: azione, regola, motivo, oggetti tenuti dai filtri), con la velocita' SOLO
+dall'encoder ruota (velocita_ruota.py) e la curvatura dal giroscopio del sensor_hub. Misura PRIMA (v1.2.11, cosa ha chiesto a bordo)
+e DOPO (v1.2.12, cosa chiederebbe sugli stessi fotogrammi):
+  - frenate chieste (episodi), giuste / evitabili con il perche', frenate GIUSTE perse (devono essere 0), frenate nuove;
+  - frenate VERE del servo (> 24 gradi = oltre la precarica 20 e il morso 23,6) con la regola che le chiedeva, e quante tenute a >= 45;
+  - fermate agli STOP: distanza dalla linea quando la bici si e' fermata (vero) e dove il "rallenta" della v1.2.12 finisce;
+  - margine dai muri: correzioni (episodi), gradi chiesti, anticipo; serie ping-pong (lati alternati entro 3 s);
+  - sterzate chieste oltre 20 gradi sotto 8 km/h (D055) e mai oltre 20 sopra; il caso albero (10:03, 384-389 s);
+  - D059: corse dello sterzo fermate dallo scarto motore/AMT22 (prima) e quante resterebbero ferme con la regola nuova (dopo).
+Limite: giro APERTO (le correzioni nuove non cambiano la strada registrata): i numeri valgono come prima/dopo sugli stessi fotogrammi.
+
+Uso: python3 training/virtuale/v1_2_12_guida/rigioca_guida_v1212.py [--json out.json] [--giri 1003,1134,1655,1701]
+Uscita: tabella a schermo + asmile-loggers/asmile-001/_maestro_v1_2_12/rigioco_guida.json (fuori da git) + riassunto.json qui accanto.
+"""
+import argparse, bisect, collections, csv, datetime, json, math, os, re, statistics, sys
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+TV = os.path.abspath(os.path.join(QUI, ".."))
+ASM = os.path.abspath(os.path.join(TV, "..", ".."))
+sys.path.insert(0, TV)
+import regole_asmile as RA  # noqa: E402
+import guida_v1212 as G  # noqa: E402
+from velocita_ruota import velocita_ruota, M_PER_COUNT  # noqa: E402
+
+LOG = os.path.join(ASM, "asmile-loggers", "asmile-001")
+OUT_LOCALE = os.path.join(LOG, "_maestro_v1_2_12")
+GIRI = {
+    "1003": dict(b="100308", s="sensors_20261221_095842.csv", sess="session_20261221_100308", tv0=3877608),
+    "1134": dict(b="113427", s="sensors_20261030_180022_6824f070.csv", sess="session_20261221_113424", tv0=239349),
+    "1655": dict(b="165551", s="sensors_20261030_180026_62c331eb.csv", sess="session_20261221_165542", tv0=117888),
+    "1701": dict(b="170121", s="sensors_20261030_180026_62c331eb.csv", sess="session_20261221_170120", tv0=447734),
+}
+# tv0 = t_ms del primo fotogramma del video (cercatore.tempi_sessione / tempi_video.py): i "secondi del video" del rapporto partono da li'.
+SERVO_FRENA = 24.0          # gradi: oltre la precarica (20) e il morso (23,6) = frenata vera
+SERVO_TENUTO = 45.0
+PING_S = 3.0
+V8 = 8.0 / 3.6
+RE_STOP = re.compile(r"STOP a ([\d.]+) m")
+RE_GIOCO = re.compile(r"motore ([-+\d.]+) e AMT22 ([-+\d.]+) gradi dalla partenza: oltre il gioco")
+RE_VERSO = re.compile(r"VERSO SBAGLIATO: motore ([-+\d.]+) gradi nel verso del comando, AMT22 ([-+\d.]+)")
+
+
+def jl(p):
+    out = []
+    for l in open(p):
+        try:
+            out.append(json.loads(l))
+        except ValueError:
+            pass
+    return out
+
+
+def ora(tw):
+    return datetime.datetime.fromtimestamp(tw).strftime("%H:%M:%S")
+
+
+def carica(nome):
+    g = GIRI[nome]
+    bordo = jl(os.path.join(LOG, "_asmile_bordo", f"asmile_20261221_{g['b']}.jsonl"))
+    sterzo = jl(os.path.join(LOG, "_asmile_bordo", f"sterzo_20261221_{g['b']}.jsonl"))
+    T0 = next(d["t_ms_reg"] for d in bordo if d.get("cosa") == "sessione")
+    T1 = max(d.get("t_ms", 0) for d in bordo)
+    v1 = sorted([d for d in bordo if d.get("cosa") == "asmile_v1"], key=lambda d: d["t_ms"])
+    ev = [d for d in bordo if d.get("cosa") in ("stretto", "emergenza", "frenata", "pronto", "campione")]
+    sens = []
+    for x in csv.DictReader(open(os.path.join(LOG, "_sensors", "sensors", g["s"]), errors="replace")):
+        try:
+            t = int(float(x["t_ms"]))
+        except (TypeError, ValueError):
+            continue
+        if not (T0 - 3000 <= t <= T1 + 3000):
+            continue
+
+        def f(k):
+            try:
+                return float(x[k])
+            except (TypeError, ValueError):
+                return None
+        sens.append(dict(t=t, wall=x["wall"], deg=f("brake_out_deg") or 0.0, cum=f("enc_wheel_cum"), gz=f("imu_gz_dps")))
+    vv = velocita_ruota([r["t"] for r in sens], [r["cum"] for r in sens])
+    for r, v in zip(sens, vv):
+        r["v"] = v
+    return dict(nome=nome, T0=T0, TV0=g["tv0"], T1=T1, v1=v1, ev=ev, sterzo=sterzo, sens=sens, ts=[r["t"] for r in sens])
+
+
+def riga_sens(G_, t):
+    i = bisect.bisect_left(G_["ts"], t)
+    i = min(max(i, 0), len(G_["ts"]) - 1)
+    # la v dell'encoder alla riga piu' vicina con v valida
+    for j in (i, i - 1, i + 1, i - 2, i + 2):
+        if 0 <= j < len(G_["sens"]) and G_["sens"][j]["v"] is not None:
+            return G_["sens"][j]
+    return G_["sens"][i]
+
+
+def dec_da_riga(d):
+    m = d.get("motivo") or ""
+    dec = dict(azione=d["azione"], regola=d["regola"], motivo=m, decel=d.get("decel") or 0.0, sterzo_lato=d.get("sterzo_lato"),
+               sterzo_m=d.get("sterzo_m") or 0.0, sterzo_gradi=d.get("sterzo_gradi"), precarica=bool(d.get("precarica")))
+    raw = dec
+    if "(tenuta" in m and d["azione"] in G.FRENI:
+        dec["tenuta"] = True
+        if "| prima: " in m:
+            pm = m.split("| prima: ", 1)[1]
+            raw = dict(azione="allerta", regola=None, motivo=pm, decel=0.0, sterzo_lato=None, sterzo_m=0.0)
+    if m.startswith("tenuta breve") or m.startswith("tenuta laterale"):
+        dec["tenuta_lat"] = True
+    return dec, raw
+
+
+TAU_S, RITORNO_S = 1.0, 3.0     # semichiuso: la bici segue lo spostamento chiesto in ~1 s; Daniele la riporta sulla sua linea in ~3 s
+
+
+def _spost(dec):
+    l = dec.get("sterzo_lato") if dec.get("azione") != "emergenza" else None
+    return 0.0 if l is None else (1.0 if l == "dx" else -1.0) * float(dec.get("sterzo_m") or 0.0)
+
+
+def rigioca(G_, semichiuso=False):
+    """-> lista di fotogrammi: dict(t, ora, v, prima, dopo). semichiuso=True: anello chiuso LEGGERO per lo sterzo: la differenza fra lo
+    spostamento chiesto dalla v1.2.12 e quello chiesto dalla v1.2.11 sposta la bici di lato (primo ordine, TAU_S) rispetto alla strada
+    registrata, e Daniele la riporta sulla sua linea (RITORNO_S); gli oggetti si vedono spostati di conseguenza. Solo per il ping-pong."""
+    mem = G.memoria_nuova()
+    out, ks = [], []
+    dy, t_prec = 0.0, None
+    for d in G_["v1"]:
+        t = d["t_ms"] / 1000.0
+        r = riga_sens(G_, d["t_ms"])
+        v = abs(r["v"] or 0.0)                    # il registro di bordo usa |v| (anche in retromarcia, 10:03 386-389 s)
+        k = math.radians(r["gz"]) / v if (r["gz"] is not None and v > 1.0) else 0.0
+        ks = [(tt, kk) for tt, kk in ks if t - tt <= 1.0] + [(t, k)]
+        dec, raw = dec_da_riga(d)
+        ten = [o for o in d.get("oggetti") or [] if o.get("tenuto")]
+        if semichiuso and dy:
+            ten = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in ten]
+        st = dict(t=t, v=v, k=k, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
+                  sterzo_ok=True)
+        dopo = G.correggi(dict(dec), st, mem, dict(raw))
+        if semichiuso:
+            dt = 0.0 if t_prec is None else min(t - t_prec, 0.5)
+            dy += (_spost(dopo) - _spost(dec)) * dt / TAU_S * (1.0 if v >= 1.0 else 0.0) - dy * dt / RITORNO_S
+            dy = max(-0.6, min(0.6, dy))
+        t_prec = t
+        out.append(dict(t=t, t_ms=d["t_ms"], tv=(d["t_ms"] - G_["TV0"]) / 1000.0, ora=ora(d["t_wall"]), v=v, k=k, prima=dec, dopo=dopo,
+                        ogg=st["tenuti"]))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ misure
+def episodi(fot, chi, pred, gap=0.6):
+    eps, cur = [], None
+    for f in fot:
+        if pred(f[chi]):
+            if cur and f["t"] - cur["t1"] <= gap:
+                cur["t1"] = f["t"]; cur["fot"].append(f)
+            else:
+                cur = dict(t0=f["t"], t1=f["t"], fot=[f]); eps.append(cur)
+    return eps
+
+
+def frena(dec):
+    return dec.get("azione") in G.FRENI
+
+
+def sovrapposto(e, eps, marg=0.5):
+    return any(x["t0"] - marg <= e["t1"] and e["t0"] - marg <= x["t1"] for x in eps)
+
+
+def perche_evitabile(e, fot):
+    """episodio di frenata chiesto dalla v1.2.11 per un ostacolo fisso: perche' e' evitabile (o None)."""
+    d0 = e["fot"][0]["prima"]
+    if any(G.giusta(f["prima"]) for f in e["fot"]):
+        return None
+    c = G.classe_causa(d0["motivo"])
+    vicini = [f for f in fot if e["t0"] - 0.6 <= f["t"] <= e["t1"] + 0.6 and not frena(f["prima"])]
+    if any(G.passa(f["prima"]) for f in vicini) or any("causa sparita" in f["prima"]["motivo"] for f in e["fot"]):
+        return f"{c or d0['regola']}: nello stesso tratto le regole dicevano che il corridoio passa (muro accanto/curva)"
+    if d0.get("regola") == "X1":
+        return "X1: persona sulle strisce"
+    return None
+
+
+def misura_frenate(G_, fot):
+    pre = episodi(fot, "prima", frena)
+    dop = episodi(fot, "dopo", frena)
+    righe, perse, nuove = [], [], []
+    for e in pre:
+        f0 = e["fot"][0]
+        giu = any(G.giusta(f["prima"]) for f in e["fot"])
+        resta = sovrapposto(e, dop)
+        ev = perche_evitabile(e, fot)
+        dopo_mot = None
+        if not resta:
+            cand = [f["dopo"]["motivo"] for f in e["fot"] if not frena(f["dopo"])]
+            dopo_mot = cand[0][:140] if cand else None
+        if giu and not resta:
+            perse.append(dict(ora=f0["ora"], tv=round(f0["tv"], 1), regola=f0["prima"]["regola"], motivo=f0["prima"]["motivo"][:120]))
+        righe.append(dict(ora=f0["ora"], tv=round(f0["tv"], 1), durata=round(e["t1"] - e["t0"], 1), regola=f0["prima"]["regola"],
+                          motivo=f0["prima"]["motivo"][:120], giusta=giu, evitabile=ev, resta=resta, dopo=dopo_mot, v_kmh=round(f0["v"] * 3.6, 1)))
+    for e in dop:
+        if not sovrapposto(e, pre):
+            f0 = e["fot"][0]
+            nuove.append(dict(ora=f0["ora"], tv=round(f0["tv"], 1), regola=f0["dopo"]["regola"], motivo=f0["dopo"]["motivo"][:140],
+                              v_kmh=round(f0["v"] * 3.6, 1)))
+    sg = [e for e in dop if any(f["dopo"].get("regola") == "SG" and f["dopo"].get("v_obiettivo_min") for f in e["fot"])]
+    sg_tot = [e for e in pre if any(f["prima"].get("regola") == "SG" for f in e["fot"])]
+    return dict(sg_episodi=len(sg_tot), sg_segue_non_fino_a_fermi=len(sg), prima=len(pre), dopo=len(dop), giuste=sum(r["giusta"] for r in righe), evitabili=sum(bool(r["evitabile"]) for r in righe),
+                tolte=sum(not r["resta"] for r in righe), tolte_evitabili=sum((not r["resta"]) and bool(r["evitabile"]) for r in righe),
+                giuste_perse=perse, nuove=nuove, episodi=righe)
+
+
+def misura_servo(G_, fot):
+    """frenate VERE del servo con la regola che il limiter eseguiva (ultima riga asmile_comando_freno) e il 'perche'' di avoid vecchio."""
+    bordo_cmd = []
+    for d in jl(os.path.join(LOG, "_asmile_bordo", f"asmile_20261221_{GIRI[G_['nome']]['b']}.jsonl")):
+        if d.get("cosa") == "asmile_comando_freno":
+            bordo_cmd.append((d["t_ms"], d.get("livello") if d.get("scritto") else None, d.get("regola")))
+    tc = [c[0] for c in bordo_cmd]
+    eps, cur = [], None
+    for r in G_["sens"]:
+        if not (G_["T0"] <= r["t"] <= G_["T1"]):
+            continue
+        if r["deg"] > 8.0:
+            if cur and r["t"] - cur["t1"] < 1500:
+                cur["t1"] = r["t"]; cur["max"] = max(cur["max"], r["deg"]); cur["n45"] += r["deg"] >= SERVO_TENUTO
+            else:
+                cur = dict(t0=r["t"], t1=r["t"], max=r["deg"], n45=int(r["deg"] >= SERVO_TENUTO)); eps.append(cur)
+    vere = [e for e in eps if e["max"] > SERVO_FRENA]
+    regole = collections.Counter()
+    avoid_vecchio = 0
+    for e in vere:
+        i = bisect.bisect_right(tc, e["t0"] + 200) - 1
+        lv = [c for c in bordo_cmd[max(i - 3, 0): i + 1] if c[1]]
+        regole[lv[-1][2] if lv else "precarica/limite"] += 1
+        evv = [x for x in G_["ev"] if e["t0"] - 1200 <= x["t_ms"] <= e["t0"] + 300 and x["cosa"] in ("stretto", "emergenza", "frenata")]
+        if evv and evv[-1]["cosa"] in ("stretto", "emergenza"):
+            avoid_vecchio += 1
+    return dict(episodi_oltre_8=len(eps), solo_precarica=len(eps) - len(vere), frenate_vere=len(vere),
+                tenute_45=sum(e["n45"] > 0 for e in vere), regole=dict(regole.most_common()),
+                con_evento_avoid_stretto_emergenza=avoid_vecchio)
+
+
+def misura_stop(G_, fot):
+    """D062: per ogni linea di STOP vista (regola L1) -> dove si ferma la bici rispetto alla linea (encoder ruota dall'ultima misura della
+    linea), decelerazione media dall'inizio della frenata a fermi, ripartenza (s da fermi a 1,5 m/s) e rallentamenti/frenate L1 chiesti
+    nei 8 s dopo la ripartenza (inutili: la linea e' gia' fatta). Dopo (v1.2.12): dove finisce il rallenta della linea (v minima 1,2 m/s)
+    e quante richieste L1 restano dopo la ripartenza."""
+    eps = episodi(fot, "prima", lambda d: d.get("regola") == "L1", gap=1.5)
+    out = []
+    for e in eps:
+        ult = [f for f in e["fot"] if RE_STOP.search(f["prima"]["motivo"])]
+        if not ult:
+            continue
+        fu = ult[-1]
+        d_lin = float(RE_STOP.search(fu["prima"]["motivo"]).group(1))
+        i0 = bisect.bisect_left(G_["ts"], fu["t_ms"])
+        c0 = G_["sens"][i0]["cum"]
+        ferma = None
+        for r in G_["sens"][i0: i0 + 1200]:
+            if r["t"] - fu["t_ms"] > 8000:
+                break
+            if r["v"] is not None and abs(r["v"]) < 0.1:
+                ferma = r; break
+        dist = None if ferma is None or c0 is None or ferma["cum"] is None else round(d_lin - (ferma["cum"] - c0) * M_PER_COUNT, 2)
+        f0 = e["fot"][0]
+        dec_media = None
+        if ferma is not None and f0["v"] > 0.3:
+            dec_media = round(f0["v"] / max((ferma["t"] - f0["t_ms"]) / 1000.0, 0.1), 2)
+        rip, dopo_rip_prima, dopo_rip_dopo = None, None, None
+        if ferma is not None:
+            j = bisect.bisect_left(G_["ts"], ferma["t"])
+            t_rip = next((r["t"] for r in G_["sens"][j: j + 3000] if r["v"] is not None and abs(r["v"]) >= 1.5), None)
+            if t_rip is not None:
+                rip = round((t_rip - ferma["t"]) / 1000.0, 1)
+                fin = [f for f in fot if t_rip <= f["t_ms"] <= t_rip + 8000]
+                dopo_rip_prima = sum(1 for f in fin if f["prima"].get("regola") == "L1" and f["prima"]["azione"] in G.FRENI_E_RALL)
+                dopo_rip_dopo = sum(1 for f in fin if f["dopo"].get("regola") == "L1" and f["dopo"]["azione"] in G.FRENI_E_RALL)
+        fine_rall = next((f for f in e["fot"] if f["dopo"].get("azione") != "rallenta" and f["prima"]["azione"] == "rallenta"), None)
+        d_fine = None
+        if fine_rall is not None and RE_STOP.search(fine_rall["prima"]["motivo"]):
+            d_fine = float(RE_STOP.search(fine_rall["prima"]["motivo"]).group(1))
+        m0 = RE_STOP.search(f0["prima"]["motivo"])
+        out.append(dict(ora=f0["ora"], tv=round(f0["tv"], 1), d_prima_vista=float(m0.group(1)) if m0 else None,
+                        azioni="".join(sorted({f["prima"]["azione"][0] for f in e["fot"]})),
+                        fermata=ferma is not None, distanza_linea_ferma_m=dist, decel_media_ms2=dec_media, ripartenza_s=rip,
+                        L1_dopo_ripartenza_prima=dopo_rip_prima, L1_dopo_ripartenza_dopo=dopo_rip_dopo,
+                        v1212_rallenta_finisce_a_m=d_fine, v_obiettivo_v1211_kmh=round(max(0.0, f0["v"] - 1.4) * 3.6, 1),
+                        v_iniziale_kmh=round(f0["v"] * 3.6, 1)))
+    return out
+
+
+def lato_sterzo(dec):
+    return dec.get("sterzo_lato") if dec.get("azione") != "emergenza" else None
+
+
+def corse(fot, chi, gap=0.45):
+    """sequenza di correzioni (lato costante, buchi <= 0,45 s)."""
+    out, cur = [], None
+    for f in fot:
+        l = lato_sterzo(f[chi])
+        if l is None:
+            continue
+        if cur and cur["lato"] == l and f["t"] - cur["t1"] <= gap:
+            cur["t1"] = f["t"]; cur["fot"].append(f)
+        else:
+            cur = dict(lato=l, t0=f["t"], t1=f["t"], fot=[f]); out.append(cur)
+    return out
+
+
+def ping_pong(cs):
+    """serie di >= 3 correzioni a lato alternato, ognuna che parte entro 3 s dalla partenza della precedente (D060: «corse a lato
+    alternato in meno di 3 s»)."""
+    serie, cur = [], [cs[0]] if cs else []
+    for a, b in zip(cs, cs[1:]):
+        if b["lato"] != a["lato"] and b["t0"] - a["t0"] <= PING_S:
+            cur.append(b)
+        else:
+            if len(cur) >= 3:
+                serie.append(cur)
+            cur = [b]
+    if len(cur) >= 3:
+        serie.append(cur)
+    return serie
+
+
+def misura_sterzo(G_, fot):
+    res = {}
+    for chi in ("prima", "dopo"):
+        cs = corse(fot, chi)
+        marg = [c for c in cs if any(f[chi].get("regola") in ("S8", "CC", "B1") or f[chi].get("d058") for f in c["fot"])]
+        g = [f[chi].get("sterzo_gradi") for c in marg for f in c["fot"] if f[chi].get("sterzo_gradi")]
+        pp = ping_pong(cs)
+        oltre20_lento = sum(1 for f in fot if (f[chi].get("sterzo_gradi") or 0) > 20.0 and f["v"] < V8)
+        oltre20_veloce = sum(1 for f in fot if (f[chi].get("sterzo_gradi") or 0) > 20.0 + 1e-6 and f["v"] >= V8)
+        res[chi] = dict(correzioni=len(cs), correzioni_margine=len(marg), gradi_p50=round(statistics.median(g), 1) if g else None,
+                        gradi_p90=round(sorted(g)[int(0.9 * (len(g) - 1))], 1) if g else None,
+                        gradi_12_o_piu=round(sum(x >= 11.9 for x in g) / len(g), 2) if g else None,
+                        ping_pong_serie=len(pp), ping_pong_cambi=sum(len(s) - 1 for s in pp),
+                        ping_pong=[dict(da=round(s[0]["fot"][0]["tv"], 1), a=round(s[-1]["fot"][-1]["tv"], 1), lati="".join(c["lato"][0] for c in s)) for s in pp],
+                        oltre_20_sotto_8kmh=oltre20_lento, oltre_20_sopra_8kmh=oltre20_veloce)
+    # anticipo: correzioni di margine dopo che partono prima di quelle della v1.2.11 (stesso lato, entro 2 s)
+    pre = [c for c in corse(fot, "prima") if any(f["prima"].get("regola") in ("S8", "CC", "B1") for f in c["fot"])]
+    dop = [c for c in corse(fot, "dopo") if any(f["dopo"].get("d058") for f in c["fot"])]
+    ant = []
+    for c in pre:
+        m = [d for d in dop if d["lato"] == c["lato"] and c["t0"] - 2.0 <= d["t0"] <= c["t0"] + 0.5]
+        if m:
+            ant.append(round(c["t0"] - min(d["t0"] for d in m), 2))
+    res["anticipo_s_p50"] = round(statistics.median(ant), 2) if ant else None
+    res["anticipo_n_prima"] = sum(a > 0.05 for a in ant)
+    res["prima_da_lontano"] = sum(1 for f in fot if "D058 prima" in (f["dopo"].get("motivo") or ""))
+    return res
+
+
+def finestra_pp(fot, a, b):
+    out = {}
+    for chi in ("prima", "dopo"):
+        sub = [f for f in fot if a <= f["tv"] <= b]
+        cs = corse(sub, chi)
+        out[chi] = dict(cambi_lato=sum(1 for x, y in zip(cs, cs[1:]) if x["lato"] != y["lato"] and y["t0"] - x["t0"] <= PING_S),
+                        lati="".join(c["lato"][0] for c in cs), serie=len(ping_pong(cs)))
+    return out
+
+
+def misura_d059(G_):
+    gioco = verso = resta_gioco = resta_verso = contro = 0
+    for d in G_["sterzo"]:
+        if d.get("cosa") != "sterzo_attuazione" or d.get("esito") != "STOP":
+            continue
+        m = d.get("motivo") or ""
+        a = RE_GIOCO.search(m)
+        if a:
+            gioco += 1
+            mot, amt = float(a.group(1)), float(a.group(2))
+            if mot * amt < 0 and abs(amt) > 4.0:                  # manubrio dalla parte opposta oltre 4 gradi (si allontana: presunto)
+                resta_gioco += 1
+            continue
+        b = RE_VERSO.search(m)
+        if b:
+            verso += 1
+            if abs(float(b.group(2))) > 4.0:
+                resta_verso += 1
+        elif "contro il comando" in m:
+            contro += 1
+    return dict(stop_gioco=gioco, stop_verso_amt=verso, stop_motore_contro_comando=contro,
+                dopo_stop_gioco=resta_gioco, dopo_stop_verso=resta_verso + 0, dopo_stop_motore_contro=contro)
+
+
+def albero(fot):
+    sub = [f for f in fot if 384.0 <= f["tv"] <= 390.0]
+    return dict(prima_frena=any(frena(f["prima"]) for f in sub), dopo_frena=any(frena(f["dopo"]) for f in sub),
+                dopo_regole=sorted({f["dopo"]["regola"] for f in sub if frena(f["dopo"])}),
+                dopo_primo=next((dict(tv=round(f["tv"], 2), motivo=f["dopo"]["motivo"][:150]) for f in sub
+                                 if frena(f["dopo"])), None))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--giri", default="1003,1134,1655,1701")
+    ap.add_argument("--json", default=os.path.join(OUT_LOCALE, "rigioco_guida.json"))
+    a = ap.parse_args()
+    tutto, riass = {}, {}
+    for nome in a.giri.split(","):
+        G_ = carica(nome)
+        fot = rigioca(G_)
+        fsc = rigioca(G_, semichiuso=True)
+        r = dict(semichiuso=dict(ping_pong=len(ping_pong(corse(fsc, "dopo"))), discesa=finestra_pp(fsc, 37.0, 49.0)["dopo"]),fotogrammi=len(fot), minuti=round((G_["T1"] - G_["T0"]) / 60000.0, 1), frenate=misura_frenate(G_, fot), servo=misura_servo(G_, fot),
+                 stop=misura_stop(G_, fot), sterzo=misura_sterzo(G_, fot), d059=misura_d059(G_))
+        if nome == "1003":
+            r["albero"] = albero(fot)
+        if nome == "1655":
+            r["discesa_37_49"] = finestra_pp(fot, 37.0, 49.0)
+        tutto[nome] = r
+        fr, sv, sz = r["frenate"], r["servo"], r["sterzo"]
+        riass[nome] = dict(minuti=r["minuti"], servo_frenate_vere=sv["frenate_vere"], servo_tenute_45=sv["tenute_45"],
+                           richieste_prima=fr["prima"], richieste_dopo=fr["dopo"], giuste=fr["giuste"], evitabili=fr["evitabili"],
+                           tolte=fr["tolte"], tolte_evitabili=fr["tolte_evitabili"], sg=(fr["sg_episodi"], fr["sg_segue_non_fino_a_fermi"]),
+                           servo=sv, giuste_perse=len(fr["giuste_perse"]), nuove=len(fr["nuove"]),
+                           stop=[(s["ora"], s["tv"], s["azioni"], s["distanza_linea_ferma_m"], s["decel_media_ms2"], s["ripartenza_s"],
+                                  s["L1_dopo_ripartenza_prima"], s["L1_dopo_ripartenza_dopo"], s["v1212_rallenta_finisce_a_m"]) for s in r["stop"]],
+                           margine=dict(prima=(sz["prima"]["correzioni_margine"], sz["prima"]["gradi_p50"], sz["prima"]["gradi_12_o_piu"]),
+                                        dopo=(sz["dopo"]["correzioni_margine"], sz["dopo"]["gradi_p50"], sz["dopo"]["gradi_12_o_piu"]),
+                                        anticipo_s=sz["anticipo_s_p50"], prima_da_lontano=sz["prima_da_lontano"]),
+                           ping_pong=(sz["prima"]["ping_pong_serie"], sz["dopo"]["ping_pong_serie"]), ping_pong_semichiuso=r["semichiuso"]["ping_pong"],
+                           oltre20_lento=(sz["prima"]["oltre_20_sotto_8kmh"], sz["dopo"]["oltre_20_sotto_8kmh"]),
+                           oltre20_veloce_dopo=sz["dopo"]["oltre_20_sopra_8kmh"], d059=r["d059"],
+                           **({"albero": r["albero"]} if "albero" in r else {}), **({"discesa_37_49": r["discesa_37_49"]} if "discesa_37_49" in r else {}))
+        print(f"== {nome} ({r['minuti']} min, {len(fot)} fotogrammi)")
+        print(json.dumps(riass[nome], ensure_ascii=False))
+    os.makedirs(os.path.dirname(a.json), exist_ok=True)
+    json.dump(tutto, open(a.json, "w"), ensure_ascii=False, indent=1)
+    json.dump(riass, open(os.path.join(QUI, "riassunto.json"), "w"), ensure_ascii=False, indent=1)
+    return tutto
+
+
+if __name__ == "__main__":
+    main()

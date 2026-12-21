@@ -364,6 +364,9 @@ V1210 = V128C and REGOLE != "v129"
 # piu' largo e gradi 4-12; (15) precarica solo con ostacolo vicino nel tempo. Vedi P (V1211) e prove_v1_2_11/regole/ESITO
 # (5, lavoro STOP) linea di STOP confermata entro 12 m: rallenta dolce 0,30 prima della frenata L1 (P STOP_RALL*, prove_v1_2_11/stop/)
 V1211 = V1210 and REGOLE != "v1210"
+# 21/12 sera v1.2.12 (lavoro GUIDA del maestro, D055 D058 D060 + frenate evitabili + albero D020): ASMILE_REGOLE=v1211 = la v1.2.11 installata
+# (per il prima/dopo). Lo strato e' in guida_v1212.py, chiamato alla fine di dopo(). Rigioco: training/virtuale/v1_2_12_guida/
+V1212 = V1211 and REGOLE != "v1211"
 
 
 def margine_min(v):
@@ -1707,6 +1710,19 @@ def dopo(dec, st, mem):
     t, v = st.get("t"), st["v"]
     if t is None:
         return dec
+    if V1212:
+        raw = dict(dec)
+        dec = _dopo_v1211(dec, st, mem, t, v)
+        import guida_v1212 as _G
+        if "v1212" not in mem:
+            mem["v1212"] = _G.memoria_nuova()
+        st12 = st if "tenuti" in st else dict(st, tenuti=[o for o in st.get("oggetti") or [] if filtra(o, st)[0]])
+        return _G.correggi(dec, st12, mem["v1212"], raw)
+    return _dopo_v1211(dec, st, mem, t, v)
+
+
+def _dopo_v1211(dec, st, mem, t, v):
+    """dopo() della v1.2.11, invariato (tenuta, E3, D020, D025, tenuta laterale, isteresi)."""
     sv = [(tt, vv) for tt, vv in mem["storia_v"] if t - tt <= 0.8] + [(t, v)]
     mem["storia_v"] = sv
     a_mis = 0.0

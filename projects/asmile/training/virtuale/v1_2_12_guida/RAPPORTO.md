@@ -1,0 +1,158 @@
+# v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
+
+Daniele: «il maestro deve apportare anche modifiche alla guida. abbiamo da migliorare per sterzate e frenate che si possono evitare».
+Comparto 7 (regole) + esecutore dello sterzo. Solo Mac, lavoro leggero (registri e sensori, niente reti, niente video), niente Pi,
+niente deploy, niente firma. Il mock (asmile-mock-001) e la firma vengono dopo.
+
+## Cosa ho fatto, in breve
+- **Strato di guida nuovo** `training/virtuale/guida_v1212.py`, chiamato alla fine di `regole_asmile.dopo()` (flag `V1212`;
+  `ASMILE_REGOLE=v1211` rifà esattamente la v1.2.11). Funzioni pure + memoria per giro, ~7 microsecondi a chiamata sul Mac.
+- **Esecutore dello sterzo e richieste al limiter** (file di bordo, nella copia privata `pi/autonomous/proposte/asmile_v1_2_12/`,
+  fuori da git): D059 e D055 in `sterzo_vel_d041.py` / `sterzo_asmile.py`, tetti per velocità in `asmile/sterzo.py`, velocità
+  obiettivo minima in `asmile/guida.py`, config `asmile_001.json` (tetto 45, velocità 60: i tetti veri li decide la velocità della ruota).
+- **Rigioco** `v1_2_12_guida/rigioca_guida_v1212.py` sui 4 giri di oggi (10:03, 11:34, 16:55, 17:01): stesse decisioni di bordo
+  della v1.2.11 (prima) e strato v1.2.12 sopra (dopo). Velocità solo dall'encoder ruota (`velocita_ruota.py`). Tempi = secondi del
+  video (primo fotogramma). Uscita completa (fuori da git): `asmile-loggers/asmile-001/_maestro_v1_2_12/rigioco_guida.json`;
+  numeri riassunti: `v1_2_12_guida/riassunto.json`.
+- **Test** `v1_2_12_guida/test_guida_v1212.py` (24): falliscono se una frenata giusta si perde sui 4 giri, se torna il ping-pong sulla
+  discesa del 16:55 (37-49 s), se l'albero del 10:03 non frena, se una sterzata supera 20 gradi sopra 8 km/h, se lo scarto
+  motore/AMT22 ferma ancora le corse, se si frena per vernice. Provato che se tolgo apposta le frenate SG i test lo vedono (9 perse).
+
+Limite del rigioco: è a **giro aperto** (le correzioni nuove non cambiano la strada registrata). Vale come prima/dopo sugli stessi
+fotogrammi. Per il ping-pong ho aggiunto un anello chiuso leggero (la bici si sposta per la differenza fra le due correzioni, Daniele
+la riporta sulla sua linea in ~3 s): è grezzo, lo uso solo come controllo.
+
+## Una cosa importante sulle frenate "da passaggio stretto / emergenza"
+Nei giri di oggi le frenate del servo **non** venivano dal vecchio percorso "passaggio stretto"/"emergenza": quello dalla v1.2.7 scrive
+solo nel registro, non comanda (`guida.py`, al limiter va solo la decisione delle regole v1.2). Il conteggio "51 su 74, 83 su 115"
+nasce dallo script delle frenate che mette accanto a ogni frenata l'ultimo evento del vecchio percorso: rifatto, 52 frenate su 79
+(10:03) e 30 su 44 (11:34) hanno un evento "stretto/emergenza" vicino, ma la richiesta al limiter era sempre di una regola (O1, B3,
+SG, L1, O2, V1...). Stesso discorso per il cercatore: alle strisce di **883 s e 1047 s** del 10:03 il servo è rimasto a 0 gradi e le
+regole dicevano "libero": le "frenate d'emergenza" erano righe del vecchio percorso in ombra, non frenate vere.
+
+Chi tiene davvero il freno a 45-49 gradi (27 volte al 10:03, 15 al 11:34, 5 al 16:55, 2 al 17:01): quasi sempre una regola giusta
+(persone, veicoli, STOP, paletti) chiesta come **"fino a fermi"** (velocità obiettivo 0 al limiter), più la rampa di rilascio.
+Due casi si possono evitare senza perdere niente e li ho cambiati: **SG** (chi ci precede: si segue alla sua velocità meno 1 km/h,
+non fino a fermi) e il **rallenta della linea di STOP** (mai sotto 4,3 km/h: prima puntava a v − 5 km/h e la bici si fermava prima).
+
+## Tabella prima / dopo (per giro)
+
+| | 10:03 (22,6 min) | 11:34 (11,5 min) | 16:55 (5,2 min) | 17:01 (6,7 min) |
+|---|---|---|---|---|
+| frenate VERE del servo (> 24 gradi) / tenute a >= 45 | 79 / 27 | 44 / 15 | 18 / 5 | 9 / 2 |
+| ... con un evento "stretto/emergenza" vecchio vicino | 52 | 30 | 13 | 7 |
+| episodi di frenata chiesti, prima -> dopo | 110 -> 115 | 69 -> 71 | 39 -> 40 | 14 -> 13 |
+| frenate GIUSTE perse | **0** | **0** | **0** | **0** |
+| frenate fisse contraddette da "il corridoio passa" (prima) | 9 | 12 | 7 | 1 |
+| fotogrammi: tenuta mollata (5a) / attesa conferma (5b) | 4 / 8 | 4 / 11 | 2 / 8 | 2 / 3 |
+| episodi tolti del tutto | 0 | 1 (fioriera 475 s) | 0 | 0 |
+| frenate nuove (albero, D020 vicino) | 3 (388 s, 959 s, 1012 s) | 0 | 0 | 0 |
+| SG: episodi / ora "segue" invece di "fino a fermi" | 27 / 3 | 11 / 0 | 12 / 0 | 8 / 0 |
+| STOP: rallenta della linea portato a >= 4,3 km/h (fotogrammi) | 53 (+13 tolti: già piano) | 38 (+13) | - | - |
+| correzioni di margine dai muri: episodi | 185 -> 173 | 129 -> 128 | 60 -> 55 | 13 -> 10 |
+| gradi chiesti p50 / p90 | 10,6/12 -> 7,7/13,6 | 11,7/12 -> 10,5/17,7 | 10,8/12 -> 7,8/16,7 | 10,4/12 -> 10,1/16,2 |
+| quota a 12 gradi o più | 27 % -> 20 % | 45 % -> 40 % | 34 % -> 29 % | 19 % -> 34 % |
+| correzioni partite prima (anticipo, p50) | 44 (0,2 s) | 26 (0 s) | 14 (0,1 s) | 3 |
+| di cui dal muro lontano 4-8 m (D058 "prima") | 23 fotogrammi | 8 | 3 | 0 |
+| serie ping-pong (>= 3 lati alternati in < 3 s) aperto / semichiuso | 4 -> 5 / 9 | 4 -> 3 / 2 | 3 -> 1 / 2 | 0 -> 0 / 0 |
+| **discesa 16:55, 37-49 s**: serie / cambi di lato | - | - | **2 / 5 -> 0 / 1** | - |
+| sterzate oltre 20 gradi sotto 8 km/h (D055) / oltre 20 sopra 8 km/h | 0 -> 28 / 0 | 0 -> 46 / 0 | 0 -> 9 / 0 | 0 -> 1 / 0 |
+| corse fermate da "oltre il gioco" (D059), prima -> dopo | 5 -> 0 | 21 -> 1 | 10 -> 0 | 7 -> 0 |
+| albero 10:03 (384-390 s) frena? | no -> **sì** (388,4 s) | | | |
+
+Note alla tabella:
+- "Episodi di frenata chiesti" sale di poco per le 3 frenate nuove dell'albero e perché un episodio interrotto da un fotogramma di
+  conferma conta come due. Le frenate giuste sono tutte ancora lì (test).
+- I gradi oltre 20 sotto 8 km/h sono la D055 al lavoro (correzioni di margine fino a 30, vedi sotto).
+- D059 11:34: resta 1 corsa su 21 dove il manubrio era andato **oltre 4 gradi dalla parte opposta**: quella si ferma ancora (regola).
+  Restano anche 4 + 1 stop "motore contro il proprio comando" (guasto del VESC/segno, non è lo scarto): li ho tenuti.
+
+## Ogni modifica, con la decisione
+1. **D058 muri con più decisione.** I gradi non sono più 4-12 dal margine che manca (che dava 12 quasi sempre): sono la cinematica
+   per spostarsi di quanto manca **prima di arrivare al muro** (in >= 1,5 m e >= 1 s di strada, laterale <= 1,31 m/s², il p90 di
+   Daniele). Poco che manca o muro lontano = pochi gradi; tanto e vicino = di più. Parte **prima**: un muro a 4-8 m che porterà il
+   margine sotto il minimo, visto in 2 fotogrammi di fila, dà già adesso una correzione dolce. **Tenuta** finché il margine del lato
+   protetto torna sopra l'obiettivo: il lato si ricorda 2 s (prima la correzione mollava dopo 0,3 s "non misurato"), tetto 4 s.
+2. **D060 niente ping-pong.** Ogni lato si ricorda (2 s; il muro più stretto visto a 0,8-8 m nell'ultimo 1,5 s). Con muri da tutti e
+   due i lati si va verso il **centro**, solo quanto serve e **mai oltre metà dello spazio libero dall'altro lato**; varco troppo
+   stretto = niente sterzo. Entro 3 s il lato opposto si corregge **solo se il suo margine è peggiore** di quello appena corretto, e
+   nessuna altra regola (B1, B3, B4, sorpasso) sterza verso il lato appena protetto. Vale per tutte le correzioni laterali.
+3. **D055.** Sotto 8 km/h (ruota) fino a 45 gradi e 60 gradi/s; sopra 20 e 20; velocità ignota = 20/20. In regole, in `asmile/sterzo.py`,
+   nel servizio (tetto per la velocità della ruota del sensor_hub) e nell'esecutore (taglio sulla seriale 787,5 ERPM sotto 8 km/h,
+   262,5 sopra). **Default mio da confermare:** una correzione di MARGINE si ferma a 30 gradi anche sotto 8 km/h (i 45 restano per
+   le curve strette): 45 gradi contro un muro a 5 km/h per 20 cm mi sembravano troppi.
+4. **D059 esecutore.** Lo scarto motore/AMT22 non ferma più la corsa (si registra `scarto_max`). Restano tetto 35 A, finecorsa e limiti
+   software, VESC muto, caldo, timeout, motore contro il proprio comando, e il verso **solo** se il manubrio va dalla parte opposta
+   oltre 4 gradi e continua ad allontanarsi. Tolto il controllo "presto" a 1 grado. Prove a banco col VESC finto: segno invertito
+   fermato a 4,8 gradi (prima 3,5); cinghia che slitta: non ferma più (prima STOP "oltre il gioco").
+5. **Frenate evitabili.**
+   - (a) frenata per un ostacolo FISSO tenuta con la causa sparita mentre le regole di adesso dicono "il corridoio passa" (AC, CC,
+     B1/B2/B4, B3 "si sta curvando"/"passaggio"): si molla subito.
+   - (b) frenata NUOVA per un fisso subito dopo un fotogramma "il corridoio passa": un fotogramma di conferma (con pre-carica), salvo
+     ostacolo entro 1,2 m. Mai per persone, veicoli, animali, paletti/fioriere (O2), muro dritto entro 2 m (O3), STOP, emergenze,
+     D020 "RESTA".
+   - (c) **STOP (D062):** il rallenta della linea non porta la bici sotto 1,2 m/s (4,3 km/h); se è già più piano non rallenta e frena
+     la L1 alla linea. Nella v1.2.11 l'obiettivo era v − 5 km/h (2,2-2,4 km/h): con 0,3 m/s² chiesti il limiter chiudeva a 30-42 gradi
+     e la bici si fermava prima.
+   - (d) **SG:** chi ci precede si segue alla sua velocità − 0,3 m/s (se va almeno a 1,8 km/h); fermo o quasi = fino a fermi come prima.
+   - (e) **strisce (D061 / X1):** vernice mai ostacolo (una frenata con causa strisce/segnaletica/linea/tombino diventa allerta; nei 4
+     giri non ce n'erano); persona fuori dal corridoio di >= 0,30 m, oltre 2,5 m, che non si avvicina di lato = niente fermata
+     (10:21:26, persona a destra 1,1-1,9 m dal centro).
+6. **Albero (D020 vicino).** Oggetto compatto (non muri/edifici, che in curva li giudica la D020 sul corridoio curvo) DENTRO la sagoma
+   a 0,6-2 m, seguito di fila da 2,5 m per 3 fotogrammi e >= 0,4 s, che si avvicina (o fisso con la bici in moto) = frena fino a fermi
+   anche "si sta curvando". 10:03: frena a 388,4 s (paletto/alberi 1,8 m). Con i muri dentro la regola dava 9 frenate in più a passo
+   d'uomo vicino ai muri: li ho tolti.
+7. **D063 semaforo.** Regola pronta e in OMBRA (`semaforo()`): rosso/giallo = fermati alla linea (giallo troppo vicino per fermarsi
+   dolce = passa), verde = passa con attenzione. Punto d'ingresso `st['semaforo'] = {stato, d_linea, conferme}` che darà la testa del
+   maestro; finché non è firmata (`SEMAFORO_COMANDA = False`) scrive solo `semaforo_ombra` nella decisione.
+
+## D062: gli stop dei 4 giri (dove si ferma, decelerazione, ripartenza)
+Distanza dalla linea quando la bici si ferma (encoder ruota dall'ultima misura della linea; negativo = oltre la linea):
+
+| giro | momento (video) | linea vista a | come | si ferma a | decel media | riparte in | rallentamenti L1 dopo la ripartenza | v1.2.12 |
+|---|---|---|---|---|---|---|---|---|
+| 10:03 | 226,6 s | 10,3 m | rallenta + stop | 0,47 m oltre | 0,5 m/s² | 4,5 s | 0 | rallenta fino a 2,4 m, poi L1 |
+| 10:03 | 337,0 s | 4,6 m | stop | 0,41 m prima | 1,2 | 3,9 s | 0 | uguale |
+| 10:03 | 576,7 s | 6,1 m | stop | 0,47 m prima | 0,8 | 3,6 s | 0 | uguale |
+| 10:03 | 712,4 s | 7,8 m | rallenta + stop | 1,09 m oltre | 0,3 | 9,4 s | 0 | rallenta fino a 2,1 m |
+| 10:03 | 743,0 s | 4,4 m | stop | 0,95 m oltre | 0,8 | 4,1 s | 15 (linea a 11,5 m, 751 s) | uguale |
+| 10:03 | **751,3 s** | 11,5 m | solo rallenta | **5,4 m prima** | 0,5 | - | - | obiettivo 4,3 km/h invece di 2,4 |
+| 10:03 | **1022,7 s** | 9,4 m | solo rallenta | **4,7 m prima** | 0,4 | 2,1 s | 13 -> 9 | obiettivo 4,3 km/h invece di 2,2 (qui c'era anche un'auto: SG 2,2 m) |
+| 11:34 | 202,4 s | 7,3 m | solo rallenta | 2,3 m prima | 0,5 | 7,2 s | 0 | rallenta fino a 2,7 m |
+| 11:34 | 209,4 s | 1,4 m | rallenta | 1,7 m prima | 0,4 | 2,6 s | 0 | niente rallenta (già piano) |
+| 11:34 | **284,7 s** | 11,4 m | solo rallenta | 0,6 m prima (dopo 3-6 m a passo d'uomo col freno a 30-42 gradi) | 0,2 | 4,5 s | 0 | rallenta finisce a 4,8 m, poi L1 |
+| 11:34 | 291,5 s | 2,8 m | rallenta + stop | 0,7 m prima | 0,4 | 4,5 s | 0 | rallenta finisce a 2,8 m |
+16:55 e 17:01: nessuna linea di STOP vista. Quando la L1 frena davvero si ferma entro ~1 m dalla linea (0,4-1,1 m, a volte oltre);
+le fermate lontane sono tutte "solo rallenta". Il "dove si ferma dopo" non lo posso misurare a giro aperto: va visto sul mock con il
+limiter (catena intera) e poi in strada. La vista degli stop (2 su 10 sul banco fisso, D062) è comparto 1, non questo lavoro.
+
+## Dal cercatore (cose che toccano la guida)
+- 37 s (10:03) "cosa alta senza nome": è a sinistra fuori dal corridoio (x −1,2 m); le regole la trattano come muro di lato e a 37,5 s
+  correggono (S8). Niente da cambiare nella guida; il nome è lavoro di segmentazione.
+- 41, 108, 1344 s (10:03) "muro dentro a < 2 m e decisione libero": in tutti e tre la bici è **ferma** (0,0-0,1 m/s, a 41 e 108 s col
+  freno ancora a 30-48 gradi); il "libero" è del vecchio percorso in ombra. Niente da cambiare.
+- 387 s albero: vedi punto 6 (frena a 388,4 s). 883 e 1047 s strisce: nessuna frenata vera (servo 0), vedi sopra; D061 messa come
+  controllo duro lo stesso.
+- 618 s cordolo, 945 s auto chiamata "prato", 597 s sterrato: sono di segmentazione (D056, testa cordoli), non di guida.
+
+## Dubbi per Daniele (max 5, col momento del video)
+1. **10:03, 384-389 s (albero).** L'encoder ruota dice che da 386,5 s la bici andava **all'indietro** (0,4 m/s): la frenata nuova arriva
+   a 388,4 s. Quando ti avvicinavi davvero (384,6-385,6 s, da 14 km/h a fermo, hai frenato tu) il palo e gli alberi a 2,8-3,5 m sul bordo
+   destro erano scartati dai filtri (F10, una sola misura): quello è il comparto 5. La frenata che volevi era a 385 s o va bene a 388?
+2. **10:03, 958,7 s e 1012,1 s:** due frenate nuove dell'albero (veicolo a 1,8 m dentro la sagoma a 2 km/h; "ostacolo" a 1,4 m a 3,6 km/h,
+   entrambi si avvicinano di 0,6-0,7 m). Giuste?
+3. **SG, 10:05:54 (167 s, freno a 48 gradi per 21 s) e 16:57:27 (96 s, fermo dietro una persona a 8 m):** ora si segue chi cammina alla
+   sua velocità meno 1 km/h invece di fermarsi. Va bene?
+4. **Stop, 10:15:32 -> 10:15:40 (743 s e 751 s):** fermi alla prima linea, si riparte e 8 s dopo c'è una seconda linea a 11,5 m e la bici
+   si ferma 5,4 m prima. È davvero un secondo STOP o la stessa linea vista da un'altra parte?
+5. **Margine sotto 8 km/h fino a 30 gradi** (non 45) per le correzioni dai muri: ti va bene o vuoi i 45 anche lì?
+
+## Cosa NON è provato / cosa resta
+- Giro aperto: quante frenate e fermate sparirebbero davvero, e il ping-pong vero, si vedono solo a giro chiuso (mock con limiter e
+  servizio dello sterzo, catena intera D035, poi strada). Il controllo semichiuso dà per il 10:03 da 4 a 9 serie (dipende molto dal modello:
+  4-9 cambiando i tempi): da guardare sul mock prima della firma.
+- Il "dopo" degli stop è una previsione (obiettivo di velocità), non una misura.
+- I test vecchi dello sterzo che provavano lo stop "oltre il gioco" e il verso a 1,5 gradi sono aggiornati nella copia privata
+  (D059); `test_regole_v127.py` ha 2 prove che cambiano per D058/D060 (aggiornate nella copia privata; con `ASMILE_REGOLE=v1211` 54/54).
+  Gli altri test di bordo: stessi risultati della v1.2.11 (stessi 4+2+1+3+1+3 fallimenti già presenti nella base).
+- Non fatto qui: D057 (zero dello sterzo), orologio, testa cordoli, testa del semaforo, vista degli stop.

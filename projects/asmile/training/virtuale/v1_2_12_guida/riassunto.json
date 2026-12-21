@@ -1,0 +1,472 @@
+{
+ "1003": {
+  "minuti": 22.6,
+  "servo_frenate_vere": 79,
+  "servo_tenute_45": 27,
+  "richieste_prima": 110,
+  "richieste_dopo": 115,
+  "giuste": 101,
+  "evitabili": 9,
+  "tolte": 0,
+  "tolte_evitabili": 0,
+  "sg": [
+   27,
+   3
+  ],
+  "servo": {
+   "episodi_oltre_8": 115,
+   "solo_precarica": 36,
+   "frenate_vere": 79,
+   "tenute_45": 27,
+   "regole": {
+    "O1": 19,
+    "precarica/limite": 11,
+    "SG": 8,
+    "O2": 7,
+    "L1": 7,
+    "P1": 6,
+    "V1": 4,
+    "B3": 4,
+    "E4": 3,
+    "S7": 3,
+    "C1": 2,
+    "X1": 2,
+    "P5": 2,
+    "B4": 1
+   },
+   "con_evento_avoid_stretto_emergenza": 52
+  },
+  "giuste_perse": 0,
+  "nuove": 3,
+  "stop": [
+   [
+    "10:06:55",
+    226.6,
+    "rs",
+    -0.47,
+    0.5,
+    4.5,
+    0,
+    0,
+    2.4
+   ],
+   [
+    "10:08:46",
+    337.0,
+    "s",
+    0.41,
+    1.18,
+    3.9,
+    0,
+    0,
+    null
+   ],
+   [
+    "10:12:46",
+    576.7,
+    "s",
+    0.47,
+    0.8,
+    3.6,
+    0,
+    0,
+    null
+   ],
+   [
+    "10:12:51",
+    581.7,
+    "s",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "10:15:01",
+    712.4,
+    "rs",
+    -1.09,
+    0.31,
+    9.4,
+    0,
+    0,
+    2.1
+   ],
+   [
+    "10:15:06",
+    716.8,
+    "rs",
+    -1.13,
+    0.11,
+    9.4,
+    0,
+    0,
+    1.1
+   ],
+   [
+    "10:15:32",
+    743.0,
+    "s",
+    -0.95,
+    0.8,
+    4.1,
+    15,
+    15,
+    null
+   ],
+   [
+    "10:15:40",
+    751.3,
+    "r",
+    5.38,
+    0.54,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "10:16:59",
+    829.8,
+    "rs",
+    null,
+    null,
+    null,
+    null,
+    null,
+    3.8
+   ],
+   [
+    "10:20:12",
+    1022.7,
+    "r",
+    4.72,
+    0.4,
+    2.1,
+    13,
+    9,
+    null
+   ],
+   [
+    "10:20:18",
+    1028.9,
+    "rs",
+    null,
+    null,
+    null,
+    null,
+    null,
+    4.6
+   ]
+  ],
+  "margine": {
+   "prima": [
+    185,
+    10.6,
+    0.27
+   ],
+   "dopo": [
+    173,
+    7.7,
+    0.2
+   ],
+   "anticipo_s": 0.2,
+   "prima_da_lontano": 23
+  },
+  "ping_pong": [
+   4,
+   5
+  ],
+  "ping_pong_semichiuso": 9,
+  "oltre20_lento": [
+   0,
+   28
+  ],
+  "oltre20_veloce_dopo": 0,
+  "d059": {
+   "stop_gioco": 5,
+   "stop_verso_amt": 1,
+   "stop_motore_contro_comando": 0,
+   "dopo_stop_gioco": 0,
+   "dopo_stop_verso": 0,
+   "dopo_stop_motore_contro": 0
+  },
+  "albero": {
+   "prima_frena": false,
+   "dopo_frena": true,
+   "dopo_regole": [
+    "B3V"
+   ],
+   "dopo_primo": {
+    "tv": 388.42,
+    "motivo": "paletto 1.8 m DENTRO la sagoma, RESTA (3 fotogrammi, 0.5 s) e si avvicina (+0.03 m): frena fino a fermi anche in curva (D020 vicino) | prima: paletto "
+   }
+  }
+ },
+ "1134": {
+  "minuti": 11.5,
+  "servo_frenate_vere": 44,
+  "servo_tenute_45": 15,
+  "richieste_prima": 69,
+  "richieste_dopo": 71,
+  "giuste": 57,
+  "evitabili": 12,
+  "tolte": 1,
+  "tolte_evitabili": 1,
+  "sg": [
+   11,
+   0
+  ],
+  "servo": {
+   "episodi_oltre_8": 74,
+   "solo_precarica": 30,
+   "frenate_vere": 44,
+   "tenute_45": 15,
+   "regole": {
+    "precarica/limite": 17,
+    "B3": 11,
+    "O1": 10,
+    "L1": 3,
+    "O3": 1,
+    "P5": 1,
+    "E4": 1
+   },
+   "con_evento_avoid_stretto_emergenza": 30
+  },
+  "giuste_perse": 0,
+  "nuove": 0,
+  "stop": [
+   [
+    "11:37:50",
+    202.4,
+    "r",
+    2.32,
+    0.49,
+    7.2,
+    0,
+    0,
+    2.7
+   ],
+   [
+    "11:37:57",
+    209.4,
+    "r",
+    1.66,
+    0.4,
+    2.6,
+    0,
+    0,
+    1.4
+   ],
+   [
+    "11:37:58",
+    211.3,
+    "s",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "11:39:12",
+    284.7,
+    "r",
+    0.63,
+    0.22,
+    4.5,
+    0,
+    0,
+    4.8
+   ],
+   [
+    "11:39:19",
+    291.5,
+    "rs",
+    0.69,
+    0.39,
+    4.5,
+    0,
+    0,
+    2.8
+   ]
+  ],
+  "margine": {
+   "prima": [
+    129,
+    11.7,
+    0.45
+   ],
+   "dopo": [
+    128,
+    10.5,
+    0.4
+   ],
+   "anticipo_s": 0.0,
+   "prima_da_lontano": 8
+  },
+  "ping_pong": [
+   4,
+   3
+  ],
+  "ping_pong_semichiuso": 2,
+  "oltre20_lento": [
+   0,
+   46
+  ],
+  "oltre20_veloce_dopo": 0,
+  "d059": {
+   "stop_gioco": 21,
+   "stop_verso_amt": 2,
+   "stop_motore_contro_comando": 4,
+   "dopo_stop_gioco": 1,
+   "dopo_stop_verso": 0,
+   "dopo_stop_motore_contro": 4
+  }
+ },
+ "1655": {
+  "minuti": 5.2,
+  "servo_frenate_vere": 18,
+  "servo_tenute_45": 5,
+  "richieste_prima": 39,
+  "richieste_dopo": 40,
+  "giuste": 32,
+  "evitabili": 7,
+  "tolte": 0,
+  "tolte_evitabili": 0,
+  "sg": [
+   12,
+   0
+  ],
+  "servo": {
+   "episodi_oltre_8": 31,
+   "solo_precarica": 13,
+   "frenate_vere": 18,
+   "tenute_45": 5,
+   "regole": {
+    "precarica/limite": 9,
+    "B3": 2,
+    "V1": 2,
+    "O2": 2,
+    "SG": 1,
+    "P5": 1,
+    "P3": 1
+   },
+   "con_evento_avoid_stretto_emergenza": 13
+  },
+  "giuste_perse": 0,
+  "nuove": 0,
+  "stop": [],
+  "margine": {
+   "prima": [
+    60,
+    10.8,
+    0.34
+   ],
+   "dopo": [
+    55,
+    7.8,
+    0.29
+   ],
+   "anticipo_s": 0.1,
+   "prima_da_lontano": 3
+  },
+  "ping_pong": [
+   3,
+   1
+  ],
+  "ping_pong_semichiuso": 2,
+  "oltre20_lento": [
+   0,
+   9
+  ],
+  "oltre20_veloce_dopo": 0,
+  "d059": {
+   "stop_gioco": 10,
+   "stop_verso_amt": 1,
+   "stop_motore_contro_comando": 1,
+   "dopo_stop_gioco": 0,
+   "dopo_stop_verso": 0,
+   "dopo_stop_motore_contro": 1
+  },
+  "discesa_37_49": {
+   "prima": {
+    "cambi_lato": 5,
+    "lati": "sddsddsd",
+    "serie": 2
+   },
+   "dopo": {
+    "cambi_lato": 1,
+    "lati": "dddsd",
+    "serie": 0
+   }
+  }
+ },
+ "1701": {
+  "minuti": 6.7,
+  "servo_frenate_vere": 9,
+  "servo_tenute_45": 2,
+  "richieste_prima": 14,
+  "richieste_dopo": 13,
+  "giuste": 13,
+  "evitabili": 1,
+  "tolte": 0,
+  "tolte_evitabili": 0,
+  "sg": [
+   8,
+   0
+  ],
+  "servo": {
+   "episodi_oltre_8": 13,
+   "solo_precarica": 4,
+   "frenate_vere": 9,
+   "tenute_45": 2,
+   "regole": {
+    "precarica/limite": 4,
+    "P3": 2,
+    "B3": 1,
+    "V1": 1,
+    "SG": 1
+   },
+   "con_evento_avoid_stretto_emergenza": 7
+  },
+  "giuste_perse": 0,
+  "nuove": 0,
+  "stop": [],
+  "margine": {
+   "prima": [
+    13,
+    10.4,
+    0.19
+   ],
+   "dopo": [
+    10,
+    10.1,
+    0.34
+   ],
+   "anticipo_s": 0.0,
+   "prima_da_lontano": 0
+  },
+  "ping_pong": [
+   0,
+   0
+  ],
+  "ping_pong_semichiuso": 0,
+  "oltre20_lento": [
+   0,
+   1
+  ],
+  "oltre20_veloce_dopo": 0,
+  "d059": {
+   "stop_gioco": 7,
+   "stop_verso_amt": 2,
+   "stop_motore_contro_comando": 0,
+   "dopo_stop_gioco": 0,
+   "dopo_stop_verso": 0,
+   "dopo_stop_motore_contro": 0
+  }
+ }
+}

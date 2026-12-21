@@ -1,0 +1,573 @@
+#!/usr/bin/env python3
+"""guida_v1212.py — Asmile v1.2.12, comparto 7 (REGOLE): lo strato di GUIDA chiesto da Daniele il 21/12 sera
+(«il maestro deve apportare anche modifiche alla guida ... sterzate e frenate che si possono evitare»).
+
+Gira DOPO regole_asmile.decidi() + dopo() (stessa memoria per giro, chiamato da regole_asmile.dopo() con V1212), sul Pi e nel rigioco.
+Ingressi: la decisione di adesso (dec), quella prima della tenuta (raw), lo stato st delle regole (t, v, k, oggetti tenuti dai filtri F*,
+ferma, sterzo_ok). Nessuna rete, nessun I/O: solo confronti e qualche moltiplicazione (~decine di microsecondi).
+
+Cosa cambia (ognuna con la decisione di Daniele; ASMILE_REGOLE=v1211 rifa' esattamente la v1.2.11):
+  D058  muri con piu' decisione: la correzione di margine (S8/CC/B1) ha gradi PROPORZIONALI al margine che manca e alla distanza del muro
+        (cinematica: spostarsi di 'manca' metri prima di arrivare al muro), non 12 gradi fissi; parte PRIMA guardando il muro a 4-8 m
+        (margine previsto sotto il minimo = correzione dolce gia' adesso); resta TENUTA finche' il margine del lato protetto torna sopra
+        l'obiettivo (il lato si ricorda per 1 s: un fotogramma senza muro non molla), tetto 4 s.
+  D060  niente ping-pong fra due muri: ogni lato si RICORDA per 1 s (dove era il muro); con muri da entrambi i lati si punta al CENTRO del
+        varco e lo spostamento non supera META' dello spazio libero dall'altro lato (vale per tutte le correzioni laterali, anche
+        B1/B3/B4/sorpasso); il lato opposto si corregge (entro 3 s) solo se il suo margine e' PEGGIORE di quello appena corretto.
+  D055  gradi: fino a 45 sotto 8 km/h, 20 sopra (D051); la velocita' viene dalla ruota (st['v'] = encoder ruota).
+  5     frenate evitabili: (a) una frenata per un ostacolo FISSO (muro, edificio, varco fra muri, alberi...) TENUTA con la causa sparita
+        mentre le regole di adesso dicono che il corridoio passa (AC, CC, B1, B2, B4, B3 "si sta curvando"/"passaggio") si molla subito;
+        (b) una frenata nuova per un ostacolo fisso subito dopo un fotogramma che diceva "il corridoio passa" aspetta UN fotogramma di
+        conferma (pre-carica intanto), salvo ostacolo entro 1,2 m; (c) STOP: il "rallenta" della linea (decel necessaria bassa) non porta
+        la bici sotto V_STOP_MIN (porta la velocita' obiettivo al limiter: niente fermate 3-6 m prima della linea, poi frena la L1);
+        (d) STRISCE (X1): niente fermata se la persona e' fuori dal corridoio di almeno 0,30 m, oltre 2,5 m, e non si avvicina di lato.
+  6     albero (D020): un oggetto DENTRO la sagoma a 0,6-2 m che RESTA (3 fotogrammi, >= 0,4 s) e si AVVICINA fa frenare fino a fermi anche
+        se "si sta curvando" (B3) e anche sotto lo spazio di frenata di adesso.
+Frenate GIUSTE mai toccate: persone, bici, veicoli, animali, paletti/pali/transenne (O2), STOP (frenata L1), emergenze, D020 "RESTA".
+"""
+import math
+import re
+
+import regole_asmile as RA
+
+VERSIONE = "1.2.12-guida"
+
+# ------------------------------------------------------------------------------------------------ numeri (ognuno con la fonte)
+G = dict(
+    D_VICINO=(1.5, 4.0),      # margine "di adesso": muri/oggetti a lato a 1,5-4 m (come regole_asmile/asmile_nuovo, S8)
+    LONTANO_MB_MIN=-0.25,     # D058 «prima»: un muro lontano piu' dentro di 0,25 m non e' un lato ma un ostacolo davanti (B1/B3/B4)
+    D_LONTANO=(4.0, 8.0),     # D058 «prima»: il muro a 4-8 m da' il margine PREVISTO (si comincia a correggere dolce gia' adesso)
+    MEM_S=2.0,                # D060/D058: un lato misurato si ricorda 2 s (giro 16:55 37-49 s: i due muri visti a fotogrammi alterni, buchi fino a 1,5 s)
+    CENTRALE=0.30,            # oggetto che copre il centro (xr0 < -0,3 e xr1 > 0,3) = ostacolo, non un lato (come asmile_nuovo)
+    TENUTA_MAX_S=4.0,         # D058 «tenuta finche' il margine torna sopra soglia»: tetto di sicurezza 4 s (prima 3 s, molla a 1 s)
+    OPPOSTO_S=3.0,            # D060: «corse a lato alternato in meno di 3 s» = ping-pong; dentro 3 s il lato opposto solo se peggiore
+    CENTRO_OK=0.05,           # D060: correzioni sotto 5 cm = niente sterzo
+    CENTRO_BANDA=0.10,        # D060: fuori centro di meno di 10 cm = centrato (la stereo dei muri sfarfalla di 0,1-0,3 m fra fotogrammi)
+    D_MURO=(0.8, 8.0), MURO_S=1.5,   # D060: muro di un lato = il margine piu' stretto visto a 0,8-8 m nell'ultimo 1,5 s
+    A_LAT=1.31,               # D058: accelerazione laterale massima della correzione = p90 di Daniele in curva (regole_asmile A_LAT)
+    GRADI_MIN=2.0,            # sotto 2 gradi di manubrio la correzione non sposta (gioco della cinghia); D058 parte da qui
+    L_MIN=1.5,                # strada minima per la correzione (m): anche col muro vicino lo spostamento si fa in >= 1,5 m ...
+    T_MIN_S=1.0,              #   ... e in >= 1 s di strada (una correzione di Daniele dura ~0,5 s a meta' picco, intera ~1 s)
+    GRADI_MAX_MARGINE_LENTO=30.0,   # default del maestro (da confermare): sotto 8 km/h una correzione di MARGINE si ferma a 30 gradi (i 45 di
+                              #   D055 restano per le curve strette); sopra 8 km/h 20 come D051
+    RAPPORTO=0.55, PASSO=1.15,   # cinematica della bici (config/asmile_001.json, asmile/sterzo.py)
+    V_LENTO=8.0 / 3.6,        # D055: sotto 8 km/h (ruota) fino a 45 gradi e 60 gradi/s; sopra 20 e 20 (D051)
+    TETTO_LENTO=45.0, TETTO=20.0, VEL_LENTO=60.0, VEL=20.0,
+    D_CONF_MIN=1.2,           # 5(b): un ostacolo fisso entro 1,2 m frena subito, senza aspettare la conferma
+    CONF_S=0.45,              # 5(b): "il fotogramma prima" = entro 0,45 s (le regole girano a ~5 Hz)
+    V_STOP_MIN=1.2,           # 5(c): il rallenta della linea di STOP non scende sotto 1,2 m/s (4,3 km/h); poi la L1 frena fino alla linea
+    SG_MENO=0.3, SG_VP_MIN=0.5,   # SG: si segue chi precede a (sua velocita' - 0,3 m/s); sotto 0,5 m/s e' fermo: fino a fermi come prima
+    SEMAFORO_COMANDA=False,   # D063: la regola del semaforo resta in OMBRA finche' la testa del maestro (stato della lampada) non e' firmata
+    SEMAFORO_CONFERME=2,      # D063: stato della lampada uguale in 2 fotogrammi
+    X1_GAP=0.30,              # 5(d): persona fuori dal corridoio di almeno 0,30 m (P5_GAP di regole_asmile) ...
+    X1_D_MIN=2.5,             #   ... e oltre 2,5 m ...
+    X1_VX=0.20,               #   ... che non si avvicina di lato (bordo verso il corridoio a meno di 0,20 m/s su >= 0,4 s)
+    X1_ETA=0.4,
+    ALB_D=(0.6, 2.0),         # 6: zona "vicino" dentro la sagoma 1,10 m (si frena con l'oggetto entro 2 m) ...
+    ALB_D_STORIA=2.5,         #   ... seguito di fila da 2,5 m (giro 10:03 388 s: paletto/alberi 1,79 -> 2,13 -> 1,76 -> 1,73 m)
+    ALB_N=3, ALB_DUR=0.4, ALB_FIN=1.2,   # 6: 3 fotogrammi di fila in 1,2 s, per almeno 0,4 s
+    ALB_CHIUSURA=0.15,        # 6: si avvicina = la distanza minima cala di >= 0,15 m (o del 35 % di v x dt, come D020)
+)
+
+# classi: chi NON e' un ostacolo fisso (le loro frenate non si toccano mai)
+MOBILI = ("persona", "bici", "ciclista", "veicolo", "auto", "moto", "camion", "bus", "furgone", "animale", "cane", "gatto", "pedone")
+PALETTI = ("paletto", "palo", "transenna", "cono", "bidone", "barriera", "colonnina", "dissuasore")    # O2: Daniele 9501 «frena sempre»
+FRENI = ("frena_dolce", "stop_linea", "emergenza")
+# 6: strutture LUNGHE (lato della via): in curva entrano nel corridoio dritto per forza; le giudica la D020 sul corridoio curvo (B3).
+# Il rigioco dei 4 giri: con i muri dentro, 9 frenate nuove a passo d'uomo vicino ai muri (manovre di Daniele), senza 0 nuove sui muri.
+LUNGHI = ("muri", "muro", "edifici", "vetr", "porta", "recinzione", "ringhiera", "siepe", "cancello", "griglia")
+FRENI_E_RALL = FRENI + ("rallenta",)
+
+
+def memoria_nuova():
+    return dict(lati={"sx": None, "dx": None}, lontani={"sx": None, "dx": None}, ult=None, ten=None, passa_t=None,
+                alb=[], ogg={}, att_conf=None)
+
+
+# ------------------------------------------------------------------------------------------------ D055: tetti per velocita'
+def tetto_gradi(v):
+    """D055: gradi di manubrio massimi a velocita' v (m/s, encoder ruota): 45 sotto 8 km/h, 20 sopra (D051). v ignota = 20."""
+    return G["TETTO_LENTO"] if (v is not None and 0.0 <= v < G["V_LENTO"]) else G["TETTO"]
+
+
+def tetto_vel(v):
+    """D055: gradi di manubrio/s massimi: 60 sotto 8 km/h, 20 sopra (D051). v ignota = 20."""
+    return G["VEL_LENTO"] if (v is not None and 0.0 <= v < G["V_LENTO"]) else G["VEL"]
+
+
+def gradi_cinematica(metri, L, v, tetto=None):
+    """D058: gradi di manubrio per spostare la bici di 'metri' in L metri di strada (arco: m = k L^2 / 2), accelerazione laterale
+    <= A_LAT, fra GRADI_MIN e il tetto D055. Cresce col margine che manca e quando il muro e' vicino; poco se il muro e' lontano."""
+    if metri is None or metri <= 0 or v is None or v <= 0:
+        return 0.0
+    L = max(G["L_MIN"], L, v * G["T_MIN_S"])
+    k = 2.0 * metri / (L * L)
+    k = min(k, G["A_LAT"] / (v * v))
+    g = math.degrees(math.atan(k * G["PASSO"])) / G["RAPPORTO"]
+    return round(min(max(g, G["GRADI_MIN"]), tetto_gradi(v) if tetto is None else min(tetto, tetto_gradi(v))), 1)
+
+
+# ------------------------------------------------------------------------------------------------ lati (D058, D060)
+def _lati_adesso(tenuti):
+    """-> (vicino, lontano): per lato {'sx'|'dx': (margine dal bordo bici m, d m)} il piu' stretto, dagli oggetti TENUTI."""
+    vic, lon, tutti = {}, {}, {}
+    hb = RA.P["MEZZO_BICI"]
+    for b in tenuti:
+        d = b.get("d")
+        if d is None or not (0.3 <= d <= G["D_LONTANO"][1]):
+            continue
+        x0, x1 = b["xr0"], b["xr1"]
+        if x0 < -G["CENTRALE"] and x1 > G["CENTRALE"]:
+            continue                                              # al centro: ostacolo, non un lato
+        cen = 0.5 * (x0 + x1)
+        lato, mb = ("sx", -x1 - hb) if cen < 0 else ("dx", x0 - hb)
+        dove = vic if G["D_VICINO"][0] <= d <= G["D_VICINO"][1] else (lon if d > G["D_VICINO"][1] else None)
+        if dove is not None and (lato not in dove or mb < dove[lato][0]):
+            dove[lato] = (mb, d)
+        if G["D_MURO"][0] <= d and mb >= G["LONTANO_MB_MIN"] and (lato not in tutti or mb < tutti[lato][0]):
+            tutti[lato] = (mb, d)                                 # D060: il muro di quel lato, a qualunque distanza 0,8-8 m
+    return vic, lon, tutti
+
+
+def _aggiorna_lati(mem, tenuti, t, v, margini=None):
+    """memoria per lato: il margine vicino misurato resta valido MEM_S (e finche' la bici non ha passato il punto).
+    margini = st['margini'] delle regole (dal bordo del corridoio, 1,5-4 m): se ci sono valgono come misura vicina di adesso."""
+    vic, lon, tutti = _lati_adesso(tenuti)
+    for i, lato in enumerate(("sx", "dx")):
+        mm = (margini or (None, None))[i]
+        if mm is not None:
+            mb = mm + RA.P["HW"] - RA.P["MEZZO_BICI"]
+            if lato not in vic or mb < vic[lato][0]:
+                vic[lato] = (mb, vic[lato][1] if lato in vic else 2.5)
+    for lato in ("sx", "dx"):
+        if lato in vic:
+            mem["lati"][lato] = dict(mb=vic[lato][0], d=vic[lato][1], t=t, v=v)
+        if lato in lon:
+            mem["lontani"][lato] = dict(mb=lon[lato][0], d=lon[lato][1], t=t, v=v)
+        else:
+            mem["lontani"][lato] = None                           # il lontano vale solo se visto adesso
+    out = {}
+    for lato in ("sx", "dx"):
+        q = mem["lati"][lato]
+        if q is not None and t - q["t"] > G["MEM_S"]:            # la via continua: il lato resta finche' non passa MEM_S
+            mem["lati"][lato] = q = None
+        out[lato] = q
+    # D060: dove sono i muri dei due lati = il margine piu' stretto visto (0,8-8 m) nell'ultimo MURO_S (filtra lo sfarfallio della stereo)
+    mu = {}
+    for lato in ("sx", "dx"):
+        h = [x for x in mem.setdefault("storia", {}).get(lato, []) if t - x[0] <= G["MURO_S"]]
+        if lato in tutti:
+            h.append((t,) + tutti[lato])
+        if lato in vic:
+            h.append((t,) + vic[lato])
+        mem["storia"][lato] = h
+        mu[lato] = min((x[1] for x in h), default=None)
+    return out, vic, mem["lontani"], mu
+
+
+def _opposto(lato):
+    return "dx" if lato == "sx" else "sx"
+
+
+def _togli_sterzo(dec, perche):
+    if dec.get("sterzo_lato"):
+        dec["motivo"] = dec.get("motivo", "") + f" | sterzo tolto: {perche}"
+    dec["sterzo_lato"], dec["sterzo_m"], dec["sterzo_gradi"] = None, 0.0, None
+    if dec.get("azione") == "sterzo_correzione":
+        dec["azione"] = "allerta"
+    return dec
+
+
+def _margine(dec, st, mem, t, v):
+    """D058 + D060 sulle correzioni laterali. -> dec (copia). Memoria: lati (ricordati), lontani (conferma), ult (ultimo lato protetto
+    da una correzione su muro VICINO), ten (tenuta D058)."""
+    k = max(abs(st.get("k") or 0.0), abs(st.get("k_max_1s") or 0.0))   # curva tenuta nell'ultimo secondo: S8 non giudica (come §5.3)
+    tenuti = st.get("tenuti") or []
+    lati, vic, lon, muro = _aggiorna_lati(mem, tenuti, t, v, st.get("margini"))
+    dec = dict(dec)
+    if (dec.get("azione") == "emergenza" or st.get("ferma") or v < RA.P["V_STERZO_MIN"] or not st.get("sterzo_ok", True)
+            or dec.get("regola") == "Z0" or k > RA.P["S8_K_MAX"]):
+        mem["ten"] = None                                         # curva forte / passo d'uomo / niente sterzo: come la v1.2.11
+        return dec
+    mmin, mduro = RA.margine_min(v), RA.margine_duro(v)
+    obiettivo = RA.obiettivo_margine(mmin)
+    m_of = {q: (None if lati[q] is None else lati[q]["mb"]) for q in ("sx", "dx")}
+    d_of = {q: (None if lati[q] is None else lati[q]["d"]) for q in ("sx", "dx")}
+    margine_regola = dec.get("regola") in ("S8", "CC", "B1") or bool(dec.get("tenuta_lat")) or dec.get("sterzo_da") == "CC"
+    altra = dec.get("sterzo_lato") if (dec.get("sterzo_lato") and not margine_regola) else None
+    # ultimo lato protetto (D060): vale 3 s dalla fine della correzione e solo finche' quel lato e' ancora stretto
+    u = mem.get("ult")
+    if u is not None:
+        mu = m_of.get(u["prot"])
+        if t - u["t"] >= G["OPPOSTO_S"] or (mu is not None and mu >= obiettivo):
+            mem["ult"] = u = None
+    # lookahead D058: muro a 4-8 m che arriva stretto, confermato in 2 fotogrammi di fila (non un pezzo che sfarfalla)
+    conf = mem.setdefault("lon_conf", {})
+    for q in ("sx", "dx"):
+        x = lon.get(q)
+        ok = x is not None and G["LONTANO_MB_MIN"] <= x["mb"] < mmin
+        prec = conf.get(q)
+        conf[q] = (t, (prec[1] + 1) if (ok and prec is not None and t - prec[0] <= G["CONF_S"]) else (1 if ok else 0))
+    cand, nota = None, None                                       # cand = (prot, lato, metri, L, perche, vicino)
+    due = {q: (m_of[q] if muro.get(q) is None else (muro[q] if m_of[q] is None else min(m_of[q], muro[q]))) for q in ("sx", "dx")}
+    if due["sx"] is not None and due["dx"] is not None:            # muri da ENTRAMBI i lati (adesso o ricordati): centro del varco
+        msx, mdx = due["sx"], due["dx"]
+        if msx + mdx < 2 * mduro:
+            nota = f"via stretta (sx {msx:.2f} dx {mdx:.2f}): centro, niente sterzo (D060)"
+        else:
+            sp = 0.5 * (mdx - msx)
+            if min(msx, mdx) < mmin and abs(sp) > G["CENTRO_BANDA"]:
+                lato = "dx" if sp > 0 else "sx"
+                prot = _opposto(lato)
+                # verso il centro, ma solo quanto serve a riportare il lato stretto all'obiettivo (mai oltre il centro = meta' del libero)
+                metri = min(abs(sp), obiettivo - min(msx, mdx), RA.P["STERZO_MAX"], max(due[lato], 0.0) / 2.0)
+                cand = (prot, lato, metri, (d_of[prot] or 2.5) - 0.5,
+                        f"centro fra i muri (sx {msx:.2f} dx {mdx:.2f}): sposta {metri:.2f} m (D060, max meta' del libero a {lato})", True)
+            else:
+                nota = f"centrato fra i muri (sx {msx:.2f} dx {mdx:.2f}) (D060)"
+    else:
+        best = None
+        for prot in ("sx", "dx"):
+            mv = m_of[prot]
+            if mv is not None and mv < mmin:
+                manca = obiettivo - mv
+                if best is None or manca > best[0]:
+                    best = (manca, prot, d_of[prot] - 0.5, f"margine {prot} {mv:.2f} m < {mmin:.2f}", True)
+            x = lon.get(prot)
+            if mv is None and x is not None and conf[prot][1] >= 2 and x["mb"] < mmin:   # D058 «prima»
+                manca = obiettivo - x["mb"]
+                if best is None or (not best[4] and manca > best[0]):
+                    if best is None or not best[4]:
+                        best = (manca, prot, x["d"] - 0.5, f"margine previsto {prot} {x['mb']:.2f} m < {mmin:.2f} a {x['d']:.1f} m (D058 prima)", False)
+        if best is not None:
+            manca, prot, L, perche, vicino = best
+            lato = _opposto(prot)
+            metri = min(manca, RA.P["STERZO_MAX"])
+            ml = due[lato] if due[lato] is not None else (lon[lato]["mb"] if lon.get(lato) else None)
+            if ml is not None:                                    # D060: mai oltre meta' dello spazio libero dall'altro lato
+                metri = min(metri, max(ml, 0.0) / 2.0)
+            cand = (prot, lato, metri, L, perche, vicino)
+    # D060: entro 3 s il lato opposto a quello appena protetto si corregge solo se il suo margine e' PEGGIORE
+    if cand is not None and u is not None and cand[0] != u["prot"]:
+        mp = m_of.get(cand[0])
+        if mp is None or mp >= u["m"]:
+            nota = (f"lato {cand[0]} ({'previsto' if mp is None else '%.2f m' % mp}) non peggiore del {u['prot']} appena protetto "
+                    f"({u['m']:.2f} m): niente ping-pong (D060)")
+            cand = None
+    # D058 tenuta: senza una correzione nuova, la correzione aperta resta finche' il margine protetto torna sopra l'obiettivo (tetto 4 s)
+    ten = mem.get("ten")
+    if ten is not None:
+        mp = m_of.get(ten["prot"])
+        fine = None
+        if t - ten["t0"] >= G["TENUTA_MAX_S"]:
+            fine = "tetto 4 s"
+        elif mp is None:
+            fine = "lato non piu' visto"
+        elif mp >= obiettivo:
+            fine = "margine tornato sopra l'obiettivo"
+        elif nota is not None and "via stretta" in nota or (nota or "").startswith("centrato"):
+            fine = "muri da entrambi i lati: decide il centro"
+        elif cand is not None and cand[0] != ten["prot"]:
+            fine = "correzione dall'altro lato (peggiore)"
+        if fine:
+            mem["ten"] = ten = None
+        elif cand is None:
+            metri = min(obiettivo - mp, RA.P["STERZO_MAX"])
+            mo = due.get(ten["lato"])
+            if mo is not None:
+                metri = min(metri, max(mo, 0.0) / 2.0)
+            cand = (ten["prot"], ten["lato"], metri, d_of[ten["prot"]] - 0.5,
+                    f"tenuta {ten['lato']} ({t - ten['t0']:.1f} s): margine {ten['prot']} {mp:.2f} m < {obiettivo:.2f} (D058)", True)
+    # scrive
+    if margine_regola and (cand is None or cand[2] < G["CENTRO_OK"] or altra is not None):
+        dec = _togli_sterzo(dec, "rifatta da v1.2.12 (D058/D060)" + (f": {nota}" if nota else ""))
+    if cand is not None and cand[2] >= G["CENTRO_OK"] and altra is None:
+        prot, lato, metri, L, perche, vicino = cand
+        g = gradi_cinematica(metri, L if L is not None else 1.0, v, tetto=G["GRADI_MAX_MARGINE_LENTO"])
+        dec.update(sterzo_lato=lato, sterzo_m=round(metri, 2), sterzo_gradi=g, s8_lato=prot, d058=True)
+        if dec.get("azione") in ("niente", "allerta", "sterzo_correzione"):
+            dec.update(azione="sterzo_correzione", regola="S8", motivo=perche + f": {g:.1f} gradi")
+        else:
+            dec["motivo"] = dec.get("motivo", "") + f" + sterzo {lato} {metri:.2f} m {g:.1f} gradi ({perche})"
+        if vicino:
+            mem["ult"] = dict(prot=prot, m=m_of[prot] if m_of[prot] is not None else 0.0, t=t)
+            if mem.get("ten") is None or mem["ten"]["prot"] != prot:
+                mem["ten"] = dict(prot=prot, lato=lato, t0=t)
+    # D060 su TUTTE le altre correzioni laterali (B3, B4, sorpasso, V3, O1+sterzo...): meta' del libero, mai verso il lato appena protetto
+    if altra is not None and dec.get("sterzo_lato"):
+        ml = due.get(altra)
+        if ml is not None:
+            cap = max(ml, 0.0) / 2.0
+            if cap < G["CENTRO_BANDA"]:
+                dec = _togli_sterzo(dec, f"lato {altra} libero solo {ml:.2f} m (D060)")
+            elif (dec.get("sterzo_m") or 0.0) > cap:
+                dec["sterzo_m"] = round(cap, 2)
+                dec["motivo"] = dec.get("motivo", "") + f" | sterzo ridotto a {cap:.2f} m: meta' del libero a {altra} (D060)"
+        if dec.get("sterzo_lato") and u is not None and dec["sterzo_lato"] == u["prot"]:
+            dec = _togli_sterzo(dec, f"verso il lato {u['prot']} appena protetto (D060)")
+    return dec
+
+
+# ------------------------------------------------------------------------------------------------ freno (5, 6)
+_RE_CLASSE = re.compile(r"^\s*([a-zà-ù() ]+?)\s+[-\d.]+\s*m\b")
+
+
+def classe_causa(motivo):
+    """classe dell'oggetto dalla decisione ('muri 2.8 m davanti ...' -> 'muri'; 'varco 0.21 m ...' -> 'varco')."""
+    m = _RE_CLASSE.match((motivo or "").lower())
+    return m.group(1).strip() if m else ""
+
+
+def _d_causa(motivo):
+    v = re.match(r"\s*varco [\d.]+ m < [\d,]+ a ([\d.]+) m", motivo or "")   # V1: 'varco 0.21 m < 1,10 a 2.4 m' -> 2.4 (la distanza, non la larghezza)
+    if v:
+        return float(v.group(1))
+    m = re.search(r"([-\d.]+)\s*m\b", motivo or "")
+    try:
+        return float(m.group(1)) if m else None
+    except ValueError:
+        return None
+
+
+def fissa(classe):
+    """ostacolo FISSO (le sue frenate possono essere evitabili): muri, edifici, varchi fra muri, alberi... Mai mobili ne' paletti."""
+    c = (classe or "").lower()
+    if not c or any(w in c for w in MOBILI) or any(w in c for w in PALETTI):
+        return False
+    return True
+
+
+def passa(raw):
+    """la decisione di ADESSO (prima della tenuta) dice che il corridoio passa / c'e' un passaggio?"""
+    if raw is None:
+        return False
+    r, m = raw.get("regola"), (raw.get("motivo") or "").lower()
+    if raw.get("azione") in FRENI:
+        return False
+    if r in ("AC", "CC", "B1", "B2", "B4"):
+        return True
+    if r == "B3" and ("si sta curvando" in m or ("passaggio" in m and "niente passaggio" not in m and "nessun passaggio" not in m)):
+        return True
+    # nel rigioco dai registri la decisione di adesso arriva solo come testo ('| prima: ...'): stessi verdetti, letti dal testo
+    return any(x in m for x in ("il corridoio passa", "c'e' passaggio", "si sta curvando", "passaggio a sx", "passaggio a dx",
+                                "(passaggio)", "sul bordo sx: sterzo", "sul bordo dx: sterzo"))
+
+
+def giusta(dec):
+    """frenata che v1.2.12 non tocca MAI: persone/veicoli/animali, paletti, STOP L1, emergenze, D020 'RESTA', regole delle persone."""
+    if dec.get("azione") not in FRENI:
+        return False
+    r, m = dec.get("regola"), (dec.get("motivo") or "").lower()
+    if dec.get("azione") in ("emergenza", "stop_linea") or r in ("L1", "E1", "E2", "E3", "E4", "E4P", "PV", "SG", "P1", "P2", "P3", "P4", "C6",
+                                                                   "C7", "V3", "B3V", "O2", "O3"):
+        # O2 (paletti/fioriere/transenne dentro la sagoma, Daniele 9501 «frena sempre») e O3 (muro dritto davanti entro 2 m, D028.2)
+        return True
+    if "resta nel corridoio curvo" in m:
+        return True
+    c = classe_causa(m)
+    if not fissa(c):
+        return True
+    d = _d_causa(m)
+    return d is not None and d <= G["D_CONF_MIN"]
+
+
+def _albero(dec, st, mem, t, v):
+    """6 (D020 vicino): oggetto DENTRO la sagoma a 0,6-2 m che RESTA (3 fotogrammi di fila, >= 0,4 s, seguito fino da 2,5 m) e si AVVICINA
+    = frena fino a fermi, anche 'si sta curvando' e anche sotto lo spazio di frenata. Si avvicina: la distanza cala (35 % di v x dt, come
+    D020) oppure, per un oggetto FISSO, la bici va avanti (>= 0,3 m/s) e la distanza non cresce (stereo che sfarfalla di qualche cm)."""
+    hb = RA.P["MEZZO_BICI"]
+    dmin, cls = None, None
+    for b in st.get("tenuti") or []:
+        d = b.get("d")
+        if d is None or not (G["ALB_D"][0] <= d <= G["ALB_D_STORIA"]):
+            continue
+        if any(w in (b.get("classe") or "") for w in LUNGHI):
+            continue                                              # muri/edifici in curva: li giudica D020 sul corridoio curvo (B3)
+        if b["xr0"] < hb and b["xr1"] > -hb and (dmin is None or d < dmin):
+            dmin, cls = d, b.get("classe")
+    h = [q for q in mem["alb"] if t - q[0] <= G["ALB_FIN"]]
+    h = h + [(t, dmin, cls, v)] if dmin is not None else []        # un fotogramma senza = la storia riparte (DI FILA)
+    mem["alb"] = h
+    if dmin is None or dmin > G["ALB_D"][1] or st.get("ferma") or v < 0.3 or dec.get("regola") == "Z0":
+        return dec
+    if len(h) >= G["ALB_N"] and h[-1][0] - h[0][0] >= G["ALB_DUR"]:
+        dt = h[-1][0] - h[0][0]
+        chiude = h[0][1] - h[-1][1]
+        si_avvicina = chiude >= RA.P["B3_CHIUSURA_FRAZ"] * v * dt or (not any(w in (cls or "") for w in MOBILI) and chiude >= -0.10)
+        if si_avvicina and RA.GRAVITA.get(dec.get("azione"), 0) < RA.GRAVITA["frena_dolce"]:
+            a = RA.a_necessaria(v, max(dmin - 0.3, 0.05), RA.P["T_LAT_IN_FRENATA"])
+            a = min(max(a, RA.P["A_INIZIO"]), RA.P["A_PICCO"])
+            dec = dict(dec)
+            dec.update(azione="frena_dolce", regola="B3V", decel=round(a, 2), precarica=True,
+                       motivo=f"{cls or 'ostacolo'} {dmin:.1f} m DENTRO la sagoma, RESTA ({len(h)} fotogrammi, {dt:.1f} s) e si avvicina "
+                              f"({chiude:+.2f} m): frena fino a fermi anche in curva (D020 vicino) | prima: {(dec.get('motivo') or '')[:80]}")
+    return dec
+
+
+def _x1(dec, st, mem, t, v):
+    """5(d): strisce, persona fuori dal corridoio >= 0,30 m, oltre 2,5 m, che non si avvicina di lato -> allerta (niente fermata)."""
+    if dec.get("regola") != "X1" or dec.get("azione") not in ("frena_dolce", "rallenta"):
+        return dec
+    d = _d_causa(dec.get("motivo"))
+    if d is None or d <= G["X1_D_MIN"]:
+        return dec
+    hw = RA.P["HW"]
+    pers = [b for b in (st.get("tenuti") or []) if "person" in (b.get("classe") or "") or "bici" in (b.get("classe") or "")]
+    if not pers:
+        return dec
+    o = min(pers, key=lambda b: abs(b["d"] - d))
+    if abs(o["d"] - d) > 1.0:
+        return dec
+    gap = (o["xr0"] - hw) if o["xr0"] >= 0 else ((-hw) - o["xr1"]) if o["xr1"] <= 0 else -1.0
+    if gap < G["X1_GAP"]:
+        return dec
+    # si avvicina di lato? dalla traccia (vx) se c'e', se no dalla storia del bordo verso il corridoio
+    lato = "dx" if o["xr0"] >= 0 else "sx"
+    bordo = o["xr0"] if lato == "dx" else -o["xr1"]                # distanza del bordo dal centro (cala = entra)
+    h = [q for q in mem["ogg"].get("x1", []) if t - q[0] <= 1.2 and q[2] == lato] + [(t, bordo, lato)]
+    mem["ogg"]["x1"] = h
+    vx = o.get("vx")
+    entra = None
+    if vx is not None:
+        entra = (vx < -G["X1_VX"]) if lato == "dx" else (vx > G["X1_VX"])
+    elif len(h) >= 2 and h[-1][0] - h[0][0] >= G["X1_ETA"]:
+        entra = (h[0][1] - h[-1][1]) / (h[-1][0] - h[0][0]) >= G["X1_VX"]
+    if entra is None or entra:
+        return dec
+    dec = dict(dec)
+    dec.update(azione="allerta", decel=0.0, motivo=f"persona {o['d']:.1f} m sulle strisce ma di lato ({gap:.2f} m fuori dal corridoio) e non entra: "
+                                                 f"tenuta d'occhio, niente fermata (X1 v1.2.12) | prima: {(dec.get('motivo') or '')[:80]}")
+    return dec
+
+
+def _conferma_fissi(dec, raw, st, mem, t, v):
+    """5(a)(b): frenate per ostacoli fissi contraddette da "il corridoio passa"."""
+    p = passa(raw)
+    if p:
+        mem["passa_t"] = t
+    if dec.get("azione") != "frena_dolce" or giusta(dec):
+        mem["att_conf"] = None
+        return dec
+    c = classe_causa(dec.get("motivo"))
+    if not fissa(c):
+        return dec
+    # (a) frenata TENUTA con la causa sparita mentre adesso il corridoio passa: si molla (la decisione di adesso)
+    if dec.get("tenuta") or "tenuta" in (dec.get("motivo") or ""):
+        if "causa sparita" in (dec.get("motivo") or "") and p:
+            nuovo = dict(raw)
+            nuovo["motivo"] = (raw.get("motivo") or "") + f" | frenata tenuta ({c}) mollata: causa sparita e il corridoio passa (v1.2.12)"
+            nuovo["mollata_v1212"] = True
+            return nuovo
+        return dec
+    # (b) frenata NUOVA per un fisso subito dopo "il corridoio passa": un fotogramma di conferma (pre-carica intanto)
+    d = _d_causa(dec.get("motivo"))
+    if mem.get("passa_t") is not None and 0.0 < t - mem["passa_t"] <= G["CONF_S"] and not p and (d is None or d > G["D_CONF_MIN"]):
+        if mem.get("att_conf") is None:
+            mem["att_conf"] = t
+            nuovo = dict(dec)
+            nuovo.update(azione="allerta", decel=0.0, precarica=True, conferma_v1212=True,
+                         motivo=f"attesa conferma: {(dec.get('motivo') or '')[:90]} (il fotogramma prima il corridoio passava, v1.2.12)")
+            return nuovo
+    mem["att_conf"] = None
+    return dec
+
+
+_RE_CHIUDO = re.compile(r"chiudo a ([\d.]+) m/s")
+
+
+def _segui(dec, v):
+    """SG (Daniele 9602 «seguire chi precede, poi accelero io»): la frenata per chi precede porta alla SUA velocita' (meno 0,3 m/s per
+    riaprire la distanza), non a fermi. v1.2.11: frena_dolce = v_obiettivo 0 al limiter -> fermate dietro a chi cammina, freno a 45-49
+    gradi tenuto (16:57:27, 10:05:54...). Chi e' fermo (o quasi) = come prima, fino a fermi."""
+    if dec.get("regola") != "SG" or dec.get("azione") not in ("frena_dolce", "rallenta"):
+        return dec
+    m = _RE_CHIUDO.search(dec.get("motivo") or "")
+    if not m:
+        return dec
+    vp = v - float(m.group(1))
+    if vp - G["SG_MENO"] >= G["SG_VP_MIN"]:
+        dec = dict(dec)
+        dec["v_obiettivo_min"] = round(vp - G["SG_MENO"], 2)
+        dec["motivo"] = dec.get("motivo", "") + f" | segue a {(vp - G['SG_MENO']) * 3.6:.1f} km/h, non fino a fermi (SG v1.2.12)"
+    return dec
+
+
+VERNICE = ("strisce", "segnaletica", "vernice", "linea", "tombino", "riga", "zebra")
+
+
+def _strisce_d061(dec, st):
+    """D061 (Daniele 21/12 sera): le strisce sono VERNICE, mai un ostacolo. Niente frenata ne' fermata se sulle strisce non c'e' nessuno;
+    si rallenta (o ci si ferma, X1) solo con una Persona sulle strisce o che sta per entrarci. Qui il controllo duro: una frenata o un
+    rallenta la cui CAUSA e' vernice (classe dalla decisione) -> allerta. La linea di STOP (L1)
+    non e' toccata: e' una regola di precedenza, non un ostacolo."""
+    if dec.get("azione") not in FRENI_E_RALL or dec.get("regola") in ("L1",):
+        return dec
+    c = classe_causa(dec.get("motivo"))
+    vern = any(w in c for w in VERNICE)
+    if vern:
+        # X1 senza persona NON si tocca qui: la X1 di bordo ha gia' la persona (anche vista nei fotogrammi prima: tenuta), il rigioco del
+        # 21/12 ha 5 fotogrammi X1 giusti con la persona fuori dagli oggetti di adesso (10:09:19, 10:21:27, 11:40:08)
+        dec = dict(dec)
+        dec.update(azione="allerta", decel=0.0, motivo=f"strisce/vernice senza nessuno: niente frenata (D061) | prima: {(dec.get('motivo') or '')[:90]}")
+    return dec
+
+
+def semaforo(dec, st, v):
+    """D063 (Daniele 21/12 sera): rosso o giallo = fermati alla linea, verde = passa con attenzione. Lo stato della lampada lo dara' una
+    testa del maestro (non c'e' ancora): punto d'ingresso st['semaforo'] = dict(stato 'rosso'|'giallo'|'verde', d_linea m, conferme n).
+    IN OMBRA finche' la testa non e' firmata (G['SEMAFORO_COMANDA'] False): la decisione si scrive in dec['semaforo_ombra'], l'azione non
+    cambia. Giallo: se per fermarsi alla linea serve piu' del picco di Daniele (1,6 m/s2) si passa (come un automobilista)."""
+    sm = st.get("semaforo")
+    if not sm or sm.get("stato") not in ("rosso", "giallo", "verde") or (sm.get("conferme") or 0) < G["SEMAFORO_CONFERME"]:
+        return dec
+    d = sm.get("d_linea")
+    if sm["stato"] == "verde" or d is None:
+        prop = dict(azione="allerta", decel=0.0, regola="SM", motivo=f"semaforo verde: passa con attenzione (D063)")
+    else:
+        a = RA.a_necessaria(v, max(d - RA.P["D_RES_STOP"], 0.05), RA.P["T_LAT_STOP"])
+        if sm["stato"] == "giallo" and a > RA.P["A_PICCO"]:
+            prop = dict(azione="allerta", decel=0.0, regola="SM", motivo=f"semaforo giallo a {d:.1f} m: fermarsi chiede {min(a, 9.9):.1f} m/s2, si passa (D063)")
+        elif a >= RA.P["A_INIZIO"]:
+            prop = dict(azione="stop_linea", decel=round(min(a, RA.P["A_PICCO"]), 2), regola="SM", motivo=f"semaforo {sm['stato']} a {d:.1f} m: fermati alla linea (D063)")
+        else:
+            prop = dict(azione="rallenta", decel=RA.P["A_RALLENTA"], regola="SM", v_obiettivo_min=G["V_STOP_MIN"],
+                        motivo=f"semaforo {sm['stato']} a {d:.1f} m: rallenta, poi fermati alla linea (D063)")
+    dec = dict(dec)
+    dec["semaforo_ombra"] = prop
+    if G["SEMAFORO_COMANDA"] and RA.GRAVITA.get(prop["azione"], 0) > RA.GRAVITA.get(dec.get("azione"), 0):
+        dec.update({k: v_ for k, v_ in prop.items()})
+    return dec
+
+
+def _stop_linea(dec, v):
+    """5(c): il rallenta della linea di STOP porta al limiter una velocita' obiettivo minima: la bici arriva alla linea, poi la L1 frena."""
+    if dec.get("regola") == "L1" and dec.get("azione") == "rallenta":
+        dec = dict(dec)
+        dec["v_obiettivo_min"] = G["V_STOP_MIN"]
+        if v <= G["V_STOP_MIN"] + 0.1:
+            dec.update(azione="allerta", decel=0.0, precarica=True,
+                       motivo=(dec.get("motivo") or "") + f" | gia' a {v * 3.6:.1f} km/h: niente rallenta, la L1 frena alla linea (v1.2.12)")
+    return dec
+
+
+# ------------------------------------------------------------------------------------------------ ingresso unico
+def correggi(dec, st, mem, raw=None):
+    """-> la decisione v1.2.12. dec = uscita di regole_asmile.dopo(); raw = uscita di decidi() (prima della tenuta), None = dec.
+    st: t, v (m/s ruota), k, tenuti (oggetti tenuti dai filtri con d/xr0/xr1/classe[/vx]), ferma, sterzo_ok."""
+    t, v = st.get("t"), float(st.get("v") or 0.0)
+    if t is None:
+        return dec
+    raw = dec if raw is None else raw
+    out = _margine(dec, st, mem, t, v)
+    out = _conferma_fissi(out, raw, st, mem, t, v)
+    out = _x1(out, st, mem, t, v)
+    out = _albero(out, st, mem, t, v)
+    out = _strisce_d061(out, st)
+    out = _stop_linea(out, v)
+    out = _segui(out, v)
+    out = semaforo(out, st, v)
+    if out.get("sterzo_gradi") is not None:
+        out["sterzo_gradi"] = min(float(out["sterzo_gradi"]), tetto_gradi(v))
+    out["sterzo_tetto_d055"] = tetto_gradi(v)
+    out["sterzo_vel_max_d055"] = tetto_vel(v)
+    return out
