@@ -88,9 +88,26 @@ def km(v):
     return f"{v * 3.6:.0f} km/h"
 
 
-def registro_per(t0, t1):
-    """righe del registro di bordo nell'intervallo [t0, t1] ms, dal file che lo copre."""
-    for f in sorted(glob.glob(os.path.join(BORDO, "asmile_*.jsonl"))):
+def _della_sessione(f, sess):
+    """True se il registro di bordo f ha la riga 'sessione' = sess (nelle prime 50 righe)."""
+    with open(f, errors="ignore") as fh:
+        for i, l in enumerate(fh):
+            if i > 50:
+                return False
+            if f'"sessione":"{sess}"' in l.replace(" ", ""):
+                return True
+    return False
+
+
+def registro_per(t0, t1, sess=None):
+    """righe del registro di bordo nell'intervallo [t0, t1] ms, dal file che lo copre.
+    21/12 (D065): i t_ms sono BOOTTIME e ripartono a ogni accensione, quindi piu' file coprono gli stessi t_ms; prima si
+    prendeva il primo in ordine di nome (asmile_20261030_*, orologio finto) e 118 casi su 130 dicevano "non trovo la frenata".
+    Con sess si guarda prima il file della sessione (riga 'sessione')."""
+    fs = sorted(glob.glob(os.path.join(BORDO, "asmile_*.jsonl")))
+    if sess:
+        fs = [f for f in fs if _della_sessione(f, sess)] + [f for f in fs if not _della_sessione(f, sess)]
+    for f in fs:
         out, lo, hi = [], None, None
         for l in open(f, errors="ignore"):
             try:
@@ -391,7 +408,7 @@ def spiega(c, M, vicini):
     with open(fl) as fh:
         next(fh); t_ini = int(next(fh).split(",")[1])
     a, b = x["t_video_s"]; t0, t1 = int(t_ini + a * 1000), int(t_ini + b * 1000)
-    reg, freg = registro_per(t0 - 1000, t1 + 1000)
+    reg, freg = registro_per(t0 - 1000, t1 + 1000, sess)
     sens, fsens = sensori_per(sess, t0, t1)
     cor = Corridoio("asmile-001", calib=SC.calib_file(os.path.join(ASM, fsens))) if sens else None   # epoca sterzo del file (07/12)
     dan = misura_daniele(sens, t0, t1, cor) if sens else None

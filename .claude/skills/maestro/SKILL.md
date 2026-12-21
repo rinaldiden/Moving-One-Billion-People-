@@ -17,6 +17,13 @@ quando lanciarli e cosa viene prima.
    - `maestro_perche+freno_come`: la decisione vale per il maestro e per il freno;
    - `solo_freno_come`: per esempio le **frenate di prova**, fatte apposta senza motivo per avere frenate in più.
      **Mai al maestro**: servono solo a imparare come frena (decelerazione, dosaggio).
+   **Decisioni del MAESTRO** (mai mischiate con quelle di Daniele): `casi_dubbi/decisioni_maestro.jsonl`, stesso principio
+   (si aggiunge soltanto, l'ultima riga per caso vince), campi `chi: "maestro (D065)"`, `decisione` (non_frenare /
+   rallentare_non_emergenza / frenare / frenare_ok), `motivo` normalizzato, `prove`, `fiducia`, `uso`
+   (`maestro_perche+freno_negativo` = NEGATIVO del freno). Il caso in coda passa a `status: deciso_maestro` (la pagina mostra
+   solo `open`; `casi.py` non riapre mai un caso non `open`). D065: «se non ho frenato c'era un motivo» → il maestro lo trova
+   (`casi_dubbi/maestro_ombra_d065.py misura|registra`), a Daniele solo i dubbi veri. Negativi del freno per giro:
+   `training/freno/negativi_ombra_<data>.csv`.
 2. `projects/asmile/training/segmentation/classi.json`: le classi di Daniele (strada, marciapiedi, cordoli, muri,
    ringhiere, vetrate, stop e **linea di stop a terra**, linee, cartelli, semafori, auto, persone, animali,
    ostacoli...). Ogni cosa nuova si registra in `classi_nuove.jsonl` e si aggiunge alla lista: non si scarta.

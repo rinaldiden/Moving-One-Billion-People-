@@ -1,0 +1,125 @@
+# Casi dell'ombra del freno del 21/12: "Asmile frena, Daniele no" (D065)
+
+Daniele 21/12 sera: «riguardali bene. se non ho frenato confronta con Asmile ma se non ho frenato c'era un motivo».
+Lavoro del maestro sul Mac. Niente reti pesanti, niente SAM 3, niente Pi. Il registro di bordo, i sensori e la
+segmentazione erano già fatti. Ho guardato io i fotogrammi chiave di tutti i 127 casi.
+
+## In breve
+- **127 casi** "Asmile frena, Daniele no": 75 nel giro delle 11:34, 43 in quello delle 16:55 e 9 in quello delle 17:01.
+- **124 li ho decisi io** come maestro. 121 sono NEGATIVI del freno: lì Asmile frena e non deve. Gli altri 3 non sono
+  negativi: 2 erano già decisi da Daniele in D064 (lì frenare era giusto) e 1 è un caso in cui Daniele si ferma da solo
+  subito dopo.
+- **3 casi restano aperti per Daniele.** Sono 2 scene: un'auto che viene contro nel vicolo e una Persona che cammina
+  verso la bici.
+- **Restano a Daniele anche** i 3 casi "Daniele frena, Asmile no" e i 3 stop di oggi: non li ho toccati.
+- Sulla pagina http://localhost:8766 i casi aperti dei giri del 21/12 sono **9**: 3 miei dubbi, 3 "Daniele frena" e
+  3 stop. Ho contato con curl dopo la registrazione.
+
+## Motivi (tutti i giri)
+| motivo del maestro | casi | 11:34 | 16:55 | 17:01 | decisione |
+|---|---|---|---|---|---|
+| curva: il muro esce dal corridoio vero (D020) | 57 | 43 | 11 | 3 | non frenare |
+| bici quasi ferma, in manovra (parcheggio, tornante) | 17 | 6 | 8 | 3 | non frenare |
+| l'ostacolo non c'era (pavé, "vetro" a terra, riflesso) | 16 | 6 | 9 | 1 | non frenare |
+| oggetto basso, ci passa sopra (D048) | 10 | 5 | 5 | 0 | non frenare |
+| ostacolo vero ma fuori dalla traiettoria vera | 8 | 8 | 0 | 0 | non frenare |
+| passaggio stretto, Daniele ci passa vicino | 6 | 4 | 2 | 0 | non frenare (tenere il centro: D058, D060) |
+| Persona o veicolo di lato, o che si allontana | 4 | 1 | 3 | 0 | non frenare (rallentare se è davanti: D064.4) |
+| tornante: Daniele si ferma da solo | 3 | 0 | 2 | 1 | rallentare, niente emergenza |
+| frenata giusta, già decisa in D064.4 (muro a 86,9 s, la signora) | 2 | 0 | 2 | 0 | frenare |
+| Daniele si ferma subito dopo, vicino alle bici parcheggiate | 1 | 0 | 0 | 1 | frenata di Asmile accettabile |
+| **dubbio vero, a Daniele** | 3 | 2 | 1 | 0 | aperti |
+
+Fiducia media delle decisioni: 0,74. Quando la bici l'ha fermata il freno di Asmile (servo sopra 21 gradi) la fiducia
+scende al massimo a 0,65.
+
+## Come ho trovato il perché (prove per ogni caso)
+- **Registro di bordo della sessione giusta.** Il vecchio `spiega_casi_ombra.py` prendeva il primo registro che conteneva
+  gli stessi tempi. Era quello del 30/10, perché il contatore del Pi riparte da zero a ogni accensione. Per questo in
+  118 casi su 130 diceva "non trovo la frenata". Corretto: ora sceglie il registro che ha la riga `sessione` del caso.
+- **Percorso vero di Daniele.** L'ho ricostruito dall'encoder ruota (velocità solo da `velocita_ruota.py`) e dal
+  giroscopio. Lo sterzo l'ho letto in gradi con l'epoca del 21/12 (centro 9223). Sul percorso vero ho messo la
+  posizione dell'oggetto per cui Asmile ha frenato: questo dice quanto ci passava lontano Daniele.
+- **Segmentazione del maestro.** `_seg_auto/<sessione>`, cioè oggetti e sfondo al fotogramma segmentato più vicino.
+- **Fotogrammi.** Il video di confronto mostra il corridoio di Asmile e il percorso vero in azzurro. Ho guardato un
+  fotogramma per ogni caso, più strisce da -1 a +3,5 s sui casi con Persone, veicoli, dubbi e frenate di Daniele subito dopo.
+- Tutto è scritto caso per caso in `decisioni_maestro.jsonl`. Le misure sono in `d065_misure_20261221.json`; le regole e
+  le correzioni fatte guardando i fotogrammi sono in `d065_costruisci_decisioni.py`.
+
+Cosa si vede quasi sempre: i giri delle 11:34 e delle 16:55 passano nei vicoli del centro storico, con angoli a 90
+gradi. Il corridoio di Asmile segue lo sterzo del momento, quindi va dritto (o curva poco) contro la casa all'esterno
+della curva o in fondo alla via. Daniele intanto gira e il muro esce dal suo percorso. È esattamente la D020. Di sera
+si aggiungono gli ostacoli finti sul pavé bagnato: "vetro" a terra e muri messi a 4-6 m in mezzo alla via vuota.
+
+## Un fatto importante: in 60 casi su 121 il freno si è mosso davvero
+Nei giri di oggi il servo del freno ha frenato davvero (sopra 21 gradi; 19,5-20 è solo la precarica) in 60 negativi su
+121, per le regole O1, O2, O3, B3, V1 e SG. In 31 negativi la bici si è fermata (sotto 1,5 km/h) mentre frenava il servo di Asmile. Lì "Daniele non
+frena" vuol dire che non ha frenato prima di Asmile: segue D065, ma con fiducia più bassa.
+
+## I dubbi rimasti a Daniele (3 casi, 2 scene)
+1. **11:34, 544-548 s: auto che viene contro nel vicolo stretto.** Sono due casi, 544,2 s e 546,3 s. Asmile frena a
+   10 m, poi la bici si ferma col freno di Asmile (32 gradi). Daniele non ha frenato lui, ma la bici l'ha fermata Asmile:
+   non posso sapere se avrebbe accostato a passo d'uomo o se fermarsi era giusto. Nessuna regola copre un'auto che viene
+   contro in un vicolo largo quanto lei: D064.2 parla di un veicolo fermo o di lato.
+2. **16:55, 287-290 s: una Persona cammina verso la bici in mezzo al vicolo**, poi passa a destra. Asmile frena e ferma
+   la bici (44 gradi). D065 dice "non hai frenato, quindi non frenare". D064.4 dice "fermati se la Persona non si
+   allontana". Le due regole qui si contraddicono, quindi non trovo un motivo credibile per dire che la frenata era inutile.
+
+## Casi che ho deciso io, segnati perché sono al limite
+- 16:55, 77,8 s (caso 87): in mezzo alla strada c'è una sagoma trasparente, come un bambino. È un riflesso o un effetto
+  della compressione di sera, con le luci di Natale. Daniele ci passa attraverso a 12,9 km/h, quindi non c'era:
+  "ostacolo che non c'era".
+- 16:55, 86,9 s e 93,2 s: già coperti da D064.4 (il muro dritto davanti e poi la signora). Li ho registrati come
+  **frenare**, non come negativi.
+
+## I 3 casi "Daniele frena, Asmile no" (non registrati: cosa vedo io, da confrontare con la risposta di Daniele)
+- **11:34, 447,9 s.** Rallenti da 10 a 8,7 km/h in un vicolo, poi giri a sinistra dove il vicolo si divide. Asmile è
+  su "stretto" e non frena. Secondo me hai rallentato per la svolta.
+- **11:34, 318,8 s.** Vai verso un pick-up parcheggiato e rallenti da 5,7 a 2,9 km/h per passargli accanto. Asmile lo
+  vede a 7,3 m ma resta su "libero" e poi su "pronto". Secondo me hai rallentato per un veicolo fermo nel passaggio;
+  Asmile non ha capito che il corridoio stava finendo.
+- **16:55, 51,4 s.** Freni da 11 km/h fino a fermarti all'uscita di un vicolo, su una strada con auto parcheggiate.
+  Asmile è su "libero". Secondo me era un incrocio (precedenza o stop) e Asmile non l'ha visto.
+- Il testo "maestro propone" di questi 3 casi sulla pagina viene dal registro sbagliato (per esempio "veicolo a 0,8 m").
+  Non l'ho cambiato perché sono casi di Daniele. Si può rigenerare con `spiega_casi_ombra.py` corretto, quando lo vuole lui.
+
+## Cosa impara il freno (negativi) e cosa cambierebbe nella v1.2.12 (solo proposta, codice non toccato)
+L'elenco dei negativi è in `training/freno/negativi_ombra_20261221.csv`: 121 righe con sessione, tempi, motivo, oggetto,
+velocità e servo. La colonna `v1212_frena_ancora` dice quale regola della v1.2.12 frena ancora in quel momento.
+
+**Il rigioco della v1.2.12 frena ancora in 62 dei 121 negativi.** Le regole sono O1 ×20, B3 ×19, O2 ×14, V1 ×9, SG ×4,
+O3 ×3, E1 ×2, P3 ×2 e L1 ×1 (in qualche negativo frena più di una regola). Il suo giudice segna 58 di quelle frenate
+come "giuste". Le proposte:
+1. **I test della v1.2.12** (`test_guida_v1212.py`, "0 giuste perse") devono leggere `decisioni_maestro.jsonl`: una
+   frenata in un negativo D065 non può contare come giusta. Va aggiunto un test che fallisce se la guida frena in più
+   del N% dei 121 negativi.
+2. **B3 in curva (D020), 32 negativi su 57 frenano ancora.** Il muro "resta nel corridoio curvo" perché il corridoio usa
+   la curvatura del momento, mentre Daniele sta ancora entrando nella curva. Proposta: niente freno se l'imbardata va
+   nella stessa direzione e cresce (la bici sta girando via dal muro) e se, dalla segmentazione, la strada continua da
+   quel lato. Il freno resta se il muro copre il centro anche sul corridoio con la curvatura che sta crescendo.
+3. **O1 e O2 su oggetti "sfondo" all'altezza massima di 2,0 m.** Nei negativi gli oggetti di questo tipo sono 34. Con
+   l'altezza al massimo, in pratica è la casa in fondo alla via o il muro di lato. Proposta: niente freno se l'oggetto è sfondo all'altezza massima e il percorso
+   (sterzo e giroscopio) lo fa uscire dal corridoio entro 1 s.
+4. **Ostacoli finti sul pavé e "vetro" a terra** (16 casi). Proposta: un ostacolo conta solo se le due camere lo vedono
+   sopra il piano della strada in 3 fotogrammi di fila. "Vetro" che tocca terra non è un ostacolo.
+5. **Sotto i 5 km/h in manovra** (17 casi) **e nei tornanti** (3): niente emergenza. Al massimo rallentare a passo d'uomo
+   (D050: rallenta o frena solo dove serve).
+6. **Oggetti bassi sotto 25 cm** (10 casi): applicare D048 come è scritta. Si frena solo se Daniele arriva veloce e
+   dritto senza rallentare, mai per pavé e tombini.
+7. **Passaggi stretti** (6 casi): li risolve lo sterzo (D058 e D060, centro del varco), non il freno.
+
+## Cosa ho cambiato nel codice
+- `casi_dubbi/maestro_ombra_d065.py` (nuovo): `misura` raccoglie le prove, `registra` scrive nel registro e chiude in coda.
+- `casi_dubbi/d065_costruisci_decisioni.py` (nuovo), `d065_misure_20261221.json`, `d065_decisioni_20261221.json`.
+- `casi_dubbi/decisioni_maestro.jsonl` (nuovo registro: si aggiunge soltanto, l'ultima riga per caso vince). Ha 132
+  righe: 124 decisioni più 8 correzioni, dove mancava la nota "bici fermata dal freno di Asmile".
+- `virtuale/spiega_casi_ombra.py`: sceglie il registro di bordo della sessione giusta (era quello del 30/10).
+- `set_manovre/casi.py`: non riapre più un caso già deciso, cioè uno con status diverso da `open`, quando si rigenera la
+  coda. Provato su una coda finta: risponde "gia_deciso".
+- Skill maestro §0: spiega il registro delle decisioni del maestro e lo status `deciso_maestro`.
+
+## Bilancio
+- Giusto: tutti i casi hanno un perché con prove; i dubbi a Daniele sono 3; ho trovato e corretto l'errore del registro.
+- Da migliorare: la geometria del percorso vero non basta da sola nelle curve strette (a volte dice "ci passa
+  attraverso" quando invece è la curva). Ho corretto guardando i fotogrammi. Sui casi in cui la bici l'ha fermata Asmile,
+  la verità "Daniele non frena" è più debole.

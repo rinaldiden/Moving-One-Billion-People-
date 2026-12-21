@@ -20,6 +20,14 @@ def scrivi(session, frame_range, stage, question, options, scene_summary, candid
     os.makedirs(os.path.join(CODA, "queue"), exist_ok=True); os.makedirs(os.path.join(CODA, "frames"), exist_ok=True)
     if os.path.exists(os.path.join(CODA, "resolved", f"{cid}.json")):
         return cid, "gia_risolto"
+    q = os.path.join(CODA, "queue", f"{cid}.json")
+    if os.path.exists(q):                 # 21/12 (D065): mai riaprire un caso gia' deciso (Daniele o maestro) rigenerando la coda
+        try:
+            st = json.load(open(q)).get("status")
+        except ValueError:
+            st = None
+        if st not in (None, "open"):
+            return cid, "gia_deciso"
     fref = None
     if img is not None:
         p = os.path.join(CODA, "frames", f"{cid}.jpg")
