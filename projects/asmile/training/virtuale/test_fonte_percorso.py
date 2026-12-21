@@ -23,8 +23,6 @@ USA = re.compile(r"^\s*(import percorso_vero|from percorso_vero import)", re.M)
 DICHIARATO = "# percorso_vero: non integra il percorso vero"
 VECCHI = {  # prima del 21/12/2026, percorso vero fatto in casa: continua anche dopo le fermate. DA SISTEMARE.
     "depth/corridoio_replay_001.py", "depth/verifica_v7_001.py", "depth/verifica_v8_001.py",
-    "perception_pipeline/maestro_video.py",                  # etichette di posizione futura (tempo["{h}s"]) dal mondo
-    "segmentation/dataset_corridoio/etichette_percorso.py",  # etichette del percorso per il dataset del corridoio
     "traiettoria/misura_due_letture.py", "traiettoria/prove_corridoio.py",
     "vtest/check_traj.py", "vtest/curve_trajectory.py",
 }

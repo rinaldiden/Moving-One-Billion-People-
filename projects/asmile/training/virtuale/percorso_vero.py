@@ -13,9 +13,11 @@ integra ruota + giroscopio per conto suo invece di passare da qui (come test_fon
 Uso:  from velocita_ruota import velocita_ruota
       from percorso_vero import percorso_vero, imbardata_dps
       v = velocita_ruota(t_ms, cum)                                   # m/s, UNICA fonte della velocita'
-      yaw = imbardata_dps(gz_dps, v)                                  # gradi/s, + = destra, bias tolto da fermo
+      yaw = imbardata_dps(gz_dps, v, t_s)                             # gradi/s, + = destra, bias sull'INTERO giro (bias_giro)
       P = percorso_vero(t_s, v, yaw, t0_s, smax=15.0, tmax=30.0)     # P.z avanti, P.x + destra (m), P.fine = perche' finisce
 Chi tiene la propria imbardata (es. dallo sterzo, traiettoria_vera.py) usa fine_percorso() per sapere dove tagliare.
+Bias del giroscopio: bias_giro(t, v, gz) sull'intero giro (fermate lunghe e stabili) o bias_giro_file(file sensori), MAI la mediana
+da fermo su una finestra corta (prende le svolte fatte da fermo). Etichette: x_su_z(P, zg) e xz_dopo(P, h_s).
 """
 import json, math, os
 import numpy as np
@@ -27,9 +29,12 @@ BUCO_S = 0.5          # un buco nei sensori piu' lungo di cosi' chiude il percor
 
 _CORR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config", "corridoio_001.json")
 try:
-    GZ_SEGNO = int(json.load(open(_CORR))["parametri"]["gz_segno"])   # #001: gz negativo = imbardata a destra
+    _PAR = json.load(open(_CORR))["parametri"]
 except (OSError, ValueError, KeyError):
-    GZ_SEGNO = -1
+    _PAR = {}
+GZ_SEGNO = int(_PAR.get("gz_segno", -1))                       # #001: gz negativo = imbardata a destra
+BIAS_CONFIG = float(_PAR.get("bias_gz_iniziale_dps", 1.75))     # se nel giro non c'e' nessuna fermata lunga e stabile
+GZ_MAX_BIAS = float(_PAR.get("gz_max_bias_dps", 10.0))
 
 
 class Percorso:
@@ -54,12 +59,85 @@ class Percorso:
         return f"Percorso({len(self.z)} punti, s={self.s[-1]:.2f} m, x={self.x[-1]:+.2f} m, giro={math.degrees(self.psi[-1]):+.1f} gradi, fine={self.fine})"
 
 
-def imbardata_dps(gz_dps, v, segno=GZ_SEGNO, v_fermo=0.05, min_campioni=100):
-    """imbardata in gradi/s (+ = destra) dal giroscopio di #001, con il bias = mediana di gz da fermo (se ci sono abbastanza campioni)."""
-    gz = np.asarray(gz_dps, float); vv = np.nan_to_num(np.asarray(v, float), nan=1.0)
-    fermo = vv < v_fermo
-    bias = float(np.median(gz[fermo])) if fermo.sum() > min_campioni else 0.0
+def bias_giro(t, v, gz_dps, v_fermo=0.02, durata_s=2.0, taglio_s=0.5, mad_max=1.0, gz_max=GZ_MAX_BIAS):
+    """bias del giroscopio (gradi/s) sull'INTERO giro: mediana di gz nelle fermate LUNGHE e STABILI (ruota < 0,02 m/s per almeno
+    durata_s + 2*taglio_s; tolti taglio_s all'inizio e alla fine; tenuta solo se dentro la fermata gz non si muove: deviazione
+    mediana <= mad_max e |mediana| <= gz_max). Le svolte fatte da fermo (gz che cambia o resta alto) sono escluse.
+    Perche' (21/12, 596 s): la mediana "da fermo" su una finestra corta prende le svolte da fermo: 6,1 sui 30 s del caso, -5,6
+    nella finestra del maestro, contro 1,94 sul giro. Ritorna (bias, n_fermate); senza fermate buone il valore di config (1,75)."""
+    t = np.asarray(t, float); gz = np.asarray(gz_dps, float); vv = np.nan_to_num(np.asarray(v, float), nan=1.0)
+    f = (vv < v_fermo).astype(np.int8); d = np.diff(np.concatenate([[0], f, [0]]))
+    tenuti = []
+    for a, b in zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]):
+        if t[b - 1] - t[a] < durata_s + 2 * taglio_s:
+            continue
+        m = (t[a:b] >= t[a] + taglio_s) & (t[a:b] <= t[b - 1] - taglio_s); g = gz[a:b][m]
+        g = g[np.isfinite(g)]
+        if len(g) < 10:
+            continue
+        md = float(np.median(g))
+        if np.median(np.abs(g - md)) <= mad_max and abs(md) <= gz_max:
+            tenuti.append(g)
+    if not tenuti:
+        return BIAS_CONFIG, 0
+    return float(np.median(np.concatenate(tenuti))), len(tenuti)
+
+
+_CACHE_FILE = {}
+
+
+def bias_giro_file(path):
+    """bias_giro() sull'intero file sensori di #001 (t_ms, imu_gz_dps, enc_wheel_cum; velocita' da velocita_ruota). Con cache."""
+    import csv
+    from velocita_ruota import velocita_ruota
+    chiave = (os.path.abspath(path), os.path.getmtime(path))
+    if chiave not in _CACHE_FILE:
+        T, C, G = [], [], []
+        with open(path, errors="ignore") as fh:
+            rd = csv.reader(fh); h = next(rd); it, ig, ic = (h.index(k) for k in ("t_ms", "imu_gz_dps", "enc_wheel_cum"))
+            for x in rd:
+                try:
+                    tt, g, c = int(x[it]), float(x[ig]), int(float(x[ic]))
+                except (ValueError, IndexError):
+                    continue
+                T.append(tt); G.append(g); C.append(c)
+        o = np.argsort(T, kind="stable"); T = list(np.array(T)[o]); C = list(np.array(C)[o]); G = np.array(G)[o]
+        v = np.array([np.nan if a is None else a for a in velocita_ruota(T, C)])
+        _CACHE_FILE[chiave] = bias_giro(np.array(T, float) / 1000.0, v, G)
+    return _CACHE_FILE[chiave]
+
+
+def imbardata_dps(gz_dps, v, t=None, segno=GZ_SEGNO, bias=None):
+    """imbardata in gradi/s (+ = destra) dal giroscopio di #001. bias: se non dato, bias_giro() su TUTTI i campioni passati
+    (passa l'intero giro, non una finestra corta: serve t)."""
+    gz = np.asarray(gz_dps, float)
+    if bias is None:
+        if t is None:
+            raise ValueError("imbardata_dps: serve t (bias sull'intero giro) o bias")
+        bias = bias_giro(t, v, gz)[0]
     return segno * (gz - bias)
+
+
+def x_su_z(P, zg):
+    """x (m, + destra) del percorso vero alle profondita' zg (nan oltre dove arriva, anche se si e' fermato prima).
+    Come prove_corridoio.vero(): z resa crescente (un percorso che torna indietro non si conta due volte)."""
+    zg = np.asarray(zg, float)
+    zm = np.maximum.accumulate(P.z); keep = np.concatenate([[True], np.diff(zm) > 1e-4])
+    zl, xl = zm[keep], P.x[keep]
+    out = np.interp(zg, zl, xl) if len(zl) > 1 else np.full(len(zg), np.nan)
+    out[zg > (zl[-1] if len(zl) else 0)] = np.nan
+    return out
+
+
+def xz_dopo(P, h_s):
+    """(x, z) del percorso vero h_s secondi dopo t0. Se il percorso e' finito alla FERMATA prima, la bici e' li' (punto della
+    fermata); se e' finito per mancanza di dati/buco/limite prima di h_s: None (non si sa)."""
+    t0 = float(P.t[0]); th = t0 + h_s
+    if th > P.t_fine + 1e-9:
+        if not P.fermata:
+            return None
+        return float(P.x[-1]), float(P.z[-1])
+    return float(np.interp(th, P.t, P.x)), float(np.interp(th, P.t, P.z))
 
 
 def _finestra(t, v, t0, smax, tmax, s, v_fermo, t_fermo, s_avvio, buco):

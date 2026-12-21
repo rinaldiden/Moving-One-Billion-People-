@@ -4,8 +4,10 @@ fai con i video della chiavetta visti dal maestro che capisce come e dove sto an
 
 Per ogni sessione #001 con video + sensori sul Mac, lungo i tratti IN MOTO (filtro_fermi.py; se manca: ruota > 1 m/s per 10 s
 di fila, +-6 s di contesto, soste < 60 s unite) e a 5 Hz (un fotogramma ogni 3 dei 15/s), scrive la LETTURA DEL MAESTRO nel tempo:
- a) DOVE va Daniele: percorso VERO futuro (ruota + giroscopio, training/traiettoria/prove_corridoio.py vero()): x laterale a
-    z = 0,5..15 m e posizione (x, z) fra 1/2/3/5 s, nel riferimento della bici in quell'istante;
+ a) DOVE va Daniele: percorso VERO futuro (UNICA funzione training/virtuale/percorso_vero.py dal 21/12: ruota + giroscopio con
+    bias sull'intero giro, FINISCE quando la bici resta ferma 0,5 s; prima continuava dopo le fermate e la svolta fatta da fermo
+    diventava una curva, Daniele 22:13 sul 596 s): x laterale a z = 0,5..15 m (null oltre dove arriva) e posizione (x, z) fra
+    1/2/3/5 s (dopo una fermata: il punto della fermata), nel riferimento della bici in quell'istante;
  b) COME va: velocita' ruota, decelerazione (picco e media nei 3 s dopo), frenata di Daniele che comincia nei 2 s dopo
     (training/set_manovre/manovre_001.csv, chi=Daniele), frenata in corso; fuori dal freno le frenate di PROVA
     (casi_dubbi/decisioni_daniele.jsonl uso 'solo_freno_come') e quelle del limiter;
@@ -44,6 +46,9 @@ for p in (os.path.join(ROOT, "training", "traiettoria"), os.path.join(ROOT, "pi"
           os.path.join(ROOT, "training", "segmentation", "modello_pi"), HERE):
     sys.path.insert(0, p)
 import prove_corridoio as PC                                            # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "training", "virtuale"))
+import percorso_vero as PV                                              # noqa: E402  UNICA funzione del percorso vero
+PERCORSO = "v2_fermata"                                                 # 21/12: percorso_vero.py (riga 'sessione')
 from stereo_common import Calib                                         # noqa: E402
 from corridoio import Corridoio, VelRuota                               # noqa: E402
 from piccolino.oggetti import Oggetti, Moto, CROP, W_IN, H_IN, Z_MAX    # noqa: E402
@@ -128,7 +133,27 @@ def carica_sensori(path):
     for k in ("t", "cum", "gz", "st"):
         D[k] = D[k][o]
     D["s"] = np.abs(np.concatenate([[0], np.cumsum(np.abs(np.diff(D["cum"])))])) * PC.MPC
-    return PC.prepara(D), files
+    D = PC.prepara(D)
+    # 21/12: bias del giroscopio sull'INTERO giro (fermate lunghe e stabili, percorso_vero.bias_giro), non la mediana da fermo
+    D["bias"], D["n_fermate_bias"] = PV.bias_giro(D["t"], D["v"], D["gz"]); D["yaw"] = -(D["gz"] - D["bias"])
+    return D, files
+
+
+def x_vero(D, t0):
+    """x (m, + destra) del percorso vero da t0 alle profondita' PC.ZG: percorso_vero.py (finisce alla fermata)."""
+    P = PV.percorso_vero(D["t"], D["v"], D["yaw"], t0, smax=float(PC.ZG[-1]) * 1.3, tmax=120.0, s=D["s"])
+    return PV.x_su_z(P, PC.ZG)
+
+
+def xz_tempo(D, t0, orizzonti=(1, 2, 3, 5)):
+    """posizione (x, z) dopo 1/2/3/5 s (percorso_vero.xz_dopo: dopo una fermata il punto della fermata) + dove/perche' finisce."""
+    P = PV.percorso_vero(D["t"], D["v"], D["yaw"], t0, smax=1e9, tmax=max(orizzonti) + 0.1, s=D["s"])
+    out = {}
+    for h in orizzonti:
+        q = PV.xz_dopo(P, h)
+        if q is not None:
+            out[f"{h}s"] = [round(q[0], 3), round(q[1], 3)]
+    return out, P
 
 
 def leggi_tms(fr):
@@ -276,7 +301,7 @@ def causa_frenata(t_s, fot, D, dan, vlm, t0_ms):
     if best:
         fonti["maestro_oggetti"] = best[1]; fonti["maestro_oggetto"] = f"{best[2]} {best[3]:.1f} m (stereo)"
     i = int(np.searchsorted(D["t"], t_s)); i = min(max(i, 0), len(D["t"]) - 1)
-    xv = PC.vero(D, i)
+    xv = x_vero(D, D["t"][i])                    # 21/12: la "curva" non puo' essere la svolta fatta da fermo dopo la fermata
     ok = np.isfinite(xv)
     curva = False
     if ok.sum() >= 8:
@@ -502,18 +527,14 @@ def fai_sessione(r, base, dev, con_v5, prova):
             x05 = int(np.clip(round(cx + f * xc / 10.0 - cw / 2), 0, 1280 - cw))
             img5 = cv2.resize(rect[y0:y0 + ch, x05:x05 + cw], (W_IN, H_IN), interpolation=cv2.INTER_AREA)
         k = int(np.searchsorted(t, ti)); k = min(max(k, 1), len(t) - 1)
-        xv = PC.vero(D, k)
+        xv = x_vero(D, t[k])
         kk = int(np.searchsorted(t, ti + H_FRENO)); okf = kk < len(t)
         rec = dict(tipo="fotogramma", frame=i, t_ms=int(tR[i]), v=round(float(D["v"][k]), 3), v05=round(float(vf[k]), 3),
                    acc=round(float(acc[k]), 3), sterzo_deg=round(float(D["deg"][k]), 2), imbardata_dps=round(float(D["yaw"][k]), 2),
                    k_bordo=round(float(K[k]), 5),
                    x_vero=[None if not np.isfinite(v) else round(float(v), 3) for v in xv])
-        p0 = D["psi"][k]; tempo = {}
-        for h in (1, 2, 3, 5):
-            j = int(np.searchsorted(t, ti + h))
-            if j < len(t):
-                dz, dx = D["pz"][j] - D["pz"][k], D["px"][j] - D["px"][k]
-                tempo[f"{h}s"] = [round(float(-dz * np.sin(p0) + dx * np.cos(p0)), 3), round(float(dz * np.cos(p0) + dx * np.sin(p0)), 3)]
+        tempo, Pt = xz_tempo(D, t[k])
+        rec["fine_percorso"] = Pt.fine; rec["fine_dopo_s"] = round(Pt.t_fine - float(Pt.t[0]), 2)
         rec["tempo"] = tempo
         rec["dec_picco3"] = round(float(dec[k:kk + 1].max()), 3) if okf else None
         rec["dec_media3"] = round(float(max(0.0, vf[k] - vf[min(kk, len(t) - 1)]) / H_FRENO), 3) if okf else None
@@ -589,7 +610,7 @@ def fai_sessione(r, base, dev, con_v5, prova):
         c, chi, fonti = causa_frenata(e["t"], fot, D, dan, vlm, t0_ms)
         ev.append(dict(tipo="sterzata", t_ms=int(e["t"] * 1000), t_video_s=round(e["t"] - t0_ms / 1000, 2), durata_s=round(e["fine"] - e["t"], 2),
                        v0_kmh=e["v0"], curvatura=e["curv"], causa=c, causa_da=chi, fonti=fonti))
-    testa = dict(tipo="sessione", sessione=sess, unita="asmile-001", stereo=stereo, epoca=ep["nome"], calib=os.path.relpath(ep["calib"], ROOT),
+    testa = dict(tipo="sessione", sessione=sess, unita="asmile-001", percorso=PERCORSO, bias_gz=round(D["bias"], 2), stereo=stereo, epoca=ep["nome"], calib=os.path.relpath(ep["calib"], ROOT),
                  montaggio=os.path.relpath(ep["montaggio"], ROOT), sensori=D["f"], tratti_ms=tr, fonte_moto=fonte_tr, passo_hz=15 / PASSO,
                  t0_ms=t0_ms, fotogrammi=len(fot), secondi_moto=round(len(fot) * PASSO / 15, 1), corridoio_m=2 * HW,
                  frenate_daniele=sum(1 for e in fd if not e["prova"]), frenate_prova=sum(1 for e in fd if e["prova"]), frenate_limiter=len(fl),

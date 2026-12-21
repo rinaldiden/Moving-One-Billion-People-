@@ -49,3 +49,23 @@ confronto_giro_* / episodi_giro_* / prova_controllo_sterzo_1112.
 3. traiettoria: `training/traiettoria/traiettoria_vera.py run --sessione <sessione>` (CSV traiettoria_001_*.csv: colonne k_fut_3s, dpsi_3s_deg, x_5m, x_10m).
 Nota: il bias del giroscopio preso da fermo su finestre corte e' sporcato dalle svolte fatte da fermo (596 s: 6,1 gradi/s sui 30 s
 del caso, -5,6 nella finestra del maestro, 1,94 su tutto il giro): da prendere su tutto il giro (da sistemare in imbardata_dps/maestro).
+
+### Etichette di allenamento col percorso vero nuovo + bias sull'intero giro (21/12 notte)
+FATTO nel codice: `etichette_percorso.py` (dataset del corridoio) e `maestro_video.py` (lettura del maestro) passano da
+`percorso_vero.py`: x a 0,5..15 m e posizioni a 1/2/3/5 s finiscono alla fermata (dopo: il punto della fermata), nuove colonne
+`percorso: "v2_fermata"`, `fine_percorso`, `fine_dopo_s`, `bias_gz`. Anche la "curva del percorso vero" che maestro_video da'
+come causa di frenata (angolo a 8 m) non vede piu' la svolta fatta da fermo. Bias del giroscopio: `percorso_vero.bias_giro`
+sull'INTERO giro (fermate >= 3 s con ruota < 0,02 m/s, tolti 0,5 s ai bordi, tenute solo se gz resta fermo: MAD <= 1 gradi/s),
+usato da etichette_percorso, maestro_video e maestro_ombra_d065 (`bias_giro_file`): 596 s -> 1,94 (prima 6,1 / -5,6).
+Prova su 170120: etichette nuove e vecchie uguali nel moto (scarto p50 1 cm, p90 7 cm), diverse dove la bici si ferma.
+**SET GIA' GENERATI DA RIFARE (non stanotte: il Mac allena; uno alla volta):**
+1. `asmile-loggers/_dataset_corridoio/percorsi_veri.jsonl` (11.895 righe del 16/12, senza `percorso`):
+   `~/.asmile_depth_venv/bin/python training/segmentation/dataset_corridoio/etichette_percorso.py --rifai` (leggero, solo sensori).
+   Lo legge `training/segmentation/modello_pi/teste_v5.py` (x_m, tempo_xz_m): le teste v5 allenate su quel file vanno riallenate.
+2. `asmile-loggers/_maestro_video/<sessione>.jsonl` (36 sessioni, senza `percorso` nella riga sessione):
+   `~/.asmile_depth_venv/bin/python training/perception_pipeline/maestro_video.py --rifai [--sessioni ...]` (PESANTE: rifa' anche le
+   feature npz con la base congelata su MPS). Lo leggono come etichette: `segmentation/modello_pi/tempo_v5.py` (x_vero, tempo ->
+   corridoio futuro di Asmile v5 da riallenare), `freno/regole_da_daniele.py` (x_vero, angolo_percorso_8m_deg), e per confronti/video
+   rigioca_corridoio_v5, confronto_v11, video_confronto_v5(_regole), video_asmile_nuovo.
+3. Misure del maestro D065 (bias nuovo anche li'): `maestro_ombra_d065.py misura ...` come sopra.
+Chi legge un set deve controllare `percorso == "v2_fermata"` per non mescolare righe vecchie e nuove.

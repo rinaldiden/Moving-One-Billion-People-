@@ -85,13 +85,17 @@ def leggi_sensori(fname, t_lo, t_hi):
             T.append(t); C.append(c); GZ.append(g); ST.append(int(float(s)) if s else None); BR.append(float(b) if b else None)
     v = velocita_ruota(T, C)
     return dict(t=np.array(T, float) / 1000, v=np.array([np.nan if a is None else a for a in v]), gz=np.array(GZ),
-                st=ST, br=BR)
+                st=ST, br=BR, file=f)
 
 
 def prepara_sensori(S, cal):
     t, v = S["t"], S["v"]
-    fermo = np.nan_to_num(v, nan=1) < 0.05
-    bias = float(np.median(S["gz"][fermo])) if fermo.sum() > 100 else 0.0
+    # 21/12: bias sull'INTERO giro (percorso_vero.bias_giro_file: fermate lunghe e stabili); la mediana da fermo nella finestra del
+    # caso prendeva le svolte fatte da fermo (596 s: -5,6 gradi/s invece di 1,94)
+    if S.get("file"):
+        bias = PV.bias_giro_file(S["file"])[0]
+    else:
+        bias = PV.bias_giro(t, v, S["gz"])[0]
     S["yaw"] = GZ_SEGNO * (S["gz"] - bias)                 # gradi/s, + = destra
     S["bias"] = bias
     w = 25; vf = np.nan_to_num(v, nan=0.0); S["vs"] = np.convolve(vf, np.ones(w) / w, mode="same")

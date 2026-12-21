@@ -16,7 +16,7 @@ import numpy as np
 
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
 from velocita_ruota import velocita_ruota      # noqa: E402
-from percorso_vero import percorso_vero, fine_percorso   # noqa: E402
+from percorso_vero import percorso_vero, fine_percorso, bias_giro, bias_giro_file, x_su_z, xz_dopo, BIAS_CONFIG   # noqa: E402
 
 FIX = os.path.join(QUI, "dati_test", "percorso_vero_113424_596.csv")
 GRANDE = os.path.join(QUI, "..", "..", "asmile-loggers", "asmile-001", "_sensors", "sensors", "sensors_20261030_180022_6824f070.csv")
@@ -69,6 +69,33 @@ def caso_vero():
         assert abs(Q.x[-1]) > 1.0, Q
 
 
+def bias():
+    """bias del giroscopio sull'INTERO giro (Daniele/coordinatore 21/12): ~1,94 sul giro, non 6,1 (30 s del caso) ne' -5,6 (finestra
+    del maestro): le svolte fatte da fermo non entrano."""
+    t, v, _, R = leggi(FIX); gz = np.array([float(r["imu_gz_dps"]) for r in R])
+    fermo = np.nan_to_num(v, nan=1) < 0.05
+    assert abs(float(np.median(gz[fermo])) - 6.1) < 0.2                      # il modo sbagliato: mediana da fermo sulla finestra corta
+    b, n = bias_giro(t, v, gz)
+    assert n == 0 and b == BIAS_CONFIG and abs(b - 1.94) < 0.5, (b, n)      # nessuna fermata stabile nei 30 s: non 6,1
+    if os.path.exists(GRANDE):
+        b, n = bias_giro_file(GRANDE)
+        print(f"  bias sull'intero giro {b:.2f} gradi/s da {n} fermate lunghe e stabili")
+        assert abs(b - BIAS_GZ) < 0.15 and n >= 3, (b, n)
+    # sintetico: fermata lunga ferma (bias 2) + fermata con svolta da fermo (gz 15 che varia): la seconda non conta
+    tt = np.arange(0, 30, 0.02); vv = np.where((tt < 10) | ((tt >= 11) & (tt < 20)), 0.0, 1.0)
+    g = np.where(tt < 10, 2.0, 15.0 + 8 * np.sin(tt * 3)) + 0.1 * np.sin(tt * 50)
+    b, n = bias_giro(tt, vv, g); assert abs(b - 2.0) < 0.2 and n == 1, (b, n)
+
+
+def etichette():
+    t = np.arange(0, 12, 0.02); v = np.where((t >= 3) & (t < 6), 0.0, 1.0); yaw = np.where((t >= 3) & (t < 6), 40.0, 0.0)
+    P = percorso_vero(t, v, yaw, 0.0)
+    x = x_su_z(P, np.array([1.0, 2.5, 5.0])); assert abs(x[0]) < 1e-6 and abs(x[1]) < 1e-6 and np.isnan(x[2]), x
+    assert xz_dopo(P, 1.0) == (0.0, 1.0) or abs(xz_dopo(P, 1.0)[1] - 1.0) < 0.03
+    assert abs(xz_dopo(P, 5.0)[1] - P.z[-1]) < 1e-9 and abs(xz_dopo(P, 5.0)[0]) < 1e-6      # dopo la fermata: la bici e' li'
+    Q = percorso_vero(t, np.ones_like(t), np.zeros_like(t), 0.0, smax=3.0); assert xz_dopo(Q, 5.0) is None   # finito per distanza
+
+
 def sintetici():
     t = np.arange(0, 12, 0.02)
     # ferma a t0 per 2 s, poi parte dritta: il percorso parte con la bici (non e' una "fermata")
@@ -86,5 +113,5 @@ def sintetici():
 
 
 if __name__ == "__main__":
-    controlla_copia(); caso_vero(); sintetici()
+    controlla_copia(); caso_vero(); bias(); etichette(); sintetici()
     print("ok: il percorso vero finisce alla fermata (caso 11:34 a 596 s)")
