@@ -1,0 +1,63 @@
+# NoModem in casa — BOZZA da firmare (21/12/2026)
+
+Richiesta di Daniele (21/12): «Prepara il firmware per provarlo su un ESP32-P4, la stessa versione di quelli che ho
+usato per il logger3 e il logger4. Domani lo flashiamo, lo voglio usare come test qui in casa.»
+Fonte: https://github.com/jonathanmuller/NoModem (letto al commit `bb4ea1a8d78e`, 21/12/2026 21:29), AGPL-3.0.
+
+## Cos'è NoModem
+LTE su un ESP32 **senza modem e senza SIM**: la radio Wi-Fi del chip fa da radio software (SDR, da esp-sdr), sopra
+c'è lo stack LTE (pezzi di srsRAN) e una SoftSIM. Due firmware:
+- **`apps/cell_scan`** — solo ricezione: elenca le celle LTE che la scheda sente (banda, PCI, operatore, segnale) e
+  misura il quarzo della scheda. Niente SIM, niente laboratorio. Il build controlla l'immagine e si ferma se dentro
+  c'è codice di trasmissione (`no_tx.cmake`).
+- `apps/lte_sockets` — si collega e trasmette: **solo in laboratorio, su una cella di prova autorizzata**.
+  Trasmettere sulle frequenze LTE degli operatori senza licenza è vietato. In casa: no.
+
+## Il punto: sul P4 delle JC non può girare
+Le schede di logger03/logger04 sono **Guition JC-ESP32P4-M3-DEV, ESP32-P4 rev v1.3** (`logger/hw3/FIRMWARE_JC_VERIFICA.md`).
+- **L'ESP32-P4 non ha radio.** Il Wi-Fi delle JC lo fa l'ESP32-C6 accanto, via SDIO (esp_hosted).
+- NoModem scrive **direttamente sui registri della banda base Wi-Fi dell'ESP32-S3** (`components/esp_sdr/src/esp_sdr_priv.h`:
+  `DUMP_CTRL_REG 0x60033d5c`, `DAC_TRIG_REG 0x60033d64`, `AGC_FORCE_REG 0x6001c02c`, più `librftest` di Espressif)
+  e fissa `CONFIG_IDF_TARGET="esp32s3"` (`components/lte_netif/sdkconfig.lte`). Il README: «Any ESP32-S3 should do»,
+  nessun altro chip.
+- **Il C6 della JC neanche**: radio diversa, registri diversi, nessun porting esistente; e sul C6 gira il firmware
+  esp_hosted che dà il Wi-Fi al logger: toccarlo vuol dire rompere il logger. Portare esp-sdr sul C6 è ricerca
+  (registri non documentati), non un flash di domani.
+
+Quindi la prova di domani si fa su un **ESP32-S3**, non su una scheda dei logger.
+
+## Proposta (da firmare)
+1. **Comprare un ESP32-S3 DevKitC-1** (WROOM, ≥ 4 MB flash; meglio la versione **-1U** con connettore per antenna
+   esterna: in casa sente più celle). Costo ~10-15 €, Amazon in un giorno. Non l'ho comprato: serve il tuo ok sul
+   totale (skill `compra-miglior-prezzo`). Se in casa c'è già un ESP32-S3 qualunque, va bene quello.
+2. **Firmware: solo `cell_scan` (ricezione).** Lo prepara `prepara.sh`, che rifiuta di costruire altro.
+3. **Prova in casa**: `scan 1` (~1,5 min), poi `scan` (~7 min), `lock <MHz>` sulla cella più forte, `xtal`.
+   Esito da scrivere qui sotto (le celle dicono dove sei: niente PCI/TAC/operatore fuori da questo file privato).
+
+## Come si fa (domani)
+```sh
+cd projects/asmile/esp32/nomodem
+bash prepara.sh            # 1a volta ~20-30 min: ESP-IDF v6.1.1 a parte + NoModem al commit fissato + build
+bash prepara.sh --uart     # se la scheda ha solo USB-UART (CH343/CP2102) e non l'USB nativo dell'S3
+bash flasha.sh             # controlla che il chip sia un ESP32-S3, poi flash + monitor
+bash prova_guardie.sh      # le guardie fanno quello che dicono (niente rete, niente scheda)
+```
+Poi al prompt `lte>`: `selftest`, `scan 1`, `scan`, `lock 2140.0` (o la frequenza trovata), `xtal`. Uscita dal monitor: `Ctrl+]`.
+
+Dove va la roba (fuori da git): ESP-IDF in `~/esp/esp-idf-611` (la 5.5.6 dei logger **non si tocca**), NoModem in
+`~/esp/nomodem`, build in `~/esp/nomodem/apps/cell_scan/build`. Il codice AGPL non entra nel repo.
+
+## Guardie (struttura, non regole scritte)
+- `prepara.sh` costruisce **solo** `apps/cell_scan`; si ferma se trova `LTE_SOCKETS_LAB` nell'ambiente.
+  Il build di NoModem ricontrolla da sé (`no_tx.cmake`): niente simboli `esp_sdr_dac_*`/`esp_sdr_tx_*`.
+- `flasha.sh` legge il chip con esptool **prima** di scrivere: se non è un ESP32-S3 si ferma. Una JC dei logger
+  (ESP32-P4) attaccata per sbaglio non viene toccata.
+- Il commit di NoModem è fissato (`NOMODEM_COMMIT` in `prepara.sh`): domani si flasha quello letto oggi.
+
+## Cosa può dare ad Asmile (dopo, se la prova va)
+Oggi solo curiosità tecnica in casa. Spunto per dopo, da non inseguire ora: un S3 da pochi euro che sente le celle
+LTE è un sensore di copertura per i giri dei logger (dove c'è rete per lo scarico). La connessione vera (SoftSIM,
+`lte_sockets`) resta da laboratorio finché trasmettere non è autorizzato.
+
+## Esito della prova
+_(da riempire dopo il flash: scheda usata, `selftest`, celle trovate per banda, valore `xtal`)_
