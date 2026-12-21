@@ -1,0 +1,2040 @@
+[
+ {
+  "n": 0,
+  "ora": "10:04:31",
+  "tv": 82.3,
+  "durata": 0.7,
+  "regola": "V1",
+  "motivo": "varco 0.72 m < 1,10 a 3.8 m + sterzo sx 0.26 m (S8)",
+  "tolta_perche": "attesa conferma: varco 0.72 m < 1,10 a 3.8 m + sterzo sx 0.26 m (S8) (il fotogramma prima il corridoio passava, v1.2.12)",
+  "v_kmh_rigioco": 8.5,
+  "v0_kmh": 8.5,
+  "vmin_kmh": 7.7,
+  "dv_kmh": -0.5,
+  "servo_max_deg": 33.6,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.41,
+  "giro_3s_deg": -20.6,
+  "oggetto": {
+   "classe": "muri",
+   "d": 3.83,
+   "xr0": 0.71,
+   "xr1": 1.32,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   1.22,
+   1.83
+  ],
+  "raggiunto": true,
+  "x_vero": -0.07,
+  "gap_centro_m": 1.29,
+  "d_pendenza_ms": -0.81,
+  "seg": {
+   "dt_ms": -294,
+   "cose": {
+    "metal grille": 2,
+    "bench": 1,
+    "arch": 2,
+    "door": 1,
+    "bollard": 2,
+    "pole": 1,
+    "planter": 1,
+    "road marking": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     61.7
+    ],
+    [
+     "marciapiede",
+     22.1
+    ],
+    [
+     "alberi",
+     12.6
+    ],
+    [
+     "cielo",
+     1.5
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 1230
+ },
+ {
+  "n": 1,
+  "ora": "10:04:52",
+  "tv": 103.4,
+  "durata": 0.7,
+  "regola": "V1",
+  "motivo": "varco 1.04 m < 1,10 a 6.3 m",
+  "tolta_perche": "passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: varco 1.04 m < 1,10 a 6.3 m",
+  "v_kmh_rigioco": 9.2,
+  "v0_kmh": 9.1,
+  "vmin_kmh": 3.0,
+  "dv_kmh": -3.8,
+  "servo_max_deg": 49.3,
+  "daniele_frena_s": 0.3,
+  "daniele_dec_max": 0.85,
+  "giro_3s_deg": -51.1,
+  "oggetto": {
+   "classe": "muri",
+   "d": 2.91,
+   "xr0": 1.1,
+   "xr1": 1.66,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   1.09,
+   1.65
+  ],
+  "raggiunto": true,
+  "x_vero": -0.09,
+  "gap_centro_m": 1.18,
+  "d_pendenza_ms": 1.03,
+  "seg": {
+   "dt_ms": -393,
+   "cose": {
+    "door": 1,
+    "planter": 3,
+    "pothole": 1,
+    "arch": 1,
+    "shop window": 2
+   },
+   "stuff": [
+    [
+     "edifici",
+     79.9
+    ],
+    [
+     "strada",
+     17.5
+    ],
+    [
+     "tombino",
+     1.1
+    ],
+    [
+     "marciapiede",
+     0.9
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 1545
+ },
+ {
+  "n": 2,
+  "ora": "10:05:29",
+  "tv": 139.7,
+  "durata": 0.0,
+  "regola": "O2",
+  "motivo": "muri 1.7 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena",
+  "tolta_perche": "attesa conferma: muri 1.7 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena | sterzo tolto: lato  (il fotogramma prima il corridoi",
+  "v_kmh_rigioco": 7.5,
+  "v0_kmh": 7.4,
+  "vmin_kmh": 3.9,
+  "dv_kmh": -0.2,
+  "servo_max_deg": 40.6,
+  "daniele_frena_s": null,
+  "daniele_dec_max": -0.23,
+  "giro_3s_deg": 19.1,
+  "oggetto": {
+   "classe": "muri",
+   "d": 1.69,
+   "xr0": -0.33,
+   "xr1": -0.33,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.24,
+   -0.24
+  ],
+  "raggiunto": true,
+  "x_vero": 0.19,
+  "gap_centro_m": 0.43,
+  "seg": {
+   "dt_ms": 310,
+   "cose": {
+    "van": 1,
+    "door": 1,
+    "bollard": 2,
+    "traffic cone": 2,
+    "car": 2,
+    "arch": 1,
+    "barrier": 1,
+    "bench": 1,
+    "bicycle": 1,
+    "metal grille": 1,
+    "railing": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     75.2
+    ],
+    [
+     "strada",
+     13.4
+    ],
+    [
+     "cielo",
+     7.5
+    ],
+    [
+     "veicolo",
+     2.7
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 2100
+ },
+ {
+  "n": 3,
+  "ora": "10:05:36",
+  "tv": 147.3,
+  "durata": 0.2,
+  "regola": "O2",
+  "motivo": "muri 1.8 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena + sterzo dx 0.23 m (B1)",
+  "tolta_perche": "passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: muri 1.8 m dentro la sagoma sul bordo s",
+  "v_kmh_rigioco": 11.9,
+  "v0_kmh": 11.9,
+  "vmin_kmh": 11.6,
+  "dv_kmh": 0.6,
+  "servo_max_deg": 21.6,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.25,
+  "giro_3s_deg": -1.0,
+  "oggetto": {
+   "classe": "muri",
+   "d": 1.84,
+   "xr0": -0.54,
+   "xr1": -0.32,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.57,
+   -0.35
+  ],
+  "raggiunto": true,
+  "x_vero": -0.0,
+  "gap_centro_m": 0.35,
+  "d_pendenza_ms": 9.34,
+  "seg": {
+   "dt_ms": -290,
+   "cose": {
+    "bicycle": 1,
+    "barrier": 1,
+    "fence": 1,
+    "metal grille": 2,
+    "gate": 1,
+    "door": 2,
+    "railing": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     74.1
+    ],
+    [
+     "strada",
+     21.1
+    ],
+    [
+     "palo_cartello",
+     2.2
+    ],
+    [
+     "veicolo",
+     1.2
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 2205
+ },
+ {
+  "n": 4,
+  "ora": "10:05:51",
+  "tv": 162.0,
+  "durata": 1.0,
+  "regola": "B3",
+  "motivo": "muri 1.5 m RESTA nel corridoio curvo e si avvicina (0.40 m/s su 0.9 s, 4 fotogrammi, k +0.18) dentro lo spazio di frenat",
+  "tolta_perche": "attesa conferma: muri 1.5 m RESTA nel corridoio curvo e si avvicina (0.40 m/s su 0.9 s, 4 fotogrammi, k +0. (il fotogramma prima il corridoi",
+  "v_kmh_rigioco": 3.0,
+  "v0_kmh": 3.1,
+  "vmin_kmh": 0.6,
+  "dv_kmh": -0.1,
+  "servo_max_deg": 43.2,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.27,
+  "giro_3s_deg": 34.5,
+  "oggetto": {
+   "classe": "muri",
+   "d": 1.46,
+   "xr0": -3.19,
+   "xr1": -0.66,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -3.02,
+   -0.49
+  ],
+  "raggiunto": true,
+  "x_vero": 0.32,
+  "gap_centro_m": 0.81,
+  "d_pendenza_ms": 2.2,
+  "seg": {
+   "dt_ms": 11,
+   "cose": {
+    "person": 1,
+    "railing": 1,
+    "fence": 1,
+    "arch": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     90.0
+    ],
+    [
+     "marciapiede",
+     4.1
+    ],
+    [
+     "persona",
+     2.0
+    ],
+    [
+     "cielo",
+     1.8
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 2430
+ },
+ {
+  "n": 5,
+  "ora": "10:06:25",
+  "tv": 196.1,
+  "durata": 0.0,
+  "regola": "O1",
+  "motivo": "veicolo 3.7 m fermo al centro: decel 1.24",
+  "tolta_perche": "bici quasi ferma (1.5 km/h) in manovra, niente contatto: allerta (D065) | prima: veicolo 3.7 m fermo al centro: decel 1.24",
+  "v_kmh_rigioco": 1.5,
+  "v0_kmh": 1.6,
+  "vmin_kmh": 1.2,
+  "dv_kmh": 5.6,
+  "servo_max_deg": 32.3,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.01,
+  "giro_3s_deg": 30.2,
+  "oggetto": {
+   "classe": "veicolo",
+   "d": 3.69,
+   "xr0": -1.08,
+   "xr1": 0.54,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -1.1,
+   0.52
+  ],
+  "raggiunto": true,
+  "x_vero": 1.63,
+  "gap_centro_m": 1.11,
+  "seg": {
+   "dt_ms": -86,
+   "cose": {
+    "car": 2,
+    "person": 2,
+    "bollard": 1,
+    "door": 2,
+    "metal grille": 6,
+    "traffic sign": 4,
+    "child": 1,
+    "pole": 4,
+    "planter": 2,
+    "arch": 2,
+    "pothole": 1,
+    "shop window": 6
+   },
+   "stuff": [
+    [
+     "edifici",
+     61.1
+    ],
+    [
+     "strada",
+     17.6
+    ],
+    [
+     "veicolo",
+     13.0
+    ],
+    [
+     "persona",
+     4.1
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 2940
+ },
+ {
+  "n": 6,
+  "ora": "10:08:52",
+  "tv": 342.8,
+  "durata": 0.3,
+  "regola": "O1",
+  "motivo": "veicolo 5.2 m fermo al centro: decel 0.79",
+  "tolta_perche": "bici quasi ferma (4.2 km/h) in manovra, niente contatto: rallenta (D065) | prima: veicolo 5.2 m fermo al centro: decel 0.79",
+  "v_kmh_rigioco": 4.2,
+  "v0_kmh": 4.1,
+  "vmin_kmh": 0.9,
+  "dv_kmh": 3.4,
+  "servo_max_deg": 30.6,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.14,
+  "giro_3s_deg": -57.2,
+  "oggetto": {
+   "classe": "veicolo",
+   "d": 5.19,
+   "xr0": -1.07,
+   "xr1": 2.37,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -2.04,
+   1.4
+  ],
+  "raggiunto": true,
+  "x_vero": -4.36,
+  "gap_centro_m": 2.32,
+  "d_pendenza_ms": 1.97,
+  "seg": {
+   "dt_ms": 224,
+   "cose": {
+    "car": 2,
+    "door": 3,
+    "street lamp": 1,
+    "pole": 1,
+    "traffic sign": 1
+   },
+   "stuff": [
+    [
+     "alberi",
+     39.4
+    ],
+    [
+     "veicolo",
+     22.3
+    ],
+    [
+     "strada",
+     19.4
+    ],
+    [
+     "edifici",
+     15.0
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 5145
+ },
+ {
+  "n": 7,
+  "ora": "10:09:48",
+  "tv": 399.4,
+  "durata": 0.0,
+  "regola": "O2",
+  "motivo": "palo 8.3 m dentro la sagoma sul bordo sx: frena | sterzo ridotto a 0.20 m (muro dx)",
+  "tolta_perche": "palo a 8.3 m, ancora lontano: prima rallenta: rallenta (D065) | prima: palo 8.3 m dentro la sagoma sul bordo sx: frena | sterzo ridotto a 0.",
+  "v_kmh_rigioco": 10.8,
+  "v0_kmh": 10.9,
+  "vmin_kmh": 9.9,
+  "dv_kmh": -0.9,
+  "servo_max_deg": 19.7,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.27,
+  "giro_3s_deg": 1.9,
+  "oggetto": {
+   "classe": "palo",
+   "d": 8.29,
+   "xr0": -0.63,
+   "xr1": -0.46,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.37,
+   -0.2
+  ],
+  "raggiunto": true,
+  "x_vero": 0.03,
+  "gap_centro_m": 0.23,
+  "d_pendenza_ms": 3.47,
+  "seg": {
+   "dt_ms": -373,
+   "cose": {
+    "gate": 1,
+    "street lamp": 2,
+    "van": 2,
+    "road marking": 7,
+    "car": 9,
+    "pole": 3,
+    "metal grille": 2,
+    "railing": 1,
+    "fence": 2,
+    "arrow road marking": 1
+   },
+   "stuff": [
+    [
+     "ringhiera",
+     23.4
+    ],
+    [
+     "cielo",
+     22.0
+    ],
+    [
+     "alberi",
+     13.4
+    ],
+    [
+     "muri",
+     11.7
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 5985
+ },
+ {
+  "n": 8,
+  "ora": "10:09:50",
+  "tv": 400.6,
+  "durata": 0.0,
+  "regola": "O1",
+  "motivo": "ostacolo (non auto: forma) 6.5 m al centro: decel 1.60 + sterzo dx 0.57 m (B4)",
+  "tolta_perche": "ostacolo a 6.5 m, ancora lontano: prima rallenta: rallenta (D065) | prima: ostacolo (non auto: forma) 6.5 m al centro: decel 1.60 + sterzo d",
+  "v_kmh_rigioco": 10.6,
+  "v0_kmh": 10.5,
+  "vmin_kmh": 9.9,
+  "dv_kmh": -0.3,
+  "servo_max_deg": 19.7,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.27,
+  "giro_3s_deg": 0.5,
+  "oggetto": {
+   "classe": "ostacolo (non auto: forma)",
+   "d": 6.53,
+   "xr0": -0.4,
+   "xr1": -0.11,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.49,
+   -0.2
+  ],
+  "raggiunto": true,
+  "x_vero": 0.12,
+  "gap_centro_m": 0.31,
+  "seg": {
+   "dt_ms": 428,
+   "cose": {
+    "car": 8,
+    "fence": 1,
+    "railing": 1,
+    "road marking": 3,
+    "metal grille": 1,
+    "pole": 2,
+    "street lamp": 1,
+    "door": 5,
+    "person": 1,
+    "pothole": 1,
+    "child": 1,
+    "shop window": 2
+   },
+   "stuff": [
+    [
+     "cielo",
+     23.0
+    ],
+    [
+     "ringhiera",
+     20.5
+    ],
+    [
+     "muri",
+     15.8
+    ],
+    [
+     "alberi",
+     13.4
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 6015
+ },
+ {
+  "n": 9,
+  "ora": "10:09:52",
+  "tv": 403.2,
+  "durata": 0.0,
+  "regola": "O2",
+  "motivo": "palo 6.7 m dentro la sagoma sul bordo sx: frena",
+  "tolta_perche": "palo a 6.7 m, ancora lontano: prima rallenta: rallenta (D065) | prima: palo 6.7 m dentro la sagoma sul bordo sx: frena",
+  "v_kmh_rigioco": 10.3,
+  "v0_kmh": 10.3,
+  "vmin_kmh": 9.9,
+  "dv_kmh": 0.4,
+  "servo_max_deg": 19.5,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.3,
+  "giro_3s_deg": -5.2,
+  "oggetto": {
+   "classe": "palo",
+   "d": 6.69,
+   "xr0": -0.64,
+   "xr1": -0.49,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.69,
+   -0.54
+  ],
+  "raggiunto": true,
+  "x_vero": 0.1,
+  "gap_centro_m": 0.64,
+  "d_pendenza_ms": -1.28,
+  "seg": {
+   "dt_ms": -172,
+   "cose": {
+    "car": 8,
+    "railing": 1,
+    "metal grille": 1,
+    "pole": 2,
+    "road marking": 6,
+    "fence": 1,
+    "child": 1,
+    "person": 1,
+    "pothole": 1,
+    "door": 2,
+    "street lamp": 2
+   },
+   "stuff": [
+    [
+     "cielo",
+     25.0
+    ],
+    [
+     "ringhiera",
+     19.5
+    ],
+    [
+     "muri",
+     15.6
+    ],
+    [
+     "alberi",
+     13.1
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 6045
+ },
+ {
+  "n": 10,
+  "ora": "10:10:46",
+  "tv": 457.2,
+  "durata": 0.9,
+  "regola": "O1",
+  "motivo": "fioriera 10.2 m al centro: decel 0.71",
+  "tolta_perche": "fioriera a 10.2 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 10.2 m al centro: decel 0.71",
+  "v_kmh_rigioco": 10.5,
+  "v0_kmh": 10.4,
+  "vmin_kmh": 6.7,
+  "dv_kmh": -3.3,
+  "servo_max_deg": 36.6,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.56,
+  "giro_3s_deg": -20.4,
+  "oggetto": {
+   "classe": "fioriera",
+   "d": 10.24,
+   "xr0": -0.49,
+   "xr1": 0.57,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.38,
+   0.68
+  ],
+  "raggiunto": true,
+  "x_vero": -1.7,
+  "gap_centro_m": 1.32,
+  "seg": {
+   "dt_ms": -169,
+   "cose": {
+    "pole": 1,
+    "street lamp": 1,
+    "car": 2,
+    "fence": 1,
+    "railing": 2,
+    "bench": 1
+   },
+   "stuff": [
+    [
+     "alberi",
+     40.4
+    ],
+    [
+     "prato",
+     29.7
+    ],
+    [
+     "marciapiede",
+     14.0
+    ],
+    [
+     "muri",
+     5.2
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 6855
+ },
+ {
+  "n": 11,
+  "ora": "10:10:48",
+  "tv": 458.8,
+  "durata": 0.3,
+  "regola": "O2",
+  "motivo": "fioriera 5.5 m dentro la sagoma sul bordo dx: frena",
+  "tolta_perche": "fioriera a 5.5 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 5.5 m dentro la sagoma sul bordo dx: frena",
+  "v_kmh_rigioco": 9.7,
+  "v0_kmh": 9.6,
+  "vmin_kmh": 6.7,
+  "dv_kmh": -2.9,
+  "servo_max_deg": 36.6,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.56,
+  "giro_3s_deg": -8.6,
+  "oggetto": {
+   "classe": "fioriera",
+   "d": 5.51,
+   "xr0": 0.38,
+   "xr1": 0.64,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.09,
+   0.17
+  ],
+  "raggiunto": true,
+  "x_vero": -1.34,
+  "gap_centro_m": 1.25,
+  "seg": {
+   "dt_ms": 232,
+   "cose": {
+    "bollard": 2,
+    "fence": 1,
+    "barrier": 4,
+    "railing": 1,
+    "bench": 3,
+    "car": 1
+   },
+   "stuff": [
+    [
+     "alberi",
+     57.4
+    ],
+    [
+     "marciapiede",
+     22.0
+    ],
+    [
+     "edifici",
+     3.4
+    ],
+    [
+     "cordolo",
+     0.9
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 6885
+ },
+ {
+  "n": 12,
+  "ora": "10:11:53",
+  "tv": 524.4,
+  "durata": 0.7,
+  "regola": "O2",
+  "motivo": "fioriera 5.1 m dentro la sagoma sul bordo sx: frena",
+  "tolta_perche": "fioriera a 5.1 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 5.1 m dentro la sagoma sul bordo sx: frena",
+  "v_kmh_rigioco": 8.9,
+  "v0_kmh": 8.9,
+  "vmin_kmh": 6.4,
+  "dv_kmh": -2.3,
+  "servo_max_deg": 38.5,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.22,
+  "giro_3s_deg": 27.4,
+  "oggetto": {
+   "classe": "fioriera",
+   "d": 5.07,
+   "xr0": -0.55,
+   "xr1": -0.34,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -1.01,
+   -0.8
+  ],
+  "raggiunto": true,
+  "x_vero": 0.36,
+  "gap_centro_m": 1.16,
+  "d_pendenza_ms": 1.89,
+  "seg": {
+   "dt_ms": -364,
+   "cose": {
+    "bench": 3,
+    "car": 1,
+    "fence": 1,
+    "street lamp": 1
+   },
+   "stuff": [
+    [
+     "alberi",
+     61.9
+    ],
+    [
+     "marciapiede",
+     14.4
+    ],
+    [
+     "strada",
+     9.5
+    ],
+    [
+     "muri",
+     2.9
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 7860
+ },
+ {
+  "n": 13,
+  "ora": "10:12:52",
+  "tv": 583.5,
+  "durata": 0.7,
+  "regola": "O2",
+  "motivo": "ringhiera 4.0 m al centro, passaggio a sx: frena e sterza (paletto)",
+  "tolta_perche": "attesa conferma: ringhiera 4.0 m al centro, passaggio a sx: frena e sterza (paletto) (il fotogramma prima il corridoio passava, v1.2.12)",
+  "v_kmh_rigioco": 5.1,
+  "v0_kmh": 5.4,
+  "vmin_kmh": 4.2,
+  "dv_kmh": 0.4,
+  "servo_max_deg": 28.5,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.71,
+  "giro_3s_deg": -22.8,
+  "oggetto": {
+   "classe": "ringhiera",
+   "d": 4.02,
+   "xr0": -0.17,
+   "xr1": 0.28,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.47,
+   -0.02
+  ],
+  "raggiunto": true,
+  "x_vero": -0.86,
+  "gap_centro_m": 0.39,
+  "d_pendenza_ms": -1.65,
+  "seg": {
+   "dt_ms": -460,
+   "cose": {
+    "bollard": 3,
+    "fence": 1,
+    "railing": 1,
+    "pole": 6,
+    "car": 4,
+    "street lamp": 1,
+    "shop window": 6,
+    "road marking": 1
+   },
+   "stuff": [
+    [
+     "alberi",
+     30.7
+    ],
+    [
+     "ringhiera",
+     23.1
+    ],
+    [
+     "cielo",
+     21.2
+    ],
+    [
+     "strada",
+     13.0
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 8745
+ },
+ {
+  "n": 14,
+  "ora": "10:14:05",
+  "tv": 656.6,
+  "durata": 0.2,
+  "regola": "O1",
+  "motivo": "muri 5.9 m al centro: decel 1.60",
+  "tolta_perche": "muri a 5.9 m, ancora lontano: prima rallenta: rallenta (D065) | prima: muri 5.9 m al centro: decel 1.60 + sterzo dx 0.27 m 10.7 gradi (centr",
+  "v_kmh_rigioco": 8.9,
+  "v0_kmh": 8.9,
+  "vmin_kmh": 8.1,
+  "dv_kmh": 0.2,
+  "servo_max_deg": 29.2,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.19,
+  "giro_3s_deg": 21.8,
+  "oggetto": {
+   "classe": "muri",
+   "d": 5.87,
+   "xr0": -0.6,
+   "xr1": 0.54,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.85,
+   0.29
+  ],
+  "raggiunto": true,
+  "x_vero": 0.71,
+  "gap_centro_m": 0.43,
+  "d_pendenza_ms": -0.9,
+  "seg": {
+   "dt_ms": 445,
+   "cose": {
+    "person": 1,
+    "street lamp": 2,
+    "pole": 6,
+    "fence": 3,
+    "traffic sign": 1
+   },
+   "stuff": [
+    [
+     "muri",
+     22.5
+    ],
+    [
+     "ringhiera",
+     22.0
+    ],
+    [
+     "marciapiede",
+     16.0
+    ],
+    [
+     "cielo",
+     15.5
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 9855
+ },
+ {
+  "n": 15,
+  "ora": "10:14:29",
+  "tv": 679.7,
+  "durata": 2.3,
+  "regola": "O1",
+  "motivo": "ringhiera 5.0 m al centro: decel 1.60 + sterzo sx 0.27 m (S8)",
+  "tolta_perche": "ringhiera a 5.0 m, ancora lontano: prima rallenta: rallenta (D065) | prima: ringhiera 5.0 m al centro: decel 1.60 + sterzo sx 0.27 m (S8)",
+  "v_kmh_rigioco": 10.1,
+  "v0_kmh": 10.1,
+  "vmin_kmh": 0.5,
+  "dv_kmh": -7.3,
+  "servo_max_deg": 47.9,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.39,
+  "giro_3s_deg": -22.2,
+  "oggetto": {
+   "classe": "ringhiera",
+   "d": 5.04,
+   "xr0": -0.57,
+   "xr1": 0.57,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.25,
+   0.89
+  ],
+  "raggiunto": true,
+  "x_vero": -0.26,
+  "gap_centro_m": 0.02,
+  "d_pendenza_ms": -1.21,
+  "seg": {
+   "dt_ms": 347,
+   "cose": {
+    "street lamp": 2,
+    "fence": 1,
+    "railing": 4,
+    "pole": 3,
+    "metal grille": 1
+   },
+   "stuff": [
+    [
+     "ringhiera",
+     45.4
+    ],
+    [
+     "edifici",
+     17.1
+    ],
+    [
+     "cielo",
+     15.3
+    ],
+    [
+     "marciapiede",
+     7.5
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 10200
+ },
+ {
+  "n": 16,
+  "ora": "10:14:49",
+  "tv": 699.8,
+  "durata": 0.6,
+  "regola": "O1",
+  "motivo": "muri 9.0 m al centro: decel 0.78",
+  "tolta_perche": "attesa conferma: muri 9.0 m al centro: decel 0.78 (il fotogramma prima il corridoio passava, v1.2.12)",
+  "v_kmh_rigioco": 12.1,
+  "v0_kmh": 12.2,
+  "vmin_kmh": 7.9,
+  "dv_kmh": -4.2,
+  "servo_max_deg": 27.2,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.79,
+  "giro_3s_deg": -22.1,
+  "oggetto": {
+   "classe": "muri",
+   "d": 8.98,
+   "xr0": -0.57,
+   "xr1": 0.46,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.89,
+   0.14
+  ],
+  "raggiunto": true,
+  "x_vero": -1.59,
+  "gap_centro_m": 0.7,
+  "d_pendenza_ms": -2.89,
+  "seg": {
+   "dt_ms": 248,
+   "cose": {
+    "metal grille": 1,
+    "car": 1,
+    "pole": 3,
+    "pothole": 2,
+    "gate": 2,
+    "street lamp": 1,
+    "fence": 2,
+    "railing": 3,
+    "door": 3,
+    "glass storefront": 1,
+    "planter": 1
+   },
+   "stuff": [
+    [
+     "ringhiera",
+     34.5
+    ],
+    [
+     "edifici",
+     27.2
+    ],
+    [
+     "marciapiede",
+     15.2
+    ],
+    [
+     "alberi",
+     10.1
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 10500
+ },
+ {
+  "n": 17,
+  "ora": "10:17:22",
+  "tv": 852.8,
+  "durata": 0.7,
+  "regola": "O2",
+  "motivo": "fioriera 5.9 m dentro la sagoma sul bordo dx: frena | sterzo sx tolto: dx 1.3 s fa (isteresi)",
+  "tolta_perche": "fioriera a 5.9 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 5.9 m dentro la sagoma sul bordo dx: frena | sterzo sx t",
+  "v_kmh_rigioco": 8.9,
+  "v0_kmh": 8.8,
+  "vmin_kmh": 7.1,
+  "dv_kmh": -1.7,
+  "servo_max_deg": 32.5,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.62,
+  "giro_3s_deg": 1.2,
+  "oggetto": {
+   "classe": "fioriera",
+   "d": 5.94,
+   "xr0": 0.25,
+   "xr1": 0.6,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.53,
+   -0.18
+  ],
+  "raggiunto": true,
+  "x_vero": -0.61,
+  "gap_centro_m": 0.08,
+  "d_pendenza_ms": -1.46,
+  "seg": {
+   "dt_ms": 258,
+   "cose": {
+    "planter": 1,
+    "road marking": 4,
+    "bicycle": 1,
+    "truck": 1,
+    "bench": 1,
+    "car": 2,
+    "shop sign": 1,
+    "door": 1,
+    "railing": 1,
+    "street lamp": 1,
+    "pothole": 1,
+    "arch": 1,
+    "van": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     30.8
+    ],
+    [
+     "marciapiede",
+     19.4
+    ],
+    [
+     "cielo",
+     15.5
+    ],
+    [
+     "alberi",
+     14.8
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 12795
+ },
+ {
+  "n": 18,
+  "ora": "10:18:07",
+  "tv": 897.9,
+  "durata": 0.0,
+  "regola": "O2",
+  "motivo": "fioriera 5.0 m dentro la sagoma sul bordo dx: frena",
+  "tolta_perche": "fioriera a 5.0 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 5.0 m dentro la sagoma sul bordo dx: frena",
+  "v_kmh_rigioco": 7.0,
+  "v0_kmh": 7.1,
+  "vmin_kmh": 5.5,
+  "dv_kmh": 2.4,
+  "servo_max_deg": 19.6,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.19,
+  "giro_3s_deg": 2.2,
+  "oggetto": {
+   "classe": "fioriera",
+   "d": 5.01,
+   "xr0": 0.39,
+   "xr1": 0.65,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   0.48,
+   0.74
+  ],
+  "raggiunto": true,
+  "x_vero": -0.79,
+  "gap_centro_m": 1.26,
+  "seg": {
+   "dt_ms": 161,
+   "cose": {
+    "planter": 3,
+    "van": 1,
+    "road marking": 2,
+    "car": 1,
+    "railing": 7,
+    "shop sign": 4,
+    "traffic sign": 1,
+    "pole": 1,
+    "person": 1,
+    "fence": 2,
+    "glass storefront": 1,
+    "glass door": 1,
+    "shop window": 2,
+    "door": 1,
+    "metal grille": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     34.0
+    ],
+    [
+     "marciapiede",
+     21.6
+    ],
+    [
+     "alberi",
+     16.5
+    ],
+    [
+     "cielo",
+     15.5
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 13470
+ },
+ {
+  "n": 19,
+  "ora": "10:18:32",
+  "tv": 923.0,
+  "durata": 0.5,
+  "regola": "V1",
+  "motivo": "varco 1.06 m < 1,10 a 3.7 m",
+  "tolta_perche": "bici quasi ferma (4.9 km/h) in manovra, niente contatto: rallenta (D065) | prima: varco 1.06 m < 1,10 a 3.7 m",
+  "v_kmh_rigioco": 4.9,
+  "v0_kmh": 4.9,
+  "vmin_kmh": 4.7,
+  "dv_kmh": -0.1,
+  "servo_max_deg": 36.3,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.24,
+  "giro_3s_deg": -10.4,
+  "oggetto": {
+   "classe": "bici",
+   "d": 3.71,
+   "xr0": -1.95,
+   "xr1": -1.04,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -1.82,
+   -0.91
+  ],
+  "raggiunto": true,
+  "x_vero": 0.06,
+  "gap_centro_m": 0.97,
+  "d_pendenza_ms": 0.8,
+  "seg": {
+   "dt_ms": 63,
+   "cose": {
+    "bicycle": 1,
+    "planter": 1,
+    "car": 5,
+    "railing": 2,
+    "person": 2,
+    "door": 2,
+    "traffic sign": 1,
+    "bollard": 1,
+    "pole": 4,
+    "road marking": 4,
+    "glass storefront": 2,
+    "trash can": 1,
+    "street lamp": 1,
+    "shop window": 2
+   },
+   "stuff": [
+    [
+     "marciapiede",
+     23.4
+    ],
+    [
+     "edifici",
+     22.1
+    ],
+    [
+     "cielo",
+     16.7
+    ],
+    [
+     "alberi",
+     14.6
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 13845
+ },
+ {
+  "n": 20,
+  "ora": "10:18:47",
+  "tv": 937.9,
+  "durata": 0.6,
+  "regola": "V1",
+  "motivo": "varco 0.61 m < 1,10 a 5.6 m",
+  "tolta_perche": "attesa conferma: varco 0.61 m < 1,10 a 5.6 m (il fotogramma prima il corridoio passava, v1.2.12)",
+  "v_kmh_rigioco": 7.5,
+  "v0_kmh": 7.4,
+  "vmin_kmh": 0.1,
+  "dv_kmh": -5.7,
+  "servo_max_deg": 45.2,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.49,
+  "giro_3s_deg": 4.1,
+  "oggetto": {
+   "classe": "panchina",
+   "d": 5.33,
+   "xr0": -1.78,
+   "xr1": -1.3,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -2.3,
+   -1.82
+  ],
+  "raggiunto": false,
+  "percorso_m": 4.82,
+  "d_pendenza_ms": -2.16,
+  "seg": {
+   "dt_ms": 164,
+   "cose": {
+    "car": 4,
+    "person": 4,
+    "bench": 1,
+    "planter": 2,
+    "door": 3,
+    "pothole": 1,
+    "arch": 1,
+    "street lamp": 1,
+    "stop sign": 1,
+    "traffic sign": 1
+   },
+   "stuff": [
+    [
+     "cielo",
+     36.1
+    ],
+    [
+     "strada",
+     21.2
+    ],
+    [
+     "edifici",
+     16.6
+    ],
+    [
+     "alberi",
+     8.6
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 14070
+ },
+ {
+  "n": 21,
+  "ora": "10:19:19",
+  "tv": 970.5,
+  "durata": 1.6,
+  "regola": "O1",
+  "motivo": "veicolo 4.1 m fermo al centro: decel 1.60",
+  "tolta_perche": "bici quasi ferma (2.8 km/h) in manovra, niente contatto: allerta (D065) | prima: veicolo 4.1 m fermo al centro: decel 1.60",
+  "v_kmh_rigioco": 2.8,
+  "v0_kmh": 2.8,
+  "vmin_kmh": -0.0,
+  "dv_kmh": -2.8,
+  "servo_max_deg": 45.9,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.07,
+  "giro_3s_deg": -1.6,
+  "oggetto": {
+   "classe": "veicolo",
+   "d": 4.12,
+   "xr0": -0.42,
+   "xr1": 2.23,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.62,
+   2.03
+  ],
+  "raggiunto": false,
+  "percorso_m": 1.84,
+  "d_pendenza_ms": 2.22,
+  "seg": {
+   "dt_ms": -434,
+   "cose": {
+    "car": 6,
+    "stop sign": 1,
+    "door": 3,
+    "traffic sign": 1,
+    "planter": 2,
+    "railing": 1
+   },
+   "stuff": [
+    [
+     "veicolo",
+     24.9
+    ],
+    [
+     "strada",
+     23.7
+    ],
+    [
+     "alberi",
+     21.9
+    ],
+    [
+     "cielo",
+     15.8
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 14550
+ },
+ {
+  "n": 22,
+  "ora": "10:19:33",
+  "tv": 984.1,
+  "durata": 1.4,
+  "regola": "O1",
+  "motivo": "veicolo 3.4 m fermo al centro: decel 1.60",
+  "tolta_perche": "bici quasi ferma (1.6 km/h) in manovra, niente contatto: allerta (D065) | prima: veicolo 3.4 m fermo al centro: decel 1.60",
+  "v_kmh_rigioco": 1.6,
+  "v0_kmh": 1.5,
+  "vmin_kmh": -0.1,
+  "dv_kmh": -1.6,
+  "servo_max_deg": 39.9,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.11,
+  "giro_3s_deg": -0.3,
+  "oggetto": {
+   "classe": "veicolo",
+   "d": 3.44,
+   "xr0": -1.14,
+   "xr1": 0.4,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -1.2,
+   0.34
+  ],
+  "raggiunto": false,
+  "percorso_m": 1.54,
+  "d_pendenza_ms": -0.71,
+  "seg": {
+   "dt_ms": -33,
+   "cose": {
+    "car": 7,
+    "planter": 3,
+    "bench": 1,
+    "railing": 1,
+    "street lamp": 1,
+    "shop window": 4,
+    "glass storefront": 4,
+    "barrier": 1,
+    "pole": 1,
+    "door": 2,
+    "bollard": 1,
+    "shop sign": 1
+   },
+   "stuff": [
+    [
+     "strada",
+     25.1
+    ],
+    [
+     "edifici",
+     19.0
+    ],
+    [
+     "veicolo",
+     18.7
+    ],
+    [
+     "alberi",
+     18.2
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 14760
+ },
+ {
+  "n": 23,
+  "ora": "10:19:38",
+  "tv": 989.4,
+  "durata": 1.2,
+  "regola": "O1",
+  "motivo": "veicolo 2.8 m fermo al centro: decel 1.60",
+  "tolta_perche": "bici quasi ferma (0.2 km/h) in manovra, niente contatto: allerta (D065) | prima: veicolo 2.8 m fermo al centro: decel 1.60",
+  "v_kmh_rigioco": 0.2,
+  "v0_kmh": 0.4,
+  "vmin_kmh": -0.2,
+  "dv_kmh": -0.1,
+  "servo_max_deg": 40.5,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.1,
+  "giro_3s_deg": 4.7,
+  "oggetto": {
+   "classe": "veicolo",
+   "d": 2.8,
+   "xr0": -1.4,
+   "xr1": 0.52,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -1.4,
+   0.52
+  ],
+  "raggiunto": true,
+  "x_vero": 0.45,
+  "gap_centro_m": 0.0,
+  "d_pendenza_ms": 1.4,
+  "seg": {
+   "dt_ms": -332,
+   "cose": {
+    "car": 4,
+    "person": 1,
+    "street lamp": 1,
+    "planter": 1,
+    "trash can": 1,
+    "door": 5,
+    "shop window": 13,
+    "traffic sign": 1,
+    "shop sign": 4,
+    "pole": 2,
+    "glass storefront": 4,
+    "bollard": 1
+   },
+   "stuff": [
+    [
+     "veicolo",
+     27.6
+    ],
+    [
+     "strada",
+     19.2
+    ],
+    [
+     "alberi",
+     17.5
+    ],
+    [
+     "cielo",
+     17.3
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 14835
+ },
+ {
+  "n": 24,
+  "ora": "10:19:44",
+  "tv": 994.8,
+  "durata": 1.2,
+  "regola": "O1",
+  "motivo": "veicolo 3.7 m fermo al centro: decel 0.83",
+  "tolta_perche": "bici quasi ferma (3.3 km/h) in manovra, niente contatto: rallenta (D065) | prima: veicolo 3.7 m fermo al centro: decel 0.83",
+  "v_kmh_rigioco": 3.3,
+  "v0_kmh": 3.3,
+  "vmin_kmh": -0.0,
+  "dv_kmh": -0.6,
+  "servo_max_deg": 47.9,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.04,
+  "giro_3s_deg": 8.3,
+  "oggetto": {
+   "classe": "veicolo",
+   "d": 3.93,
+   "xr0": -1.62,
+   "xr1": 0.54,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -1.11,
+   1.05
+  ],
+  "raggiunto": false,
+  "percorso_m": 3.45,
+  "d_pendenza_ms": -0.79,
+  "seg": {
+   "dt_ms": 268,
+   "cose": {
+    "car": 8,
+    "bollard": 4,
+    "door": 3,
+    "planter": 4,
+    "pole": 1,
+    "street lamp": 1
+   },
+   "stuff": [
+    [
+     "alberi",
+     27.8
+    ],
+    [
+     "strada",
+     23.8
+    ],
+    [
+     "veicolo",
+     23.1
+    ],
+    [
+     "edifici",
+     15.1
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 14925
+ },
+ {
+  "n": 25,
+  "ora": "10:20:28",
+  "tv": 1038.8,
+  "durata": 0.2,
+  "regola": "O2",
+  "motivo": "palo 4.3 m dentro la sagoma sul bordo dx: frena + sterzo sx 0.24 m (CC: curva, accanto sx - dx 0.14 m dal bordo bici: c'",
+  "tolta_perche": "palo a 4.3 m, ancora lontano: prima rallenta: rallenta (D065) | prima: palo 4.3 m dentro la sagoma sul bordo dx: frena + sterzo sx 0.24 m (C",
+  "v_kmh_rigioco": 9.5,
+  "v0_kmh": 9.5,
+  "vmin_kmh": 1.3,
+  "dv_kmh": -6.1,
+  "servo_max_deg": 30.5,
+  "daniele_frena_s": 2.1,
+  "daniele_dec_max": 1.35,
+  "giro_3s_deg": -67.5,
+  "oggetto": {
+   "classe": "palo",
+   "d": 4.27,
+   "xr0": 0.46,
+   "xr1": 0.54,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.47,
+   -0.39
+  ],
+  "raggiunto": true,
+  "x_vero": -3.76,
+  "gap_centro_m": 3.29,
+  "seg": {
+   "dt_ms": 271,
+   "cose": {
+    "planter": 2,
+    "car": 6,
+    "pole": 2,
+    "person": 1,
+    "traffic sign": 5,
+    "railing": 2,
+    "arrow road marking": 4,
+    "door": 2
+   },
+   "stuff": [
+    [
+     "alberi",
+     30.1
+    ],
+    [
+     "edifici",
+     24.4
+    ],
+    [
+     "strada",
+     15.8
+    ],
+    [
+     "palo_cartello",
+     10.4
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 15585
+ },
+ {
+  "n": 26,
+  "ora": "10:20:31",
+  "tv": 1041.9,
+  "durata": 1.3,
+  "regola": "O1",
+  "motivo": "veicolo 1.6 m fermo al centro: decel 1.60",
+  "tolta_perche": "bici quasi ferma (2.0 km/h) in manovra, niente contatto: allerta (D065) | prima: veicolo 1.6 m fermo al centro: decel 1.60",
+  "v_kmh_rigioco": 2.0,
+  "v0_kmh": 1.6,
+  "vmin_kmh": 0.2,
+  "dv_kmh": 2.5,
+  "servo_max_deg": 29.9,
+  "daniele_frena_s": -0.5,
+  "daniele_dec_max": 1.32,
+  "giro_3s_deg": -12.7,
+  "oggetto": {
+   "classe": "veicolo",
+   "d": 1.57,
+   "xr0": -0.33,
+   "xr1": 1.9,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.64,
+   1.59
+  ],
+  "raggiunto": true,
+  "x_vero": -0.21,
+  "gap_centro_m": 0.0,
+  "d_pendenza_ms": 1.09,
+  "seg": {
+   "dt_ms": 171,
+   "cose": {
+    "van": 2,
+    "car": 2,
+    "door": 2,
+    "road marking": 1,
+    "railing": 1,
+    "arrow road marking": 1
+   },
+   "stuff": [
+    [
+     "veicolo",
+     74.7
+    ],
+    [
+     "edifici",
+     8.4
+    ],
+    [
+     "alberi",
+     7.6
+    ],
+    [
+     "strada",
+     4.4
+    ]
+   ],
+   "linea_stop": "1"
+  },
+  "fotogramma_seg": 15630
+ },
+ {
+  "n": 27,
+  "ora": "10:21:42",
+  "tv": 1113.5,
+  "durata": 0.8,
+  "regola": "O1",
+  "motivo": "ringhiera 7.4 m al centro: decel 0.76",
+  "tolta_perche": "attesa conferma: ringhiera 7.4 m al centro: decel 0.76 (il fotogramma prima il corridoio passava, v1.2.12)",
+  "v_kmh_rigioco": 8.2,
+  "v0_kmh": 8.1,
+  "vmin_kmh": 5.2,
+  "dv_kmh": -2.4,
+  "servo_max_deg": 33.9,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.46,
+  "giro_3s_deg": -13.4,
+  "oggetto": {
+   "classe": "ringhiera",
+   "d": 7.44,
+   "xr0": -0.52,
+   "xr1": 0.6,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.29,
+   0.83
+  ],
+  "raggiunto": true,
+  "x_vero": -0.54,
+  "gap_centro_m": 0.25,
+  "d_pendenza_ms": -1.02,
+  "seg": {
+   "dt_ms": -424,
+   "cose": {
+    "person": 3,
+    "traffic sign": 3,
+    "fence": 2,
+    "railing": 1,
+    "arch": 3,
+    "pothole": 1,
+    "door": 1,
+    "barrier": 2
+   },
+   "stuff": [
+    [
+     "edifici",
+     33.9
+    ],
+    [
+     "cielo",
+     27.1
+    ],
+    [
+     "strada",
+     21.2
+    ],
+    [
+     "muri",
+     11.0
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 16695
+ },
+ {
+  "n": 28,
+  "ora": "10:21:44",
+  "tv": 1115.1,
+  "durata": 0.2,
+  "regola": "O1",
+  "motivo": "ringhiera 5.4 m al centro: decel 1.40 + sterzo sx 0.26 m (S8) | sterzo sx tolto: dx 1.0 s fa (isteresi)",
+  "tolta_perche": "ringhiera a 5.4 m, ancora lontano: prima rallenta: rallenta (D065) | prima: ringhiera 5.4 m al centro: decel 1.40 + sterzo sx 0.26 m (S8) | ",
+  "v_kmh_rigioco": 8.1,
+  "v0_kmh": 8.0,
+  "vmin_kmh": 5.1,
+  "dv_kmh": -2.8,
+  "servo_max_deg": 33.9,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.46,
+  "giro_3s_deg": -13.3,
+  "oggetto": {
+   "classe": "ringhiera",
+   "d": 5.42,
+   "xr0": -0.42,
+   "xr1": 0.63,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.8,
+   0.25
+  ],
+  "raggiunto": true,
+  "x_vero": -0.74,
+  "gap_centro_m": 0.0,
+  "d_pendenza_ms": 1.02,
+  "seg": {
+   "dt_ms": -24,
+   "cose": {
+    "person": 4,
+    "railing": 2,
+    "traffic sign": 3,
+    "fence": 2,
+    "arch": 3,
+    "barrier": 2,
+    "child": 1
+   },
+   "stuff": [
+    [
+     "edifici",
+     34.5
+    ],
+    [
+     "cielo",
+     18.5
+    ],
+    [
+     "muri",
+     14.9
+    ],
+    [
+     "marciapiede",
+     11.1
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 16725
+ },
+ {
+  "n": 29,
+  "ora": "10:24:27",
+  "tv": 1278.3,
+  "durata": 0.8,
+  "regola": "O1",
+  "motivo": "muri 5.3 m al centro: decel 1.33 + sterzo dx 0.50 m (S8)",
+  "tolta_perche": "muri a 5.3 m, ancora lontano: prima rallenta: rallenta (D065) | prima: muri 5.3 m al centro: decel 1.33 + sterzo dx 0.50 m (S8)",
+  "v_kmh_rigioco": 11.1,
+  "v0_kmh": 11.0,
+  "vmin_kmh": 8.5,
+  "dv_kmh": -0.9,
+  "servo_max_deg": 40.6,
+  "daniele_frena_s": null,
+  "daniele_dec_max": 0.08,
+  "giro_3s_deg": 6.5,
+  "oggetto": {
+   "classe": "muri",
+   "d": 5.34,
+   "xr0": -0.21,
+   "xr1": -0.15,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.42,
+   -0.36
+  ],
+  "raggiunto": true,
+  "x_vero": 0.46,
+  "gap_centro_m": 0.82,
+  "d_pendenza_ms": -1.21,
+  "seg": {
+   "dt_ms": -213,
+   "cose": {
+    "metal grille": 2,
+    "door": 2,
+    "railing": 2
+   },
+   "stuff": [
+    [
+     "edifici",
+     82.4
+    ],
+    [
+     "strada",
+     14.6
+    ],
+    [
+     "cielo",
+     2.5
+    ],
+    [
+     "marciapiede",
+     0.4
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 19170
+ },
+ {
+  "n": 30,
+  "ora": "10:25:29",
+  "tv": 1340.5,
+  "durata": 0.8,
+  "regola": "V1",
+  "motivo": "varco 0.05 m < 1,10 a 2.3 m + sterzo sx 0.50 m (B3) | sterzo tolto: via stretta 0.05 m (sx -0.31 dx -0.74): niente sterz",
+  "tolta_perche": "passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: varco 0.05 m < 1,10 a 2.3 m + sterzo sx",
+  "v_kmh_rigioco": 7.2,
+  "v0_kmh": 6.9,
+  "vmin_kmh": -0.3,
+  "dv_kmh": -6.9,
+  "servo_max_deg": 35.9,
+  "daniele_frena_s": -0.5,
+  "daniele_dec_max": 1.06,
+  "giro_3s_deg": -8.4,
+  "oggetto": {
+   "classe": "muri",
+   "d": 2.26,
+   "xr0": -0.6,
+   "xr1": -0.24,
+   "perche": null,
+   "tenuto": true
+  },
+  "X_obj": [
+   -0.82,
+   -0.46
+  ],
+  "raggiunto": false,
+  "percorso_m": 2.18,
+  "seg": {
+   "dt_ms": -408,
+   "cose": {
+    "metal grille": 1,
+    "planter": 1,
+    "door": 2
+   },
+   "stuff": [
+    [
+     "edifici",
+     83.0
+    ],
+    [
+     "marciapiede",
+     11.6
+    ],
+    [
+     "cielo",
+     4.7
+    ],
+    [
+     "alberi",
+     0.3
+    ]
+   ],
+   "linea_stop": "0"
+  },
+  "fotogramma_seg": 20100
+ }
+]

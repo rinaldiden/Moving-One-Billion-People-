@@ -123,3 +123,55 @@ come "giuste". Le proposte:
 - Da migliorare: la geometria del percorso vero non basta da sola nelle curve strette (a volte dice "ci passa
   attraverso" quando invece è la curva). Ho corretto guardando i fotogrammi. Sui casi in cui la bici l'ha fermata Asmile,
   la verità "Daniele non frena" è più debole.
+
+---
+
+# Giro delle 10:03: le 31 frenate che la v1.2.12 toglie "per cause fisse" (D065)
+La v1.2.12 toglie 31 frenate della v1.2.11 per cause che non cambiano: manovra sotto 5 km/h, attesa di conferma, muri o
+paletti lontani, passaggio stretto. Nessuno le aveva giudicate una per una. Le ho prese dall'uscita del rigioco
+(`_maestro_v1_2_12/rigioco_guida.json`, episodi con `resta` falso) e per ognuna ho guardato:
+- **Daniele frena?** Sì quando la ruota rallenta più di 0,8 m/s2 mentre il servo di Asmile è sotto 21 gradi (19,5-20 è
+  solo la precarica).
+- **Velocità e curva.** Velocità solo dall'encoder ruota, curva dal giroscopio.
+- **L'oggetto della regola.** Ho preso la riga `asmile_v1` del registro di bordo con la stessa classe e la stessa
+  distanza, e l'ho messo sul percorso vero. Lo sterzo l'ho letto con l'epoca del mattino (centro 6072).
+- **Segmentazione e fotogrammi** (`cn_left`) a -0,5, +1 e +2,5 s.
+- **Le risposte che Daniele ha già dato** su questo giro: 3000014 «fioriera!», 3000016 «perché ha frenato che la
+  macchina era già passata», D064.2.
+
+Script e dati: `maestro_tolte_v1212_d065.py`, misure in `d065_tolte_v1212_1003_misure.json`, decisioni in
+`d065_tolte_v1212_1003.json`. Ho scritto 28 righe in `decisioni_maestro.jsonl` (`tipo: v1212_frenata_tolta`).
+
+| esito | episodi | dettaglio |
+|---|---|---|
+| **toglierla è giusto** | 24 | curva con il muro che esce dal corridoio vero 8, ostacolo vero fuori dalla traiettoria vera 8, passaggio stretto 3, bici quasi ferma in manovra 3, ostacolo che non c'era 1, veicolo che si allontana 1 |
+| ...di cui "spostata, non persa" | (1) | 937,9 s: fioriera vera; la v1.2.12 frena comunque con O1 a 939,3 s |
+| **frenata giusta persa** | 4 | vedi sotto: la guida va corretta |
+| **dubbio a Daniele** (pagina 8766) | 3 episodi, 1 caso | auto in retromarcia verso la bici quasi ferma |
+
+## Frenate giuste perse (la guida v1.2.12 va corretta)
+1. **103,4 s (10:04:52), angolo a 90 gradi con il muro davanti.** Daniele frena lui da 103,7 s (0,85 m/s2) e passa da
+   9,1 a 3 km/h. La v1.2.12 toglie il V1 e frena solo con B3 da 105,3 s, cioè 1,6 s dopo Daniele. Da correggere: in
+   un angolo stretto con il muro davanti e la bici sopra i 7 km/h si rallenta subito, non "tenere il centro".
+2. **1038,8 s (10:20:27), strisce pedonali.** La regola frenava per un palo, che era il motivo sbagliato. A 1040 s
+   però un'auto passa sulle strisce davanti: Daniele frena da 1040,9 s (1,35 m/s2) e passa da 9,5 a 1,3 km/h. La
+   v1.2.12 non frena per niente fra 1038,8 e 1043 s.
+3. **1041,9 s (10:20:30), furgone bianco che entra da destra sulle strisce a 1,6 m.** Il furgone si muove, ma la
+   guida lo legge "fermo". Daniele frena (1,32 m/s2). La v1.2.12 lo toglie come "bici quasi ferma in manovra". Da
+   correggere: un veicolo che entra nel corridoio non è mai una "causa fissa". Il "fermo" del tracciamento va
+   verificato con la distanza che cala più veloce della bici.
+4. **1340,5 s (10:25:29), vicolo che si stringe e gira** (varco 0,05 m a 2,3 m). Daniele frena lui da 1340,0 s
+   (1,06 m/s2) fino a fermarsi. La v1.2.12 lo toglie come passaggio stretto che "tiene il centro". Da correggere:
+   quando il varco è più stretto della bici di oltre 0,5 m, il passaggio stretto non basta e si frena.
+
+## Dubbio rimasto (sulla pagina, con video da 978 a 1004 s)
+**10:19:20-10:19:45, l'auto scura fa retromarcia verso la bici quasi ferma.** La v1.2.12 toglie tre frenate (984,1 s,
+989,4 s e 994,8 s) perché le legge come "veicolo fermo, bici in manovra: allerta".
+- L'auto non è ferma: ha le luci di retromarcia accese e la distanza cala di 0,7-0,8 m/s a 3,4-3,9 m. Poi si
+  allontana, verso 989 s.
+- La bici era tenuta ferma dal servo di Asmile (40-48 gradi), quindi non posso sapere cosa avrebbe fatto Daniele.
+
+## Dove le misure da sole non bastavano
+- Nelle frenate perse, la decelerazione è di Daniele perché il servo di Asmile in quel momento era sotto 21 gradi.
+- Nelle frenate tolte con il servo di Asmile già oltre 30 gradi (la maggior parte), il "Daniele non frena" è più
+  debole: lì ho deciso con fotogrammi, percorso vero e risposte già date.

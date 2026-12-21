@@ -1,0 +1,440 @@
+{
+ "episodi": {
+  "82.3": {
+   "durata": 0.7,
+   "regola": "V1",
+   "motivo_regola": "varco 0.72 m < 1,10 a 3.8 m + sterzo sx 0.26 m (S8)",
+   "decisione": "togliere_giusto",
+   "motivo": "curva_ostacolo_esce_dal_corridoio_vero",
+   "prove": [
+    "rigioco v1.2.12: V1 «varco 0.72 m < 1,10 a 3.8 m + sterzo sx 0.26 m (S8)» tolta: «attesa conferma: varco 0.72 m < 1,10 a 3.8 m + sterzo sx 0.26 m (S8) (il fotogramma prima »",
+    "sensori: 8.5 km/h, minimo 7.7, variazione in 3 s -0.5 km/h, servo Asmile max 33.6 gradi, Daniele frena (servo <= 21) no (decel max sua 0.41), giro -20.6 gradi",
+    "percorso vero: oggetto muri a 3.83 m, a 1.29 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['metal grille', 'bench', 'arch', 'door']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: angolo a sinistra, muro a destra; Daniele gira (-21 gradi in 3 s) e passa a 1,3 m dal muro"
+   ],
+   "fiducia": 0.8
+  },
+  "103.4": {
+   "durata": 0.7,
+   "regola": "V1",
+   "motivo_regola": "varco 1.04 m < 1,10 a 6.3 m",
+   "decisione": "frenata_giusta_persa",
+   "motivo": "angolo_a_90_gradi_daniele_frena",
+   "prove": [
+    "rigioco v1.2.12: V1 «varco 1.04 m < 1,10 a 6.3 m» tolta: «passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065»",
+    "sensori: 9.1 km/h, minimo 3.0, variazione in 3 s -3.8 km/h, servo Asmile max 49.3 gradi, Daniele frena (servo <= 21) a 0.3 s (decel max sua 0.85), giro -51.1 gradi",
+    "percorso vero: oggetto muri a 2.91 m, a 1.18 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['door', 'planter', 'pothole', 'arch']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: angolo a 90 gradi con il muro davanti: Daniele frena lui da 103,7 s (decel 0,85 m/s2) da 9,1 a 3 km/h; la v1.2.12 toglie V1 a 103,4 e frena solo con B3 da 105,3 s: 1,6 s dopo Daniele"
+   ],
+   "fiducia": 0.7
+  },
+  "139.7": {
+   "durata": 0.0,
+   "regola": "O2",
+   "motivo_regola": "muri 1.7 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena",
+   "decisione": "togliere_giusto",
+   "motivo": "passaggio_stretto_daniele_passa",
+   "prove": [
+    "rigioco v1.2.12: O2 «muri 1.7 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena» tolta: «attesa conferma: muri 1.7 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena | st»",
+    "sensori: 7.4 km/h, minimo 3.9, variazione in 3 s -0.2 km/h, servo Asmile max 40.6 gradi, Daniele frena (servo <= 21) no (decel max sua -0.23), giro 19.1 gradi",
+    "percorso vero: oggetto muri a 1.69 m, a 0.43 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['van', 'door', 'bollard', 'traffic cone']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: uscita del vicolo sulla piazza, muro a sinistra a 1,7 m: Daniele passa a 0,4 m dal centro, non frena"
+   ],
+   "fiducia": 0.7
+  },
+  "147.3": {
+   "durata": 0.2,
+   "regola": "O2",
+   "motivo_regola": "muri 1.8 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena + sterzo dx 0.23 m (B1)",
+   "decisione": "togliere_giusto",
+   "motivo": "passaggio_stretto_daniele_passa",
+   "prove": [
+    "rigioco v1.2.12: O2 «muri 1.8 m dentro la sagoma sul bordo sx: lo sterzo non basta, frena + sterzo dx 0.23 m (B» tolta: «passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065»",
+    "sensori: 11.9 km/h, minimo 11.6, variazione in 3 s 0.6 km/h, servo Asmile max 21.6 gradi, Daniele frena (servo <= 21) no (decel max sua 0.25), giro -1.0 gradi",
+    "percorso vero: oggetto muri a 1.84 m, a 0.35 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['bicycle', 'barrier', 'fence', 'metal grille']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: vicolo con transenna e bici a destra, muro a sinistra: Daniele passa dritto a 11,9 km/h senza frenare"
+   ],
+   "fiducia": 0.75
+  },
+  "162.0": {
+   "durata": 1.0,
+   "regola": "B3",
+   "motivo_regola": "muri 1.5 m RESTA nel corridoio curvo e si avvicina (0.40 m/s su 0.9 s, 4 fotogrammi, k +0.18) dentro lo spazio di frenat",
+   "decisione": "togliere_giusto",
+   "motivo": "bici_quasi_ferma_manovra",
+   "prove": [
+    "rigioco v1.2.12: B3 «muri 1.5 m RESTA nel corridoio curvo e si avvicina (0.40 m/s su 0.9 s, 4 fotogrammi, k +0.» tolta: «attesa conferma: muri 1.5 m RESTA nel corridoio curvo e si avvicina (0.40 m/s su 0.9 s, 4 »",
+    "sensori: 3.1 km/h, minimo 0.6, variazione in 3 s -0.1 km/h, servo Asmile max 43.2 gradi, Daniele frena (servo <= 21) no (decel max sua 0.27), giro 34.5 gradi",
+    "percorso vero: oggetto muri a 1.46 m, a 0.81 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['person', 'railing', 'fence', 'arch']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: sotto l'arco a 3 km/h, pilastro di lato; la Persona davanti si allontana (la guarda SG, protetta)"
+   ],
+   "fiducia": 0.7
+  },
+  "196.1": {
+   "durata": 0.0,
+   "regola": "O1",
+   "motivo_regola": "veicolo 3.7 m fermo al centro: decel 1.24",
+   "decisione": "togliere_giusto",
+   "motivo": "bici_quasi_ferma_manovra",
+   "prove": [
+    "rigioco v1.2.12: O1 «veicolo 3.7 m fermo al centro: decel 1.24» tolta: «bici quasi ferma (1.5 km/h) in manovra, niente contatto: allerta (D065) | prima: veicolo 3»",
+    "sensori: 1.6 km/h, minimo 1.2, variazione in 3 s 5.6 km/h, servo Asmile max 32.3 gradi, Daniele frena (servo <= 21) no (decel max sua 0.01), giro 30.2 gradi",
+    "percorso vero: oggetto veicolo a 3.69 m, a 1.11 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['car', 'person', 'bollard', 'door']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: auto parcheggiata a sinistra, bici a 1,6 km/h; le Persone davanti si allontanano (SG)"
+   ],
+   "fiducia": 0.75
+  },
+  "342.8": {
+   "durata": 0.3,
+   "regola": "O1",
+   "motivo_regola": "veicolo 5.2 m fermo al centro: decel 0.79",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_vero_fuori_traiettoria_vera",
+   "prove": [
+    "rigioco v1.2.12: O1 «veicolo 5.2 m fermo al centro: decel 0.79» tolta: «bici quasi ferma (4.2 km/h) in manovra, niente contatto: rallenta (D065) | prima: veicolo »",
+    "sensori: 4.1 km/h, minimo 0.9, variazione in 3 s 3.4 km/h, servo Asmile max 30.6 gradi, Daniele frena (servo <= 21) no (decel max sua 0.14), giro -57.2 gradi",
+    "percorso vero: oggetto veicolo a 5.19 m, a 2.32 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['car', 'door', 'street lamp', 'pole']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: parcheggio: auto ferme, Daniele gira (-57 gradi) a 4 km/h e passa a 2,3 m"
+   ],
+   "fiducia": 0.8
+  },
+  "399.4": {
+   "durata": 0.0,
+   "regola": "O2",
+   "motivo_regola": "palo 8.3 m dentro la sagoma sul bordo sx: frena | sterzo ridotto a 0.20 m (muro dx)",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_vero_fuori_traiettoria_vera",
+   "prove": [
+    "rigioco v1.2.12: O2 «palo 8.3 m dentro la sagoma sul bordo sx: frena | sterzo ridotto a 0.20 m (muro dx)» tolta: «palo a 8.3 m, ancora lontano: prima rallenta: rallenta (D065) | prima: palo 8.3 m dentro l»",
+    "sensori: 10.9 km/h, minimo 9.9, variazione in 3 s -0.9 km/h, servo Asmile max 19.7 gradi, Daniele frena (servo <= 21) no (decel max sua 0.27), giro 1.9 gradi",
+    "percorso vero: oggetto palo a 8.29 m, a 0.23 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['gate', 'street lamp', 'van', 'road marking']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: marciapiede lungo il muro con la cancellata, alberi/pali sul bordo sinistro: Daniele va dritto a 10,9 km/h fra alberi e muro"
+   ],
+   "fiducia": 0.75
+  },
+  "400.6": {
+   "durata": 0.0,
+   "regola": "O1",
+   "motivo_regola": "ostacolo (non auto: forma) 6.5 m al centro: decel 1.60 + sterzo dx 0.57 m (B4)",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_che_non_c_era",
+   "prove": [
+    "rigioco v1.2.12: O1 «ostacolo (non auto: forma) 6.5 m al centro: decel 1.60 + sterzo dx 0.57 m (B4)» tolta: «ostacolo a 6.5 m, ancora lontano: prima rallenta: rallenta (D065) | prima: ostacolo (non a»",
+    "sensori: 10.5 km/h, minimo 9.9, variazione in 3 s -0.3 km/h, servo Asmile max 19.7 gradi, Daniele frena (servo <= 21) no (decel max sua 0.27), giro 0.5 gradi",
+    "percorso vero: oggetto ostacolo (non auto: forma) a 6.53 m, a 0.31 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['car', 'fence', 'railing', 'road marking']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: stesso marciapiede: 'ostacolo' a 6,5 m al centro che non c'e' (l'auto e' sulla strada, fuori); Daniele dritto senza rallentare"
+   ],
+   "fiducia": 0.7
+  },
+  "403.2": {
+   "durata": 0.0,
+   "regola": "O2",
+   "motivo_regola": "palo 6.7 m dentro la sagoma sul bordo sx: frena",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_vero_fuori_traiettoria_vera",
+   "prove": [
+    "rigioco v1.2.12: O2 «palo 6.7 m dentro la sagoma sul bordo sx: frena» tolta: «palo a 6.7 m, ancora lontano: prima rallenta: rallenta (D065) | prima: palo 6.7 m dentro l»",
+    "sensori: 10.3 km/h, minimo 9.9, variazione in 3 s 0.4 km/h, servo Asmile max 19.5 gradi, Daniele frena (servo <= 21) no (decel max sua 0.3), giro -5.2 gradi",
+    "percorso vero: oggetto palo a 6.69 m, a 0.64 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['car', 'railing', 'metal grille', 'pole']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: stesso marciapiede: palo/albero sul bordo sinistro, Daniele ci passa a 0,66 m dal centro"
+   ],
+   "fiducia": 0.75
+  },
+  "457.2": {
+   "durata": 0.9,
+   "regola": "O1",
+   "motivo_regola": "fioriera 10.2 m al centro: decel 0.71",
+   "decisione": "togliere_giusto",
+   "motivo": "curva_ostacolo_esce_dal_corridoio_vero",
+   "prove": [
+    "rigioco v1.2.12: O1 «fioriera 10.2 m al centro: decel 0.71» tolta: «fioriera a 10.2 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 10.2 »",
+    "sensori: 10.4 km/h, minimo 6.7, variazione in 3 s -3.3 km/h, servo Asmile max 36.6 gradi, Daniele frena (servo <= 21) no (decel max sua 0.56), giro -20.4 gradi",
+    "percorso vero: oggetto fioriera a 10.24 m, a 1.32 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['pole', 'street lamp', 'car', 'fence']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: parco: fioriera in cemento a 10 m al centro, Daniele la gira a sinistra (passa a 1,3 m)"
+   ],
+   "fiducia": 0.8
+  },
+  "458.8": {
+   "durata": 0.3,
+   "regola": "O2",
+   "motivo_regola": "fioriera 5.5 m dentro la sagoma sul bordo dx: frena",
+   "decisione": "togliere_giusto",
+   "motivo": "curva_ostacolo_esce_dal_corridoio_vero",
+   "prove": [
+    "rigioco v1.2.12: O2 «fioriera 5.5 m dentro la sagoma sul bordo dx: frena» tolta: «fioriera a 5.5 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 5.5 m »",
+    "sensori: 9.6 km/h, minimo 6.7, variazione in 3 s -2.9 km/h, servo Asmile max 36.6 gradi, Daniele frena (servo <= 21) no (decel max sua 0.56), giro -8.6 gradi",
+    "percorso vero: oggetto fioriera a 5.51 m, a 1.25 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['bollard', 'fence', 'barrier', 'railing']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: stessa fioriera a 5,5 m sul bordo destro, Daniele passa a sinistra a 1,25 m"
+   ],
+   "fiducia": 0.8
+  },
+  "524.4": {
+   "durata": 0.7,
+   "regola": "O2",
+   "motivo_regola": "fioriera 5.1 m dentro la sagoma sul bordo sx: frena",
+   "decisione": "togliere_giusto",
+   "motivo": "curva_ostacolo_esce_dal_corridoio_vero",
+   "prove": [
+    "rigioco v1.2.12: O2 «fioriera 5.1 m dentro la sagoma sul bordo sx: frena» tolta: «fioriera a 5.1 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 5.1 m »",
+    "sensori: 8.9 km/h, minimo 6.4, variazione in 3 s -2.3 km/h, servo Asmile max 38.5 gradi, Daniele frena (servo <= 21) no (decel max sua 0.22), giro 27.4 gradi",
+    "percorso vero: oggetto fioriera a 5.07 m, a 1.16 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['bench', 'car', 'fence', 'street lamp']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: vialetto del parco che curva a destra (27 gradi), panchina e fioriera a sinistra fuori dal percorso"
+   ],
+   "fiducia": 0.8
+  },
+  "583.5": {
+   "durata": 0.7,
+   "regola": "O2",
+   "motivo_regola": "ringhiera 4.0 m al centro, passaggio a sx: frena e sterza (paletto)",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_vero_fuori_traiettoria_vera",
+   "prove": [
+    "rigioco v1.2.12: O2 «ringhiera 4.0 m al centro, passaggio a sx: frena e sterza (paletto)» tolta: «attesa conferma: ringhiera 4.0 m al centro, passaggio a sx: frena e sterza (paletto) (il f»",
+    "sensori: 5.4 km/h, minimo 4.2, variazione in 3 s 0.4 km/h, servo Asmile max 28.5 gradi, Daniele frena (servo <= 21) no (decel max sua 0.71), giro -22.8 gradi",
+    "percorso vero: oggetto ringhiera a 4.02 m, a 0.39 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['bollard', 'fence', 'railing', 'pole']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: paletto e ringhiera sul marciapiede: Daniele passa a sinistra del paletto a 5 km/h rallentando appena (decel 0,7)"
+   ],
+   "fiducia": 0.65
+  },
+  "656.6": {
+   "durata": 0.2,
+   "regola": "O1",
+   "motivo_regola": "muri 5.9 m al centro: decel 1.60",
+   "decisione": "togliere_giusto",
+   "motivo": "curva_ostacolo_esce_dal_corridoio_vero",
+   "prove": [
+    "rigioco v1.2.12: O1 «muri 5.9 m al centro: decel 1.60» tolta: «muri a 5.9 m, ancora lontano: prima rallenta: rallenta (D065) | prima: muri 5.9 m al centr»",
+    "sensori: 8.9 km/h, minimo 8.1, variazione in 3 s 0.2 km/h, servo Asmile max 29.2 gradi, Daniele frena (servo <= 21) no (decel max sua 0.19), giro 21.8 gradi",
+    "percorso vero: oggetto muri a 5.87 m, a 0.43 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['person', 'street lamp', 'pole', 'fence']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: stradina fra recinzioni che curva (22 gradi); la signora con le borse viene incontro di lato e passa (Persone protette a parte); Daniele non rallenta"
+   ],
+   "fiducia": 0.7
+  },
+  "679.7": {
+   "durata": 2.3,
+   "regola": "O1",
+   "motivo_regola": "ringhiera 5.0 m al centro: decel 1.60 + sterzo sx 0.27 m (S8)",
+   "decisione": "togliere_giusto",
+   "motivo": "curva_ostacolo_esce_dal_corridoio_vero",
+   "prove": [
+    "rigioco v1.2.12: O1 «ringhiera 5.0 m al centro: decel 1.60 + sterzo sx 0.27 m (S8)» tolta: «ringhiera a 5.0 m, ancora lontano: prima rallenta: rallenta (D065) | prima: ringhiera 5.0 »",
+    "sensori: 10.1 km/h, minimo 0.5, variazione in 3 s -7.3 km/h, servo Asmile max 47.9 gradi, Daniele frena (servo <= 21) no (decel max sua 0.39), giro -22.2 gradi",
+    "percorso vero: oggetto ringhiera a 5.04 m, a 0.02 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['street lamp', 'fence', 'railing', 'pole']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: stradina lungo la ringhiera a destra che curva a sinistra; Daniele non frena lui (la bici la rallenta il servo di Asmile a 48 gradi)"
+   ],
+   "fiducia": 0.65
+  },
+  "699.8": {
+   "durata": 0.6,
+   "regola": "O1",
+   "motivo_regola": "muri 9.0 m al centro: decel 0.78",
+   "decisione": "togliere_giusto",
+   "motivo": "curva_ostacolo_esce_dal_corridoio_vero",
+   "prove": [
+    "rigioco v1.2.12: O1 «muri 9.0 m al centro: decel 0.78» tolta: «attesa conferma: muri 9.0 m al centro: decel 0.78 (il fotogramma prima il corridoio passav»",
+    "sensori: 12.2 km/h, minimo 7.9, variazione in 3 s -4.2 km/h, servo Asmile max 27.2 gradi, Daniele frena (servo <= 21) no (decel max sua 0.79), giro -22.1 gradi",
+    "percorso vero: oggetto muri a 8.98 m, a 0.7 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['metal grille', 'car', 'pole', 'pothole']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: spigolo del palazzo a 9 m, Daniele gira a destra sulla strada (l'auto sulla strada e' lontana e protetta a parte)"
+   ],
+   "fiducia": 0.75
+  },
+  "852.8": {
+   "durata": 0.7,
+   "regola": "O2",
+   "motivo_regola": "fioriera 5.9 m dentro la sagoma sul bordo dx: frena | sterzo sx tolto: dx 1.3 s fa (isteresi)",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_vero_fuori_traiettoria_vera",
+   "prove": [
+    "rigioco v1.2.12: O2 «fioriera 5.9 m dentro la sagoma sul bordo dx: frena | sterzo sx tolto: dx 1.3 s fa (istere» tolta: «fioriera a 5.9 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 5.9 m »",
+    "sensori: 8.8 km/h, minimo 7.1, variazione in 3 s -1.7 km/h, servo Asmile max 32.5 gradi, Daniele frena (servo <= 21) no (decel max sua 0.62), giro 1.2 gradi",
+    "percorso vero: oggetto fioriera a 5.94 m, a 0.08 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['planter', 'road marking', 'bicycle', 'truck']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: fioriera sul bordo destro del corso, Daniele passa a sinistra a 8,8 km/h (vicino: tenere il centro)"
+   ],
+   "fiducia": 0.7
+  },
+  "897.9": {
+   "durata": 0.0,
+   "regola": "O2",
+   "motivo_regola": "fioriera 5.0 m dentro la sagoma sul bordo dx: frena",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_vero_fuori_traiettoria_vera",
+   "prove": [
+    "rigioco v1.2.12: O2 «fioriera 5.0 m dentro la sagoma sul bordo dx: frena» tolta: «fioriera a 5.0 m, ancora lontano: prima rallenta: rallenta (D065) | prima: fioriera 5.0 m »",
+    "sensori: 7.1 km/h, minimo 5.5, variazione in 3 s 2.4 km/h, servo Asmile max 19.6 gradi, Daniele frena (servo <= 21) no (decel max sua 0.19), giro 2.2 gradi",
+    "percorso vero: oggetto fioriera a 5.01 m, a 1.26 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['planter', 'van', 'road marking', 'car']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: fioriera a destra, Daniele passa a 1,3 m"
+   ],
+   "fiducia": 0.8
+  },
+  "923.0": {
+   "durata": 0.5,
+   "regola": "V1",
+   "motivo_regola": "varco 1.06 m < 1,10 a 3.7 m",
+   "decisione": "togliere_giusto",
+   "motivo": "bici_quasi_ferma_manovra",
+   "prove": [
+    "rigioco v1.2.12: V1 «varco 1.06 m < 1,10 a 3.7 m» tolta: «bici quasi ferma (4.9 km/h) in manovra, niente contatto: rallenta (D065) | prima: varco 1.»",
+    "sensori: 4.9 km/h, minimo 4.7, variazione in 3 s -0.1 km/h, servo Asmile max 36.3 gradi, Daniele frena (servo <= 21) no (decel max sua 0.24), giro -10.4 gradi",
+    "percorso vero: oggetto bici a 3.71 m, a 0.97 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['bicycle', 'planter', 'car', 'railing']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: piazza con bici parcheggiate e fioriera, 4,9 km/h, Daniele passa nel varco"
+   ],
+   "fiducia": 0.7
+  },
+  "937.9": {
+   "durata": 0.6,
+   "regola": "V1",
+   "motivo_regola": "varco 0.61 m < 1,10 a 5.6 m",
+   "decisione": "togliere_giusto",
+   "motivo": "frenata_spostata_non_persa",
+   "prove": [
+    "rigioco v1.2.12: V1 «varco 0.61 m < 1,10 a 5.6 m» tolta: «attesa conferma: varco 0.61 m < 1,10 a 5.6 m (il fotogramma prima il corridoio passava, v1»",
+    "sensori: 7.4 km/h, minimo 0.1, variazione in 3 s -5.7 km/h, servo Asmile max 45.2 gradi, Daniele frena (servo <= 21) no (decel max sua 0.49), giro 4.1 gradi",
+    "percorso vero: oggetto panchina a 5.33 m, la bici non ci arriva (si ferma o gira prima)",
+    "segmentazione maestro: ['car', 'person', 'bench', 'planter']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: fioriera vera davanti (Daniele 3000014: «fioriera!»): la v1.2.12 toglie il V1 a 937,9 s (varco a 5,6 m) ma frena con O1 a 939,3 s (fioriera a 2,8 m): la frenata resta, 1,4 s dopo"
+   ],
+   "fiducia": 0.65
+  },
+  "970.5": {
+   "durata": 1.6,
+   "regola": "O1",
+   "motivo_regola": "veicolo 4.1 m fermo al centro: decel 1.60",
+   "decisione": "togliere_giusto",
+   "motivo": "veicolo_che_si_allontana",
+   "prove": [
+    "rigioco v1.2.12: O1 «veicolo 4.1 m fermo al centro: decel 1.60» tolta: «bici quasi ferma (2.8 km/h) in manovra, niente contatto: allerta (D065) | prima: veicolo 4»",
+    "sensori: 2.8 km/h, minimo -0.0, variazione in 3 s -2.8 km/h, servo Asmile max 45.9 gradi, Daniele frena (servo <= 21) no (decel max sua 0.07), giro -1.6 gradi",
+    "percorso vero: oggetto veicolo a 4.12 m, la bici non ci arriva (si ferma o gira prima)",
+    "segmentazione maestro: ['car', 'stop sign', 'door', 'traffic sign']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: piazza: il SUV bianco attraversa davanti e si allontana (distanza +2,2 m/s); bici a 2,8 km/h"
+   ],
+   "fiducia": 0.65
+  },
+  "1038.8": {
+   "durata": 0.2,
+   "regola": "O2",
+   "motivo_regola": "palo 4.3 m dentro la sagoma sul bordo dx: frena + sterzo sx 0.24 m (CC: curva, accanto sx - dx 0.14 m dal bordo bici: c'",
+   "decisione": "frenata_giusta_persa",
+   "motivo": "daniele_frena_auto_sulle_strisce",
+   "prove": [
+    "rigioco v1.2.12: O2 «palo 4.3 m dentro la sagoma sul bordo dx: frena + sterzo sx 0.24 m (CC: curva, accanto sx » tolta: «palo a 4.3 m, ancora lontano: prima rallenta: rallenta (D065) | prima: palo 4.3 m dentro l»",
+    "sensori: 9.5 km/h, minimo 1.3, variazione in 3 s -6.1 km/h, servo Asmile max 30.5 gradi, Daniele frena (servo <= 21) a 2.1 s (decel max sua 1.35), giro -67.5 gradi",
+    "percorso vero: oggetto palo a 4.27 m, a 3.29 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['planter', 'car', 'pole', 'person']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: angolo con il palo a destra (motivo della regola sbagliato), ma a 1040 s un'auto passa sulle strisce davanti: Daniele frena da 1040,9 s (1,35 m/s2) da 9,5 a 1,3 km/h; la v1.2.12 non frena fra 1038,8 e 1043 s"
+   ],
+   "fiducia": 0.75
+  },
+  "1041.9": {
+   "durata": 1.3,
+   "regola": "O1",
+   "motivo_regola": "veicolo 1.6 m fermo al centro: decel 1.60",
+   "decisione": "frenata_giusta_persa",
+   "motivo": "daniele_frena_veicolo_in_moto_letto_fermo",
+   "prove": [
+    "rigioco v1.2.12: O1 «veicolo 1.6 m fermo al centro: decel 1.60» tolta: «bici quasi ferma (2.0 km/h) in manovra, niente contatto: allerta (D065) | prima: veicolo 1»",
+    "sensori: 1.6 km/h, minimo 0.2, variazione in 3 s 2.5 km/h, servo Asmile max 29.9 gradi, Daniele frena (servo <= 21) a -0.5 s (decel max sua 1.32), giro -12.7 gradi",
+    "percorso vero: oggetto veicolo a 1.57 m, a 0.0 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['van', 'car', 'door', 'road marking']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: furgone bianco che entra da destra sulle strisce a 1,6 m (in moto, la guida lo legge 'fermo'): Daniele frena (1,32 m/s2); la v1.2.12 lo toglie come 'bici quasi ferma in manovra'"
+   ],
+   "fiducia": 0.8
+  },
+  "1113.5": {
+   "durata": 0.8,
+   "regola": "O1",
+   "motivo_regola": "ringhiera 7.4 m al centro: decel 0.76",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_vero_fuori_traiettoria_vera",
+   "prove": [
+    "rigioco v1.2.12: O1 «ringhiera 7.4 m al centro: decel 0.76» tolta: «attesa conferma: ringhiera 7.4 m al centro: decel 0.76 (il fotogramma prima il corridoio p»",
+    "sensori: 8.1 km/h, minimo 5.2, variazione in 3 s -2.4 km/h, servo Asmile max 33.9 gradi, Daniele frena (servo <= 21) no (decel max sua 0.46), giro -13.4 gradi",
+    "percorso vero: oggetto ringhiera a 7.44 m, a 0.25 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['person', 'traffic sign', 'fence', 'railing']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: ponte con ringhiere: Daniele 3000016 «mi sono chiesto anch'io perche' ha frenato che la macchina era gia' passata di fianco»; la signora davanti va nella stessa direzione (SG)"
+   ],
+   "fiducia": 0.8
+  },
+  "1115.1": {
+   "durata": 0.2,
+   "regola": "O1",
+   "motivo_regola": "ringhiera 5.4 m al centro: decel 1.40 + sterzo sx 0.26 m (S8) | sterzo sx tolto: dx 1.0 s fa (isteresi)",
+   "decisione": "togliere_giusto",
+   "motivo": "ostacolo_vero_fuori_traiettoria_vera",
+   "prove": [
+    "rigioco v1.2.12: O1 «ringhiera 5.4 m al centro: decel 1.40 + sterzo sx 0.26 m (S8) | sterzo sx tolto: dx 1.0 s » tolta: «ringhiera a 5.4 m, ancora lontano: prima rallenta: rallenta (D065) | prima: ringhiera 5.4 »",
+    "sensori: 8.0 km/h, minimo 5.1, variazione in 3 s -2.8 km/h, servo Asmile max 33.9 gradi, Daniele frena (servo <= 21) no (decel max sua 0.46), giro -13.3 gradi",
+    "percorso vero: oggetto ringhiera a 5.42 m, a 0.0 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['person', 'railing', 'traffic sign', 'fence']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: stesso ponte, ringhiera di lato (Daniele 3000016: frenata senza motivo)"
+   ],
+   "fiducia": 0.8
+  },
+  "1278.3": {
+   "durata": 0.8,
+   "regola": "O1",
+   "motivo_regola": "muri 5.3 m al centro: decel 1.33 + sterzo dx 0.50 m (S8)",
+   "decisione": "togliere_giusto",
+   "motivo": "passaggio_stretto_daniele_passa",
+   "prove": [
+    "rigioco v1.2.12: O1 «muri 5.3 m al centro: decel 1.33 + sterzo dx 0.50 m (S8)» tolta: «muri a 5.3 m, ancora lontano: prima rallenta: rallenta (D065) | prima: muri 5.3 m al centr»",
+    "sensori: 11.0 km/h, minimo 8.5, variazione in 3 s -0.9 km/h, servo Asmile max 40.6 gradi, Daniele frena (servo <= 21) no (decel max sua 0.08), giro 6.5 gradi",
+    "percorso vero: oggetto muri a 5.34 m, a 0.82 m dal centro bici sul percorso vero",
+    "segmentazione maestro: ['metal grille', 'door', 'railing']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: vicolo dritto fra muri a 11 km/h, muro a sinistra a 0,7 m dal centro: Daniele passa senza frenare"
+   ],
+   "fiducia": 0.75
+  },
+  "1340.5": {
+   "durata": 0.8,
+   "regola": "V1",
+   "motivo_regola": "varco 0.05 m < 1,10 a 2.3 m + sterzo sx 0.50 m (B3) | sterzo tolto: via stretta 0.05 m (sx -0.31 dx -0.74): niente sterz",
+   "decisione": "frenata_giusta_persa",
+   "motivo": "vicolo_che_si_stringe_daniele_si_ferma",
+   "prove": [
+    "rigioco v1.2.12: V1 «varco 0.05 m < 1,10 a 2.3 m + sterzo sx 0.50 m (B3) | sterzo tolto: via stretta 0.05 m (sx» tolta: «passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065»",
+    "sensori: 6.9 km/h, minimo -0.3, variazione in 3 s -6.9 km/h, servo Asmile max 35.9 gradi, Daniele frena (servo <= 21) a -0.5 s (decel max sua 1.06), giro -8.4 gradi",
+    "percorso vero: oggetto muri a 2.26 m, la bici non ci arriva (si ferma o gira prima)",
+    "segmentazione maestro: ['metal grille', 'planter', 'door']",
+    "fotogrammi (cn_left, -0,5/+1/+2,5 s) guardati dal maestro: vicolo che si stringe e gira (varco 0,05 m a 2,3 m): Daniele frena lui (1,06 m/s2, da 1340,0 s) fino a fermarsi; la v1.2.12 lo toglie come passaggio stretto 'tiene il centro'"
+   ],
+   "fiducia": 0.7
+  }
+ },
+ "dubbi": [
+  {
+   "da": 978.0,
+   "a": 1004.0,
+   "clip": "asmile-loggers/_clip_casi_001/session_20261221_100308_v1212_tolte/retromarcia_0978.mp4",
+   "img": "asmile-loggers/_clip_casi_001/session_20261221_100308_v1212_tolte/retromarcia_0985.jpg",
+   "domanda": "Giro 10:03 del 21/12 (16:21-16:45 di video, 10:19:20-10:19:45): l'auto scura fa RETROMARCIA verso di te mentre sei quasi fermo (0-3 km/h). La v1.2.11 frenava (984,1 / 989,4 / 994,8 s), la v1.2.12 toglie queste frenate ('veicolo fermo', bici in manovra: solo allerta). Asmile doveva tenere il freno?",
+   "opzioni": [
+    "si', tieni il freno finche' l'auto si muove verso di me",
+    "no, bastava l'allerta: a passo d'uomo decido io",
+    "no, l'auto era ferma/lontana",
+    "non so"
+   ],
+   "perche": "Tre frenate della v1.2.11 (984,1 s, 989,4 s, 994,8 s) che la v1.2.12 toglie come 'veicolo fermo al centro, bici quasi ferma: allerta'. Ma l'auto NON e' ferma: luci bianche di retromarcia a 984-985 s e distanza che cala (-0,7 m/s a 3,4 m; -0,8 m/s a 3,9 m), poi si allontana (989 s). La bici l'ha tenuta ferma il servo di Asmile (40-48 gradi), quindi non so se tu avresti frenato. D064.2 dice 'se c'e' bisogno mi fermi' per un veicolo che si sposta: qui non trovo un motivo credibile per dire che togliere il freno e' giusto, ne' per dire che serviva."
+  }
+ ]
+}
