@@ -69,7 +69,10 @@ def test_12_d020_frena_solo_con_la_curva_vera():
             o = ogg(classe="muri", cat="struttura", d=d, xr0=-0.3, xr1=0.3, xa0=-0.3, xa1=0.3, id=7)
             st = stato([o], v=2.0, k=k, k_max_1s=k, t=t)
             dec = RA.dopo(RA.decidi(st), st, mem)
-            fr |= dec["azione"] == "frena_dolce" and dec["regola"] == "B3" and "RESTA" in dec["motivo"]
+            # v1.2.12 D067 (Daniele conferma «in curva il muro esce dal corridoio vero»): in curva oltre 5 km/h si RALLENTA e si frena
+            # solo a contatto (<= 1 m o 1 s): la D020 qui reagisce col rallenta
+            reagisce = ("frena_dolce", "rallenta") if getattr(RA, "V1212", False) else ("frena_dolce",)
+            fr |= dec["azione"] in reagisce and dec["regola"] == "B3" and "RESTA" in dec["motivo"]
         assert fr == atteso, (k, fr)
 
 

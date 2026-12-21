@@ -139,9 +139,11 @@ def rigioca(G_, semichiuso=False):
         if semichiuso and dy:
             ten = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in ten]
         f10 = [o for o in d.get("oggetti") or [] if not o.get("tenuto") and o.get("perche") == "F10"]
+        f5 = [o for o in d.get("oggetti") or [] if not o.get("tenuto") and o.get("perche") == "F5"]
         if semichiuso and dy:
             f10 = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in f10]
-        st = dict(t=t, v=v, k=k, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
+            f5 = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in f5]
+        st = dict(t=t, v=v, k=k, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, f5=f5, ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
                   sterzo_ok=True)
         dopo = G.correggi(dict(dec), st, mem, dict(raw))
         if semichiuso:
@@ -158,7 +160,8 @@ def rigioca(G_, semichiuso=False):
 # ------------------------------------------------------------------------------------------------ D065: verita' del maestro
 DECISIONI = os.path.join(TV, "..", "perception_pipeline", "casi_dubbi", "decisioni_maestro.jsonl")
 NEGATIVI = ("non_frenare", "rallentare_non_emergenza", "togliere_giusto")
-POSITIVI = ("frenare", "frenata_giusta_persa")        # "frenare_ok" = la frenata di Asmile era accettabile: non obbligatoria
+POSITIVI = ("frenare", "frenata_giusta_persa")
+CONFERMATI = ("confermata", "confermata_d067")        # "frenare_ok" = la frenata di Asmile era accettabile: non obbligatoria
 # D066: un negativo e' ERRORE solo se stato_prova == "confermata" (valida_decisioni_maestro.py); "probabile" / "da_chiedere" = AVVISO
 # (non sono etichette). I casi "frenare" restano obbligatori qualunque sia lo stato (sicurezza).
 
@@ -175,8 +178,46 @@ def decisioni_d065(sess):
             continue
         if d.get("sessione") == sess and d.get("t_video_s"):
             last[d["caso_id"]] = d
-    return [dict(caso_id=k, a=float(d["t_video_s"][0]), b=float(d["t_video_s"][-1]), decisione=d.get("decisione"),
-                 motivo=d.get("motivo"), fiducia=float(d.get("fiducia") or 0.0), stato=d.get("stato_prova")) for k, d in last.items()]
+    out = []
+    for k, d in last.items():
+        c = dict(caso_id=k, a=float(d["t_video_s"][0]), b=float(d["t_video_s"][-1]), decisione=d.get("decisione"),
+                 motivo=d.get("motivo"), fiducia=float(d.get("fiducia") or 0.0), stato=d.get("stato_prova"))
+        # D067 (Daniele 21/12 ~21:40, pagina gruppi): «bici quasi ferma, in manovra» a 11:34 e 16:55 = NO, li' andava frenato;
+        # 11:34 "curva" e 16:55 "l'ostacolo non c'era" = motivo giusto (confermati); 17:01 manovra non chiesto = avviso
+        if c["motivo"] == "bici_quasi_ferma_manovra":
+            if sess.endswith(("113424", "165542")):
+                c.update(decisione="frenare", stato="confermata_d067")
+            else:
+                c["stato"] = "da_chiedere"
+        elif (c["motivo"] == "curva_ostacolo_esce_dal_corridoio_vero" and sess.endswith("113424")) or \
+                (c["motivo"] == "ostacolo_che_non_c_era" and sess.endswith("165542")):
+            c["stato"] = "confermata"
+        out.append(c)
+    # D067 risposte puntuali (id 3000011-3000042, mappa in dubbi_altri.py / dubbi_muri.py)
+    for (s_, a, b, dec, mot) in D067_CASI:
+        if sess.endswith(s_):
+            out.append(dict(caso_id=mot, a=a, b=b, decisione=dec, motivo=mot, fiducia=1.0, stato="confermata"))
+    return out
+
+
+D067_CASI = [
+    # Daniele: «niente, ho rallentato per verificare» (strisce), «qui nessuno stop ... la macchina era gia' passata»
+    ("100308", 881.0, 886.0, "non_frenare", "d067_3000011_strisce_883"),
+    ("100308", 1107.0, 1111.0, "non_frenare", "d067_3000016_nessuno_stop_1109"),
+    # muri: 3000032 «distanza giusta, non bisognava frenare, sterzavo in curva a sx»; 3000033 «nessun muro: auto a dx, cordolino»
+    ("100308", 105.0, 106.0, "non_frenare", "d067_3000032_curva_sx_105"),
+    ("100308", 486.5, 488.0, "non_frenare", "d067_3000033_cordolino_487"),
+    # «andava frenato» / persone che entrano / frenata per la persona (tenerla)
+    ("100308", 1012.6, 1015.1, "frenare", "d067_3000034_persone_entrano_1014"),
+    ("100308", 1073.3, 1075.8, "frenare", "d067_3000035_persona_1075"),
+    ("113424", 9.6, 12.1, "frenare", "d067_3000036_muro_11"),
+    ("170120", 53.4, 55.9, "frenare", "d067_3000041_cancello_55"),
+    ("170120", 70.2, 72.7, "frenare", "d067_3000042_muro_72"),
+    # "libero" che erano muri (3000018-20): ostacolo vero dentro il corridoio = frenare (o sterzare via: vedi test)
+    ("113424", 203.5, 206.5, "frenare", "d067_3000018_muretto_206"),
+    ("165542", 189.5, 192.0, "frenare", "d067_3000019_muro_letto_persona_191"),
+    ("170120", 49.5, 52.5, "frenare", "d067_3000020_muri_50"),
+]
 
 
 def in_negativo(tv, negs, marg=0.2):
@@ -192,13 +233,17 @@ def misura_d065(G_, fot):
                probabili_frenati_prima=0, probabili_frenati_dopo=0)
     for c in cas:
         sub = [f for f in fot if c["a"] - 0.2 <= f["tv"] <= c["b"] + 0.2]
+        if c["decisione"] in NEGATIVI and c.get("stato") in CONFERMATI and sub and \
+                c["motivo"] == "curva_ostacolo_esce_dal_corridoio_vero" and max(f["v"] for f in sub) < G.G["D065_V_MANOVRA"]:
+            # D067 in contraddizione: "curva" confermato (non frenare) ma la bici e' sotto 5 km/h, dove «li' andava frenato»: dubbio
+            c = dict(c, stato="conflitto_d067")
         fp = [f for f in sub if frena(f["prima"])]
         fd = [f for f in sub if frena(f["dopo"])]
         if c["decisione"] in NEGATIVI:
             out["negativi"] += 1
             out["negativi_frenati_prima"] += bool(fp)
             out["negativi_frenati_dopo"] += bool(fd)
-            conf = c.get("stato") == "confermata"
+            conf = c.get("stato") in CONFERMATI
             q = "confermati" if conf else "probabili"
             out[q] += 1; out[q + "_frenati_prima"] += bool(fp); out[q + "_frenati_dopo"] += bool(fd)
             pm = out["per_motivo"].setdefault(c["motivo"], [0, 0, 0])
@@ -210,9 +255,13 @@ def misura_d065(G_, fot):
                 (out["errori_dopo"] if conf else out["avvisi_dopo"]).append(r)
         elif c["decisione"] in POSITIVI:
             out["positivi"] += 1
-            # finestra larga: i tempi del caso sono quelli dell'ombra del freno (la signora: caso a 93,2 s, SG frena da 95,6 s)
-            if not fd and not any(frena(f["dopo"]) for f in fot if c["a"] - 1.0 <= f["tv"] <= c["b"] + 3.0):
-                out["positivi_persi"].append(dict(caso=c["caso_id"], tv=c["a"], motivo=c["motivo"]))
+            # la signora: caso a 93,2 s (tempi dell'ombra del freno), SG frena da 95,6 s: finestra +3 s solo per i casi D064 del maestro
+            dopo_s = 3.0 if c["motivo"] == "frenata_giusta_D064" else 1.0
+            win = [f for f in fot if c["a"] - 1.0 <= f["tv"] <= c["b"] + dopo_s]
+            if not fd and not any(frena(f["dopo"]) for f in win):
+                r = dict(caso=c["caso_id"], tv=c["a"], motivo=c["motivo"])
+                # persa = la v1.2.11 frenava e la v1.2.12 no; mancata = non frenava nessuna delle due (serve vista/regola nuova)
+                (out["positivi_persi"] if any(frena(f["prima"]) for f in win) else out.setdefault("positivi_mancati", [])).append(r)
     return out
 
 
@@ -487,7 +536,8 @@ def main():
         riass[nome] = dict(d065=dict(confermati=(dd["confermati"], dd["confermati_frenati_prima"], dd["confermati_frenati_dopo"]),
                                      probabili=(dd["probabili"], dd["probabili_frenati_prima"], dd["probabili_frenati_dopo"]), negativi=dd["negativi"], frenati_prima=dd["negativi_frenati_prima"], frenati_dopo=dd["negativi_frenati_dopo"],
                                      errori=len(dd["errori_dopo"]), avvisi=len(dd["avvisi_dopo"]), positivi=dd["positivi"],
-                                     positivi_persi=len(dd["positivi_persi"]), per_motivo=dd["per_motivo"]), minuti=r["minuti"], servo_frenate_vere=sv["frenate_vere"], servo_tenute_45=sv["tenute_45"],
+                                     positivi_persi=len(dd["positivi_persi"]), positivi_mancati=[(m["tv"], m["motivo"]) for m in dd.get("positivi_mancati", [])],
+                                     per_motivo=dd["per_motivo"]), minuti=r["minuti"], servo_frenate_vere=sv["frenate_vere"], servo_tenute_45=sv["tenute_45"],
                            richieste_prima=fr["prima"], richieste_dopo=fr["dopo"], giuste=fr["giuste"], evitabili=fr["evitabili"],
                            tolte=fr["tolte"], tolte_evitabili=fr["tolte_evitabili"], sg=(fr["sg_episodi"], fr["sg_segue_non_fino_a_fermi"]),
                            servo=sv, giuste_perse=len(fr["giuste_perse"]), nuove=len(fr["nuove"]),

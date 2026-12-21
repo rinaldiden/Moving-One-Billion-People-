@@ -1,5 +1,28 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento D067 (risposte di Daniele ai gruppi, ai muri e agli "altri", 21/12 ~21:40)
+| risposta | cosa ho cambiato | rigioco |
+|---|---|---|
+| gruppi "bici quasi ferma, in manovra" 11:34/16:55 = **li' andava frenato** (+ le 3 del 10:03 e le 3 delle 17:01 ribaltate dal maestro) | tolta la regola "sotto 5 km/h niente frenata" e ogni variante (curva, varco, muro sul bordo valgono solo da 5 km/h in su); sotto 5 km/h un'EMERGENZA senza contatto (> 1 m) diventa frenata DOLCE piena (lezione del maestro) | 10:03 162/196/923 s, 17:01 16,5/64,9 s: **frena**; 17:01 3,7 s: nessuna regola frenava neanche nella v1.2.11 (CC in curva, edifici a 5 m): mancato, serve vista |
+| "libero" che erano muri: 11:34 ~206 s, 16:55 ~191 s, 17:01 ~50 s | **perche' diceva libero**: 11:34 il muretto c'era (O3/V1/O2 a 204-205 s) ma la bici quasi ferma faceva scattare "manovra" e la L1 (STOP a 2,7 m) toglieva il freno: ora la L1 non toglie una frenata protetta in corso; 16:55 il muro a 1,0-0,6 m era letto "persona" e scartato dal filtro F5 ("vicino in moto senza storia"): ora i pezzi F5 dentro la sagoma confermati dalla zona (3 fotogrammi, 0,35 s) fanno frenare; 17:01 muro che copre il centro a 2,2-2,5 m con la bici a 2 km/h: la regola decideva solo entro 1,6 s di tempo, ora un muro al centro entro 2,5 m si decide anche piano | 11:34 204-206 s, 16:55 190,9 s, 17:01 51,3 s: **frena** |
+| muri 3000031/37/38 «troppo vicino» | la correzione dai muri si chiude in 1 s di strada (non sull'intera distanza): 10:03 37,5 s da 4 a 6-11 gradi; 11:34 121,4 s 29 gradi (ostacolo davanti) | almeno quanto la v1.2.11, o frena |
+| 3000036/41/42 «andava frenato»; 3000034 «persone che entrano: devi frenare» | O3 (muro dritto entro 2 m) mai toccato da D065; P5 (persona a < 0,30 m dal corridoio che si avvicina) FRENA invece di rallentare | frenano (P5: +13 frenate nuove nei 4 giri, da guardare) |
+| 3000035 «ha frenato per la persona: vai a vedere come mai» | **perche'**: regola SG (chi precede): la persona a 4,6 -> 3,7 m davanti e la bici a 11,5 km/h, "chiudo a 2,4 m/s, tengo 5,6 m": decel 1,6 fino a 2 km/h (1073,1-1074,7 s), poi "va come noi" e si molla. La persona camminava nel nostro corridoio: la frenata era per lei, giusta | resta |
+| 3000032 (curva a sx 105,5 s) e 3000033 (cordolino 487 s): **niente frenata** | la frenata che continua una protetta si tiene solo 0,8 s (era 1,5); in curva oltre 5 km/h si rallenta, si frena a contatto (<= 1 m o 1 s) | **non frena** |
+| 3000039 ping-pong «quanto basta, tenere dritto» | gia' cosi' (centro mai superato, solo quanto serve all'obiettivo): test nuovo che lo controlla | discesa 16:55: 0 serie |
+| strisce 883 s «niente», 1109 s «nessuno stop» | negativi confermati | **non frena** |
+| gruppi 11:34 "curva" e 16:55 "l'ostacolo non c'era" = giusti | confermati; i casi "curva" con la bici sotto 5 km/h sono in **contraddizione** con "in manovra andava frenato": li conto a parte (dubbio per Daniele) | |
+
+| | 10:03 | 11:34 | 16:55 | 17:01 | totale |
+|---|---|---|---|---|---|
+| negativi CONFERMATI frenati, v1.2.11 -> v1.2.12 (errori) | 9 -> 2 (su 12) | 21 -> 12 (su 46) | 3 -> 3 (su 21) | 0 (su 0) | **33 -> 17 su 79 (22 %)** |
+| negativi probabili / in contraddizione frenati (avvisi) | 13 -> 1 (su 13) | 10 -> 7 (su 21) | 6 -> 5 (su 11) | 4 -> 4 (su 5) | **33 -> 17 su 50** |
+| casi "frenare" (maestro + D064 + D067) persi | 0 | 0 | 0 | 0 | **0** (mancati anche nella v1.2.11: 11:34 405 s, 17:01 3,7 s) |
+| frenate giuste perse | 0 | 0 | 0 | 0 | **0** |
+| richieste di frenata (episodi) | 110 -> 107 | 69 -> 53 | 39 -> 43 | 14 -> 18 | |
+Test: 38 (nuovi D067: manovra = frenata dolce, persone che entrano, muro letto persona da F5, ping-pong mai oltre il centro, tutte le
+risposte puntuali sui giri veri, "troppo vicino"). In `test_regole_v1211.py` la prova D020 a k 0,15 accetta il rallenta con V1212 (D067).
+
 ## Aggiornamento D066 (stato_prova delle decisioni del maestro)
 Un negativo conta come ERRORE solo se `stato_prova == "confermata"` (valida_decisioni_maestro.py); "probabile" e' solo avviso (non e'
 un'etichetta). I casi "frenare" restano obbligatori qualunque sia lo stato. Limite del test: 25 % sui confermati.

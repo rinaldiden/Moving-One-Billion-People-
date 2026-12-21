@@ -47,7 +47,7 @@ G = dict(
     A_LAT=1.31,               # D058: accelerazione laterale massima della correzione = p90 di Daniele in curva (regole_asmile A_LAT)
     GRADI_MIN=2.0,            # sotto 2 gradi di manubrio la correzione non sposta (gioco della cinghia); D058 parte da qui
     L_MIN=1.5,                # strada minima per la correzione (m): anche col muro vicino lo spostamento si fa in >= 1,5 m ...
-    T_MIN_S=1.0,              #   ... e in >= 1 s di strada (una correzione di Daniele dura ~0,5 s a meta' picco, intera ~1 s)
+    T_MIN_S=1.0, T_CHIUDE_S=1.0,              #   ... e in >= 1 s di strada (una correzione di Daniele dura ~0,5 s a meta' picco, intera ~1 s)
     RAPPORTO=0.55, PASSO=1.15,   # cinematica della bici (config/asmile_001.json, asmile/sterzo.py)
     V_LENTO=8.0 / 3.6,        # D055: sotto 8 km/h (ruota) fino a 45 gradi e 60 gradi/s; sopra 20 e 20 (D051)
     TETTO_LENTO=45.0, TETTO=20.0, VEL_LENTO=60.0, VEL=20.0,
@@ -55,7 +55,7 @@ G = dict(
     CONF_S=0.45,              # 5(b): "il fotogramma prima" = entro 0,45 s (le regole girano a ~5 Hz)
     V_STOP_MIN=1.2,           # 5(c): il rallenta della linea di STOP non scende sotto 1,2 m/s (4,3 km/h); poi la L1 frena fino alla linea
     SG_MENO=0.3, SG_VP_MIN=0.5,   # SG: si segue chi precede a (sua velocita' - 0,3 m/s); sotto 0,5 m/s e' fermo: fino a fermi come prima
-    D065_CONTATTO_M=1.0, D065_CONTATTO_S=0.8,   # D065: entro 1 m o 0,8 s dall'ostacolo la frenata resta sempre
+    D065_CONTATTO_M=1.0, D065_CONTATTO_S=1.0,   # D065: entro 1 m o 0,8 s dall'ostacolo la frenata resta sempre
     D065_LATERALE_M=0.8,      # D065 passaggi stretti (V1, O2 su muro sul bordo): la frenata resta solo entro 0,8 m
     D065_K_CRESCE=0.03,       # D065: "entra nella curva" = |k| cresce di >= 0,03 1/m in 0,6 s
     D065_V_MANOVRA=5.0 / 3.6, # D065: sotto 5 km/h = manovra
@@ -74,8 +74,8 @@ G = dict(
     X1_D_MIN=2.5,             #   ... e oltre 2,5 m ...
     X1_VX=0.20,               #   ... che non si avvicina di lato (bordo verso il corridoio a meno di 0,20 m/s su >= 0,4 s)
     X1_ETA=0.4,
-    ALB_D=(0.6, 2.0),         # 6: zona "vicino" dentro la sagoma 1,10 m (si frena con l'oggetto entro 2 m) ...
-    ALB_N=3, ALB_DUR=0.4, ALB_FIN=1.2,   # 6: 3 fotogrammi di fila in 1,2 s, per almeno 0,4 s
+    ALB_D=(0.4, 2.0),         # 6: zona "vicino" dentro la sagoma 1,10 m (si frena con l'oggetto entro 2 m) ...
+    ALB_N=3, ALB_DUR=0.35, ALB_FIN=1.2,   # (0,35 s: 16:55 190,9-191,3 s, muro letto "persona" in 3 fotogrammi in 0,39 s)   # 6: 3 fotogrammi di fila in 1,2 s, per almeno 0,4 s
     DAV_D_MAX=6.0,            # D064.1: ostacolo davanti giudicato fino allo spazio di frenata (al massimo 6 m; al 10:03 385 s: palo 2,8-3,5 m)
     DAV_MARGINE=0.10,         # D064.2: per uscirne ci si sposta di quanto entra + 0,10 m (come B1)
     DAV_D_SUBITO=1.0,         # entro 1 m frena sempre
@@ -85,7 +85,8 @@ G = dict(
     DAV_D_CENTRO=2.5,         # D065: "copre il centro" frena solo entro 2,5 m (16:55 86,9 s a 2,1 m si'; 11:34 203,7/387,9/490,1 s a 3,0 m no:
                               #   Daniele gira prima, il muro esce dal corridoio vero)
     DAV_TIENI_S=0.6,          # la frenata B3V resta 0,6 s dopo l'ultimo fotogramma che la chiede (16:55 87,9 s: un fotogramma senza muro)
-    DAV_PROTETTA_S=1.5,       # D065 non tocca una frenata che continua (entro 1,5 s) una frenata protetta (es. muro 16:55 -> O3 a 88,1 s)
+    DAV_PROTETTA_S=0.8,       # D065 non tocca una frenata che continua (entro 0,8 s) una frenata protetta (D067 3000032: 10:03 105,5 s
+                              #   dopo il varco di 103,4 s Daniele non vuole la frenata in curva)
     DAV_ESCE=0.05,            # D064.1: se in 3 fotogrammi l'oggetto non esce dalla sagoma di almeno 5 cm, lo sterzo non ci porta fuori
 )
 
@@ -115,12 +116,14 @@ def tetto_vel(v):
     return G["VEL_LENTO"] if (v is not None and 0.0 <= v < G["V_LENTO"]) else G["VEL"]
 
 
-def gradi_cinematica(metri, L, v, tetto=None):
+def gradi_cinematica(metri, L, v, tetto=None, chiude=True):
     """D058: gradi di manubrio per spostare la bici di 'metri' in L metri di strada (arco: m = k L^2 / 2), accelerazione laterale
     <= A_LAT, fra GRADI_MIN e il tetto D055. Cresce col margine che manca e quando il muro e' vicino; poco se il muro e' lontano."""
     if metri is None or metri <= 0 or v is None or v <= 0:
         return 0.0
-    L = max(G["L_MIN"], L, v * G["T_MIN_S"])
+    # D067 («troppo vicino: doveva correggere prima o di piu'»): la correzione si chiude in al massimo T_CHIUDE_S di strada, non sull'intera
+    # distanza dal muro (10:03 37,5 s: muro a 3,4 m, 4 gradi erano pochi); mai sotto L_MIN / 1 s (quanto basta, niente rimbalzi)
+    L = max(G["L_MIN"], min(L, v * G["T_CHIUDE_S"]) if chiude else L, v * G["T_MIN_S"])   # (chiude=False: D058 "prima", dolce)
     k = 2.0 * metri / (L * L)
     k = min(k, G["A_LAT"] / (v * v))
     g = math.degrees(math.atan(k * G["PASSO"])) / G["RAPPORTO"]
@@ -305,7 +308,7 @@ def _margine(dec, st, mem, t, v):
         dec = _togli_sterzo(dec, "rifatta da v1.2.12 (D058/D060)" + (f": {nota}" if nota else ""))
     if cand is not None and cand[2] >= G["CENTRO_OK"] and altra is None:
         prot, lato, metri, L, perche, vicino = cand
-        g = gradi_cinematica(metri, L if L is not None else 1.0, v)   # D064.6: decide la situazione, fino ai 45 di D055
+        g = gradi_cinematica(metri, L if L is not None else 1.0, v, chiude=vicino)   # D064.6: decide la situazione, fino ai 45 di D055
         dec.update(sterzo_lato=lato, sterzo_m=round(metri, 2), sterzo_gradi=g, s8_lato=prot, d058=True)
         if dec.get("azione") in ("niente", "allerta", "sterzo_correzione"):
             dec.update(azione="sterzo_correzione", regola="S8", motivo=perche + f": {g:.1f} gradi")
@@ -389,12 +392,11 @@ def giusta(dec, v=None, k=0.0):
     if any(w in c for w in MOBILI) and not ("veicol" in c and "fermo" in m) or "collisione con persona" in m or "collisione con bici" in m:
         return True
     d = _d_causa(m)
-    laterale = r == "O2" and any(w in c for w in LUNGHI) and "bordo" in m
+    laterale = r == "O2" and any(w in c for w in LUNGHI) and "bordo" in m and (v is None or v >= G["D065_V_MANOVRA"])
     if r == "V1" or c == "varco":
         if "causa sparita" in m:
             return False                                          # varco non piu' visto: la tenuta si giudica con "il corridoio passa" (5a)
-        return ((abs(k or 0.0) < RA.P["K_GIRA"] and (v is None or v >= G["D065_V_MANOVRA"]))
-                or (d is not None and d <= G["D065_LATERALE_M"]))   # varco piu' stretto della bici (non in curva, non in manovra)
+        return abs(k or 0.0) < RA.P["K_GIRA"] or (d is not None and d <= G["D065_LATERALE_M"])   # varco piu' stretto della bici (non in curva)
     if laterale:
         return d is not None and d <= G["D065_LATERALE_M"]        # passaggio stretto: protetta solo a contatto (D065)
     if d is not None and (d <= G["D065_CONTATTO_M"] or (v is not None and d / max(v, 0.3) <= G["D065_CONTATTO_S"])):
@@ -402,19 +404,20 @@ def giusta(dec, v=None, k=0.0):
     vv = 9.9 if v is None else v
     if r == "O2" and (any(w in c for w in PALETTI) or "fioriera" in c) and d is not None and d <= max(G["D065_PAL_D"], G["D065_PAL_T"] * vv):
         return True
-    if r == "O3" and vv >= G["D065_V_MANOVRA"]:
-        return True
+    if r == "O3":
+        return True                                               # muro dritto entro 2 m (D028.2), anche piano (D067)
     km = re.search(r"k ([+-][\d.]+)\)", m)                      # la curvatura scritta dalla regola stessa (vale piu' del rigioco)
     if km:
         k = float(km.group(1))
-    if "resta nel corridoio curvo" in m and abs(k or 0.0) < RA.P["K_GIRA"] and vv >= G["D065_V_MANOVRA"]:
-        return True                                               # (sotto 5 km/h e' manovra: D065 b)
+    if "resta nel corridoio curvo" in m and abs(k or 0.0) < RA.P["K_GIRA"]:
+        return True
     return False
 
 
 def _davanti(dec, st, mem, t, v):
     """6 + D064.1-3 (Daniele 21/12 sera) — ostacolo DAVANTI, dentro la sagoma (1,10 m) del percorso:
-    CONFERMA (anche i pezzi scartati dal filtro F10 = "una sola misura": un palo/albero spezzato in tracce corte e' confermato se un oggetto
+    CONFERMA (anche i pezzi scartati dal filtro F10 = "una sola misura" e F5 = "vicino in moto senza storia": D067 16:55 191 s un muro
+    a 0,6-1 m letto "persona" e scartato da F5; un palo/albero spezzato in tracce corte e' confermato se un oggetto
     dentro la sagoma c'e' in 3 fotogrammi in 1,2 s, buchi <= 0,45 s, per >= 0,4 s, e si avvicina). Muri/edifici solo se coprono il CENTRO.
     POI (D064.2-3: «sterzare si', frenare solo se il corridoio non passa»; D064.1: «deve frenare se sterzo contro un albero»):
       - FRENA fino a fermi se: copre il centro, o per uscirne servirebbe spostarsi piu' di 0,5 m, o dall'altra parte non c'e' posto, o
@@ -422,9 +425,9 @@ def _davanti(dec, st, mem, t, v):
       - altrimenti STERZA via (se nessun'altra regola sterza gia'), niente freno."""
     hb = RA.P["MEZZO_BICI"]
     sf = RA.spazio_frenata(v)
-    d_max = min(max(G["ALB_D"][1], sf), G["DAV_D_MAX"])
+    d_max = min(max(G["ALB_D"][1], G["DAV_D_CENTRO"], sf), G["DAV_D_MAX"])   # almeno 2,5 m (muro davanti anche piano, D067 17:01 50 s)
     cand = None
-    for b in list(st.get("tenuti") or []) + list(st.get("f10") or []):
+    for b in list(st.get("tenuti") or []) + list(st.get("f10") or []) + list(st.get("f5") or []):
         d = b.get("d")
         if d is None or not (G["ALB_D"][0] <= d <= d_max + 0.6):
             continue
@@ -453,14 +456,15 @@ def _davanti(dec, st, mem, t, v):
         return dec
     if cand is None or cand["d"] > d_max or st.get("ferma") or v < 0.3 or dec.get("regola") == "Z0":
         return dec
-    if cand["d"] > G["DAV_D_DECIDE"] or cand["d"] / max(v, 0.3) > G["DAV_T_DECIDE"]:
-        return dec                                                # piu' lontano nel tempo: decidono le regole di sempre (O1/O2/B1/B4)
+    if cand["d"] > G["DAV_D_DECIDE"] or (cand["d"] / max(v, 0.3) > G["DAV_T_DECIDE"]
+                                          and not (cand["centrale"] and cand["d"] <= G["DAV_D_CENTRO"])):
+        return dec                                                # (muro che copre il centro entro 2,5 m: si decide anche piano, D067 17:01 50 s)                                                # piu' lontano nel tempo: decidono le regole di sempre (O1/O2/B1/B4)
     if not (len(h) >= G["ALB_N"] and h[-1]["t"] - h[0]["t"] >= G["ALB_DUR"]):
         return dec
     dt = h[-1]["t"] - h[0]["t"]
     chiude = h[0]["d"] - h[-1]["d"]
     statico = not any(w in (cand["cls"] or "") for w in MOBILI)
-    if not (chiude >= RA.P["B3_CHIUSURA_FRAZ"] * v * dt or (statico and chiude >= -0.10)):
+    if not (chiude >= RA.P["B3_CHIUSURA_FRAZ"] * v * dt or (statico and chiude >= (-0.30 if cand["centrale"] else -0.10))):
         return dec
     k = st.get("k") or 0.0
     contro = (k >= RA.P["K_GIRA"] and cand["lato"] == "dx") or (k <= -RA.P["K_GIRA"] and cand["lato"] == "sx")
@@ -647,21 +651,42 @@ def veicolo_in_moto(mem, d):
     return chiude - o[3] >= G["VEICOLO_MOTO_CHIUDE"] or verso_centro >= G["VEICOLO_MOTO_VX"]
 
 
+def _manovra_dolce(dec, v):
+    """D067 (lezione del maestro): «bici quasi ferma = frenata DOLCE, non frenata inutile». Sotto 5 km/h un'EMERGENZA diventa frenata
+    dolce piena (1,6 m/s2) se non c'e' contatto (> 1 m); la frenata resta sempre."""
+    if dec.get("azione") == "emergenza" and v < G["D065_V_MANOVRA"]:
+        d = _d_causa(dec.get("motivo"))
+        if d is None or d > G["D065_CONTATTO_M"]:
+            dec = dict(dec)
+            dec.update(azione="frena_dolce", decel=RA.P["A_PICCO"])
+            dec["motivo"] = (dec.get("motivo") or "") + f" | bici quasi ferma ({v * 3.6:.1f} km/h): frenata dolce, non emergenza (D067)"
+    return dec
+
+
+def _persone_che_entrano(dec, v):
+    """D067 (3000034, Daniele: «ci sono persone che entrano nel corridoio e devi frenare»): P5 (persona/bici a meno di 0,30 m dal
+    corridoio che si avvicina, entro lo spazio di frenata) non solo rallenta: FRENA (dolce, decel per fermarsi prima)."""
+    if dec.get("regola") == "P5" and dec.get("azione") == "rallenta":
+        dec = dict(dec)
+        dec.update(azione="frena_dolce", decel=max(RA.P["A_INIZIO"], dec.get("decel") or 0.0))
+        dec["motivo"] = (dec.get("motivo") or "") + " | persona che entra nel corridoio: frena (D067)"
+    return dec
+
+
 def _d065(dec, st, mem, t, v):
     """D065 (maestro, 21/12 sera: 121 casi "Asmile frena, Daniele no" dei giri 11:34, 16:55, 17:01, «se non ho frenato c'era un motivo»).
     Solo frenate per cause FISSE (muri, edifici, griglie, varchi fra muri, sfondo, paletti lontani, veicoli FERMI in manovra); persone,
     bici, animali, veicoli in moto, STOP, emergenze per i mobili e tutto entro 1 m (contatto) non si toccano:
       (a) piano strada / vetro a terra / gradino lontano = non e' un ostacolo (16 casi);
-      (b) bici quasi ferma in manovra (< 5 km/h) e nessun contatto entro 1 m o 1 s: niente frenata ne' emergenza, al massimo rallenta a
-          passo d'uomo (17 casi + 3 tornanti);
+      (b) [TOLTA, D067: Daniele «li' andava frenato»] bici quasi ferma in manovra;
       (c) in CURVA (la bici gira: |k| >= 0,05 e non sta raddrizzando) il muro davanti/di lato esce dal corridoio vero (D020, 57 casi):
           rallenta, non frena (frena B3V/O3 se resta proprio davanti entro 1 m);
       (d) muro/sfondo LONTANO (oltre max(3 m, 1,2 s)) e paletto oltre max(3,5 m, 1,5 s): prima rallenta, la frenata vera solo piu'
           vicino se resta (O1/O2 su sfondo, 34 casi);
       (e) varco stretto fra muri (V1): lo risolve lo sterzo (centro, D058/D060), al massimo rallenta (6 casi)."""
     az = dec.get("azione")
-    if az not in FRENI or dec.get("regola") in ("L1", "SM"):
-        return dec
+    if az not in FRENI or dec.get("regola") in ("L1", "SM", "O3"):
+        return dec                                                # O3 muro dritto entro 2 m: sempre (D028.2; D067 3000036 «andava frenato»)
     if t - mem.get("protetta_t", -99.0) <= G["DAV_PROTETTA_S"]:
         return dec                                                # continua una frenata protetta (fino a fermi)
     mot = (dec.get("motivo") or "").lower()
@@ -673,7 +698,8 @@ def _d065(dec, st, mem, t, v):
     if mobile or "collisione con persona" in mot or "collisione con bici" in mot:
         return dec
     paletto = any(w in c for w in PALETTI) or "fioriera" in c
-    laterale = dec.get("regola") == "O2" and any(w in c for w in LUNGHI) and "bordo" in mot
+    laterale = dec.get("regola") == "O2" and any(w in c for w in LUNGHI) and "bordo" in mot and v >= G["D065_V_MANOVRA"]
+    # (sotto 5 km/h il muro sul bordo dentro la sagoma si frena: D067 «bici quasi ferma: li' andava frenato», 16:55 237,7 s)
     if dec.get("regola") == "V1" or c == "varco":
         # varco piu' stretto della bici (1,10 m: V1 scatta solo cosi'): si FRENA (10:03 103,4 s angolo a 90 gradi, 1340,5 s vicolo a 5 cm);
         # D065 lo toglie solo se la bici entra in una curva o e' in manovra (sotto)
@@ -697,11 +723,10 @@ def _d065(dec, st, mem, t, v):
     perche, nuovo = None, None
     if any(w in c for w in PIANI) or (any(w in c for w in PIANI_VICINO) and (d is None or d > 1.0)):
         perche, nuovo = f"'{c}' non e' un ostacolo (piano/riflesso)", "allerta"
-    elif v < G["D065_V_MANOVRA"] and not (paletto and d is not None and d <= max(G["D065_PAL_D"], G["D065_PAL_T"] * v)):
-        perche, nuovo = f"bici quasi ferma ({v * 3.6:.1f} km/h) in manovra, niente contatto", "rallenta"
+    # (b) "bici quasi ferma in manovra: niente frenata" TOLTA (D067: Daniele «no, li' andava frenato», 11:34 e 16:55)
     elif laterale:
         perche, nuovo = "passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060)", "rallenta"
-    elif dec.get("regola") == "V1" or c == "varco":
+    elif (dec.get("regola") == "V1" or c == "varco") and v >= G["D065_V_MANOVRA"]:
         wm = re.match(r"\s*varco ([-\d.]+) m", mot)
         largo = float(wm.group(1)) if wm else None
         hv = [q for q in mem.get("v1", []) if t - q <= 0.8] + [t]
@@ -712,8 +737,12 @@ def _d065(dec, st, mem, t, v):
             perche, nuovo = f"varco in curva (k {k:+.2f}): il muro esce dal corridoio vero (D020)", "rallenta"
         elif not confermato:
             perche, nuovo = "varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi)", "rallenta"
-    elif gira and not paletto:
+    elif gira and not paletto and v >= G["D065_V_MANOVRA"]:           # (sotto 5 km/h si frena: D067)
         perche, nuovo = f"in curva (k {k:+.2f}): il muro esce dal corridoio vero (D020)", "rallenta"
+    elif abs(k) >= RA.P["K_CURVA"] and not paletto and not any(w in c for w in MOBILI) and v >= G["D065_V_MANOVRA"]:
+        # D067: Daniele conferma il gruppo 11:34 "in curva il muro esce dal corridoio vero" (anche a curvatura costante): in curva si
+        # rallenta, si frena solo a contatto (<= 1 m o <= 1 s, sopra)
+        perche, nuovo = f"in curva (k {k:+.2f}): il muro esce dal corridoio vero (D020, D067)", "rallenta"
     elif d is not None and "veicol" not in c and d > (max(G["D065_PAL_D"], G["D065_PAL_T"] * v) if paletto else max(G["D065_LONTANO_D"], G["D065_LONTANO_T"] * v)):
         # (il veicolo fermo resta a O1: «si resta a 3 m», D_MOBILI)
         perche, nuovo = f"{c or 'ostacolo'} a {d:.1f} m, ancora lontano: prima rallenta", "rallenta"
@@ -774,12 +803,12 @@ def semaforo(dec, st, v):
     return dec
 
 
-def _stop_linea(dec, v):
+def _stop_linea(dec, v, mem=None, t=0.0):
     """5(c): il rallenta della linea di STOP porta al limiter una velocita' obiettivo minima: la bici arriva alla linea, poi la L1 frena."""
     if dec.get("regola") == "L1" and dec.get("azione") == "rallenta":
         dec = dict(dec)
         dec["v_obiettivo_min"] = G["V_STOP_MIN"]
-        if v <= G["V_STOP_MIN"] + 0.1:
+        if v <= G["V_STOP_MIN"] + 0.1 and t - (mem or {}).get("protetta_t", -99.0) > G["DAV_PROTETTA_S"]:   # D067 11:34 205 s: muretto davanti
             dec.update(azione="allerta", decel=0.0, precarica=True,
                        motivo=(dec.get("motivo") or "") + f" | gia' a {v * 3.6:.1f} km/h: niente rallenta, la L1 frena alla linea (v1.2.12)")
     return dec
@@ -798,9 +827,11 @@ def correggi(dec, st, mem, raw=None):
     out = _x1(out, st, mem, t, v)
     out = _davanti(out, st, mem, t, v)
     aggiorna_veicoli(st, mem, t, v)
+    out = _persone_che_entrano(out, v)
+    out = _manovra_dolce(out, v)
     out = _d065(out, st, mem, t, v)
     out = _strisce_d061(out, st)
-    out = _stop_linea(out, v)
+    out = _stop_linea(out, v, mem, t)
     out = _segui(out, mem, t, v)
     out = semaforo(out, st, v)
     if out.get("sterzo_gradi") is not None:

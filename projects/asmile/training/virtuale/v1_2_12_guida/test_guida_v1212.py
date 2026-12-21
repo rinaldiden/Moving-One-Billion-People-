@@ -226,12 +226,12 @@ class Freni(unittest.TestCase):
             r = G.correggi(dict(azione="frena_dolce", regola="O1", decel=1.6, motivo=f"veicolo {d} m fermo al centro: decel 1.60"),
                            st(10.0 + 0.25 * i, v=0.5, ten=[ven]), m)
         self.assertEqual(r["azione"], "frena_dolce", r["motivo"])
-        m = G.memoria_nuova()                                         # veicolo davvero fermo, bici in manovra: rallenta (D065)
+        m = G.memoria_nuova()                                         # D067: anche fermo, bici in manovra: la frenata resta
         for i, d in enumerate((3.2, 3.15, 3.1, 3.05)):
             ven = dict(classe="veicolo", d=d, xr0=-0.4, xr1=0.9, tenuto=True)
             r = G.correggi(dict(azione="frena_dolce", regola="O1", decel=1.6, motivo=f"veicolo {d} m fermo al centro: decel 1.60"),
                            st(10.0 + 0.25 * i, v=0.5, ten=[ven]), m)
-        self.assertNotIn(r["azione"], G.FRENI, r["motivo"])
+        self.assertEqual(r["azione"], "frena_dolce", r["motivo"])
 
     def test_d065_varco_piu_stretto_della_bici_frena(self):
         """10:03 1340,5 s vicolo a 5 cm: si frena; 103,4 s varco 1,04 m visto in 3 fotogrammi: si frena."""
@@ -241,6 +241,40 @@ class Freni(unittest.TestCase):
         for i, (w, dd) in enumerate(((1.04, 6.3), (1.09, 5.7), (0.58, 5.2))):
             d = G.correggi(dict(azione="frena_dolce", regola="V1", decel=1.6, motivo=f"varco {w} m < 1,10 a {dd} m"), st(10.0 + 0.25 * i, v=2.5), m)
         self.assertEqual(d["azione"], "frena_dolce", d["motivo"])
+
+    def test_d067_manovra_frenata_dolce_mai_tolta(self):
+        """D067: «bici quasi ferma: li' andava frenato» -> sotto 5 km/h una frenata per un muro/veicolo fermo RESTA (prima la toglieva
+        D065 b); un'emergenza senza contatto diventa frenata DOLCE piena (lezione del maestro), con contatto resta emergenza."""
+        d = G.correggi(dict(azione="frena_dolce", regola="O1", decel=1.6, motivo="muri 2.6 m al centro: decel 1.60"), st(10.0, v=0.8), G.memoria_nuova())
+        self.assertEqual(d["azione"], "frena_dolce", d["motivo"])
+        d = G.correggi(dict(azione="emergenza", regola="E1", decel=2.5, motivo="collisione con muri 2.0 m"), st(10.0, v=1.0), G.memoria_nuova())
+        self.assertEqual(d["azione"], "frena_dolce"); self.assertEqual(d["decel"], RA.P["A_PICCO"])
+        d = G.correggi(dict(azione="emergenza", regola="E1", decel=2.5, motivo="collisione con muri 0.8 m"), st(10.0, v=1.0), G.memoria_nuova())
+        self.assertEqual(d["azione"], "emergenza")
+
+    def test_d067_persone_che_entrano_frena(self):
+        """3000034 «ci sono persone che entrano nel corridoio e devi frenare»: P5 frena, non solo rallenta."""
+        d = G.correggi(dict(azione="rallenta", regola="P5", decel=0.5, motivo="persona 3.0 m a lato a 0.10 m dal corridoio"), st(10.0, v=2.0), G.memoria_nuova())
+        self.assertEqual(d["azione"], "frena_dolce")
+
+    def test_d067_muro_letto_persona_da_f5(self):
+        """16:55 190,9-191,3 s: un muro a 1,0 -> 0,6 m dentro la sagoma, letto "persona" e scartato da F5: confermato dalla zona -> frena."""
+        m = G.memoria_nuova()
+        r = None
+        for t, d in ((10.0, 0.96), (10.19, 0.73), (10.39, 0.58)):
+            r = G.correggi(niente(), st(t, v=1.47, f5=[dict(classe="persona", d=d, xr0=-0.04, xr1=0.1, tenuto=False, perche="F5")]), m)
+        self.assertEqual(r["azione"], "frena_dolce", r["motivo"])
+
+    def test_d067_ping_pong_mai_oltre_il_centro(self):
+        """3000039 «correggere quanto basta e non rimbalzarmi contro il muro, tenere dritto»: con due muri la correzione non porta
+        mai la bici oltre il centro (spostamento <= meta' della differenza dei margini) e solo quanto serve a tornare all'obiettivo."""
+        for msx, mdx in ((0.10, 0.60), (0.05, 1.20), (0.20, 0.45)):
+            m = G.memoria_nuova()
+            d = G.correggi(s8("sx", msx), st(10.0, ten=[muro(2.5, -0.55 - msx - 0.3, -0.55 - msx), muro(2.5, 0.55 + mdx, 0.55 + mdx + 0.3)]), m)
+            if d.get("sterzo_lato"):
+                self.assertEqual(d["sterzo_lato"], "dx")
+                self.assertLessEqual(d["sterzo_m"], 0.5 * (mdx - msx) + 1e-6, (msx, mdx, d))
+                self.assertLessEqual(d["sterzo_m"], RA.obiettivo_margine(RA.margine_min(3.0)) - msx + 1e-6)
 
     def test_d063_semaforo_in_ombra(self):
         for stato, att in (("rosso", "stop_linea"), ("giallo", "stop_linea"), ("verde", "allerta")):
@@ -307,7 +341,7 @@ class GiriVeri(unittest.TestCase):
         self.assertTrue(fr and fr[0] <= 87.0, fr)                              # D064.4: prima era O3 a 88,1 s
 
     def test_d065_negativi_del_maestro(self):
-        """D065 + D066: nei negativi CONFERMATI dal maestro (stato_prova == "confermata", valida_decisioni_maestro.py) la guida non deve
+        """D065 + D066 + D067: nei negativi CONFERMATI dal maestro (stato_prova == "confermata", valida_decisioni_maestro.py) la guida non deve
         frenare: errori al massimo 25 % dei confermati; i probabili sono solo avvisi. I casi "frenare" (D064.4, le 4 del 10:03) mai persi,
         qualunque sia lo stato."""
         tot = err = 0
@@ -325,6 +359,32 @@ class GiriVeri(unittest.TestCase):
         G_, fot = self.giri["1003"]
         for a, b in ((103.4, 104.1), (1038.8, 1039.0), (1041.9, 1043.2), (1340.5, 1341.3)):
             self.assertTrue(any(f["dopo"]["azione"] in G.FRENI for f in fot if a - 0.3 <= f["tv"] <= b + 0.3), (a, b))
+
+    def test_d067_risposte_di_daniele(self):
+        """D067: dove Daniele dice "andava frenato" / "il muretto di fronte!" / "un muro!" / "muri!!!" / persone che entrano / frenata per
+        la persona, e le 6 "bici quasi ferma" ribaltate dal maestro (10:03 162/196/923 s, 17:01 16,5/64,9 s): la v1.2.12 FRENA.
+        Dove dice "niente" (strisce 883 s, nessuno stop a 1109 s, curva a sx 105,5 s, cordolino 487 s): NON frena."""
+        frena = {"1003": [(162.0, 163.0), (196.1, 196.1), (923.0, 923.5), (1012.6, 1015.1), (1073.3, 1075.8)],
+                 "1134": [(9.6, 12.1), (203.5, 206.5)], "1655": [(189.5, 192.0)],
+                 "1701": [(16.5, 17.8), (64.9, 65.5), (53.4, 55.9), (70.2, 72.7), (49.5, 52.5)]}
+        no = {"1003": [(881.0, 886.0), (1107.0, 1111.0), (105.0, 106.0), (486.5, 488.0)]}
+        for g, w in frena.items():
+            G_, fot = self.giri[g]
+            for a, b in w:
+                self.assertTrue(any(f["dopo"]["azione"] in G.FRENI for f in fot if a - 1.0 <= f["tv"] <= b + 1.0), (g, a))
+        for g, w in no.items():
+            G_, fot = self.giri[g]
+            for a, b in w:
+                self.assertFalse(any(f["dopo"]["azione"] in G.FRENI for f in fot if a <= f["tv"] <= b), (g, a))
+
+    def test_d067_troppo_vicino_corregge_prima_o_di_piu(self):
+        """3000031/37/38 «troppo vicino»: la v1.2.12 sterza via dal muro almeno quanto e quando la v1.2.11 (o frena)."""
+        for g, s_, via in (("1003", 37.9, "dx"), ("1134", 121.8, "dx"), ("1134", 490.7, "sx")):
+            G_, fot = self.giri[g]
+            w = [f for f in fot if s_ - 2.5 <= f["tv"] <= s_ + 0.3]
+            g0 = max([f["prima"].get("sterzo_gradi") or 0 for f in w if f["prima"].get("sterzo_lato") == via] or [0])
+            g1 = max([f["dopo"].get("sterzo_gradi") or 0 for f in w if f["dopo"].get("sterzo_lato") == via] or [0])
+            self.assertTrue(g1 >= g0 - 0.5 or any(f["dopo"]["azione"] in G.FRENI for f in w), (g, s_, g0, g1))
 
     def test_mai_oltre_20_gradi_sopra_8_kmh(self):
         for g, (G_, fot) in self.giri.items():
