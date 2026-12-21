@@ -1721,7 +1721,8 @@ def dopo(dec, st, mem):
         else:                                    # tenuti dai filtri + i pezzi scartati SOLO da F10 (una misura): li conferma la zona (D064.1)
             fz = [(o, filtra(o, st)) for o in st.get("oggetti") or []]
             st12 = dict(st, tenuti=[o for o, f in fz if f[0]], f10=[o for o, f in fz if not f[0] and f[1] == "F10"],
-                        f5=[o for o, f in fz if not f[0] and f[1] == "F5"])      # D067: pezzi F5 confermati dalla zona
+                        f5=[o for o, f in fz if not f[0] and f[1] == "F5"],      # D067: pezzi F5 confermati dalla zona
+                        oggetti_tutti=st.get("oggetti") or [])                  # D069: il semaforo presente (anche scartato dai filtri)
         return _G.correggi(dec, st12, mem["v1212"], raw)
     return _dopo_v1211(dec, st, mem, t, v)
 

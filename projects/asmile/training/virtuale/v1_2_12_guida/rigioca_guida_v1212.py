@@ -154,7 +154,7 @@ def rigioca(G_, semichiuso=False):
         if semichiuso and dy:
             f10 = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in f10]
             f5 = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in f5]
-        st = dict(t=t, v=v, k=k, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, f5=f5, ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
+        st = dict(t=t, v=v, k=k, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, f5=f5, oggetti_tutti=d.get("oggetti") or [], ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
                   sterzo_ok=True)
         dopo = G.correggi(dict(dec), st, mem, dict(raw))
         if semichiuso:

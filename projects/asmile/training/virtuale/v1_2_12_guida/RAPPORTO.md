@@ -1,5 +1,25 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento D069 (il semaforo comanda lo stop: verde = NON fermarsi)
+Regola `semaforo_d069` (prima della vecchia `semaforo` in ombra):
+- **semaforo presente** = un oggetto "semaforo" (anche un pezzo scartato dai filtri) visto negli ultimi 12 s entro 25 m;
+- **stato della lampada** dall'uscita del maestro del semaforo (`st['semaforo']`, la collega l'agente della vista): conta solo con la
+  testa FIRMATA (`SEMAFORO_COMANDA`): ROSSO = la linea si rispetta come uno stop; ARANCIONE = dolce (decel <= 0,68) e fermi alla linea;
+  VERDE = nessuna frenata ne' rallenta per la linea/stop;
+- **stato non noto o testa in ombra** (oggi sempre): con il semaforo presente la linea (L1) **non fa frenare forte, al massimo rallenta**
+  (fino a 4,3 km/h);
+- **dopo il verde**: se la bici era quasi ferma col semaforo presente e riparte (entro 10 s), un veicolo davanti che VA VIA (la sua
+  distanza non cala mentre noi avanziamo) non fa frenare: al massimo rallenta. Un veicolo fermo, che si avvicina o in retromarcia
+  (distanza che cala) frena come sempre (anche `veicolo_in_moto`).
+Rigioco: nei 4 giri la linea L1 col semaforo presente non c'e' (gli stop di oggi non hanno un semaforo visto da Asmile); "dopo il verde"
+cambia 12 fotogrammi al 10:03: 307,7-309,2 s (coda dietro un'auto che riparte dopo il semaforo, 2 km/h, frena_dolce -> rallenta) e 990,1-990,6 /
+998,5-998,7 s (stessa cosa). **Attenzione**: 984-995 s e' il dubbio aperto per Daniele (auto in retromarcia verso la bici): li' la
+distanza misurata NON cala (l'auto va via), percio' la regola rallenta invece di frenare: da guardare con lui. 0 frenate giuste perse.
+**L'evento di oggi** (frenata pochi secondi dopo il verde) lo indica l'agente della vista: il test `test_d069_evento_frenata_dopo_il_verde`
+legge `evento_verde_d069.json` e oggi si SALTA perche' il file non c'e' ancora (candidato visto da me, non confermato: 10:03 315,2-316,2 s,
+O1 "veicolo 9,4 m al centro" e E4P a 9-10 km/h dopo la coda al semaforo di 306-310 s: la v1.2.12 li' frena ancora).
+Test: 44 (1 saltato).
+
 ## Aggiornamento curve (maestro: il "percorso vero" continuava dopo le fermate) — D068 NON implementata
 - La curvatura conta (regole "in curva il muro esce dal corridoio vero") solo se la bici gira DAVVERO prima dell'ostacolo: curvatura
   misurata (giroscopio/ruota) con la bici in moto (>= 1 m/s), in piu' fotogrammi dello stesso verso, mai entro 2 s da una ripartenza;

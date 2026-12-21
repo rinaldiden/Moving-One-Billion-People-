@@ -72,6 +72,9 @@ G = dict(
                               #   cala piu' in fretta di noi di >= 0,3 m/s (10:03 1041,9 s furgone che entra; 984-995 s auto in retromarcia)
     SEMAFORO_COMANDA=False,   # D063: la regola del semaforo resta in OMBRA finche' la testa del maestro (stato della lampada) non e' firmata
     SEMAFORO_CONFERME=2,      # D063: stato della lampada uguale in 2 fotogrammi
+    SEM_D_MAX=25.0, SEM_RICORDA_S=12.0,   # D069: semaforo presente = visto negli ultimi 12 s entro 25 m
+    SEM_DOPO_VERDE_S=10.0,    # D069: "dopo il verde" = entro 10 s da quando la bici era quasi ferma col semaforo presente
+    SEM_VA_VIA_FRAZ=0.0,      # il veicolo davanti "va via" solo se la sua distanza NON cala mentre noi avanziamo (piu' veloce di noi): mai per uno che si avvicina
     X1_GAP=0.30,              # 5(d): persona fuori dal corridoio di almeno 0,30 m (P5_GAP di regole_asmile) ...
     X1_D_MIN=2.5,             #   ... e oltre 2,5 m ...
     X1_VX=0.20,               #   ... che non si avvicina di lato (bordo verso il corridoio a meno di 0,20 m/s su >= 0,4 s)
@@ -852,6 +855,70 @@ def semaforo(dec, st, v):
     return dec
 
 
+def semaforo_d069(dec, st, mem, t, v):
+    """D069 (Daniele 21/12 ~22:40: «se il semaforo e' verde lo stop non si doveva fare ... per poco un signore non mi tampona»).
+    Dove un semaforo governa la linea comanda il SEMAFORO, non la linea:
+      - semaforo PRESENTE = visto (qualunque classe 'semaforo', anche un pezzo scartato dai filtri) negli ultimi SEM_RICORDA_S entro 25 m;
+      - stato della lampada (st['semaforo']: dall'uscita del maestro del semaforo; vale solo con la testa firmata, SEMAFORO_COMANDA):
+        ROSSO = la linea si rispetta come uno stop; ARANCIONE = rallenta dolce e fermati alla linea; VERDE = nessuna frenata per la linea
+        o lo stop (solo per un ostacolo vero);
+      - stato NON noto (o testa in ombra) con semaforo presente: la linea NON fa frenare forte, al massimo rallenta (anche senza testa);
+      - DOPO IL VERDE (semaforo presente, la bici era quasi ferma e riparte): un veicolo davanti che va via con noi (la sua distanza non cala)
+        non e' un ostacolo: niente frenata (rischio tamponamento), al massimo rallenta. Un veicolo fermo o che si avvicina frena come sempre."""
+    sem = [b for b in (st.get("oggetti_tutti") or (st.get("tenuti") or []) + (st.get("f10") or [])) if "semafor" in (b.get("classe") or "")
+           and (b.get("d") or 99) <= G["SEM_D_MAX"]]
+    sm = mem.setdefault("sem", dict(t=-99.0, piano_t=-99.0))
+    if sem:
+        sm["t"] = t
+    presente = t - sm["t"] <= G["SEM_RICORDA_S"]
+    if presente and v < 0.5:
+        sm["piano_t"] = t                                         # fermi/quasi fermi al semaforo
+    if not presente:
+        return dec
+    stato = (st.get("semaforo") or {}).get("stato") if G["SEMAFORO_COMANDA"] else None
+    r, az = dec.get("regola"), dec.get("azione")
+    if r == "L1" and az in FRENI_E_RALL:
+        dec = dict(dec)
+        if stato == "verde":
+            dec.update(azione="allerta", decel=0.0, precarica=False,
+                       motivo=f"semaforo VERDE: niente frenata per la linea (D069) | prima: {(dec.get('motivo') or '')[:80]}")
+        elif stato in ("rosso", "giallo"):
+            if stato == "giallo":
+                dec["decel"] = min(dec.get("decel") or RA.P["A_INIZIO"], RA.P["A_INIZIO"])   # arancione: dolce, poi fermi alla linea
+            dec["motivo"] = (dec.get("motivo") or "") + f" | semaforo {stato}: si rispetta la linea (D069)"
+        elif az != "rallenta":
+            dec.update(azione="rallenta", decel=RA.P["A_RALLENTA"], v_obiettivo_min=G["V_STOP_MIN"],
+                       motivo=f"linea con semaforo, stato della lampada non noto: al massimo rallenta (D069) | prima: {(dec.get('motivo') or '')[:70]}")
+        dec["d069"] = True
+        return dec
+    if az in FRENI and az != "emergenza" and t - sm["piano_t"] <= G["SEM_DOPO_VERDE_S"] and v >= 0.5:
+        c = classe_causa(dec.get("motivo"))
+        d = _d_causa(dec.get("motivo"))
+        if "veicol" in c and d is not None and d > G["D065_CONTATTO_M"] and not veicolo_in_moto(mem, d) and veicolo_va_via(mem, d, v):
+            dec = dict(dec)
+            dec.update(azione="rallenta", decel=RA.P["A_RALLENTA"], v_obiettivo_min=max(v - 0.5, G["V_STOP_MIN"]), d069=True,
+                       motivo=f"dopo il verde: il veicolo davanti va via con noi, niente frenata (D069) | prima: {(dec.get('motivo') or '')[:70]}")
+    return dec
+
+
+def veicolo_va_via(mem, d, v):
+    """il veicolo a ~d m davanti va via con noi? la sua distanza nell'ultimo secondo non cala (o cala molto meno di quanto andiamo noi)."""
+    h = mem.get("veicoli", [])
+    if not h:
+        return False
+    tn = max(q[0] for q in h)
+    ora = [q for q in h if q[0] == tn and abs(q[1] - d) <= 1.0]
+    prima = [q for q in h if 0.4 <= tn - q[0] <= 1.2 and abs(q[2]) <= 1.2]
+    if not ora or not prima:
+        return False
+    o = min(ora, key=lambda q: abs(q[1] - d))
+    p = min(prima, key=lambda q: abs(q[1] - o[1]))
+    if abs(p[1] - o[1]) > 2.5:
+        return False
+    chiude = (p[1] - o[1]) / (tn - p[0])
+    return chiude <= G["SEM_VA_VIA_FRAZ"] * max(v, 0.1)
+
+
 def _stop_linea(dec, v, mem=None, t=0.0):
     """5(c): il rallenta della linea di STOP porta al limiter una velocita' obiettivo minima: la bici arriva alla linea, poi la L1 frena."""
     if dec.get("regola") == "L1" and dec.get("azione") == "rallenta":
@@ -883,6 +950,7 @@ def correggi(dec, st, mem, raw=None):
     out = _strisce_d061(out, st)
     out = _stop_linea(out, v, mem, t)
     out = _segui(out, mem, t, v)
+    out = semaforo_d069(out, st, mem, t, v)
     out = semaforo(out, st, v)
     if out.get("sterzo_gradi") is not None:
         out["sterzo_gradi"] = min(float(out["sterzo_gradi"]), tetto_gradi(v))

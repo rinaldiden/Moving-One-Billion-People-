@@ -306,6 +306,38 @@ class Freni(unittest.TestCase):
             r = G.correggi(fr(d), st(11.0 + 0.2 * i, v=1.9, k=-0.25), m)
         self.assertEqual(r["azione"], "frena_dolce", r["motivo"])
 
+    def test_d069_semaforo_comanda_la_linea(self):
+        """D069: con un semaforo presente la linea (L1) non fa frenare forte se lo stato della lampada non e' noto (anche senza testa:
+        al massimo rallenta); con la testa firmata VERDE = nessuna frenata per la linea, ROSSO = la linea si rispetta."""
+        sem = dict(classe="semaforo", d=9.0, xr0=1.5, xr1=1.7, tenuto=False, perche="F10")
+        l1 = dict(azione="stop_linea", regola="L1", decel=1.6, motivo="STOP a 3.0 m: decel 1.60")
+        d = G.correggi(dict(l1), st(10.0, v=2.5, oggetti_tutti=[sem]), G.memoria_nuova())
+        self.assertEqual(d["azione"], "rallenta", d["motivo"])
+        d = G.correggi(dict(l1), st(10.0, v=2.5), G.memoria_nuova())         # senza semaforo: lo stop resta
+        self.assertEqual(d["azione"], "stop_linea")
+        G.G["SEMAFORO_COMANDA"] = True
+        try:
+            d = G.correggi(dict(l1), st(10.0, v=2.5, oggetti_tutti=[sem], semaforo=dict(stato="verde", d_linea=3.0, conferme=2)), G.memoria_nuova())
+            self.assertNotIn(d["azione"], G.FRENI_E_RALL, d["motivo"])
+            d = G.correggi(dict(l1), st(10.0, v=2.5, oggetti_tutti=[sem], semaforo=dict(stato="rosso", d_linea=3.0, conferme=2)), G.memoria_nuova())
+            self.assertEqual(d["azione"], "stop_linea")
+        finally:
+            G.G["SEMAFORO_COMANDA"] = False
+
+    def test_d069_dopo_il_verde_niente_frenata_per_chi_va_via(self):
+        """D069 («per poco un signore non mi tampona»): fermi al semaforo, si riparte dietro un veicolo che va via (la sua distanza non
+        cala): niente frenata. Un veicolo che si avvicina (retromarcia, distanza che cala) frena sempre."""
+        sem = dict(classe="semaforo", d=9.0, xr0=1.5, xr1=1.7, tenuto=False, perche="F10")
+        o1 = lambda d: dict(azione="frena_dolce", regola="O1", decel=1.6, motivo=f"veicolo {d} m al centro: decel 1.60")
+        for dd, att in (((3.0, 3.2, 3.5, 3.8), "rallenta"), ((3.8, 3.3, 2.8, 2.3), "frena_dolce")):
+            m = G.memoria_nuova()
+            G.correggi(niente(), st(9.0, v=0.0, oggetti_tutti=[sem]), m)
+            r = None
+            for i, d in enumerate(dd):
+                ven = dict(classe="veicolo", d=d, xr0=-0.6, xr1=0.8, tenuto=True)
+                r = G.correggi(o1(d), st(10.0 + 0.3 * i, v=0.8, ten=[ven], oggetti_tutti=[sem, ven]), m)
+            self.assertEqual(r["azione"], att, (dd, r["motivo"]))
+
     def test_d063_semaforo_in_ombra(self):
         for stato, att in (("rosso", "stop_linea"), ("giallo", "stop_linea"), ("verde", "allerta")):
             d = G.correggi(niente(), st(10.0, v=2.0, semaforo=dict(stato=stato, d_linea=3.0, conferme=2)), G.memoria_nuova())
@@ -433,6 +465,18 @@ class GiriVeri(unittest.TestCase):
         """maestro (prova Daniele): 11:34 a 596 s era da FRENARE; la v1.2.12 frena (E1 da 595,9 s)."""
         G_, fot = self.giri["1134"]
         self.assertTrue(any(f["dopo"]["azione"] in G.FRENI for f in fot if 595.6 <= f["tv"] <= 597.0))
+
+    def test_d069_evento_frenata_dopo_il_verde(self):
+        """D069: l'evento del 21/12 (frenata pochi secondi dopo il verde, quasi tamponato) NON deve frenare. Il momento lo trova
+        l'agente della vista e lo scrive in evento_verde_d069.json ({"giro": "1003", "da": s, "a": s}); finche' non c'e' la prova
+        si salta (non si inventa il momento)."""
+        f_ev = os.path.join(QUI, "evento_verde_d069.json")
+        if not os.path.exists(f_ev):
+            self.skipTest("evento_verde_d069.json non ancora scritto dall'agente della vista")
+        import json as _j
+        ev = _j.load(open(f_ev))
+        G_, fot = self.giri[ev["giro"]]
+        self.assertFalse(any(f["dopo"]["azione"] in G.FRENI for f in fot if ev["da"] <= f["tv"] <= ev["a"]), ev)
 
     def test_mai_oltre_20_gradi_sopra_8_kmh(self):
         for g, (G_, fot) in self.giri.items():
