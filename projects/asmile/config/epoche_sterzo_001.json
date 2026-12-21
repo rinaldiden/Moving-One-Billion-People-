@@ -341,14 +341,14 @@
    "verso_nota": "19/12 (D049, Daniele: «fai con quelli»): sale_verso DX -> SX dopo il giro v1.2.9. Rapporto: agents/rapporti/giro_001_20261219_v1_2_9.md §4. A banco il 18/12 il lato DX era stato dedotto dall'epoca, mai visto in marcia."
   },
   {
-   "nome": "21/12 encoder sterzo e motore fissati (Daniele) - CENTRO DA MISURARE",
+   "nome": "21/12 encoder sterzo e motore fissati (Daniele): centro confermato",
    "dal": "2026-12-21T10:38:00",
    "al": null,
    "sorgente_angolo": "amt22_piantone_1to1",
    "rapporto_encoder_manubrio": 1.0,
    "rapporto_encoder_fonte": "Daniele 17/12: AMT22 spostato direttamente sotto il piantone (1:1 col manubrio). AS5048A sull'albero del motore pilota il motore nel VESC (D041).",
    "centro": 9223,
-   "centro_nota": "PROVVISORIO = 18/12 (9223): dopo il riavvio delle 10:38 il manubrio parcheggiato legge 8641 (alle 10:37 leggeva 5536 nello zero del giro): torna nel sistema del 18/12. Da confermare col manubrio dritto prima di qualsiasi giro.",
+   "centro_nota": "21/12 ~11:20, Daniele alla bici, manubrio dritto: /tmp/encoder_steer 9269 (10 letture uguali, sola lettura) = +46 passi = 1,0 grado dal centro del 18/12 (9223), che resta (stesso valore di /data/steering_limits su #001). Il giro del mattino (centro 6072) aveva l'encoder spostato sul piantone: il fissaggio lo ha riportato.",
    "sale_verso": "SX",
    "dx_max": 6917,
    "dx_max_nota": "19/12 CORRETTO (D049): tutto a DX = 6917 (-2306 passi = -50,7 gradi di encoder). Il 18/12 era stato scritto DX 11534, ma era il finecorsa SINISTRO: il giro del 19/12 14:46 in marcia lo dimostra (AMT22 vs gz grezzo +0,86, vs flusso ottico della camera +0,85, flusso vs gz +0,91, immagine non specchiata; il 16/12 con l'encoder sulla 1:5 era -0,48). AMT22 e motore d'accordo (corr 0,987): cambia solo l'etichetta destra/sinistra, non il motore.",
@@ -365,9 +365,8 @@
    "dritto_vero_nota": "DA RIMISURARE dai primi giri dell'epoca (training/traiettoria/sterzo_curvatura_001.py); fino ad allora 0 = centro segnato da Daniele.",
    "motore_nota": "Il motore e i suoi fili non cambiano e la cinghia (fra alberi paralleli) non inverte il verso: motore.corrente_positiva_porta_a resta SX come dichiarato; DA RICONFERMARE col micro-impulso (impulso_verso_001.py) prima di sterzo_fluido.",
    "da_segnare": [
-    "centro col manubrio dritto",
-    "finecorsa DX/SX",
-    "gioco motore/AMT22 a banco (era oltre 4 gradi nel giro)"
+    "finecorsa DX/SX dopo il fissaggio",
+    "gioco motore/AMT22 a banco (nel giro del mattino oltre 4 gradi)"
    ],
    "fonte": "Daniele 21/12: «encoder sterzo e motore li abbiamo fissati».",
    "dal_nota": "fissaggio di encoder e motore dopo il giro del 21/12 mattina.",

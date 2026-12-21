@@ -802,3 +802,17 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Velocità/decelerazione: «effettivamente il primario è encoder ruota, quindi va già bene così.» Fonte primaria = encoder ruota; l'IMU resta
   conferma. Nessun cambio.
 - Resta aperta la causa elettrica (prove a banco sirena/bip/motore). IMU su un bus I2C suo: sulla #002 (Daniele: «lo possiamo fare quando facciamo la 002»), vedi fleet/nuovo_asmile_pi.md.
+
+## D055 — Sterzo: tetto più alto a bassa velocità per le curve strette (Daniele 21/12 ~11:50, dopo il giro del parchetto)
+- «ok aumentiamo angolo di sterzo». Proposta accettata: fino a **45 gradi** di manubrio e **60 gradi/s** sotto **8 km/h** (dalla ruota); sopra restano 20 gradi e 20 gradi/s (D051).
+- Misura che lo chiede: parchetto del 21/12 (session_20261221_100308, t 430-660 s, 7 km/h mediana): Daniele da -44 a +48 gradi, 30% del tempo oltre 20 gradi, 15% oltre 20 gradi/s (picco 94).
+- Nella v1.2.12, con prove sul mock (D046) e firma. Rapporto motore 11,25 e gioco motore/AMT22 da riprovare a banco a 45 gradi prima.
+
+## D056 — Cordoli, marciapiedi e simili sono OSTACOLI da vedere in segmentazione; testa dedicata subito (Daniele 21/12 ~11:50)
+- «ma sta lontano dagli ostacoli con lo sterzo - e questi sono ostacoli che deve vedere in segmentazione». Niente regola di corsia nuova: le regole di margine che già sterzano lontano dagli ostacoli devono ricevere cordoli e bordi del marciapiede come ostacoli.
+- «fai già partire una testa che prende quei cordoli, marciapiedi e simili per evitarli in marcia. è superimportante.» Metodo: testa separata per il segmento (rete congelata + piccola testa + negativi, feedback_testa_separata_per_segmento), etichette dal maestro confermate dalla geometria delle due camere (gradino sopra il piano strada), come per gli stop (§7 skill maestro).
+- Base: SAM 3 oggi vede il cordolo solo per lo 0,7-1,2% dell'immagine nel parchetto e chiama "marciapiede" il fondo del parco: le etichette vanno corrette, non copiate.
+
+## D057 — Zero dello sterzo controllato all'accensione e in marcia (21/12)
+- Il giro del 21/12 mattina ha guidato con la lettura dell'AMT22 spostata di ~68 gradi (dritto = 6072 invece di 9223); dopo una riaccensione è tornata 9269. Lo sterzo non correggeva (701 scelte scartate). Daniele: bici ferma in officina, Arduino non toccato.
+- Controllo nella v1.2.12: nei primi rettilinei (giroscopio fermo, ruota > 2,5 m/s) il centro misurato deve stare entro 5 gradi dal centro segnato; se no lo sterzo non comanda, buzzer e riga nel registro. Sul Mac il maestro fa lo stesso controllo dopo ogni giro.
