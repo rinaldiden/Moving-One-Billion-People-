@@ -68,6 +68,9 @@ SORGENTI = {
                            cosa="AMT22 sul piantone (ponte Arduino-USB), fino al 07/12"),
     "amt22_1to5": dict(file="/tmp/encoder_steer", giro_avvolto=False, implementata=True,
                        cosa="AMT22 sull'uscita della 1:5 (albero della 20 denti), letto in SPI diretto dal Pi (amt22_spi_sterzo.py)"),
+    "amt22_piantone_1to1": dict(file="/tmp/encoder_steer", giro_avvolto=False, implementata=True,
+                                cosa="17/12 (D041): AMT22 direttamente sotto il piantone, 1:1 col manubrio (letto in SPI dal Pi); il motore "
+                                     "e' pilotato dal VESC con l'AS5048A sul suo albero"),
     "vesc_encoder": dict(file=None, giro_avvolto=False, implementata=False,
                          cosa="AS5047P sull'albero del motore letto dalla VESC (agents/rapporti/encoder_as5047p_scelta_20261207.md): "
                               "multi-giro (11,25 giri di motore per giro di manubrio), serve il lettore dalla VESC e un riferimento assoluto"),

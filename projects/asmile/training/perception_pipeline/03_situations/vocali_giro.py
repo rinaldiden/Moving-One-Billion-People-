@@ -24,12 +24,14 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.abspath(os.path.join(QUI, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ASM, "loggers"))
 from ora_vera import EPOCA_FINTA          # noqa: E402
+sys.path.insert(0, os.path.join(ASM, "training", "virtuale"))
+from velocita_ruota import velocita_ruota  # noqa: E402
 
 LOGGERS = os.path.join(ASM, "asmile-loggers")
 VOCALI = os.path.join(LOGGERS, "_vocali_giro", "vocali.jsonl")
 REGISTRO = os.path.join(QUI, "vocali_giro.jsonl")
 PRIMA_S = 20.0                             # la cosa vista sta prima del vocale
-CAMPI_SENSORI = ("lim_speed_ms", "brake_target_deg", "brake_cmd_deg", "brake_out_deg", "enc_steer_raw",
+CAMPI_SENSORI = ("brake_target_deg", "brake_cmd_deg", "brake_out_deg", "enc_steer_raw",
                  "steer_out_mean_a", "imu_gz_dps", "lim_zone", "lim_source")
 
 
@@ -140,21 +142,29 @@ def sensori_in(sensori, scarto, t_ms, mt):
     """riga dei sensori piu' vicina a t_ms (stesso avvio), con i soli campi utili al maestro."""
     for s in sensori:
         if s["t0"] <= t_ms <= s["t1"] and abs(s["mtime"] - mt) < 12 * 3600:
-            best = None
+            best, storia = None, []           # storia: (t, cum) dell'ultimo secondo per la velocita' dalla ruota
             with open(s["p"], errors="replace") as fh:
                 for x in csv.DictReader(fh):
                     try:
                         t = int(float(x["t_ms"]))
                     except (KeyError, ValueError, TypeError):
                         continue
+                    if t < t_ms - 1000:
+                        continue
+                    try:
+                        storia.append((t, float(x["enc_wheel_cum"])))
+                    except (KeyError, ValueError, TypeError):
+                        pass
                     if best is None or abs(t - t_ms) < abs(best[0] - t_ms):
                         best = (t, x)
                     if t > t_ms + 1000:
                         break
             if best:
                 r = {k: best[1].get(k) for k in CAMPI_SENSORI if best[1].get(k) not in (None, "")}
-                if r.get("lim_speed_ms"):
-                    r["v_kmh"] = round(float(r["lim_speed_ms"]) * 3.6, 1)
+                st = [p for p in storia if p[0] <= best[0]]
+                v = velocita_ruota([p[0] for p in st], [p[1] for p in st])[-1] if st else None
+                if v is not None:
+                    r["v_kmh"] = round(v * 3.6, 1)  # SOLO dall'encoder ruota (Daniele 21/12)
                 return {"file": os.path.basename(s["p"]), "t_ms": best[0], **r}
     return None
 
