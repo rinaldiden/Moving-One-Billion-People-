@@ -36,19 +36,16 @@ def video(sess, lato):
 
 
 def tempi(sd, lato):
-    """t_ms del fotogramma DECODIFICATO k. 21/12: frames_<lato>.csv ha una riga per ogni fotogramma della camera, ma l'h264 puo'
-    perderne (session_20261221_100308 right: 12 persi a k=6287, pts con un buco di 800 ms): l'indice della riga del csv NON e' il
-    fotogramma decodificato. Il tempo vero viene dai pts (stesso numero dei fotogrammi dell'h264) + lo scarto csv-pts iniziale."""
-    t = S.leggi_frames(os.path.join(sd, f"frames_{lato}.csv")); pp = os.path.join(sd, f"pts_{lato}.txt")
-    if not os.path.exists(pp):
-        return t
-    p = np.array([float(x) for x in open(pp) if x.strip() and not x.startswith("#")])
-    n = min(30, len(p), len(t)); off = float(np.median(np.array(t[:n]) - p[:n]))
-    return [int(round(x + off)) for x in p]
+    """t_ms VERO del fotogramma decodificato k: funzione unica training/perception_pipeline/tempi_video.py (pts + scarto iniziale;
+    21/12: la right del 10:03 ha perso 12 fotogrammi a k=6287 e il numero di riga del csv sbagliava di 0,8 s)."""
+    sys.path.insert(0, os.path.join(ASM, "training", "perception_pipeline"))
+    import tempi_video
+    return tempi_video.tempi(os.path.join(sd, f"frames_{lato}.csv"))
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("sess"); ap.add_argument("--da", type=float, default=0); ap.add_argument("--a", type=float, default=1e9)
+    ap.add_argument("--rifai", action="store_true", help="rifa i fotogrammi in cache senza maestro se ora la maschera c'e'")
     ap.add_argument("--hz", type=float, default=0, help="fotogrammi in piu' a questa frequenza anche senza maschere del maestro (m2f = 255)")
     a = ap.parse_args()
     os.nice(10)
@@ -67,6 +64,10 @@ def main():
                 voglio.setdefault(i, None); ult = t
     out = os.path.join(CACHE, a.sess); os.makedirs(out, exist_ok=True)
     fatti = {int(os.path.basename(p)[1:7]) for p in glob.glob(os.path.join(out, "f*.npz"))}
+    if a.rifai:                                                                # maestro arrivato dopo: rifare quelli con m2f vuoto
+        for i in [i for i in fatti if voglio.get(i)]:
+            if (np.load(os.path.join(out, f"f{i:06d}.npz"))["m2f"] == 255).mean() > 0.95:
+                fatti.discard(i)
     voglio = {i: p for i, p in voglio.items() if i not in fatti}
     if not voglio:
         print(a.sess, "niente da fare"); return
