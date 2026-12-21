@@ -4,11 +4,15 @@
 |---|---|---|---|
 | 1 | Sterzo fino a 45 gradi e 60 gradi/s sotto 8 km/h (ruota); sopra 20/20 | D055 | DA FARE (banco a 45 gradi prima) |
 | 2 | Zero dello sterzo controllato nei primi rettilinei: fuori di 5 gradi = sterzo non comanda + buzzer | D057 | DA FARE |
-| 3 | Testa cordoli/marciapiedi/bordi come ostacoli alle regole di margine | D056 | NON PRONTA (21/12 sera, 2o giro): una testa su Asmile congelato non arriva al maestro (tetto IoU 0,60 contro 0,89; a pari cordoli inventati vede gli stessi pezzi). Teste v2/v3 col controllo separato: piu' pezzi (parchetto 0,50->0,53-0,55) ma piu' cordoli inventati (15->16-19). Serve riallenare lo studente intero sulla fascia (set pronto, 9 740 fotogrammi), poi cancello completo. `training/segmentation/testa_cordoli/RAPPORTO.md` |
+| 3 | Cordoli/marciapiedi/bordi come ostacoli (D056): testa NON basta (tetto 0,60); RETE INTERA di Asmile riallenata col maestro + fascia cordolo | D056, Daniele 21/12 18:10 | IN CORSO: set e criterio "nettamente migliore" pronti (giudica.py, scritto prima); allenamento notturno parte a maestro finito (notte.sh). `training/segmentation/rete_intera_20261221/RAPPORTO.md` |
 | 4 | Orologio vero all'avvio (niente sessioni 20261030_1800xx) | già promesso | DA FARE |
 | 6 | Lontano dai muri con più decisione: correzione proporzionale al margine mancante, prima e tenuta | D058 | DA FARE |
 | 7 | Lo scarto motore/manubrio non ferma la corsa (porta al target) | D059 | DA FARE |
 | 8 | Niente ping-pong fra due muri: centro del varco, limite dal margine opposto | D060 | DA FARE |
+| 9 | Strisce: niente fermata se non c'è nessuno | D061 | DA FARE (guida) |
+| 10 | Stop: vederli tutti (banco) e fermarsi alla linea | D062 | DA FARE (vista + guida) |
+| 11 | Semaforo: quale lampada è accesa (camere mono) + regola | D063 | DA FARE (maestro, testa) |
+| 12 | Le altre cose che nota il maestro (cercatore) | 21/12 | DA FARE |
 | 5 | Registro dello sterzo di bordo (sterzo_*.jsonl) scaricato sul Mac con il resto | 21/12 | FATTO (pull_from_loggers) |
 
 ## Dopo (Daniele 21/12): rivedere i comparti

@@ -831,3 +831,13 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - «Scendendo dalla via mi ha corretto dx e sx ripetutamente perché mi ha sterzato troppo in correzione e dall'altra c'era il muro.»
 - Misura: 4 serie di corse a lato alternato in meno di 3 s (37-49 s, 213-218 s, 272-277 s): S8/B1 corregge un margine, sfora sull'altro lato (margine 0,13-0,22 m < 0,33-0,39), corregge indietro.
 - v1.2.12: con ostacoli da entrambi i lati la correzione punta al CENTRO del varco e non supera metà dello spazio libero dall'altro lato; il lato opposto si corregge solo se il suo margine è peggiore di quello appena corretto. Insieme a D058 (correzione proporzionale ai muri), mai una contro l'altra. Rigioco sulla discesa del 16:55 prima della firma.
+
+## D061 — Strisce pedonali: niente fermata se non c'è nessuno (Daniele 21/12 sera)
+- «non fermarci sulle strisce pedonali se non c'è nessuno». Giro 10:03: frenate d'emergenza su strisce che il maestro vede piatte e senza persone (883 s, 1047 s; regola X1 e percorso emergenza). Le strisce sono vernice: mai un ostacolo. Si rallenta solo se una Persona è sulle strisce o sta per entrarci.
+
+## D062 — Stop: vederli tutti e fermarsi bene (Daniele 21/12 sera)
+- «dobbiamo fermarci meglio agli stop, vederli tutti». Oggi Asmile prende 2 stop veri su 10 sul banco fisso e, quando li prende, il freno tenuto da altri percorsi la ferma 3-6 m prima della linea. Obiettivo: vista degli stop (cartello, scritta, linea a terra) nettamente migliore sul banco e fermata alla linea, dolce, ripartenza senza rallentamenti inutili.
+
+## D063 — Semaforo: riconoscere la luce (Daniele 21/12 sera)
+- «riconoscere la luce del semaforo». Le camere di #001 sono monocromatiche (OV9281): il colore non c'è, si riconosce QUALE lampada è accesa (alto = rosso, centro = giallo, basso = verde; anche frecce) da posizione e luminosità nel corpo del semaforo, confermata dalla stereo (altezza e distanza) e nel tempo. Il maestro etichetta lo stato sui video; poi testa dedicata e regola (rosso/giallo = fermati alla linea, verde = passa con attenzione).
+- «e migliorare sul resto che sai già … e tutte le altre cose che nota il maestro». Fonte: elenco del cercatore (catalogo_segmenti.jsonl, rapporti per giro) e i dubbi del maestro.
