@@ -326,9 +326,10 @@ class Freni(unittest.TestCase):
 
     def test_d069_dopo_il_verde_niente_frenata_per_chi_va_via(self):
         """D069 («per poco un signore non mi tampona»): fermi al semaforo, si riparte dietro un veicolo che va via (la sua distanza non
-        cala): niente frenata. Un veicolo che si avvicina (retromarcia, distanza che cala) frena sempre."""
+        cala): niente frenata. Un veicolo che si avvicina (retromarcia, distanza che cala) frena sempre; e (D070) un veicolo FERMO al
+        centro (O1) non "va via" mai."""
         sem = dict(classe="semaforo", d=9.0, xr0=1.5, xr1=1.7, tenuto=False, perche="F10")
-        o1 = lambda d: dict(azione="frena_dolce", regola="O1", decel=1.6, motivo=f"veicolo {d} m al centro: decel 1.60")
+        o1 = lambda d: dict(azione="frena_dolce", regola="SG", decel=1.6, motivo=f"veicolo {d} m davanti a {d} m, chiudo a 0.9 m/s: tengo 3.8 m")
         for dd, att in (((3.0, 3.2, 3.5, 3.8), "rallenta"), ((3.8, 3.3, 2.8, 2.3), "frena_dolce")):
             m = G.memoria_nuova()
             G.correggi(niente(), st(9.0, v=0.0, oggetti_tutti=[sem]), m)
@@ -477,6 +478,15 @@ class GiriVeri(unittest.TestCase):
         ev = _j.load(open(f_ev))
         G_, fot = self.giri[ev["giro"]]
         self.assertFalse(any(f["dopo"]["azione"] in G.FRENI for f in fot if ev["da"] <= f["tv"] <= ev["a"]), ev)
+
+    def test_d070_frenare(self):
+        """D070: auto che viene contro nel vicolo (11:34 544-548 s), Persona che cammina verso la bici (16:55 287-290 s), auto in
+        retromarcia ferma/che si avvicina dritta davanti (10:03 984-995 s): la v1.2.12 FRENA, e a 990 s "dopo il verde" non la toglie."""
+        for g, a, b in (("1134", 544.0, 548.5), ("1655", 287.0, 290.5), ("1003", 984.0, 986.0), ("1003", 989.0, 991.0)):
+            G_, fot = self.giri[g]
+            self.assertTrue(any(f["dopo"]["azione"] in G.FRENI for f in fot if a <= f["tv"] <= b), (g, a))
+        G_, fot = self.giri["1003"]
+        self.assertFalse(any("dopo il verde" in (f["dopo"].get("motivo") or "") for f in fot if 984.0 <= f["tv"] <= 995.5))
 
     def test_mai_oltre_20_gradi_sopra_8_kmh(self):
         for g, (G_, fot) in self.giri.items():

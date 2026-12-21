@@ -16,9 +16,14 @@
    "frenati_dopo": 3,
    "errori": 2,
    "avvisi": 1,
-   "positivi": 10,
+   "positivi": 12,
    "positivi_persi": 0,
-   "positivi_mancati": [],
+   "positivi_mancati": [
+    [
+     127.5,
+     "d070_stop_129"
+    ]
+   ],
    "per_motivo": {
     "curva_ostacolo_esce_dal_corridoio_vero": [
      7,
@@ -96,7 +101,7 @@
   "servo_frenate_vere": 79,
   "servo_tenute_45": 27,
   "richieste_prima": 110,
-  "richieste_dopo": 101,
+  "richieste_dopo": 100,
   "giuste": 66,
   "evitabili": 42,
   "tolte": 20,
@@ -314,12 +319,16 @@
    "frenati_dopo": 18,
    "errori": 12,
    "avvisi": 6,
-   "positivi": 10,
+   "positivi": 13,
    "positivi_persi": 0,
    "positivi_mancati": [
     [
      405.0,
      "bici_quasi_ferma_ma_andava_frenato"
+    ],
+    [
+     447.0,
+     "d070_ostacolo_davanti_da_vedere"
     ]
    ],
    "per_motivo": {
@@ -498,12 +507,16 @@
    "frenati_dopo": 8,
    "errori": 2,
    "avvisi": 6,
-   "positivi": 11,
+   "positivi": 13,
    "positivi_persi": 0,
    "positivi_mancati": [
     [
      102.2,
      "bici_quasi_ferma_ma_andava_frenato"
+    ],
+    [
+     50.5,
+     "d070_incrocio_stop"
     ]
    ],
    "per_motivo": {

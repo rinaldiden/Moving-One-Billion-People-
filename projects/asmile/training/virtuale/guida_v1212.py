@@ -905,7 +905,10 @@ def semaforo_d069(dec, st, mem, t, v):
     if az in FRENI and az != "emergenza" and t - sm["piano_t"] <= G["SEM_DOPO_VERDE_S"] and v >= 0.5:
         c = classe_causa(dec.get("motivo"))
         d = _d_causa(dec.get("motivo"))
-        if "veicol" in c and d is not None and d > G["D065_CONTATTO_M"] and not veicolo_in_moto(mem, d) and veicolo_va_via(mem, d, v):
+        # D070 (10:03 984-995 s, auto in retromarcia: «e' un ostacolo dritto davanti al corridoio»): un veicolo FERMO al centro (O1, P2) non
+        # "va via": solo chi precede in moto (SG, "va come noi") lo fa; e mai uno che si avvicina (veicolo_in_moto)
+        fermo_davanti = "fermo" in (dec.get("motivo") or "") or dec.get("regola") in ("O1", "O3", "P2", "B3V")
+        if "veicol" in c and d is not None and d > G["D065_CONTATTO_M"] and not fermo_davanti and not veicolo_in_moto(mem, d) and veicolo_va_via(mem, d, v):
             dec = dict(dec)
             dec.update(azione="rallenta", decel=RA.P["A_RALLENTA"], v_obiettivo_min=max(v - 0.5, G["V_STOP_MIN"]), d069=True,
                        motivo=f"dopo il verde: il veicolo davanti va via con noi, niente frenata (D069) | prima: {(dec.get('motivo') or '')[:70]}")

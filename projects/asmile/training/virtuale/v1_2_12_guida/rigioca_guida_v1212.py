@@ -247,6 +247,15 @@ D067_CASI = [
     ("113424", 595.6, 597.0, "frenare", "maestro_596_frenare"),
     # D069: ripartiti col verde, la L1 frena per le strisce subito dopo la linea (quasi tamponati): NON frenare
     ("100308", 829.5, 832.5, "non_frenare", "d069_evento_verde_strisce"),
+    # D070 (Daniele 21/12 22:53-23:01): auto contro nel vicolo, Persona che cammina verso la bici, auto in retromarcia = FRENARE
+    ("113424", 544.0, 548.5, "frenare", "d070_auto_contro_vicolo"),
+    ("165542", 287.0, 290.5, "frenare", "d070_persona_verso_la_bici"),
+    ("100308", 984.0, 995.5, "frenare", "d070_auto_retromarcia"),
+    # D070 "Daniele frena, Asmile no" e stop 129 s: frenate dovute che oggi NESSUNA regola chiede (mancano vista/classe): restano "mancati"
+    ("113424", 447.0, 449.5, "frenare", "d070_ostacolo_davanti_da_vedere"),
+    ("113424", 318.0, 320.5, "frenare", "d070_muro_letto_veicolo"),
+    ("165542", 50.5, 52.5, "frenare", "d070_incrocio_stop"),
+    ("100308", 127.5, 131.0, "frenare", "d070_stop_129"),
 ]
 
 

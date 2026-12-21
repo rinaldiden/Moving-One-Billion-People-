@@ -1,4 +1,45 @@
-# v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
+# v1.2.12 — modifiche di GUIDA del maestro (21/12/2026, chiusa nella notte)
+
+## Per Daniele: cosa cambia rispetto alla v1.2.11 (rigioco sui 4 giri di oggi, 46 minuti)
+Rigioco a giro aperto: le decisioni vere della v1.2.11 di bordo (registri) e sopra lo strato nuovo della v1.2.12, velocita' dalla ruota.
+| | v1.2.11 | v1.2.12 |
+|---|---|---|
+| frenate GIUSTE perse (protette + tutti i casi "frenare" tuoi e del maestro) | - | **0** |
+| frenate dove il maestro ha CONFERMATO che non servivano (83 casi) | 34 | **16** |
+| frenate dove il maestro lo pensa ma non e' provato (59 casi, solo avvisi) | 32 | 17 |
+| richieste di frenata (episodi) nei 4 giri | 232 | 206 |
+| frenate "fino a fermi" dietro chi cammina e si allontana | 27+11+12+8 episodi SG | seguono rallentando (D064.4); la signora 16:57 resta fino a fermi |
+| rallenta della linea di STOP | fino a 2,2-2,4 km/h (fermate 3-6 m prima) | mai sotto 4,3 km/h, poi frena la linea |
+| albero 10:03 / muro prima della signora 16:57 | nessuna frenata / O3 a 88,1 s | **frena a 385,4 s / a 86,9 s** |
+| frenata dopo il verde (10:03 829,7 s, quasi tamponato) | freno a 49 gradi sulle strisce | **niente** (memoria dell'intersezione, D069) |
+| Persone che entrano nel corridoio (P5) | rallenta | frena solo se la Persona entra davvero (1071,3 s) |
+| ping-pong sulla discesa 16:55 (37-49 s) | 2 serie, 5 cambi di lato | **0 serie**, 1 cambio |
+| correzioni dai muri | ~12 gradi fissi, mollava dopo 0,3 s | proporzionali (si chiudono in 1 s di strada), prima dal muro a 4-8 m, tenute col lato ricordato 2 s |
+| sterzo sotto 8 km/h | max 20 gradi, 20 gradi/s | fino a 45 gradi, 60 gradi/s (D055); sopra 8 km/h sempre <= 20 |
+| corse dello sterzo fermate dallo scarto motore/manubrio | 43 | 1 (D059) |
+Restano ai comparti della vista (nessuna regola li puo' frenare finche' non li vede): 11:34 318,8 s (muro letto "veicolo"), 447,9 s
+(ostacolo davanti non visto), 16:55 51,4 s (incrocio/stop), 10:03 129 s (stop non visto), 11:34 405 s, 16:55 102,2 s, 17:01 3,7 s.
+Non fatto, per tua scelta: D068 (rilascio dopo la fermata: decidi tu classe per classe). Semaforo: regola pronta, lo stato della lampada
+comanda solo quando la testa del maestro e' firmata; senza, la linea col semaforo al massimo rallenta.
+
+**Spiegazioni chieste**: 3000035 (10:03 1074,8 s) ha frenato la regola SG per la Persona davanti (4,6 -> 3,7 m a 11,5 km/h), non il muro.
+11:34 318,8 s "Daniele frena, Asmile no": la rete chiamava "veicolo" il muro in fondo al vicolo; per un veicolo FERMO la regola O1 tiene
+3 m e a passo d'uomo lo dava "lontano" (A1, solo allerta), e nessuna regola di sterzo sposta la bici da un ostacolo al centro senza
+passaggio: la regola che manca e' quella della classe giusta (muro -> D020/B3V frena se resta davanti), il pezzo da correggere e' la
+segmentazione (comparto 1), non le regole.
+
+## Cosa serve per il mock e la firma
+1. **Pacchetto**: albero v1.2.11 installato + `training/virtuale/guida_v1212.py` + `regole_asmile.py` (V1212) + copia privata
+   `pi/autonomous/proposte/asmile_v1_2_12/` (asmile/guida.py, asmile/sterzo.py, steering/sterzo_asmile.py, steering/sterzo_vel_d041.py,
+   config/asmile_001.json, test). Il limiter NON cambia (D068 rimandata).
+2. **Mock D046** (asmile-mock-001): tutti i servizi verdi, ON a freddo, durata 20 min con file aperti piatti.
+3. **Catena intera D035** sul mock: freno (richiesta con `v_obiettivo_min` per SG e linea STOP -> limiter -> servo finto) e sterzo
+   (45 gradi / 60 gradi/s sotto 8 km/h, 20/20 sopra -> servizio -> VESC finto; D059 senza stop per lo scarto).
+4. **Banco a 45 gradi e 60 gradi/s** con te (D055: rapporto 11,25 e gioco motore/AMT22 da riprovare), motore solo col tuo «vai».
+5. **asmile-sicurezza** sul diff di sterzo e freno; poi la schermata di firma con prima/dopo (questa tabella).
+6. Al primo giro: guardare il ping-pong a giro chiuso (il controllo semichiuso al 10:03 da' 4-10 serie: va visto in strada) e le
+   correzioni sopra 20 gradi sotto 8 km/h.
+
 
 ## Aggiornamento D069 bis: l'evento di oggi (10:03, 829,5-832,5 s) non frena piu'
 Evento (agente della vista, `training/segmentation/stop_semaforo_20261221/RAPPORTO.md`): rosso a 738-756 s, fermi alla linea fino a 829 s,
