@@ -1,0 +1,41 @@
+{
+ "_cosa": "Soglie UNICHE del cercatore di cose nuove (Fonderia 21/12/2026, aiengineer.md §2-3). Dichiarate PRIMA della taratura; una soglia si cambia qui, mai nel codice.",
+ "versione": 1,
+ "accordo_ok": 0.7,
+ "molto_bene": {
+  "n_min": 30,
+  "wilson_min": 0.9,
+  "p5_sicurezza_min": 0.5
+ },
+ "bene_non_benissimo": {
+  "n_min": 15,
+  "wilson_min": 0.5
+ },
+ "area_min_px": 150,
+ "area_min_px_sicurezza": 40,
+ "corridoio_mezzo_m": 0.65,
+ "zona_Z1_m": 6.0,
+ "zona_Z2_m": 15.0,
+ "lato_m": 3.65,
+ "S_dentro_d_max_m": 2.5,
+ "S_episodio_buco_s": 3.0,
+ "S_v_P1_ms": 1.0,
+ "S2_altezza_piatta_m": 0.15,
+ "N_blocco": {
+  "altezza_min_m": 0.25,
+  "x_max_m": 1.25,
+  "z_min_m": 1.5,
+  "z_max_m": 10.0,
+  "area_min_px": 300,
+  "fotogrammi_min": 3,
+  "salto_x_m": 0.8
+ },
+ "N_superficie": {
+  "z_robusto": 3.5,
+  "fotogrammi_min": 5,
+  "area_min_px": 2000
+ },
+ "dubbi_max": 5,
+ "R_fuori_Z1_A_max": 0.3,
+ "lista_area_min_px": 400
+}

@@ -404,10 +404,12 @@ def lavora(m, prova):
     stato["passi"]["percorso_vero"] = passo("percorso_vero", [VENV, "training/segmentation/dataset_corridoio/etichette_percorso.py",
                                             "--sessione", sess], prova)   # etichetta col senno di poi per ogni fotogramma
     if not buio:
-        # 03/12 Daniele: cose NON conosciute su TUTTA la sessione a 1 Hz (maschere e sfondo salvati da seg_teacher_student in cn_left, niente SAM 3 in piu')
-        stato["passi"]["cose_nuove_1hz"] = passo("cose_nuove_1hz", [VENV, "training/set_manovre/cose_nuove.py", "--sess", sess, "--unita", unita,
-                                                 "--cn", os.path.join(SEG_OUT, sess, "cn_left"), "--registra",
-                                                 "--out", os.path.join(ROOT, "asmile-loggers", "_cose_nuove", sess + "_1hz")], prova)
+        # 21/12 Fonderia (fonderia/cercatore_20261221/): il CERCATORE DI COSE NUOVE sostituisce cose_nuove_1hz (ritagli sfocati
+        # nominati da CLIP: sul 10:03 un gruppo inutile). Dopo la segmentazione: accordo Asmile/maestro per classe x zona (tralascia
+        # i molto bene, segna i bene-non-benissimo), registro di bordo (oggetto dentro ma 'libero', frenate su cose piatte),
+        # blocchi senza classe; max 5 dubbi. Uscite in asmile-loggers/_cercatore/<sess>/ + catalogo_segmenti.jsonl. Leggero.
+        stato["passi"]["cercatore"] = passo("cercatore", [VENV, "training/perception_pipeline/cercatore/cercatore.py", sess,
+                                            "--unita", unita], prova)
     # 03/12 Daniele: registro delle situazioni di guida (cosa c'e', cosa manca) -> 03_situations/VIDEO_DA_FARE.md; solo CPU leggera,
     # deterministico; a mano: python3 training/perception_pipeline/registro_situazioni.py. Se fallisce NON rende 'parziale' la sessione.
     stato["passi"]["registro_situazioni"] = passo("registro_situazioni", [PY, "training/perception_pipeline/registro_situazioni.py"], prova)
@@ -418,7 +420,7 @@ def lavora(m, prova):
     ok = [k for k, v in stato["passi"].items() if v]; ko = [k for k, v in stato["passi"].items() if not v]
     # le cose nuove sono un extra: se falliscono la sessione NON diventa 'parziale' (TeraBox aspetterebbe per sempre, disco pieno)
     # maestro_video / regole_da_daniele (05/12): se falliscono si vede nel log, ma TeraBox non resta bloccato (disco)
-    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "registro_situazioni", "ombra_asmile", "maestro_video", "regole_da_daniele"))]
+    ko_veri = [k for k in ko if not k.startswith(("cose_nuove", "cercatore", "registro_situazioni", "ombra_asmile", "maestro_video", "regole_da_daniele"))]
     stato["esito"] = "buio" if buio else ("ok" if not ko_veri else "parziale")
     log(f"{unita}/{sess}: fatto ({', '.join(ok) or '-'}), falliti: {', '.join(ko) or 'nessuno'}, casi dubbi nuovi {nuovi}")
     if nuovi > 0 and not prova:
