@@ -808,7 +808,8 @@ def analizza(unita, nome, coppie, U, E=None, sam3=None, salva=True, nota=""):
                 f["v400"] = round((float(vv[0]) / SC + CY0) / 2.0, 1)
             except Exception:
                 f["v400"] = 0
-    neg, dub_neg = decidi(ev, Fs, E, strisce_maestro(nome), verifiche_occhio(nome))
+    occhio = verifiche_occhio(nome)
+    neg, dub_neg = decidi(ev, Fs, E, strisce_maestro(nome), occhio)
     # SENNO DI POI: per ogni linea positiva, i 10 s prima (fino a 25 m) con la posizione riportata indietro dalla ruota
     for e in ev:
         if e["tipo"] != "linea" or e["esito"] != "positivo":
@@ -818,6 +819,8 @@ def analizza(unita, nome, coppie, U, E=None, sam3=None, salva=True, nota=""):
         e["indietro"] = []
         for F in Fs:
             if not (an["t"] - 10 <= F["t"] < an["t"]) or any(f["t"] == F["t"] for f in e["f"]):
+                continue
+            if any(a <= F["t"] <= b and es == "no" for a, b, es, _ in occhio):  # 21/12: smentito a occhio = niente senno di poi
                 continue
             ds = (E.strada(an["t"]) - E.strada(F["t"])) if E and E.ok else v_ev * (an["t"] - F["t"])
             z = an["z"] + ds
