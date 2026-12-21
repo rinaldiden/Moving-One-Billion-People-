@@ -15,6 +15,7 @@ posizione e dalla luminosita' dentro il corpo del semaforo, confermata da:
 Uscite locali (mai su git): ~/.asmile_seg_models/pi/bordo_snello/semaforo/<sessione>.jsonl (una riga per riquadro) e crops/.
 Uso:  semaforo_maestro.py [sessione ...]       (senza argomenti: tutte le sessioni con 'traffic light' e video)
       semaforo_maestro.py riassunto             (eventi per sessione e stati: quanti semafori veri ci sono)
+      semaforo_maestro.py guida <sessione>      (st['semaforo'] per il rigioco della guida in ombra, D063/D069)
       semaforo_maestro.py banco                 (banco fisso: crop guardati a occhio, lampada giusta / stato inventato)
 """
 import csv, glob, json, os, subprocess, sys
@@ -240,6 +241,51 @@ def riassunto():
     print(json.dumps(tot)); [print(k, json.dumps(v)) for k, v in per.items() if v["riquadri"]]
 
 
+# ------------------------------------------------------------------------------------------------ uscita per la GUIDA (D063/D069)
+class StatoPerGuida:
+    """stato della lampada nel formato della regola in ombra della guida (training/virtuale/guida_v1212.semaforo):
+    st['semaforo'] = dict(stato 'rosso'|'giallo'|'verde', d_linea m|None, conferme n, d_semaforo_m, t). Una istanza per semaforo
+    seguito. A bordo: crop a PIENA risoluzione del riquadro 'traffic light' della segmentazione (camera di Asmile) + distanza dalla
+    stereo; costo ~0,06 ms. 'conferme' = fotogrammi di fila con lo stesso stato (la regola chiede >= 2). Lo stato si dimentica
+    dopo 'ricorda_s' senza vederlo: da fermi alla linea il semaforo vicino esce dall'inquadratura (10:03 756-829 s), per questo la
+    guida ricorda (SEM_RICORDA_S) e il passaggio rosso -> verde da fermi va preso dal semaforo lontano o dal movimento delle auto."""
+    def __init__(self, ricorda_s=12.0):
+        self.ricorda_s = ricorda_s; self.ult = None
+
+    def aggiorna(self, t, crop=None, d_semaforo_m=None, d_linea=None):
+        st = lampada(crop)[0] if crop is not None else None
+        if st is None:
+            if self.ult and t - self.ult["t"] <= self.ricorda_s:
+                return dict(self.ult, visto=False)
+            return None
+        n = self.ult["conferme"] + 1 if self.ult and self.ult["stato"] == st and t - self.ult["t"] <= 2.0 else 1
+        self.ult = dict(stato=st, conferme=n, d_semaforo_m=d_semaforo_m, d_linea=d_linea, t=t, visto=True)
+        return self.ult
+
+
+def per_guida(sess):
+    """rigioco: per ogni riquadro CONFERMATO dal maestro (lampada + tempo + due camere) la riga st['semaforo'] col t_ms, e d_linea
+    dalla linea di stop confermata dal maestro dello stop nello stesso momento (se c'e'). -> OUT/<sess>_guida.jsonl"""
+    R = [json.loads(l) for l in open(os.path.join(OUT, sess + ".jsonl"))]
+    ev = os.path.expanduser(f"~/.asmile_seg_models/pi/bordo_snello/set_stop/asmile-001/{sess}/eventi.json")
+    linee = []
+    if os.path.exists(ev):
+        for e in json.load(open(ev)).get("eventi", []):
+            if e["tipo"] == "linea" and e["esito"] == "positivo":
+                linee += [(f["t"], f["z"]) for f in e["f"]]
+    out = []
+    for r in sorted((r for r in R if r["confermato"]), key=lambda r: r["t_ms"]):
+        t = r["t_ms"] / 1000.0
+        dl = min(linee, key=lambda x: abs(x[0] - t)) if linee else None
+        out.append(dict(t_ms=r["t_ms"], t_s=r["t_s"], semaforo=dict(stato=r["stato"], conferme=2, d_linea=(dl[1] if dl and abs(dl[0] - t) <= 1.0 else None),
+                                                                    d_semaforo_m=(r["stereo"] or {}).get("z"))))
+    with open(os.path.join(OUT, sess + "_guida.jsonl"), "w") as f:
+        for o in out:
+            f.write(json.dumps(o) + "\n")
+    print(sess, len(out), "righe per la guida in ombra")
+    return out
+
+
 # BANCO FISSO del semaforo (21/12): riquadri guardati a occhio dall'agente sui crop (verita' provvisoria finche' non la vede Daniele).
 # rosso = le 14 lampade alte accese confermate della 10:03 (incrocio Mazzini/Pedrotti/Viale Italia, 738-750 s); None = riquadri a
 # cui il solo controllo della lampada dava uno stato ma non c'e' un semaforo acceso leggibile (finestre, sole, sfocati, di lato).
@@ -278,6 +324,10 @@ def banco_misura():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["riassunto"]:
         riassunto(); sys.exit()
+    if sys.argv[1:2] == ["guida"]:
+        for s_ in sys.argv[2:]:
+            per_guida(s_)
+        sys.exit()
     if sys.argv[1:2] == ["banco"]:
         if not os.path.exists(os.path.join(OUT, "banco_semaforo.json")):
             banco_scrivi()

@@ -8,6 +8,34 @@ L'allenamento è uno solo, quello della rete intera (`../rete_intera_20261221/no
 16:55); la testa stop si riallena DOPO, in coda (`dopo_notte.sh`). Il numero sul banco stop della rete nuova esce stanotte: oggi
 NON è migliorato niente a bordo.**
 
+## 0. D069 — la frenata dopo il VERDE (21/12 sera, urgente)
+
+**Trovata: giro 10:03, 830 s (10:16:59).** Pagina: http://localhost:8765/casi/session_20261221_100308/semaforo.html (primo caso,
+video 820-842 s; poi l'arrivo al rosso 735-760 s e i semafori lontani 822-834 s).
+
+| s video | cosa |
+|---|---|
+| 738-750 | il maestro vede il pallino in ALTO acceso (ROSSO) su 3 semafori dell'incrocio Mazzini/Pedrotti/Viale Italia (14 fotogrammi, due camere: altezza 1,9-2,6 m) |
+| 743 | Asmile frena per la FRECCIA a terra (L1 "STOP a 4,4 m", errore, D064) |
+| 752-756 | frena alla linea vera (L1) e si ferma: giusto, era rosso |
+| 756-829 | fermi alla linea; il semaforo vicino è fuori dall'inquadratura, quelli lontani (a ~30 m, corpo ~50 px) non si leggono in mono |
+| 829 | si riparte (verde) |
+| **829,7-832** | **Asmile, regola L1: "STOP a 3,8 m"** = la STRISCIA PEDONALE subito dopo la linea. Freno 4,5° -> 34° -> **49°** (832 s), da **7,3 a 1,5 km/h** in mezzo alle strisce. Davanti: niente ostacoli, nessuna Persona sulle strisce (veicolo a 11,6 m e muri a 11-12 m, lontani) |
+| 834-836 | rilascia e riparte |
+
+Motivo sbagliato: strisce pedonali prese per linea di stop (stesso errore di D061 e dei "stop falsi" del banco), e nessuna regola
+sapeva che il semaforo era verde. Con D069 la linea dopo il verde non deve far frenare; con la vista giusta le strisce non sono
+uno stop (il maestro dello stop ora le scarta, sez. 1).
+
+**Stato della lampada per la guida in ombra (pronto):** `semaforo_maestro.StatoPerGuida.aggiorna(t, crop, d_semaforo_m, d_linea)`
+restituisce `st['semaforo'] = dict(stato 'rosso'|'giallo'|'verde', conferme, d_linea, d_semaforo_m, visto)`, il formato di
+`guida_v1212.semaforo`; ricorda lo stato 12 s quando il semaforo esce dall'inquadratura. Per il rigioco:
+`semaforo_maestro.py guida <sessione>` -> `~/.asmile_seg_models/pi/bordo_snello/semaforo/<sessione>_guida.jsonl` (10:03: 14 righe,
+tutte rosso). Su un fotogramma isolato la lampada può uscire "giallo" (744 s): la regola deve chiedere >= 2 conferme.
+**Limite da dire**: da fermi alla linea il passaggio rosso -> verde oggi NON si vede (semaforo vicino fuori campo, lontani illeggibili).
+Il "verde" va preso dal ripartire della bici col semaforo ricordato (SEM_DOPO_VERDE_S della guida) finché non c'è una vista migliore
+(camera più larga, TODO fisheye 15/12).
+
 ## 1. STOP
 
 ### Cosa ho trovato (prima di allenare qualsiasi cosa)
