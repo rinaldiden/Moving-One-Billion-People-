@@ -1,12 +1,12 @@
 # logger02: il video si sballa davvero? (diagnosi del 21/12/2026, asmile-calib)
 
-Stato: **in attesa del PASSA di asmile-calib-critico**. Fino ad allora la parola "perfetta" non si usa.
+Stato: **PASSA PARZIALE** di asmile-calib-critico (verdetto in fondo, correzioni applicate il 21/12 sera). La parola "perfetta" non si usa.
 Solo letture sul Mac (nice, 1 coppia ogni ~1,5 s, niente GPU). Niente toccato su logger o Pi.
 
 ## Risposta corta
 1. **No, il video non "si sballa" a caso.** Dopo il rimontaggio del 07/12 le due camere si sono mosse fra loro di **meno di 0,7 px in 14 giorni** (0,03 gradi) e di **0,1-0,3 px dentro un giro**. Gli urti (fino a 2,5 g) non causano nessun salto. La sincronia fra le due camere è a posto (sotto 0,3 ms).
 2. **Il "salto" di 3 px che si vede nello storico è un artefatto dello strumento**: il monitor ha cambiato calibrazione (quella del 06/12 fino al 17/12, quella del rimontaggio dal 21/12). Sugli stessi giri rimisurati con entrambe le calibrazioni lo scarto fra le due è 2,82 / 2,86 / 2,87 px. Non è la bici.
-3. **Via software si sistema la parte che si muove** (pitch e roll fra le camere): sui punti mai usati nel fit il dy per coppia scende da 0,45-0,74 a **0,07-0,21 px (p95)**. Non si sistema (e non è colpa della calibrazione) il rumore delle singole corrispondenze, e **non si può verificare** il yaw (distanza oltre 10 m) con i video di oggi: vedi "Cosa NON si sistema".
+3. **Via software si sistema la parte che si muove** (pitch e roll fra le camere): sui punti mai usati nel fit il dy per coppia (p95 della mediana per coppia) scende da 0,45-0,74 a circa **0,25 px da fermo o con guida dolce e 0,2-0,5 px in moto** (le cifre 0,07-0,21 della tabella sono le mie coppie migliori, NON una garanzia; il critico con coppie sue ha misurato 0,12/0,45). Non si sistema (e non è colpa della calibrazione) il rumore delle singole corrispondenze, e **non si può verificare** il yaw (distanza oltre 10 m) con i video di oggi: vedi "Cosa NON si sistema".
 
 ## Tabella: dy per giro (scala: calibrazione del rimontaggio 07/12; positivo = B più giù di A)
 Giri con video (misura diretta, mediana per coppia, 5-95%) e giri senza più video (monitor + 2,85 px).
@@ -60,6 +60,10 @@ Zone 6x4 su tutta l'immagine (angoli compresi), mediana di zona dopo la correzio
 
 Registro (`registro_calib.json`, 6 voci nuove, vecchie intatte): `calib_logger02.20261219_sessione_145958.json`, `..._151253`, `calib_logger02.20261221_sessione_135620/152420/153132/183350.json`. Valgono per la sessione misurata; le sessioni senza video fino alla voce dopo usano la più vicina (stima, NON VERIFICATA).
 
+**Zone con campo sotto 1 m (disparità >150 px):** in basso a sinistra del giro 21/12 15:43 (154313) la zona resta a ~0,9 px: guardato un fotogramma rettificato, è la bici stessa (telaio, sella, ruota anteriore a meno di 1 m), non la strada. Le zone con disparità >150 px sono escluse dal giudizio di zona (residuo dichiarato ~0,9 px); il test sulle zone vale per il campo oltre 1 m.
+
+**Registro, prestiti:** le voci 19/12 15:12 (fino al 21/12 13:56, ~46 h) e 21/12 18:33 (aperta) coprono sessioni senza video oltre 1-2 h dalla misura: nella nota sono marcate **NON VERIFICATA**. `calib_sessione.py` ora rifiuta (nel codice) una --base che non sia di logger02.
+
 ## Cosa NON si sistema via software (e perché)
 1. **Il rumore delle singole corrispondenze** (p95 1-2,8 px): è la misura (SIFT, sfocatura in moto, H.264), non la calibrazione. Il cancello "dy p95 <1 px" va giudicato sulla mediana per coppia e per zona; sul p95 delle singole corrispondenze nessuna calibrazione lo raggiunge con questo strumento (affinato: 1,8 px).
 2. **Il yaw (convergenza) = scala oltre 10 m: non misurabile dal dy.** Marker del 07/12 a 6,5/19,5 m dicono scala giusta al centro (scarto costante 0,28 m). Il campo lontano (montagne) in alto nell'immagine (y<250) dà disparità all'infinito -1,2...-1,5 px il 07/12 e il 21/12 (stabile, non deriva), che sale a ~0 verso y 300. Quindi in alto la distanza di oggetti lontani è sovrastimata (+5% a 10 m, +10-13% a 20 m); al centro no. Non c'è un riferimento lontano nelle altre zone nei video di oggi: **NON VERIFICATO** al centro/basso dopo il 07/12. L'altezza dal piano (0,67-0,76 contro 0,712, ±5%) controlla la scala fino a ~10 m ma è cieca al yaw.
@@ -68,8 +72,13 @@ Registro (`registro_calib.json`, 6 voci nuove, vecchie intatte): `calib_logger02
 
 ## Cosa fare alla bici/case
 - Niente di urgente per il dy: dopo il rimontaggio regge. Se il dy mediano esce da ±1 px dalla calibrazione del giorno, rimontaggio vero (non deriva): rifare la voce di registro.
-- Per chiudere il yaw: 5 minuti sul campo con un riferimento a 10 e 20 m (marker 180 mm o larghezza corsia) davanti al centro dell'immagine, oltre a un tratto con montagne a metà altezza immagine.
+- **Richiesta a Daniele (yaw e scala oltre 10 m):** 5 minuti sul campo con un riferimento a 10 e 20 m (marker 180 mm o larghezza corsia) davanti al centro dell'immagine, oltre a un tratto con montagne a metà altezza immagine.
 - Mettere in cantiere a bordo la correzione in corsa (pitch/roll, 60 s) e il controllo timestamp B duplicati nel monitor.
 
 ## Strumenti (tutti in `logger02/`)
 `diagnosi_sync.py` (sincronia dai csv), `diagnosi_estrai.py` (corrispondenze per giro), `diagnosi_analisi.py` (modello), `diagnosi_prova_correzione.py`, `diagnosi_e2e.py` (prova dal vero), `diagnosi_raffina.py`, `diagnosi_grafico.py`, `calib_sessione.py`. Dati intermedi restano locali.
+
+## Verdetto asmile-calib-critico (21/12/2026): PASSA PARZIALE
+Rifatto dal critico su coppie diverse (183350 e 154313): correzione per sessione dy p50/p95 0,58/0,95 -> 0,12/0,45 px, zone 24/24 <=0,46; calib prestata da 153132/152420 a 154313 (1 h dopo): 0,64/0,68 -> 0,14-0,17/0,19-0,23; scala invariata (<=0,1%, <=0,07 px di disparita' a 3-20 m) su tutte e 6 le voci; registro: vecchie voci intatte, nuove con data e sessione, solo logger02.
+Non dimostrato: p95 0,07-0,10 (con le mie coppie 0,2-0,45); zona in basso a sinistra di 154313 a 0,9 px (campo <1 m) non corretta; urti/sync/14 giorni non rifatti; yaw e scala >10 m (serve riferimento sul campo).
+CORREGGI: numeri p95 onesti nel rapporto; zone d>150 px dichiarate o escluse; calib_sessione.py rifiuta base non logger02; voce prestata oltre 1-2 h = NON VERIFICATA nel registro.

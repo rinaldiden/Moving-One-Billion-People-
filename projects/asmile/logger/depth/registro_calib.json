@@ -49,13 +49,13 @@
    {
     "da": "2026-12-19T14:59",
     "file": "calib_logger02.20261219_sessione_145958.json",
-    "nota": "AUTOCALIB per sessione 20261219_145958 (21/12, asmile-calib): base=rimontaggio 07/12, pitch/roll B dal video. Vale per quella sessione; le sessioni fino alla voce successiva senza video usano la piu' vicina (stima, deriva tipica <=0,3 px): NON VERIFICATE. Yaw = quello della base (non misurabile dal dy). In attesa del PASSA del critico.",
+    "nota": "AUTOCALIB per sessione 20261219_145958 (21/12, asmile-calib): base=rimontaggio 07/12, pitch/roll B dal video. Vale per quella sessione; le sessioni fino alla voce successiva senza video usano la piu' vicina (stima, deriva tipica <=0,3 px): NON VERIFICATE. Yaw = quello della base (non misurabile dal dy). In attesa del PASSA del critico. | Prestito oltre 1-2 h fino al 19/12 15:12 non applicabile (13 min).",
     "altezza_camere_m": 0.712
    },
    {
     "da": "2026-12-19T15:12",
     "file": "calib_logger02.20261219_sessione_151253.json",
-    "nota": "AUTOCALIB per sessione 20261219_151253 (21/12, asmile-calib): base=rimontaggio 07/12, pitch/roll B dal video. Vale per quella sessione; le sessioni fino alla voce successiva senza video usano la piu' vicina (stima, deriva tipica <=0,3 px): NON VERIFICATE. Yaw = quello della base (non misurabile dal dy). In attesa del PASSA del critico.",
+    "nota": "AUTOCALIB per sessione 20261219_151253 (21/12, asmile-calib): base=rimontaggio 07/12, pitch/roll B dal video. Vale per quella sessione; le sessioni fino alla voce successiva senza video usano la piu' vicina (stima, deriva tipica <=0,3 px): NON VERIFICATE. Yaw = quello della base (non misurabile dal dy). In attesa del PASSA del critico. | OLTRE 2 h: da questa voce alla successiva (21/12 13:56, ~46 h) le sessioni senza video usano questa calibrazione in prestito: NON VERIFICATA oltre 2 h dalla misura (deriva fra giorni fino a 0,7 px).",
     "altezza_camere_m": 0.712
    },
    {
@@ -79,7 +79,7 @@
    {
     "da": "2026-12-21T18:33",
     "file": "calib_logger02.20261221_sessione_183350.json",
-    "nota": "AUTOCALIB per sessione 20261221_183350 (21/12, asmile-calib): base=rimontaggio 07/12, pitch/roll B dal video. Vale per quella sessione; le sessioni fino alla voce successiva senza video usano la piu' vicina (stima, deriva tipica <=0,3 px): NON VERIFICATE. Yaw = quello della base (non misurabile dal dy). In attesa del PASSA del critico.",
+    "nota": "AUTOCALIB per sessione 20261221_183350 (21/12, asmile-calib): base=rimontaggio 07/12, pitch/roll B dal video. Vale per quella sessione; le sessioni fino alla voce successiva senza video usano la piu' vicina (stima, deriva tipica <=0,3 px): NON VERIFICATE. Yaw = quello della base (non misurabile dal dy). In attesa del PASSA del critico. | OLTRE 2 h: voce aperta, le sessioni dopo le ~20:30 e dei giorni seguenti la usano in prestito: NON VERIFICATA oltre 2 h dalla misura; rifare l'autocalib sul primo giro con video.",
     "altezza_camere_m": 0.712
    }
   ],

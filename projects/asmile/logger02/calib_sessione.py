@@ -21,12 +21,19 @@ def main():
     a = ap.parse_args()
     if os.path.exists(a.out):
         sys.exit("esiste gia': mai sovrascrivere una calibrazione")
+    c = json.load(open(a.base))
+    # controllo nel codice: solo calibrazioni di logger02 (mai di #001 o di un altro logger)
+    if "logger02" not in os.path.basename(a.base) or "logger02" not in str(c.get("camera_hw", "") + c.get("valid_for", "") + c.get("version", "") + os.path.basename(a.base)):
+        sys.exit("RIFIUTO: --base deve essere una calibrazione di logger02 (nome file calib_logger02.*)")
+    if any(k in os.path.basename(a.base) for k in ("asmile-001", "asmile-logger", "logger001", "logger03", "logger04")):
+        sys.exit("RIFIUTO: base di un'altra unita'")
     z = np.load(a.npz); n = z["n"]; off = np.r_[0, np.cumsum(n)]; t = z["t"]
     sel = np.arange(len(n)) if not a.solo_prima_meta else np.where(t < (t[0] + t[-1]) / 2)[0]
     m = np.vstack([z["m"][off[i]:off[i + 1]] for i in sel]); f = float(z["f"])
     p, r, s = fit(m, f, float(z["cx"]), float(z["cy"]), cols=(0, 2))
     q = np.array([-p[0] / f, 0.0, p[1] / f])
-    c = json.load(open(a.base)); Q = cv2.Rodrigues(q.reshape(3, 1))[0]
+    c = json.load(open(a.base))
+    Q = cv2.Rodrigues(q.reshape(3, 1))[0]
     R, T = np.array(c["R"], float), np.array(c["T"], float).reshape(3, 1)
     nw = dict(c); nw["R"] = (Q @ R).tolist(); nw["T"] = (Q @ T).ravel().tolist()
     nw["baseline_mm"] = float(np.linalg.norm(Q @ T) * 1000)
