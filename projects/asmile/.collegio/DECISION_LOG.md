@@ -878,3 +878,4 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 ## D068 bis — Tenuta del freno dopo una fermata: IN SOSPESO (Daniele 21/12 ~23:20)
 - «lasciamo in sospeso la parte di tenuta del freno dopo che Asmile mi ha fermato. lasciamo com'è adesso senza intervenire e proseguiamo con il resto.»
 - Nella v1.2.12 il comportamento dopo una fermata resta quello della v1.2.11 (nessuna regola di rilascio o di tenuta nuova). L'elenco delle fermate (training/virtuale/v1_2_12_guida/fermate_a_zero.md) e la pagina per classe restano per quando si riprende.
+- Precisazione di Daniele: «il freno dopo avermi frenato torna come in tutte le v precedenti». Misurato su 158 fermate dal 14/12 (fermate_a_zero.md): il servo comincia a scendere ~0,4 s prima che la ruota si fermi e torna sotto 18 gradi in ~0,7 s (mediana). La v1.2.12 non lo cambia (regola di rilascio D068 tolta da guida, rigioco e limiter).
