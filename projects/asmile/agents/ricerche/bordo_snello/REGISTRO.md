@@ -601,3 +601,13 @@ Seg in uso s4m_s0 sull'ingresso di bordo, 3,75 Hz: prima vista STOP notte 148,5 
 giorno 13-15 m piano. Prima azione L1 sempre a decel 0,68-0,77 (5,6 m a 2,4 m/s): il ritardo e' la soglia della regola, non la visione.
 Furgone 133-138 s 'auto' in ogni fotogramma; cordolo 289-296 s visto a 3-10 m. NESSUNA copia allenata (guadagno nullo, rischio falsi del 14/12).
 Esito: ~/asmile_sicurezza_privata/albero_v1_2_11_modifiche/notte/ESITO.md; numeri training/virtuale/prove_v1_2_11/notte/esame_in_uso.json.
+
+## 21/12 — testa cordoli D056 (training/segmentation/testa_cordoli/)
+Set: 5 843 fotogrammi #001 (17 sessioni), 3 086 con cordolo confermato dal gradino stereo (6-40 cm, pezzi >= 1 m). Fuori = 16/12 17:00 + 19/12 notte; banco = parchetto 21/12 430-660 s.
+- testa 1x1 (ricetta stop): NON va (fuori IoU max 0,27 contro 0,40 in uso). Scartata.
+- conv con contesto, etichetta ridotta a 1/4: p massima 0,53, peggio dell'in uso. Scartata.
+- conv + perdita sul 288x512, 2 200 fotogrammi: p>0,5 pezzi fuori 0,27, fantasmi 11 (troppo prudente).
+- conv + perdita piena, 3 565 fotogrammi, p>0,6: pezzi fuori 0,31->0,37, parco 0,49->0,50; fantasmi 31->26, 34->29; IoU 0,40->0,39, 0,49->0,45. IN PROVA (un seme).
+- in uso OPPURE testa: piu' pezzi ma fantasmi 31->52. Scartata.
+- ms Mac 1 thread: 22,76/23,39 -> 23,67/24,49 (p50/p99).
+Lezione: per una linea sottile serve contesto (3x3) e perdita a piena risoluzione; le coppie stereo vanno abbinate coi pts (12 fotogrammi persi a k=6287 il 21/12).

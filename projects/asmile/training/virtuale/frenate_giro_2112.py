@@ -8,9 +8,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from velocita_ruota import velocita_ruota  # noqa: E402
 ASM = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 B = os.path.join(ASM, "asmile-loggers", "asmile-001")
+# giro 21/12 10:03 di default; un altro giro: frenate_giro_2112.py <asmile_*.jsonl> <sensors_*.csv> <cartella uscita>
 SESS, T0 = "session_20261221_100308", 3877666
 SENS = os.path.join(B, "_sensors", "sensors", "sensors_20261221_095842.csv")
 BORDO = os.path.join(B, "_asmile_bordo", "asmile_20261221_100308.jsonl")
+OUT = os.path.join(B, "_maestro_2112")
+T1 = 5234626
+if len(sys.argv) > 3:
+    BORDO, SENS, OUT = sys.argv[1:4]
+    _r = [json.loads(l) for l in open(BORDO)]
+    T0 = next(d["t_ms"] for d in _r if d.get("cosa") == "sessione" or "t_ms" in d) if not any(d.get("cosa") == "sessione" for d in _r) \
+        else next(d["t_ms_reg"] for d in _r if d.get("cosa") == "sessione")
+    T1 = max(d.get("t_ms", 0) for d in _r)
 OSM = os.path.join(ASM, "training", "perception_pipeline", "stop", "osm_stop_tirano.json")
 
 def f(x):
@@ -20,7 +29,7 @@ def f(x):
 righe = []
 for x in csv.DictReader(open(SENS, errors="replace")):
     t = f(x["t_ms"])
-    if t is None or not (T0 - 2000 <= t <= 5234626): continue
+    if t is None or not (T0 - 2000 <= t <= T1): continue
     righe.append(dict(t=int(t), w=x["wall"][11:19], deg=f(x["brake_out_deg"]), cum=f(x["enc_wheel_cum"]),
                       lat=f(x["gps_lat"]), lon=f(x["gps_lon"])))
 # velocita' SOLO dall'encoder ruota (velocita_ruota.py, Daniele 21/12)
@@ -63,8 +72,8 @@ for e in ep:
                     freno_max=e["max"], v_prima=round(v0, 1), v_min=round(vmin, 1), fermata=vmin < 1.0,
                     regole=[f"{k[0]}: {k[1]}" for k, _ in regole.most_common(2)], evento=ogg,
                     stop_osm_m=round(dstop) if dstop is not None else None))
-os.makedirs(os.path.join(B, "_maestro_2112"), exist_ok=True)
-json.dump(out, open(os.path.join(B, "_maestro_2112", "frenate.json"), "w"), ensure_ascii=False, indent=1)
+os.makedirs(OUT, exist_ok=True)
+json.dump(out, open(os.path.join(OUT, "frenate.json"), "w"), ensure_ascii=False, indent=1)
 print(f"{len(out)} frenate vere (servo > 8 gradi); stop OSM caricati: {len(stop_osm)}")
 for o in out:
     print(f"{o['ora']} t={o['t_video_s']:6.1f}s {o['durata_s']:4.1f}s freno {o['freno_max']:4.1f}° {o['v_prima']:4.1f}->{o['v_min']:4.1f} km/h"

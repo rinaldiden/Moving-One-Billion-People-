@@ -148,3 +148,9 @@ Nel giro comandato lo zero è saltato due volte (14:45:56 +7,8 -> -14 gradi; 14:
 | data | verdetto e numeri | stato | manca | file |
 |---|---|---|---|---|
 | 20261214_1619 | CANDIDATA (soglia 0.995): prende piu' stop senza piu' falsi davanti — NON va sul Pi da sola, si propone per la versione successiva; giro fuori 3 vs 2 in uso, fisso falsi davanti 3 vs 3; ~/.asmile_seg_models/pi/bordo_snello/testa_stop/candidate/20261214_1619/rapporto.json | IN PROVA | rigioco + firma di Daniele | training/perception_pipeline/stop/riallena_testa.py |
+
+## Testa cordoli (D056, asmile-bordo-snello, 21/12)
+
+| cosa | numeri | stato | manca | file |
+|---|---|---|---|---|
+| Testa con contesto (conv1x1+3x3+3x3 sulle feature 1/4 di s4m_s0 congelato, 61 classi identiche), `cordolo_p > 0,6` al posto della classe 46 | tenuti fuori (16/12 17:00 + 19/12 notte): pezzi di cordolo visti 0,31 -> 0,37, cordoli inventati nel corridoio 31 -> 26 fotogrammi; parchetto 21/12: 0,49 -> 0,50, 34 -> 29; IoU pixel 0,49 -> 0,45 e 0,40 -> 0,39; +0,9 ms Mac | IN PROVA (un seme, soglia vista sui tenuti fuori) | 2o seme, soglia su validazione, fascia piena, rigioco, ms sul Pi, asmile-bordo-misura, firma | `training/segmentation/testa_cordoli/RAPPORTO.md`; ONNX `~/.asmile_seg_models/pi/bordo_snello/testa_cordoli/asmile_seg_s4m_s0_int8_nhwc_rs_testacordoli_conv_tutti.onnx` |
