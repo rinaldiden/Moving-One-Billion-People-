@@ -1716,7 +1716,11 @@ def dopo(dec, st, mem):
         import guida_v1212 as _G
         if "v1212" not in mem:
             mem["v1212"] = _G.memoria_nuova()
-        st12 = st if "tenuti" in st else dict(st, tenuti=[o for o in st.get("oggetti") or [] if filtra(o, st)[0]])
+        if "tenuti" in st:
+            st12 = st
+        else:                                    # tenuti dai filtri + i pezzi scartati SOLO da F10 (una misura): li conferma la zona (D064.1)
+            fz = [(o, filtra(o, st)) for o in st.get("oggetti") or []]
+            st12 = dict(st, tenuti=[o for o, f in fz if f[0]], f10=[o for o, f in fz if not f[0] and f[1] == "F10"])
         return _G.correggi(dec, st12, mem["v1212"], raw)
     return _dopo_v1211(dec, st, mem, t, v)
 

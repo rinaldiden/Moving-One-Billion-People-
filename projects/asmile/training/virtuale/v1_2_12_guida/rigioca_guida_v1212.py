@@ -131,13 +131,17 @@ def rigioca(G_, semichiuso=False):
         t = d["t_ms"] / 1000.0
         r = riga_sens(G_, d["t_ms"])
         v = abs(r["v"] or 0.0)                    # il registro di bordo usa |v| (anche in retromarcia, 10:03 386-389 s)
-        k = math.radians(r["gz"]) / v if (r["gz"] is not None and v > 1.0) else 0.0
+        # curvatura col segno delle regole (+ = gira a destra): -gz / v (controllato sui motivi "(k +0.xx)" del registro di bordo)
+        k = -math.radians(r["gz"]) / v if (r["gz"] is not None and v > 1.0) else 0.0
         ks = [(tt, kk) for tt, kk in ks if t - tt <= 1.0] + [(t, k)]
         dec, raw = dec_da_riga(d)
         ten = [o for o in d.get("oggetti") or [] if o.get("tenuto")]
         if semichiuso and dy:
             ten = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in ten]
-        st = dict(t=t, v=v, k=k, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
+        f10 = [o for o in d.get("oggetti") or [] if not o.get("tenuto") and o.get("perche") == "F10"]
+        if semichiuso and dy:
+            f10 = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in f10]
+        st = dict(t=t, v=v, k=k, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
                   sterzo_ok=True)
         dopo = G.correggi(dict(dec), st, mem, dict(raw))
         if semichiuso:

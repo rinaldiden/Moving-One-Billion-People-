@@ -161,25 +161,59 @@ class Freni(unittest.TestCase):
         d = G.correggi(fr(2.2), st(11.0, v=2.0, ten=[p(2.2, 0.5)]), G.memoria_nuova())   # nel corridoio: resta
         self.assertEqual(d["azione"], "frena_dolce")
 
-    def test_albero_resta_e_si_avvicina_frena(self):
+    def test_d064_1_albero_frena_anche_dai_pezzi_f10(self):
+        """10:03 384,9-385,4 s: palo a 3,5 -> 3,1 -> 2,8 m che entra nella sagoma 0,08 -> 0,21 -> 0,15 m, i primi due scartati da F10
+        (una misura): confermato dalla zona, la bici non ne esce -> FRENA (Daniele: «deve frenare se sterzo contro un albero»)."""
         m = G.memoria_nuova()
-        seq = [(10.0, 1.79), (10.27, 2.13), (10.54, 1.76)]
-        for i, (t, d) in enumerate(seq):
-            r = G.correggi(dict(azione="allerta", regola="B3", decel=0.0, motivo=f"alberi {d} m davanti ma si sta curvando (k +0.21)"),
-                           st(t, v=0.45, ten=[dict(classe="paletto", d=d, xr0=-0.4, xr1=-0.1, tenuto=True)]), m)
-        self.assertEqual(r["azione"], "frena_dolce"); self.assertEqual(r["regola"], "B3V")
-        m = G.memoria_nuova()                                        # un muro (struttura lunga) in curva: lo giudica la D020, non qui
-        for t, d in seq:
-            r = G.correggi(niente(), st(t, v=0.45, ten=[muro(d, -0.4, -0.1)]), m)
-        self.assertNotIn(r["azione"], G.FRENI)
+        p = lambda d, x0: dict(classe="palo", d=d, xr0=x0, xr1=x0 + 0.16, tenuto=False, perche="F10")
+        r = None
+        for t, v, d, x0 in ((10.0, 3.0, 3.54, 0.47), (10.2, 2.5, 3.06, 0.34), (10.47, 1.8, 2.76, 0.40)):
+            ten = [dict(p(d, x0), tenuto=True)] if t > 10.4 else []
+            r = G.correggi(niente(), st(t, v=v, ten=ten, f10=[] if ten else [p(d, x0)]), m)
+        self.assertEqual(r["azione"], "frena_dolce", r["motivo"]); self.assertEqual(r["regola"], "B3V")
 
-    def test_sg_segue_chi_cammina(self):
-        d = G.correggi(dict(azione="frena_dolce", regola="SG", decel=0.77, motivo="persona 8.0 m davanti a 8.0 m, chiudo a 0.6 m/s: tengo 4.2 m"),
-                       st(10.0, v=1.7), G.memoria_nuova())
-        self.assertEqual(d["azione"], "frena_dolce"); self.assertAlmostEqual(d["v_obiettivo_min"], 0.8)
-        d = G.correggi(dict(azione="frena_dolce", regola="SG", decel=1.6, motivo="persona 2.0 m davanti a 2.0 m, chiudo a 1.6 m/s: tengo 3 m"),
-                       st(10.0, v=1.7), G.memoria_nuova())
-        self.assertIsNone(d.get("v_obiettivo_min"))                 # chi e' quasi fermo: fino a fermi come prima
+    def test_d064_2_sterzare_si_frenare_no_se_il_corridoio_passa(self):
+        """10:19:05 / 10:20 (Daniele: frenate inutili): oggetto sul bordo che entra poco, la bici ne esce, dall'altra parte c'e' posto:
+        sterza, non frena."""
+        m = G.memoria_nuova()
+        r = None
+        for t, d, x0 in ((10.0, 2.4, 0.35), (10.25, 2.0, 0.40), (10.5, 1.6, 0.48)):
+            r = G.correggi(niente(), st(t, v=1.2, ten=[dict(classe="veicolo", d=d, xr0=x0, xr1=1.6, tenuto=True)]), m)
+        self.assertNotIn(r["azione"], G.FRENI, r["motivo"])
+
+    def test_d064_4_muro_dritto_davanti_frena_curva_no(self):
+        """16:55 85,9-86,9 s: muro che copre il centro 5,5 -> 4,6 -> 3,1 -> 2,1 m, la bici non gira (mancato: «ne' sterzato ne' frenato»)
+        -> frena. Stesso muro con la bici che gira gia' verso il lato libero = curva: niente."""
+        for k, att in ((0.02, "frena_dolce"), (-0.08, None)):
+            m = G.memoria_nuova()
+            r = None
+            for t, d in ((10.0, 5.5), (10.2, 4.55), (10.73, 3.11), (11.0, 2.11)):
+                r = G.correggi(niente(), st(t, v=1.9, k=k, ten=[muro(d, -0.5, 0.6)]), m)
+            if att:
+                self.assertEqual(r["azione"], att, r["motivo"])
+            else:
+                self.assertNotIn(r["azione"], G.FRENI, r["motivo"])
+
+    def test_d064_4_sg_segue_chi_si_allontana_e_si_ferma_per_chi_resta(self):
+        """10:05: la persona va come noi (distanza 8,1 -> 7,5 m in 1,5 s a 1,7 m/s) -> rallenta e la segue, niente freno.
+        16:57 la signora: la distanza cala piu' veloce di noi (non si allontana) -> fino a fermi come prima."""
+        m = G.memoria_nuova()
+        r = None
+        for i, d in enumerate((8.1, 8.0, 7.9, 7.8, 7.7, 7.6, 7.5)):
+            r = G.correggi(dict(azione="frena_dolce", regola="SG", decel=0.8,
+                                motivo=f"persona {d} m davanti a {d} m, chiudo a 1.7 m/s: tengo 4.2 m (decel 0.8)"), st(10.0 + 0.25 * i, v=1.7), m)
+        self.assertEqual(r["azione"], "rallenta", r["motivo"]); self.assertGreater(r["v_obiettivo_min"], 0.5)
+        m = G.memoria_nuova()
+        for i, d in enumerate((5.3, 4.7, 4.1, 3.7, 3.1)):
+            r = G.correggi(dict(azione="frena_dolce", regola="SG", decel=1.6,
+                                motivo=f"persona {d} m davanti a {d} m, chiudo a 1.7 m/s: tengo 4.2 m (decel 1.6)"), st(10.0 + 0.27 * i, v=1.6), m)
+        self.assertEqual(r["azione"], "frena_dolce"); self.assertIsNone(r.get("v_obiettivo_min"))
+
+    def test_d064_6_niente_tetto_fisso_30(self):
+        """sotto 8 km/h la correzione dai muri la decide la situazione fino ai 45 di D055 (niente tetto fisso a 30)."""
+        self.assertGreater(G.gradi_cinematica(0.5, 1.5, 1.2), 30.0)
+        self.assertLessEqual(G.gradi_cinematica(0.5, 1.5, 1.2), 45.0)
+        self.assertNotIn("GRADI_MAX_MARGINE_LENTO", G.G)
 
     def test_d063_semaforo_in_ombra(self):
         for stato, att in (("rosso", "stop_linea"), ("giallo", "stop_linea"), ("verde", "allerta")):
@@ -236,6 +270,14 @@ class GiriVeri(unittest.TestCase):
         G_, fot = self.giri["1003"]
         a = self.R.albero(fot)
         self.assertFalse(a["prima_frena"]); self.assertTrue(a["dopo_frena"], a)
+
+    def test_d064_albero_prima_e_muro_1657(self):
+        G_, fot = self.giri["1003"]
+        a = self.R.albero(fot)
+        self.assertLessEqual(a["dopo_primo"]["tv"], 385.6, a)                 # D064.1: frenare verso 385 s
+        G_, fot = self.giri["1655"]
+        fr = [f["tv"] for f in fot if 85.5 <= f["tv"] <= 88.2 and f["dopo"]["azione"] in G.FRENI]
+        self.assertTrue(fr and fr[0] <= 87.0, fr)                              # D064.4: prima era O3 a 88,1 s
 
     def test_mai_oltre_20_gradi_sopra_8_kmh(self):
         for g, (G_, fot) in self.giri.items():

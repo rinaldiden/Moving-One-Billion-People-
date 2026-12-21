@@ -1,5 +1,16 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento dopo le risposte di Daniele (D064, ~19:50)
+| risposta | cosa ho cambiato | rigioco |
+|---|---|---|
+| 1 albero: «deve frenare se sterzo contro un albero», prima, verso 385 s | regola "ostacolo davanti" (`_davanti`): i pezzi scartati SOLO dal filtro F10 (una misura) ora contano se un oggetto dentro la sagoma c'e' in 3 fotogrammi (buchi <= 0,6 s) e si avvicina; frena se la bici NON ne esce (quanto entra non cala di 5 cm), se gira verso di lui, se copre il centro, se per uscirne servono > 0,5 m o dall'altra parte non c'e' posto; decide solo entro 3,6 m e 1,6 s | 10:03: frena a **385,4 s** (prima mai; la prima versione di stasera a 388,4) |
+| 2-3 frenate a 958,7 e 1012,1 s inutili: «sterzare si', frenare solo se il corridoio non passa» | se il corridoio passa (oggetto sul bordo, ne esce, posto dall'altra parte) la regola STERZA via e non frena; se la bici gira gia' verso il lato libero e' la curva: niente | 958,7 e 1012,1 s: **nessuna frenata** |
+| 4 persona che si allontana: «mi rallenti e se mi avvicino troppo mi freni»; la signora (16:57): fermarsi | SG misura la velocita' di chi precede dalla distanza nel tempo (la traccia la credeva ferma): se va >= 1,8 km/h, sopra la distanza da tenere RALLENTA alla sua velocita' - 1 km/h, sotto frena fino alla sua velocita'; se non si allontana fino a fermi come prima | 10:05 (167-171 s): 19 fotogrammi da "frena fino a fermi" a "rallenta e segui"; 16:57 signora: resta fino a fermi |
+| 4 muro dritto davanti prima della signora (16:57, ne' sterzo ne' freno) | stessa regola: muro che copre il centro, resta e si avvicina, bici che non gira = frena | 16:55 video **86,9 s** (prima solo O3 a 88,1 s, 1,2 s dopo) |
+| 5 10:15:32 era una FRECCIA a terra, lo STOP era la seconda linea e la bici e' andata lunga | lavoro di VISTA (freccia vs linea): passato all'agente della vista dal coordinatore; la guida frena dove la vista mette la linea | - |
+| 6 «asmile deve decidere quanto correggere, non fisso» | tolto il tetto fisso di 30 gradi: la correzione e' la cinematica (margine che manca, distanza del muro, velocita', meta' del libero dall'altra parte) fino ai 45 di D055 | sopra 8 km/h sempre <= 20 |
+| 6 linea di stop trasversale solo sulla nostra corsia, fondo della discesa 16:55, mancata | VISTA (riconoscerla): a bordo nessuna regola L1 e' partita in tutto il giro 16:55, quindi la guida non ha mai avuto la linea; quando la vista la da' la L1 la rispetta | - |
+
 Daniele: «il maestro deve apportare anche modifiche alla guida. abbiamo da migliorare per sterzate e frenate che si possono evitare».
 Comparto 7 (regole) + esecutore dello sterzo. Solo Mac, lavoro leggero (registri e sensori, niente reti, niente video), niente Pi,
 niente deploy, niente firma. Il mock (asmile-mock-001) e la firma vengono dopo.
@@ -41,24 +52,24 @@ non fino a fermi) e il **rallenta della linea di STOP** (mai sotto 4,3 km/h: pri
 |---|---|---|---|---|
 | frenate VERE del servo (> 24 gradi) / tenute a >= 45 | 79 / 27 | 44 / 15 | 18 / 5 | 9 / 2 |
 | ... con un evento "stretto/emergenza" vecchio vicino | 52 | 30 | 13 | 7 |
-| episodi di frenata chiesti, prima -> dopo | 110 -> 115 | 69 -> 71 | 39 -> 40 | 14 -> 13 |
+| episodi di frenata chiesti, prima -> dopo | 110 -> 115 | 69 -> 71 | 39 -> 40 | 14 -> 14 |
 | frenate GIUSTE perse | **0** | **0** | **0** | **0** |
 | frenate fisse contraddette da "il corridoio passa" (prima) | 9 | 12 | 7 | 1 |
 | fotogrammi: tenuta mollata (5a) / attesa conferma (5b) | 4 / 8 | 4 / 11 | 2 / 8 | 2 / 3 |
 | episodi tolti del tutto | 0 | 1 (fioriera 475 s) | 0 | 0 |
-| frenate nuove (albero, D020 vicino) | 3 (388 s, 959 s, 1012 s) | 0 | 0 | 0 |
-| SG: episodi / ora "segue" invece di "fino a fermi" | 27 / 3 | 11 / 0 | 12 / 0 | 8 / 0 |
+| frenate nuove (ostacolo davanti, D064) | 1 (albero 385,4 s) | 0 | 0 | 0 |
+| SG: episodi / ora "segue" invece di "fino a fermi" (D064.4) | 27 / 6 | 11 / 1 | 12 / 0 (signora: si ferma) | 8 / 1 |
 | STOP: rallenta della linea portato a >= 4,3 km/h (fotogrammi) | 53 (+13 tolti: già piano) | 38 (+13) | - | - |
 | correzioni di margine dai muri: episodi | 185 -> 173 | 129 -> 128 | 60 -> 55 | 13 -> 10 |
 | gradi chiesti p50 / p90 | 10,6/12 -> 7,7/13,6 | 11,7/12 -> 10,5/17,7 | 10,8/12 -> 7,8/16,7 | 10,4/12 -> 10,1/16,2 |
 | quota a 12 gradi o più | 27 % -> 20 % | 45 % -> 40 % | 34 % -> 29 % | 19 % -> 34 % |
 | correzioni partite prima (anticipo, p50) | 44 (0,2 s) | 26 (0 s) | 14 (0,1 s) | 3 |
 | di cui dal muro lontano 4-8 m (D058 "prima") | 23 fotogrammi | 8 | 3 | 0 |
-| serie ping-pong (>= 3 lati alternati in < 3 s) aperto / semichiuso | 4 -> 5 / 9 | 4 -> 3 / 2 | 3 -> 1 / 2 | 0 -> 0 / 0 |
+| serie ping-pong (>= 3 lati alternati in < 3 s) aperto / semichiuso | 4 -> 5 / 10 | 4 -> 3 / 2 | 3 -> 1 / 2 | 0 -> 0 / 0 |
 | **discesa 16:55, 37-49 s**: serie / cambi di lato | - | - | **2 / 5 -> 0 / 1** | - |
 | sterzate oltre 20 gradi sotto 8 km/h (D055) / oltre 20 sopra 8 km/h | 0 -> 28 / 0 | 0 -> 46 / 0 | 0 -> 9 / 0 | 0 -> 1 / 0 |
 | corse fermate da "oltre il gioco" (D059), prima -> dopo | 5 -> 0 | 21 -> 1 | 10 -> 0 | 7 -> 0 |
-| albero 10:03 (384-390 s) frena? | no -> **sì** (388,4 s) | | | |
+| albero 10:03 frena? / muro 16:57 | no -> **si' a 385,4 s** | | muro: O3 88,1 s -> **86,9 s** | |
 
 Note alla tabella:
 - "Episodi di frenata chiesti" sale di poco per le 3 frenate nuove dell'albero e perché un episodio interrotto da un fotogramma di
@@ -79,8 +90,7 @@ Note alla tabella:
    nessuna altra regola (B1, B3, B4, sorpasso) sterza verso il lato appena protetto. Vale per tutte le correzioni laterali.
 3. **D055.** Sotto 8 km/h (ruota) fino a 45 gradi e 60 gradi/s; sopra 20 e 20; velocità ignota = 20/20. In regole, in `asmile/sterzo.py`,
    nel servizio (tetto per la velocità della ruota del sensor_hub) e nell'esecutore (taglio sulla seriale 787,5 ERPM sotto 8 km/h,
-   262,5 sopra). **Default mio da confermare:** una correzione di MARGINE si ferma a 30 gradi anche sotto 8 km/h (i 45 restano per
-   le curve strette): 45 gradi contro un muro a 5 km/h per 20 cm mi sembravano troppi.
+   262,5 sopra). Il tetto fisso di 30 gradi per i muri che avevo messo e' TOLTO (D064.6): decide la situazione fino a 45.
 4. **D059 esecutore.** Lo scarto motore/AMT22 non ferma più la corsa (si registra `scarto_max`). Restano tetto 35 A, finecorsa e limiti
    software, VESC muto, caldo, timeout, motore contro il proprio comando, e il verso **solo** se il manubrio va dalla parte opposta
    oltre 4 gradi e continua ad allontanarsi. Tolto il controllo "presto" a 1 grado. Prove a banco col VESC finto: segno invertito
@@ -98,10 +108,8 @@ Note alla tabella:
    - (e) **strisce (D061 / X1):** vernice mai ostacolo (una frenata con causa strisce/segnaletica/linea/tombino diventa allerta; nei 4
      giri non ce n'erano); persona fuori dal corridoio di >= 0,30 m, oltre 2,5 m, che non si avvicina di lato = niente fermata
      (10:21:26, persona a destra 1,1-1,9 m dal centro).
-6. **Albero (D020 vicino).** Oggetto compatto (non muri/edifici, che in curva li giudica la D020 sul corridoio curvo) DENTRO la sagoma
-   a 0,6-2 m, seguito di fila da 2,5 m per 3 fotogrammi e >= 0,4 s, che si avvicina (o fisso con la bici in moto) = frena fino a fermi
-   anche "si sta curvando". 10:03: frena a 388,4 s (paletto/alberi 1,8 m). Con i muri dentro la regola dava 9 frenate in più a passo
-   d'uomo vicino ai muri: li ho tolti.
+6. **Ostacolo davanti (albero D020 + D064).** Vedi l'aggiornamento in cima. Muri/edifici contano solo se coprono il centro; si decide
+   solo vicino (3,6 m, 1,6 s): piu' lontano, nei 4 giri, la regola dava 12 frenate dove Daniele non ha frenato.
 7. **D063 semaforo.** Regola pronta e in OMBRA (`semaforo()`): rosso/giallo = fermati alla linea (giallo troppo vicino per fermarsi
    dolce = passa), verde = passa con attenzione. Punto d'ingresso `st['semaforo'] = {stato, d_linea, conferme}` che darà la testa del
    maestro; finché non è firmata (`SEMAFORO_COMANDA = False`) scrive solo `semaforo_ombra` nella decisione.
@@ -135,7 +143,7 @@ limiter (catena intera) e poi in strada. La vista degli stop (2 su 10 sul banco 
   controllo duro lo stesso.
 - 618 s cordolo, 945 s auto chiamata "prato", 597 s sterrato: sono di segmentazione (D056, testa cordoli), non di guida.
 
-## Dubbi per Daniele (max 5, col momento del video)
+## Dubbi per Daniele (max 5, col momento del video) — RISPOSTI il 21/12 ~19:50 (D064, vedi l'aggiornamento in cima)
 1. **10:03, 384-389 s (albero).** L'encoder ruota dice che da 386,5 s la bici andava **all'indietro** (0,4 m/s): la frenata nuova arriva
    a 388,4 s. Quando ti avvicinavi davvero (384,6-385,6 s, da 14 km/h a fermo, hai frenato tu) il palo e gli alberi a 2,8-3,5 m sul bordo
    destro erano scartati dai filtri (F10, una sola misura): quello è il comparto 5. La frenata che volevi era a 385 s o va bene a 388?

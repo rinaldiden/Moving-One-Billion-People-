@@ -11,7 +11,7 @@
   "tolte_evitabili": 0,
   "sg": [
    27,
-   3
+   6
   ],
   "servo": {
    "episodi_oltre_8": 115,
@@ -37,7 +37,7 @@
    "con_evento_avoid_stretto_emergenza": 52
   },
   "giuste_perse": 0,
-  "nuove": 3,
+  "nuove": 1,
   "stop": [
    [
     "10:06:55",
@@ -179,7 +179,7 @@
    4,
    5
   ],
-  "ping_pong_semichiuso": 9,
+  "ping_pong_semichiuso": 10,
   "oltre20_lento": [
    0,
    28
@@ -200,8 +200,8 @@
     "B3V"
    ],
    "dopo_primo": {
-    "tv": 388.42,
-    "motivo": "paletto 1.8 m DENTRO la sagoma, RESTA (3 fotogrammi, 0.5 s) e si avvicina (+0.03 m): frena fino a fermi anche in curva (D020 vicino) | prima: paletto "
+    "tv": 385.35,
+    "motivo": "palo 2.8 m dentro la sagoma, resta (3 fotogrammi, 0.5 s) e si avvicina (+0.78 m): la bici non ne esce (entra 0.08 -> 0.15 m), frena fino a fermi (D064"
    }
   }
  },
@@ -217,7 +217,7 @@
   "tolte_evitabili": 1,
   "sg": [
    11,
-   0
+   1
   ],
   "servo": {
    "episodi_oltre_8": 74,
@@ -247,7 +247,7 @@
     7.2,
     0,
     0,
-    2.7
+    4.8
    ],
    [
     "11:37:57",
@@ -301,7 +301,7 @@
     0.45
    ],
    "dopo": [
-    128,
+    127,
     10.5,
     0.4
    ],
@@ -410,14 +410,14 @@
   "servo_frenate_vere": 9,
   "servo_tenute_45": 2,
   "richieste_prima": 14,
-  "richieste_dopo": 13,
+  "richieste_dopo": 14,
   "giuste": 13,
   "evitabili": 1,
   "tolte": 0,
   "tolte_evitabili": 0,
   "sg": [
    8,
-   0
+   1
   ],
   "servo": {
    "episodi_oltre_8": 13,
