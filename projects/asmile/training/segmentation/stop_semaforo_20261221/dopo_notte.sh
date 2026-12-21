@@ -9,7 +9,8 @@ QUI=$(cd "$(dirname "$0")" && pwd); ASM=$QUI/../../..; PY=~/.asmile_depth_venv/b
 NL=~/.asmile_seg_models/pi/bordo_snello/rete_intera/notte.log
 echo "inizio $(date '+%F %T')"
 while true; do
-  if grep -q "^FINITO" $NL 2>/dev/null && ! pgrep -f "seg_teacher_student.py|studente_morbido.py" >/dev/null; then break; fi
+  # 21/12: notte.sh rilanciato riscrive notte.log; il FINITO di un giro vecchio non basta -> anche nessun notte.sh vivo
+  if grep -q "^FINITO" $NL 2>/dev/null && ! pgrep -f "notte.sh|seg_teacher_student.py|studente_morbido.py" >/dev/null; then break; fi
   echo "$(date '+%T') la rete intera o il maestro lavorano: aspetto 10 min"; sleep 600
 done
 echo "Mac libero $(date '+%T')"

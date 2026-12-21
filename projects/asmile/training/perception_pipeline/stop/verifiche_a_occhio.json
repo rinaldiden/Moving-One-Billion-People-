@@ -30,6 +30,24 @@
    "b": 753.0,
    "esito": "si",
    "perche": "seconda linea, stop vero superato (Daniele D064)"
+  },
+  {
+   "a": 224.0,
+   "b": 234.0,
+   "esito": "si",
+   "perche": "stop, «si vede benissimo» (Daniele D067, id 3000017; 226 s della pagina)"
+  },
+  {
+   "a": 1020.0,
+   "b": 1033.0,
+   "esito": "si",
+   "perche": "stop (Daniele D067, id 3000015; 1025 s della pagina)"
+  },
+  {
+   "a": 1105.0,
+   "b": 1116.0,
+   "esito": "no",
+   "perche": "nessuno stop: Asmile ha frenato con l'auto gia' passata (Daniele D067, id 3000016; 1109 s della pagina)"
   }
  ],
  "session_20261221_113424": [

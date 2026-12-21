@@ -49,8 +49,19 @@ deboli, a occhio niente linea). Velocità solo dalla ruota (`velocita_ruota.py`)
 | 16:55 | 0 | - | - | 50 s (fondo della discesa, D064) |
 | 17:01 | 0 | - | - | - |
 
-In attesa di Daniele (pagina altri.html, id 3000015-3000017): 10:03 a 1025, 1109 e 226 s; quando risponde si scrive in
-`verifiche_a_occhio.json` e si rifà la sessione.
+Risposte di Daniele (D067, id 3000015-3000017, scritte in `verifiche_a_occhio.json`, 10:03 rifatta): 226 s STOP sì («si vede
+benissimo»), 1025 s STOP sì (erano già positivi), 1109 s NESSUNO STOP (il "cartello dubbio" diventa 5 negativi, 1106-1110 s).
+10:03 ora: 7 stop veri, 111 negativi. Classi (cercatore, `catalogo_segmenti.jsonl`, conferme di Daniele): 945 s FIORIERA (né auto
+né prato: sbagliavano maestro e Asmile), 618 s CORDOLO sì.
+
+### Primi numeri della notte (21/12 21:55)
+- **Testa stop** (`dopo_notte.sh`, 20:56-21:00, con le etichette D064 ma prima di D067): **NON passa**. A soglia 0,90 prende 6 stop
+  su 10 sul banco 11/12 (in uso 2) ma con 46 fotogrammi di stop falso davanti sul banco fisso (in uso 3); a 0,995 torna 2 e 3.
+  Stesso limite del 14/12: sopra Asmile congelato, più stop = più falsi. Le etichette D067 entrano al prossimo giro.
+  Nota: è partita 4 minuti prima della notte rilanciata (il `notte.log` vecchio diceva FINITO); niente sovrapposizione con
+  l'allenamento (la rete intera è partita alle 21:00:44), controllo corretto in `dopo_notte.sh`.
+- **Rete intera ri21_s0**: NON candidata (C1-C5 no, C6 ok). Stop sul banco 11/12: **1 su 10** (in uso 2), falsi davanti 2 (in uso 3).
+  ri21_s1 in allenamento.
 
 ### Il set della rete intera (coordinato con la notte)
 La rete intera di stanotte impara anche lo stop. Prima la sua etichetta di stop veniva da SAM 3 da solo, che sulla 10:03 chiama
