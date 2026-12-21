@@ -86,9 +86,14 @@ def main():
     def percorso_vero(t, bias, zmax=Z_MAX):
         """CORRIDOIO REALE (col senno di poi): da t in avanti integro ruota + giroscopio fino a zmax metri percorsi.
         Coordinate camera come Corridoio.percorso (asse bici a -x_cam, x + destra)."""
-        j = int(np.searchsorted(tv, t)); x, z, psi, s_ = -cor.x_cam, 0.0, 0.0, 0.0; X, Z = [x], [z]
+        j = int(np.searchsorted(tv, t)); x, z, psi, s_ = -cor.x_cam, 0.0, 0.0, 0.0; X, Z = [x], [z]; fermo = 0.0
         while j + 1 < len(tv) and s_ < zmax and tv[j] - t < 30:
             dt = tv[j + 1] - tv[j]; ds = vv[j] * dt
+            # 21/12 (Daniele 22:13, 11:34 a 596 s «ci sono andato dritto»): se la bici si FERMA (0,5 s sotto 1 km/h) il percorso vero
+            # finisce li'; prima continuava dopo la fermata e disegnava come "curva" la svolta fatta da fermo davanti al muro
+            fermo = fermo + dt if vv[j] < 0.28 else 0.0
+            if fermo >= 0.5 and s_ > 0.2:
+                break
             psi += math.radians(cor.par["gz_segno"] * (gza[j] - bias)) * dt
             x += math.sin(psi) * ds; z += math.cos(psi) * ds; s_ += ds; j += 1
             if ds > 0:

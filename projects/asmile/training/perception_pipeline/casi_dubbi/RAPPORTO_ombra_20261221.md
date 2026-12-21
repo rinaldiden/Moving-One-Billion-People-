@@ -276,3 +276,60 @@ Ho scelto 3 casi tipici:
 
 Sono **un solo dubbio** sulla pagina dei gruppi (id 3000122): «Curva lenta in manovra col muro che esce dal percorso:
 frenare o no?».
+
+---
+
+# Daniele 22:13 sul 596 s («qui sembra che il muro ci sono andato dritto») e verifica di tutte le "curve"
+**Il caso.** 11:34 a 596 s: il giroscopio dice 2,3 gradi in 3 s, quindi la bici va dritta.
+- **Prima della fermata.** La bici va dritta contro il muro e si ferma a circa 0,8 m (597-599 s, il freno di Asmile a
+  37 gradi più la ruota).
+- **Dopo la fermata.** Gira a sinistra solo da ferma, dopo 600 s.
+- **Decisione.** Ora è **frenare** (prova: la risposta di Daniele, fiducia 0,9).
+- **Confermati da Daniele** («le altre ok»): 160, 411 e 424 s ("non c'era"); 536 e 665 s ("ostacolo vero fuori strada").
+
+**L'errore (mio e del video).** Il "percorso vero" integrava ruota e giroscopio per distanza:
+- fino a 15 m o 30 s nel video di confronto, che per questo mostrava "err 5m -2,04";
+- fino a 8 s nel mio script.
+
+Se la bici si ferma davanti al muro e poi gira, il percorso disegnato "gira via" dal muro, e io l'avevo letto come
+curva. Corretto: in `video_confronto.py` e in `maestro_ombra_d065.py` (`percorso_vero`) il percorso vero finisce quando
+la bici resta 0,5 s sotto 1 km/h.
+
+**Verifica di tutte le 64 decisioni "curva"** (`verifica_curve_d065.py`, uscita in `d065_verifica_curve.json`). Per
+ognuna ho misurato:
+- se la bici si ferma prima di arrivare all'ostacolo;
+- quanti gradi gira prima di arrivarci;
+- se nei 4 s dopo un oggetto al centro arriva sotto 0,8 m;
+- lo scarto a 5 m, calcolato col percorso vero limitato nel tempo.
+
+Il controllo l'ho tarato sul 596 s: lo prende, perché l'oggetto al centro arriva a 0,60 m e la bici gira solo 6 gradi.
+
+| | casi |
+|---|---|
+| **la curva regge**: la bici arriva all'ostacolo senza fermarsi e gira 10-115 gradi prima di arrivarci | **44** |
+| **non regge** | **20** |
+| ...si ferma prima dell'ostacolo: la svolta è fatta da ferma (spesso il freno di Asmile l'ha fermata) | 10 |
+| ...va contro il muro (oggetto al centro sotto 0,8 m) | 2 (16:55 188,5 e 213,1 s) |
+| ...gira meno di 10 gradi fino all'ostacolo: non è una curva, il motivo è da cambiare | 7 |
+| ...in 6 s non arriva all'ostacolo | 1 |
+
+I 20 che non reggono sono passati a "probabili" (fiducia 0,6, campo `da_rivedere`), anche quelli del gruppo che
+Daniele aveva confermato (3000101). Nelle curve vere uno scarto grande a 5 m (oltre 1 m) è normale: è proprio il
+corridoio di Asmile che va dritto mentre Daniele gira. Quindi non l'ho usato da solo per bocciare una curva, ma solo
+insieme alla fermata o al "gira meno di 10 gradi".
+
+Stesso controllo sugli altri negativi: in 4 la bici si ferma prima dell'ostacolo (11:34 172,1, 185,5 e 231,1 s; 17:01
+35,9 s). Erano già probabili e ora hanno il campo `da_rivedere`. Le decisioni ora sono 90 confermate e 77 probabili;
+le curve sono 40 confermate e 24 probabili.
+
+**Cosa cambia per la guida.**
+1. Il 596 s ora è un caso "frenare" protetto. La v1.2.12 lì frena già (E1 da 595,9 s, 3,5 s), quindi non si perde.
+2. I negativi "curva" confermati scendono. I test della v1.2.12 (`test_guida_v1212.py`, solo `confermata`) ora ne usano
+   meno.
+3. La regola (c) della v1.2.12 ("entrando in curva il muro esce dal corridoio vero: rallenta") deve controllare che la
+   bici stia davvero girando verso il lato libero prima dell'ostacolo, e non dopo una fermata. In curva lenta, se il
+   muro resta davanti e la bici non gira, si frena: è il caso del 596 s.
+4. I video di confronto già fatti hanno ancora il percorso azzurro e "err 5m" sbagliati dopo le fermate. Si
+   correggono rigenerandoli con `video_confronto.py` corretto (non l'ho fatto: lavoro pesante).
+5. Hanno la stessa integrazione per distanza, da controllare: `traiettoria/traiettoria_vera.py`,
+   `traiettoria/corridoio_curva.py` e i vecchi `virtuale/confronto_giro_*.py`.
