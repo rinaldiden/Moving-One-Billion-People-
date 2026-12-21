@@ -127,3 +127,26 @@ nohup zsh notte.sh > ~/.asmile_seg_models/pi/bordo_snello/rete_intera/notte.log 
 ~/.asmile_depth_venv/bin/python valuta_rete.py <onnx> --out x.json                       # esame contro in uso
 ~/.asmile_depth_venv/bin/python stop_ms.py <onnx> <dir> && ~/.asmile_depth_venv/bin/python giudica.py <dir>
 ```
+
+## P0 — cordolo come regola geometrica sulla stereo di bordo, senza allenare (21/12 notte, `p0_geometria.py`)
+Proposta dallo scettico (`agents/ricerche/segmenti_nuovi_senza_rifare/RAPPORTO.md`).
+- Disparità rifatta con la rete stereo che gira su #001 (`fine4_v3d_veloce`): uguale alla cache entro 0,0001 px.
+- Regola di `cordoli_geo`: gradino 6-40 cm sopra il piano della bici, lungo almeno 1 m.
+- **Metro = SOLO il maestro** (sfondo "cordolo"), sui 230 fotogrammi del parchetto. Lo dichiaro: le etichette dell'esame della rete
+  erano maestro E stereo, e usarle qui sarebbe un giro circolare. Qui la stereo è la prova e il maestro il metro.
+- Criterio dichiarato: somiglianza al maestro almeno 0,75.
+
+| | somiglianza al maestro | precisione | recall | pezzi visti | cordoli inventati |
+|---|---|---|---|---|---|
+| GEO (solo stereo) | **0,005** | 0,06 | 0,005 | 0,02 | 33 |
+| FUSA (la rete in uso dice dove, la stereo conferma) | **0,185** | 0,45 | 0,24 | 0,25 | 42 |
+| Asmile in uso (classe cordolo) | 0,478 | 0,79 | 0,55 | 0,63 | 15 |
+| rete intera ri21_s1 (1° tentativo) | 0,493 | 0,76 | 0,59 | 0,64 | 18 |
+
+**Esito: P0 NON passa** (0,005 e 0,185 contro 0,75). La stereo di bordo a 72x128 è troppo liscia per TROVARE il cordolo: il piede
+del rialzo esce a pezzi più corti di 1 m (per esempio, a t 500 s due pezzi da 0,4-0,55 m). Va bene per CONFERMARE un gradino, non
+per disegnarlo. Nella fusione, la conferma toglie i cordoli lontani (oltre 8 m) e la fascia geometrica è diversa da quella del
+maestro: recall e precisione scendono rispetto alla rete da sola.
+Tempo della parte geometrica sul Mac (Python, non ottimizzato): p50 24 ms, p99 38 ms a fotogramma. Sul Pi sarebbe da portare
+in codice veloce: NON VERIFICATO.
+Con il metro del solo maestro, Asmile in uso vale 0,48 (era 0,54 col metro maestro E stereo).
