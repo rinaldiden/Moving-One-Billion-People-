@@ -1,14 +1,24 @@
 {
  "1003": {
+  "d065": {
+   "negativi": 0,
+   "frenati_prima": 0,
+   "frenati_dopo": 0,
+   "errori": 0,
+   "avvisi": 0,
+   "positivi": 0,
+   "positivi_persi": 0,
+   "per_motivo": {}
+  },
   "minuti": 22.6,
   "servo_frenate_vere": 79,
   "servo_tenute_45": 27,
   "richieste_prima": 110,
-  "richieste_dopo": 115,
-  "giuste": 101,
-  "evitabili": 9,
-  "tolte": 0,
-  "tolte_evitabili": 0,
+  "richieste_dopo": 86,
+  "giuste": 63,
+  "evitabili": 47,
+  "tolte": 31,
+  "tolte_evitabili": 31,
   "sg": [
    27,
    6
@@ -168,12 +178,12 @@
     0.27
    ],
    "dopo": [
-    173,
+    172,
     7.7,
     0.2
    ],
-   "anticipo_s": 0.2,
-   "prima_da_lontano": 23
+   "anticipo_s": 0.27,
+   "prima_da_lontano": 22
   },
   "ping_pong": [
    4,
@@ -206,15 +216,61 @@
   }
  },
  "1134": {
+  "d065": {
+   "negativi": 73,
+   "frenati_prima": 36,
+   "frenati_dopo": 16,
+   "errori": 16,
+   "avvisi": 0,
+   "positivi": 0,
+   "positivi_persi": 0,
+   "per_motivo": {
+    "bici_quasi_ferma_manovra": [
+     6,
+     5,
+     0
+    ],
+    "curva_ostacolo_esce_dal_corridoio_vero": [
+     43,
+     22,
+     12
+    ],
+    "ostacolo_vero_fuori_traiettoria_vera": [
+     8,
+     2,
+     2
+    ],
+    "persona_o_veicolo_fuori_traiettoria_o_si_allontana": [
+     1,
+     0,
+     0
+    ],
+    "ostacolo_che_non_c_era": [
+     6,
+     3,
+     1
+    ],
+    "ostacolo_basso_ci_passa_sopra": [
+     5,
+     2,
+     1
+    ],
+    "passaggio_stretto_daniele_passa": [
+     4,
+     2,
+     0
+    ]
+   }
+  },
   "minuti": 11.5,
   "servo_frenate_vere": 44,
   "servo_tenute_45": 15,
   "richieste_prima": 69,
-  "richieste_dopo": 71,
-  "giuste": 57,
-  "evitabili": 12,
-  "tolte": 1,
-  "tolte_evitabili": 1,
+  "richieste_dopo": 42,
+  "giuste": 24,
+  "evitabili": 39,
+  "tolte": 29,
+  "tolte_evitabili": 29,
   "sg": [
    11,
    1
@@ -328,15 +384,61 @@
   }
  },
  "1655": {
+  "d065": {
+   "negativi": 40,
+   "frenati_prima": 15,
+   "frenati_dopo": 7,
+   "errori": 7,
+   "avvisi": 0,
+   "positivi": 2,
+   "positivi_persi": 0,
+   "per_motivo": {
+    "bici_quasi_ferma_manovra": [
+     8,
+     6,
+     2
+    ],
+    "persona_o_veicolo_fuori_traiettoria_o_si_allontana": [
+     3,
+     1,
+     1
+    ],
+    "ostacolo_che_non_c_era": [
+     9,
+     1,
+     1
+    ],
+    "passaggio_stretto_daniele_passa": [
+     2,
+     0,
+     0
+    ],
+    "ostacolo_basso_ci_passa_sopra": [
+     5,
+     0,
+     0
+    ],
+    "curva_ostacolo_esce_dal_corridoio_vero": [
+     11,
+     6,
+     3
+    ],
+    "tornante_daniele_si_ferma_da_solo": [
+     2,
+     1,
+     0
+    ]
+   }
+  },
   "minuti": 5.2,
   "servo_frenate_vere": 18,
   "servo_tenute_45": 5,
   "richieste_prima": 39,
-  "richieste_dopo": 40,
-  "giuste": 32,
-  "evitabili": 7,
-  "tolte": 0,
-  "tolte_evitabili": 0,
+  "richieste_dopo": 25,
+  "giuste": 12,
+  "evitabili": 22,
+  "tolte": 14,
+  "tolte_evitabili": 14,
   "sg": [
    12,
    0
@@ -406,15 +508,46 @@
   }
  },
  "1701": {
+  "d065": {
+   "negativi": 8,
+   "frenati_prima": 5,
+   "frenati_dopo": 3,
+   "errori": 3,
+   "avvisi": 0,
+   "positivi": 0,
+   "positivi_persi": 0,
+   "per_motivo": {
+    "bici_quasi_ferma_manovra": [
+     3,
+     1,
+     1
+    ],
+    "ostacolo_che_non_c_era": [
+     1,
+     1,
+     0
+    ],
+    "curva_ostacolo_esce_dal_corridoio_vero": [
+     3,
+     2,
+     1
+    ],
+    "tornante_daniele_si_ferma_da_solo": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
   "minuti": 6.7,
   "servo_frenate_vere": 9,
   "servo_tenute_45": 2,
   "richieste_prima": 14,
-  "richieste_dopo": 14,
-  "giuste": 13,
-  "evitabili": 1,
-  "tolte": 0,
-  "tolte_evitabili": 0,
+  "richieste_dopo": 12,
+  "giuste": 8,
+  "evitabili": 4,
+  "tolte": 2,
+  "tolte_evitabili": 2,
   "sg": [
    8,
    1

@@ -155,6 +155,61 @@ def rigioca(G_, semichiuso=False):
 
 
 # ------------------------------------------------------------------------------------------------ misure
+# ------------------------------------------------------------------------------------------------ D065: verita' del maestro
+DECISIONI = os.path.join(TV, "..", "perception_pipeline", "casi_dubbi", "decisioni_maestro.jsonl")
+NEGATIVI = ("non_frenare", "rallentare_non_emergenza")
+POSITIVI = ("frenare",)        # "frenare_ok" = la frenata di Asmile era accettabile: non obbligatoria
+FIDUCIA_ERRORE = 0.65          # sotto: il caso conta come AVVISO, non come errore (coordinatore 21/12 sera)
+
+
+def decisioni_d065(sess):
+    """ultima riga per caso di decisioni_maestro.jsonl (D065) per la sessione: [dict(caso_id, a, b, decisione, motivo, fiducia)]."""
+    if not os.path.exists(DECISIONI):
+        return []
+    last = {}
+    for l in open(DECISIONI):
+        try:
+            d = json.loads(l)
+        except ValueError:
+            continue
+        if d.get("sessione") == sess and d.get("t_video_s"):
+            last[d["caso_id"]] = d
+    return [dict(caso_id=k, a=float(d["t_video_s"][0]), b=float(d["t_video_s"][-1]), decisione=d.get("decisione"),
+                 motivo=d.get("motivo"), fiducia=float(d.get("fiducia") or 0.0)) for k, d in last.items()]
+
+
+def in_negativo(tv, negs, marg=0.2):
+    return any(n["a"] - marg <= tv <= n["b"] + marg for n in negs)
+
+
+def misura_d065(G_, fot):
+    """per ogni caso deciso dal maestro: la guida frena nella finestra? negativo frenato = errore (fiducia >= 0,65) o avviso;
+    positivo (frenare) non frenato = frenata giusta persa."""
+    cas = decisioni_d065(GIRI[G_["nome"]]["sess"])
+    out = dict(negativi=0, negativi_frenati_prima=0, negativi_frenati_dopo=0, errori_dopo=[], avvisi_dopo=[], positivi=0, positivi_persi=[],
+               per_motivo={})
+    for c in cas:
+        sub = [f for f in fot if c["a"] - 0.2 <= f["tv"] <= c["b"] + 0.2]
+        fp = [f for f in sub if frena(f["prima"])]
+        fd = [f for f in sub if frena(f["dopo"])]
+        if c["decisione"] in NEGATIVI:
+            out["negativi"] += 1
+            out["negativi_frenati_prima"] += bool(fp)
+            out["negativi_frenati_dopo"] += bool(fd)
+            pm = out["per_motivo"].setdefault(c["motivo"], [0, 0, 0])
+            pm[0] += 1; pm[1] += bool(fp); pm[2] += bool(fd)
+            if fd:
+                r = dict(caso=c["caso_id"], tv=round(c["a"], 1), motivo=c["motivo"], fiducia=c["fiducia"],
+                         regole=sorted({f["dopo"]["regola"] for f in fd}), esempio=fd[0]["dopo"]["motivo"][:110])
+                (out["errori_dopo"] if c["fiducia"] >= FIDUCIA_ERRORE else out["avvisi_dopo"]).append(r)
+        elif c["decisione"] in POSITIVI:
+            out["positivi"] += 1
+            # finestra larga: i tempi del caso sono quelli dell'ombra del freno (la signora: caso a 93,2 s, SG frena da 95,6 s)
+            if not fd and not any(frena(f["dopo"]) for f in fot if c["a"] - 1.0 <= f["tv"] <= c["b"] + 3.0):
+                out["positivi_persi"].append(dict(caso=c["caso_id"], tv=c["a"], motivo=c["motivo"]))
+    return out
+
+
 def episodi(fot, chi, pred, gap=0.6):
     eps, cur = [], None
     for f in fot:
@@ -177,7 +232,7 @@ def sovrapposto(e, eps, marg=0.5):
 def perche_evitabile(e, fot):
     """episodio di frenata chiesto dalla v1.2.11 per un ostacolo fisso: perche' e' evitabile (o None)."""
     d0 = e["fot"][0]["prima"]
-    if any(G.giusta(f["prima"]) for f in e["fot"]):
+    if any(G.giusta(f["prima"], f["v"], f["k"]) for f in e["fot"]):
         return None
     c = G.classe_causa(d0["motivo"])
     vicini = [f for f in fot if e["t0"] - 0.6 <= f["t"] <= e["t1"] + 0.6 and not frena(f["prima"])]
@@ -191,10 +246,12 @@ def perche_evitabile(e, fot):
 def misura_frenate(G_, fot):
     pre = episodi(fot, "prima", frena)
     dop = episodi(fot, "dopo", frena)
+    negs = [c for c in decisioni_d065(GIRI[G_["nome"]]["sess"]) if c["decisione"] in NEGATIVI]
     righe, perse, nuove = [], [], []
     for e in pre:
         f0 = e["fot"][0]
-        giu = any(G.giusta(f["prima"]) for f in e["fot"])
+        # D065: una frenata dentro un negativo deciso dal maestro NON e' giusta (anche se la regola e' di quelle "giuste")
+        giu = any(G.giusta(f["prima"], f["v"], f["k"]) and not in_negativo(f["tv"], negs) for f in e["fot"])
         resta = sovrapposto(e, dop)
         ev = perche_evitabile(e, fot)
         dopo_mot = None
@@ -412,7 +469,7 @@ def main():
         G_ = carica(nome)
         fot = rigioca(G_)
         fsc = rigioca(G_, semichiuso=True)
-        r = dict(semichiuso=dict(ping_pong=len(ping_pong(corse(fsc, "dopo"))), discesa=finestra_pp(fsc, 37.0, 49.0)["dopo"]),fotogrammi=len(fot), minuti=round((G_["T1"] - G_["T0"]) / 60000.0, 1), frenate=misura_frenate(G_, fot), servo=misura_servo(G_, fot),
+        r = dict(d065=misura_d065(G_, fot), semichiuso=dict(ping_pong=len(ping_pong(corse(fsc, "dopo"))), discesa=finestra_pp(fsc, 37.0, 49.0)["dopo"]),fotogrammi=len(fot), minuti=round((G_["T1"] - G_["T0"]) / 60000.0, 1), frenate=misura_frenate(G_, fot), servo=misura_servo(G_, fot),
                  stop=misura_stop(G_, fot), sterzo=misura_sterzo(G_, fot), d059=misura_d059(G_))
         if nome == "1003":
             r["albero"] = albero(fot)
@@ -420,7 +477,10 @@ def main():
             r["discesa_37_49"] = finestra_pp(fot, 37.0, 49.0)
         tutto[nome] = r
         fr, sv, sz = r["frenate"], r["servo"], r["sterzo"]
-        riass[nome] = dict(minuti=r["minuti"], servo_frenate_vere=sv["frenate_vere"], servo_tenute_45=sv["tenute_45"],
+        dd = r["d065"]
+        riass[nome] = dict(d065=dict(negativi=dd["negativi"], frenati_prima=dd["negativi_frenati_prima"], frenati_dopo=dd["negativi_frenati_dopo"],
+                                     errori=len(dd["errori_dopo"]), avvisi=len(dd["avvisi_dopo"]), positivi=dd["positivi"],
+                                     positivi_persi=len(dd["positivi_persi"]), per_motivo=dd["per_motivo"]), minuti=r["minuti"], servo_frenate_vere=sv["frenate_vere"], servo_tenute_45=sv["tenute_45"],
                            richieste_prima=fr["prima"], richieste_dopo=fr["dopo"], giuste=fr["giuste"], evitabili=fr["evitabili"],
                            tolte=fr["tolte"], tolte_evitabili=fr["tolte_evitabili"], sg=(fr["sg_episodi"], fr["sg_segue_non_fino_a_fermi"]),
                            servo=sv, giuste_perse=len(fr["giuste_perse"]), nuove=len(fr["nuove"]),

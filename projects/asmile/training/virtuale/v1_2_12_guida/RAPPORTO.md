@@ -1,5 +1,33 @@
 # v1.2.12 — modifiche di GUIDA del maestro (21/12/2026 sera)
 
+## Aggiornamento D065 (maestro: «se Daniele non ha frenato c'era un motivo», 121 negativi dei giri 11:34, 16:55, 17:01)
+Il giudizio del rigioco e i test leggono ora `training/perception_pipeline/casi_dubbi/decisioni_maestro.jsonl` (ultima riga per caso):
+una frenata dentro un negativo deciso NON conta piu' come giusta; fiducia < 0,65 = avviso, non errore; i casi "frenare" (D064.4) non si
+devono perdere. Il "giusto" protetto ora e': persone, bici, animali, veicoli in moto, STOP, regole delle persone, B3V (D064), contatto
+imminente (<= 1 m o 0,8 s; nei passaggi stretti solo <= 0,8 m), paletti vicini (O2), O3 oltre 5 km/h, D020 "RESTA" a curvatura costante.
+
+Regola nuova `_d065` (solo cause FISSE; mai persone/veicoli in moto/STOP/contatto, mai dentro 1,5 s da una frenata protetta):
+(a) strada/marciapiede/prato, "vetro" o gradino lontano = non e' un ostacolo; (b) sotto 5 km/h = manovra: al massimo rallenta a passo
+d'uomo (2,9 km/h), niente emergenza; (c) ENTRANDO in curva (|k| >= 0,05 che cresce di >= 0,03 in 0,6 s; a curvatura costante resta la
+D020 di Daniele) il muro esce dal corridoio vero: rallenta; (d) muro/sfondo oltre max(3,5 m, 1,6 s), paletto oltre max(3,5 m, 1,6 s):
+prima rallenta, frena piu' vicino se resta (il veicolo fermo resta a O1); (e) passaggio stretto (V1, O2 su muro sul bordo): tiene il
+centro con lo sterzo, frena solo entro 0,8 m. B3V "copre il centro" solo entro 2,5 m; B3V tenuta 0,6 s.
+
+| | 11:34 | 16:55 | 17:01 | totale |
+|---|---|---|---|---|
+| negativi D065 decisi | 73 | 40 | 8 | 121 |
+| negativi in cui la guida frena: v1.2.11 -> v1.2.12 | 36 -> 16 | 15 -> 7 | 5 -> 3 | **56 -> 26** |
+| casi "frenare" (D064.4: muro 86,9 s, signora) persi | - | 0 | - | **0** |
+| frenate giuste (protette) perse | 0 | 0 | 0 | **0** (anche 10:03) |
+| episodi di frenata chiesti, prima -> dopo | 69 -> 42 | 39 -> 25 | 14 -> 12 | (10:03: 110 -> 86) |
+
+Per motivo del maestro (negativi / frenati v1.2.11 / frenati v1.2.12): curva 57/30/16, manovra 17/12/3, ostacolo che non c'era 16/5/2,
+oggetto basso 10/2/1, ostacolo fuori dalla traiettoria vera 8/2/2, passaggio stretto 6/2/0, persona/veicolo di lato 4/1/1, tornante 3/2/1.
+Restano soprattutto B3 "RESTA nel corridoio curvo" a curvatura costante (la D020 di Daniele: non l'ho tolta) e V1/O2/O3 a contatto.
+Al 10:03 (nessun caso deciso dal maestro) la stessa regola toglie 31 episodi di frenata per cause fisse (manovra, "attesa conferma",
+muri/paletti lontani): nessuna e' protetta, ma nessuno li ha giudicati uno per uno: da guardare con Daniele o col maestro.
+Ancora fermo il 16:57: B3V a 86,9 s + O3 a 88,1 s restano; albero 10:03 385,4 s resta; ping-pong discesa 16:55 0 serie.
+
 ## Aggiornamento dopo le risposte di Daniele (D064, ~19:50)
 | risposta | cosa ho cambiato | rigioco |
 |---|---|---|

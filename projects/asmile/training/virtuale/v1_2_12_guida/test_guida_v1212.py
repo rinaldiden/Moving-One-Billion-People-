@@ -110,7 +110,8 @@ class Freni(unittest.TestCase):
             G.correggi(passa, st(9.8, v=2.0), m, passa)
             d = G.correggi(dict(c, tenuta=True, motivo=c["motivo"] + " (tenuta 0.5 s, causa sparita)"), st(10.0, v=2.0), m, passa)
             self.assertEqual(d["azione"], c["azione"], (c, d["motivo"]))
-            self.assertTrue(G.giusta(c), c)
+            if c["regola"] != "O1":                                  # veicolo FERMO: frena ancora, ma lo giudica D065 (non protetto)
+                self.assertTrue(G.giusta(c, 2.0), c)
 
     def test_tenuta_fissa_mollata_se_il_corridoio_passa(self):
         m = G.memoria_nuova()
@@ -278,6 +279,17 @@ class GiriVeri(unittest.TestCase):
         G_, fot = self.giri["1655"]
         fr = [f["tv"] for f in fot if 85.5 <= f["tv"] <= 88.2 and f["dopo"]["azione"] in G.FRENI]
         self.assertTrue(fr and fr[0] <= 87.0, fr)                              # D064.4: prima era O3 a 88,1 s
+
+    def test_d065_negativi_del_maestro(self):
+        """D065: nei 121 negativi decisi dal maestro (decisioni_maestro.jsonl, «se Daniele non ha frenato c'era un motivo») la guida non
+        deve frenare: errori (fiducia >= 0,65) al massimo 25 % (v1.2.11: 56 su 121; v1.2.12 oggi: 26); i casi "frenare" (D064.4) mai persi."""
+        tot = err = 0
+        for g, (G_, fot) in self.giri.items():
+            d = self.R.misura_d065(G_, fot)
+            tot += d["negativi"]; err += len(d["errori_dopo"])
+            self.assertEqual(d["positivi_persi"], [], g)
+        if tot:
+            self.assertLessEqual(err, 0.25 * tot, (err, tot))
 
     def test_mai_oltre_20_gradi_sopra_8_kmh(self):
         for g, (G_, fot) in self.giri.items():
