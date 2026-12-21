@@ -821,3 +821,13 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - «poteva tenermi lontano dai muri con più decisione. si, questo si».
 - Misura (registro di bordo del giro 11:34, 11,5 min): 93 episodi di margine sotto soglia, 54 sotto 0,15 m. Asmile chiede quasi sempre 12 gradi (anche a 0,10 m dal muro) e li ottiene circa metà delle volte: 19 corse fermate dal controllo motore/encoder (gioco > 4 gradi), altre rilasciate prima di arrivare.
 - Per la v1.2.12: la correzione deve crescere con quanto il margine è sotto soglia (non 12 gradi fissi), arrivare prima (dalla distanza, non quando il margine è gia' stretto) e tenere finché il margine torna sopra soglia; insieme a D055 (45 gradi sotto 8 km/h). Rigioco sui due giri del 21/12 prima della firma.
+
+## D059 — Lo sterzo porta al target: niente stop per lo scarto motore/manubrio (Daniele 21/12 sera)
+- «Asmile mi deve portare al target. Ha corrente al motore per un motivo, non deve mollare perché lo scarto è alto, poi con il riduttore nuovo diretto non ci sarà più gioco.» «Non tengo un granché.»
+- Misura (3 giri del pomeriggio): 38 corse fermate da "motore e AMT22 oltre il gioco 4 gradi", corrente motore mediana 17,3 A contro 9,2 A delle corse arrivate; scarto motore 6,7 / manubrio 3,7 gradi; correlazione corrente-scarto r = 0,44: è elasticità della trasmissione sotto carico, non le mani di Daniele.
+- v1.2.12: lo scarto motore/manubrio NON ferma più la corsa: si registra e si continua verso il target. Restano: tetto di corrente (35 A), finecorsa, e il controllo del verso solo se il manubrio va dalla parte opposta OLTRE il gioco (più di 4 gradi) e continua ad allontanarsi.
+
+## D060 — Niente ping-pong fra due muri (Daniele 21/12, giro 16:55 in discesa)
+- «Scendendo dalla via mi ha corretto dx e sx ripetutamente perché mi ha sterzato troppo in correzione e dall'altra c'era il muro.»
+- Misura: 4 serie di corse a lato alternato in meno di 3 s (37-49 s, 213-218 s, 272-277 s): S8/B1 corregge un margine, sfora sull'altro lato (margine 0,13-0,22 m < 0,33-0,39), corregge indietro.
+- v1.2.12: con ostacoli da entrambi i lati la correzione punta al CENTRO del varco e non supera metà dello spazio libero dall'altro lato; il lato opposto si corregge solo se il suo margine è peggiore di quello appena corretto. Insieme a D058 (correzione proporzionale ai muri), mai una contro l'altra. Rigioco sulla discesa del 16:55 prima della firma.
