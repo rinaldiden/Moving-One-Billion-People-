@@ -211,6 +211,34 @@ def bordi_lab(y, k):
     return F.max_pool2d(e[:, None], 2 * k - 1, 1, k - 1)[:, 0] > 0 if k > 1 else e > 0
 
 
+class Gemella(torch.nn.Module):
+    """P2 (RCIL, Zhang 2022): conv vecchia + BN vecchia congelate, conv nuova uguale (stesso kernel/stride/padding) + BN nuova con
+    gamma 0 (uscita identica al primo passo); a fine corsa fondi() somma i due rami in una conv senza bias + BN 'identita' + bias'
+    (gamma 1, media 0, varianza 1 - eps), cosi' i nomi e il grafo restano quelli della rete in uso."""
+    def __init__(self, conv, bn):
+        super().__init__()
+        self.vecchia = torch.nn.Sequential(conv, bn)
+        self.conv = torch.nn.Conv2d(conv.in_channels, conv.out_channels, conv.kernel_size, conv.stride, conv.padding, bias=False)
+        torch.nn.init.kaiming_normal_(self.conv.weight); self.conv.weight.data *= 0.1
+        self.bn = torch.nn.BatchNorm2d(conv.out_channels, momentum=bn.momentum)
+        torch.nn.init.zeros_(self.bn.weight); torch.nn.init.zeros_(self.bn.bias)
+
+    def forward(self, x):
+        return self.vecchia(x) + self.bn(self.conv(x))
+
+    @torch.no_grad()
+    def fondi(self):
+        Wt = 0; bt = 0
+        for c, b in ((self.vecchia[0], self.vecchia[1]), (self.conv, self.bn)):
+            s = b.weight / torch.sqrt(b.running_var + b.eps)
+            Wt = Wt + c.weight * s[:, None, None, None]; bt = bt + b.bias - b.running_mean * s
+        c_ = torch.nn.Conv2d(self.conv.in_channels, self.conv.out_channels, self.conv.kernel_size, self.conv.stride, self.conv.padding, bias=False)
+        c_.weight.copy_(Wt)
+        b_ = torch.nn.BatchNorm2d(self.conv.out_channels, momentum=self.bn.momentum)
+        b_.weight.fill_(1.0); b_.bias.copy_(bt); b_.running_mean.zero_(); b_.running_var.fill_(1.0 - b_.eps); b_.eval()
+        return c_, b_
+
+
 def lovasz(prob, y, nc):
     """Lovasz-softmax piatto (Berman 2018) sulle classi presenti nel lotto; prob (B,C,H,W), y (B,H,W) con 255."""
     p = prob.permute(0, 2, 3, 1).reshape(-1, nc); l = y.reshape(-1)
@@ -247,6 +275,11 @@ def main():
     ap.add_argument("--morbide", default=""); ap.add_argument("--kd-maestro", type=float, default=0.0); ap.add_argument("--kd-T", type=float, default=2.0)
     ap.add_argument("--kd-uso", type=float, default=0.0); ap.add_argument("--kd-uso-forte", type=float, default=3.0)
     ap.add_argument("--kd-maestro-via", default="", help="classi (id) dove la KD del maestro M3 si spegne, es. 45,46")
+    # P1/P2 (21/12 notte, agents/ricerche/segmenti_nuovi_senza_rifare/RAPPORTO.md)
+    ap.add_argument("--sblocca", default="", help="P1: solo questi moduli si allenano (es. layer5,layer5_,spp,final_layer,rif_feat,rif_out,seghead_extra); il resto congelato, BN comprese")
+    ap.add_argument("--pod", type=float, default=0.0, help="P1: distillazione di FEATURE stile POD (PLOP) dalla rete in uso su layer5, layer5_, spp")
+    ap.add_argument("--dettaglio", type=float, default=0.0, help="P1: testa di dettaglio STDC (solo allenamento) sui bordi della fascia cordolo")
+    ap.add_argument("--gemelle", default="", help="P2: conv gemelle allenabili in parallelo (RCIL) nei Bottleneck di questi moduli, ri-fuse a fine corsa")
     ap.add_argument("--workers", type=int, default=5); ap.add_argument("--device", default="mps"); ap.add_argument("--no-test", action="store_true")
     a = ap.parse_args()
     torch.manual_seed(a.seme); random.seed(a.seme); np.random.seed(a.seme)
@@ -324,9 +357,41 @@ def main():
         for p in tm.parameters():
             p.requires_grad_(False)
     tu = None
-    if a.kd_uso > 0:                                  # la rete IN USO (partenza) congelata: protegge tutto fuori dal cordolo
+    gem = []
+    if a.gemelle:                                     # P2: gemelle RCIL (vecchio ramo congelato + nuovo a gamma 0 = uscita identica)
+        for nm in a.gemelle.split(","):
+            for blk in getattr(net, nm):
+                for i in (1, 2, 3):
+                    g_ = Gemella(getattr(blk, f"conv{i}"), getattr(blk, f"bn{i}")).to(dev)
+                    setattr(blk, f"conv{i}", g_); setattr(blk, f"bn{i}", torch.nn.Identity()); gem.append((blk, i, g_))
+        print(f"P2: {len(gem)} conv gemelle in {a.gemelle}", flush=True)
+    if a.sblocca:                                     # P1: solo i moduli sbloccati si allenano; gli altri congelati (BN in eval)
+        sb = set(a.sblocca.split(","))
+        for n_, m_ in net.named_children():
+            for p_ in m_.parameters():
+                p_.requires_grad_(n_ in sb)
+            if n_ not in sb:
+                m_.eval()
+        if gem:                                       # dentro le gemelle il ramo vecchio resta congelato
+            for _, _, g_ in gem:
+                for p_ in g_.vecchia.parameters():
+                    p_.requires_grad_(False)
+                g_.vecchia.eval()
+        print(f"P1: sbloccati {sorted(sb)}: {sum(p_.numel() for p_ in net.parameters() if p_.requires_grad)} parametri", flush=True)
+    feat_s, feat_t = {}, {}
+    if a.pod > 0:
+        for nm in ("layer5", "layer5_", "spp"):
+            getattr(net, nm).register_forward_hook(lambda m, i, o, nm=nm: feat_s.__setitem__(nm, o))
+    det = None
+    if a.dettaglio > 0:
+        det = torch.nn.Conv2d(32, 1, 1).to(dev); opt_det = torch.optim.Adam(det.parameters(), 1e-3)
+        net.rif_feat.register_forward_hook(lambda m, i, o: feat_s.__setitem__("rif", o))
+    if a.kd_uso > 0 or a.pod > 0:                                  # la rete IN USO (partenza) congelata: protegge tutto fuori dal cordolo
         cu = torch.load(a.da, map_location="cpu", weights_only=False)
         tu = RETI[cu["rete"]](NC); tu.load_state_dict(cu["modello"]); tu.to(dev).eval()
+        if a.pod > 0:
+            for nm in ("layer5", "layer5_", "spp"):
+                getattr(tu, nm).register_forward_hook(lambda m, i, o, nm=nm: feat_t.__setitem__(nm, o))
         for p_ in tu.parameters():
             p_.requires_grad_(False)
     FORTI = torch.tensor([0, 1, 2, 3, 4, 5, 6, 7, 8, 15, 16, 38, 57, 58, 59], device=dev)
@@ -411,9 +476,28 @@ def main():
             if a.kd_maestro_via:                           # 21/12: niente vecchio maestro su cordolo/marciapiede
                 mv = mv * (~torch.isin(mi[:, 0], VIA) & ~torch.isin(y, VIA)).float()
             loss = loss + a.kd_maestro * (kl * mv).sum() / mv.sum().clamp(min=1)
-        if a.kd_uso > 0:                                   # 21/12: protezione dalla rete in uso fuori dalla fascia del cordolo
+        if a.kd_uso > 0 or a.pod > 0:
             with torch.no_grad():
                 tuo = F.interpolate(tu(x), size=(H, W), mode="bilinear", align_corners=False)
+        if a.pod > 0:                                      # P1: POD (PLOP, Douillard 2021): feature^2 sommate per righe e colonne, norma L2
+            lp_ = 0.0
+            for nm in ("layer5", "layer5_", "spp"):
+                fs, ft = feat_s[nm].pow(2), feat_t[nm].pow(2)
+                vs = F.normalize(torch.cat([fs.sum(3).flatten(1), fs.sum(2).flatten(1)], 1), dim=1)
+                vt = F.normalize(torch.cat([ft.sum(3).flatten(1), ft.sum(2).flatten(1)], 1), dim=1)
+                lp_ = lp_ + (vs - vt).norm(dim=1).mean()
+            loss = loss + a.pod * lp_ / 3
+        if a.dettaglio > 0:                                # P1: dettaglio STDC (BCE + Dice) sul bordo della fascia cordolo, a 1/4
+            fa = (y == 46).float()[:, None]
+            bd = (F.max_pool2d(fa, 5, 1, 2) - (-F.max_pool2d(-fa, 5, 1, 2))).clamp(0, 1)
+            bd4 = F.max_pool2d(bd, 4, 4)
+            pdl = det(feat_s["rif"])
+            if pdl.shape[-2:] != bd4.shape[-2:]:
+                bd4 = F.interpolate(bd4, size=pdl.shape[-2:], mode="nearest")
+            pr_ = torch.sigmoid(pdl)
+            dice = 1 - (2 * (pr_ * bd4).sum() + 1) / (pr_.sum() + bd4.sum() + 1)
+            loss = loss + a.dettaglio * (F.binary_cross_entropy_with_logits(pdl, bd4) + dice)
+        if a.kd_uso > 0:                                   # 21/12: protezione dalla rete in uso fuori dalla fascia del cordolo
             fascia = F.max_pool2d((y == 46).float()[:, None], 9, 1, 4)[:, 0] > 0
             mk = ((y != 255) & ~fascia).float()
             mk = mk * (1.0 + (a.kd_uso_forte - 1.0) * torch.isin(tuo.argmax(1), FORTI).float())
@@ -434,7 +518,12 @@ def main():
             mk = bordi_lab(y, a.kd_banda).float() * (y != 255).float()
             kl = (th * (torch.log(th.clamp(min=1e-6)) - F.log_softmax(o, 1))).sum(1)
             loss = loss + a.maestro_hr * (kl * mk).sum() / mk.sum().clamp(min=1)
-        opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+        opt.zero_grad(set_to_none=True)
+        if det is not None:
+            opt_det.zero_grad(set_to_none=True)
+        loss.backward(); opt.step()
+        if det is not None:
+            opt_det.step()
         tl += float(loss.detach()); it += 1
         if it % 100 == 0:
             print(f"passo {it}/{a.passi} loss {tl / 100:.3f} {(time.time() - t0) / 60:.1f} min", flush=True); tl = 0.0
@@ -442,6 +531,16 @@ def main():
                 torch.mps.empty_cache()
     min_all = round((time.time() - t0) / 60, 2)
     net.cpu().eval()
+    if gem:                                           # P2: ri-fusione delle gemelle in UNA conv + BN (stesso grafo di prima)
+        xp = torch.randn(1, 1, H, W) * 50 + 120
+        with torch.no_grad():
+            prima = net(xp)
+        for blk, i, g_ in gem:
+            c_, b_ = g_.fondi()
+            setattr(blk, f"conv{i}", c_); setattr(blk, f"bn{i}", b_)
+        with torch.no_grad():
+            dopo = net(xp)
+        print(f"P2: fusione, differenza massima delle uscite {float((prima - dopo).abs().max()):.2e}", flush=True)
     torch.save({"modello": net.state_dict(), "rete": rete, "w": W, "h": H, "nc": NC, "ep": 0, "bordi": vars(a)}, os.path.join(od, "migliore.pt"))
     json.dump(dict(rete=rete, bordi=vars(a), minuti_allenamento=min_all, n_train=len(tr), n_hr=n_hr), open(os.path.join(od, "allenamento.json"), "w"), indent=1)
     print(f"ALLENATO {a.tag} in {min_all} min", flush=True)
