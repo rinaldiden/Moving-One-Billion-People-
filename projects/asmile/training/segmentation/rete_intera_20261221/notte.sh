@@ -3,6 +3,7 @@
 # 1) aspetta che il maestro abbia finito 113424, 165542, 170120 e che nessun seg_teacher_student.py giri (controllo ogni 10 min);
 # 2) cache stereo + etichette cordolo + set a 61 classi; 3) due semi da s4m_s0 (ricetta s4m + set nuovo a quota fissa), MPS col
 # lucchetto del maestro; 4) export int8 nhwc_rs come la rete in uso; 5) esame, banco stop, ms, verdetto col criterio scritto prima.
+# 2o tentativo (21/12 notte): TAG=ri21b STUDENTE=$QUI/studente_ri.py QUOTA=0.65 EXTRA_ARGS="--kd-uso 1 --kd-maestro-via 45,46".
 # Niente Pi. SALTA_SET=1 = set gia' pronto (salta cache/etichette, fa solo il controllo fuga). Esce con ERRORE (mai FINITO) se il
 # set ha fughe o un allenamento/export manca. Aspetta anche la testa stop (dopo_notte.sh): un allenamento alla volta. Uso: nohup zsh notte.sh > ~/.asmile_seg_models/pi/bordo_snello/rete_intera/notte.log 2>&1 &
 QUI=$(cd "$(dirname "$0")" && pwd); ASM=$QUI/../../..; PY=~/.asmile_depth_venv/bin/python
@@ -31,11 +32,11 @@ $PY $QUI/prepara_set.py --controlla || { echo "ERRORE $(date '+%T'): fuga di dat
 cd $MP; export ASMILE_SEG_DATI=~/.asmile_seg_models/pi/dati_round4 ASMILE_SEG_SPLIT=$MP/split_round3.json
 export PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.4 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.3
 for seme in 0 1; do
-  TS=ri21_s$seme; mkdir -p $R/$TS $OUT/$TS; rm -f $R/$TS/migliore.pt
+  TS=${TAG:-ri21}_s$seme; mkdir -p $R/$TS $OUT/$TS; rm -f $R/$TS/migliore.pt
   echo "allena $TS $(date '+%T')"
-  nice -n 10 $PY -u $BS/studente_morbido.py --tag $TS --riempi 3 --peso-bordi 6 --banda-bordi 2 --lr ${LR:-0.001} --passi ${PASSI:-8000} \
+  nice -n 10 $PY -u ${STUDENTE:-$BS/studente_morbido.py} --tag $TS --riempi 3 --peso-bordi 6 --banda-bordi 2 --lr ${LR:-0.001} --passi ${PASSI:-8000} \
      --kd 0 --loss-hr 1 --extra $M/extra_s4m.jsonl --peso-extra 1 --morbide $M/morbide_M3 --kd-maestro 1 --kd-T 2 --peso-stop 60 \
-     --seme $seme --giro $OUT/allena.jsonl --quota-giro ${QUOTA:-0.35} --da $R/s4m_s0/migliore.pt 2>&1 | grep --line-buffered -v Warning > $R/$TS/log.txt
+     --seme $seme --giro $OUT/allena.jsonl --quota-giro ${QUOTA:-0.35} --da $R/s4m_s0/migliore.pt ${=EXTRA_ARGS} 2>&1 | grep --line-buffered -v Warning > $R/$TS/log.txt
   if [ ! -s $R/$TS/migliore.pt ] || grep -q "FUGA DI DATI\|Traceback" $R/$TS/log.txt; then
     echo "ERRORE $(date '+%T'): allenamento $TS fallito, niente export ne' giudizio. Ultime righe del log:"; tail -5 $R/$TS/log.txt; exit 1
   fi
