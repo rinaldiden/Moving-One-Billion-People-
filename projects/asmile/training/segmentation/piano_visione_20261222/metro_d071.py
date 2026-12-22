@@ -132,7 +132,11 @@ def ms_rel(cand):
 
 
 def righe_metro(cand, rif):
-    E = esame(); S = {"cand": sess(cand), "in_uso": sess(T.IN_USO)}
+    E = esame()
+    po = os.path.join(QUI, "esame_occhio.json")                              # K0bis: gruppi esclusi dopo il controllo a occhio
+    if rif == J.CORD_RIF and os.path.exists(po):
+        esc = set(json.load(open(po)).get("esclusi", [])); E = [r for r in E if r["gruppo"] not in esc]
+    S = {"cand": sess(cand), "in_uso": sess(T.IN_USO)}
     out = []; manca = 0
     for n_, r in enumerate(E):
         z = np.load(f"{T.CACHE}{r['sessione']}/f{r['frame']:06d}.npz")

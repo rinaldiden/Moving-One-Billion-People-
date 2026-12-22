@@ -92,6 +92,10 @@ def giudica_stop(m):
 #      cordolo e il confine strada|salito di Asmile in uso fra i candidati ('fine_senza_uso'), sui fotogrammi d'esame (parchetto 21/12
 #      430-660 s, 16/12 17:00, 19/12 notte; uno ogni due in ordine di tempo per sessione, lista congelata in esame_d071.json).
 #      Con un altro riferimento il giudizio NON vale (K0).
+#   K0bis (aggiunto 22/12 ~12:40, PRIMA delle etichette d'esame e di ogni candidata): a occhio la ricetta sbaglia molto nei vicoli di
+#      sera (21/12 16:55: 5 positivi su 6 sbagliati). Per ogni gruppo d'esame guardo a occhio 12 fotogrammi con cordolo nel
+#      riferimento (a caso, seme 0): se piu' di 1 su 3 e' sbagliato il gruppo esce dal metro (esame_occhio.json, 'esclusi'); K0 si
+#      conta sui tratti rimasti.
 #   K0 metro valido: riferimento 'fine_senza_uso' e almeno 50 tratti con cordolo (i 59 della notte erano col riferimento di bordo;
 #      sotto 50 = metro insufficiente, nessun verdetto).
 #   K1 recall per tratto (1,5-6 m) >= in uso + 0,10, con l'intervallo al 95% della differenza tutto sopra zero; se c'e' il secondo
