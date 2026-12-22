@@ -170,7 +170,7 @@ def una_sessione(U, sess, rows, quali, n_occhio=6):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--quali", choices=["allena", "esame"], required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--quali", choices=["allena", "allena2", "esame"], required=True)
     ap.add_argument("--per-sess", type=int, default=45); ap.add_argument("--sessioni", default="")
     a = ap.parse_args()
     os.nice(5); cv2.setNumThreads(4); os.makedirs(D71, exist_ok=True)
@@ -178,12 +178,23 @@ def main():
         per = {}
         for r in json.load(open(os.path.join(QUI, "esame_d071.json"))):
             per.setdefault(r["sessione"], []).append(r)
+    elif a.quali == "allena2":                                               # 22/12: giri tenuti a occhio, fotogrammi in piu' (mai gli stessi)
+        sj = D71 + "scelti_allena2.json"
+        if not os.path.exists(sj):
+            gia = {(r["sessione"], r["frame"]) for v in json.load(open(D71 + "scelti_allena.json")).values() for r in v}
+            tutti = scegli_allena(10 ** 6); per = {}
+            for sess in a.sessioni.split(","):
+                cand = [r for r in tutti.get(sess, []) if (sess, r["frame"]) not in gia]
+                idx = np.unique(np.round(np.linspace(0, len(cand) - 1, min(a.per_sess, len(cand)))).astype(int)) if cand else []
+                per[sess] = [cand[i] for i in idx]
+            json.dump(per, open(sj, "w"), indent=0)
+        per = json.load(open(sj))
     else:
         sj = D71 + "scelti_allena.json"
         if not os.path.exists(sj):
             json.dump(scegli_allena(a.per_sess), open(sj, "w"), indent=0)
         per = json.load(open(sj))
-    if a.sessioni:
+    if a.sessioni and a.quali != "allena2":
         per = {k: v for k, v in per.items() if k in a.sessioni.split(",")}
     U = S.Unita("asmile-001", P1.CALIB); t0 = time.time(); tot = 0
     for sess, rows in per.items():
