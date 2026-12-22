@@ -1,10 +1,12 @@
 {
  "esclusi": [
   "session_20261216_170033",
-  "session_20261219_180454"
+  "session_20261219_180454",
+  "session_20261216_102929"
  ],
  "note": {
   "session_20261216_170033": "primi 28 fotogrammi etichettati: 5 con cordolo nel riferimento, 5 sbagliati (base dei muri nei vicoli di sera, paracarri): fuori dal metro (K0bis)",
-  "session_20261219_180454": "primi 40 fotogrammi: 8 positivi, 5 sbagliati (paracarri in verticale, base di un muro, pavimento), 3 giusti (bordo dell'aiuola rotonda): fuori dal metro (K0bis)"
+  "session_20261219_180454": "primi 40 fotogrammi: 8 positivi, 5 sbagliati (paracarri in verticale, base di un muro, pavimento), 3 giusti (bordo dell'aiuola rotonda): fuori dal metro (K0bis)",
+  "session_20261216_102929": "primi 40 fotogrammi: 4 positivi, 4 sbagliati (pezzetti alla base di muri e porte nei vicoli, mattina): fuori dal metro (K0bis)"
  }
 }
