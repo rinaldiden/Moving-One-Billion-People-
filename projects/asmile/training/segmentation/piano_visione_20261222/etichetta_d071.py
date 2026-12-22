@@ -75,6 +75,35 @@ def foundation_pieno(rif, alt):
     return P1.foundation(rif, alt)
 
 
+def filtro_muri(lab, zz, h_muro=0.45, sopra=0.6, vicino=0.3, quota=0.5):
+    """22/12 ~10:40 (a occhio: nei vicoli 16/12 la base dei muri esce 'cordolo': la ricetta guarda riquadri di ~30 cm e il muro sopra il
+    piede ha altezza media bassa). 2a versione (la 1a, 'muro entro 0,4 m dall'alto', toglieva anche cordoli veri: 144304 t165):
+    per ogni pixel del pezzo guardo la colonna SOPRA nell'immagine fino a ~0,6 m d'altezza a quella distanza; se li' c'e' un punto
+    alto 0,45-2,5 m sul piano della bici a meno di 0,3 m in orizzontale dal pixel, sopra il pezzo sale una PARETE. Pezzo con >= meta'
+    dei pixel cosi' = base di un muro / oggetto alto -> ignora (255), mai 'non cordolo'. Ritorna (lab, pezzi tolti)."""
+    if not (lab == 1).any():
+        return lab, 0
+    X, Y, Z, D = G.punti(zz); p = G.piano_bici(zz, X, Y, Z)
+    if p is None:
+        return lab, 0
+    n, d, _ = p; H = d - (n[0] * X + n[1] * Y + n[2] * Z); f = float(zz["f"])
+    alto = (D > 1.0) & (H > h_muro) & (H < 2.5)
+    k, L = cv2.connectedComponents((lab == 1).astype(np.uint8), connectivity=8); tolti = 0; rng = np.random.RandomState(0)
+    for c in range(1, k):
+        vs, us = np.nonzero(L == c)
+        if len(vs) > 200:
+            sel = rng.choice(len(vs), 200, replace=False); vs, us = vs[sel], us[sel]
+        muro = 0
+        for v, u in zip(vs, us):
+            kk = int(np.clip(f * sopra / max(Z[v, u], 0.5), 2, 80)); v0 = max(0, v - kk)
+            col = slice(v0, v)
+            dx = np.hypot(X[col, u] - X[v, u], Z[col, u] - Z[v, u])
+            muro += int((alto[col, u] & (dx < vicino)).any())
+        if muro >= quota * len(vs):
+            lab[L == c] = 255; tolti += 1
+    return lab, tolti
+
+
 def pressione():
     try:
         return int(subprocess.run(["sysctl", "-n", "kern.memorystatus_vm_pressure_level"], capture_output=True, text=True).stdout.strip())
@@ -157,6 +186,8 @@ def una_sessione(U, sess, rows, quali, n_occhio=6):
         rec = dict(sessione=sess, frame=i, t=r["t"], quali=quali, corr_rif=round(chk, 4), piano=lab is not None)
         if lab is not None and chk >= 0.99:
             lab = lab.copy(); lab[~win] = 255
+            np.savez_compressed(f"{D71}lab_fine/{sess}/f{i:06d}_disp.npz", disp=Df.astype(np.float16), win=win)
+            lab, nm = filtro_muri(lab, zz); rec["muri_tolti"] = nm
             cv2.imwrite(f"{D71}lab_fine/{sess}/f{i:06d}.png", lab)
             Z = info.get("pezzi", [])
             rec.update(px_cordolo=int((lab == 1).sum()), px_zero=int((lab == 0).sum()), pezzi=[p for p in Z if p["ok"]],
