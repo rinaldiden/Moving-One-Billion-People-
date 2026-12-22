@@ -12,11 +12,12 @@ R=~/.asmile_seg_models/pi/bordi/runs; O=~/.asmile_seg_models/pi/bordi/onnx; TAG=
 echo "inizio $(date '+%F %T')"
 until grep -q "FINITO allena" $D/allena.log 2>/dev/null; do sleep 120; done
 echo "etichette allena finite $(date '+%T')"
-nice -n 10 $PY $QUI/prepara_d071.py 2>&1 | grep -E "^set|fuga|FUGA|Error|Trace|PULITO"
-$PY $QUI/prepara_d071.py --controlla || { echo "ERRORE $(date '+%T'): fuga di dati nel set d071: niente allenamento"; exit 1; }
 grep -q "FINITO esame" $D/esame.log 2>/dev/null || $PY -u $QUI/etichetta_d071.py --quali esame > $D/esame.log 2>&1
 grep -q "FINITO esame" $D/esame.log || { echo "ERRORE $(date '+%T'): etichette d'esame non finite"; exit 1; }
-echo "etichette esame finite $(date '+%T')"
+echo "etichette esame finite $(date '+%T'); aspetto il controllo a occhio ($D/occhio_ok.json)"
+until [ -s $D/occhio_ok.json ]; do sleep 60; done
+nice -n 10 $PY $QUI/prepara_d071.py 2>&1 | grep -E "^set|fuga|FUGA|Error|Trace|PULITO"
+$PY $QUI/prepara_d071.py --controlla || { echo "ERRORE $(date '+%T'): fuga di dati nel set d071: niente allenamento"; exit 1; }
 cd $MP; export ASMILE_SEG_DATI=~/.asmile_seg_models/pi/dati_round4 ASMILE_SEG_SPLIT=$MP/split_round3.json
 export PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.4 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.3
 for seme in ${=SEMI:-0 1}; do

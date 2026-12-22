@@ -5,6 +5,7 @@ Parte dal set della rete intera (rete_intera_20261221/prepara_set.py, stesse 61 
     bordo; campo peso = --peso-fine (piu' campionati);
   - fotogrammi 'allena' SENZA l'etichetta fine: la classe cordolo (46) diventa ignora (255): la vecchia idea di cordolo (stereo
     72x128 e maestro) non si insegna piu'; il resto dell'etichetta resta.
+Giri scartati a occhio (occhio_ok.json, 'scartate'): l'etichetta fine non si usa, vanno coi vecchi.
 Prima di scrivere: prepara_set.controlla (fuga di dati, bloccante) e nessun fotogramma d'esame/controllo (gruppo ricalcolato).
 Uscite locali: ~/.asmile_seg_models/pi/bordo_snello/d071/set/{img,lab}/... + allena.jsonl + stato.json. Mai su git.
 Uso: prepara_d071.py [--peso-fine 4] [--controlla]"""
@@ -26,14 +27,16 @@ def main():
         PS.controlla([json.loads(l) for l in open(OUT + "allena.jsonl")]); return
     R = [json.loads(l) for l in open(PS.OUT + "set.jsonl")]
     R = [r for r in R if r["insieme"] == "allena"]
-    righe = []; n = dict(fine=0, fine_con_cordolo=0, vecchi=0, vecchi_cordolo_tolto=0)
+    ok = json.load(open(D71 + "occhio_ok.json"))                              # controllo a occhio per giro (Fase 1.1)
+    scarta = set(ok.get("scartate", []))
+    righe = []; n = dict(scartate=sorted(scarta), fine=0, fine_con_cordolo=0, vecchi=0, vecchi_cordolo_tolto=0)
     for r in R:
         sess, fr = r["sessione"], f"f{r['frame']:06d}"
         z = dict(np.load(f"{T.CACHE}{sess}/{fr}.npz")); z["_frame"] = r["frame"]
         assert PS.gruppo(sess, float(z["t_video"])) == "allena", (sess, fr)
         pf = f"{D71}lab_fine/{sess}/{fr}.png"
         rel = f"asmile-001/{sess}/{fr}.png"
-        if os.path.exists(pf):
+        if os.path.exists(pf) and sess not in scarta:
             lc = cv2.imread(pf, 0); lab = PS.etichetta61(z, sess, lc)
             peso = a.peso_fine; n["fine"] += 1; n["fine_con_cordolo"] += int((lab == PS.CORDOLO).sum() >= 30)
             prov = "maestro 61 classi (rete_intera) + fascia cordolo dalla STEREO FINE senza Asmile in uso, fino a 12 m (etichetta_d071)"
