@@ -30,7 +30,7 @@ import prepara_set as PS
 import stop_maestro as S
 import tempi_video
 D71 = os.path.expanduser(os.environ.get("D071_DIR", "~/.asmile_seg_models/pi/bordo_snello/d071/"))
-STEREO = os.environ.get("D071_STEREO", "basso736")                           # basso736 | pieno960
+STEREO = os.environ.get("D071_STEREO", "pieno960")   # pieno960 (= passo 1a, arena spenta: 13,9 GB) | basso736 (SCARTATA: IoU 0,83 < 0,85, accordo_736.json)
 LOCK = os.path.join(ASM, "training", "perception_pipeline", "coda_maestro", ".lock")
 
 
@@ -58,6 +58,21 @@ def foundation_basso(rif, alt):
     fu[SB_Y:] = cv2.resize(fuori.astype(np.float32), (P1.CW, P1.CH - SB_Y), interpolation=cv2.INTER_NEAREST)
     win = cv2.resize(fu, (512, 288), interpolation=cv2.INTER_AREA) < 0.5
     return P1.a512(full), win
+
+
+_fs960 = None
+
+
+def foundation_pieno(rif, alt):
+    """la stessa stereo del passo 1a (P1.foundation: FS 576x960 sull'intero ritaglio a 0,833), con l'arena di memoria di onnxruntime
+    spenta: impronta 13,9 GB invece di 30 GB (misurato 22/12), stessi pesi, stessi conti."""
+    global _fs960
+    if _fs960 is None:
+        import onnxruntime as ort
+        so = ort.SessionOptions(); so.intra_op_num_threads = 10; so.enable_cpu_mem_arena = False; so.enable_mem_pattern = False
+        _fs960 = ort.InferenceSession(P1.FS, so, providers=["CPUExecutionProvider"])
+    P1._fs = _fs960
+    return P1.foundation(rif, alt)
 
 
 def pressione():
@@ -133,7 +148,7 @@ def una_sessione(U, sess, rows, quali, n_occhio=6):
         z = dict(np.load(f"{P1.CACHE}{sess}/f{i:06d}.npz"))
         chk = float(np.corrcoef(cv2.resize(rif, (512, 288), interpolation=cv2.INTER_AREA).ravel().astype(np.float32), z["rif"].ravel().astype(np.float32))[0, 1])
         Dnet = cv2.resize(z["disp"], (512, 288), interpolation=cv2.INTER_LINEAR)
-        Df, win = (foundation_basso(rif, alt) if STEREO == "basso736" else P1.foundation(rif, alt))
+        Df, win = (foundation_basso(rif, alt) if STEREO == "basso736" else foundation_pieno(rif, alt))
         zz = dict(z); zz["disp"] = Df; zz["classi"] = np.full_like(z["classi"], 255)
         cn = os.path.join(P1.SEG, sess, "cn_left", f"f{i:06d}.npz")
         if os.path.exists(cn):
