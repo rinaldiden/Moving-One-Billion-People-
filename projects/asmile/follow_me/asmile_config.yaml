@@ -1,7 +1,7 @@
 asmile:
   larghezza_max_cm: 110       # misurato: larghezza esterna mozzi ruote ant
   cam_offset_laterale_cm: 10  # cam a 100mm per lato dell'asse bici
-  sporgenza_muso_cm: 30       # misurato: distanza cam→punta muso
+  sporgenza_muso_cm: 30       # misurato: distanza cam→punta muso = davanti della gomma anteriore (Daniele 22/12: fa fede)
   altezza_cam_da_terra_cm: 82.8  # #001: misurata col metro da Daniele 2026-11-26 (terra-centro lenti); prima 82.5 stima calib
   distanza_frenata_cm: 50      # stimato a 5km/h — da verificare dai log
 

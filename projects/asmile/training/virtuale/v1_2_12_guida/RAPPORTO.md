@@ -339,14 +339,16 @@ oltre, mai piu' di 1 m prima, dolce (<= 1,6 m/s2, il tuo picco).
    30 misurata, follow_me/asmile_config.yaml e config/corridoio_001.json). La distanza camera -> ruota anteriore **non e' scritta da
    nessuna parte**: c'e' solo "camera sopra l'asse anteriore [presunto]" (training/traiettoria/traiettoria_vera.py) e il raggio della ruota
    non e' nei config (la ruota dell'encoder fa 1,576 m di giro = raggio 0,25 m). Con questi la gomma anteriore sta ~0,05 m dietro la punta del
-   muso: la geometria pesa 5 cm, non spiega il metro oltre. **Da misurare col metro**: punta del muso -> davanti della gomma anteriore a terra.
+   muso: la geometria pesa 5 cm, non spiega il metro oltre. **Risolto da Daniele 22/12**: «hai da cam a fine ruota ant - che e' quella fa
+   fede»: i 30 cm misurati vanno dalla camera al davanti della gomma anteriore, la punta del muso E' la ruota (PF_RUOTA_DIETRO_MUSO = 0).
+   Rigioco rifatto: le 9 fermate con la linea vista in tempo finiscono 0,33-0,79 m prima (mediana 0,47), 337 s 0,85 m oltre (vista tardi).
 
 **Cosa cambia (guida_v1212.py, `_punto_fermata`, G['PF']):**
 - **Punto di fermata**: quando la linea e' confermata (la L1, sul Pi `linea_stop` di asmile_nuovo) si fissa la posizione della linea =
   strada fatta dall'encoder ruota + distanza; ogni nuova vista lo raffina con le stime piu' VICINE (mediana di quelle entro 2 m dalla piu'
   vicina). Quando la linea non si vede piu' resta il punto e la distanza la da' l'encoder ruota (nel rigioco i conteggi, `velocita_ruota.
   metri_ruota`; sul Pi l'integrale della velocita' della ruota + v x 0,25 s, perche' la velocita' e' la media degli ultimi 0,5 s).
-- **Obiettivo**: muso 0,25 m prima della linea (= ruota 0,30 m, con la gomma 0,05 m dietro il muso: presunto).
+- **Obiettivo**: ruota anteriore 0,30 m prima della linea (= punta del muso: Daniele 22/12, la misura camera -> fine ruota anteriore fa fede).
 - **Decelerazione necessaria ricalcolata a ogni ciclo** (latenza 0,6 s a freno aperto, 0,3 s con la pinza in contatto). Si comincia quando
   servono 0,30 m/s2 entro 12 m (lo STOP preso a ~10 m, v1.2.11) e da li' si e' **impegnati fino a ruota ferma**: >= 0,5 -> stop_linea con
   la necessaria (max 1,6); 0,30-0,5 -> "rallenta" che frena con la necessaria (v_obiettivo = v - a x 1 s, ricalcolata ogni 0,2 s: il

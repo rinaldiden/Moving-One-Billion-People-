@@ -148,13 +148,15 @@ class Freni(unittest.TestCase):
         d = G.correggi(niente(), st(10.4, v=2.3, s_ruota=101.0), m)           # niente L1: la linea non si vede piu'
         self.assertIn(d["azione"], ("stop_linea", "rallenta")); self.assertAlmostEqual(d["d072"]["d"], 5.0, places=2)
         d = G.correggi(niente(), st(12.0, v=0.6, s_ruota=105.2), m)
-        self.assertIn(d["azione"], ("stop_linea", "rallenta")); self.assertAlmostEqual(d["d072"]["r"], 0.55, places=2)
+        self.assertIn(d["azione"], ("stop_linea", "rallenta")); self.assertAlmostEqual(d["d072"]["r"], 0.50, places=2)
 
     def test_d072_la_distanza_conta_dalla_ruota_non_dalla_camera(self):
-        """d della L1 = dalla punta del muso (Z camera - 0,30 m); ruota anteriore 0,05 m dietro [presunto]: obiettivo muso a 0,25 m."""
-        self.assertAlmostEqual(G.G["PF_RUOTA_OBIETTIVO"] - G.G["PF_RUOTA_DIETRO_MUSO"], 0.25)
+        """d della L1 = dalla punta del muso (Z camera - 0,30 m) = davanti della gomma anteriore (Daniele 22/12: «da cam a fine ruota ant
+        fa fede»): obiettivo ruota a 0,30 m."""
+        self.assertAlmostEqual(G.G["PF_RUOTA_DIETRO_MUSO"], 0.0)
+        self.assertAlmostEqual(G.G["PF_RUOTA_OBIETTIVO"] - G.G["PF_RUOTA_DIETRO_MUSO"], 0.30)
         d = G.correggi(self._l1(4.0), st(10.0, v=2.0, s_ruota=0.0), G.memoria_nuova())
-        self.assertAlmostEqual(d["d072"]["r"], 3.75, places=2)
+        self.assertAlmostEqual(d["d072"]["r"], 3.70, places=2)
 
     def test_d072_il_rallenta_finisce_sempre_in_fermata(self):
         """10:03 229-231 s e 715-717 s: la L1 a decel necessaria < 0,1 taceva, il freno si apriva a 2 m dalla linea, Daniele ripedalava e

@@ -103,9 +103,9 @@ G = dict(
     # ---- D072 (Daniele 22/12: «gli stop a cui ci fermiamo dobbiamo fermarci appena prima della linea!») -------------------------------
     PF=True,                  # D072: PUNTO DI FERMATA della linea di STOP (False = come la v1.2.12 del 21/12: _stop_linea)
     PF_RUOTA_OBIETTIVO=0.30,  # D072: ruota anteriore ferma 0,30 m prima della linea (mai oltre, mai piu' di 1 m prima)
-    PF_RUOTA_DIETRO_MUSO=0.05,  # la distanza della linea (L1) e' dalla PUNTA DEL MUSO (Z camera - 0,30 m, sporgenza_muso_cm misurata);
-                              #   la gomma anteriore sta ~0,05 m dietro la punta [PRESUNTO: camera sopra l'asse anteriore e ruota di
-                              #   raggio ~0,25 m (C 1,576 m dell'encoder); NON misurato col metro] -> muso fermo 0,25 m prima della linea
+    PF_RUOTA_DIETRO_MUSO=0.0, # la distanza della linea (L1) e' dalla PUNTA DEL MUSO = Z camera - 0,30 m (sporgenza_muso_cm misurata) e la
+                              #   punta del muso E' il davanti della gomma anteriore (Daniele 22/12: «hai da cam a fine ruota ant - che e'
+                              #   quella fa fede»): niente scarto fra muso e ruota -> muso/ruota fermi 0,30 m prima della linea
     PF_STIMA_VICINE=2.0,      # posizione della linea = mediana delle stime (odometro + d) viste entro 2 m dalla piu' vicina: da vicino la
                               #   distanza e' piu' giusta (10:03 1022-1031 s: a 5-9 m la linea "stava" a 9,2-10,5 m, da vicino a 12,0 m)
     PF_NUOVA_M=1.5,           # una stima che si scosta piu' di max(1,5 m, 25% d) da tutte quelle tenute = un'altra linea: si riparte da li'
@@ -1067,7 +1067,7 @@ def _punto_fermata(dec, st, mem, t, v):
       - si FISSA quando la linea e' confermata (L1) = odometro (encoder ruota) + distanza dal muso; ogni nuova vista lo raffina con le
         stime piu' vicine (mediana di quelle entro 2 m dalla piu' vicina); quando la linea non si vede piu' (sotto la bici, coperta) il
         punto resta e la distanza si porta avanti con l'encoder ruota;
-      - la strada che resta r = punto - odometro - (0,30 m ruota anteriore prima della linea, - 0,05 m ruota dietro la punta del muso);
+      - la strada che resta r = punto - odometro - (0,30 m ruota anteriore prima della linea; la punta del muso e' la ruota);
       - la decelerazione necessaria si RICALCOLA a ogni ciclo (a_necessaria, latenza 0,6 s a freno aperto / 0,3 s in frenata);
       - si comincia quando servono 0,30 m/s2 (entro 12 m: lo STOP preso a ~10 m, v1.2.11) e da li' si e' IMPEGNATI fino a ruota ferma:
         decel >= 0,5 -> stop_linea con la decel necessaria (<= 1,6, picco di Daniele); sotto -> rallenta con v_obiettivo = velocita' da cui
