@@ -106,6 +106,22 @@ Per la VISTA le immagini del logger vanno bene (D042 vieta solo la guida dai log
 - **Cordoli dal logger02: NON fatti stanotte.** `cordoli_estrai` è scritto per #001 (video, calib, ruota); per il logger servono
   calib e IMU come sopra e, visto quanto sbagliano le prove automatiche sul logger, una verifica a occhio. Prossimo giro.
 
+### Risultato della notte (22/12 03:55)
+| | stop presi sul banco 11/12 (10 veri) | fotogrammi con stop falso davanti (banco fisso 658) | esito |
+|---|---|---|---|
+| Asmile in uso | 2 | 3 | - |
+| rete intera ri21_s0 / ri21_s1 | 1 / 3 | 2 / 3 | NON candidate (C1-C5) |
+| rete intera ri21b_s0 / ri21b_s1 | 1 / 1 | 4 / 3 | NON candidate |
+| rete intera P1 / P2 | 3 / 3 | 3 / 2 | NON candidate |
+| testa stop (03:51, set con logger02 e D064-D070), soglia 0,90 | 6 | 34 | NON passa (falsi) |
+| testa stop, soglia 0,99 | 2 | 3 | NON passa (non prende di più) |
+
+Nessuna arriva al criterio stop (>= 5 su 10 senza più falsi). La testa sopra Asmile congelato resta nello stesso limite del 14/12:
+prendere più stop costa 10 volte più stop falsi. Il set è ancora piccolo: 197 positivi da #001 e 22 dal logger02.
+Logger02 nella catena: 8 giri sul Mac (i giri del 19 e 21/12 sono già tornati su TeraBox); 11/12 guardato a occhio dopo la
+catena: 3 stop veri (10:58 186 s uscita dal vicolo, 244 s e 307 s linee di traverso sulla corsia), 4 falsi. Questi entrano dal
+prossimo riallenamento (non rifatto: il limite è la rete congelata, non tre stop in più).
+
 ### Primi numeri della notte (21/12 21:55)
 - **Testa stop** (`dopo_notte.sh`, 20:56-21:00, con le etichette D064 ma prima di D067): **NON passa**. A soglia 0,90 prende 6 stop
   su 10 sul banco 11/12 (in uso 2) ma con 46 fotogrammi di stop falso davanti sul banco fisso (in uso 3); a 0,995 torna 2 e 3.

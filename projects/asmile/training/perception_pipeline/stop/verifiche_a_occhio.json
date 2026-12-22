@@ -155,5 +155,51 @@
    "esito": "no",
    "perche": "bancale/panca davanti, niente stop (occhio)"
   }
+ ],
+ "clip_20261211_105842": [
+  {
+   "ta": 185.0,
+   "tb": 187.6,
+   "esito": "si",
+   "perche": "banda larga di traverso all'uscita del vicolo = stop (occhio, come D070 10:03 129 s)"
+  },
+  {
+   "ta": 182.8,
+   "tb": 184.9,
+   "esito": "no",
+   "perche": "vicolo, niente linea (occhio)"
+  },
+  {
+   "ta": 243.8,
+   "tb": 245.4,
+   "esito": "si",
+   "perche": "linea di traverso larga sulla corsia all incrocio = stop (occhio, D064)"
+  },
+  {
+   "ta": 307.0,
+   "tb": 308.5,
+   "esito": "si",
+   "perche": "linea di traverso larga sulla corsia all incrocio = stop (occhio, D064)"
+  },
+  {
+   "ta": 460.1,
+   "tb": 463.2,
+   "esito": "no",
+   "perche": "cerchio disegnato sul selciato, niente stop (occhio)"
+  }
+ ],
+ "clip_20261211_111935": [
+  {
+   "ta": 242.0,
+   "tb": 243.5,
+   "esito": "no",
+   "perche": "strisce a lato, niente stop (occhio)"
+  },
+  {
+   "ta": 394.5,
+   "tb": 396.0,
+   "esito": "no",
+   "perche": "canaletta/dosso, niente stop (occhio)"
+  }
  ]
 }
