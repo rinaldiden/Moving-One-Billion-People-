@@ -205,13 +205,17 @@ def una_sessione(U, sess, rows, quali, n_occhio=6):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--quali", choices=["allena", "allena2", "esame"], required=True)
-    ap.add_argument("--per-sess", type=int, default=45); ap.add_argument("--sessioni", default="")
+    ap.add_argument("--per-sess", type=int, default=45); ap.add_argument("--max-per-sess", type=int, default=0); ap.add_argument("--sessioni", default="")
     a = ap.parse_args()
     os.nice(5); cv2.setNumThreads(4); os.makedirs(D71, exist_ok=True)
     if a.quali == "esame":
         per = {}
+        po = os.path.join(QUI, "esame_occhio.json"); esc = set(json.load(open(po))["esclusi"]) if os.path.exists(po) else set()
         for r in json.load(open(os.path.join(QUI, "esame_d071.json"))):
-            per.setdefault(r["sessione"], []).append(r)
+            if r["gruppo"] not in esc:
+                per.setdefault(r["sessione"], []).append(r)
+        if a.max_per_sess:
+            per = {k: sorted(v, key=lambda r: r["t"])[:a.max_per_sess] for k, v in per.items()}
     elif a.quali == "allena2":                                               # 22/12: giri tenuti a occhio, fotogrammi in piu' (mai gli stessi)
         sj = D71 + os.environ.get("D071_LISTA", "scelti_allena2.json")
         if not os.path.exists(sj):

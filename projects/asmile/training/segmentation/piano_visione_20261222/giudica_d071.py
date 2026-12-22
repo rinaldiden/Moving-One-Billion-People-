@@ -96,6 +96,10 @@ def giudica_stop(m):
 #      sera (21/12 16:55: 5 positivi su 6 sbagliati). Per ogni gruppo d'esame guardo a occhio 12 fotogrammi con cordolo nel
 #      riferimento (a caso, seme 0): se piu' di 1 su 3 e' sbagliato il gruppo esce dal metro (esame_occhio.json, 'esclusi'); K0 si
 #      conta sui tratti rimasti.
+#      Aggiunta 22/12 ~13:45 (prima di ogni candidata): per non spendere ore di stereo su un gruppo che esce, il controllo si fa sui
+#      PRIMI 40 fotogrammi del gruppo in ordine di tempo (tutti i positivi): > 1/3 sbagliati = fuori e il resto non si etichetta.
+#      16/12 17:00: 5 positivi su 28 fotogrammi, 5 sbagliati -> fuori. Al loro posto entra il 16/12 10:29 (giorno, gruppo di
+#      controllo della rete intera, mai in allenamento), uno ogni due fotogrammi, con lo stesso controllo a occhio.
 #   K0 metro valido: riferimento 'fine_senza_uso' e almeno 50 tratti con cordolo (i 59 della notte erano col riferimento di bordo;
 #      sotto 50 = metro insufficiente, nessun verdetto).
 #   K1 recall per tratto (1,5-6 m) >= in uso + 0,10, con l'intervallo al 95% della differenza tutto sopra zero; se c'e' il secondo
