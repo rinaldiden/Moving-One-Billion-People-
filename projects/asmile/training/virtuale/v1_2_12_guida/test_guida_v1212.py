@@ -507,6 +507,59 @@ CI_SONO = os.path.exists(os.path.join(LOG, "asmile_20261221_165551.jsonl"))
 
 
 @unittest.skipUnless(CI_SONO, "registri del 21/12 non presenti (stanno solo sul Mac di Daniele)")
+class D075(unittest.TestCase):
+    """D075 (Daniele 22/12 sera, pagina del giro 16:00) — muretto 184-189 s, auto parcheggiate 142-144 s."""
+
+    def _muretto(self, attivo):
+        G.G["D075"] = attivo
+        self.addCleanup(G.G.__setitem__, "D075", True)
+        m = G.memoria_nuova()
+        t = 30.0
+        for i in range(6):                                        # muro dx che si avvicina: correzione sx (protegge dx)
+            mb = 0.45 - 0.05 * i
+            G.correggi(s8("dx", mb), st(t, v=3.2, ten=[muro(2.5, 0.55 + mb, 0.55 + mb + 0.3)]), m); t += 0.2
+        t += 0.6                                                  # il muro dx non si vede piu' (resta ricordato 2 s)
+        b3 = dict(azione="allerta", regola="B3", motivo="muri 2.3 m davanti in curva: sterza piano dx (passaggio)", decel=0.0,
+                  sterzo_lato="dx", sterzo_m=0.5)
+        out = None
+        for mb in (0.12, -0.35):                                  # il muretto sx arriva addosso
+            out = G.correggi(dict(b3), st(t, v=3.2, ten=[muro(1.8, -0.55 - mb - 0.4, -0.55 - mb)]), m, dict(b3)); t += 0.25
+        return out
+
+    def test_muretto_ritorno_non_tolto(self):
+        """188,2 s: la B3 dx via dal muretto sx MISURATO fuori dal corridoio resta, anche col muro dx ricordato a 0,13 m."""
+        self.assertEqual(self._muretto(True).get("sterzo_lato"), "dx")
+
+    def test_muretto_ritorno_tolto_senza_d075(self):
+        """controllo del test: con la D074.1 (D075 spento) la correzione di ritorno veniva tolta (giro vero)."""
+        self.assertIsNone(self._muretto(False).get("sterzo_lato"))
+
+    def test_b3_curva_di_asmile_frena(self):
+        """D075.3 «doveva frenare per non farmelo prendere»: la bici gira a sx per la correzione di Asmile (muro dx) e B3 vede il muretto a
+        2,3 m «ma si sta curvando» a 11,5 km/h = frena; la stessa scena con la curva della strada (nessuna correzione di Asmile) = no (14/12)."""
+        b3 = dict(azione="sterzo_correzione", regola="B3", motivo="muri 2.3 m davanti in curva: sterza piano dx (passaggio)", decel=0.0,
+                  sterzo_lato="dx", sterzo_m=0.5)
+        m = G.memoria_nuova()
+        t = 30.0
+        for i in range(4):                                        # correzione sx di Asmile per il muro dx che si avvicina
+            mb = 0.40 - 0.07 * i
+            G.correggi(s8("dx", mb), st(t, v=3.2, ten=[muro(2.5, 0.55 + mb, 0.55 + mb + 0.3)]), m); t += 0.2
+        self.assertIsNotNone(m.get("ep") or m.get("ep_fine"))
+        d = G.correggi(dict(b3), st(t, v=3.2, k=-0.15, ten=[]), m, dict(b3))
+        self.assertEqual(d["azione"], "frena_dolce", d); self.assertIn("D075.3", d["motivo"])
+        d = G.correggi(dict(b3), st(30.0, v=3.2, k=-0.15, ten=[]), G.memoria_nuova(), dict(b3))
+        self.assertNotIn(d["azione"], G.FRENI, d)
+
+    def test_veicolo_fermo_lontano_rallenta(self):
+        """D075.4 «inutile. erano distanti e poi il corridoio sterzava»: veicolo fermo a 12,7 m a 11 km/h = prima rallenta; a 4 m resta."""
+        o1 = dict(azione="frena_dolce", regola="O1", motivo="veicolo 12.7 m fermo al centro: decel 0.78", decel=0.78, sterzo_lato=None, sterzo_m=0.0)
+        d = G.correggi(dict(o1), st(50.0, v=3.06, ten=[]), G.memoria_nuova(), dict(o1))
+        self.assertEqual(d["azione"], "rallenta", d)
+        vicino = dict(o1, motivo="veicolo 4.0 m fermo al centro: decel 1.2")
+        d = G.correggi(dict(vicino), st(50.0, v=3.06, ten=[]), G.memoria_nuova(), dict(vicino))
+        self.assertEqual(d["azione"], "frena_dolce", d)
+
+
 class GiriVeri(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

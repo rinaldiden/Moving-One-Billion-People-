@@ -101,11 +101,11 @@
   "servo_frenate_vere": 79,
   "servo_tenute_45": 27,
   "richieste_prima": 110,
-  "richieste_dopo": 99,
+  "richieste_dopo": 96,
   "giuste": 66,
   "evitabili": 42,
-  "tolte": 21,
-  "tolte_evitabili": 19,
+  "tolte": 24,
+  "tolte_evitabili": 22,
   "sg": [
    27,
    6
@@ -270,7 +270,7 @@
     0.41
    ],
    "anticipo_s": 0.27,
-   "prima_da_lontano": 7
+   "prima_da_lontano": 6
   },
   "ping_pong": [
    4,
@@ -464,9 +464,9 @@
     0.45
    ],
    "dopo": [
-    83,
+    82,
     12.0,
-    0.64
+    0.65
    ],
    "anticipo_s": 0.47,
    "prima_da_lontano": 1
@@ -495,7 +495,7 @@
    "confermati": [
     20,
     2,
-    2
+    1
    ],
    "probabili": [
     15,
@@ -504,8 +504,8 @@
    ],
    "negativi": 35,
    "frenati_prima": 9,
-   "frenati_dopo": 8,
-   "errori": 2,
+   "frenati_dopo": 7,
+   "errori": 1,
    "avvisi": 6,
    "positivi": 13,
    "positivi_persi": 0,
@@ -528,7 +528,7 @@
     "ostacolo_che_non_c_era": [
      9,
      1,
-     1
+     0
     ],
     "passaggio_stretto_daniele_passa": [
      2,
@@ -566,11 +566,11 @@
   "servo_frenate_vere": 18,
   "servo_tenute_45": 5,
   "richieste_prima": 39,
-  "richieste_dopo": 40,
+  "richieste_dopo": 39,
   "giuste": 20,
   "evitabili": 13,
-  "tolte": 3,
-  "tolte_evitabili": 3,
+  "tolte": 4,
+  "tolte_evitabili": 4,
   "sg": [
    12,
    0

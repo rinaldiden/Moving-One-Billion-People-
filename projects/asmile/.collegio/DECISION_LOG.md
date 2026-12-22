@@ -951,6 +951,42 @@ E: «avresti già dovuto scaricare in automatico».
 - Scarico: il giro di #001 delle ultime 48 h si scarica sempre fino a 3 GB liberi (prima: saltato sotto 15 GB) — loggers/pull_from_loggers.py.
 - Da fare: analisi del maestro sul giro 22/12 16:00 (perché lo sterzo si è fermato), correzione, prova a giro chiuso, poi rigioco.
 
+## D075 — Le risposte di Daniele sul giro v1.2.12 del 22/12 16:00 e il confronto con la v1.2.11 (22/12 sera)
+Pagina `/casi/session_20261222_160043/` (8 momenti), risposte in `training/set_manovre/risposte_daniele_session_20261222_160043.jsonl`.
+Daniele: «hai risposte. valutale bene e ripassa tutto il video» e «in questa sessione c'è molto da imparare e mettere in discussione -
+confronta con le diff della v11 sulle regole per capire perchè la v12 ha agito così».
+- Parole (ultima nota per momento): 1 vicoli «è la regola che mette in errore. Il centro non vuol dire continua a sterzare per tenermi
+  in centro. vuol dire che non devo passare troppo vicino ai muri. verifica se la regola è meglio toglierla»; 2 «Tenere dritto (D074):
+  se vai dritto non interviene; se ti avvicini a un muro, poco. esatto»; 3 «sembra ok qui»; 4 «sì, stop: dovevi fermarti»; 5 «sbagliata:
+  qui non c'è stop … se mi ha sterzato per evitare di mandarmi contro il muretto invece che frenare è ok»; 6 «doveva correggere quel poco
+  che bastava per allontanarmi dal muro di dx … doveva frenare per non farmelo prendere. qui verifica meglio co'è successo e se sono
+  state applicate regole. valuta se vanno riviste le regole»; 7 «si. non capisco come mai è saltato. c'è stata un'impuntata e in caso il
+  freno doveva essere rilasciato nell'immediato. il resto riverificalo bene»; 8 «inutile. erano distanti e poi il corridoio sterzava».
+- Confronto v1.2.11 / v1.2.12 sullo stesso giro (`v1_2_12_guida/confronto_v11_v12_1222.py`, v1.2.12 rigiocata = bordo nel 90% dei
+  fotogrammi): la v1.2.12 = regole della v1.2.11 INVARIATE + strato nuovo `guida_v1212.py` che rifà le correzioni dai muri. I pezzi nuovi
+  che hanno sbagliato: lato ricordato 2 s (MEM_S) e muro «piu' stretto in 1,5 s fino a 8 m» (MURO_S) + tenuta D058 fino al margine:
+  correzioni tenute su una misura vecchia (168-170 s: 0,24 m fermo per 2,1 s; la v1.2.11 molla in 0,3 s), muretto sx tenuto
+  185,3-187,2 s; «via stretta» e «lato appena protetto» (D060) col muro dx ricordato hanno tolto il ritorno a 187,7-188,2 s (la v1.2.11
+  avrebbe sterzato a dx a 187,7 s). Errore che c'era gia' stato: la v1.2.8b (16/12, «troppo a lungo e non sempre nella direzione
+  corretta») mollava se il muro non si vedeva per 0,3 s; la v1.2.12 l'ha rimesso senza un controllo che lo fermasse. La v1.2.11 aveva gia'
+  il «centro fra i muri» (14/12 R1): la v1.2.12 lo faceva scattare molto di piu' coi lati ricordati.
+- Provato e SCARTATO (misurato, non a parere): togliere centro e lati ricordati del tutto (solo lati misurati adesso) e contare il lato
+  ricordato solo 0,5 s per la via stretta: sui 4 giri del 21/12 il ping-pong torna (1003 0 -> 9 e poi 5 serie, 1134 0 -> 3, 1655 0 -> 3):
+  la memoria serve contro lo sfarfallio della stereo. La D074.1 (durata cinematica, solo se il lato si avvicina) sul giro del 22/12 da'
+  gia': correzioni 48 -> 29, tenute >= 1,5 s 8 -> 0, cambi di lato entro 3 s 18 -> 7; il «centro» scatta solo se un lato si avvicina e
+  sposta al massimo fino all'obiettivo (= «non passare troppo vicino», non un bersaglio).
+- Fatto (G['D075'], D075_FRENA_B3, D075_VEICOLO_LONTANO in `guida_v1212.py`): (D075) una correzione via da un muro MISURATO adesso fuori
+  dal corridoio (< 0,10 m) non la tolgono un muro ricordato dall'altro lato ne' il «lato appena protetto»; (D075.3) muro davanti entro
+  3,6 m e dentro lo spazio di frenata mentre la bici gira dalla parte di una correzione di Asmile (in corso o finita da < 3 s: il muso
+  resta girato) = B3 frena fino a fermi, lo sterzo di B3 resta (la curva della strada no: 14/12 «non e' che in curva devi frenare a
+  vacca»); (D075.4) veicolo FERMO oltre max(3,5 m, 1,6 s) + 3 m = prima rallenta, O1 frena piu' vicino se resta.
+- Momento 7: il freno di Asmile era a 6-11 gradi (sotto il morso 23,6) e a 0 in 0,1 s: la frenata e l'impuntata erano di Daniele;
+  l'anti-impuntata del limiter c'e' (non toccata). Lo sterzo spento: D075.7 sotto.
+- Prove: test 66 verdi (4 nuovi D075, uno fallisce con D075 spento come la v1.2.12 del giro); rigioco 21/12 invariato sulla D074.1
+  (ping-pong 0, giuste perse 0, negativi D065 non peggiori); giro 22/12: a 188,2 s frena + sterza dx, 142-144 s rallenta invece di frenare.
+- Resta: il ritorno a 187,7-188,0 s arriva a 188,2 s (0,5 s dopo la v1.2.11) per la memoria dei lati; angoli grandi a bassa velocita'
+  (D055, «lascia angoli»: fino a 45 gradi a 5 km/h); prova a giro CHIUSO prima della firma (memoria feedback_sterzo_giro_chiuso).
+
 ### D075.7 — sterzo spento da una sbandata: falso allarme, poi deve tornare da solo (Daniele 22/12 sera, pagina del giro 16:00, momento 7)
 - Parole: «si. non capisco come mai è saltato. c'è stata un'impuntata e in caso il freno doveva essere rilasciato nell'immediato. il resto
   riverificalo bene».

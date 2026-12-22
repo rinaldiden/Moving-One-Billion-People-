@@ -121,6 +121,12 @@ G = dict(
     D074_DERIVA_S=0.6,        #   dopo il rilascio la bici va ancora 0,6 s col muso girato (Daniele raddrizza): conta nello spostamento
     D074_PSI_MAX=12.0,        #   muso girato al massimo 12 gradi rispetto all'inizio della correzione, poi molla
     D074_BLOCCO_S=1.5,        #   dopo il rilascio lo stesso lato non riparte per 1,5 s, salvo muro sotto MB_DURO che si avvicina
+    D075=True,                # D075 (Daniele 22/12 sera, muretto 188,2 s): la correzione via da un muro MISURATO fuori dal corridoio non la
+                              #   toglie un muro ricordato dall'altro lato ne' il «lato appena protetto» (False = come D074.1)
+    D075_FRENA_B3=True,       # D075.3: muro davanti mentre la bici gira per lo STERZO DI ASMILE (correzione in corso o finita da < 1 s),
+    D075_CURVA_PROPRIA_S=3.0, #   dentro lo spazio di frenata ed entro 3,6 m: B3 frena (la curva non e' la strada); 3 s: al muretto la correzione finisce a
+                              #   185,5 s ma il muso resta girato e la bici gira a sx fino a 188,2 s
+    D075_VEICOLO_LONTANO=True,  # D075.4: veicolo FERMO lontano (oltre max(3,5 m, 1,6 s) + 3 m): prima rallenta, frena se resta (O1)
     PF=True,                  # D072: PUNTO DI FERMATA della linea di STOP (False = come la v1.2.12 del 21/12: _stop_linea)
     PF_RUOTA_OBIETTIVO=0.30,  # D072: ruota anteriore ferma 0,30 m prima della linea (mai oltre, mai piu' di 1 m prima)
     PF_RUOTA_DIETRO_MUSO=0.0, # la distanza della linea (L1) e' dalla PUNTA DEL MUSO = Z camera - 0,30 m (sporgenza_muso_cm misurata) e la
@@ -375,7 +381,10 @@ def _margine(dec, st, mem, t, v):
         if bloccato(q):
             return m is not None and m < G["D074_MB_DURO"] and appr[q]
         return appr[q] or (m is not None and m < G["D074_MB_DURO"])
+    adesso = {q: (vic[q][0] if q in vic else None) for q in ("sx", "dx")}   # D075: lati MISURATI adesso (non ricordati)
     if due["sx"] is not None and due["dx"] is not None:            # muri da ENTRAMBI i lati (adesso o ricordati): centro del varco
+        # (D075: contare i lati ricordati solo 0,5 s per la «via stretta», provato il 22/12 sera, rimette il ping-pong del 21/12:
+        # 1003 0 -> 5 serie; la memoria resta e al muretto frena D075.3)
         msx, mdx = due["sx"], due["dx"]
         if msx + mdx < 2 * mduro:
             nota = f"via stretta (sx {msx:.2f} dx {mdx:.2f}): centro, niente sterzo (D060)"
@@ -494,7 +503,14 @@ def _margine(dec, st, mem, t, v):
                 mem["ten"]["obj"] = mem.get("avv_obj", {}).get(prot)
     # D060 su TUTTE le altre correzioni laterali (B3, B4, sorpasso, V3, O1+sterzo...): meta' del libero, mai verso il lato appena protetto
     if altra is not None and dec.get("sterzo_lato"):
-        ml = due.get(altra)
+        # D075 (Daniele 22/12 sera, muretto: «doveva correggere quel poco che bastava per allontanarmi dal muro»; confronto
+        # v1.2.11/v1.2.12, confronto_v11_v12_1222.py): a 188,2 s la B3 «sterza piano dx» via dal muretto sx MISURATO a 0,12 m era tolta
+        # per un muro dx RICORDATO a 0,13 m («libero solo 0,13», poi «verso il lato appena protetto»). Se il muro da cui ci si allontana e'
+        # misurato adesso fuori dal corridoio (< 0,10 m), contano solo i lati misurati adesso e il lato appena protetto non blocca.
+        # (Togliere i lati ricordati ovunque, provato, rimette il ping-pong nei giri del 21/12: 1003 0 -> 2 serie, 1655 0 -> 2.)
+        via_da = _opposto(dec["sterzo_lato"])
+        urgente = G.get("D075") and adesso.get(via_da) is not None and adesso[via_da] < G["D074_MB_DURO"]
+        ml = adesso.get(altra) if urgente else due.get(altra)
         if ml is not None:
             cap = max(ml, 0.0) / 2.0
             if cap < G["CENTRO_BANDA"]:
@@ -502,9 +518,40 @@ def _margine(dec, st, mem, t, v):
             elif (dec.get("sterzo_m") or 0.0) > cap:
                 dec["sterzo_m"] = round(cap, 2)
                 dec["motivo"] = dec.get("motivo", "") + f" | sterzo ridotto a {cap:.2f} m: meta' del libero a {altra} (D060)"
-        if dec.get("sterzo_lato") and u is not None and dec["sterzo_lato"] == u["prot"]:
+        if dec.get("sterzo_lato") and u is not None and dec["sterzo_lato"] == u["prot"] and not urgente:
             dec = _togli_sterzo(dec, f"verso il lato {u['prot']} appena protetto (D060)")
     return dec
+
+
+def _b3_curva_propria(dec, raw, st, mem, t, v):
+    """D075.3 (Daniele 22/12, muretto 188 s: «doveva frenare per non farmelo prendere ... verifica meglio cos'e' successo e se sono state
+    applicate regole. valuta se vanno riviste le regole»). B3 non frena un muro davanti «perche' si sta curvando»: la curva e' la strada
+    (Daniele 14/12: «non e' che in curva devi frenare a vacca»). Ma al muretto la curva l'aveva fatta lo STERZO di Asmile (correzione sx
+    184,2-187,2 s): il muro davanti non era la strada che gira, era dove Asmile portava la bici. Quindi: se la bici gira dalla parte di una
+    correzione di Asmile in corso o finita da meno di 3 s (il muso resta girato), e il muro e' dentro lo spazio di frenata, B3 frena fino a fermi 0,5 m prima
+    (lo sterzo di B3 resta: «se mi ha sterzato per evitare ... invece che frenare e' ok», la frenata si aggiunge solo qui)."""
+    if not G.get("D075_FRENA_B3") or raw is None or raw.get("regola") != "B3" or dec.get("azione") in FRENI or v < 1.0:
+        return dec
+    rm = (raw.get("motivo") or "").lower()
+    if "davanti" not in rm:
+        return dec
+    ep = mem.get("ep")
+    lato = ep["lato"] if ep is not None else None
+    if lato is None:
+        fe = mem.get("ep_fine")
+        if fe is not None and t - fe[1] <= G["D075_CURVA_PROPRIA_S"]:
+            lato = fe[0]
+    k = st.get("k") or 0.0
+    if lato is None or abs(k) < RA.P["K_GIRA"] or (k > 0) != (lato == "dx"):
+        return dec                                                # curva della strada (o di Daniele), non dello sterzo di Asmile
+    d = _d_causa(rm)
+    if d is None or d > min(RA.spazio_frenata(v), G["DAV_D_DECIDE"]):   # si decide solo vicino (entro 3,6 m, come D064.1): 21/12 11:34 532,9 s
+        return dec                                                #   veicolo a 8,7 m in curva, Daniele non frena
+    a = RA.a_necessaria(v, d - 0.5, RA.P["T_LAT"])
+    out = dict(dec, azione="frena_dolce", regola="B3", decel=round(min(max(a, RA.P["A_INIZIO"]), RA.P["A_PICCO"]), 2), precarica=True)
+    out["motivo"] = (f"{rm[:60]}: la curva la fa lo sterzo di Asmile ({lato}), muro a {d:.1f} m dentro lo spazio di frenata: "
+                     f"frena fino a fermi (D075.3) | prima: {(dec.get('motivo') or '')[:50]}")
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ freno (5, 6)
@@ -967,6 +1014,11 @@ def _d065(dec, st, mem, t, v):
     elif d is not None and "veicol" not in c and d > (max(G["D065_PAL_D"], G["D065_PAL_T"] * v) if paletto else max(G["D065_LONTANO_D"], G["D065_LONTANO_T"] * v)):
         # (il veicolo fermo resta a O1: «si resta a 3 m», D_MOBILI)
         perche, nuovo = f"{c or 'ostacolo'} a {d:.1f} m, ancora lontano: prima rallenta", "rallenta"
+    elif G.get("D075_VEICOLO_LONTANO") and d is not None and "veicol" in c and "fermo" in mot \
+            and d > max(G["D065_LONTANO_D"], G["D065_LONTANO_T"] * v) + 3.0:
+        # D075.4 (Daniele 22/12, auto parcheggiate 142-144 s: «inutile. erano distanti e poi il corridoio sterzava»): veicolo FERMO oltre
+        # max(3,5 m, 1,6 s) + i 3 m da tenere: prima rallenta; la frenata O1 vera arriva piu' vicino se resta nel corridoio
+        perche, nuovo = f"veicolo fermo a {d:.1f} m, ancora lontano: prima rallenta (D075.4)", "rallenta"
     if perche is None:
         return dec
     out = dict(dec)
@@ -1327,7 +1379,11 @@ def correggi(dec, st, mem, raw=None):
     if t is None:
         return dec
     raw = dec if raw is None else raw
+    ep0 = mem.get("ep")
     out = _margine(dec, st, mem, t, v)
+    if ep0 is not None and mem.get("ep") is None:
+        mem["ep_fine"] = (ep0["lato"], t)                         # D075.3: fine della correzione di Asmile (la bici gira ancora un po')
+    out = _b3_curva_propria(out, raw, st, mem, t, v)
     out = _conferma_fissi(out, raw, st, mem, t, v)
     out = _x1(out, st, mem, t, v)
     out = _davanti(out, st, mem, t, v)
