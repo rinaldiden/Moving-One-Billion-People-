@@ -203,6 +203,22 @@ Il brute trova 10x più keyframe perché rileva oggetti visivi. Lo smart trova e
 - M4 **Un nome di variabile riusato** (`ora` nella stessa funzione) ha fermato il rigioco senza che i test unitari se ne accorgessero:
   il rigioco dei giri veri va lanciato sempre, non solo i test.
 
+### Metodo che ha funzionato (giro 22/12) = da rifare
+- G1 **Confronto con la versione prima sullo stesso giro**, fotogramma per fotogramma, partendo dagli oggetti del registro di bordo: ha
+  trovato la causa vera (strato nuovo della v1.2.12) dove l'analisi del solo video vedeva solo i sintomi. Fedelta' del rigioco misurata (90%).
+- G2 **Ogni idea misurata su piu' giri prima di tenerla** (21/12 + 22/12): due idee scartate dai numeri, non dal parere.
+- G3 **Le risposte di Daniele sulla pagina col video**: 8 momenti, risposte brevi, regole chiare (D075).
+
+## KNOWLEDGE (misure e cause, con la fonte)
+- K1 La distanza stereo dei muri salta di 0,3-0,8 m fra fotogrammi e un lato puo' mancare per 1-1,5 s (16:55 37-49 s, 22/12 vicoli): senza
+  memoria dei lati il ping-pong torna; la memoria si usa per non rovesciare, mai per tenere o togliere una correzione.
+- K2 Daniele passa a 0,10-0,25 m dal muro a 10 km/h senza problemi (22/12 dopo 188 s, sterzo spento): le soglie di intervento sono larghe.
+- K3 Dopo una correzione di Asmile il muso resta girato: al muretto la correzione finisce a 185,5 s e la bici gira ancora fino a 188,2 s.
+- K4 In sbandata (22/12 188 s) imbardata fino a 93 gradi/s e manubrio "atteso" dal giroscopio oltre il finecorsa (-64 contro 50,7): il
+  giroscopio li' non misura lo sterzo. Nei giri normali l'atteso non supera 46 gradi; l'accelerazione laterale arriva a 2 g sulle buche.
+- K5 Il freno di Asmile sotto 23,6 gradi non morde (al muretto 6-11 gradi): una frenata vera si legge oltre il morso.
+- K6 Uscendo in curva una linea di stop passa in ~1,5 s e si vede a 30-40 gradi dall'asse della camera (22/12 152-153 s).
+
 ---
 
 ## Soglie operative
