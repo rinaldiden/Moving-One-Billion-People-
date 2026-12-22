@@ -106,3 +106,8 @@
 | 2026-12-11 15:34 | logger04 A | nota | hw3-jc-20261209 | Tailscale: chiave monouso nel Portachiavi + NVS, nodo in rete (scadenza disattivata), IP in flotta.csv |
 | 2026-12-18 11:24 | logger02 A | hw3-def-20261207-batt32e Dec  7 2026 15:10:34 | hw3-def-20261218-dorme Dec 18 2026 05:44:49 | ok (freno-001-valida-20261125-1500-566-g6eb2872f-dirty) |
 | 2026-12-18 11:30 | logger02 B | hw3-def-20261207-batt32e Dec  7 2026 15:10:34 | hw3-def-20261218-dorme Dec 18 2026 05:44:49 | ok (freno-001-valida-20261125-1500-566-g6eb2872f-dirty) |
+| 2026-12-22 12:22 | logger04 A | hw3-def-20261203-traccia4 Dec  9 2026 07:23:14 | hw3-def-20261203-traccia4 Dec 22 2026 11:30:31 | ok (freno-001-valida-20261125-1500-705-gb756f8c2-dirty) |
+| 2026-12-22 12:32 | logger04 A | (cavo) | SOCCORSO_C6_20261222 | scritto senza erase, NVS tenuta, MAC 30:ed:a0:ea:b4:2d, copia logger04_A_30eda0eab42d_testa128k_20261222_1229.bin — verifica da rete da fare |
+| 2026-12-22 12:42 | logger04 A | hw3-def-20261203-traccia4 Dec 22 2026 12:28:50 | hw3-def-20261203-traccia4 Dec 22 2026 11:30:31 | ok (freno-001-valida-20261125-1500-707-g388839dc-dirty) |
+| 2026-12-22 12:55 | logger04 A | hw3-def-20261203-traccia4 Dec 22 2026 11:30:31 | - | FALLITO (freno-001-valida-20261125-1500-708-g688a4fff-dirty) |
+| 2026-12-22 13:05 | logger04 A | hw3-def-20261203-traccia4 Dec 22 2026 11:30:31 | hw3-def-20261203-traccia4 Dec 22 2026 12:58:25 | ok (freno-001-valida-20261125-1500-709-g7734ac1d-dirty) |

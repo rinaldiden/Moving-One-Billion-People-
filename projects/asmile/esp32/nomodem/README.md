@@ -125,5 +125,25 @@ curl -X POST --data-binary @$HOME/esp/c6_lte/rilasci/c6_esp_hosted_2.13.1_lte_20
 ```
 Indietro: C6 con `~/esp/l02_rete/rilasci/c6_esp_hosted_2.13.1.bin` via `/c6_ota`; P4 con `POST /rollback`.
 
+## 22/12 pomeriggio — prova su logger04
+1. **Blocco fisso nel programma unico: NO.** Col firmware unico (esp_hosted + esp-sdr col blocco riservato sempre) il C6
+   resta con ~96 KB: il Wi-Fi non si collega (motivo 2) e a ~45 s l'accensione del BLE manda in crash il C6 → l'SDIO cade →
+   la A si riavvia, in giro. Recuperato col cavo: build di soccorso del P4 (`logger02/rilasci/SOCCORSO_C6_20261222/`,
+   sorgente nello scratch, non nel repo) che, se il C6 risponde a SYNC, gli rimanda esp_hosted 2.13.1 incorporato via SDIO.
+   Immagine scartata: `~/esp/c6_lte/rilasci/NON_USARE_blocco_fisso_crash_ble_c6_20261222.bin`.
+2. **Due programmi nelle due partizioni OTA del C6: SI'.** `c6/hosted/modo_lte.c`, `prepara_c6_lte.sh` (ora costruisce i due):
+   normale = 2.13.1 + comando `LTE_MODO` (memoria come oggi: 214 KB fissi); `2.13.1-lte` = esp-sdr, niente BLE, buffer
+   Wi-Fi piccoli (166 KB fissi, **76 KB liberi misurati** nel modo LTE). Il -lte rimette d'avvio il normale appena parte.
+   Installati su logger04 (prima il normale, poi il lte): dopo ogni riavvio torna il normale, Wi-Fi e BLE ok.
+3. **Scansione: funziona da capo a fondo.** `lte_148.iq` (2132/2152 × 10) e `lte_94.iq` (2412, 2437, 2630, 2650, 2140 × 10):
+   50/50 raffiche col CRC giusto in ~2 s, Wi-Fi giu' ~14 s, poi Wi-Fi e BLE ripartiti. File in `asmile-loggers/lte/` (locale).
+4. **Celle: ancora nessuna.** A 2412 MHz si vedono i pacchetti Wi-Fi (raffiche 17× la mediana): la catena riceve. A 2140/
+   2630/2650 spettro piatto e segnale al livello del rumore (AC ~7 LSB su 8 bit, DC ~35): PSS max 0,11 (soglia 0,25).
+   Da provare: guadagno manuale al massimo (`GAIN MANUAL`, oggi AGC hardware che senza Wi-Fi resta basso), CAP20 (10 bit),
+   piu' raffiche; e guardare l'antenna del C6 sulla JC (PCB o connettore u.FL?): filtro/antenna a 2,4 GHz tagliano 2,1 GHz.
+5. **Da sistemare: AP sbagliato dopo il reset.** Dopo il reset del C6 la A si e' agganciata 2 volte su 2 al canale 6 (l'altra
+   rete EOLO con lo stesso nome, problema del 9/12): IP fisso fuori sottorete, irraggiungibile, e la rete di sicurezza non
+   se ne accorge. Recuperata col reset da USB (RTS). Rimedio: dopo la scansione ricollegarsi allo stesso BSSID di prima.
+
 ## Esito della prova
 _(da riempire dopo il flash: scheda usata, `selftest`, celle trovate per banda, valore `xtal`)_

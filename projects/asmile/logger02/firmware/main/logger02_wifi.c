@@ -177,6 +177,23 @@ static void avvia_reset_c6(void)
     if (xTaskCreate(c6_reset_task, "c6_reset", 6144, NULL, 5, NULL) != pdPASS) s_c6_in_corso = false;
 }
 
+/* 22/12: reset del C6 per il programma "-lte" (scansione LTE): come c6_reset_task ma Wi-Fi in modo NULL, senza
+ * stazione e senza BLE (il programma -lte non ha BLE). Sincrono; da chiamare solo con la scansione in corso. */
+esp_err_t logger02_c6_riavvia_lte(void)
+{
+    ESP_LOGW(TEV, "reset C6 per il modo LTE: stop wifi -> %s", NOME(esp_wifi_stop()));
+    vTaskDelay(pdMS_TO_TICKS(2000));
+    esp_hosted_deinit();
+    esp_hosted_init();
+    int r = esp_hosted_connect_to_slave();
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    esp_err_t e1 = esp_wifi_init(&cfg), e2 = esp_wifi_set_storage(WIFI_STORAGE_RAM);
+    esp_err_t e3 = esp_wifi_set_mode(WIFI_MODE_NULL), e4 = esp_wifi_start();
+    ESP_LOGW(TEV, "reset C6 per il modo LTE: hosted %d, init %s, storage %s, mode NULL %s, start %s", r, NOME(e1), NOME(e2),
+             NOME(e3), NOME(e4));
+    return (r == 0 && e4 == ESP_OK) ? ESP_OK : ESP_FAIL;
+}
+
 void logger02_c6_reset(void)
 {
     avvia_reset_c6();

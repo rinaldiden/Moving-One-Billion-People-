@@ -1,10 +1,11 @@
 /* 22/12: scansione LTE col C6 della JC (logger03/04), solo ricezione — esp32/nomodem/c6/README.md.
  * Il C6 gira esp_hosted 2.13.1 con esp-sdr dentro (esp32/nomodem/c6/hosted): stesso Wi-Fi/BLE di sempre, più i
  * comandi di esp-sdr sul canale peer data (MSG_IN righe P4->C6, MSG_OUT risposte e raffiche C6->P4).
- * Una scansione (POST /lte_scan, solo A, solo a bici ferma):
- *   ruota BLE ferma -> Wi-Fi in modo NULL (stazione staccata: il C6 dà la radio a esp-sdr solo così) ->
+ * Il C6 ha due programmi (c6/hosted/modo_lte.c): il normale (Wi-Fi/BLE di sempre) e il "-lte" (esp-sdr, gira
+ * solo durante la scansione). Una scansione (POST /lte_scan, solo A, solo a bici ferma):
+ *   ruota BLE ferma -> LTE_MODO al C6 normale -> reset del C6: parte il -lte, Wi-Fi in modo NULL ->
  *   per ogni MHz n raffiche CAP16 da 16380 campioni a 16 MS/s, controllate col CRC, su SD in /sd/lte/ ->
- *   reset del C6 (GPIO54, come la rete di sicurezza): Wi-Fi e BLE ripartono da zero, mai con la radio "storta".
+ *   reset del C6 (GPIO54, come la rete di sicurezza): riparte il normale, Wi-Fi e BLE da zero.
  * La rete di sicurezza non conta il tempo della scansione (logger02_lte_in_corso()).
  * Il file si scarica con GET /lte_iq?f=<nome>; le celle le trova il Mac (lte_c6.py --file). */
 #include <stdio.h>
@@ -101,14 +102,25 @@ static void scansione(void *arg)
     xStreamBufferReset(s_rx);
     esp_hosted_register_custom_callback(MSG_OUT, su_dati, NULL);   /* dopo un reset del C6 esp_hosted riparte da zero */
     logger02_ruota_pausa(true);
-    esp_err_t m = esp_wifi_set_mode(WIFI_MODE_NULL);        /* stazione staccata: example_connect non può ricollegare */
-    ESP_LOGW(TAG, "scansione: %d MHz x %d raffiche, wifi NULL -> %s", s_piano.n_mhz, s_piano.raffiche, esp_err_to_name(m));
-    vTaskDelay(pdMS_TO_TICKS(800));
     FILE *f = NULL;
-    if (!iq || m != ESP_OK) { stato("errore: memoria o wifi", "", 0, 0, heap); goto fine; }
-    if (!comando("SYNC 4242", r, sizeof(r), 2000) || strcmp(r, "SYNC 4242")) {
-        ESP_LOGE(TAG, "il C6 non risponde a SYNC (%s): firmware C6 senza esp-sdr?", r);
-        stato("errore: C6 senza esp-sdr (serve il firmware c6_lte)", "", 0, 0, heap);
+    bool c6_toccato = false;
+    ESP_LOGW(TAG, "scansione: %d MHz x %d raffiche", s_piano.n_mhz, s_piano.raffiche);
+    if (!iq) { stato("errore: memoria", "", 0, 0, heap); goto fine; }
+    /* 1. il programma normale del C6 rende d'avvio il programma "-lte" (se c'e' nell'altra partizione) */
+    if (!comando("LTE_MODO", r, sizeof(r), 3000) || strcmp(r, "OK LTE_MODO")) {
+        ESP_LOGE(TAG, "LTE_MODO -> %s: C6 senza i due programmi (c6/hosted/prepara_c6_lte.sh)?", r);
+        stato("errore: il C6 non ha il programma LTE", "", 0, 0, heap);
+        goto fine;
+    }
+    /* 2. reset del C6: parte il programma -lte (che rimette subito d'avvio il normale), Wi-Fi in modo NULL */
+    c6_toccato = true;
+    if (logger02_c6_riavvia_lte() != ESP_OK) { stato("errore: C6 nel modo LTE non risponde", "", 0, 0, heap); goto fine; }
+    xStreamBufferReset(s_rx);
+    esp_hosted_register_custom_callback(MSG_OUT, su_dati, NULL);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    if (!comando("SYNC 4242", r, sizeof(r), 3000) || strcmp(r, "SYNC 4242")) {
+        ESP_LOGE(TAG, "il C6 nel modo LTE non risponde a SYNC (%s)", r);
+        stato("errore: esp-sdr non risponde", "", 0, 0, heap);
         goto fine;
     }
     if (comando("HEAP?", r, sizeof(r), 1000)) strlcpy(heap, r + 5, sizeof(heap));
@@ -144,9 +156,12 @@ static void scansione(void *arg)
 fine:
     if (f) fclose(f);
     free(iq);
-    ESP_LOGW(TAG, "scansione finita: %d raffiche buone, %d perse, file %s: reset del C6", ok, ko, nome);
-    logger02_c6_reset();                                       /* Wi-Fi e BLE da zero, come dopo un guasto di rete */
-    for (int i = 0; i < 60 && logger02_c6_reset_in_corso(); i++) vTaskDelay(pdMS_TO_TICKS(500));
+    ESP_LOGW(TAG, "scansione finita: %d raffiche buone, %d perse, file %s", ok, ko, nome);
+    if (c6_toccato) {                                          /* programma normale, Wi-Fi e BLE da zero */
+        logger02_c6_reset();
+        vTaskDelay(pdMS_TO_TICKS(500));
+        for (int i = 0; i < 60 && logger02_c6_reset_in_corso(); i++) vTaskDelay(pdMS_TO_TICKS(500));
+    }
     logger02_ruota_pausa(false);
     if (!strstr(s_stato, "errore")) stato("finita", nome, ok, ko, heap);
     s_in_corso = false;
@@ -158,7 +173,7 @@ esp_err_t logger02_lte_avvia(const char *mhz, int raffiche, char *out, size_t n)
 {
     if (!logger02_ruolo()->is_a) return ESP_ERR_NOT_SUPPORTED;
     if (s_in_corso) { snprintf(out, n, "scansione gia' in corso"); return ESP_ERR_INVALID_STATE; }
-    if (!logger02_in_pausa()) { snprintf(out, n, "solo a bici ferma"); return ESP_ERR_INVALID_STATE; }
+    if (logger02_imu_in_moto()) { snprintf(out, n, "solo a bici ferma"); return ESP_ERR_INVALID_STATE; }
     s_piano.n_mhz = 0;
     for (const char *q = mhz; *q && s_piano.n_mhz < MAX_MHZ;) {
         unsigned v = strtoul(q, (char **)&q, 10);

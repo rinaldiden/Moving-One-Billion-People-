@@ -11,6 +11,9 @@ typedef esp_err_t (*esp_sdr_hosted_send_fn)(uint32_t, const uint8_t *, size_t);
 typedef esp_err_t (*esp_sdr_hosted_register_fn)(uint32_t,
     void (*)(uint32_t, const uint8_t *, size_t, void *), void *);
 
+/* Primissima cosa in app_main: nel programma "-lte" rimette d'avvio il programma normale. */
+void esp_sdr_hosted_early(void);
+
 /* Da chiamare in app_main dopo esp_hosted_coprocessor_init(): le due funzioni peer data di esp_hosted
  * passano da qui perché un componente non può dipendere da main. */
 esp_err_t esp_sdr_hosted_start(esp_sdr_hosted_register_fn reg, esp_sdr_hosted_send_fn send);
