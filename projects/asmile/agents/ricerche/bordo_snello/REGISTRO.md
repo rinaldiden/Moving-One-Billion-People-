@@ -664,3 +664,19 @@ Locale: `~/.asmile_seg_models/pi/bordo_snello/d071_stop/valuta.json` (tabella in
   falsi giorni fuori 37 contro 41 di in uso ma eventi 11/20 contro 13/20. NON passa. Il contesto toglie falsi, non porta stop.
 - Vale la pena: misurare per giro; scegliere la soglia fuori dal banco; guardare a occhio ogni positivo del maestro (46% falsi).
   Non vale: altre teste su rete congelata (1x1 o 3x3), filtro mappa con OSM (stop veri non mappati), pettine per fotogramma.
+
+## 22/12 — D071 fronte CORDOLO: Fase 0 giudice, Fase 1.1 etichette con la stereo fine (asmile-bordo-snello)
+Codice: `training/segmentation/piano_visione_20261222/{giudica_d071.py (giudica_cordolo), metro_d071.py, test_giudica_cordolo.py,
+etichetta_d071.py, accordo_736.py, prova_muri.py, prepara_d071.py, studente_d071.py, catena_d071.sh}`.
+| prova | numeri | esito |
+|---|---|---|
+| giudice K0-K5 su Asmile in uso contro se' stesso (rif 72x128, 535 fotogrammi) | 94 tratti, diff recall +0,000, ms x1,00 | NON passa (K1): giudice ok |
+| FS 576x960 come passo 1a | 30 GB di impronta con l'arena -> pressione 2 dopo 2 fotogrammi (Fusion aperto) | fermata da me |
+| FS 320x736 sulla striscia bassa | 6,3 GB, 12 s/fot; IoU etichetta con la 960: 0,83 (criterio 0,85) | scartata |
+| FS 576x960 ad arena spenta | 13,9 GB, 27 s/fot (~40 s con la decodifica) | usata |
+| filtro_muri v1 (muro entro 0,4 m in pianta) | toglie anche un cordolo vero (02/12 14:43 t165) | scartato |
+| filtro_muri v2 (parete subito sopra il pezzo) | 7 casi a occhio: 0 cordoli veri tolti; 21/12 10:03: 23 fotogrammi, 13 543 -> 4 146 px, tutti basi di muri/ringhiere | tenuto |
+| etichette di allenamento, 12 giri, 520 fot. | 7 giri scartati a occhio; 5 tenuti: 164 fot. con cordolo (124 oltre 8 m) | cancello 300 NON raggiunto |
+| esame: controllo a occhio dei gruppi | 16/12 17:00 5/5 sbagliati, 19/12 5/8, 16/12 10:29 4/4; parchetto: video spariti | nessun esame valido |
+Lezione: la ricetta geometrica (gradino 6-40 cm) anche con la stereo fine regge solo su strade aperte di giorno; nei vicoli e di sera
+la base dei muri, i paracarri e le canalette sembrano gradini. Il cordolo nei vicoli non si insegna con questa etichetta.

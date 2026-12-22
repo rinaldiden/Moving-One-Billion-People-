@@ -82,3 +82,16 @@ Prototipo → int8 (accordo fp32/int8 ≥ 0,96) → ms relativi sul Mac → alle
   **Verdetto del fronte stop D071: Asmile in uso resta.** Il limite non e' la soglia ne' la testa: con la rete congelata le feature
   non separano lo stop dalle linee/ombre del selciato; servono piu' stop veri (oggi 31 passaggi, 22 stop OSM su 23 senza 2 passaggi)
   e, poi, uno stop dentro la rete intera (lo stop entra nel set del fronte cordolo solo dagli eventi confermati, D062).
+- 22/12 14:40 **Fase 1.1 cordolo (fronte cordolo): cancello NON raggiunto, Fase 2.1 NON avviata.** Etichetta rifatta con la stereo
+  fine (FoundationStereo 576x960 come il passo 1a, arena spenta: 13,9 GB; la striscia 320x736 scartata, IoU 0,83 < 0,85), senza
+  Asmile in uso, fino a 12 m, + `filtro_muri` (base dei muri -> ignora) + cose del maestro -> ignora. 520 fotogrammi di allenamento
+  provati su 12 giri, guardati a occhio per giro: **7 giri scartati** (vicoli del centro storico e sera: 3/6-5/6 positivi sbagliati,
+  base dei muri, paracarri, binari, canalette), tenuti 5 giri di giorno su strade aperte: **164 fotogrammi con cordolo confermato**
+  (124 con un pezzo oltre 8 m) contro i 300 del cancello. **Esame**: con lo stesso controllo a occhio (K0bis, scritto prima) escono
+  16/12 17:00 (5/5 positivi sbagliati), 19/12 notte (5/8) e il sostituto 16/12 10:29 (4/4): resta solo il parchetto, < 50 tratti, e
+  **i video del 21/12 (10:03, 11:34, 17:01 e la left delle 16:55) sono spariti dal Mac verso le 14:03** (non sono su TeraBox: il log
+  dice "lo tengo sul Mac"), quindi anche il parchetto non si puo' etichettare. Senza un esame valido il giudice darebbe K0 NO a
+  qualunque allenamento: non ho speso il Mac per 2.1 ne' per la Fase 3. Asmile in uso resta, nessuna riga IN PROVA.
+  Serve: (1) capire chi ha tolto i video del 21/12 e se si recuperano; (2) giri di GIORNO su strade con marciapiedi (non vicoli) per
+  >= 50 tratti d'esame fuori allenamento. Codice: `etichetta_d071.py`, `prepara_d071.py`, `studente_d071.py`, `catena_d071.sh`
+  (pronti), note a occhio in `occhio_giri_d071.json` ed `esame_occhio.json`.
