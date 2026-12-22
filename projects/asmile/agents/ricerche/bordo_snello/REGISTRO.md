@@ -660,3 +660,7 @@ Locale: `~/.asmile_seg_models/pi/bordo_snello/d071_stop/valuta.json` (tabella in
   2e060235 = stesso avvio del 19/12 14:46). Precisione del maestro automatico sui giri nuovi ~54%: la verifica a occhio serve.
 - 2.2 (testa 1x1, per giro, soglia su 5 giorni tenuti fuori): banco 3/10 a ogni soglia; giorni fuori: falsi 54-291 contro 41 di in uso.
   Piu' dati (26 -> 33 eventi) non spostano il banco: il limite resta la testa 1x1 su feature congelate (gia' detto il 14/12 e il 21/12).
+- 3 A (testa col contesto 3x3, x1,037/x1,038 ms Mac): banco 3/10 alla soglia scelta fuori (4/10 solo prendendo la zebratura),
+  falsi giorni fuori 37 contro 41 di in uso ma eventi 11/20 contro 13/20. NON passa. Il contesto toglie falsi, non porta stop.
+- Vale la pena: misurare per giro; scegliere la soglia fuori dal banco; guardare a occhio ogni positivo del maestro (46% falsi).
+  Non vale: altre teste su rete congelata (1x1 o 3x3), filtro mappa con OSM (stop veri non mappati), pettine per fotogramma.

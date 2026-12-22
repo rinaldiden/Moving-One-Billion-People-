@@ -147,7 +147,7 @@ Nel giro comandato lo zero è saltato due volte (14:45:56 +7,8 -> -14 gradi; 14:
 
 | data | verdetto e numeri | stato | manca | file |
 |---|---|---|---|---|
-| 20261214_1619 | CANDIDATA (soglia 0.995): prende piu' stop senza piu' falsi davanti — NON va sul Pi da sola, si propone per la versione successiva; giro fuori 3 vs 2 in uso, fisso falsi davanti 3 vs 3; ~/.asmile_seg_models/pi/bordo_snello/testa_stop/candidate/20261214_1619/rapporto.json | IN PROVA | rigioco + firma di Daniele | training/perception_pipeline/stop/riallena_testa.py |
+| 20261214_1619 | TOLTA il 22/12 (D071): era misurata per TRATTO sul banco 11/12 (3 contro 2 di in uso, soglia scelta sul banco); col criterio D071 (split per GIRO, soglia scelta fuori dal banco, >= 5/10) la stessa ricetta prende 3/10 e sui giorni tenuti fuori fa piu' falsi di in uso (54-291 contro 41). Numeri: training/segmentation/piano_visione_20261222/SCALETTA.md, Esiti | TOLTA | - | training/segmentation/piano_visione_20261222/misura_stop.py |
 
 ## Testa cordoli (D056, asmile-bordo-snello, 21/12)
 

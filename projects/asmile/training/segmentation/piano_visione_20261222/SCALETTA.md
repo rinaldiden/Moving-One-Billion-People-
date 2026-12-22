@@ -72,3 +72,13 @@ Prototipo → int8 (accordo fp32/int8 ≥ 0,96) → ms relativi sul Mac → alle
   soglia ne' filtro tiene i falsi <= in uso (in uso 41 su 587; testa 54-291), mentre prende piu' eventi (in uso 13/20, testa 11-18/20).
   Col filtro mappa il banco arriva a 4/10, mai 5. ms testa x1,031 / x1,033. Si passa alla Fase 3 opzione A (testa col contesto 3x3,
   x1,040 / x1,042 misurati prima di allenare; con 24 canali x1,053 / x1,063: scartata senza allenarla).
+- 22/12 11:15 **Fase 3 A stop** (`testa_ctx.py`: testa col contesto 1x1 93->16, 3x3 16->16, 1x1 -> 1, perdita a piena risoluzione,
+  rete in uso congelata, 61 classi identiche per costruzione; stesso split per giro, stesso giudice): **NON passa (S2: 3/10)**.
+  Alla soglia scelta fuori dal banco (filtro 0,98/0,95 + persistenza): banco 3/10 (14:44:45, 14:48:03, 14:48:28), zebratura no,
+  fisso 3 falsi, giorni tenuti fuori 37 falsi contro 41 di in uso (S5 ok, prima volta) MA 11 eventi su 20 contro 13 di in uso;
+  ms x1,037 / x1,038 (S6 ok); filtro 0,13 / 0,29 ms in Python. Il meglio sul banco e' 4/10, sempre con la zebratura presa.
+  Fase 3 era UNA sola micro-spesa: non se ne fanno altre. Nessuna riga IN PROVA. Tolta da V1_2_CANDIDATI.md la testa stop del
+  14/12 (misurata per tratto); `riallena_testa.py` non scrive piu' candidate da solo (il suo cancello e' per tratto).
+  **Verdetto del fronte stop D071: Asmile in uso resta.** Il limite non e' la soglia ne' la testa: con la rete congelata le feature
+  non separano lo stop dalle linee/ombre del selciato; servono piu' stop veri (oggi 31 passaggi, 22 stop OSM su 23 senza 2 passaggi)
+  e, poi, uno stop dentro la rete intera (lo stop entra nel set del fronte cordolo solo dagli eventi confermati, D062).

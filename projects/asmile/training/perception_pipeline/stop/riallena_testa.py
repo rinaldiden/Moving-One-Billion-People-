@@ -182,6 +182,12 @@ def main(forza=False):
         if b_ok and scelta is None:
             scelta = (so, a_ok)
     passa = bool(scelta and scelta[1])
+    # D071 (22/12): questo cancello misura il banco 11/12 per TRATTO (la piega allena su B,D,F e misura A,C,E,G dello stesso giro):
+    # e' ottimista (6/10 per tratto = 3/10 per giro). Da qui NON scrive piu' candidate: una testa e' candidata solo se passa
+    # giudica_d071.giudica_stop con le misure per giro di training/segmentation/piano_visione_20261222/misura_stop.py.
+    if passa:
+        ris["nota_d071"] = "passava il vecchio cancello per tratto: rimisurare con misura_stop.py + giudica_stop prima di proporla"
+    passa = False
     ris["verdetto"] = ("CANDIDATA (soglia %s): prende piu' stop senza piu' falsi davanti — NON va sul Pi da sola, si propone per la "
                        "versione successiva" % scelta[0]) if passa else "NON PASSA il cancello: resta Asmile in uso"
     json.dump(ris, open(os.path.join(D, "rapporto.json"), "w"), indent=1, default=float)
