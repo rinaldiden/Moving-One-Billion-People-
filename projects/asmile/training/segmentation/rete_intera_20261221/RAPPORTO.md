@@ -167,3 +167,44 @@ corretta in `catena_notte.sh`, 1cb8e85f.)
 - Ma il cordolo resta fermo (seme 0) o scende (seme 1). Peggiore oltre il rumore: cordolo il 16/12 e di notte (s0 e s1), più il
   parchetto con s1. Stop: giro 11/12 preso 1 su 10 contro 2.
 - Lettura: copiare la rete in uso dappertutto fuori dalla fascia tiene ferma anche la fascia, e la quota 0,65 non basta a spostarla.
+
+## P1 e P2 (22/12 02:57-03:39, un seme ciascuna, stesso criterio e stessi esami): NON candidate
+- **P1** (`studente_ri.py`): si allenano solo ultimo stadio, ramo alto e teste (layer5, layer5_, spp, final_layer, rif_*,
+  seghead_extra; 2,19 milioni di parametri), lr 1e-4, 4 000 passi. In più: distillazione delle FEATURE dalla rete in uso (POD stile
+  PLOP), testa di dettaglio STDC solo in allenamento, distillazione dei logit dalla rete in uso fuori dalla fascia, vecchio maestro
+  spento su cordolo/marciapiede, quota 0,65.
+- **P2**: come P1, più conv gemelle RCIL nei Bottleneck di layer5 e layer5_ (6 conv; ramo nuovo con gamma 0 all'inizio, ri-fuso a
+  fine corsa).
+  - Uscite prima/dopo la fusione: differenza 4,8e-6.
+  - Export e chirurgia nhwc_rs rifatti; accordo int8/fp32 0,969.
+  - ms Mac misurati dopo la fusione: p50 22,24 contro 22,23, p99 23,49 contro 23,12. Stesso grafo.
+
+| | P1 | P2 | in uso |
+|---|---|---|---|
+| parchetto: mIoU macro (IC differenza) | 0,344 (+0,009…+0,015) | 0,343 (+0,006…+0,016) | 0,332 |
+| parchetto: cordolo IoU maestro / pezzi / inventati | 0,52 / 0,49 / 11 | 0,51 / 0,49 / 11 | 0,54 / 0,50 / 15 |
+| parchetto: ostacoli inventati | 36 | 34 | 35 |
+| 16/12: mIoU macro / ostacoli inventati | 0,208 / 74 | 0,208 / 73 | 0,206 / 67 |
+| 19/12 notte: mIoU macro / ostacoli inventati | 0,304 / 90 | 0,302 / 84 | 0,307 / 82 |
+| peggiori oltre il rumore | persona notte 0,53 → 0,50 | persona notte 0,53 → 0,50; cordolo parchetto 0,51 → 0,49 | |
+| stop giro 11/12 / falsi fisso | 3 / 3 | 3 / 2 | 2 / 3 |
+| ms Mac p50 | 22,15 | 22,24 | 22,13-22,23 |
+
+## Riassunto della notte (5 allenamenti, criterio scritto prima, mai una scelta guardando gli esami)
+| prova | cordolo parchetto (serve ≥ 0,75) | verdetto |
+|---|---|---|
+| ri21 (1° tentativo, quota 0,35), 2 semi | 0,56 / 0,56 | NON candidata |
+| ri21b (quota 0,65 + protezione dalla rete in uso), 2 semi | 0,54 / 0,47 | NON candidata |
+| P0 regola geometrica, solo stereo / fusa (metro: solo maestro) | 0,005 / 0,185 | NON passa |
+| P1 sblocco ultimo stadio + POD + dettaglio | 0,52 | NON candidata |
+| P2 gemelle RCIL ri-fuse | 0,51 | NON candidata |
+
+**Cosa dice la notte**:
+- Con i dati e le etichette di oggi nessuna strada a ms invariati porta il cordolo da 0,54 a 0,75.
+- Il cordolo non sale in nessuna prova (0,47-0,56). Proteggere le classi vecchie funziona (persone e veicoli quasi fermi, ostacoli
+  inventati vicini a in uso con P2), ma la fascia non si sposta.
+- Il limite sembra la capacità della rete a 512x288 su una fascia sottile e lontana, coerente col tetto 0,60 della testa congelata.
+  Restano due strade:
+  - **P3**: più calcolo (testa r2 a 1/2, +16% ms), decide Daniele;
+  - **etichette migliori sul cordolo lontano**: oggi oltre 8 m la stereo non conferma e il pixel è "ignora".
+- Asmile in uso resta. Il Mac è libero dalle 03:39 (prima delle 05:00).
