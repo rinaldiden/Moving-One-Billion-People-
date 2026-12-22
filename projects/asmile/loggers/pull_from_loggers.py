@@ -182,7 +182,11 @@ def pull_sessions(lg):
             byte = int(ssh(lg, f"du -sb {shlex.quote(remote)}").stdout.split()[0])
         except (ValueError, IndexError):
             byte = 0
-        if shutil.disk_usage(dest).free - byte < float(os.environ.get("MARGINE_GB", "15")) * 1e9:   # 01/12: margine regolabile (una tantum)
+        # 22/12 Daniele: «avresti già dovuto scaricare in automatico»: il giro di #001 appena fatto (ultime 48 h) si scarica SEMPRE
+        # finché restano 3 GB liberi; il margine di 15 GB vale per le sessioni più vecchie.
+        recente = lg["name"] == "asmile-001" and sess[8:16] >= time.strftime("%Y%m%d", time.localtime(time.time() - 2 * 86400))
+        margine = float(os.environ.get("MARGINE_GB", "3" if recente else "15"))
+        if shutil.disk_usage(dest).free - byte < margine * 1e9:   # 01/12: margine regolabile (una tantum)
             print(f"  {sess}: {byte/1e9:.1f} GB ma il Mac ha {shutil.disk_usage(dest).free/1e9:.1f} GB liberi: salto (resta sul Pi)")
             continue
         os.makedirs(side, exist_ok=True)               # 03/12: dopo il controllo del disco (prima restavano cartelle vuote)
