@@ -950,3 +950,17 @@ E: «avresti già dovuto scaricare in automatico».
   se il margine misurato non è ancora tornato (la bici gira prima di spostarsi). Errore mio: tenere finché il margine misurato torna.
 - Scarico: il giro di #001 delle ultime 48 h si scarica sempre fino a 3 GB liberi (prima: saltato sotto 15 GB) — loggers/pull_from_loggers.py.
 - Da fare: analisi del maestro sul giro 22/12 16:00 (perché lo sterzo si è fermato), correzione, prova a giro chiuso, poi rigioco.
+
+### D075.7 — sterzo spento da una sbandata: falso allarme, poi deve tornare da solo (Daniele 22/12 sera, pagina del giro 16:00, momento 7)
+- Parole: «si. non capisco come mai è saltato. c'è stata un'impuntata e in caso il freno doveva essere rilasciato nell'immediato. il resto
+  riverificalo bene».
+- Cosa è successo (registri del giro, 188 s del video): Daniele frena forte davanti al muretto, la bici sbanda (gira di colpo mentre il
+  manubrio va dall'altra parte). Il controllo che confronta manubrio e giroscopio l'ha presa per un encoder che non segue e ha spento lo
+  sterzo di Asmile fino al riavvio. L'encoder era a posto (centro sui dritti -2,0 prima, -2,5 dopo). Il freno di Asmile in quel momento era
+  a 6-11 gradi, sotto il morso, e a 0 in 0,1 s: la frenata era di Daniele; l'anti-impuntata del limiter resta com'è.
+- Errore (controllo mio): il controllo non distingueva una sbandata da un guasto, e lo spegnimento per "non segue" non tornava mai.
+- Decisione (v1.2.13, comparto attuazione/sterzo): i momenti di sbandata o frenata forte non contano nel confronto; se lo sterzo si spegne
+  per "non segue" e poi il giroscopio dice che l'encoder segue di nuovo, con lo zero dei dritti entro 5 gradi (D057), lo sterzo torna
+  attivo da solo, con il suono e la riga nel registro. Un salto dello zero o di lettura non torna mai da qui (resta il rizero sui dritti).
+- Controllo: test sul giro 22/12 (niente allarme alla sbandata; senza filtro: spento e poi riattivato in pochi secondi; encoder fermo
+  simulato e zero spostato: resta spento). Proposta in pi/autonomous/proposte/asmile_v1_2_13 (fuori da git), prima del mock e della firma.
