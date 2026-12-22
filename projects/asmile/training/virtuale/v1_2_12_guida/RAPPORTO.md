@@ -15,7 +15,7 @@ Rigioco a giro aperto: le decisioni vere della v1.2.11 di bordo (registri) e sop
 | frenata dopo il verde (10:03 829,7 s, quasi tamponato) | freno a 49 gradi sulle strisce | **niente** (memoria dell'intersezione, D069) |
 | Persone che entrano nel corridoio (P5) | rallenta | frena solo se la Persona entra davvero (1071,3 s) |
 | ping-pong sulla discesa 16:55 (37-49 s) | 2 serie, 5 cambi di lato | **0 serie**, 1 cambio |
-| correzioni dai muri | ~12 gradi fissi, mollava dopo 0,3 s | proporzionali (si chiudono in 1 s di strada), prima dal muro a 4-8 m, tenute col lato ricordato 2 s |
+| correzioni dai muri | ~12 gradi fissi, mollava dopo 0,3 s | proporzionali (si chiudono in 1 s di strada), **partono quando il muro si avvicina di lato e tengono la distanza di prima (D073, 22/12)**, tenute col lato ricordato 2 s |
 | sterzo sotto 8 km/h | max 20 gradi, 20 gradi/s | fino a 45 gradi, 60 gradi/s (D055); sopra 8 km/h sempre <= 20 |
 | corse dello sterzo fermate dallo scarto motore/manubrio | 43 | 1 (D059) |
 Restano ai comparti della vista (nessuna regola li puo' frenare finche' non li vede): 11:34 318,8 s (muro letto "veicolo"), 447,9 s

@@ -11,6 +11,9 @@ Cosa cambia (ognuna con la decisione di Daniele; ASMILE_REGOLE=v1211 rifa' esatt
         (cinematica: spostarsi di 'manca' metri prima di arrivare al muro), non 12 gradi fissi; parte PRIMA guardando il muro a 4-8 m
         (margine previsto sotto il minimo = correzione dolce gia' adesso); resta TENUTA finche' il margine del lato protetto torna sopra
         l'obiettivo (il lato si ricorda per 1 s: un fotogramma senza muro non molla), tetto 4 s.
+  D073  (Daniele 22/12: «devono cominciare quando il muro si avvicina lateralmente per mantenere la distanza») la correzione dai muri
+        parte quando il margine di un lato CALA nel tempo (>= 0,15 m/s e >= 0,12 m in 1 s, muro entro 1,2 m), anche sopra la soglia, e
+        riporta alla distanza che c'era prima; il muro lontano (4-8 m) stretto conta solo se si avvicina di lato; la soglia minima resta.
   D060  niente ping-pong fra due muri: ogni lato si RICORDA per 1 s (dove era il muro); con muri da entrambi i lati si punta al CENTRO del
         varco e lo spostamento non supera META' dello spazio libero dall'altro lato (vale per tutte le correzioni laterali, anche
         B1/B3/B4/sorpasso); il lato opposto si corregge (entro 3 s) solo se il suo margine e' PEGGIORE di quello appena corretto.
@@ -39,7 +42,16 @@ VERSIONE = "1.2.12-guida"
 G = dict(
     D_VICINO=(1.5, 4.0),      # margine "di adesso": muri/oggetti a lato a 1,5-4 m (come regole_asmile/asmile_nuovo, S8)
     LONTANO_MB_MIN=-0.25,     # D058 «prima»: un muro lontano piu' dentro di 0,25 m non e' un lato ma un ostacolo davanti (B1/B3/B4)
-    D_LONTANO=(4.0, 8.0),     # D058 «prima»: il muro a 4-8 m da' il margine PREVISTO (si comincia a correggere dolce gia' adesso)
+    D_LONTANO=(4.0, 8.0),     # D058 «prima»: il muro a 4-8 m da' il margine PREVISTO (si corregge dolce gia' adesso SOLO se si avvicina, D073)
+    # ---- D073 (Daniele 22/12: «devono cominciare quando il muro si avvicina lateralmente per mantenere la distanza») ------------------
+    AVV_S=1.0,                # D073: l'avvicinamento laterale si misura sull'ultimo 1 s di margini dello stesso lato (retta ai minimi quadrati)
+    AVV_N=3, AVV_DUR=0.5,     #   almeno 3 misure in almeno 0,5 s (la stereo dei muri sfarfalla di 0,1-0,3 m fra fotogrammi: niente da 2 punti)
+    AVV_VEL=0.15,             #   si avvicina = il margine cala di almeno 0,15 m/s ...
+    AVV_CALO=0.12,            #   ... e di almeno 0,12 m dalla distanza che c'era (sotto e' rumore)
+    AVV_VEL_MAX=1.0,          #   oltre 1 m/s non e' il muro che si avvicina ma un pezzo nuovo che entra in vista (spigolo in curva: 10:03 10,3 s,
+                              #   11:34 312,1 s a ~2 m/s, Daniele non sterza): lo decidono le altre regole
+    AVV_ENTRO=1.20,           #   solo muri entro 1,2 m dal bordo della bici (piu' lontano la bici non si tiene a un muro: si va per la strada)
+    AVV_ANTICIPO_S=0.6,       #   lo spostamento recupera il calo + quanto il muro si avvicinera' ancora nella latenza dello sterzo (~0,6 s)
     MEM_S=2.0,                # D060/D058: un lato misurato si ricorda 2 s (giro 16:55 37-49 s: i due muri visti a fotogrammi alterni, buchi fino a 1,5 s)
     CENTRALE=0.30,            # oggetto che copre il centro (xr0 < -0,3 e xr1 > 0,3) = ostacolo, non un lato (come asmile_nuovo)
     TENUTA_MAX_S=4.0,         # D058 «tenuta finche' il margine torna sopra soglia»: tetto di sicurezza 4 s (prima 3 s, molla a 1 s)
@@ -101,6 +113,7 @@ G = dict(
                               #   dopo il varco di 103,4 s Daniele non vuole la frenata in curva)
     DAV_ESCE=0.05,            # D064.1: se in 3 fotogrammi l'oggetto non esce dalla sagoma di almeno 5 cm, lo sterzo non ci porta fuori
     # ---- D072 (Daniele 22/12: «gli stop a cui ci fermiamo dobbiamo fermarci appena prima della linea!») -------------------------------
+    D073=True,                # D073: correzioni dai muri quando il muro si AVVICINA di lato (False = come prima: solo soglia + muro lontano stretto)
     PF=True,                  # D072: PUNTO DI FERMATA della linea di STOP (False = come la v1.2.12 del 21/12: _stop_linea)
     PF_RUOTA_OBIETTIVO=0.30,  # D072: ruota anteriore ferma 0,30 m prima della linea (mai oltre, mai piu' di 1 m prima)
     PF_RUOTA_DIETRO_MUSO=0.0, # la distanza della linea (L1) e' dalla PUNTA DEL MUSO = Z camera - 0,30 m (sporgenza_muso_cm misurata) e la
@@ -138,7 +151,7 @@ FRENI_E_RALL = FRENI + ("rallenta",)
 
 
 def memoria_nuova():
-    return dict(lati={"sx": None, "dx": None}, lontani={"sx": None, "dx": None}, ult=None, ten=None, passa_t=None,
+    return dict(lati={"sx": None, "dx": None}, lontani={"sx": None, "dx": None}, ult=None, ten=None, passa_t=None, avv={},
                 alb=[], ogg={}, att_conf=None, pf=None, odo=dict(s=0.0, t=None))
 
 
@@ -225,6 +238,25 @@ def _aggiorna_lati(mem, tenuti, t, v, margini=None):
     return out, vic, mem["lontani"], mu
 
 
+def _avvicina(mem, chiave, t, mb):
+    """D073: il muro di un lato si AVVICINA lateralmente? Storia dei margini misurati ADESSO (mai i ricordati) nell'ultimo AVV_S.
+    -> (calo m/s > 0, distanza di prima = la piu' larga della finestra, margine adesso dalla retta) se si avvicina, altrimenti None."""
+    h = [x for x in mem.setdefault("avv", {}).get(chiave, []) if t - x[0] <= G["AVV_S"]]
+    if mb is not None:
+        h.append((t, mb))
+    mem["avv"][chiave] = h
+    if len(h) < G["AVV_N"] or h[-1][0] - h[0][0] < G["AVV_DUR"] or mb is None:
+        return None
+    tm = sum(x[0] for x in h) / len(h); mm = sum(x[1] for x in h) / len(h)
+    sxx = sum((x[0] - tm) ** 2 for x in h)
+    pend = sum((x[0] - tm) * (x[1] - mm) for x in h) / sxx
+    ora = mm + pend * (t - tm)
+    prima = mm + pend * (h[0][0] - tm)
+    if G["AVV_VEL"] <= -pend <= G["AVV_VEL_MAX"] and prima - ora >= G["AVV_CALO"] and ora < G["AVV_ENTRO"]:
+        return (-pend, prima, ora)
+    return None
+
+
 def _opposto(lato):
     return "dx" if lato == "sx" else "sx"
 
@@ -266,6 +298,11 @@ def _margine(dec, st, mem, t, v):
     for q in ("sx", "dx"):
         x = lon.get(q)
         ok = x is not None and G["LONTANO_MB_MIN"] <= x["mb"] < mmin
+        if G["D073"]:
+            av = _avvicina(mem, "lon_" + q, t, None if x is None else x["mb"])
+            ok = ok and av is not None                            # D073: il muro lontano stretto conta solo se si AVVICINA di lato
+            conf[q] = (t, 2 if ok else 0)                         #   (l'avvicinamento si vede su >= 3 misure: vale gia' come conferma)
+            continue
         prec = conf.get(q)
         conf[q] = (t, (prec[1] + 1) if (ok and prec is not None and t - prec[0] <= G["CONF_S"]) else (1 if ok else 0))
     cand, nota = None, None                                       # cand = (prot, lato, metri, L, perche, vicino)
@@ -291,6 +328,14 @@ def _margine(dec, st, mem, t, v):
         best = None
         for prot in ("sx", "dx"):
             mv = m_of[prot]
+            av = (_avvicina(mem, "vic_" + prot, t, vic[prot][0] if prot in vic else None) if G["D073"] else None)
+            if av is not None and (mv is None or mv >= mmin):     # D073: il muro si avvicina di lato -> si tiene la distanza di prima
+                calo, prima, ora = av
+                manca = min(prima, G["AVV_ENTRO"]) - ora + calo * G["AVV_ANTICIPO_S"]
+                if best is None or (not best[4] or manca > best[0]):
+                    best = (manca, prot, (d_of[prot] or 2.5) - 0.5,
+                            f"muro {prot} si avvicina di lato ({prima:.2f} -> {ora:.2f} m, {calo:.2f} m/s): tiene la distanza (D073)", True)
+                    mem.setdefault("avv_obj", {})[prot] = min(prima, G["AVV_ENTRO"])
             if mv is not None and mv < mmin:
                 manca = obiettivo - mv
                 if best is None or manca > best[0]:
@@ -325,7 +370,7 @@ def _margine(dec, st, mem, t, v):
             fine = "tetto 4 s"
         elif mp is None:
             fine = "lato non piu' visto"
-        elif mp >= obiettivo:
+        elif mp >= max(obiettivo, ten.get("obj") or 0.0):
             fine = "margine tornato sopra l'obiettivo"
         elif nota is not None and "via stretta" in nota or (nota or "").startswith("centrato"):
             fine = "muri da entrambi i lati: decide il centro"
@@ -334,7 +379,7 @@ def _margine(dec, st, mem, t, v):
         if fine:
             mem["ten"] = ten = None
         elif cand is None:
-            metri = min(obiettivo - mp, RA.P["STERZO_MAX"])
+            metri = min(max(obiettivo, ten.get("obj") or 0.0) - mp, RA.P["STERZO_MAX"])
             mo = due.get(ten["lato"])
             if mo is not None:
                 metri = min(metri, max(mo, 0.0) / 2.0)
@@ -355,6 +400,8 @@ def _margine(dec, st, mem, t, v):
             mem["ult"] = dict(prot=prot, m=m_of[prot] if m_of[prot] is not None else 0.0, t=t)
             if mem.get("ten") is None or mem["ten"]["prot"] != prot:
                 mem["ten"] = dict(prot=prot, lato=lato, t0=t)
+            if "D073" in perche:                                  # D073: si tiene fino alla distanza che c'era prima dell'avvicinamento
+                mem["ten"]["obj"] = mem.get("avv_obj", {}).get(prot)
     # D060 su TUTTE le altre correzioni laterali (B3, B4, sorpasso, V3, O1+sterzo...): meta' del libero, mai verso il lato appena protetto
     if altra is not None and dec.get("sterzo_lato"):
         ml = due.get(altra)

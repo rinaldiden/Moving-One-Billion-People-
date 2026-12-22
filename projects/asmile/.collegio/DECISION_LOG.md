@@ -910,3 +910,18 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
   in tempo a 0,34-0,79 m prima, decel max 0,5-1,2; 337 s (linea vista a 4,6 m a 11,8 km/h) 0,80 oltre = il meglio possibile a 1,6.
   La distanza della linea e' dalla punta del muso; camera -> ruota anteriore NON scritta (presunto 0,05 m dietro il muso): da misurare.
   Prova "dove si ferma davvero" sul mock col limiter: scenari in `v1_2_12_guida/prova_mock_d072.json`.
+
+## D073 — Correzioni dai muri: partono quando il muro si AVVICINA di lato, per tenere la distanza (Daniele 22/12 pomeriggio)
+- Parole: «devono cominciare quando il muro si avvicina laterlmente per mantenere la distanza.» (sul riassunto "ora sono proporzionali e
+  cominciano prima, quando il muro e' a 4-8 m").
+- Errore mio (intento): D058 «prima» faceva partire la correzione da un muro a 4-8 m davanti solo perche' il margine previsto era sotto
+  la soglia, anche se il muro era parallelo e non si avvicinava; e sotto soglia non si guardava se il muro stava venendo verso la bici.
+- Fatto (guida v1.2.12, `training/virtuale/guida_v1212.py` `_avvicina`, G['D073']): il margine di ogni lato si segue nel tempo (retta
+  sull'ultimo 1 s, >= 3 misure in >= 0,5 s). Si avvicina = cala di 0,15-1,0 m/s e di >= 0,12 m, muro entro 1,2 m: si sterza via SUBITO,
+  anche sopra la soglia, per tornare alla distanza di prima (+ quanto si avvicinera' nei 0,6 s di latenza), e si tiene finche' la
+  distanza di prima e' tornata. Il muro lontano stretto conta solo se si avvicina di lato. La soglia minima (D052) resta come rete di
+  sicurezza. Oltre 1 m/s e' uno spigolo che entra in vista (curva), non il muro: decidono le altre regole.
+- Taratura su Daniele (4 giri del 21/12): nei 4 punti dove la correzione D073 parte da sola Daniele sterza via dal muro entro 1,5 s (4/4);
+  le due "avvicinate" a ~2 m/s (10:03 10,3 s, 11:34 312,1 s), dove Daniele non sterza, restano fuori col tetto 1 m/s.
+- Rigioco: correzioni dal muro lontano 33 -> 17 (tolte quelle da muri paralleli), anticipo sulla v1.2.11 16:55 0 -> 0,24 s, 17:01
+  0 -> 0,2 s; ping-pong, frenate (0 giuste perse) e fermate allo STOP invariati. Test: 58 (3 nuovi D073, falliscono senza).

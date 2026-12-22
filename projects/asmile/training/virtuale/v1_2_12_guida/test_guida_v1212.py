@@ -48,13 +48,40 @@ class Margine(unittest.TestCase):
         self.assertLess(g[0], 8.0, g)
 
     def test_d058_prima_dal_muro_lontano(self):
-        """muro a 6 m che arriva stretto (margine previsto 0,10), confermato 2 fotogrammi: correzione dolce gia' adesso."""
+        """muro a 6 m che arriva stretto E si avvicina di lato (D073): correzione dolce gia' adesso."""
         m = G.memoria_nuova()
-        w = muro(6.0, -1.2, -0.65)
-        d1 = G.correggi(niente(), st(10.0, ten=[w]), m)
-        d2 = G.correggi(niente(), st(10.2, ten=[w]), m)
-        self.assertIsNone(d1.get("sterzo_lato"))
-        self.assertEqual(d2["sterzo_lato"], "dx"); self.assertIn("D058 prima", d2["motivo"]); self.assertLess(d2["sterzo_gradi"], 6.0)
+        for i, x1 in enumerate((-0.95, -0.85, -0.75, -0.65)):     # margine previsto 0,40 -> 0,10 in 0,6 s
+            d = G.correggi(niente(), st(10.0 + 0.2 * i, ten=[muro(6.0, -1.5, x1)]), m)
+        self.assertEqual(d["sterzo_lato"], "dx"); self.assertIn("D058 prima", d["motivo"]); self.assertLess(d["sterzo_gradi"], 6.0)
+
+    def test_d073_muro_lontano_fermo_di_lato_niente(self):
+        """D073: muro a 6 m stretto ma che NON si avvicina di lato (parallelo): niente correzione dal lontano."""
+        m = G.memoria_nuova()
+        for i in range(4):
+            d = G.correggi(niente(), st(10.0 + 0.2 * i, ten=[muro(6.0, -1.2, -0.65)]), m)
+        self.assertIsNone(d.get("sterzo_lato"), d)
+
+    def test_d073_muro_che_si_avvicina_di_lato(self):
+        """D073 «devono cominciare quando il muro si avvicina lateralmente per mantenere la distanza»: margine sx da 0,90 a 0,60 m in
+        0,6 s (sopra la soglia 0,39): si sterza a dx subito e si tiene fino alla distanza di prima."""
+        m = G.memoria_nuova()
+        hb = RA.P["MEZZO_BICI"]
+        for i, mb in enumerate((0.90, 0.80, 0.70, 0.60)):
+            d = G.correggi(niente(), st(10.0 + 0.2 * i, ten=[muro(2.5, -1.5 - hb, -mb - hb)]), m)
+        self.assertEqual(d["sterzo_lato"], "dx", d); self.assertIn("D073", d["motivo"])
+        self.assertGreaterEqual(d["sterzo_m"], 0.30 - 1e-6)       # recupera almeno il calo (0,30 m)
+        d = G.correggi(niente(), st(10.8, ten=[muro(2.5, -1.5 - hb, -0.65 - hb)]), m)
+        self.assertEqual(d["sterzo_lato"], "dx", d)              # 0,65 < 0,90 di prima: tenuta
+        d = G.correggi(niente(), st(11.0, ten=[muro(2.5, -1.5 - hb, -0.92 - hb)]), m)
+        self.assertIsNone(d.get("sterzo_lato"), d)               # tornata la distanza di prima: molla
+
+    def test_d073_muro_parallelo_niente(self):
+        """D073: muro parallelo a 0,60 m che sfarfalla di +-0,1 m (stereo): non si avvicina, niente sterzo."""
+        m = G.memoria_nuova()
+        hb = RA.P["MEZZO_BICI"]
+        for i, mb in enumerate((0.60, 0.70, 0.55, 0.65, 0.58, 0.66)):
+            d = G.correggi(niente(), st(10.0 + 0.2 * i, ten=[muro(2.5, -1.5 - hb, -mb - hb)]), m)
+            self.assertIsNone(d.get("sterzo_lato"), (i, d))
 
     def test_d058_tenuta_finche_il_margine_torna(self):
         """un fotogramma senza muro non molla la correzione (il lato si ricorda); molla quando il margine torna sopra l'obiettivo."""
