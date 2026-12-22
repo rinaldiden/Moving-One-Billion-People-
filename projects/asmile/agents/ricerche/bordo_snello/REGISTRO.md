@@ -611,3 +611,28 @@ Set: 5 843 fotogrammi #001 (17 sessioni), 3 086 con cordolo confermato dal gradi
 - in uso OPPURE testa: piu' pezzi ma fantasmi 31->52. Scartata.
 - ms Mac 1 thread: 22,76/23,39 -> 23,67/24,49 (p50/p99).
 Lezione: per una linea sottile serve contesto (3x3) e perdita a piena risoluzione; le coppie stereo vanno abbinate coi pts (12 fotogrammi persi a k=6287 il 21/12).
+
+## 21/12 sera — testa cordoli, 2o giro (fascia intera, controllo separato)
+Set 9 740 fotogrammi (+ giro 10:03 a 2 Hz, + giro 11:34), 5 028 con cordolo; etichetta = maestro E stereo (fascia intera). Soglia sul controllo 16/12 10:29 + 14/12 18:13.
+- in uso: parchetto pezzi 0,50 inventati 15 IoU maestro 0,54; fuori 0,30 / 29.
+- v2 0,6: 0,57 / 21 / 0,50; fuori 0,37 / 36. v3L s0: 0,53 / 16 / 0,48; 0,37 / 36. v3L s1: 0,55 / 19 / 0,51; 0,39 / 40. NESSUNA passa.
+- TETTO (allenata sul parchetto stesso): IoU maestro 0,60 (v2 e v3L), maestro 0,89: le feature congelate non bastano; il ramo immagine a 1/2 non sposta il tetto.
+- v3 con ReLU moriva (p max 0,498): LeakyReLU.
+- ms Mac 1 thread: in uso 22,46/23,01, +v2 23,47/23,90, +v3 24,50/24,99.
+Prossimo passo che vale: studente intero riallenato sulla fascia (classe 46 = maestro E stereo) + KD sulle altre classi, poi cancello completo.
+
+## 21/12 notte — RETE INTERA (ricetta s4m dai pesi in uso + set nuovo a quota 0,35, 8 000 passi, 2 semi): NON candidata
+Prima notte fermata da FUGA DI DATI (4 giri del rigioco nel set): tolti, controllo prima di allenare, notte.sh non dice piu' FINITO se fallisce.
+Parchetto: mIoU macro 0,332 -> 0,342/0,346; cordolo IoU maestro 0,54 -> 0,56/0,56 (serviva 0,75); ostacoli inventati 35 -> 57/52; persona 0,66 -> 0,60/0,61.
+16/12 e 19/12: mIoU uguale entro il rumore; cordolo 16/12 0,30 -> 0,27 (peggio oltre il rumore). Stop: giro 2 -> 1/3; ms uguali.
+Lettura: 35% di campioni nuovi contro 24 000 fotogrammi con la vecchia convenzione + KD M3: il cordolo quasi non si muove, gli oggetti peggiorano.
+
+## 22/12 notte — ri21b, P0, P1, P2: tutte NON candidate (cordolo parchetto 0,47-0,56 contro >= 0,75)
+ri21b (quota 0,65 + KD in uso fuori fascia): persone protette, cordolo fermo. P0 geometria sola 0,005, fusa 0,185 (metro solo maestro). P1 (sblocco layer5/spp/teste, lr 1e-4, POD, STDC) 0,52; P2 (RCIL ri-fuse, differenza 4,8e-6, accordo int8 0,969, ms uguali) 0,51. Lettura: a ms invariati la fascia sottile/lontana non si sposta; restano P3 (+16% ms) o etichette oltre 8 m.
+
+## 22/12 mattina — Fonderia, passi 1 e 2 del piano aiengineer (solo misure, nessun allenamento)
+Rapporto: `training/segmentation/visione_passi12_20261222/RAPPORTO.md`.
+- 1a etichetta cordolo: stereo di bordo 72x128 contro FoundationStereo a 0,833 della piena risoluzione (117 fotogrammi d'esame), IoU 0,71 (parchetto 0,79, 16/12 0,43, 19/12 0,67) < 0,80, quindi "0,75 irraggiungibile per definizione". Fascia spostata di 2 px: 0,79. SGBM a piena risoluzione scartata: copre solo il 6-50% della strada OV9281.
+- 1b metro nuovo (celle 0,5 m fra 1,5 e 6 m, recall per tratto, 59 tratti): nessuna rete della notte arriva a +0,10. ri21b s1, P1 e P2 sono peggiori oltre il rumore (−0,03). L'errore mediano (1-3 cm) non distingue le reti. L'etichetta favorisce in uso (candidati dalla sua classe): senza, la recall di in uso è 0,18 (fuori dal parchetto 0,12).
+- 2 SAM 3 ridotto 512x288 contro pieno: linee di stop oltre 8 m perse 3,9% (come il maestro, imgsz 644) e 4,9% (1008); semafori 2,8-5,3%. Sotto il 30%: P3 non si propone. Il maestro gira SAM 3 a 644, non a piena risoluzione; a 1008 prende meno linee (122 contro 129).
+- Non so chiariti: segmentazione sul Pi p50 186 / p99 264 ms (registri 19-21/12, 10 882 campioni, thread a parte); 11/12 fuori per tratto, non per giro; 0,314 → 0,332 = la classe "linea di stop" uscita dalla media dopo il set rifatto (stesso modello).

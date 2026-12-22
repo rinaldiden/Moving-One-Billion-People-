@@ -1,0 +1,121 @@
+{
+ "risultati": {
+  "parchetto": {
+   "net~full": {
+    "iou": 0.785,
+    "iou_non_ignora": 0.953,
+    "iou_mediana_fotogramma": 0.702,
+    "n": 31
+   },
+   "full_m2vecchio~full": {
+    "iou": 0.941,
+    "iou_non_ignora": 0.989,
+    "iou_mediana_fotogramma": 0.986,
+    "n": 30
+   },
+   "net~full_m2vecchio": {
+    "iou": 0.823,
+    "iou_non_ignora": 0.967,
+    "iou_mediana_fotogramma": 0.792,
+    "n": 31
+   },
+   "spostamento": {
+    "1": 0.905,
+    "2": 0.823
+   }
+  },
+  "tutti": {
+   "net~full": {
+    "iou": 0.714,
+    "iou_non_ignora": 0.91,
+    "iou_mediana_fotogramma": 0.485,
+    "n": 101
+   },
+   "full_m2vecchio~full": {
+    "iou": 0.953,
+    "iou_non_ignora": 0.991,
+    "iou_mediana_fotogramma": 1.0,
+    "n": 92
+   },
+   "net~full_m2vecchio": {
+    "iou": 0.741,
+    "iou_non_ignora": 0.922,
+    "iou_mediana_fotogramma": 0.497,
+    "n": 101
+   },
+   "spostamento": {
+    "1": 0.882,
+    "2": 0.786
+   }
+  },
+  "session_20261216_170033": {
+   "net~full": {
+    "iou": 0.429,
+    "iou_non_ignora": 0.678,
+    "iou_mediana_fotogramma": 0.25,
+    "n": 38
+   },
+   "full_m2vecchio~full": {
+    "iou": 0.999,
+    "iou_non_ignora": 1.0,
+    "iou_mediana_fotogramma": 1.0,
+    "n": 34
+   },
+   "net~full_m2vecchio": {
+    "iou": 0.429,
+    "iou_non_ignora": 0.678,
+    "iou_mediana_fotogramma": 0.25,
+    "n": 38
+   },
+   "spostamento": {
+    "1": 0.789,
+    "2": 0.644
+   }
+  },
+  "session_20261219_180454": {
+   "net~full": {
+    "iou": 0.673,
+    "iou_non_ignora": 0.888,
+    "iou_mediana_fotogramma": 0.12,
+    "n": 32
+   },
+   "full_m2vecchio~full": {
+    "iou": 0.97,
+    "iou_non_ignora": 0.993,
+    "iou_mediana_fotogramma": 1.0,
+    "n": 28
+   },
+   "net~full_m2vecchio": {
+    "iou": 0.683,
+    "iou_non_ignora": 0.89,
+    "iou_mediana_fotogramma": 0.12,
+    "n": 32
+   },
+   "spostamento": {
+    "1": 0.861,
+    "2": 0.753
+   }
+  }
+ },
+ "n_fotogrammi": 117,
+ "controlli": {
+  "finestra_mediana": 0.947,
+  "valid_sgbm_mediana": 0.165,
+  "corr_rif_min": 0.9979,
+  "corr_rif_mediana": 0.9994,
+  "disp_mad_px512_mediana": 0.5928821563720703,
+  "valid_full_mediana": 1.0,
+  "etichetta_net_uguale_salvata_min": 1.0,
+  "piano_non_trovato": {
+   "net": 0,
+   "full": 11,
+   "full_m2vecchio": 11
+  }
+ },
+ "px_cordolo_totali": {
+  "net": 218676,
+  "full": 202454,
+  "full_m2vecchio": 205771
+ },
+ "secondi": 3142
+}

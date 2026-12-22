@@ -1,0 +1,1386 @@
+{
+ "net": {
+  "parchetto": {
+   "n_fotogrammi": 189,
+   "n_tratti": 8,
+   "celle_rif": 1018,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.541,
+     "celle_prese": 0.694,
+     "errore_mediano_cm": 1.4,
+     "errore_p90_cm": 8.2,
+     "inventati": 32
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.527,
+     "celle_prese": 0.721,
+     "errore_mediano_cm": 1.8,
+     "errore_p90_cm": 9.1,
+     "inventati": 48,
+     "diff_recall_ic95": [
+      -0.058,
+      0.027
+     ],
+     "diff_recall": -0.014
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.501,
+     "celle_prese": 0.705,
+     "errore_mediano_cm": 1.6,
+     "errore_p90_cm": 8.5,
+     "inventati": 48,
+     "diff_recall_ic95": [
+      -0.126,
+      0.018
+     ],
+     "diff_recall": -0.04
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.483,
+     "celle_prese": 0.689,
+     "errore_mediano_cm": 1.7,
+     "errore_p90_cm": 8.9,
+     "inventati": 32,
+     "diff_recall_ic95": [
+      -0.146,
+      0.003
+     ],
+     "diff_recall": -0.058
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.453,
+     "celle_prese": 0.625,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 11.1,
+     "inventati": 31,
+     "diff_recall_ic95": [
+      -0.151,
+      -0.039
+     ],
+     "diff_recall": -0.088
+    },
+    "p1_s0": {
+     "recall_tratto": 0.475,
+     "celle_prese": 0.669,
+     "errore_mediano_cm": 1.6,
+     "errore_p90_cm": 9.6,
+     "inventati": 35,
+     "diff_recall_ic95": [
+      -0.144,
+      -0.014
+     ],
+     "diff_recall": -0.066
+    },
+    "p2_s0": {
+     "recall_tratto": 0.467,
+     "celle_prese": 0.661,
+     "errore_mediano_cm": 1.6,
+     "errore_p90_cm": 9.9,
+     "inventati": 31,
+     "diff_recall_ic95": [
+      -0.149,
+      -0.022
+     ],
+     "diff_recall": -0.074
+    }
+   }
+  },
+  "session_20261216_170033": {
+   "n_fotogrammi": 311,
+   "n_tratti": 29,
+   "celle_rif": 773,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.31,
+     "celle_prese": 0.343,
+     "errore_mediano_cm": 1.4,
+     "errore_p90_cm": 40.1,
+     "inventati": 73
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.315,
+     "celle_prese": 0.336,
+     "errore_mediano_cm": 2.7,
+     "errore_p90_cm": 42.0,
+     "inventati": 102,
+     "diff_recall_ic95": [
+      -0.024,
+      0.034
+     ],
+     "diff_recall": 0.005
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.311,
+     "celle_prese": 0.351,
+     "errore_mediano_cm": 2.8,
+     "errore_p90_cm": 38.0,
+     "inventati": 101,
+     "diff_recall_ic95": [
+      -0.022,
+      0.022
+     ],
+     "diff_recall": 0.001
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.319,
+     "celle_prese": 0.353,
+     "errore_mediano_cm": 3.2,
+     "errore_p90_cm": 40.2,
+     "inventati": 89,
+     "diff_recall_ic95": [
+      -0.014,
+      0.03
+     ],
+     "diff_recall": 0.009
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.294,
+     "celle_prese": 0.313,
+     "errore_mediano_cm": 3.2,
+     "errore_p90_cm": 30.8,
+     "inventati": 64,
+     "diff_recall_ic95": [
+      -0.045,
+      0.009
+     ],
+     "diff_recall": -0.016
+    },
+    "p1_s0": {
+     "recall_tratto": 0.284,
+     "celle_prese": 0.308,
+     "errore_mediano_cm": 2.1,
+     "errore_p90_cm": 39.5,
+     "inventati": 69,
+     "diff_recall_ic95": [
+      -0.053,
+      -0.006
+     ],
+     "diff_recall": -0.026
+    },
+    "p2_s0": {
+     "recall_tratto": 0.295,
+     "celle_prese": 0.318,
+     "errore_mediano_cm": 1.9,
+     "errore_p90_cm": 38.5,
+     "inventati": 67,
+     "diff_recall_ic95": [
+      -0.033,
+      -0.002
+     ],
+     "diff_recall": -0.015
+    }
+   }
+  },
+  "session_20261219_180454": {
+   "n_fotogrammi": 321,
+   "n_tratti": 22,
+   "celle_rif": 792,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.349,
+     "celle_prese": 0.446,
+     "errore_mediano_cm": 1.3,
+     "errore_p90_cm": 29.7,
+     "inventati": 57
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.338,
+     "celle_prese": 0.433,
+     "errore_mediano_cm": 2.6,
+     "errore_p90_cm": 27.8,
+     "inventati": 77,
+     "diff_recall_ic95": [
+      -0.035,
+      0.019
+     ],
+     "diff_recall": -0.011
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.347,
+     "celle_prese": 0.447,
+     "errore_mediano_cm": 2.3,
+     "errore_p90_cm": 28.6,
+     "inventati": 90,
+     "diff_recall_ic95": [
+      -0.028,
+      0.028
+     ],
+     "diff_recall": -0.002
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.319,
+     "celle_prese": 0.419,
+     "errore_mediano_cm": 2.5,
+     "errore_p90_cm": 30.0,
+     "inventati": 71,
+     "diff_recall_ic95": [
+      -0.058,
+      -0.004
+     ],
+     "diff_recall": -0.03
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.317,
+     "celle_prese": 0.414,
+     "errore_mediano_cm": 2.8,
+     "errore_p90_cm": 27.3,
+     "inventati": 61,
+     "diff_recall_ic95": [
+      -0.061,
+      -0.006
+     ],
+     "diff_recall": -0.032
+    },
+    "p1_s0": {
+     "recall_tratto": 0.331,
+     "celle_prese": 0.428,
+     "errore_mediano_cm": 1.7,
+     "errore_p90_cm": 28.2,
+     "inventati": 61,
+     "diff_recall_ic95": [
+      -0.048,
+      0.007
+     ],
+     "diff_recall": -0.018
+    },
+    "p2_s0": {
+     "recall_tratto": 0.324,
+     "celle_prese": 0.431,
+     "errore_mediano_cm": 1.7,
+     "errore_p90_cm": 27.6,
+     "inventati": 57,
+     "diff_recall_ic95": [
+      -0.053,
+      0.003
+     ],
+     "diff_recall": -0.025
+    }
+   }
+  },
+  "tutti": {
+   "n_fotogrammi": 821,
+   "n_tratti": 59,
+   "celle_rif": 2583,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.356,
+     "celle_prese": 0.513,
+     "errore_mediano_cm": 1.4,
+     "errore_p90_cm": 20.1,
+     "inventati": 162
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.353,
+     "celle_prese": 0.518,
+     "errore_mediano_cm": 2.1,
+     "errore_p90_cm": 20.1,
+     "inventati": 227,
+     "diff_recall_ic95": [
+      -0.021,
+      0.014
+     ],
+     "diff_recall": -0.003
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.35,
+     "celle_prese": 0.52,
+     "errore_mediano_cm": 1.9,
+     "errore_p90_cm": 20.1,
+     "inventati": 239,
+     "diff_recall_ic95": [
+      -0.024,
+      0.012
+     ],
+     "diff_recall": -0.006
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.341,
+     "celle_prese": 0.506,
+     "errore_mediano_cm": 2.1,
+     "errore_p90_cm": 21.0,
+     "inventati": 192,
+     "diff_recall_ic95": [
+      -0.035,
+      0.002
+     ],
+     "diff_recall": -0.015
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.324,
+     "celle_prese": 0.467,
+     "errore_mediano_cm": 2.5,
+     "errore_p90_cm": 20.7,
+     "inventati": 156,
+     "diff_recall_ic95": [
+      -0.052,
+      -0.013
+     ],
+     "diff_recall": -0.032
+    },
+    "p1_s0": {
+     "recall_tratto": 0.328,
+     "celle_prese": 0.487,
+     "errore_mediano_cm": 1.7,
+     "errore_p90_cm": 21.9,
+     "inventati": 165,
+     "diff_recall_ic95": [
+      -0.049,
+      -0.012
+     ],
+     "diff_recall": -0.029
+    },
+    "p2_s0": {
+     "recall_tratto": 0.329,
+     "celle_prese": 0.488,
+     "errore_mediano_cm": 1.7,
+     "errore_p90_cm": 20.9,
+     "inventati": 155,
+     "diff_recall_ic95": [
+      -0.044,
+      -0.011
+     ],
+     "diff_recall": -0.027
+    }
+   }
+  }
+ },
+ "senza_uso": {
+  "parchetto": {
+   "n_fotogrammi": 189,
+   "n_tratti": 10,
+   "celle_rif": 946,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.586,
+     "celle_prese": 0.703,
+     "errore_mediano_cm": 2.1,
+     "errore_p90_cm": 8.4,
+     "inventati": 58
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.572,
+     "celle_prese": 0.73,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 9.0,
+     "inventati": 70,
+     "diff_recall_ic95": [
+      -0.054,
+      0.025
+     ],
+     "diff_recall": -0.014
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.557,
+     "celle_prese": 0.721,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 8.6,
+     "inventati": 67,
+     "diff_recall_ic95": [
+      -0.103,
+      0.023
+     ],
+     "diff_recall": -0.029
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.538,
+     "celle_prese": 0.7,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 9.3,
+     "inventati": 56,
+     "diff_recall_ic95": [
+      -0.125,
+      0.004
+     ],
+     "diff_recall": -0.048
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.499,
+     "celle_prese": 0.637,
+     "errore_mediano_cm": 2.5,
+     "errore_p90_cm": 11.2,
+     "inventati": 51,
+     "diff_recall_ic95": [
+      -0.145,
+      -0.038
+     ],
+     "diff_recall": -0.087
+    },
+    "p1_s0": {
+     "recall_tratto": 0.528,
+     "celle_prese": 0.681,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 10.2,
+     "inventati": 60,
+     "diff_recall_ic95": [
+      -0.127,
+      -0.01
+     ],
+     "diff_recall": -0.058
+    },
+    "p2_s0": {
+     "recall_tratto": 0.522,
+     "celle_prese": 0.672,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 10.6,
+     "inventati": 57,
+     "diff_recall_ic95": [
+      -0.132,
+      -0.015
+     ],
+     "diff_recall": -0.064
+    }
+   }
+  },
+  "session_20261216_170033": {
+   "n_fotogrammi": 311,
+   "n_tratti": 32,
+   "celle_rif": 374,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.115,
+     "celle_prese": 0.147,
+     "errore_mediano_cm": 14.9,
+     "errore_p90_cm": 79.9,
+     "inventati": 169
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.12,
+     "celle_prese": 0.147,
+     "errore_mediano_cm": 17.2,
+     "errore_p90_cm": 83.2,
+     "inventati": 163,
+     "diff_recall_ic95": [
+      -0.021,
+      0.034
+     ],
+     "diff_recall": 0.005
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.116,
+     "celle_prese": 0.147,
+     "errore_mediano_cm": 9.2,
+     "errore_p90_cm": 77.4,
+     "inventati": 166,
+     "diff_recall_ic95": [
+      -0.017,
+      0.023
+     ],
+     "diff_recall": 0.0
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.124,
+     "celle_prese": 0.16,
+     "errore_mediano_cm": 15.1,
+     "errore_p90_cm": 80.0,
+     "inventati": 159,
+     "diff_recall_ic95": [
+      -0.022,
+      0.039
+     ],
+     "diff_recall": 0.009
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.108,
+     "celle_prese": 0.144,
+     "errore_mediano_cm": 6.1,
+     "errore_p90_cm": 77.2,
+     "inventati": 132,
+     "diff_recall_ic95": [
+      -0.039,
+      0.016
+     ],
+     "diff_recall": -0.007
+    },
+    "p1_s0": {
+     "recall_tratto": 0.099,
+     "celle_prese": 0.134,
+     "errore_mediano_cm": 6.9,
+     "errore_p90_cm": 85.0,
+     "inventati": 152,
+     "diff_recall_ic95": [
+      -0.046,
+      0.0
+     ],
+     "diff_recall": -0.016
+    },
+    "p2_s0": {
+     "recall_tratto": 0.1,
+     "celle_prese": 0.134,
+     "errore_mediano_cm": 9.7,
+     "errore_p90_cm": 87.2,
+     "inventati": 155,
+     "diff_recall_ic95": [
+      -0.037,
+      -0.0
+     ],
+     "diff_recall": -0.015
+    }
+   }
+  },
+  "session_20261219_180454": {
+   "n_fotogrammi": 321,
+   "n_tratti": 34,
+   "celle_rif": 373,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.127,
+     "celle_prese": 0.206,
+     "errore_mediano_cm": 16.6,
+     "errore_p90_cm": 77.6,
+     "inventati": 138
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.146,
+     "celle_prese": 0.209,
+     "errore_mediano_cm": 11.9,
+     "errore_p90_cm": 76.9,
+     "inventati": 133,
+     "diff_recall_ic95": [
+      -0.012,
+      0.061
+     ],
+     "diff_recall": 0.019
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.141,
+     "celle_prese": 0.217,
+     "errore_mediano_cm": 16.1,
+     "errore_p90_cm": 78.8,
+     "inventati": 142,
+     "diff_recall_ic95": [
+      -0.012,
+      0.052
+     ],
+     "diff_recall": 0.014
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.122,
+     "celle_prese": 0.198,
+     "errore_mediano_cm": 15.5,
+     "errore_p90_cm": 78.4,
+     "inventati": 128,
+     "diff_recall_ic95": [
+      -0.022,
+      0.013
+     ],
+     "diff_recall": -0.005
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.114,
+     "celle_prese": 0.19,
+     "errore_mediano_cm": 17.8,
+     "errore_p90_cm": 78.2,
+     "inventati": 124,
+     "diff_recall_ic95": [
+      -0.028,
+      -0.003
+     ],
+     "diff_recall": -0.013
+    },
+    "p1_s0": {
+     "recall_tratto": 0.12,
+     "celle_prese": 0.185,
+     "errore_mediano_cm": 18.4,
+     "errore_p90_cm": 79.1,
+     "inventati": 125,
+     "diff_recall_ic95": [
+      -0.036,
+      0.023
+     ],
+     "diff_recall": -0.007
+    },
+    "p2_s0": {
+     "recall_tratto": 0.125,
+     "celle_prese": 0.188,
+     "errore_mediano_cm": 18.6,
+     "errore_p90_cm": 78.3,
+     "inventati": 129,
+     "diff_recall_ic95": [
+      -0.034,
+      0.039
+     ],
+     "diff_recall": -0.002
+    }
+   }
+  },
+  "tutti": {
+   "n_fotogrammi": 821,
+   "n_tratti": 76,
+   "celle_rif": 1693,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.182,
+     "celle_prese": 0.471,
+     "errore_mediano_cm": 2.7,
+     "errore_p90_cm": 37.5,
+     "inventati": 365
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.191,
+     "celle_prese": 0.487,
+     "errore_mediano_cm": 2.7,
+     "errore_p90_cm": 37.6,
+     "inventati": 366,
+     "diff_recall_ic95": [
+      -0.012,
+      0.032
+     ],
+     "diff_recall": 0.009
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.185,
+     "celle_prese": 0.483,
+     "errore_mediano_cm": 2.6,
+     "errore_p90_cm": 38.2,
+     "inventati": 375,
+     "diff_recall_ic95": [
+      -0.016,
+      0.022
+     ],
+     "diff_recall": 0.003
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.178,
+     "celle_prese": 0.47,
+     "errore_mediano_cm": 2.9,
+     "errore_p90_cm": 43.9,
+     "inventati": 343,
+     "diff_recall_ic95": [
+      -0.024,
+      0.012
+     ],
+     "diff_recall": -0.005
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.162,
+     "celle_prese": 0.43,
+     "errore_mediano_cm": 3.3,
+     "errore_p90_cm": 42.5,
+     "inventati": 307,
+     "diff_recall_ic95": [
+      -0.039,
+      -0.006
+     ],
+     "diff_recall": -0.02
+    },
+    "p1_s0": {
+     "recall_tratto": 0.165,
+     "celle_prese": 0.451,
+     "errore_mediano_cm": 2.9,
+     "errore_p90_cm": 40.9,
+     "inventati": 337,
+     "diff_recall_ic95": [
+      -0.037,
+      0.0
+     ],
+     "diff_recall": -0.018
+    },
+    "p2_s0": {
+     "recall_tratto": 0.167,
+     "celle_prese": 0.447,
+     "errore_mediano_cm": 2.8,
+     "errore_p90_cm": 40.6,
+     "inventati": 341,
+     "diff_recall_ic95": [
+      -0.035,
+      0.004
+     ],
+     "diff_recall": -0.016
+    }
+   }
+  }
+ },
+ "full": {
+  "parchetto": {
+   "n_fotogrammi": 31,
+   "n_tratti": 20,
+   "celle_rif": 198,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.603,
+     "celle_prese": 0.631,
+     "errore_mediano_cm": 2.6,
+     "errore_p90_cm": 18.8,
+     "inventati": 3
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.622,
+     "celle_prese": 0.641,
+     "errore_mediano_cm": 2.9,
+     "errore_p90_cm": 25.3,
+     "inventati": 5,
+     "diff_recall_ic95": [
+      -0.019,
+      0.063
+     ],
+     "diff_recall": 0.018
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.632,
+     "celle_prese": 0.641,
+     "errore_mediano_cm": 2.5,
+     "errore_p90_cm": 23.2,
+     "inventati": 5,
+     "diff_recall_ic95": [
+      -0.023,
+      0.084
+     ],
+     "diff_recall": 0.029
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.607,
+     "celle_prese": 0.611,
+     "errore_mediano_cm": 2.5,
+     "errore_p90_cm": 24.7,
+     "inventati": 2,
+     "diff_recall_ic95": [
+      -0.049,
+      0.052
+     ],
+     "diff_recall": 0.004
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.562,
+     "celle_prese": 0.556,
+     "errore_mediano_cm": 4.2,
+     "errore_p90_cm": 37.8,
+     "inventati": 1,
+     "diff_recall_ic95": [
+      -0.086,
+      -0.008
+     ],
+     "diff_recall": -0.041
+    },
+    "p1_s0": {
+     "recall_tratto": 0.576,
+     "celle_prese": 0.576,
+     "errore_mediano_cm": 2.9,
+     "errore_p90_cm": 29.2,
+     "inventati": 2,
+     "diff_recall_ic95": [
+      -0.067,
+      0.0
+     ],
+     "diff_recall": -0.028
+    },
+    "p2_s0": {
+     "recall_tratto": 0.576,
+     "celle_prese": 0.576,
+     "errore_mediano_cm": 3.0,
+     "errore_p90_cm": 27.5,
+     "inventati": 3,
+     "diff_recall_ic95": [
+      -0.067,
+      0.0
+     ],
+     "diff_recall": -0.028
+    }
+   }
+  },
+  "session_20261216_170033": {
+   "n_fotogrammi": 40,
+   "n_tratti": 20,
+   "celle_rif": 79,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.477,
+     "celle_prese": 0.494,
+     "errore_mediano_cm": 0.2,
+     "errore_p90_cm": 17.7,
+     "inventati": 14
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.454,
+     "celle_prese": 0.443,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 12.2,
+     "inventati": 15,
+     "diff_recall_ic95": [
+      -0.061,
+      0.0
+     ],
+     "diff_recall": -0.023
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.47,
+     "celle_prese": 0.506,
+     "errore_mediano_cm": 2.5,
+     "errore_p90_cm": 14.3,
+     "inventati": 15,
+     "diff_recall_ic95": [
+      -0.05,
+      0.027
+     ],
+     "diff_recall": -0.008
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.437,
+     "celle_prese": 0.43,
+     "errore_mediano_cm": 3.0,
+     "errore_p90_cm": 16.3,
+     "inventati": 13,
+     "diff_recall_ic95": [
+      -0.088,
+      0.0
+     ],
+     "diff_recall": -0.04
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.412,
+     "celle_prese": 0.367,
+     "errore_mediano_cm": 3.2,
+     "errore_p90_cm": 14.9,
+     "inventati": 8,
+     "diff_recall_ic95": [
+      -0.142,
+      0.0
+     ],
+     "diff_recall": -0.065
+    },
+    "p1_s0": {
+     "recall_tratto": 0.477,
+     "celle_prese": 0.494,
+     "errore_mediano_cm": 0.9,
+     "errore_p90_cm": 16.2,
+     "inventati": 12,
+     "diff_recall_ic95": [
+      0.0,
+      0.0
+     ],
+     "diff_recall": 0.0
+    },
+    "p2_s0": {
+     "recall_tratto": 0.473,
+     "celle_prese": 0.481,
+     "errore_mediano_cm": 1.5,
+     "errore_p90_cm": 16.6,
+     "inventati": 10,
+     "diff_recall_ic95": [
+      -0.014,
+      0.0
+     ],
+     "diff_recall": -0.005
+    }
+   }
+  },
+  "session_20261219_180454": {
+   "n_fotogrammi": 35,
+   "n_tratti": 15,
+   "celle_rif": 116,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.556,
+     "celle_prese": 0.664,
+     "errore_mediano_cm": 1.1,
+     "errore_p90_cm": 17.7,
+     "inventati": 6
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.522,
+     "celle_prese": 0.638,
+     "errore_mediano_cm": 1.8,
+     "errore_p90_cm": 19.8,
+     "inventati": 6,
+     "diff_recall_ic95": [
+      -0.114,
+      0.026
+     ],
+     "diff_recall": -0.034
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.553,
+     "celle_prese": 0.664,
+     "errore_mediano_cm": 1.9,
+     "errore_p90_cm": 28.4,
+     "inventati": 7,
+     "diff_recall_ic95": [
+      -0.05,
+      0.04
+     ],
+     "diff_recall": -0.003
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.504,
+     "celle_prese": 0.629,
+     "errore_mediano_cm": 2.1,
+     "errore_p90_cm": 26.6,
+     "inventati": 7,
+     "diff_recall_ic95": [
+      -0.127,
+      0.0
+     ],
+     "diff_recall": -0.052
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.524,
+     "celle_prese": 0.621,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 23.1,
+     "inventati": 5,
+     "diff_recall_ic95": [
+      -0.086,
+      0.016
+     ],
+     "diff_recall": -0.032
+    },
+    "p1_s0": {
+     "recall_tratto": 0.528,
+     "celle_prese": 0.655,
+     "errore_mediano_cm": 1.8,
+     "errore_p90_cm": 15.6,
+     "inventati": 8,
+     "diff_recall_ic95": [
+      -0.083,
+      0.01
+     ],
+     "diff_recall": -0.028
+    },
+    "p2_s0": {
+     "recall_tratto": 0.534,
+     "celle_prese": 0.647,
+     "errore_mediano_cm": 1.8,
+     "errore_p90_cm": 13.8,
+     "inventati": 8,
+     "diff_recall_ic95": [
+      -0.053,
+      0.0
+     ],
+     "diff_recall": -0.022
+    }
+   }
+  },
+  "tutti": {
+   "n_fotogrammi": 106,
+   "n_tratti": 55,
+   "celle_rif": 393,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.545,
+     "celle_prese": 0.613,
+     "errore_mediano_cm": 1.6,
+     "errore_p90_cm": 18.8,
+     "inventati": 23
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.533,
+     "celle_prese": 0.601,
+     "errore_mediano_cm": 2.4,
+     "errore_p90_cm": 20.1,
+     "inventati": 26,
+     "diff_recall_ic95": [
+      -0.04,
+      0.014
+     ],
+     "diff_recall": -0.011
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.551,
+     "celle_prese": 0.621,
+     "errore_mediano_cm": 2.1,
+     "errore_p90_cm": 22.6,
+     "inventati": 27,
+     "diff_recall_ic95": [
+      -0.021,
+      0.034
+     ],
+     "diff_recall": 0.007
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.517,
+     "celle_prese": 0.58,
+     "errore_mediano_cm": 2.3,
+     "errore_p90_cm": 24.1,
+     "inventati": 22,
+     "diff_recall_ic95": [
+      -0.06,
+      0.0
+     ],
+     "diff_recall": -0.027
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.497,
+     "celle_prese": 0.537,
+     "errore_mediano_cm": 2.8,
+     "errore_p90_cm": 25.1,
+     "inventati": 14,
+     "diff_recall_ic95": [
+      -0.082,
+      -0.018
+     ],
+     "diff_recall": -0.048
+    },
+    "p1_s0": {
+     "recall_tratto": 0.527,
+     "celle_prese": 0.583,
+     "errore_mediano_cm": 2.0,
+     "errore_p90_cm": 22.4,
+     "inventati": 22,
+     "diff_recall_ic95": [
+      -0.037,
+      -0.003
+     ],
+     "diff_recall": -0.018
+    },
+    "p2_s0": {
+     "recall_tratto": 0.527,
+     "celle_prese": 0.578,
+     "errore_mediano_cm": 2.0,
+     "errore_p90_cm": 22.2,
+     "inventati": 21,
+     "diff_recall_ic95": [
+      -0.035,
+      -0.004
+     ],
+     "diff_recall": -0.018
+    }
+   }
+  }
+ },
+ "net_stessi": {
+  "parchetto": {
+   "n_fotogrammi": 31,
+   "n_tratti": 22,
+   "celle_rif": 199,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.63,
+     "celle_prese": 0.628,
+     "errore_mediano_cm": 2.0,
+     "errore_p90_cm": 26.8,
+     "inventati": 5
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.654,
+     "celle_prese": 0.648,
+     "errore_mediano_cm": 2.3,
+     "errore_p90_cm": 30.5,
+     "inventati": 7,
+     "diff_recall_ic95": [
+      -0.008,
+      0.065
+     ],
+     "diff_recall": 0.025
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.669,
+     "celle_prese": 0.653,
+     "errore_mediano_cm": 2.1,
+     "errore_p90_cm": 25.3,
+     "inventati": 9,
+     "diff_recall_ic95": [
+      -0.01,
+      0.094
+     ],
+     "diff_recall": 0.039
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.636,
+     "celle_prese": 0.608,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 30.8,
+     "inventati": 5,
+     "diff_recall_ic95": [
+      -0.041,
+      0.051
+     ],
+     "diff_recall": 0.007
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.588,
+     "celle_prese": 0.568,
+     "errore_mediano_cm": 3.1,
+     "errore_p90_cm": 48.6,
+     "inventati": 4,
+     "diff_recall_ic95": [
+      -0.089,
+      -0.006
+     ],
+     "diff_recall": -0.042
+    },
+    "p1_s0": {
+     "recall_tratto": 0.603,
+     "celle_prese": 0.578,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 41.9,
+     "inventati": 5,
+     "diff_recall_ic95": [
+      -0.064,
+      0.0
+     ],
+     "diff_recall": -0.027
+    },
+    "p2_s0": {
+     "recall_tratto": 0.59,
+     "celle_prese": 0.568,
+     "errore_mediano_cm": 2.3,
+     "errore_p90_cm": 43.0,
+     "inventati": 5,
+     "diff_recall_ic95": [
+      -0.09,
+      0.0
+     ],
+     "diff_recall": -0.04
+    }
+   }
+  },
+  "session_20261216_170033": {
+   "n_fotogrammi": 40,
+   "n_tratti": 27,
+   "celle_rif": 124,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.325,
+     "celle_prese": 0.331,
+     "errore_mediano_cm": 0.4,
+     "errore_p90_cm": 30.3,
+     "inventati": 10
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.32,
+     "celle_prese": 0.315,
+     "errore_mediano_cm": 1.3,
+     "errore_p90_cm": 29.2,
+     "inventati": 13,
+     "diff_recall_ic95": [
+      -0.014,
+      0.0
+     ],
+     "diff_recall": -0.005
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.316,
+     "celle_prese": 0.339,
+     "errore_mediano_cm": 2.0,
+     "errore_p90_cm": 21.3,
+     "inventati": 15,
+     "diff_recall_ic95": [
+      -0.049,
+      0.026
+     ],
+     "diff_recall": -0.009
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.289,
+     "celle_prese": 0.282,
+     "errore_mediano_cm": 2.0,
+     "errore_p90_cm": 33.9,
+     "inventati": 12,
+     "diff_recall_ic95": [
+      -0.075,
+      -0.007
+     ],
+     "diff_recall": -0.036
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.29,
+     "celle_prese": 0.282,
+     "errore_mediano_cm": 2.6,
+     "errore_p90_cm": 16.9,
+     "inventati": 6,
+     "diff_recall_ic95": [
+      -0.077,
+      0.001
+     ],
+     "diff_recall": -0.035
+    },
+    "p1_s0": {
+     "recall_tratto": 0.315,
+     "celle_prese": 0.323,
+     "errore_mediano_cm": 1.0,
+     "errore_p90_cm": 25.0,
+     "inventati": 8,
+     "diff_recall_ic95": [
+      -0.028,
+      0.0
+     ],
+     "diff_recall": -0.009
+    },
+    "p2_s0": {
+     "recall_tratto": 0.313,
+     "celle_prese": 0.315,
+     "errore_mediano_cm": 1.4,
+     "errore_p90_cm": 30.0,
+     "inventati": 9,
+     "diff_recall_ic95": [
+      -0.032,
+      0.0
+     ],
+     "diff_recall": -0.012
+    }
+   }
+  },
+  "session_20261219_180454": {
+   "n_fotogrammi": 35,
+   "n_tratti": 21,
+   "celle_rif": 139,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.461,
+     "celle_prese": 0.59,
+     "errore_mediano_cm": 1.3,
+     "errore_p90_cm": 15.9,
+     "inventati": 6
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.463,
+     "celle_prese": 0.576,
+     "errore_mediano_cm": 1.8,
+     "errore_p90_cm": 16.3,
+     "inventati": 4,
+     "diff_recall_ic95": [
+      -0.074,
+      0.092
+     ],
+     "diff_recall": 0.002
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.523,
+     "celle_prese": 0.633,
+     "errore_mediano_cm": 1.6,
+     "errore_p90_cm": 18.1,
+     "inventati": 7,
+     "diff_recall_ic95": [
+      0.002,
+      0.142
+     ],
+     "diff_recall": 0.062
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.471,
+     "celle_prese": 0.59,
+     "errore_mediano_cm": 2.4,
+     "errore_p90_cm": 18.0,
+     "inventati": 5,
+     "diff_recall_ic95": [
+      -0.038,
+      0.057
+     ],
+     "diff_recall": 0.01
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.457,
+     "celle_prese": 0.576,
+     "errore_mediano_cm": 2.3,
+     "errore_p90_cm": 17.7,
+     "inventati": 6,
+     "diff_recall_ic95": [
+      -0.043,
+      0.04
+     ],
+     "diff_recall": -0.004
+    },
+    "p1_s0": {
+     "recall_tratto": 0.481,
+     "celle_prese": 0.597,
+     "errore_mediano_cm": 1.9,
+     "errore_p90_cm": 14.9,
+     "inventati": 8,
+     "diff_recall_ic95": [
+      -0.032,
+      0.095
+     ],
+     "diff_recall": 0.02
+    },
+    "p2_s0": {
+     "recall_tratto": 0.47,
+     "celle_prese": 0.59,
+     "errore_mediano_cm": 1.3,
+     "errore_p90_cm": 14.2,
+     "inventati": 6,
+     "diff_recall_ic95": [
+      -0.074,
+      0.095
+     ],
+     "diff_recall": 0.009
+    }
+   }
+  },
+  "tutti": {
+   "n_fotogrammi": 106,
+   "n_tratti": 70,
+   "celle_rif": 462,
+   "modelli": {
+    "in_uso": {
+     "recall_tratto": 0.461,
+     "celle_prese": 0.537,
+     "errore_mediano_cm": 1.5,
+     "errore_p90_cm": 21.4,
+     "inventati": 21
+    },
+    "ri21_s0": {
+     "recall_tratto": 0.468,
+     "celle_prese": 0.537,
+     "errore_mediano_cm": 2.0,
+     "errore_p90_cm": 26.4,
+     "inventati": 24,
+     "diff_recall_ic95": [
+      -0.021,
+      0.036
+     ],
+     "diff_recall": 0.007
+    },
+    "ri21_s1": {
+     "recall_tratto": 0.489,
+     "celle_prese": 0.563,
+     "errore_mediano_cm": 1.8,
+     "errore_p90_cm": 21.0,
+     "inventati": 31,
+     "diff_recall_ic95": [
+      -0.002,
+      0.061
+     ],
+     "diff_recall": 0.028
+    },
+    "ri21b_s0": {
+     "recall_tratto": 0.452,
+     "celle_prese": 0.515,
+     "errore_mediano_cm": 2.2,
+     "errore_p90_cm": 21.2,
+     "inventati": 22,
+     "diff_recall_ic95": [
+      -0.035,
+      0.016
+     ],
+     "diff_recall": -0.009
+    },
+    "ri21b_s1": {
+     "recall_tratto": 0.434,
+     "celle_prese": 0.494,
+     "errore_mediano_cm": 2.6,
+     "errore_p90_cm": 26.6,
+     "inventati": 16,
+     "diff_recall_ic95": [
+      -0.052,
+      -0.005
+     ],
+     "diff_recall": -0.028
+    },
+    "p1_s0": {
+     "recall_tratto": 0.455,
+     "celle_prese": 0.515,
+     "errore_mediano_cm": 2.0,
+     "errore_p90_cm": 26.7,
+     "inventati": 21,
+     "diff_recall_ic95": [
+      -0.028,
+      0.02
+     ],
+     "diff_recall": -0.006
+    },
+    "p2_s0": {
+     "recall_tratto": 0.447,
+     "celle_prese": 0.506,
+     "errore_mediano_cm": 1.8,
+     "errore_p90_cm": 26.1,
+     "inventati": 20,
+     "diff_recall_ic95": [
+      -0.046,
+      0.017
+     ],
+     "diff_recall": -0.014
+    }
+   }
+  }
+ }
+}
