@@ -211,6 +211,9 @@ Il brute trova 10x più keyframe perché rileva oggetti visivi. Lo smart trova e
 - G1 **Confronto con la versione prima sullo stesso giro**, fotogramma per fotogramma, partendo dagli oggetti del registro di bordo: ha
   trovato la causa vera (strato nuovo della v1.2.12) dove l'analisi del solo video vedeva solo i sintomi. Fedelta' del rigioco misurata (90%).
 - G2 **Ogni idea misurata su piu' giri prima di tenerla** (21/12 + 22/12): due idee scartate dai numeri, non dal parere.
+- G4 **La prova a giro chiuso trova quello che il rigioco aperto non vede**: con D074.1/D075 il muso girava ancora 8,5 gradi e il muro 3 m
+  avanti arrivava 0,4 m piu' vicino (16 momenti con un muro oltre il bordo bici); muso max 6 gradi (D075.10) -> 9, come Daniele.
+  `v1_2_12_guida/giro_chiuso_sterzo.py`, test che fallisce sulla v1.2.12 del giro.
 - G3 **Le risposte di Daniele sulla pagina col video**: 8 momenti, risposte brevi, regole chiare (D075).
 
 ## KNOWLEDGE (misure e cause, con la fonte)
