@@ -64,6 +64,9 @@ larghezza del varco. Casi dubbi della traiettoria con stage `traiettoria`, nello
 - Su git solo script, indici e CSV piccoli; video e pesi restano sul Mac. Mai `--no-verify`.
 - Ogni lavoro lungo finisce con un bilancio di cosa è giusto e cosa è sbagliato, e con le lezioni
   (`projects/asmile/agents/palla.py bilancio`).
+- Risoluzione di SAM 3 (misurato 22/12, `training/segmentation/visione_passi12_20261222/`): senza impostazione esplicita gira a 644 px
+  di lato lungo, non alla piena risoluzione. Va bene così: a 1008 trova meno linee di stop (122 contro 129) e costa ~3 volte; a 512x288
+  (quello che vede Asmile) perde solo 4-5% delle linee oltre 8 m. Gli stop mancati vengono da pochi esempi veri, non dai pixel.
 
 ## 6. Dopo un giro comandato (Daniele 11-14/12)
 - **PRIMA i vocali di Daniele detti in bici (21/12)**: `training/perception_pipeline/03_situations/vocali_giro.py` (gira da solo
