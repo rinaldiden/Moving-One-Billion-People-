@@ -34,3 +34,7 @@ DANIELE 18/12 sera: NON chiedere niente di più a nessuno (niente creatore a den
 - 19/12 ~08:00 JLCCNC portale (https://jlccnc.com/user-center/orders/): VASCA 6061 con filetti APPROVATA 129,49 $ (build 5 gg); coperchio, vite, albero ancora "Reviewing" (0 $ finché non approvati). Totale provvisorio ordine 195,63 $ = merce 129,49 + sped. 30,86 + dazi/IVA 35,28. NON pagato.
 - 19/12 09:10 JLCCNC (Mia, mia@jlccnc.com) su albero/coperchio/vite: 1) tolleranze solo con tavola 2D per pezzo, acciaio max ±0,05 (k6/H7/P9 non tenibili); 2) cave chiavetta a spigolo vivo → R1 minimo, ok?; 3) vite 6 principi NON lavorabile, propongono di toglierla. In attesa di Daniele per la risposta.
 - 19/12 ~09:40 DANIELE: "noi non riprendiamo niente. Se vite + corona le possono fare bene, altrimenti niente." JLCCNC non fa la vite → risposto a Mia: non procediamo con W2026121901555560, chiudetelo; ringraziati Mia, Janine, Jian. JLCCNC CHIUSO (vasca 129,49 $ resta solo come riferimento di prezzo).
+22/12 controllo (Daniele chiede): nessuna risposta nuova dal 19/12 mattina.
+- Mail (art.bike + daniele@mobp): ultimo arrivo 19/12 09:47 (Mia JLCCNC, ordine annullato). Rabbi, LIP, Microingranaggi, Xometry E-2251153-2179139: silenzio.
+- Echo Reducer WhatsApp (chat pk 818): ultimo loro msg 18/12 16:30 "catch you next week". Lunedì 21 nulla.
+- NB: casella insolitamente vuota dal 19/12 (zero mail in arrivo in 3 giorni, nemmeno newsletter): da verificare che la posta arrivi.
