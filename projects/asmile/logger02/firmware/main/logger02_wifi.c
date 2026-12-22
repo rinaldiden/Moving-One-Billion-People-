@@ -177,6 +177,16 @@ static void avvia_reset_c6(void)
     if (xTaskCreate(c6_reset_task, "c6_reset", 6144, NULL, 5, NULL) != pdPASS) s_c6_in_corso = false;
 }
 
+void logger02_c6_reset(void)
+{
+    avvia_reset_c6();
+}
+
+bool logger02_c6_reset_in_corso(void)
+{
+    return s_c6_in_corso;
+}
+
 static void rete_mon(void *arg)
 {
     const bool a = logger02_ruolo()->is_a;
@@ -199,6 +209,7 @@ static void rete_mon(void *arg)
         }
         if (!ip) { s_rssi = 0; rssi_t = 0; }
         if (!a) continue;                            /* B: solo registro */
+        if (logger02_lte_in_corso()) { st.ok_t = t; continue; }   /* 22/12: wifi giu' voluto (scansione LTE) */
         l02_rete_in_t in = {.ok = ip && dns, .noap_t = s_noap_t, .pausa = logger02_in_pausa(),
                             .scarico = logger02_scarico_in_corso(), .riavvii = logger02_rete_riavvii()};
         int64_t giu = t - st.ok_t;

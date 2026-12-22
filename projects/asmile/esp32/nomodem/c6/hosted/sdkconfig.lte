@@ -1,0 +1,3 @@
+# Aggiunte al firmware esp_hosted 2.13.1 del C6 per esp-sdr dentro (22/12/2026)
+CONFIG_ESP_PHY_ENABLE_CERT_TEST=y
+CONFIG_ESP_PHY_DEBUG=y

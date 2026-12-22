@@ -11,6 +11,8 @@
  *   POST /dormi             deep sleep subito (prova)
  *   POST /rete_prova?azione=wifi_off|wifi_off_blocca|c6|versione&conferma=si   prove della rete di sicurezza (25/11)
  *   POST /c6_ota?conferma=si   corpo = network_adapter.bin (esp_hosted slave per C6): aggiorna il C6 (25/11)
+ *   POST /lte_scan?conferma=si&mhz=2116,2126&n=30   scansione LTE col C6 (solo A, a bici ferma; 22/12)
+ *   GET  /lte_stato   GET /lte_iq?f=lte_<n>.iq   esito e raffiche della scansione
  *   POST /ruota/dimentica?conferma=si   A: cancella il sensore ruota salvato, al prossimo giro ne accoppia uno nuovo (26/11) */
 #include <stdio.h>
 #include <stdlib.h>
@@ -384,6 +386,52 @@ static esp_err_t h_ruota_dimentica(httpd_req_t *req)
     return httpd_resp_sendstr(req, "sensore ruota dimenticato: al prossimo giro accoppio quello della bici");
 }
 
+/* 22/12: scansione LTE col C6 (logger02_lte.c). POST /lte_scan?conferma=si&mhz=2116,2126&n=30 */
+static esp_err_t h_lte_scan(httpd_req_t *req)
+{
+    char q[200], c[8], mhz[120], nr[8] = "30", out[160];
+    if (httpd_req_get_url_query_str(req, q, sizeof(q)) != ESP_OK || httpd_query_key_value(q, "conferma", c, sizeof(c)) != ESP_OK
+        || strcmp(c, "si") || httpd_query_key_value(q, "mhz", mhz, sizeof(mhz)) != ESP_OK)
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "serve conferma=si e mhz=2116,2126,...");
+    httpd_query_key_value(q, "n", nr, sizeof(nr));
+    for (char *p = mhz; *p; p++) if (*p == '+') *p = ',';
+    esp_err_t r = logger02_lte_avvia(mhz, atoi(nr), out, sizeof(out));
+    if (r != ESP_OK) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, out[0] ? out : esp_err_to_name(r));
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, out);
+}
+
+static esp_err_t h_lte_stato(httpd_req_t *req)
+{
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, logger02_lte_stato());
+}
+
+/* GET /lte_iq?f=lte_123.iq : solo nomi lte_*.iq della cartella /sd/lte */
+static esp_err_t h_lte_iq(httpd_req_t *req)
+{
+    char q[64], nome[40], p[80];
+    if (httpd_req_get_url_query_str(req, q, sizeof(q)) != ESP_OK || httpd_query_key_value(q, "f", nome, sizeof(nome)) != ESP_OK
+        || strncmp(nome, "lte_", 4) || strstr(nome, "/") || strstr(nome, "..") || !strstr(nome, ".iq"))
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "serve f=lte_<n>.iq");
+    snprintf(p, sizeof(p), L02_SD "/lte/%s", nome);
+    FILE *f = fopen(p, "rb");
+    if (!f) return httpd_resp_send_404(req);
+    httpd_resp_set_type(req, "application/octet-stream");
+    char *buf = heap_caps_malloc(32768, MALLOC_CAP_SPIRAM);
+    size_t n;
+    esp_err_t r = ESP_OK;
+    logger02_scarico_inizio();
+    while (buf && r == ESP_OK && (n = fread(buf, 1, 32768, f)) > 0) {
+        r = httpd_resp_send_chunk(req, buf, n);
+        logger02_scarico_visto();
+    }
+    fclose(f);
+    free(buf);
+    logger02_scarico_fine();
+    return httpd_resp_send_chunk(req, NULL, 0);
+}
+
 /* firmware del C6: controllo che sia davvero un'immagine ESP32-C6 di esp_hosted prima di darla al C6 */
 static esp_err_t h_c6_ota(httpd_req_t *req)
 {
@@ -513,7 +561,7 @@ esp_err_t logger02_web_start(void)
         httpd_register_uri_handler(s82, &bs);
     }
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
-    cfg.max_uri_handlers = 20;
+    cfg.max_uri_handlers = 24;
     cfg.stack_size = 8192;
     cfg.max_open_sockets = 7;
     cfg.lru_purge_enable = true;
@@ -530,6 +578,7 @@ esp_err_t logger02_web_start(void)
         {"/rete_prova", HTTP_POST, h_rete_prova}, {"/c6_ota", HTTP_POST, h_c6_ota},
         {"/ruota/dimentica", HTTP_POST, h_ruota_dimentica}, {"/calib", HTTP_POST, h_calib},
         {"/cane_prova", HTTP_POST, h_cane_prova},
+        {"/lte_scan", HTTP_POST, h_lte_scan}, {"/lte_stato", HTTP_GET, h_lte_stato}, {"/lte_iq", HTTP_GET, h_lte_iq},
     };
     for (size_t i = 0; i < sizeof(u) / sizeof(u[0]); i++) httpd_register_uri_handler(s, &u[i]);
     if (logger02_ruolo()->is_a) {

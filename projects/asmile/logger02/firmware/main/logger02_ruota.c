@@ -25,6 +25,8 @@
 #include "host/util/util.h"
 #include "logger02.h"
 
+static volatile bool s_pausa;          /* 22/12: scansione LTE in corso */
+
 static const char *TAG = "ruota";
 
 #define UUID_CSC        0x1816
@@ -316,6 +318,7 @@ static void regista(void *arg)
         }
         s_ultimo_check = t;
         if (s_st == R_INIZIO) s_st = R_CERCA;
+        if (s_pausa) { if (s_cercando) { ble_gap_disc_cancel(); s_cercando = false; } continue; }
         if (s_st != R_CERCA || s_cercando || ble_gap_conn_active()) continue;
         if (s_ha_salvato) {                       /* sensore noto: mi collego direttamente a lui */
             s_cand = s_salvato;
@@ -381,6 +384,12 @@ esp_err_t logger02_ruota_start(void)
     s_csv_m = xSemaphoreCreateMutex();
     xTaskCreate(avvio, "ruota_avvio", 4096, NULL, 4, NULL);
     return ESP_OK;
+}
+
+/* 22/12: la scansione LTE usa la radio del C6: niente ricerche BLE in mezzo (una connessione viva cade da sola) */
+void logger02_ruota_pausa(bool si)
+{
+    s_pausa = si;
 }
 
 void logger02_ruota_dimentica(void)

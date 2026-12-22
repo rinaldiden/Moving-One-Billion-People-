@@ -91,5 +91,39 @@ Guardie: `flasha_c6.sh` scrive solo se risponde un ESP32-C6 (un P4 o una porta m
 verificata della sua flash; `ripristina_c6.sh` rimette quella copia byte per byte (riserva: `c6_esp_hosted_2.13.1.bin`
 via `/c6_ota`). Usare una JC che non deve uscire in giro: col C6 su esp-sdr il logger non ha Wi-Fi né BLE.
 
+## 22/12 sera — tutto su logger4, senza fili e col Wi-Fi che resta
+Daniele: «trova il modo di farlo su questa scheda». Fatto così, una radio sola che fa a turno:
+- **C6**: firmware = esp_hosted 2.13.1 di oggi (Wi-Fi 6 + BLE del logger, uguale) **+ esp-sdr dentro**
+  (`c6/hosted/`, `prepara_c6_lte.sh`). I comandi di esp-sdr passano sul canale peer data di esp_hosted (SDIO), non su
+  una UART: niente pin 20/22, niente adattatore. Si installa come ogni aggiornamento del C6: `POST /c6_ota`.
+- **P4** (`logger02/firmware/main/logger02_lte.c`): `POST /lte_scan?conferma=si&mhz=...&n=...` (solo A, a bici
+  ferma) → ricerca BLE in pausa → Wi-Fi in modo NULL → raffiche controllate col CRC su SD (`/sd/lte/`) → reset del C6
+  (GPIO54, come la rete di sicurezza) → Wi-Fi e BLE ripartono puliti. La rete di sicurezza non conta quel tempo.
+  `GET /lte_stato`, `GET /lte_iq?f=...`.
+- **Mac**: `lte_c6.py --logger <logger4> --banda 1` fa tutto (avvia, aspetta, scarica, trova le celle); `--file` rilegge.
+
+Memoria del C6: la cattura vuole il blocco SRAM 0x40840000-0x40860000 (128 KB) fisso; il firmware Wi-Fi sta sotto
+(controllo del linker), ma la memoria libera all'avvio scende da ~243 a ~96 KB. **Da misurare su logger4**: `HEAP?`
+(finisce in `/lte_stato` come `heap_c6`: libera, minima, blocco più grande) e la velocità di scarico video via Wi-Fi
+rispetto a oggi. Se non basta: blocco riservato solo durante la scansione (riavvio del C6 in "modo LTE"), più delicato.
+
+Guardie (struttura): sul C6 passano solo comandi di ricezione (niente GPIO: sulla JC sono l'SDIO; niente SPEC/anello:
+il loro blocco 0x40820000 resta al Wi-Fi); la radio va a esp-sdr solo col Wi-Fi in modo NULL; si torna al Wi-Fi solo
+col reset del C6; esp-sdr non ha codice di trasmissione.
+
+### Passi su logger4 (quando c'è la scheda)
+```sh
+# 0. una volta: build già fatte il 22/12
+#    P4: logger02/rilasci/logger02_jc_lte_20261222.bin  (sha256 ec8ae816…)  — build JC (sdkconfig.defaults.jc)
+#    C6: ~/esp/c6_lte/rilasci/c6_esp_hosted_2.13.1_lte_20261222.bin  (sha256 5e2b7267…)
+BIN=logger02/rilasci/logger02_jc_lte_20261222.bin LOGGER=logger04 bash logger02/ota.sh        # 1. P4
+curl -X POST --data-binary @$HOME/esp/c6_lte/rilasci/c6_esp_hosted_2.13.1_lte_20261222.bin \
+     "http://<logger04>/c6_ota?conferma=si"                                                    # 2. C6 (poi la A si riavvia)
+# 3. controlla che Wi-Fi e ruota BLE vadano come prima (/api/stato, /rete_prova?azione=versione)
+~/esp/lte-venv/bin/python esp32/nomodem/c6/lte_c6.py --logger <logger04> --banda 1 --raffiche 20   # 4. banda 1
+~/esp/lte-venv/bin/python esp32/nomodem/c6/lte_c6.py --logger <logger04> --banda 7 --raffiche 20   #    banda 7
+```
+Indietro: C6 con `~/esp/l02_rete/rilasci/c6_esp_hosted_2.13.1.bin` via `/c6_ota`; P4 con `POST /rollback`.
+
 ## Esito della prova
 _(da riempire dopo il flash: scheda usata, `selftest`, celle trovate per banda, valore `xtal`)_

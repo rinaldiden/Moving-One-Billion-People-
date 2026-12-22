@@ -138,6 +138,7 @@ void app_main(void)
     if (ru->is_a) {
         logger02_imu_start();
         logger02_ruota_start();             /* 26/11: sensore ruota BLE, accoppiamento automatico */
+        logger02_lte_start();               /* 22/12: scansione LTE col C6 (solo ricezione) */
     }
     logger02_web_start();
     logger02_cane_pronto();

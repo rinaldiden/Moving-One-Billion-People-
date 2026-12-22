@@ -170,7 +170,14 @@ extern SemaphoreHandle_t logger02_analogico;  /* ADC batteria e sensore di tempe
 /* A: sensore ruota BLE (CSC 0x1816) via C6, accoppiamento automatico (logger02_ruota.c) */
 esp_err_t logger02_ruota_start(void);
 void logger02_ruota_stato(char *json, size_t n);
-void logger02_ruota_dimentica(void);          /* cancella il sensore salvato: al prossimo giro ne accoppia uno nuovo */
+void logger02_ruota_dimentica(void);
+void logger02_ruota_pausa(bool si);           /* 22/12: niente ricerche BLE (scansione LTE) */
+esp_err_t logger02_lte_start(void);           /* 22/12: scansione LTE col C6 (logger02_lte.c) */
+esp_err_t logger02_lte_avvia(const char *mhz, int raffiche, char *out, size_t n);
+const char *logger02_lte_stato(void);
+bool logger02_lte_in_corso(void);
+void logger02_c6_reset(void);                 /* reset del C6 come la rete di sicurezza (GPIO54, wifi da capo) */
+bool logger02_c6_reset_in_corso(void);          /* cancella il sensore salvato: al prossimo giro ne accoppia uno nuovo */
 void logger02_ruota_chiudi(void);             /* chiude il CSV (prima del deep sleep / riavvio pulito) */
 bool logger02_imu_in_moto(void);              /* movimento vero negli ultimi 2 s (non l'IMU che non risponde) */
 

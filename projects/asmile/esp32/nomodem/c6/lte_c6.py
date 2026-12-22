@@ -181,6 +181,22 @@ class EspSdr:
         return v[0::2] - 1j * v[1::2]            # esp-sdr manda (I, -Q)
 
 
+def _somma(righe, f, iq):
+    for d in cerca(iq):
+        k = (round(f + d["off_mhz"], 1), d["pci"])
+        e = righe.setdefault(k, dict(volte=0, corr=0, db=-99, cfo=d["cfo_khz"]))
+        e["volte"] += 1
+        e["corr"] = max(e["corr"], d["corr"])
+        e["db"] = max(e["db"], d["db"])
+
+
+def _tabella(righe):
+    print("\n   MHz   PCI  volte  corr  dB(rel)  cfo kHz")
+    for (fm, pci), e in sorted(righe.items(), key=lambda kv: -kv[1]["volte"]):
+        if e["volte"] >= 2:               # una sola volta = probabile falso
+            print(f"{fm:7.1f} {pci:5d} {e['volte']:6d} {e['corr']:5.2f} {e['db']:8.1f} {e['cfo']:8d}")
+
+
 def scansiona(sdr, mhz, raffiche):
     print(sdr.cmd("INFO"))
     righe = {}
@@ -193,18 +209,63 @@ def scansiona(sdr, mhz, raffiche):
             except RuntimeError as e:
                 print("  ", e)
                 continue
-            for d in cerca(iq):
-                k = (round(f + d["off_mhz"], 1), d["pci"])
-                e = righe.setdefault(k, dict(volte=0, corr=0, db=-99, cfo=d["cfo_khz"]))
-                e["volte"] += 1
-                e["corr"] = max(e["corr"], d["corr"])
-                e["db"] = max(e["db"], d["db"])
+            _somma(righe, f, iq)
         print(f"  {f} MHz: fatto")
-    print("\n   MHz   PCI  volte  corr  dB(rel)  cfo kHz")
-    for (fm, pci), e in sorted(righe.items(), key=lambda kv: -kv[1]["volte"]):
-        if e["volte"] >= 2:               # una sola volta = probabile falso
-            print(f"{fm:7.1f} {pci:5d} {e['volte']:6d} {e['corr']:5.2f} {e['db']:8.1f} {e['cfo']:8d}")
+    _tabella(righe)
     sdr.cmd("RELEASE")
+
+
+# --- file della scansione fatta dal logger (logger02_lte.c): "LTEIQ1 ...\n" poi "B <MHz> <n> <us>\n" + 2n byte ---
+def leggi_file(percorso):
+    with open(percorso, "rb") as fh:
+        testa = fh.readline().decode(errors="replace").strip()
+        if not testa.startswith("LTEIQ1"):
+            raise SystemExit(f"{percorso}: non e' un file LTEIQ1")
+        print(testa)
+        while True:
+            r = fh.readline()
+            if not r:
+                return
+            _, f, n, _us = r.decode().split()
+            v = np.frombuffer(fh.read(int(n) * 2), np.int8).astype(np.float32)
+            yield int(f), v[0::2] - 1j * v[1::2]
+
+
+def analizza_file(percorso):
+    righe, per_f = {}, {}
+    for f, iq in leggi_file(percorso):
+        _somma(righe, f, iq)
+        per_f[f] = per_f.get(f, 0) + 1
+    print("raffiche:", ", ".join(f"{f} MHz x{n}" for f, n in sorted(per_f.items())))
+    _tabella(righe)
+
+
+def dal_logger(host, mhz, raffiche, cartella="."):
+    """POST /lte_scan, aspetta che il Wi-Fi torni, scarica il file e lo analizza."""
+    import json
+    import urllib.request
+    url = f"http://{host}/lte_scan?conferma=si&n={raffiche}&mhz=" + ",".join(map(str, mhz))
+    print(urllib.request.urlopen(urllib.request.Request(url, method="POST"), timeout=10).read().decode())
+    print("il Wi-Fi del logger ora e' giu' (scansione + reset del C6): aspetto...")
+    time.sleep(15)
+    for _ in range(60):
+        try:
+            st = json.loads(urllib.request.urlopen(f"http://{host}/lte_stato", timeout=5).read())
+            if st["fase"] in ("finita",) or st["fase"].startswith("errore"):
+                break
+        except OSError:
+            pass
+        time.sleep(10)
+    else:
+        raise SystemExit("il logger non e' tornato in 10 minuti")
+    print(st)
+    if not st.get("file"):
+        raise SystemExit("nessun file")
+    dest = f"{cartella}/{st['file']}"
+    with urllib.request.urlopen(f"http://{host}/lte_iq?f={st['file']}", timeout=60) as r, open(dest, "wb") as fh:
+        fh.write(r.read())
+    print("scaricato", dest)
+    analizza_file(dest)
 
 
 # --- prova senza scheda ---
@@ -262,20 +323,26 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--prova", action="store_true")
     ap.add_argument("--porta")
+    ap.add_argument("--file", help="file lte_<n>.iq scaricato dal logger")
+    ap.add_argument("--logger", help="IP o nome Tailscale del logger: fa la scansione col suo C6")
     ap.add_argument("--mhz", type=int, nargs="*")
     ap.add_argument("--banda", type=int, choices=sorted(BANDE))
     ap.add_argument("--raffiche", type=int, default=40)
     a = ap.parse_args()
     if a.prova:
         sys.exit(0 if prova() else 1)
-    if not a.porta:
-        ap.error("serve --porta (o --prova)")
+    if a.file:
+        return analizza_file(a.file)
+    if not a.porta and not a.logger:
+        ap.error("serve --porta, --logger, --file (o --prova)")
     mhz = a.mhz or []
     if a.banda:
         lo, hi = BANDE[a.banda]
         mhz += list(range(lo + 6, hi, 10))           # finestre di ±6,5 MHz, sovrapposte
     if not mhz:
         ap.error("serve --mhz o --banda")
+    if a.logger:
+        return dal_logger(a.logger, mhz, a.raffiche)
     scansiona(EspSdr(a.porta), mhz, a.raffiche)
 
 
