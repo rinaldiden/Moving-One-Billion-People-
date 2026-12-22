@@ -560,6 +560,29 @@ class D075(unittest.TestCase):
         self.assertEqual(d["azione"], "frena_dolce", d)
 
 
+class ControV1211(unittest.TestCase):
+    """D075 (22/12 sera, «confronta con le diff della v11»): la guida nuova non deve tenere le correzioni piu' a lungo ne' cambiare lato piu'
+    spesso della v1.2.11 sullo STESSO giro vero (22/12 16:00). La v1.2.12 del giro lo faceva (tenute >= 1,5 s 11 contro 6, cambi di lato 16
+    contro 12) e un errore gia' corretto il 16/12 (v1.2.8b) e' tornato senza che nessuna prova se ne accorgesse."""
+
+    def test_non_peggio_della_v1211_sul_giro_1222(self):
+        import confronto_v11_v12_1222 as C
+        if not os.path.exists(C.BORDO):
+            self.skipTest("registri del 22/12 non scaricati")
+        env = dict(os.environ, ASMILE_REGOLE="v123")
+        R = {}
+        for modo in ("v11", "v12", "v12c"):
+            p = subprocess.run([sys.executable, C.__file__, "--modo", modo], env=env, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr[-500:])
+            import json
+            fr = json.loads(p.stdout)
+            ep = C.corse(fr, lambda f: f["lato"])
+            R[modo] = (sum(1 for e in ep if e["b"] - e["a"] >= 1.5), C.pingpong(ep))
+        self.assertGreater(R["v12"][0], R["v11"][0], R)            # il test vede l'errore della v1.2.12 del giro
+        self.assertLessEqual(R["v12c"][0], R["v11"][0], R)
+        self.assertLessEqual(R["v12c"][1], R["v11"][1], R)
+
+
 class GiriVeri(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
