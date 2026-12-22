@@ -36,3 +36,6 @@ A testa stop più larga (1-3%) · B ramo alto più ricco per il cordolo (2-4%) �
 Prototipo → int8 (accordo fp32/int8 ≥ 0,96) → ms relativi sul Mac → allenamento → cancello. Ms veri sul Pi solo in ombra dopo firma.
 
 ## Fase 4 — candidato → rigioco guida v1.2.12 → mock → firma di Daniele. Niente deploy da qui.
+
+## Esiti
+- 22/12 07:25 **Fase 0 cordolo** (fronte cordolo): criterio in `giudica_d071.py` → `giudica_cordolo()` (K0 metro valido: rif stereo fine senza Asmile in uso, ≥ 50 tratti; K1 recall per tratto ≥ in uso + 0,10, IC95 > 0, sopra il rumore dei due semi; K2 errore p90 1,5-6 m non peggiore; K3 inventati ≤ in uso; K4 persona/veicolo/muri/persona di notte; K5 ms int8 Mac ≤ ×1,05). Misure: `metro_d071.py` (metro congelato di passo1_metro), esame congelato `esame_d071.json` (535 fotogrammi, uno ogni due). Prova `test_giudica_cordolo.py --vero`: Asmile in uso contro sé stesso → **NON passa (K1: +0,000)**, 94 tratti col rif 72x128, ms ×1,00. Giudice pronto prima di ogni esame.
