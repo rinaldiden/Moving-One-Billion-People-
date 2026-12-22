@@ -886,3 +886,13 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Auto in retromarcia (10:03 984-995 s): sì, doveva frenare; «Asmile deve capire che questa macchina è ferma [o si muove verso di noi]: è un ostacolo dritto davanti al corridoio».
 - Casi "Daniele frena, Asmile no" (11:34): uno «ostacolo/Persona davanti: Asmile doveva vederlo»; uno «incrocio/precedenza/stop»; uno «ma dove lo vedi un veicolo? qui c'è un vicolo con muri: ho frenato perché stavo andando contro il muro e non mi ha sterzato» → classe sbagliata (muro letto veicolo) e sterzo che doveva correggere.
 - Stop 10:03 a 129 s (barra corta all'uscita del vicolo): SÌ, STOP.
+
+## D071 — Visione: cordolo e stop alla pari, al massimo +5% di ms sul Pi (Daniele 22/12 mattina)
+- «entrambi sono importanti uguali» → cordolo/marciapiede (D056) e stop a terra (D062) avanzano insieme, nessuno aspetta l'altro.
+- «accetto 5% max mi ms» → ogni modifica della visione di bordo sta entro +5% di p50 e p99 sul Pi rispetto ad Asmile in uso
+  (base misurata dai registri di bordo 19-21/12: segmentazione 186 ms p50 / 264 ms p99, 10 882 misure). Niente P3 (+16%).
+- «parti con nuovi test come suggerito e ottimizza. se senti necessità di confronto hai la fonderia d'appoggio» → si parte con la
+  scaletta `training/segmentation/piano_visione_20261222/SCALETTA.md` (dati prima, stesso grafo dopo, poi una sola micro-modifica ≤ 5%).
+- Criterio del cordolo: il "≥ 0,75 di somiglianza al maestro" è irraggiungibile per definizione (due etichette fatte con la stessa
+  ricetta si somigliano 0,71: `visione_passi12_20261222/RAPPORTO.md`). Default deciso dal capo, Daniele può cambiarlo: si giudica col
+  metro nuovo sui 59 tratti (etichetta SENZA la classe cordolo di Asmile in uso), il vecchio numero resta scritto accanto come informazione.
