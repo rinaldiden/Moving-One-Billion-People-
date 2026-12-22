@@ -10,3 +10,5 @@ Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima
 - 2026-12-09 SBAGLIATO (`agents/prove/asmile-regressione_5a562721`): non ho rigiocato 07/12 e non ho misurato i 4 X1 uno per uno sul video; avrei dovuto chiedere le prese per motivo giusto
 - 2026-12-10 GIUSTO (`agents/prove/asmile-regressione_9372843c`): rigioco mio con tag nuovo + riconta, 07/12 incluso, v1.1 riprodotta identica; verificato che v11c (regr3a) NON e' la v1.1 in uso (78/8 vs 91/9)
 - 2026-12-10 SBAGLIATO (`agents/prove/asmile-regressione_9372843c`): non ho guardato i fotogrammi 105/106; avrei dovuto chiedere quale baseline v1.1 e' in uso prima di confrontare
+- 2026-12-22 GIUSTO (`training/virtuale/v1_2_12_guida/test_guida_v1212.py`): test ControV1211: la guida nuova non tiene ne' cambia lato piu' della versione prima sullo stesso giro vero; fallisce sulla v1.2.12 del giro
+- 2026-12-22 SBAGLIATO (`training/virtuale/v1_2_12_guida/test_guida_v1212.py`): per la v1.2.12 nessun confronto con la v1.2.11 sui giri della v1.2.11 stessa: la regressione delle tenute (v1.2.8b) non e' stata vista

@@ -117,6 +117,24 @@ Il brute trova 10x più keyframe perché rileva oggetti visivi. Lo smart trova e
 - **Rider frena attivamente**: 6%
 - **Rider prosegue**: 16% (persona lontana o ai lati)
 
+### P10: Vicino ai muri = non troppo vicino, non "in centro" (Daniele 22/12, D074/D075)
+- «Il centro non vuol dire continua a sterzare per tenermi in centro. vuol dire che non devo passare troppo vicino ai muri»
+- Dritti fra due muri, nessuno che si avvicina: manubrio libero. Un muro che si AVVICINA: correzione piccola, fino alla distanza giusta
+- Controllo: `test_guida_v1212.py` test_d074_stretto_dritto_niente, test_d074_parallelo_al_muro_niente
+
+### P11: La correzione dura quanto lo spostamento chiesto, poi raddrizza (D074.1)
+- Cinematica: psi' = v·tan(g·0,55)/1,15, y' = v·sin psi; molla a spostamento fatto, muso 12 gradi o 4 s
+- Daniele in strada: correzione intera ~1 s; Asmile mai piu' a lungo della versione prima sullo stesso giro
+- Controllo: test_d074_durata_poi_molla, ControV1211 (giro vero 22/12)
+
+### P12: Sterzare via dall'ostacolo invece di frenare va bene (Daniele 22/12, momento 5)
+- «se mi ha sterzato per evitare di mandarmi contro il muretto invece che frenare è ok»
+- Ma se la curva la sta facendo lo sterzo di Asmile e il muro e' entro 3,6 m: frena anche (D075.3)
+- Controllo: test_b3_curva_di_asmile_frena
+
+### P13: Fermo da solo vicino alla linea = fermata fatta (D075.8, default da confermare)
+- Ruota ferma entro 2 m dal punto: ripartire lo decide Daniele (D068); chi rotola senza fermarsi arriva alla linea
+
 ---
 
 ## ANTI-PATTERNS (cosa NON fare)
@@ -148,6 +166,42 @@ Il brute trova 10x più keyframe perché rileva oggetti visivi. Lo smart trova e
 ### A7: Non fermarsi allo stop
 - Riga bianca perpendicolare rilevata e speed > 0.5 m/s
 - Deve rallentare e fermarsi completamente
+
+### A8: Correggere su una misura RICORDATA (giro 22/12, muretto)
+- v1.2.12: lato ricordato 2 s + tenuta "finche' il margine torna" = correzione tenuta su un numero fermo (0,24 m per 2,1 s; la v1.2.11
+  mollava in 0,3 s) -> bici girata di 55-60 gradi verso il muretto
+- Una misura ricordata puo' FRENARE un ping-pong, mai TENERE una correzione o TOGLIERE quella di ritorno (D075)
+
+### A9: Togliere la correzione di ritorno per una "via stretta" fatta con un muro che non si vede
+- 187,7-188,2 s: muretto sx misurato a 0,12 m, dx solo ricordato a 0,13 -> "via stretta, niente sterzo" -> nessun ritorno
+- Controllo: D075.test_muretto_ritorno_non_tolto (fallisce con D075 spento)
+
+### A10: Prendere la curva fatta dallo sterzo di Asmile per la curva della strada
+- B3 "muro davanti ma si sta curvando": vero se la strada gira, falso se gira perche' Asmile ha sterzato -> nessuna frenata al muretto
+
+### A11: Lo stop da un solo indizio debole (giro 22/12 157 s)
+- Specchio tondo letto "cartello stop" + riga di bordo strada in qualunque punto = bici ferma in mezzo alla strada
+- Cartello quasi quadrato 0,4-1,1 m; cartello e riga nello stesso punto (entro 3 m). Controllo: test_stop_d075.py
+
+### A12: Misurare la linea di stop sull'asse della camera in curva
+- Uscendo in curva la linea si vede a 30-40 gradi: si misura rispetto all'ARCO della curvatura (D075.5)
+
+### A13: Spegnere lo sterzo per sempre per un allarme del confronto col giroscopio
+- In sbandata il giroscopio non misura lo sterzo: i campioni di sbandata non contano; dopo un "non segue" lo sterzo torna se l'encoder
+  segue di nuovo con lo zero giusto (D075.7). Controllo: test_controllo_sterzo.py
+
+### A14: Frenare per un veicolo fermo lontano come se fosse addosso
+- Auto parcheggiate a 10-13 m con la strada che gira: prima rallenta (D075.4)
+
+### Metodo (come NON si prepara una versione: giro 22/12)
+- M1 **Giudicare lo sterzo a giro aperto**: le correzioni non spostano la strada registrata, l'effetto che si somma non si vede. Serve il
+  giro chiuso (cinematica) prima della firma.
+- M2 **Non confrontare con la versione prima sullo stesso giro**: la v1.2.12 ha rimesso un errore corretto il 16/12 (v1.2.8b). Ogni
+  versione: `confronto_v11_v12_1222.py` / ControV1211 (mai piu' tenute o cambi di lato della versione prima).
+- M3 **Togliere una regola a parere**: togliere memoria e centro sembrava la risposta a «toglila»; misurato, rimetteva il ping-pong
+  (0 -> 5-9 serie). Si decide sui giri, e si dice a Daniele cosa si e' provato e scartato.
+- M4 **Un nome di variabile riusato** (`ora` nella stessa funzione) ha fermato il rigioco senza che i test unitari se ne accorgessero:
+  il rigioco dei giri veri va lanciato sempre, non solo i test.
 
 ---
 
