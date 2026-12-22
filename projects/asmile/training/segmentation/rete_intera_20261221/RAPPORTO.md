@@ -150,3 +150,20 @@ maestro: recall e precisione scendono rispetto alla rete da sola.
 Tempo della parte geometrica sul Mac (Python, non ottimizzato): p50 24 ms, p99 38 ms a fotogramma. Sul Pi sarebbe da portare
 in codice veloce: NON VERIFICATO.
 Con il metro del solo maestro, Asmile in uso vale 0,48 (era 0,54 col metro maestro E stereo).
+
+## 2° tentativo ri21b (22/12 01:32-02:57; quota nuova 0,65, distillazione dalla rete in uso fuori dal cordolo, vecchio maestro spento su cordolo/marciapiede; due semi): NON candidata
+(La catena delle 23:15 avrebbe rilanciato `notte.sh` senza variabili, cioè di nuovo il 1° tentativo sovrascrivendone i risultati:
+corretta in `catena_notte.sh`, 1cb8e85f.)
+
+| | parchetto | 16/12 17:00 | 19/12 notte |
+|---|---|---|---|
+| mIoU macro: in uso / s0 / s1 | 0,332 / 0,353 / 0,347 | 0,206 / 0,210 / 0,210 | 0,307 / 0,309 / 0,313 |
+| differenza (IC 95%) s0 | +0,014…+0,027 | +0,002…+0,007 | −0,006…+0,007 |
+| ostacoli inventati: in uso / s0 / s1 | 35 / 39 / 44 | 67 / 80 / 66 | 82 / 99 / 95 |
+| cordolo IoU maestro: in uso / s0 / s1 | 0,54 / 0,54 / 0,47 | 0,15 / 0,15 / 0,16 | 0,13 / 0,13 / 0,14 |
+| cordolo pezzi / inventati (parchetto) s0, s1 | 0,49 / 15; 0,45 / 9 | | |
+
+- La protezione dalla rete in uso funziona: persone e veicoli non peggiorano più.
+- Ma il cordolo resta fermo (seme 0) o scende (seme 1). Peggiore oltre il rumore: cordolo il 16/12 e di notte (s0 e s1), più il
+  parchetto con s1. Stop: giro 11/12 preso 1 su 10 contro 2.
+- Lettura: copiare la rete in uso dappertutto fuori dalla fascia tiene ferma anche la fascia, e la quota 0,65 non basta a spostarla.
