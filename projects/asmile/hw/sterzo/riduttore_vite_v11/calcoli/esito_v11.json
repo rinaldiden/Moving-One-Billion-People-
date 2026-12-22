@@ -1,0 +1,139 @@
+{
+ "T2_progetto": 90,
+ "forze": {
+  "continuo 14 Nm (avanti)": [
+   373,
+   281,
+   146
+  ],
+  "motore 80 A avanti": [
+   1104,
+   831,
+   433
+  ],
+  "ciclista contro motore 90 Nm": [
+   2400,
+   831,
+   788
+  ],
+  "fine corsa con tampone 30 Nm (avanti)": [
+   800,
+   602,
+   314
+  ]
+ },
+ "denti": {
+  "continuo": {
+   "T": 14.0,
+   "tauF": 24.1,
+   "SF": 4.99,
+   "sigH": 215,
+   "SH": 3.07
+  },
+  "avanti 80 A": {
+   "T": 43.0,
+   "tauF": 73.9,
+   "SF": 2.2,
+   "sigH": 376,
+   "SH": 1.75
+  },
+  "progetto": {
+   "T": 90,
+   "tauF": 154.7,
+   "SF": 1.05,
+   "sigH": 544,
+   "SH": 1.21
+  }
+ },
+ "freccia_um": {
+  "continuo 14 Nm (avanti)": 20,
+  "motore 80 A avanti": 58,
+  "ciclista contro motore 90 Nm": 71,
+  "fine corsa con tampone 30 Nm (avanti)": 42
+ },
+ "cuscinetti_vite": {
+  "continuo 14 Nm (avanti) 7002AC": {
+   "Fr": 186,
+   "Fa": 373,
+   "s0": 13.83
+  },
+  "continuo 14 Nm (avanti) 7000AC": {
+   "Fr": 202,
+   "Fa": 373,
+   "s0": 9.91
+  },
+  "motore 80 A avanti 7002AC": {
+   "Fr": 550,
+   "Fa": 1104,
+   "s0": 4.68
+  },
+  "motore 80 A avanti 7000AC": {
+   "Fr": 598,
+   "Fa": 1104,
+   "s0": 3.35
+  },
+  "ciclista contro motore 90 Nm 7002AC": {
+   "Fr": 774,
+   "Fa": 2400,
+   "s0": 2.5
+  },
+  "ciclista contro motore 90 Nm 7000AC": {
+   "Fr": 833,
+   "Fa": 2400,
+   "s0": 1.81
+  },
+  "fine corsa con tampone 30 Nm (avanti) 7002AC": {
+   "Fr": 399,
+   "Fa": 800,
+   "s0": 6.46
+  },
+  "fine corsa con tampone 30 Nm (avanti) 7000AC": {
+   "Fr": 434,
+   "Fa": 800,
+   "s0": 4.63
+  }
+ },
+ "cuscinetti_ruota": {
+  "continuo 14 Nm (avanti)": {
+   "F6203": 441,
+   "Fa": 281,
+   "s0_6203": 10.78,
+   "F6002": 382,
+   "s0_6002": 7.45,
+   "Fa_su_C0": 0.06
+  },
+  "motore 80 A avanti": {
+   "F6203": 1303,
+   "Fa": 831,
+   "s0_6203": 3.65,
+   "F6002": 1131,
+   "s0_6002": 2.52,
+   "Fa_su_C0": 0.17
+  },
+  "ciclista contro motore 90 Nm": {
+   "F6203": 1960,
+   "Fa": 831,
+   "s0_6203": 2.42,
+   "F6002": 1528,
+   "s0_6002": 1.87,
+   "Fa_su_C0": 0.17
+  },
+  "fine corsa con tampone 30 Nm (avanti)": {
+   "F6203": 944,
+   "Fa": 602,
+   "s0_6203": 5.03,
+   "F6002": 820,
+   "s0_6002": 3.48,
+   "Fa_su_C0": 0.13
+  }
+ },
+ "gioco": {
+  "min": 0.065,
+  "max": 0.172,
+  "gradi": [
+   0.1,
+   0.26
+  ],
+  "collaudo_50": 0.23
+ }
+}
