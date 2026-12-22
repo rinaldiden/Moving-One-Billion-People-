@@ -26,7 +26,12 @@ import giudica_d071 as GD
 
 OUT = os.path.expanduser(os.environ.get("D071_STOP_OUT", "~/.asmile_seg_models/pi/bordo_snello/d071_stop/"))
 os.makedirs(OUT, exist_ok=True)
-GIORNI_LODO = ("20261214", "20261216", "20261221")
+GIORNI_LODO = ("20261202", "20261214", "20261216", "20261219", "20261221")   # 22/12 Fase 2.2: + 02/12 e 19/12 (giri nuovi della Fase 1.2)
+GIORNO_VERO = {"session_20261030_180037": "20261219"}        # cartelle con l'orologio finto di #001: giorno vero dai file
+
+
+def giorno(sessione):
+    return GIORNO_VERO.get(sessione, sessione.split("_")[1])
 SOGLIE_A = (0.95, 0.98, 0.99, 0.995)
 SOGLIE_B = (0.80, 0.85, 0.90, 0.95, 0.98, 0.99, 0.995)
 P_MIN = 0.5
@@ -73,8 +78,8 @@ def fuori(nome):
     """funzione gruppo -> True se il gruppo ENTRA nell'allenamento della testa 'nome'."""
     if nome == "banco":
         return lambda g: not (g.startswith("giro_") or (g.startswith("set:asmile-001/") and "_" + GD.STOP_BANCO_GIORNO + "_" in g))
-    giorno = nome.split("_")[1]
-    return lambda g: not (g.startswith("set:asmile-001/") and "_" + giorno + "_" in g)
+    gg = nome.split("_")[1]
+    return lambda g: not (g.startswith("set:asmile-001/") and giorno(g.split("/", 1)[1]) == gg)
 
 
 def allena():
@@ -134,13 +139,13 @@ def banco_fisso():
 
 def banco_lodo():
     """negativi e positivi del set stop dei giorni #001 con GPS (14, 16, 21/12), in ordine per sessione, col GPS."""
-    S = _S(); R = [r for r in leggi_set() if r["unita"] == "asmile-001" and r["sessione"].split("_")[1] in GIORNI_LODO]
+    S = _S(); R = [r for r in leggi_set() if r["unita"] == "asmile-001" and giorno(r["sessione"]) in GIORNI_LODO]
     E = {}; out = []
     for r in sorted(R, key=lambda r: (r["sessione"], r["t"])):
         if r["sessione"] not in E:
             E[r["sessione"]] = S.Esterne(S.registro_sensori_001(r["sessione"]))
         out.append(dict(chiave="set/" + r["img"], img=os.path.join(S.SET, r["img"]), lab=os.path.join(S.SET, r["lab"]), t=r["t"],
-                        seq=r["sessione"], giorno=r["sessione"].split("_")[1], tipo=r["tipo"],
+                        seq=r["sessione"], giorno=giorno(r["sessione"]), tipo=r["tipo"],
                         evento=f"{r['sessione']}/{r['provenienza'].get('t0')}", gps=gps_a(E[r["sessione"]], r["t"])))
     return out
 

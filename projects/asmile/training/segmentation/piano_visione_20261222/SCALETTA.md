@@ -66,3 +66,9 @@ Prototipo → int8 (accordo fp32/int8 ≥ 0,96) → ms relativi sul Mac → alle
   la SS38, Via Omodei, Via Lavizzari, Via Porta Milanese, Via Torelli, Via XX Settembre, Lungo Adda Battaglione Tirano; Lungo Adda
   V Alpini; Via Roma con Via Maestro Carminati e Piazza Marinoni (1 a testa). Attenzione: i 10 stop del banco 11/12 NON sono nella
   mappa (gli stop veri di Tirano sono molti di piu' dei 23 di OSM).
+- 22/12 10:55 **Fase 2.2 stop** (`misura_stop.py tutto`, set con i 7 positivi veri nuovi e 82 negativi, teste per giro, soglia
+  scelta su 5 giorni #001 tenuti fuori: 02, 14, 16, 19, 21/12): **NON passa**. Testa 1x1 sul banco 11/12: **3/10 a ogni soglia**
+  (0,90 prende anche la zebratura e 6 falsi; 0,95-0,995 zebratura no, 3 falsi sul fisso); in uso 2/10. Sui giorni tenuti fuori nessuna
+  soglia ne' filtro tiene i falsi <= in uso (in uso 41 su 587; testa 54-291), mentre prende piu' eventi (in uso 13/20, testa 11-18/20).
+  Col filtro mappa il banco arriva a 4/10, mai 5. ms testa x1,031 / x1,033. Si passa alla Fase 3 opzione A (testa col contesto 3x3,
+  x1,040 / x1,042 misurati prima di allenare; con 24 canali x1,053 / x1,063: scartata senza allenarla).

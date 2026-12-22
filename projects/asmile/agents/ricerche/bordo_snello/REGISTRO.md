@@ -654,3 +654,9 @@ Locale: `~/.asmile_seg_models/pi/bordo_snello/d071_stop/valuta.json` (tabella in
   parallele (97/178 positivi tolti contro 111/335 negativi). Vista dall'alto del maestro per fotogramma: 8/179 veri contro 4/56 falsi.
   Nessuna separa: scartato. Le strisce si riconoscono col TEMPO (evento), non da un fotogramma.
 - Vale la pena: misura per giro, soglia scelta fuori dal banco. Non vale: filtro mappa con questa mappa; pettine per fotogramma.
+
+## 22/12 — D071 fronte STOP: Fase 1.2 (giri nuovi) e 2.2 (testa riallenata) — NON passa
+- 1.2: 13 giri #001 col maestro §7; 15 positivi automatici guardati a occhio: 7 veri, 4 falsi, 2 dubbi, 2 doppioni (cartella
+  2e060235 = stesso avvio del 19/12 14:46). Precisione del maestro automatico sui giri nuovi ~54%: la verifica a occhio serve.
+- 2.2 (testa 1x1, per giro, soglia su 5 giorni tenuti fuori): banco 3/10 a ogni soglia; giorni fuori: falsi 54-291 contro 41 di in uso.
+  Piu' dati (26 -> 33 eventi) non spostano il banco: il limite resta la testa 1x1 su feature congelate (gia' detto il 14/12 e il 21/12).
