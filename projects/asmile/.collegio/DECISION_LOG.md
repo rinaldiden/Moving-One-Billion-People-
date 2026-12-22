@@ -1045,3 +1045,19 @@ confronta con le diff della v11 sulle regole per capire perchè la v12 ha agito 
 - Regola: il margine di Asmile non si abbassa mai copiando quanto vicino passa Daniele; resta 0,30 + 0,03 v dal bordo bici (D052) o cresce.
   driving_patterns.md K2 corretto + A15. Nessuna soglia cambiata nella 1.2.13.
 
+
+### D075.10 — prova a GIRO CHIUSO dello sterzo e muso massimo 6 gradi (capo, 22/12 sera, prima della firma della 1.2.13)
+- Promessa a Daniele dopo il giro v1.2.12 (memoria feedback_sterzo_giro_chiuso): `training/virtuale/v1_2_12_guida/giro_chiuso_sterzo.py`.
+  Le correzioni chieste SPOSTANO la bici (manubrio a 20 gradi/s dopo 0,25 s, psi' = v tan(g x 0,55)/1,15, y' = v sin psi; Daniele
+  raddrizza e torna sulla sua linea) e i muri si vedono spostati. Tratti: 22/12 29-50, 80-112, 166-178, 181-190 s; 21/12 16:55 37-49 s.
+- La v1.2.12 del giro a giro chiuso rifa' l'errore visto in strada: 2o vicolo muso 26,5 gradi, bici spostata 1,40 m, 9 fotogrammi col
+  muro oltre il bordo bici (Daniele 0). Totale fotogrammi oltre il bordo: Daniele vero 9, v1.2.11 15, v1.2.12 del giro 28.
+- Con D074.1+D075 e muso massimo 12 gradi: 16. Causa (84,7-86,5 s): correzione di 0,21 m verso il centro, il muso girato di 8,5 gradi
+  porta il muro di 3 m davanti 0,4 m piu' vicino. Fatto: D074_PSI_MAX 12 -> 6 (la correzione molla quando il muso e' girato di 6 gradi):
+  16 -> 9; ping-pong a giro chiuso 4 (v1.2.11 8); a giro aperto sui 21/12 ping-pong 0, giuste perse 0, negativi D065 invariati.
+- Provati e SCARTATI: (a) «centro fra due muri solo sotto 0,00 m» (9-10 fotogrammi ma = lasciare Asmile piu' vicino ai muri: contro
+  D075.9 «meglio più distante»); (b) un lato misurato fuori dal corridoio che ignora il lato ricordato: 18 fotogrammi e ping-pong 21/12
+  1003 0 -> 1, 1655 0 -> 2; (c) centro solo se il lato stretto e' misurato adesso: 16, discesa 16:55 3 -> 6. Nessuna soglia di margine
+  cambiata (D052/D075.9).
+- Test: `test_guida_v1212.GiroChiuso` (fallisce con la v1.2.12 del giro e con muso 12 gradi). Limite: Daniele simulato (raddrizza in
+  0,6 s, torna in 3 s), velocita' registrata (la frenata D075.3 al muretto non sposta la bici nel modello).

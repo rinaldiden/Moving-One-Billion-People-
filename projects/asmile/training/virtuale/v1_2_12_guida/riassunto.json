@@ -265,9 +265,9 @@
     0.27
    ],
    "dopo": [
-    102,
-    11.1,
-    0.41
+    104,
+    10.7,
+    0.38
    ],
    "anticipo_s": 0.27,
    "prima_da_lontano": 6
@@ -279,7 +279,7 @@
   "ping_pong_semichiuso": 2,
   "oltre20_lento": [
    0,
-   33
+   24
   ],
   "oltre20_veloce_dopo": 0,
   "d059": {
@@ -464,9 +464,9 @@
     0.45
    ],
    "dopo": [
-    82,
+    84,
     12.0,
-    0.65
+    0.63
    ],
    "anticipo_s": 0.47,
    "prima_da_lontano": 1
@@ -475,10 +475,10 @@
    4,
    0
   ],
-  "ping_pong_semichiuso": 1,
+  "ping_pong_semichiuso": 0,
   "oltre20_lento": [
    0,
-   32
+   23
   ],
   "oltre20_veloce_dopo": 0,
   "d059": {
@@ -615,7 +615,7 @@
   "ping_pong_semichiuso": 1,
   "oltre20_lento": [
    0,
-   9
+   6
   ],
   "oltre20_veloce_dopo": 0,
   "d059": {
@@ -724,9 +724,9 @@
     0.19
    ],
    "dopo": [
-    10,
-    12.0,
-    0.52
+    9,
+    11.5,
+    0.46
    ],
    "anticipo_s": 0.2,
    "prima_da_lontano": 0
@@ -738,7 +738,7 @@
   "ping_pong_semichiuso": 0,
   "oltre20_lento": [
    0,
-   1
+   0
   ],
   "oltre20_veloce_dopo": 0,
   "d059": {

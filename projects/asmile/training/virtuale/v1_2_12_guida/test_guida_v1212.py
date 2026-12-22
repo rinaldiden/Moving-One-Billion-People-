@@ -583,6 +583,27 @@ class ControV1211(unittest.TestCase):
         self.assertLessEqual(R["v12c"][1], R["v11"][1], R)
 
 
+class GiroChiuso(unittest.TestCase):
+    """prova a GIRO CHIUSO (giro_chiuso_sterzo.py, memoria feedback_sterzo_giro_chiuso): le correzioni spostano la bici e i muri. Sui vicoli,
+    sulla strada col muro e sul muretto del 22/12 16:00 e sulla discesa del 16:55: mai piu' fotogrammi col muro oltre il bordo bici ne' piu'
+    ping-pong della v1.2.11; nessuna correzione che sposta oltre 1,5 volte quanto chiede; muso mai oltre 12 gradi. La v1.2.12 del giro
+    (D074/D075 spenti) deve FALLIRE: 2o vicolo muso 26 gradi e 1,4 m di spostamento."""
+
+    def test_giro_chiuso(self):
+        import confronto_v11_v12_1222 as C
+        if not os.path.exists(C.BORDO):
+            self.skipTest("registri del 22/12 non scaricati")
+        import giro_chiuso_sterzo as Z
+        res = Z.tutto(("v11", "v12", "v12c"))
+        tot = lambda m, k: sum(v[k] for kk, v in res.items() if kk[0] == m)
+        self.assertGreater(tot("v12", "urti_sim"), tot("v11", "urti_sim"), res)       # il test vede l'errore della v1.2.12 del giro
+        self.assertGreater(res[("v12", "1222", 80, 112)]["psi_max"], 20.0)
+        self.assertLessEqual(tot("v12c", "urti_sim"), tot("v11", "urti_sim"), res)
+        self.assertLessEqual(tot("v12c", "ping_pong"), tot("v11", "ping_pong"), res)
+        self.assertLessEqual(tot("v12c", "oltre_chiesto"), 1, res)
+        self.assertLessEqual(max(v["psi_max"] for kk, v in res.items() if kk[0] == "v12c"), 12.0, res)
+
+
 class GiriVeri(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -119,7 +119,9 @@ G = dict(
     D074_APPR=0.10,           #   il lato "si avvicina" se il suo margine misurato cala di >= 0,10 m/s (retta sull'ultimo AVV_S, >= AVV_N misure)
     D074_MB_DURO=0.10,        #   sotto 0,10 m dal bordo bici (= fuori dal corridoio 1,30) si corregge anche andando dritti
     D074_DERIVA_S=0.6,        #   dopo il rilascio la bici va ancora 0,6 s col muso girato (Daniele raddrizza): conta nello spostamento
-    D074_PSI_MAX=12.0,        #   muso girato al massimo 12 gradi rispetto all'inizio della correzione, poi molla
+    D074_PSI_MAX=6.0,         #   muso girato al massimo 6 gradi rispetto all'inizio della correzione, poi molla. 22/12 sera (prova a GIRO CHIUSO,
+                              #   v1_2_12_guida/giro_chiuso_sterzo.py): con 12 il muso girato porta il muro di 3 m davanti 0,4 m piu' vicino (2o vicolo
+                              #   84,7-86,5 s); con 6: fotogrammi col muro oltre il bordo bici 16 -> 9 (Daniele 9, v1.2.11 15); soglie di margine invariate (D075.9)
     D074_BLOCCO_S=1.5,        #   dopo il rilascio lo stesso lato non riparte per 1,5 s, salvo muro sotto MB_DURO che si avvicina
     D075=True,                # D075 (Daniele 22/12 sera, muretto 188,2 s): la correzione via da un muro MISURATO fuori dal corridoio non la
                               #   toglie un muro ricordato dall'altro lato ne' il «lato appena protetto» (False = come D074.1)
