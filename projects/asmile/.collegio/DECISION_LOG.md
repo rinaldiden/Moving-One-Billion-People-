@@ -1031,3 +1031,10 @@ confronta con le diff della v11 sulle regole per capire perchè la v12 ha agito 
   `verifiche_a_occhio.json`).
 - La sterzata a 45 gradi a 164 s (momento 5, seconda parte: «se mi ha sterzato per evitare di mandarmi contro il muretto invece che
   frenare è ok») nasce dalla fermata falsa contro il muro. Va con lo sterzo (D075).
+
+### D075.8 — fermo da solo prima della linea: la fermata e' fatta (default del capo, 22/12 sera)
+- Caso: giro 16:00, Daniele fermo (ruota < 0,1 m/s) a ~1,8 m dalla linea a 155,0 s e riparte; con D072 + 3000015 («stop da rispettare»,
+  10:20:12 fermi a 4,7 m) Asmile avrebbe frenato di nuovo alla ripartenza per portarlo alla linea.
+- Default (SMETTI DI CHIEDERE, dentro le linee rosse: e' meno freno, ripartire lo decide Daniele D068): ruota ferma davvero entro 2 m dal
+  punto = fermata fatta. Chi rotola piano senza fermarsi (10:03 1031,9 s) e chi si ferma a 4,7 m arrivano ancora alla linea.
+  `guida_v1212.py` `_punto_fermata` (fermo_vero). Da confermare con Daniele al prossimo giro.

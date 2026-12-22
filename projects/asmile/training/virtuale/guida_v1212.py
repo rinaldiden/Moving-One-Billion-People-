@@ -1318,8 +1318,12 @@ def _punto_fermata(dec, st, mem, t, v):
         if pf["impegnato"] and r <= G["PF_RIPARTE_M"]:
             if v < pf.get("v_min", 99.0):
                 pf.update(v_min=v, r_vmin=r)                      # dove la bici e' stata piu' piano
+            # D075.8 (22/12 sera, giro 16:00 155,0 s: Daniele FERMO a ~1,8 m dalla linea, riparte a 155,5 s): ruota ferma davvero
+            # (< 0,1 m/s) entro PF_RIPARTE_M dal punto = fermata fatta, ripartire lo decide Daniele (D068). Chi rotola piano senza
+            # fermarsi (10:03 1031,9 s, 0,18 m/s a 1,3 m) arriva ancora alla linea; fermi a 4,7 m (3000015) resta lo stop da rispettare.
+            fermo_vero = pf["v_min"] < G["PF_FERMI_V"]
             if pf["v_min"] <= G["PF_RIPARTE_V"] and v >= pf["v_min"] + G["PF_RIPARTE_V"] and \
-                    (pf["r_vmin"] <= G["PF_ALLA_LINEA_M"] or d < 0.0):
+                    (pf["r_vmin"] <= G["PF_ALLA_LINEA_M"] or d < 0.0 or fermo_vero):
                 pf.update(fatto=True, t_fatto=t, freno=False)    # quasi fermi alla linea e Daniele riparte: si molla
                 return dec if dec.get("regola") != "L1" else dict(dec, azione="allerta", decel=0.0, d072_fatto=True,
                                                                      motivo=f"STOP a {d:.1f} m: quasi fermi alla linea, Daniele riparte (D072)")
