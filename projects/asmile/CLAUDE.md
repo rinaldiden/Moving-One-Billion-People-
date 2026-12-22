@@ -126,3 +126,12 @@ sudo bash setup_new_raspi.sh
 
 ## Voce email (ereditata da Moving One Billion People)
 Se scrivi/invii email per conto di Daniele, segui la voce in `../../shared/email-voce-daniele.md` (copia di `council/voce/email-pattern-antipattern.md`). Regole dure: no "FOUNDER&CEO"/Rinaldi Telai srl (liquidata); default daniele@movingonebillionpeople.org; firma "Con profonda gratitudine 🙏 Daniele MM"; niente invio autonomo su denaro/numeri/nuove relazioni/immagini di persone senza ok.
+
+## Impara da ogni lavoro: pattern, antipattern, knowledge (Daniele 22/12/2026)
+«ogni volta che fai cose e devi rifare o sono corrette impara». Vale per ogni agente, a fine di OGNI lavoro (non solo dopo una correzione di Daniele):
+- **Rifatto o sbagliato** (Daniele corregge, una prova smentisce un'idea, un test o un rigioco fallisce, un bug mio) = ANTIPATTERN / da non fare piu':
+  cosa, perche' e' successo, il controllo che ora lo ferma (test o script che fallisce senza la correzione). Stesso errore due volte = controllo, mai solo testo.
+- **Giusto al primo colpo o confermato da Daniele** = PATTERN / da rifare: cosa ha funzionato e come lo si riconosce.
+- **Dato nuovo** (misura, soglia, causa, comportamento di Daniele) = KNOWLEDGE, con la fonte (giro, secondo, file).
+Dove: guida/freno/sterzo/stop -> `training/driving_patterns.md` (P/A/M); metodo di lavoro -> `python3 agents/palla.py bilancio --da <agente> --giusto .. --sbagliato ..`
+(finisce in `agents/lezioni/<agente>.md`, da leggere prima di ogni lavoro); decisioni di Daniele -> `.collegio/DECISION_LOG.md`. Poi 2 righe a Daniele.
