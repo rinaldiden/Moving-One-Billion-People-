@@ -145,7 +145,10 @@ def occhio(sess, i, z, lab):
 def una_sessione(U, sess, rows, quali, n_occhio=6):
     sd = os.path.join(P1.LOGS, "asmile-001", sess)
     tR = tempi_video.tempi(os.path.join(sd, "frames_right.csv"))
-    rows = [r for r in rows if not os.path.exists(f"{D71}lab_fine/{sess}/f{r['frame']:06d}.png")]
+    gia = set()
+    if os.path.exists(D71 + "info.jsonl"):                                   # gia' provati (anche quelli senza piano): non si rifanno
+        gia = {(x["sessione"], x["frame"]) for x in map(json.loads, open(D71 + "info.jsonl"))}
+    rows = [r for r in rows if not os.path.exists(f"{D71}lab_fine/{sess}/f{r['frame']:06d}.png") and (sess, r["frame"]) not in gia]
     if not rows:
         return 0
     want = {}
@@ -227,6 +230,9 @@ def main():
         per = json.load(open(sj))
     if a.sessioni and a.quali != "allena2":
         per = {k: v for k, v in per.items() if k in a.sessioni.split(",")}
+    if a.quali != "esame" and os.path.exists(D71 + "occhio_note.json"):     # giri scartati o saltati a occhio: niente stereo
+        no = {k for k, v in json.load(open(D71 + "occhio_note.json")).items() if v.startswith(("SCARTATA", "NON etichettata"))}
+        per = {k: v for k, v in per.items() if k not in no}
     U = S.Unita("asmile-001", P1.CALIB); t0 = time.time(); tot = 0
     for sess, rows in per.items():
         lk = open(LOCK, "w"); print(f"{sess}: aspetto il lucchetto del maestro", flush=True); fcntl.flock(lk, fcntl.LOCK_EX)
