@@ -1000,3 +1000,34 @@ confronta con le diff della v11 sulle regole per capire perchè la v12 ha agito 
   attivo da solo, con il suono e la riga nel registro. Un salto dello zero o di lettura non torna mai da qui (resta il rizero sui dritti).
 - Controllo: test sul giro 22/12 (niente allarme alla sbandata; senza filtro: spento e poi riattivato in pochi secondi; encoder fermo
   simulato e zero spostato: resta spento). Proposta in pi/autonomous/proposte/asmile_v1_2_13 (fuori da git), prima del mock e della firma.
+
+### D075.5 — linea di STOP presa in curva (Daniele 22/12 sera, giro 16:00, momento 4: «sì, stop: dovevi fermarti»)
+- Errore (comparto 7 regole / catena dello stop in `training/virtuale/asmile_nuovo.py`, controllo mio): uscendo dal parcheggio in curva
+  (k +0,06) la linea, a 152-153 s, si vedeva di sbieco (30-40 gradi dall'asse della camera), a pezzi. La riga trasversale la scartava
+  come «profonda/fuori» perché la misurava sull'asse della camera. Poi la conferma vista da lontano guardava solo la vista di adesso:
+  la linea è stata vista a 5,9 m e confermata a 3,3 m, quindi è stata scartata come «mai vista da lontano». Nessuna L1.
+- Decisione: la riga si misura rispetto all'ARCO della curvatura misurata (entro 35 gradi dalla perpendicolare, come la linea a terra).
+  I pezzi della stessa riga si uniscono. La riga attraversa il percorso se, allungata di 1,5 m per lato, arriva all'arco o al corridoio.
+  Per la vista da lontano conta la più lontana fra le viste che confermano lo stesso punto. Un incrocio visto da 3 s alla stessa linea
+  vale ancora. Si spegne con ASMILE_STOP_D075=0.
+- Prova (programma di bordo v1.2.12 rigiocato sul Mac, `python -m asmile --replay`):
+  - 22/12: L1 a 153,4 s a 3,0 m. Prima: nessuna.
+  - Stop veri del 19/12 18:04 (149-153 s e 304-310 s): invariati.
+  - Giri del 21/12 16:55 e 17:01: nessuna L1 nuova.
+  - `test_stop_d075.py`: 4 test verdi, uno fallisce con D075 spento.
+  - Nel set stop del maestro, 152-155 s sono positivi (provenienza Daniele).
+- Resta: la rete vede la linea come «segnaletica» qualsiasi, mai come linea di stop. Serve la testa stop riallenata, D021: il
+  riallenamento parte da solo alla soglia del §7.
+
+### D075.6 — niente STOP dallo specchio + riga di bordo (Daniele 22/12 sera, momento 5: «sbagliata: qui non c'è stop»)
+- Errore: lo specchio tondo sul palo, oltre la strada, era letto «cartello stop» da 151 s. La riga bianca di bordo alla base del muro
+  lo «confermava» (cartello e riga negli ultimi 3 s, in qualunque punto). Risultato: L1 a 7,3 m e bici ferma in strada a 162 s.
+- Decisione: un cartello STOP deve essere quasi quadrato (alto/largo almeno 0,75: un ottagono visto di sbieco si stringe, non si
+  allarga) e misurare 0,4-1,1 m con la stereo. Lo specchio era 0,57 x 0,32 m, alto/largo 0,42-0,57. Sotto 14 px di altezza resta il
+  conteggio di prima. Cartello e riga si confermano a vicenda solo se stanno nello stesso punto del mondo (entro 3 m, odometro +
+  distanza): il cartello sta alla linea.
+- Prova: il rigioco del giro intero 22/12 con la v1.2.12 rifà la L1 falsa (157,2-162,0 s, «STOP a 7,6 m»); con D075.6 sparisce.
+  Test `test_specchio_non_e_un_cartello_stop`. Nel set stop, 157-162 s sono negativi difficili (provenienza Daniele,
+  `verifiche_a_occhio.json`).
+- La sterzata a 45 gradi a 164 s (momento 5, seconda parte: «se mi ha sterzato per evitare di mandarmi contro il muretto invece che
+  frenare è ok») nasce dalla fermata falsa contro il muro. Va con lo sterzo (D075).

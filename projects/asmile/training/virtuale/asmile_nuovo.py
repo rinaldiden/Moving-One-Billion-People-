@@ -43,6 +43,20 @@ W_IN = 512
 FRENA = ("rallenta", "frena_dolce", "stop_linea", "emergenza")
 PASSO_S = 0.19                        # 5 Hz come a bordo (asmile_v1_ombra.PASSO_S)
 CORREZIONI = json.load(open(os.path.join(HERE, "correzioni_114254.json")))
+# 22/12 D075.5/D075.6 (giro 16:00, Daniele: linea all'uscita del parcheggio «sì, stop: dovevi fermarti»; 157 s «sbagliata: qui non c'è
+# stop»). ASMILE_STOP_D075=0 rifa' la v1.2.12 (prima/dopo).
+STOP_D075 = os.environ.get("ASMILE_STOP_D075", "1") != "0"
+RIGA_ANG_MAX = 35.0         # D075.5: la riga e' trasversale al PERCORSO (arco della curvatura misurata), non all'asse della camera; 35 gradi
+#                             come la linea di stop a terra (LS_ANGOLO). Uscendo in curva la vera linea sta a 12-23 gradi dall'arco, a 30-40
+#                             dall'asse della camera (152-153 s): la v1.2.12 la scartava "profonda/fuori"; la riga di bordo 160 s: 60-69
+RIGA_UNISCI = (3, 9)        # D075.5: pezzi della stessa riga (vernice consumata, la rete la vede a tratti) uniti prima di misurarla
+RIGA_ESTENDI_M = 1.5        # D075.5: la parte vista, allungata 1,5 m per lato, deve arrivare al percorso (arco o corridoio)
+CART_LATO_M = (0.40, 1.10)  # D075.6: il cartello STOP misurato con la stereo (§7 maestro: diametro 0,4-1,1 m) ...
+CART_ALTO_LARGO = 0.75      #   ... e quasi quadrato (ottagono: visto di sbieco si stringe, non si allarga): alto/largo >= 0,75. Lo specchio
+#                             tondo sul palo a 157 s: 0,57 x 0,32 m, alto/largo 0,42-0,57 (letto «cartello stop» da 151 s)
+CART_MIN_PX_ALTO = 14       #   sotto 14 px di altezza (a 512x288) la forma non si misura: vale il conteggio di prima
+RIGA_CARTELLO_M = 3.0       # D075.6: riga e cartello si confermano a vicenda solo se stanno nello stesso punto (il cartello sta alla linea):
+#                             entro 3 m nel mondo (odometro + distanza). A 157 s riga di bordo a 4,6 m e specchio a 8,2 m: non e' uno stop
 
 
 # ------------------------------------------------------------------------------------------------ oggetti ricchi
@@ -239,8 +253,11 @@ class OggettiRicchi:
                             classe="veicolo", cat="veicolo", zona="lontano", celle=int(mk.sum())))
         return out
 
-    def riga_trasversale(self, classi, Z, xcor):
-        """#22: riga bianca larga TRASVERSALE alla via. Maschera linee a 144x256 -> piano strada (forma), distanza dalla STEREO."""
+    def riga_trasversale(self, classi, Z, xcor, k=None):
+        """#22: riga bianca larga TRASVERSALE alla via. Maschera linee a 144x256 -> piano strada (forma), distanza dalla STEREO.
+        22/12 D075.5: con k (curvatura misurata, 1/m) la riga si misura nel riferimento del PERCORSO (riga_nel_percorso)."""
+        if STOP_D075 and k is not None:
+            return self.riga_nel_percorso(classi, Z, xcor, k)
         cv2, o = self.cv2, self.o
         m = np.isin(classi[::2, ::2], self.id_linee).astype(np.uint8)
         if m.sum() < 20:
@@ -288,6 +305,96 @@ class OggettiRicchi:
             if best is None or zst < best["z"]:
                 best = dict(z=zst, d=round(zst - MUSO, 2), da="riga trasversale", largo=round(float(dxr), 1), lungo=round(float(dzr), 1))
         return best
+
+    def riga_nel_percorso(self, classi, Z, xcor, k):
+        """22/12 D075.5 (Daniele «sì, stop: dovevi fermarti», linea all'uscita del parcheggio 152-154 s presa in curva): come
+        riga_trasversale, ma (1) i pezzi della stessa riga si uniscono (la rete la vede a tratti); (2) direzione e spessore si misurano
+        rispetto all'ARCO di adesso (curvatura misurata k: direzione atan(k z) alla distanza della riga), non all'asse della camera:
+        trasversale = entro RIGA_ANG_MAX dalla perpendicolare all'arco; (3) attraversa = la parte vista, allungata RIGA_ESTENDI_M per lato,
+        arriva al percorso (arco o corridoio). Restano: lunga di traverso >= 1 m, strada che continua oltre, stereo d'accordo col piano."""
+        cv2, o = self.cv2, self.o
+        m = np.isin(classi[::2, ::2], self.id_linee).astype(np.uint8)
+        if m.sum() < 20:
+            return None
+        rows = (np.arange(m.shape[0]) * 2 + 1)
+        zr = o.z_riga[np.minimum(rows, len(o.z_riga) - 1)]
+        mc = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones(RIGA_UNISCI, np.uint8))
+        n, lab, stt, _ = cv2.connectedComponentsWithStats(mc, connectivity=8)
+        best = None
+        for j in range(1, n):
+            if stt[j, cv2.CC_STAT_AREA] < 200:
+                continue
+            r, c = np.nonzero((lab == j) & (m > 0))
+            zg = zr[r]
+            okz = np.isfinite(zg) & (zg > MUSO + 0.5) & (zg < 15)
+            if okz.sum() < 10:
+                continue
+            r, c, zg = r[okz], c[okz], zg[okz]
+            u = o.x0 + (c * 2 + 1) / o.sc
+            Xg = (u - o.cx) * zg / o.f
+            zm = float(np.median(zg))
+            th = float(np.arctan(k * zm))                      # direzione dell'arco alla distanza della riga (+ = verso dx)
+            lungo = Xg * np.cos(th) - zg * np.sin(th)          # di traverso al percorso
+            prof = Xg * np.sin(th) + zg * np.cos(th)           # lungo il percorso
+            l0 = lungo - lungo.mean()
+            b = float(np.linalg.lstsq(np.vstack([l0, np.ones_like(l0)]).T, prof, rcond=None)[0][0])
+            res = prof - b * l0
+            dxr = float(np.percentile(lungo, 95) - np.percentile(lungo, 5)); spess = float(np.percentile(res, 95) - np.percentile(res, 5))
+            if dxr < 1.0 or abs(math.degrees(math.atan(b))) > RIGA_ANG_MAX or spess > 0.6 + 0.08 * zm:
+                continue
+            a95, a05 = float(np.percentile(lungo, 95)) + RIGA_ESTENDI_M, float(np.percentile(lungo, 5)) - RIGA_ESTENDI_M
+            dentro = False
+            for xp in (0.5 * k * zm * zm, float(np.interp(zm, ZG, xcor))):
+                xl = xp * math.cos(th) - zm * math.sin(th)
+                dentro = dentro or not (a95 < xl - HW or a05 > xl + HW)
+            if not dentro:
+                continue                                       # non attraversa il percorso
+            ctop = r.min(); cs_ = np.unique(c); zfar = zm + 3.0
+            rr_ = [q for q in range(ctop - 1, -1, -1) if np.isfinite(zr[q]) and zr[q] <= zfar]
+            if len(rr_) < 2:
+                continue
+            sub = classi[::2, ::2][rr_][:, cs_]
+            if np.isin(sub, self.id_strada).mean() < 0.6 or np.isin(sub, self.id_bordo).mean() > 0.15:
+                continue
+            ci = np.clip(r * 2 // 8, 0, o.hc - 1); cj = np.clip((c * 2) // 8, 0, o.wc - 1)
+            zs = Z[ci, cj]; zs = zs[np.isfinite(zs)]
+            if len(zs) < 3:
+                continue
+            zst = float(np.median(zs))
+            if abs(zst - zm) > 0.35 * zm + 0.5:
+                continue
+            if best is None or zst < best["z"]:
+                best = dict(z=zst, d=round(zst - MUSO, 2), da="riga trasversale", largo=round(dxr, 1), lungo=round(spess, 1),
+                            angolo=round(math.degrees(math.atan(b))))
+        return best
+
+    def cartello_misura(self, classi, Z):
+        """22/12 D075.6: il cartello STOP piu' grande della segmentazione misurato con la stereo -> dict(px, alto_px, lato_m, alto_largo,
+        z) o None. Lo specchio tondo sul palo (157 s) e' largo e basso; l'ottagono e' quasi quadrato, 0,4-1,1 m."""
+        cv2, o = self.cv2, self.o
+        m = (classi == self.id["cartello stop"]).astype(np.uint8)
+        if m.sum() < 12:
+            return None
+        n, lab, stt, _ = cv2.connectedComponentsWithStats(m)
+        j = 1 + int(np.argmax(stt[1:, cv2.CC_STAT_AREA]))
+        x, y, w, h = (int(q) for q in stt[j, :4])
+        zz = Z[min(y // 8, o.hc - 1):min((y + h) // 8 + 1, o.hc), min(x // 8, o.wc - 1):min((x + w) // 8 + 1, o.wc)]   # celle 36x64 = 8 px
+        zz = zz[np.isfinite(zz)]
+        z = float(np.median(zz)) if zz.size else None
+        lato = None if z is None else max(w, h) / o.sc * z / o.f
+        return dict(px=int(stt[j, cv2.CC_STAT_AREA]), alto_px=h, lato_m=lato, alto_largo=h / max(w, 1), z=z)
+
+    def cartello_plausibile(self, classi, Z):
+        """22/12 D075.6: True se il cartello puo' essere un ottagono STOP (o e' troppo piccolo per dirlo), False se la forma o la misura
+        lo escludono (specchio, cartello rettangolare), None se non c'e'."""
+        c = self.cartello_misura(classi, Z)
+        if c is None:
+            return None
+        if c["alto_px"] < CART_MIN_PX_ALTO:
+            return True
+        if c["alto_largo"] < CART_ALTO_LARGO:
+            return False
+        return c["lato_m"] is None or CART_LATO_M[0] <= c["lato_m"] <= CART_LATO_M[1]
 
     def linea_stop_terra(self, classi, Z, xcor):
         """09/12 (Daniele, v1.1e): la classe 'linea di stop a terra' vale come STOP solo se e' una riga TRASVERSALE alla nostra
@@ -734,7 +841,12 @@ class CatenaV1:
         for b in vl:
             b["xc"] = float(np.interp(b["z"], ZG, xc))
         # linea di stop: classi stop + riga trasversale; vista in 2 degli ultimi 3
-        s1 = stop_classi(self.R, classi, Z, xc); s2 = self.R.riga_trasversale(classi, Z, xc)
+        k_mis = float(s_row[0]) if STOP_D075 else None             # D075.5: curvatura misurata (la stessa del corridoio di bordo)
+        s1 = stop_classi(self.R, classi, Z, xc); s2 = self.R.riga_trasversale(classi, Z, xc, k=k_mis)
+        cart_ok = self.R.cartello_plausibile(classi, Z) if STOP_D075 else True
+        if STOP_D075 and cart_ok is False and s1 is not None and s1.get("da") == "cartello":
+            self.conta_linee["cartello_non_ottagono"] = self.conta_linee.get("cartello_non_ottagono", 0) + 1
+            s1 = None                                              # D075.6: specchio / cartello non STOP: niente cartello
         s3 = self.R.linea_stop_terra(classi, Z, xc) if RA.V11E else None
         if RA.V12E and s3 is None:                             # 10/12: la scritta STOP a lettere separate + la riga oltre (caso 101)
             s3 = self.R.scritta_stop(classi, Z, xc)
@@ -745,9 +857,11 @@ class CatenaV1:
         # se non e' una striscia pedonale E (la strada si apre oltre la linea = incrocio, o un cartello STOP visto negli ultimi 3 s)
         dt_ = 0.2 if self.t_prec is None else t - self.t_prec
         self.odo += v * dt_
-        if cartello_stop_visto(self.R, classi) and (s1 is None or s1.get("da") != "cartello"
-                                                    or incrocio(self.R, classi, s1["d"] + MUSO, xc)[0]):
+        if cartello_stop_visto(self.R, classi) and cart_ok is not False and (s1 is None or s1.get("da") != "cartello"
+                                                                             or incrocio(self.R, classi, s1["d"] + MUSO, xc)[0]):
             self.t_cart = t
+            if s1 is not None and s1.get("da") == "cartello":
+                self.cart_pw = self.odo + s1["d"]                  # D075.6: dove sta il cartello nel mondo
         acc = []
         for q in (s1, s2, s3):
             if q is None or q.get("da") == "cartello":
@@ -756,10 +870,23 @@ class CatenaV1:
             if strisce_pedonali(self.R, classi, dc, xc):
                 self.conta_linee["strisce"] += 1; continue
             self.t_riga = t                                   # una riga/linea vista (non strisce): conferma un cartello per 3 s
+            self.riga_pw = self.odo + q["d"]                  # D075.6: dove sta la riga nel mondo
             # 09/12 (v1.1e): la LINEA DI STOP A TERRA della segmentazione, trasversale e nel corridoio (linea_stop_terra), vale da sola:
             # e' gia' la cosa che la regola di Daniele chiede (165941 01:14.4: l'incrocio largo non si vede dalla via stretta)
             if str(q.get("da", "")).startswith("linea a terra"):
                 self.conta_linee["linea_terra_ok"] = self.conta_linee.get("linea_terra_ok", 0) + 1
+                acc.append(q); continue
+            if STOP_D075:
+                pw = self.odo + q["d"]
+                inc = incrocio(self.R, classi, dc, xc)[0]
+                if inc:
+                    self.inc_pw = [x for x in getattr(self, "inc_pw", []) if t - x[0] <= 3.0] + [(t, pw)]
+                # D075.5: l'incrocio visto da poco (3 s) alla stessa linea vale ancora (da vicino la strada oltre esce dall'immagine);
+                # D075.6: il cartello conferma la riga solo se sta nello stesso punto (entro RIGA_CARTELLO_M)
+                inc = inc or any(t - tt <= 3.0 and abs(pw - xx) <= max(1.0, 0.15 * q["d"]) for tt, xx in getattr(self, "inc_pw", []))
+                cart = t - self.t_cart <= 3.0 and getattr(self, "cart_pw", None) is not None and abs(pw - self.cart_pw) <= RIGA_CARTELLO_M
+                if not (inc or cart):
+                    self.conta_linee["senza_incrocio"] += 1; continue
                 acc.append(q); continue
             if not (incrocio(self.R, classi, dc, xc)[0] or t - self.t_cart <= 3.0):
                 self.conta_linee["senza_incrocio"] += 1; continue
@@ -768,13 +895,16 @@ class CatenaV1:
         # (riempimento 0,4-0,85 sia per gli stop veri sia per i falsi, 7 giri); un CARTELLO vale come stop solo se alla sua distanza c'e'
         # un INCROCIO (la strada si apre di lato) o se negli ultimi 3 s si e' vista una linea/riga trasversale
         if s1 is not None and s1.get("da") == "cartello":
-            if incrocio(self.R, classi, s1["d"] + MUSO, xc)[0] or t - self.t_riga <= 3.0:
+            vicina = t - self.t_riga <= 3.0 and (not STOP_D075 or (getattr(self, "riga_pw", None) is not None
+                                                                   and abs(self.odo + s1["d"] - self.riga_pw) <= RIGA_CARTELLO_M))
+            if incrocio(self.R, classi, s1["d"] + MUSO, xc)[0] or vicina:      # D075.6: la riga nello stesso punto del cartello
                 acc.append(s1)
             else:
                 self.conta_linee["cartello_senza_incrocio"] = self.conta_linee.get("cartello_senza_incrocio", 0) + 1
         sl = min(acc, key=lambda q: q["d"], default=None)
         # v1.2.8 (10:35:51): la segmentazione vede lo STOP a sprazzi (10-11 m, poi 5-6 m): 3 viste ferme nel mondo negli ultimi 8 (prima 5)
         self.storia = (self.storia + [(self.odo + sl["d"]) if sl else None])[-(8 if RA.V128 else 5):]
+        self.storia_d = (getattr(self, "storia_d", []) + [sl["d"] if sl else None])[-len(self.storia):]   # D075.5: da che distanza
         # conferma: >= 3 degli ultimi 5 fotogrammi con la linea FERMA nel mondo (odometro + distanza) entro max(1 m, 15% d)
         pos = [x for x in self.storia if x is not None]
         conf = 0
@@ -785,7 +915,12 @@ class CatenaV1:
         # una 'riga' che nasce gia' a 2-3 m (sotto un camion, un'ombra) non e' uno stop, neanche in memoria. Il cartello vale da solo.
         if sl is not None and conf >= 3:
             pw = self.odo + sl["d"]
-            if sl["d"] >= RA.P["D_LINEA_LONTANO"] or sl.get("da") == "cartello":
+            # D075.5 (152-153 s: vista a 5,9 m, confermata a 3,3 m, scartata «mai vista da lontano»): conta la vista PIU' LONTANA fra quelle
+            # che la confermano (stesso punto nel mondo), non solo quella di adesso
+            lontano = sl["d"] >= RA.P["D_LINEA_LONTANO"] or (STOP_D075 and any(
+                x is not None and dd is not None and abs(x - md) <= tol and dd >= RA.P["D_LINEA_LONTANO"]
+                for x, dd in zip(self.storia, self.storia_d)))
+            if lontano or sl.get("da") == "cartello":
                 self.lontane = [q for q in self.lontane if self.odo - q <= 30.0] + [pw]
             if not any(abs(pw - q) <= max(1.0, 0.15 * sl["d"]) for q in self.lontane):
                 self.conta_linee["mai_vista_lontano"] += 1; conf = 0

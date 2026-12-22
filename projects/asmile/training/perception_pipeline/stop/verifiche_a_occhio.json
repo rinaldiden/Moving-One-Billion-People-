@@ -275,5 +275,19 @@
    "esito": "si",
    "perche": "scritta STOP + linea, di sera, selciato bagnato (occhio, d071 22/12)"
   }
+ ],
+ "session_20261222_160043": [
+  {
+   "a": 151.5,
+   "b": 155.0,
+   "esito": "si",
+   "perche": "linea di stop all'uscita del parcheggio: STOP vero (Daniele 22/12 «sì, stop: dovevi fermarti», D075.5)"
+  },
+  {
+   "a": 156.5,
+   "b": 162.5,
+   "esito": "no",
+   "perche": "riga bianca di bordo strada alla base del muro + specchio tondo sul palo letto cartello: nessuno stop (Daniele 22/12 «sbagliata: qui non c'è stop», D075.6)"
+  }
  ]
 }
