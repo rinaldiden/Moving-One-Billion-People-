@@ -636,3 +636,21 @@ Rapporto: `training/segmentation/visione_passi12_20261222/RAPPORTO.md`.
 - 1b metro nuovo (celle 0,5 m fra 1,5 e 6 m, recall per tratto, 59 tratti): nessuna rete della notte arriva a +0,10. ri21b s1, P1 e P2 sono peggiori oltre il rumore (−0,03). L'errore mediano (1-3 cm) non distingue le reti. L'etichetta favorisce in uso (candidati dalla sua classe): senza, la recall di in uso è 0,18 (fuori dal parchetto 0,12).
 - 2 SAM 3 ridotto 512x288 contro pieno: linee di stop oltre 8 m perse 3,9% (come il maestro, imgsz 644) e 4,9% (1008); semafori 2,8-5,3%. Sotto il 30%: P3 non si propone. Il maestro gira SAM 3 a 644, non a piena risoluzione; a 1008 prende meno linee (122 contro 129).
 - Non so chiariti: segmentazione sul Pi p50 186 / p99 264 ms (registri 19-21/12, 10 882 campioni, thread a parte); 11/12 fuori per tratto, non per giro; 0,314 → 0,332 = la classe "linea di stop" uscita dalla media dopo il set rifatto (stesso modello).
+
+## 22/12 mattina — D071 fronte STOP: Fase 0 (giudice) e Fase 1.3 (filtro senza rete)
+Codice: `training/segmentation/piano_visione_20261222/{giudica_d071.py (giudica_stop), misura_stop.py, filtro_stop.py, test_giudica_stop.py}`.
+Locale: `~/.asmile_seg_models/pi/bordo_snello/d071_stop/valuta.json` (tabella intera, 58 combinazioni).
+| proposta | banco 11/12 (10) | zebratura | falsi fisso (658) | falsi giorni tenuti fuori (505) | eventi tenuti fuori (13) |
+|---|---|---|---|---|---|
+| Asmile in uso | 2 | no | 3 | 27 | 7 |
+| testa per giro 0,90 | 3 | SI | 8 | 228 | 10 |
+| testa per giro 0,99 | 3 | no | 3 | 50 | 8 |
+| testa per giro 0,995 | 2 | no | 3 | 38 | 6 |
+| filtro mappa 0,99/0,80 + persistenza | 4 | SI | 3 | 138 | 11 |
+| persistenza sola 0,99 | 2 | no | 3 | 47 | 7 |
+- Il 6/10 della notte era per tratto: per giro la testa prende 3/10. Il limite non e' la soglia.
+- Mappa: inutile su questo banco (stop OSM lontani, incroci ovunque). Persistenza: toglie poco (i falsi durano piu' di 2 fotogrammi).
+- Pettine (strisce pedonali) sull'immagine 512x288: v1 righe (37/181 veri tolti), v2 barre piene (3/181 veri ma 0/12 pedonali), v3 barre
+  parallele (97/178 positivi tolti contro 111/335 negativi). Vista dall'alto del maestro per fotogramma: 8/179 veri contro 4/56 falsi.
+  Nessuna separa: scartato. Le strisce si riconoscono col TEMPO (evento), non da un fotogramma.
+- Vale la pena: misura per giro, soglia scelta fuori dal banco. Non vale: filtro mappa con questa mappa; pettine per fotogramma.

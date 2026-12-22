@@ -39,3 +39,16 @@ Prototipo → int8 (accordo fp32/int8 ≥ 0,96) → ms relativi sul Mac → alle
 
 ## Esiti
 - 22/12 07:25 **Fase 0 cordolo** (fronte cordolo): criterio in `giudica_d071.py` → `giudica_cordolo()` (K0 metro valido: rif stereo fine senza Asmile in uso, ≥ 50 tratti; K1 recall per tratto ≥ in uso + 0,10, IC95 > 0, sopra il rumore dei due semi; K2 errore p90 1,5-6 m non peggiore; K3 inventati ≤ in uso; K4 persona/veicolo/muri/persona di notte; K5 ms int8 Mac ≤ ×1,05). Misure: `metro_d071.py` (metro congelato di passo1_metro), esame congelato `esame_d071.json` (535 fotogrammi, uno ogni due). Prova `test_giudica_cordolo.py --vero`: Asmile in uso contro sé stesso → **NON passa (K1: +0,000)**, 94 tratti col rif 72x128, ms ×1,00. Giudice pronto prima di ogni esame.
+- 22/12 08:10 **Fase 0 stop** (fronte stop, asmile-bordo-snello): `giudica_stop()` in `giudica_d071.py` scritto prima degli esami
+  (S1 split per GIRO: niente dal giorno del banco 11/12, soglia scelta fuori dal banco; S2 ≥ 5/10; S3 zebratura non presa; S4 falsi
+  banco fisso ≤ 4; S5 se il filtro usa GPS: falsi sui giorni #001 tenuti fuori ≤ in uso; S6 ms ≤ ×1,05). Trovato e corretto: la
+  vecchia misura non poteva MAI dire "zebratura presa" (contava i pixel dell'etichetta, vuota sulla zebratura). `test_giudica_stop.py`:
+  Asmile in uso misurato 2/10, zebratura no, 3 falsi → NON passa (solo S2). **Testa stop rifatta per giro** (`misura_stop.py`, stessa
+  ricetta, senza 11/12): **3/10, non 6/10** (a 0,90 prende anche la zebratura e 8 falsi; a 0,98-0,99 3/10, zebratura no, 3 falsi).
+  Il 6/10 veniva dai positivi dello stesso giro. ms testa ×1,032 / ×1,030.
+- 22/12 08:10 **Fase 1.3 stop** (filtro 0 ms di rete, `filtro_stop.py`, 0,15-0,4 ms in Python): GPS+incroci OSM (soglia bassa
+  entro 35 m da un incrocio), persistenza 2 su 3, D069 verde. Soglia scelta sui giorni #001 tenuti fuori (14, 16, 21/12): **nessuna
+  combinazione tiene i falsi ≤ in uso (27 su 505 negativi difficili; la migliore 35-47)** → NON passa. Per informazione sul banco:
+  il massimo è 4/10 e prende sempre la zebratura. Perché: i 10 stop veri del banco NON sono vicini a uno "stop" OSM (179-431 m,
+  la mappa ne ha 23 in tutta Tirano), solo a incroci (9-28 m), e metà del giro sta entro 30 m da un incrocio: la mappa non separa.
+  Test delle strisce (pettine) provato in tre forme: sul selciato toglie tanti stop veri quanti falsi → scartato (resta spento nel codice).
