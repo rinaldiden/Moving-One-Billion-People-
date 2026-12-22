@@ -1,0 +1,95 @@
+{
+ "geometria": {
+  "a": 44.05,
+  "gamma": 29.791960809364674,
+  "alpha_n": 17.52956428794916,
+  "YF": 1.184291276703677,
+  "b2H": 10.0
+ },
+ "materiali": {
+  "CuSn12-C-GZ (CC483K)": {
+   "casi": {
+    "continuo 14 Nm": {
+     "tauF": 20.4,
+     "SF": 4.37,
+     "sigH": 200,
+     "SH": 2.13
+    },
+    "picco motore avanti 43 Nm": {
+     "tauF": 62.6,
+     "SF": 1.39,
+     "sigH": 350,
+     "SH": 1.21
+    },
+    "ciclista contro motore 80 A 75 Nm": {
+     "tauF": 109.2,
+     "SF": 0.8,
+     "sigH": 463,
+     "SH": 0.92
+    }
+   },
+   "eta_inverso": {
+    "moto_mu0.10": 0.77,
+    "spunto_mu0.15": 0.67
+   },
+   "eta_avanti": 0.79,
+   "fonte": "EN 1982 Rp/Rm; sHlim 425/tFlim 89 stima (esempi DIN 3996)"
+  },
+  "CuSn12Ni2-C-GZ (CC484K)": {
+   "casi": {
+    "continuo 14 Nm": {
+     "tauF": 20.4,
+     "SF": 4.42,
+     "sigH": 200,
+     "SH": 2.6
+    },
+    "picco motore avanti 43 Nm": {
+     "tauF": 62.6,
+     "SF": 1.67,
+     "sigH": 350,
+     "SH": 1.48
+    },
+    "ciclista contro motore 80 A 75 Nm": {
+     "tauF": 109.2,
+     "SF": 0.96,
+     "sigH": 463,
+     "SH": 1.12
+    }
+   },
+   "eta_inverso": {
+    "moto_mu0.10": 0.77,
+    "spunto_mu0.15": 0.67
+   },
+   "eta_avanti": 0.79,
+   "fonte": "EN 1982; sHlim 520 / tFlim 90 esempio DIN 3996 (KISSsoft 03/2017, kadkraft)"
+  },
+  "CuAl10Fe5Ni5-C-GZ (CC333G)": {
+   "casi": {
+    "continuo 14 Nm": {
+     "tauF": 20.4,
+     "SF": 5.89,
+     "sigH": 215,
+     "SH": 3.07
+    },
+    "picco motore avanti 43 Nm": {
+     "tauF": 62.6,
+     "SF": 2.59,
+     "sigH": 376,
+     "SH": 1.75
+    },
+    "ciclista contro motore 80 A 75 Nm": {
+     "tauF": 109.2,
+     "SF": 1.49,
+     "sigH": 497,
+     "SH": 1.33
+    }
+   },
+   "eta_inverso": {
+    "moto_mu0.10": 0.73,
+    "spunto_mu0.15": 0.6
+   },
+   "eta_avanti": 0.76,
+   "fonte": "EN 1982 Rp 280 Rm 750; sHlim 660 / tFlim 120 STIMA da verificare; mu x1,2 stima"
+  }
+ }
+}

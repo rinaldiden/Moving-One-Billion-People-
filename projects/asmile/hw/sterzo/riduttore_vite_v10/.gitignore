@@ -1,0 +1,5 @@
+cad/*.brep
+cad/step/_*.brep
+cad/*.log
+cad/ispeziona.py
+cad/ruota_*.py
