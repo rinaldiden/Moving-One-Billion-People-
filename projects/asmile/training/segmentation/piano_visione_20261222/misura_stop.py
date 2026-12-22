@@ -30,6 +30,7 @@ GIORNI_LODO = ("20261214", "20261216", "20261221")
 SOGLIE_A = (0.95, 0.98, 0.99, 0.995)
 SOGLIE_B = (0.80, 0.85, 0.90, 0.95, 0.98, 0.99, 0.995)
 P_MIN = 0.5
+PREF = os.environ.get("D071_STOP_PREF", "")          # "" = testa 1x1 (ricetta di sempre); "ctx_" = testa col contesto 3x3 (Fase 3 A)
 ZEBRA = (1922, "14:44:58")
 
 
@@ -163,8 +164,10 @@ def uscita(s, img):
 def uscite():
     import testa_stop as TS
     B1 = banco_1112(); BF, _ = banco_fisso(); BL = banco_lodo()
-    mod = {"in_uso": TS.IN_USO, "banco": OUT + "testa_banco.onnx"}
-    mod.update({"lodo_" + d: OUT + f"testa_lodo_{d}.onnx" for d in GIORNI_LODO})
+    mod = {"in_uso": TS.IN_USO, "banco": OUT + f"{PREF}testa_banco.onnx"}
+    mod.update({"lodo_" + d: OUT + f"{PREF}testa_lodo_{d}.onnx" for d in GIORNI_LODO})
+    if PREF and os.path.exists(OUT + "uscite_in_uso.npy"):
+        mod.pop("in_uso")
     for nome, p in mod.items():
         s = sess(p); U = {}
         righe = (B1 + BF if nome in ("in_uso", "banco") else []) + ([x for x in BL if nome == "in_uso" or x["giorno"] == nome[5:]])
@@ -172,7 +175,7 @@ def uscite():
             U[x["chiave"]] = uscita(s, cv2.imread(x["img"], 0))
             for q in x.get("prec", []):
                 U[x["chiave"] + "|" + q] = uscita(s, cv2.imread(q, 0))
-        np.save(OUT + f"uscite_{nome}.npy", U, allow_pickle=True); print("uscite", nome, len(U), flush=True)
+        np.save(OUT + (f"uscite_{nome}.npy" if nome == "in_uso" else f"uscite_{PREF}{nome}.npy"), U, allow_pickle=True); print("uscite", nome, len(U), flush=True)
 
 
 # ------------------------------------------------------------------------------------------------ valutazione col filtro
@@ -254,14 +257,14 @@ def valuta_lodo(Us, BL, cfg):
 def ms():
     import testa_stop as TS
     x = np.random.RandomState(0).rand(1, 1, 288, 512).astype(np.float32) * 255
-    S = {"in_uso": sess(TS.IN_USO, 1), "testa": sess(OUT + "testa_banco.onnx", 1)}; T = {k: [] for k in S}
+    S = {"in_uso": sess(TS.IN_USO, 1), "testa": sess(OUT + f"{PREF}testa_banco.onnx", 1)}; T = {k: [] for k in S}
     for b in range(10):
         for k, s in S.items():
             for _ in range(30):
                 t = time.perf_counter(); s.run(None, {"gray": x}); T[k].append((time.perf_counter() - t) * 1000)
     r = {k: dict(p50=float(np.percentile(v[60:], 50)), p99=float(np.percentile(v[60:], 99))) for k, v in T.items()}
     r["rel_p50"] = r["testa"]["p50"] / r["in_uso"]["p50"]; r["rel_p99"] = r["testa"]["p99"] / r["in_uso"]["p99"]
-    json.dump(r, open(OUT + "ms.json", "w"), indent=1); print("ms", r, flush=True)
+    json.dump(r, open(OUT + f"{PREF}ms.json", "w"), indent=1); print("ms", r, flush=True)
     return r
 
 
@@ -269,9 +272,9 @@ def valuta(senza_filtro=False):
     global MAPPA
     MAPPA = FS.Mappa()
     B1 = banco_1112(); BF, metriche = banco_fisso(); BL = banco_lodo()
-    Uin = np.load(OUT + "uscite_in_uso.npy", allow_pickle=True).item(); Ub = np.load(OUT + "uscite_banco.npy", allow_pickle=True).item()
-    Ul = {d: np.load(OUT + f"uscite_lodo_{d}.npy", allow_pickle=True).item() for d in GIORNI_LODO}
-    teste = json.load(open(OUT + "teste.json")); M = json.load(open(OUT + "ms.json")) if os.path.exists(OUT + "ms.json") else ms()
+    Uin = np.load(OUT + "uscite_in_uso.npy", allow_pickle=True).item(); Ub = np.load(OUT + f"uscite_{PREF}banco.npy", allow_pickle=True).item()
+    Ul = {d: np.load(OUT + f"uscite_{PREF}lodo_{d}.npy", allow_pickle=True).item() for d in GIORNI_LODO}
+    teste = json.load(open(OUT + f"{PREF}teste.json")); M = json.load(open(OUT + f"{PREF}ms.json")) if os.path.exists(OUT + f"{PREF}ms.json") else ms()
     ris = dict(quando=time.strftime("%Y-%m-%d %H:%M"), regola_soglia="scelta sui giorni #001 tenuti fuori (lodo 14, 16, 21/12): massimo "
                "eventi presi con falsi <= in uso; a parita' meno falsi; poi banco 11/12 e banco fisso UNA volta")
     # in uso (com'e' a bordo, senza filtro)
@@ -298,7 +301,7 @@ def valuta(senza_filtro=False):
     ris["tabella"] = tab; ris["scelta"] = scelta["cfg"] if scelta else None
     if scelta:
         c = scelta["cfg"]
-        m = dict(nome="testa per giro + " + c["nome"], split="giro", sessioni_allenamento=teste["banco"]["gruppi_allenamento"],
+        m = dict(nome=f"testa {PREF or '1x1 '}per giro + " + c["nome"], split="giro", sessioni_allenamento=teste["banco"]["gruppi_allenamento"],
                  soglia_scelta_su="set_lodo", presi=scelta["banco"]["presi"], zebratura_presa=scelta["banco"]["zebratura_presa"],
                  falsi_fisso=scelta["falsi_fisso"], usa_gps=bool(c.get("mappa")), falsi_gps=scelta["lodo"]["falsi"],
                  falsi_gps_in_uso=ris["in_uso"]["lodo"]["falsi"], ms_rel_p50=M["rel_p50"], ms_rel_p99=M["rel_p99"],

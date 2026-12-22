@@ -52,3 +52,17 @@ Prototipo → int8 (accordo fp32/int8 ≥ 0,96) → ms relativi sul Mac → alle
   il massimo è 4/10 e prende sempre la zebratura. Perché: i 10 stop veri del banco NON sono vicini a uno "stop" OSM (179-431 m,
   la mappa ne ha 23 in tutta Tirano), solo a incroci (9-28 m), e metà del giro sta entro 30 m da un incrocio: la mappa non separa.
   Test delle strisce (pettine) provato in tre forme: sul selciato toglie tanti stop veri quanti falsi → scartato (resta spento nel codice).
+- 22/12 10:50 **Fase 1.2 stop** (`stop_giri_nuovi.py`, lucchetto del maestro una sessione per volta): maestro §7 su 13 giri #001 mai
+  fatti (logger02 sul Mac: tutti gia' fatti). Esclusi: giri vietati (rigioco/test), giri prima del rimontaggio camere del 02/12.
+  Doppione trovato: `session_20261030_180037_2e060235` e' lo stesso avvio del 19/12 14:46 (`session_20261030_180037`), righe tolte.
+  Positivi guardati TUTTI a occhio (`stop_occhio.py`, esiti in `verifiche_a_occhio.json`): 15 eventi automatici → **7 veri**
+  (6 stop diversi: 02/12 14:43 due, 19/12 14:46 due, 19/12 18:04 due di sera), 4 falsi (ombre, erba/porfido, linea della strada
+  laterale) diventati negativi, 2 dubbi fuori dal set (02/12 14:43 a 288 s "linea fra due cancelli" e 637 s "cartello lontano poi
+  marciapiede"), 2 doppioni. Set stop: eventi 26 → 33, positivi 219 → 276, negativi +82. Il maestro automatico sui giri nuovi:
+  7 veri su 13 (54%): la verifica a occhio resta obbligatoria.
+  **Stop OSM con meno di 2 passaggi utili con video: 22 su 23** (`stop_osm_passaggi.py`, `d071_stop/osm_passaggi.json`; solo
+  Piazza Marinoni ne ha 2). Per il giro di Daniele: Via Beato Mario; Via Stelvio con Via Omodei (2) e Via Lavizzari; Via Quadrio;
+  Lungo Adda 4 Novembre con Via Piazzi, Via Porta Milanese (2), Via Martiri della Liberta' (2); SS38 con Via Ninguarda, tre lungo
+  la SS38, Via Omodei, Via Lavizzari, Via Porta Milanese, Via Torelli, Via XX Settembre, Lungo Adda Battaglione Tirano; Lungo Adda
+  V Alpini; Via Roma con Via Maestro Carminati e Piazza Marinoni (1 a testa). Attenzione: i 10 stop del banco 11/12 NON sono nella
+  mappa (gli stop veri di Tirano sono molti di piu' dei 23 di OSM).

@@ -201,5 +201,79 @@
    "esito": "no",
    "perche": "canaletta/dosso, niente stop (occhio)"
   }
+ ],
+ "session_20261202_144304": [
+  {
+   "a": 133.9,
+   "b": 137.0,
+   "esito": "si",
+   "perche": "scritta STOP + linea sulla corsia (133-138 s) (occhio, d071 22/12)"
+  },
+  {
+   "a": 132.3,
+   "b": 138.6,
+   "esito": "si",
+   "perche": "scritta STOP + linea sulla corsia (133-138 s) (occhio, d071 22/12)"
+  },
+  {
+   "a": 213.9,
+   "b": 226.6,
+   "esito": "si",
+   "perche": "cartello + scritta STOP (215-219 s) (occhio, d071 22/12)"
+  },
+  {
+   "a": 229.4,
+   "b": 235.1,
+   "esito": "no",
+   "perche": "ombre e bordo strada in curva, nessuna linea (occhio, d071 22/12)"
+  },
+  {
+   "a": 447.5,
+   "b": 450.6,
+   "esito": "no",
+   "perche": "linea della strada laterale a sinistra, non sulla nostra corsia (occhio, d071 22/12)"
+  },
+  {
+   "a": 699.8,
+   "b": 706.0,
+   "esito": "no",
+   "perche": "ombra di un palo sull'asfalto al sole (occhio, d071 22/12)"
+  }
+ ],
+ "session_20261202_154213": [
+  {
+   "a": -1.0,
+   "b": 1.5,
+   "esito": "no",
+   "perche": "erba e porfido, nessuna linea (occhio, d071 22/12)"
+  }
+ ],
+ "session_20261030_180037": [
+  {
+   "a": 173.9,
+   "b": 183.9,
+   "esito": "si",
+   "perche": "scritta STOP + linea sul selciato (19/12 14:46, 175-183 s) (occhio, d071 22/12)"
+  },
+  {
+   "a": 263.0,
+   "b": 274.6,
+   "esito": "si",
+   "perche": "scritta STOP vista di sbieco all'uscita (19/12 14:46, 270-274 s) (occhio, d071 22/12)"
+  }
+ ],
+ "session_20261219_180454": [
+  {
+   "a": 148.9,
+   "b": 153.5,
+   "esito": "si",
+   "perche": "scritta STOP + linea sul selciato, di sera (stessa piazza del 19/12 14:46, altro giro) (occhio, d071 22/12)"
+  },
+  {
+   "a": 303.7,
+   "b": 310.0,
+   "esito": "si",
+   "perche": "scritta STOP + linea, di sera, selciato bagnato (occhio, d071 22/12)"
+  }
  ]
 }

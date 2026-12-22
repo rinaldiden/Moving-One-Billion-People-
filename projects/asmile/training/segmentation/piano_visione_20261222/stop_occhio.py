@@ -4,6 +4,7 @@
            fotogrammi dell'evento (etichetta stop in verde) -> d071_stop/occhio/<sessione>_<t0>.png ; elenco in occhio/eventi.json
   applica  legge occhio/esiti.json {"<sessione>/<t0>": {"esito": "si"|"no"|"dubbio", "perche": ...}}:
            si = resta positivo; no = le righe diventano NEGATIVE (etichetta 1 -> 0) e l'evento va in verifiche_a_occhio.json;
+           "togli": [[a, b], ...] (secondi video) = fotogrammi di un evento vero con l'etichetta fuori posto: escono;
            dubbio o non guardato = le righe escono dal set (in indice_dubbi_d071.jsonl) finche' non risponde Daniele.
 Tempi in verifiche_a_occhio.json: secondi dal primo fotogramma della camera right (tempi_video), come gli altri.
 Niente immagini su git."""
@@ -58,11 +59,14 @@ def tavole():
 def applica():
     E = json.load(open(O + "esiti.json")); R = nuove(); el = json.load(open(O + "eventi.json"))
     prima = [l for l in open(os.path.join(S.SET, "indice_prima_d071.jsonl"))]
-    tenute, dubbi, occ = [], [], json.load(open(S.OCCHIO))
+    tenute, dubbi, occ = [], [], json.load(open(S.OCCHIO)); T0 = {}
     for r in R:
         if r["tipo"] != "positivo":
             tenute.append(r); continue
         e = E.get(chiave(r), {}).get("esito")
+        tv = r["t"] - T0.setdefault(r["sessione"], t_primo(r["sessione"]))
+        if e == "si" and any(a <= tv <= b for a, b in E[chiave(r)].get("togli", [])):
+            dubbi.append(r); continue                                    # evento vero ma etichetta fuori posto in quel fotogramma
         if e == "si":
             r["provenienza"]["occhio"] = "si (d071)"; tenute.append(r)
         elif e == "no":
