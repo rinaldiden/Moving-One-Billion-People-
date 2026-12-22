@@ -115,6 +115,12 @@ G = dict(
     DAV_ESCE=0.05,            # D064.1: se in 3 fotogrammi l'oggetto non esce dalla sagoma di almeno 5 cm, lo sterzo non ci porta fuori
     # ---- D072 (Daniele 22/12: «gli stop a cui ci fermiamo dobbiamo fermarci appena prima della linea!») -------------------------------
     D073=True,                # D073: correzioni dai muri quando il muro si AVVICINA di lato (False = come prima: solo soglia + muro lontano stretto)
+    D074=True,                # D074.1 (Daniele 22/12 dopo il giro delle 16:00): angoli come la 1.2.12, si corregge la DURATA (False = come il 22/12)
+    D074_APPR=0.10,           #   il lato "si avvicina" se il suo margine misurato cala di >= 0,10 m/s (retta sull'ultimo AVV_S, >= AVV_N misure)
+    D074_MB_DURO=0.10,        #   sotto 0,10 m dal bordo bici (= fuori dal corridoio 1,30) si corregge anche andando dritti
+    D074_DERIVA_S=0.6,        #   dopo il rilascio la bici va ancora 0,6 s col muso girato (Daniele raddrizza): conta nello spostamento
+    D074_PSI_MAX=12.0,        #   muso girato al massimo 12 gradi rispetto all'inizio della correzione, poi molla
+    D074_BLOCCO_S=1.5,        #   dopo il rilascio lo stesso lato non riparte per 1,5 s, salvo muro sotto MB_DURO che si avvicina
     PF=True,                  # D072: PUNTO DI FERMATA della linea di STOP (False = come la v1.2.12 del 21/12: _stop_linea)
     PF_RUOTA_OBIETTIVO=0.30,  # D072: ruota anteriore ferma 0,30 m prima della linea (mai oltre, mai piu' di 1 m prima)
     PF_RUOTA_DIETRO_MUSO=0.0, # la distanza della linea (L1) e' dalla PUNTA DEL MUSO = Z camera - 0,30 m (sporgenza_muso_cm misurata) e la
@@ -258,6 +264,39 @@ def _avvicina(mem, chiave, t, mb):
     return None
 
 
+def _pendenza(mem, chiave, t, mb):
+    """D074: velocita' (m/s) con cui cambia il margine MISURATO ADESSO di un lato (retta sull'ultimo AVV_S); None = poche misure."""
+    h = [x for x in mem.setdefault("pend", {}).get(chiave, []) if t - x[0] <= G["AVV_S"]]
+    if mb is not None:
+        h.append((t, mb))
+    mem["pend"][chiave] = h
+    if len(h) < G["AVV_N"] or h[-1][0] - h[0][0] < G["AVV_DUR"]:
+        return None
+    tm = sum(x[0] for x in h) / len(h); mm = sum(x[1] for x in h) / len(h)
+    return sum((x[0] - tm) * (x[1] - mm) for x in h) / sum((x[0] - tm) ** 2 for x in h)
+
+
+def _ep_avanza(mem, t, v):
+    """D074: integra la correzione in corso con la cinematica della bici (gradi chiesti al ciclo prima): muso girato psi (gradi) e
+    spostamento laterale y (m). -> motivo per mollare, o None."""
+    ep = mem.get("ep")
+    if ep is None:
+        return None
+    dt = max(0.0, min(t - ep["tl"], 0.5))
+    k = math.tan(math.radians(ep["g"] * G["RAPPORTO"])) / G["PASSO"]
+    ep["y"] += v * math.sin(math.radians(ep["psi"])) * dt
+    ep["psi"] = min(89.0, ep["psi"] + math.degrees(v * k * dt))
+    ep["tl"] = t
+    previsto = ep["y"] + v * G["D074_DERIVA_S"] * math.sin(math.radians(ep["psi"]))
+    if previsto >= ep["metri"]:
+        return f"spostamento fatto ({previsto:.2f} m >= {ep['metri']:.2f})"
+    if ep["psi"] >= G["D074_PSI_MAX"]:
+        return f"muso girato {ep['psi']:.0f} gradi"
+    if t - ep["t0"] >= G["TENUTA_MAX_S"]:
+        return "tetto 4 s"
+    return None
+
+
 def _opposto(lato):
     return "dx" if lato == "sx" else "sx"
 
@@ -281,6 +320,7 @@ def _margine(dec, st, mem, t, v):
     if (dec.get("azione") == "emergenza" or st.get("ferma") or v < RA.P["V_STERZO_MIN"] or not st.get("sterzo_ok", True)
             or dec.get("regola") == "Z0" or k > RA.P["S8_K_MAX"]):
         mem["ten"] = None                                         # curva forte / passo d'uomo / niente sterzo: come la v1.2.11
+        mem["ep"] = None
         return dec
     mmin, mduro = RA.margine_min(v), RA.margine_duro(v)
     obiettivo = RA.obiettivo_margine(mmin)
@@ -310,13 +350,40 @@ def _margine(dec, st, mem, t, v):
     due = {q: (m_of[q] if muro.get(q) is None else (muro[q] if m_of[q] is None else min(m_of[q], muro[q]))) for q in ("sx", "dx")}
     mem["due"] = due
     mem["m_of"] = m_of
+    # D074.1 («non deve sterzare fisso cosi' tanto ... fino a buttarmi dall'altra parte. c'e' da correggere la durata»; «se sto dritto non
+    # interviene, in base al corridoio»): si corregge solo un lato che SI AVVICINA (o gia' fuori dal corridoio), e la correzione dura
+    # quanto serve a spostare la bici dei metri chiesti all'inizio (cinematica), poi molla; lo stesso lato non riparte per BLOCCO_S.
+    appr, blocco = {}, mem.setdefault("blocco", {})
+    nota_ep = None
+    if G["D074"]:
+        for q in ("sx", "dx"):
+            pq = _pendenza(mem, "d074_" + q, t, vic[q][0] if q in vic else None)
+            appr[q] = pq is not None and pq <= -G["D074_APPR"]
+        fine = _ep_avanza(mem, t, v)
+        if fine:
+            blocco[mem["ep"]["prot"]] = t
+            nota_ep = f"correzione {mem['ep']['lato']} finita: {fine} (D074)"
+            mem["ep"] = None
+
+    def bloccato(q):
+        return G["D074"] and blocco.get(q) is not None and t - blocco[q] < G["D074_BLOCCO_S"]
+
+    def puo(q, m):
+        """D074: il lato q (margine m) si puo' correggere adesso?"""
+        if not G["D074"]:
+            return True
+        if bloccato(q):
+            return m is not None and m < G["D074_MB_DURO"] and appr[q]
+        return appr[q] or (m is not None and m < G["D074_MB_DURO"])
     if due["sx"] is not None and due["dx"] is not None:            # muri da ENTRAMBI i lati (adesso o ricordati): centro del varco
         msx, mdx = due["sx"], due["dx"]
         if msx + mdx < 2 * mduro:
             nota = f"via stretta (sx {msx:.2f} dx {mdx:.2f}): centro, niente sterzo (D060)"
         else:
             sp = 0.5 * (mdx - msx)
-            if min(msx, mdx) < mmin and abs(sp) > G["CENTRO_BANDA"]:
+            if min(msx, mdx) < mmin and abs(sp) > G["CENTRO_BANDA"] and not puo("sx" if sp > 0 else "dx", min(msx, mdx)):
+                nota = f"fra i muri (sx {msx:.2f} dx {mdx:.2f}) senza avvicinarsi: il corridoio passa, niente sterzo (D074)"
+            elif min(msx, mdx) < mmin and abs(sp) > G["CENTRO_BANDA"]:
                 lato = "dx" if sp > 0 else "sx"
                 prot = _opposto(lato)
                 # verso il centro, ma solo quanto serve a riportare il lato stretto all'obiettivo (mai oltre il centro = meta' del libero)
@@ -330,19 +397,19 @@ def _margine(dec, st, mem, t, v):
         for prot in ("sx", "dx"):
             mv = m_of[prot]
             av = (_avvicina(mem, "vic_" + prot, t, vic[prot][0] if prot in vic else None) if G["D073"] else None)
-            if av is not None and (mv is None or mv >= mmin):     # D073: il muro si avvicina di lato -> si tiene la distanza di prima
+            if av is not None and (mv is None or mv >= mmin) and puo(prot, mv):     # D073: il muro si avvicina di lato -> si tiene la distanza di prima
                 calo, prima, ora = av
                 manca = min(prima, G["AVV_ENTRO"]) - ora + calo * G["AVV_ANTICIPO_S"]
                 if best is None or (not best[4] or manca > best[0]):
                     best = (manca, prot, (d_of[prot] or 2.5) - 0.5,
                             f"muro {prot} si avvicina di lato ({prima:.2f} -> {ora:.2f} m, {calo:.2f} m/s): tiene la distanza (D073)", True)
                     mem.setdefault("avv_obj", {})[prot] = min(prima, G["AVV_ENTRO"])
-            if mv is not None and mv < mmin:
+            if mv is not None and mv < mmin and puo(prot, mv):
                 manca = obiettivo - mv
                 if best is None or manca > best[0]:
                     best = (manca, prot, d_of[prot] - 0.5, f"margine {prot} {mv:.2f} m < {mmin:.2f}", True)
             x = lon.get(prot)
-            if mv is None and x is not None and conf[prot][1] >= 2 and x["mb"] < mmin:   # D058 «prima»
+            if mv is None and x is not None and conf[prot][1] >= 2 and x["mb"] < mmin and not bloccato(prot):   # D058 «prima»
                 manca = obiettivo - x["mb"]
                 if best is None or (not best[4] and manca > best[0]):
                     if best is None or not best[4]:
@@ -363,6 +430,22 @@ def _margine(dec, st, mem, t, v):
                     f"({u['m']:.2f} m): niente ping-pong (D060)")
             cand = None
     # D058 tenuta: senza una correzione nuova, la correzione aperta resta finche' il margine protetto torna sopra l'obiettivo (tetto 4 s)
+    ep = mem.get("ep") if G["D074"] else None
+    if G["D074"]:
+        mem["ten"] = None                                         # D074: la tenuta la decide la durata (_ep_avanza), non il margine misurato
+        if ep is not None and cand is not None and cand[0] != ep["prot"]:
+            blocco[ep["prot"]] = t
+            mem["ep"] = ep = None
+        elif ep is not None and m_of.get(ep["prot"]) is not None and m_of[ep["prot"]] >= max(obiettivo, mem.get("avv_obj", {}).get(ep["prot"]) or 0.0):
+            blocco[ep["prot"]] = t                                # margine gia' tornato: molla anche prima della fine prevista
+            nota = nota or f"correzione {ep['lato']} finita: margine {ep['prot']} tornato (D074)"
+            mem["ep"] = ep = None
+        elif ep is not None:                                      # la correzione aperta continua con i metri e i gradi dell'inizio
+            cand = (ep["prot"], ep["lato"], max(ep["metri"] - ep["y"], G["CENTRO_OK"]), ep["L"],
+                    f"correzione {ep['lato']} in corso ({t - ep['t0']:.1f} s, muso {ep['psi']:.0f} gradi, {ep['y']:.2f}/{ep['metri']:.2f} m) (D074)",
+                    ep["vicino"])
+    if nota_ep and nota is None:
+        nota = nota_ep
     ten = mem.get("ten")
     if ten is not None:
         mp = m_of.get(ten["prot"])
@@ -392,6 +475,12 @@ def _margine(dec, st, mem, t, v):
     if cand is not None and cand[2] >= G["CENTRO_OK"] and altra is None:
         prot, lato, metri, L, perche, vicino = cand
         g = gradi_cinematica(metri, L if L is not None else 1.0, v, chiude=vicino)   # D064.6: decide la situazione, fino ai 45 di D055
+        if G["D074"]:
+            ep = mem.get("ep")
+            if ep is None:
+                mem["ep"] = ep = dict(prot=prot, lato=lato, t0=t, tl=t, psi=0.0, y=0.0, metri=metri, L=L, vicino=vicino, g=g)
+            else:
+                g = ep["g"]                                       # stessi gradi per tutta la correzione (angoli della 1.2.12)
         dec.update(sterzo_lato=lato, sterzo_m=round(metri, 2), sterzo_gradi=g, s8_lato=prot, d058=True)
         if dec.get("azione") in ("niente", "allerta", "sterzo_correzione"):
             dec.update(azione="sterzo_correzione", regola="S8", motivo=perche + f": {g:.1f} gradi")

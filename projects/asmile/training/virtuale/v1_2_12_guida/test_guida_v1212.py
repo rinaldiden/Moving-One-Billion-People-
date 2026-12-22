@@ -39,6 +39,8 @@ class Margine(unittest.TestCase):
     def test_d058_gradi_proporzionali(self):
         """poco margine che manca = pochi gradi, tanto = di piu'; mai 12 fissi; sopra 8 km/h mai oltre 20."""
         g = []
+        G.G["D074"] = False                                       # qui si provano solo i gradi (D074 decide QUANDO e QUANTO dura)
+        self.addCleanup(G.G.__setitem__, "D074", True)
         for mb in (0.33, 0.20, 0.05):
             m = G.memoria_nuova()
             d = G.correggi(s8("sx", mb), st(10.0, ten=[muro(2.5, -0.55 - mb - 0.3, -0.55 - mb)]), m)
@@ -46,6 +48,40 @@ class Margine(unittest.TestCase):
             g.append(d["sterzo_gradi"])
         self.assertLess(g[0], g[1]); self.assertLess(g[1], g[2] + 1e-9); self.assertLessEqual(max(g), 20.0)
         self.assertLess(g[0], 8.0, g)
+
+    def test_d074_parallelo_al_muro_niente(self):
+        """D074.1 «se sto dritto non interviene, in base al corridoio»: muro a sx a 0,20 m dal bordo bici, parallelo per 1 s: niente."""
+        m = G.memoria_nuova()
+        for i in range(6):
+            d = G.correggi(s8("sx", 0.20), st(10.0 + 0.2 * i, ten=[muro(2.5, -0.55 - 0.2 - 0.3, -0.55 - 0.2)]), m)
+            self.assertIsNone(d.get("sterzo_lato"), d)
+
+    def test_d074_fuori_dal_corridoio_corregge(self):
+        """muro gia' dentro il corridoio (0,05 m dal bordo bici), anche parallelo: corregge."""
+        m = G.memoria_nuova()
+        d = G.correggi(s8("sx", 0.05), st(10.0, ten=[muro(2.5, -0.55 - 0.05 - 0.3, -0.55 - 0.05)]), m)
+        self.assertEqual(d["sterzo_lato"], "dx", d)
+
+    def test_d074_durata_poi_molla(self):
+        """giro 22/12 16:00 168-188 s: muro dx che si avvicina, la correzione sx dura quanto serve allo spostamento e poi MOLLA anche se
+        il margine misurato resta basso (la bici ha gia' girato il muso); lo stesso lato non riparte subito (niente tenuta fino al muro sx)."""
+        m = G.memoria_nuova()
+        t, lati = 20.0, []
+        for i in range(30):                                       # 6 s a 3 m/s, margine dx che cala da 0,45 a 0,20 e poi resta
+            mb = max(0.20, 0.45 - 0.15 * i * 0.2)
+            d = G.correggi(s8("dx", mb), st(t, ten=[muro(2.5, 0.55 + mb, 0.55 + mb + 0.3)]), m)
+            lati.append(d.get("sterzo_lato")); t += 0.2
+        n = sum(1 for x in lati if x == "sx")
+        self.assertGreater(n, 0, lati)
+        self.assertLessEqual(n, 8, lati)                          # <= 1,6 s di correzione in tutto, non 6 s
+        self.assertNotIn("dx", lati)                              # mai verso il muro
+
+    def test_d074_stretto_dritto_niente(self):
+        """vicolo stretto, muri ai due lati a 0,20 m, si va dritti: manubrio libero (niente dx/sx alternati)."""
+        m = G.memoria_nuova()
+        for i in range(8):
+            d = G.correggi(niente(), st(10.0 + 0.2 * i, ten=[muro(2.5, -1.05, -0.75), muro(2.5, 0.75, 1.05)]), m)
+            self.assertIsNone(d.get("sterzo_lato"), d)
 
     def test_d058_prima_dal_muro_lontano(self):
         """muro a 6 m che arriva stretto E si avvicina di lato (D073): correzione dolce gia' adesso."""
