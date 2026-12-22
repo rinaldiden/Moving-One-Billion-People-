@@ -59,5 +59,37 @@ Oggi solo curiosità tecnica in casa. Spunto per dopo, da non inseguire ora: un 
 LTE è un sensore di copertura per i giri dei logger (dove c'è rete per lo scarico). La connessione vera (SoftSIM,
 `lte_sockets`) resta da laboratorio finché trasmettere non è autorizzato.
 
+## 22/12 — strada vera sulla JC: il C6, con esp-sdr (non NoModem)
+Daniele (22/12): «giura sicuro sulla versione dei nostri logger 3 e 4 con BLE e wifi 5 o 6. Vai a verificare spec e fallo
+e sistema firmware ad hoc». Verificato: BLE 5 e Wi-Fi 6 delle JC li fa l'**ESP32-C6** (il P4 non ha radio, esp-sdr lo
+segna «no radio»). NoModem resta solo S3, ma **esp-sdr** (ESPARGOS, GPL-3.0, la base da cui NoModem è nato) gira sul C6:
+Adafruit lo usa proprio sul C6 coprocessore di una scheda P4 (Metro ESP32-P4). Fonti: README e `docs/rx-controls.md` di
+https://github.com/ESPARGOS/esp-sdr (commit `3ab3b65`), https://learn.adafruit.com/esp-sdr-on-metro-esp32-p4.
+
+Cosa sa fare il C6 (misure di esp-sdr): PLL agganciato ~1950-2850 MHz → **banda 1 (2110-2170) e banda 7 (2620-2690) sì,
+banda 3 (1800) no**; 16 MS/s, raffiche da 16380 campioni (~1 ms) con buchi, niente flusso continuo su UART; solo ricezione.
+NoModem vuole il flusso continuo e lo stack LTE sul chip: sul C6 non sta. Quindi il pezzo «ad hoc» è sul Mac:
+`c6/lte_c6.py` prende le raffiche e ci cerca i sincronismi LTE (PSS → N_ID_2, SSS → N_ID_1) su tutta la griglia a 100 kHz:
+esce frequenza e PCI delle celle. `--prova` lo controlla senza scheda (cella sintetica trovata fino a ~-3 dB SNR, niente
+celle nel solo rumore).
+
+Il C6 si raggiunge dal pettine **JP1** della JC (`logger/hw3/PIN_logger03_JC.md`): pin 20 C6_U0RXD, 22 C6_U0TXD,
+24 C6_IO9 (boot), 26 C6_CHIP_PU (reset). Serve un **adattatore USB-UART 3,3 V** (CP2102/CH340/FTDI): il CH340 della JC parla
+col P4, non col C6.
+
+```sh
+cd projects/asmile/esp32/nomodem/c6
+bash prepara_c6.sh                        # fatto il 22/12: IDF al commit di esp-sdr in ~/esp/esp-idf-sdr, build in ~/esp/esp-sdr/build-c6
+# fili: adattatore TX→pin 20, RX→pin 22, GND→pin 5; JC alimentata dal suo USB-C; P4 tenuto in boot (BOOT+RST) così non resetta il C6
+# C6 in boot: pin 24 a GND, tocca pin 26 a GND e stacca
+PORTA=/dev/cu.usbserial-XXXX bash flasha_c6.sh   # 1) copia intera della flash del C6 in ~/esp/c6_copie/ 2) solo dopo, esp-sdr
+# stacca pin 24, tocca pin 26 (riavvio)
+~/esp/lte-venv/bin/python lte_c6.py --porta /dev/cu.usbserial-XXXX --banda 1   # poi --banda 7
+PORTA=/dev/cu.usbserial-XXXX bash ripristina_c6.sh   # C6 come prima: torna esp_hosted, Wi-Fi e BLE del logger
+```
+Guardie: `flasha_c6.sh` scrive solo se risponde un ESP32-C6 (un P4 o una porta muta → stop) e solo dopo una copia intera
+verificata della sua flash; `ripristina_c6.sh` rimette quella copia byte per byte (riserva: `c6_esp_hosted_2.13.1.bin`
+via `/c6_ota`). Usare una JC che non deve uscire in giro: col C6 su esp-sdr il logger non ha Wi-Fi né BLE.
+
 ## Esito della prova
 _(da riempire dopo il flash: scheda usata, `selftest`, celle trovate per banda, valore `xtal`)_
