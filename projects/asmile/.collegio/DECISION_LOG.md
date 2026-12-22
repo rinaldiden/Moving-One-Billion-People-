@@ -812,6 +812,9 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
   oltre le sue parole). Sotto 8 km/h fino a 45 gradi, velocità della sterzata SEMPRE <= 20 gradi/s (D051). Corretto in guida_v1212.py
   (VEL_LENTO 20), nella proposta di bordo v1.2.12 (asmile/sterzo.py VEL_MAX_LENTO, sterzo_vel_d041.py VMAX_DURO_LENTO = 20, config
   vel_max_gradi_s 20) con test che falliscono se una velocità supera 20 a qualunque velocità della bici.
+- Banco a 45 gradi: NON serve (Daniele 22/12: «lo sai bene perchè hai encoder per verificare quando sterza il motore. ma non ce n'è
+  bisogno»): l'AMT22 sul manubrio misura in marcia dove arriva lo sterzo (rapporto 11,25 e gioco li controlla il maestro dopo il giro,
+  con lo zero D057). Tolto dai passi prima della firma.
 
 ## D056 — Cordoli, marciapiedi e simili sono OSTACOLI da vedere in segmentazione; testa dedicata subito (Daniele 21/12 ~11:50)
 - «ma sta lontano dagli ostacoli con lo sterzo - e questi sono ostacoli che deve vedere in segmentazione». Niente regola di corsia nuova: le regole di margine che già sterzano lontano dagli ostacoli devono ricevere cordoli e bordi del marciapiede come ostacoli.

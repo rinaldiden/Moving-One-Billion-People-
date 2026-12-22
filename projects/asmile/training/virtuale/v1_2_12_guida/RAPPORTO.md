@@ -36,7 +36,7 @@ segmentazione (comparto 1), non le regole.
 2. **Mock D046** (asmile-mock-001): tutti i servizi verdi, ON a freddo, durata 20 min con file aperti piatti.
 3. **Catena intera D035** sul mock: freno (richiesta con `v_obiettivo_min` per SG e linea STOP -> limiter -> servo finto) e sterzo
    (45 gradi sotto 8 km/h, 20 sopra, sempre 20 gradi/s -> servizio -> VESC finto; D059 senza stop per lo scarto).
-4. **Banco a 45 gradi (a 20 gradi/s, D055.1)** con te (D055: rapporto 11,25 e gioco motore/AMT22 da riprovare), motore solo col tuo «vai».
+4. ~~Banco a 45 gradi~~ NON serve (Daniele 22/12: l'encoder AMT22 verifica in marcia dove arriva il manubrio; lo guarda il maestro dopo il giro) (D055: rapporto 11,25 e gioco motore/AMT22 da riprovare), motore solo col tuo «vai».
 5. **asmile-sicurezza** sul diff di sterzo e freno; poi la schermata di firma con prima/dopo (questa tabella).
 6. Al primo giro: guardare il ping-pong a giro chiuso (il controllo semichiuso al 10:03 da' 4-10 serie: va visto in strada) e le
    correzioni sopra 20 gradi sotto 8 km/h.
