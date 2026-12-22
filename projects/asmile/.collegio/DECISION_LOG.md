@@ -1038,3 +1038,10 @@ confronta con le diff della v11 sulle regole per capire perchè la v12 ha agito 
 - Default (SMETTI DI CHIEDERE, dentro le linee rosse: e' meno freno, ripartire lo decide Daniele D068): ruota ferma davvero entro 2 m dal
   punto = fermata fatta. Chi rotola piano senza fermarsi (10:03 1031,9 s) e chi si ferma a 4,7 m arrivano ancora alla linea.
   `guida_v1212.py` `_punto_fermata` (fermo_vero). Da confermare con Daniele al prossimo giro.
+
+### D075.9 — Asmile più distante dai muri di Daniele (Daniele 22/12 sera)
+- Parole: «tu passi a 10–25 cm dal muro a 10 km/h senza problemi; asmile meglio più distante».
+- Errore mio (riferimento): nella knowledge avevo scritto che le soglie d'intervento «sono larghe» guardando quanto vicino passa Daniele.
+- Regola: il margine di Asmile non si abbassa mai copiando quanto vicino passa Daniele; resta 0,30 + 0,03 v dal bordo bici (D052) o cresce.
+  driving_patterns.md K2 corretto + A15. Nessuna soglia cambiata nella 1.2.13.
+

@@ -193,6 +193,10 @@ Il brute trova 10x più keyframe perché rileva oggetti visivi. Lo smart trova e
 ### A14: Frenare per un veicolo fermo lontano come se fosse addosso
 - Auto parcheggiate a 10-13 m con la strada che gira: prima rallenta (D075.4)
 
+### A15: Prendere il margine di Asmile da quanto vicino passa Daniele (Daniele 22/12: «asmile meglio più distante»)
+- Daniele passa a 10-25 cm perche' guida lui; Asmile deve tenersi piu' distante. Il comportamento di Daniele dice COSA fare (allontanarsi,
+  quanto dura una correzione), non quanto vicino si puo' stare.
+
 ### Metodo (come NON si prepara una versione: giro 22/12)
 - M1 **Giudicare lo sterzo a giro aperto**: le correzioni non spostano la strada registrata, l'effetto che si somma non si vede. Serve il
   giro chiuso (cinematica) prima della firma.
@@ -212,7 +216,9 @@ Il brute trova 10x più keyframe perché rileva oggetti visivi. Lo smart trova e
 ## KNOWLEDGE (misure e cause, con la fonte)
 - K1 La distanza stereo dei muri salta di 0,3-0,8 m fra fotogrammi e un lato puo' mancare per 1-1,5 s (16:55 37-49 s, 22/12 vicoli): senza
   memoria dei lati il ping-pong torna; la memoria si usa per non rovesciare, mai per tenere o togliere una correzione.
-- K2 Daniele passa a 0,10-0,25 m dal muro a 10 km/h senza problemi (22/12 dopo 188 s, sterzo spento): le soglie di intervento sono larghe.
+- K2 Daniele passa a 0,10-0,25 m dal muro a 10 km/h (22/12 dopo 188 s, sterzo spento), MA Daniele 22/12: «asmile meglio più distante».
+  Quanto vicino passa Daniele NON e' il margine di Asmile: le soglie (0,30 + 0,03 v dal bordo bici, D052) restano o crescono, mai si
+  abbassano copiando Daniele. Antipattern A15.
 - K3 Dopo una correzione di Asmile il muso resta girato: al muretto la correzione finisce a 185,5 s e la bici gira ancora fino a 188,2 s.
 - K4 In sbandata (22/12 188 s) imbardata fino a 93 gradi/s e manubrio "atteso" dal giroscopio oltre il finecorsa (-64 contro 50,7): il
   giroscopio li' non misura lo sterzo. Nei giri normali l'atteso non supera 46 gradi; l'accelerazione laterale arriva a 2 g sulle buche.
