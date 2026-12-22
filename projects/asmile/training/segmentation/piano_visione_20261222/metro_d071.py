@@ -84,10 +84,26 @@ def confronta(pm, lc, X, Zf, ZB):
     return len(cr), presi, err, inv
 
 
+def cose_maestro(z, r):
+    sys.path.insert(0, os.path.join(ASM, "training", "segmentation", "rete_intera_20261221")); import prepara_set as PS
+    zz = dict(z); zz["_frame"] = r["frame"]; m = PS.maschera_cose(zz, r["sessione"])
+    c = z["cose"] > 0
+    return c if m is None else (c | m)
+
+
 def riferimento(r, z, rif):
     if rif == "fine_senza_uso":
         p = f"{D71}lab_fine/{r['sessione']}/f{r['frame']:06d}.png"
-        return cv2.imread(p, 0) if os.path.exists(p) else None
+        if not os.path.exists(p):
+            return None
+        lab = cv2.imread(p, 0)
+        # 22/12 ~09:25, prima di ogni esame di candidate: a occhio (144304 t371, t165) la ricetta senza Asmile in uso mette 'cordolo'
+        # sui piedi di una Persona e sotto un'auto. Come nel set (prepara_set.etichetta61: il cordolo mai sopra una cosa del maestro),
+        # dove il maestro vede una cosa il cordolo diventa ignora.
+        cose = cose_maestro(z, r)
+        if cose is not None:
+            lab = lab.copy(); lab[(lab == 1) & cose] = 255
+        return lab
     if rif == "senza_uso":
         zs = dict(z); zs["classi"] = np.full_like(z["classi"], 255); lab, _ = G.etichetta(zs); return lab
     raise ValueError(rif)
