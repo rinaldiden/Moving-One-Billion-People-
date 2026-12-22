@@ -896,3 +896,11 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Criterio del cordolo: il "≥ 0,75 di somiglianza al maestro" è irraggiungibile per definizione (due etichette fatte con la stessa
   ricetta si somigliano 0,71: `visione_passi12_20261222/RAPPORTO.md`). Default deciso dal capo, Daniele può cambiarlo: si giudica col
   metro nuovo sui 59 tratti (etichetta SENZA la classe cordolo di Asmile in uso), il vecchio numero resta scritto accanto come informazione.
+
+## D072 — Agli stop ci si ferma APPENA PRIMA della linea (Daniele 22/12 ~11:30)
+- «però gli stop a cui ci fermiamo dobbiamo fermarci appena prima della linea!»
+- Oggi (rigioco v1.2.12, `training/virtuale/v1_2_12_guida/RAPPORTO.md` §D062, 11 fermate): quando frena la L1 la bici si ferma fra
+  0,41 m prima e 1,09 m OLTRE la linea (3 su 11 oltre); quando c'è "solo rallenta" si ferma 1,7-5,4 m prima. Entrambi sbagliati.
+- Regola: la ruota anteriore si ferma appena prima della linea (obiettivo 0,3 m, mai oltre, mai più di 1 m prima), dolce (≤ picco di
+  Daniele 1,6 m/s²); la distanza si porta avanti con l'encoder ruota dall'ultima misura della linea (sotto la bici la linea non si vede più)
+  e si conta dalla ruota anteriore, non dalla camera.
