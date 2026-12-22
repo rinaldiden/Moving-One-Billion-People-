@@ -23,6 +23,9 @@ Cosa cambia (ognuna con la decisione di Daniele; ASMILE_REGOLE=v1211 rifa' esatt
         (d) STRISCE (X1): niente fermata se la persona e' fuori dal corridoio di almeno 0,30 m, oltre 2,5 m, e non si avvicina di lato.
   6     albero (D020): un oggetto DENTRO la sagoma a 0,6-2 m che RESTA (3 fotogrammi, >= 0,4 s) e si AVVICINA fa frenare fino a fermi anche
         se "si sta curvando" (B3) e anche sotto lo spazio di frenata di adesso.
+  D072  STOP: la ruota anteriore si ferma APPENA PRIMA della linea (0,30 m, mai oltre, mai piu' di 1 m prima): punto di fermata fissato
+        dalla linea confermata e portato avanti con l'encoder ruota, decel necessaria ricalcolata a ogni ciclo, impegnati fino a ruota
+        ferma (il freno non si apre fra "rallenta" e frenata), <= 1,6 m/s2 (sostituisce 5(c) V_STOP_MIN; G['PF'] = False la rimette).
 Frenate GIUSTE mai toccate: persone, bici, veicoli, animali, paletti/pali/transenne (O2), STOP (frenata L1), emergenze, D020 "RESTA".
 """
 import math
@@ -97,6 +100,31 @@ G = dict(
     DAV_PROTETTA_S=0.8,       # D065 non tocca una frenata che continua (entro 0,8 s) una frenata protetta (D067 3000032: 10:03 105,5 s
                               #   dopo il varco di 103,4 s Daniele non vuole la frenata in curva)
     DAV_ESCE=0.05,            # D064.1: se in 3 fotogrammi l'oggetto non esce dalla sagoma di almeno 5 cm, lo sterzo non ci porta fuori
+    # ---- D072 (Daniele 22/12: «gli stop a cui ci fermiamo dobbiamo fermarci appena prima della linea!») -------------------------------
+    PF=True,                  # D072: PUNTO DI FERMATA della linea di STOP (False = come la v1.2.12 del 21/12: _stop_linea)
+    PF_RUOTA_OBIETTIVO=0.30,  # D072: ruota anteriore ferma 0,30 m prima della linea (mai oltre, mai piu' di 1 m prima)
+    PF_RUOTA_DIETRO_MUSO=0.05,  # la distanza della linea (L1) e' dalla PUNTA DEL MUSO (Z camera - 0,30 m, sporgenza_muso_cm misurata);
+                              #   la gomma anteriore sta ~0,05 m dietro la punta [PRESUNTO: camera sopra l'asse anteriore e ruota di
+                              #   raggio ~0,25 m (C 1,576 m dell'encoder); NON misurato col metro] -> muso fermo 0,25 m prima della linea
+    PF_STIMA_VICINE=2.0,      # posizione della linea = mediana delle stime (odometro + d) viste entro 2 m dalla piu' vicina: da vicino la
+                              #   distanza e' piu' giusta (10:03 1022-1031 s: a 5-9 m la linea "stava" a 9,2-10,5 m, da vicino a 12,0 m)
+    PF_NUOVA_M=1.5,           # una stima che si scosta piu' di max(1,5 m, 25% d) da tutte quelle tenute = un'altra linea: si riparte da li'
+    PF_RICORDA_S=10.0,        # linea non piu' vista (sotto la bici, coperta): il punto resta e si porta avanti con l'encoder ruota per 10 s
+    PF_PASSATA_M=0.5,         # muso oltre la linea di 0,5 m = passata: il punto si chiude ...
+    PF_PASSATA_IMPEGNATI_M=2.0,   # ... ma se si sta frenando per lo STOP si frena fino a fermi (entrare nell'incrocio lanciati e' peggio)
+    PF_RIPARTE_V=0.3, PF_RIPARTE_M=2.0,   # quasi fermi vicino alla linea (<= 0,3 m/s entro 2 m) e Daniele riparte (+0,3 m/s): se si e' entro
+                              #   1 m dal punto (o gia' oltre la linea) e' fatto e si molla (D068: ripartire lo decide Daniele); piu' lontano si
+                              #   frena ancora fino alla linea (10:03 1031,9 s: 0,18 m/s a 1,3 m, Daniele riparte: frena alla linea, oltre no)
+    PF_A_PROFILO=0.68,        # il "rallenta" non porta mai la bici sotto la velocita' da cui una frenata a 0,68 (A_INIZIO di Daniele)
+                              #   finisce sul punto: v_profilo = sqrt(2 x 0,68 x strada libera); la frenata vera parte da 0,68 come oggi
+    PF_A_TIENI=0.5,           # in frenata (impegnati) sotto 0,5 m/s2 necessari si passa a "rallenta" con v_obiettivo = v_profilo
+                              #   (la richiesta stop_linea al limiter chiede almeno 0,5: la bici si fermerebbe corta)
+    PF_A_MIN=0.30,            # impegnati: sotto 0,30 m/s2 (il minimo che il limiter da' al rallenta) necessari si arriva piano senza frenare (pinza pronta: pre-carica)
+    PF_PASSO_S=1.0,           # "rallenta" = frena con la decel necessaria fino a v - a x 1 s (ricalcolata ogni ciclo, 0,2 s): non si apre
+    PF_V_FINE=0.4, PF_FINE_M=0.35,  # ultimi cm: sotto 0,4 m/s ed entro 0,35 m dal punto: "fermati adesso" (0,5 m/s2) fino a ruota ferma
+    PF_FERMI_V=0.1,           # ruota ferma (< 0,1 m/s dall'encoder): fermata fatta; entro 1 m dal punto = fermi ALLA linea
+    PF_ALLA_LINEA_M=1.0,
+    PF_V_RITARDO_S=0.25,      # sul Pi (senza conteggi): la v dell'encoder e' la media degli ultimi 0,5 s -> la strada integrata e' indietro di v x 0,25 s
 )
 
 # classi: chi NON e' un ostacolo fisso (le loro frenate non si toccano mai)
@@ -111,7 +139,7 @@ FRENI_E_RALL = FRENI + ("rallenta",)
 
 def memoria_nuova():
     return dict(lati={"sx": None, "dx": None}, lontani={"sx": None, "dx": None}, ult=None, ten=None, passa_t=None,
-                alb=[], ogg={}, att_conf=None)
+                alb=[], ogg={}, att_conf=None, pf=None, odo=dict(s=0.0, t=None))
 
 
 # ------------------------------------------------------------------------------------------------ D055: tetti per velocita'
@@ -994,6 +1022,165 @@ def _stop_linea(dec, v, mem=None, t=0.0):
     return dec
 
 
+# ------------------------------------------------------------------------------------------------ D072: fermarsi APPENA PRIMA della linea
+_RE_STOP = re.compile(r"STOP a (-?[\d.]+) m")
+
+
+def odometro(st, mem, t, v):
+    """metri percorsi, dall'ENCODER RUOTA: st['s_ruota'] se c'e' (rigioco: conteggi encoder x m/conteggio, velocita_ruota.metri_ruota);
+    se no l'integrale di st['v'] (la velocita' dall'encoder ruota, velocita_ruota.py / VelRuota di bordo) fra i cicli, + v x 0,25 s
+    (la velocita' e' la media degli ultimi 0,5 s: e' "vecchia" di 0,25 s, e cosi' la strada fatta)."""
+    o = mem.setdefault("odo", dict(s=0.0, t=None))
+    if st.get("s_ruota") is not None:
+        o.update(s=float(st["s_ruota"]), t=t, rit=0.0)
+        return o["s"]
+    if o["t"] is not None:
+        o["s"] += v * max(0.0, min(t - o["t"], 0.5))
+    o["t"] = t
+    return o["s"] + v * G["PF_V_RITARDO_S"]
+
+
+def _linea_vista(dec, st):
+    """-> (d, ignora): distanza (m dalla PUNTA DEL MUSO) della linea di STOP confermata vista ADESSO, o None.
+    Sul Pi: st['linea_stop'] di asmile_nuovo (ferma nel mondo 3 su 5, vista da lontano, non ignorata; le righe '(memoria)' no: la
+    memoria la tiene il punto di fermata). Nel rigioco dai registri: la decisione L1 ('STOP a X m')."""
+    L = st.get("linea_stop")
+    if L:
+        if L.get("ignora"):
+            return None, True
+        if (L.get("viste") or 0) < 2 or "(memoria)" in str(L.get("da") or ""):
+            return None, False
+        return float(L["d"]), False
+    if dec.get("regola") == "L1":
+        m = _RE_STOP.search(dec.get("motivo") or "")
+        if m and "D072" not in (dec.get("motivo") or ""):
+            return float(m.group(1)), False
+    return None, False
+
+
+def _stessa_linea(pf, est, d):
+    return any(abs(est - e) <= max(G["PF_NUOVA_M"], 0.25 * max(dd, 0.0)) for dd, e in pf["stime"])
+
+
+def _punto_fermata(dec, st, mem, t, v):
+    """D072 (Daniele 22/12 «agli stop ci si ferma appena prima della linea»). Il PUNTO DI FERMATA della linea di STOP:
+      - si FISSA quando la linea e' confermata (L1) = odometro (encoder ruota) + distanza dal muso; ogni nuova vista lo raffina con le
+        stime piu' vicine (mediana di quelle entro 2 m dalla piu' vicina); quando la linea non si vede piu' (sotto la bici, coperta) il
+        punto resta e la distanza si porta avanti con l'encoder ruota;
+      - la strada che resta r = punto - odometro - (0,30 m ruota anteriore prima della linea, - 0,05 m ruota dietro la punta del muso);
+      - la decelerazione necessaria si RICALCOLA a ogni ciclo (a_necessaria, latenza 0,6 s a freno aperto / 0,3 s in frenata);
+      - si comincia quando servono 0,30 m/s2 (entro 12 m: lo STOP preso a ~10 m, v1.2.11) e da li' si e' IMPEGNATI fino a ruota ferma:
+        decel >= 0,5 -> stop_linea con la decel necessaria (<= 1,6, picco di Daniele); sotto -> rallenta con v_obiettivo = velocita' da cui
+        una frenata a max(necessaria, 0,30) finisce sul punto: il freno non si apre del tutto (pre-carica) e non ferma la bici lontano;
+      - ultimi 0,35 m sotto 0,4 m/s: "fermati adesso" (0,5 m/s2) fino a ruota ferma; dopo la fermata il freno torna come sempre (D068 bis);
+      - fermi entro 1 m dal punto = fatto: la stessa linea non fa piu' frenare (si riparte); fermi lontano (un'auto davanti, Daniele) = il
+        punto resta e alla ripartenza si arriva alla linea (3000015).
+    Strisce, frecce e semaforo (D061, D064.5, D069) restano: vengono DOPO (semaforo_d069 trasforma la L1) e non creano una L1.
+    Nessun angolo del freno: solo velocita' obiettivo e decelerazione (le traduce il limiter, tetto 50 gradi)."""
+    if not G["PF"]:
+        return _stop_linea(dec, v, mem, t)
+    s = odometro(st, mem, t, v)
+    d_vista, ignora = _linea_vista(dec, st)
+    pf = mem.get("pf")
+    if ignora and pf is not None and not pf["fatto"]:
+        pf.update(fatto=True, t_fatto=t)                          # A7 di asmile_nuovo: fermi davanti alla linea, si ignora
+    if d_vista is not None and d_vista > -G["PF_PASSATA_M"]:
+        est = s + d_vista
+        if pf is not None and pf["fatto"] and _stessa_linea(pf, est, d_vista):
+            pass                                                  # la stessa linea gia' fatta: non si ricomincia
+        else:
+            if pf is None or pf["fatto"] or not _stessa_linea(pf, est, d_vista):
+                pf = dict(stime=[], impegnato=False, fatto=False, t_fatto=None, s_lin=est, t0=t, d0=d_vista)
+                mem["pf"] = pf
+            pf["stime"] = (pf["stime"] + [(d_vista, est)])[-30:]
+            dmin = min(dd for dd, _ in pf["stime"])
+            vic = sorted(e for dd, e in pf["stime"] if dd <= dmin + G["PF_STIMA_VICINE"])
+            pf["s_lin"] = vic[len(vic) // 2] if len(vic) % 2 else 0.5 * (vic[len(vic) // 2 - 1] + vic[len(vic) // 2])
+            pf["t_vista"] = t
+    if pf is None:
+        return dec
+    d = pf["s_lin"] - s                                           # punta del muso -> linea, adesso
+    if pf["fatto"]:
+        if d < -G["PF_PASSATA_M"] or t - pf["t_fatto"] > 20.0:
+            mem["pf"] = None
+        if dec.get("regola") == "L1" and dec.get("azione") in FRENI_E_RALL and d_vista is not None and \
+                _stessa_linea(pf, s + d_vista, d_vista):
+            dec = dict(dec)
+            dec.update(azione="allerta", decel=0.0, precarica=False, v_obiettivo_min=None, d072_fatto=True,
+                       motivo=f"STOP a {d_vista:.1f} m: gia' fermi alla linea, si riparte (D072) | prima: {(dec.get('motivo') or '')[:60]}")
+        return dec
+    if d < -(G["PF_PASSATA_IMPEGNATI_M"] if pf["impegnato"] else G["PF_PASSATA_M"]) or \
+            (t - pf["t_vista"] > G["PF_RICORDA_S"] and not pf["impegnato"]):
+        mem["pf"] = None
+        return dec
+    r = d - (G["PF_RUOTA_OBIETTIVO"] - G["PF_RUOTA_DIETRO_MUSO"])  # strada che resta fino al punto (muso)
+    prop = None
+    if v < G["PF_FERMI_V"]:
+        if r <= G["PF_ALLA_LINEA_M"]:
+            pf.update(fatto=True, t_fatto=t)                      # fermi ALLA linea
+        else:
+            pf["impegnato"] = False                               # fermi prima (auto davanti, Daniele): si riparte e si arriva alla linea
+        pf["freno"] = False
+    else:
+        # latenza: pinza gia' in contatto (l'ultimo ciclo frenava per lo stop, o decel misurata >= 0,3) 0,3 s; se no 0,6 s (pre-carica)
+        frenando = pf.get("freno") or (st.get("a_mis") or 0.0) >= 0.3
+        tl = RA.P["T_LAT_IN_FRENATA"] if frenando else RA.P["T_LAT_STOP"]
+        a = RA.a_necessaria(v, r, tl)
+        if pf["impegnato"] and r <= G["PF_RIPARTE_M"]:
+            if v < pf.get("v_min", 99.0):
+                pf.update(v_min=v, r_vmin=r)                      # dove la bici e' stata piu' piano
+            if pf["v_min"] <= G["PF_RIPARTE_V"] and v >= pf["v_min"] + G["PF_RIPARTE_V"] and \
+                    (pf["r_vmin"] <= G["PF_ALLA_LINEA_M"] or d < 0.0):
+                pf.update(fatto=True, t_fatto=t, freno=False)    # quasi fermi alla linea e Daniele riparte: si molla
+                return dec if dec.get("regola") != "L1" else dict(dec, azione="allerta", decel=0.0, d072_fatto=True,
+                                                                     motivo=f"STOP a {d:.1f} m: quasi fermi alla linea, Daniele riparte (D072)")
+        if not pf["impegnato"] and r <= RA.P["STOP_RALL_D"] and a >= RA.P["STOP_RALL_A"]:
+            pf["impegnato"] = True
+        txt = f"STOP a {d:.1f} m (punto di fermata, D072): "
+        if pf["impegnato"]:
+            if v <= G["PF_V_FINE"] and r <= G["PF_FINE_M"]:
+                prop = dict(azione="stop_linea", decel=G["PF_A_TIENI"], motivo=txt + f"fermati adesso ({v * 3.6:.1f} km/h, {r:.2f} m)")
+            elif a >= G["PF_A_TIENI"]:
+                prop = dict(azione="stop_linea", decel=round(min(a, RA.P["A_PICCO"]), 2), motivo=txt + f"decel {min(a, 9.9):.2f}")
+            elif a >= G["PF_A_MIN"]:
+                # continua a frenare con la decel necessaria: il limiter frena finche' v scende a v_obiettivo (v - a x 1 s, ricalcolata
+                # a ogni ciclo): la pinza resta in contatto e non si apre fra "rallenta" e frenata (10:03 229-231 s, 715-717 s)
+                vo = max(0.0, v - a * G["PF_PASSO_S"])
+                prop = dict(azione="rallenta", decel=round(a, 2), v_obiettivo_min=round(vo, 2),
+                            motivo=txt + f"frena dolce a {a:.2f} (fino a {vo * 3.6:.1f} km/h, poi si ricalcola)")
+            else:
+                prop = dict(azione="allerta", decel=0.0, precarica=True,
+                            motivo=txt + f"arriviamo piano (decel necessaria {a:.2f}): pinza pronta, si frena piu' avanti")
+        elif r <= RA.P["STOP_RALL_D"] and a >= 0.15:
+            prop = dict(azione="allerta", decel=0.0, precarica=True, motivo=txt + f"ancora presto (decel necessaria {a:.2f}): pre-carica")
+        elif dec.get("regola") == "L1":
+            prop = dict(azione="allerta", decel=0.0, precarica=False, motivo=txt + f"ancora presto (decel necessaria {a:.2f})")
+        pf["freno"] = prop is not None and prop["azione"] in FRENI_E_RALL
+    if prop is None:
+        if dec.get("regola") == "L1" and dec.get("azione") in FRENI_E_RALL:
+            dec = dict(dec)
+            dec.update(azione="allerta", decel=0.0, v_obiettivo_min=None,
+                       motivo=f"STOP a {d:.1f} m: bici ferma (D072) | prima: {(dec.get('motivo') or '')[:60]}")
+        return dec
+    prop.setdefault("precarica", True)
+    prop["regola"] = "L1"
+    dec = dict(dec)
+    if dec.get("regola") == "L1" or RA.GRAVITA.get(prop["azione"], 0) > RA.GRAVITA.get(dec.get("azione"), 0):
+        if dec.get("regola") not in ("L1", None, "-") and dec.get("azione") not in ("niente", "allerta"):
+            prop["motivo"] += f" | e {dec.get('regola')}: {(dec.get('motivo') or '')[:60]}"
+            if dec.get("azione") in FRENI and prop["azione"] in FRENI:
+                prop["decel"] = max(prop["decel"], float(dec.get("decel") or 0.0))   # la frenata dell'altra regola non cala
+        dec.pop("v_obiettivo_min", None)
+        dec.update(prop)
+    elif dec.get("azione") in FRENI and prop["azione"] in FRENI:
+        dec["decel"] = max(float(dec.get("decel") or 0.0), prop["decel"])     # un'altra frenata piu' grave: la decel non cala
+        dec["motivo"] = (dec.get("motivo") or "") + f" | {prop['motivo'][:60]}"
+    else:
+        dec["precarica"] = bool(dec.get("precarica")) or prop["precarica"]
+    dec["d072"] = dict(d=round(d, 2), r=round(r, 2), impegnato=pf["impegnato"])
+    return dec
+
+
 # ------------------------------------------------------------------------------------------------ ingresso unico
 def correggi(dec, st, mem, raw=None):
     """-> la decisione v1.2.12. dec = uscita di regole_asmile.dopo(); raw = uscita di decidi() (prima della tenuta), None = dec.
@@ -1012,7 +1199,7 @@ def correggi(dec, st, mem, raw=None):
     out = _manovra_dolce(out, v)
     out = _d065(out, st, mem, t, v)
     out = _strisce_d061(out, st)
-    out = _stop_linea(out, v, mem, t)
+    out = _punto_fermata(out, st, mem, t, v)
     out = _segui(out, mem, t, v)
     out = semaforo_d069(out, st, mem, t, v)
     out = semaforo(out, st, v)

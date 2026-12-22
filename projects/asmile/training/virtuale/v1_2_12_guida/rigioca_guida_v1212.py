@@ -24,7 +24,7 @@ ASM = os.path.abspath(os.path.join(TV, "..", ".."))
 sys.path.insert(0, TV)
 import regole_asmile as RA  # noqa: E402
 import guida_v1212 as G  # noqa: E402
-from velocita_ruota import velocita_ruota, M_PER_COUNT  # noqa: E402
+from velocita_ruota import velocita_ruota, metri_ruota, M_PER_COUNT  # noqa: E402
 
 LOG = os.path.join(ASM, "asmile-loggers", "asmile-001")
 OUT_LOCALE = os.path.join(LOG, "_maestro_v1_2_12")
@@ -169,7 +169,7 @@ def rigioca(G_, semichiuso=False):
             f5 = [dict(o, xr0=o["xr0"] - dy, xr1=o["xr1"] - dy) for o in f5]
         js = bisect.bisect_right(tsem, d["t_ms"]) - 1
         sem_st = dict(sems[js][1], conferme=2) if (js >= 0 and d["t_ms"] - tsem[js] <= 1000) else None   # il maestro: 1 riga/s confermata
-        st = dict(t=t, v=v, k=k, semaforo=sem_st, k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, f5=f5, oggetti_tutti=d.get("oggetti") or [], ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
+        st = dict(t=t, v=v, k=k, semaforo=sem_st, s_ruota=metri_ruota(r["cum"]), k_max_1s=max(abs(kk) for _, kk in ks), tenuti=ten, f10=f10, f5=f5, oggetti_tutti=d.get("oggetti") or [], ferma=d["regola"] == "Z0" or bool(d.get("ferma")),
                   sterzo_ok=True)
         dopo = G.correggi(dict(dec), st, mem, dict(raw))
         if semichiuso:
@@ -341,7 +341,7 @@ def misura_frenate(G_, fot):
     pre = episodi(fot, "prima", frena)
     dop = episodi(fot, "dopo", frena)
     negs = [c for c in decisioni_d065(GIRI[G_["nome"]]["sess"]) if c["decisione"] in NEGATIVI]
-    righe, perse, nuove = [], [], []
+    righe, perse, nuove, d072_fatte = [], [], [], []
     for e in pre:
         f0 = e["fot"][0]
         # D065: una frenata dentro un negativo deciso dal maestro NON e' giusta (anche se la regola e' di quelle "giuste")
@@ -352,7 +352,10 @@ def misura_frenate(G_, fot):
         if not resta:
             cand = [f["dopo"]["motivo"] for f in e["fot"] if not frena(f["dopo"])]
             dopo_mot = cand[0][:140] if cand else None
-        if giu and not resta:
+        if giu and not resta and all(f["dopo"].get("d072_fatto") for f in e["fot"] if frena(f["prima"])):
+            # D072/D062: la stessa linea dove la bici si e' gia' fermata (entro 1 m) richiesta di nuovo alla ripartenza: rallentamento inutile
+            d072_fatte.append(dict(ora=f0["ora"], tv=round(f0["tv"], 1), regola=f0["prima"]["regola"], motivo=f0["prima"]["motivo"][:120]))
+        elif giu and not resta:
             perse.append(dict(ora=f0["ora"], tv=round(f0["tv"], 1), regola=f0["prima"]["regola"], motivo=f0["prima"]["motivo"][:120]))
         righe.append(dict(ora=f0["ora"], tv=round(f0["tv"], 1), durata=round(e["t1"] - e["t0"], 1), regola=f0["prima"]["regola"],
                           motivo=f0["prima"]["motivo"][:120], giusta=giu, evitabile=ev, resta=resta, dopo=dopo_mot, v_kmh=round(f0["v"] * 3.6, 1)))
@@ -365,7 +368,7 @@ def misura_frenate(G_, fot):
     sg_tot = [e for e in pre if any(f["prima"].get("regola") == "SG" for f in e["fot"])]
     return dict(sg_episodi=len(sg_tot), sg_segue_non_fino_a_fermi=len(sg), prima=len(pre), dopo=len(dop), giuste=sum(r["giusta"] for r in righe), evitabili=sum(bool(r["evitabile"]) for r in righe),
                 tolte=sum(not r["resta"] for r in righe), tolte_evitabili=sum((not r["resta"]) and bool(r["evitabile"]) for r in righe),
-                giuste_perse=perse, nuove=nuove, episodi=righe)
+                giuste_perse=perse, nuove=nuove, episodi=righe, stop_gia_fatti_d072=d072_fatte)
 
 
 def misura_servo(G_, fot):
@@ -553,15 +556,180 @@ def albero(fot):
                                  if frena(f["dopo"])), None))
 
 
+# ------------------------------------------------------------------------------------------------ D072: dove si FERMEREBBE (giro chiuso, modello)
+# Le 11 fermate della tabella D062 (RAPPORTO.md): giro, secondo del video della prima L1. 10:03 743 s e' la FRECCIA a terra (D064.5:
+# «la prima e' una freccia»): non e' uno stop, la deve togliere la vista (comparto 1); qui si misura solo dove si fermerebbe.
+FERMATE_D062 = [("1003", 226.6), ("1003", 337.0), ("1003", 576.7), ("1003", 712.4), ("1003", 743.0), ("1003", 751.3), ("1003", 1022.7),
+                ("1134", 202.4), ("1134", 209.4), ("1134", 284.7), ("1134", 291.5)]
+FRECCE_D064 = {("1003", 743.0)}
+# modello del freno di rigioca_stop_v1_2_11.ferma() (tarato sui due STOP veri della notte 19/12): latenza 1,2 s a freno aperto, 0,5 s con
+# la pre-carica, 0,25 s con la pinza gia' in contatto; rampa (servo 50 gradi/s) ~3 m/s3. Il limiter: richiesta come asmile/guida.richiesta_v1
+# (frena finche' v scende a v_obiettivo con a_voluta; stop_linea: v_obiettivo 0, a >= 0,5; rallenta: v_obiettivo max(v - 1,4, minima), a >= 0,3).
+LAT_APERTO, LAT_PRE, LAT_CONTATTO, JERK = 1.2, 0.5, 0.25, 3.0
+ROTOLA = 0.05     # m/s2: la bici a ruota libera rallenta da sola (rotolamento; senza, a 0,1 m/s rotolerebbe per sempre)
+
+
+def caso_fermata(G_, fot, tv0):
+    """dal registro di bordo: la prima L1 dell'episodio a tv0, la velocita' (encoder ruota), il freno (servo) e le viste della linea
+    (strada fatta dall'encoder + distanza) -> dict(v0, d0, s_linea, viste=[(d, errore della stima)], d_min, pre, vero_m)."""
+    eps = episodi(fot, "prima", lambda d: d.get("regola") == "L1", gap=1.5)
+    e = min(eps, key=lambda e: abs(e["fot"][0]["tv"] - tv0))
+    f0 = e["fot"][0]
+    r0 = riga_sens(G_, f0["t_ms"])
+    s0 = metri_ruota(r0["cum"])
+    viste = []
+    for f in e["fot"]:
+        m = RE_STOP.search(f["prima"]["motivo"])
+        r = riga_sens(G_, f["t_ms"])
+        if m and r["cum"] is not None:
+            d = float(m.group(1)); viste.append((d, metri_ruota(r["cum"]) - s0 + d))
+    dmin = min(d for d, _ in viste)
+    vic = sorted(x for d, x in viste if d <= dmin + G.G["PF_STIMA_VICINE"])
+    s_lin = statistics.median(vic)
+    vero = next((s_["distanza_linea_ferma_m"] for s_ in misura_stop(G_, fot) if abs(s_["tv"] - f0["tv"]) < 0.05), None)
+    return dict(giro=G_["nome"], tv=round(f0["tv"], 1), v0=f0["v"], d0=viste[0][0], s_linea=round(s_lin, 2), d_min=dmin,
+                viste=[(d, round(x - s_lin, 2)) for d, x in viste], pre=r0["deg"] >= 15.0, vero_m=vero,
+                freccia=(G_["nome"], round(tv0, 1)) in FRECCE_D064)
+
+
+def _l1_v1211(v, d, frenando):
+    """la L1 di bordo (regole_asmile.decidi, v1.2.11): stessa formula e soglie."""
+    P = RA.P
+    if d is None or v <= 0.3:
+        return dict(azione="niente", regola="-", motivo="libero", decel=0.0)
+    a = RA.a_necessaria(v, d - P["D_RES_STOP"], P["T_LAT_STOP"])
+    if a >= P["A_INIZIO"]:
+        return dict(azione="stop_linea", regola="L1", motivo=f"STOP a {d:.1f} m: decel {min(a, P['A_PICCO']):.2f}", decel=min(a, P["A_PICCO"]))
+    if d <= P["STOP_RALL_D"] and a >= (P["STOP_RALL_A_TIENI"] if frenando else P["STOP_RALL_A_MIN"]):
+        return dict(azione="rallenta", regola="L1", motivo=f"STOP a {d:.1f} m: rallenta (decel necessaria {a:.2f} < {P['A_INIZIO']:.2f})",
+                    decel=P["STOP_RALL_A"])
+    return dict(azione="niente", regola="-", motivo="libero", decel=0.0)
+
+
+def richiesta(dec, v):
+    """come asmile/guida.richiesta_v1 (bordo v1.2.12): -> (v_obiettivo, a_voluta, precarica) o (None, None, pre)."""
+    az, a = dec.get("azione"), dec.get("decel") or 0.0
+    pre = az in ("rallenta", "frena_dolce", "stop_linea", "emergenza") or bool(dec.get("precarica"))
+    vmin = dec.get("v_obiettivo_min")
+    vmin = float(vmin) if isinstance(vmin, (int, float)) and vmin > 0 else 0.0
+    if az == "emergenza":
+        return 0.0, max(a, 1.5), pre
+    if az in ("frena_dolce", "stop_linea"):
+        return (vmin if az == "frena_dolce" else 0.0), max(a, 0.5), pre
+    if az == "rallenta":
+        return max(0.0, v - 1.4, vmin), max(a, 0.3), pre
+    return None, None, pre
+
+
+def simula_fermata(c, versione="d072", pedala=False, errore=0.0, dt=0.05, passo=0.2):
+    """giro CHIUSO col modello del freno: la bici parte a v0 con la linea a s_linea (dalle viste vicine), la vista da' la linea con l'errore
+    misurato sul giro (per distanza) finche' la linea e' sopra d_min (poi sparisce sotto la bici) + `errore` (m, piu' lontana); a bordo la
+    memoria di asmile_nuovo la porta avanti con l'odometro. versione: 'v1211' (la L1 di bordo da sola) | 'v1212' (+ guida del 21/12, senza
+    D072) | 'd072'. pedala: col freno aperto e sotto 1 m/s Daniele pedala piano (+0,4 m/s2, come a 10:03 230-232 s e 716-718 s).
+    -> dict(muso_m (> 0 = prima della linea), ruota_m, decel_max, decel_media, t_s, frenate)."""
+    v, x, t = c["v0"], 0.0, 0.0
+    coda, a_att, tgt, pre_on = [], 0.0, 0.0, c["pre"]
+    mem, mem_d, t_dec, frenando = G.memoria_nuova(), None, -1.0, False
+    G.G["PF"] = versione == "d072"
+    viste = sorted(c["viste"])
+    a_max, t_freno0, v_freno0, frenato, n_freni, att_prec = 0.0, None, None, False, 0, False
+    try:
+        while t < 40.0 and x < c["s_linea"] + 4.0:
+            if t - t_dec >= passo - 1e-9:
+                dtd = 0.0 if t_dec < 0 else t - t_dec
+                t_dec = t
+                d_vero = c["s_linea"] - x
+                vista = None
+                if d_vero >= c["d_min"] - 0.05:
+                    err = min(viste, key=lambda q: abs(q[0] - d_vero))[1] if viste else 0.0
+                    vista = d_vero + err + errore
+                if mem_d is not None:
+                    mem_d -= v * dtd
+                    if mem_d <= 0.0:
+                        mem_d = None
+                if vista is not None:
+                    mem_d = vista
+                dec = _l1_v1211(v, mem_d, frenando)
+                if versione != "v1211":
+                    st = dict(t=t, v=v, k=0.0, tenuti=[], ferma=False, sterzo_ok=True, s_ruota=x, a_mis=a_att, frenando=frenando)
+                    dec = G.correggi(dict(dec), st, mem, dict(dec))
+                vo, av, pre = richiesta(dec, v)
+                frenando = dec.get("azione") in ("rallenta", "stop_linea", "frena_dolce", "emergenza")
+                lat = LAT_CONTATTO if a_att > 0.05 else (LAT_PRE if pre_on else LAT_APERTO)
+                coda.append((t + lat, vo, av))
+                pre_on = pre
+            dovuti = [q for q in coda if q[0] <= t]
+            if dovuti:
+                _, vo_e, av_e = max(dovuti, key=lambda q: q[0])
+                coda = [q for q in coda if q[0] > t]
+                cur = (vo_e, av_e)
+            elif t == 0.0:
+                cur = (None, None)
+            vo_e, av_e = cur
+            tgt = av_e if (vo_e is not None and v > vo_e + 0.02) else 0.0
+            a_att += max(-JERK * dt, min(JERK * dt, tgt - a_att))
+            a_att = max(a_att, 0.0)
+            if a_att > 0.05:
+                if t_freno0 is None:
+                    t_freno0, v_freno0 = t, v
+                frenato = True
+                n_freni += not att_prec
+            att_prec = a_att > 0.05
+            a_max = max(a_max, a_att)
+            acc = -a_att + (0.4 if (pedala and a_att <= 0.05 and v < 1.0) else (-ROTOLA if a_att <= 0.05 else 0.0))
+            v = max(0.0, v + acc * dt)
+            x += v * dt
+            t += dt
+            if frenato and v <= 0.02:
+                break
+    finally:
+        G.G["PF"] = True
+    muso = c["s_linea"] - x
+    return dict(muso_m=round(muso, 2), ruota_m=round(muso + G.G["PF_RUOTA_DIETRO_MUSO"], 2), decel_max=round(a_max, 2),
+                decel_media=None if t_freno0 is None else round(v_freno0 / max(t - t_freno0, 0.1), 2), t_s=round(t, 1),
+                frenate=n_freni, fermo=v <= 0.02)
+
+
+def fermata_minima(c, dt=0.05):
+    """il meglio possibile entro il picco di Daniele: freno chiesto a 1,6 m/s2 dalla prima vista (stesso modello, stessa pre-carica) ->
+    ruota anteriore (m prima della linea). < 0 = nessuna regola di guida puo' fermarsi prima della linea: la linea va vista prima."""
+    v, x, t, a_att = c["v0"], 0.0, 0.0, 0.0
+    t_eff = min(LAT_APERTO, (passo := 0.2) + LAT_PRE) if not c["pre"] else LAT_PRE
+    while v > 0.0 and t < 20.0:
+        tgt = RA.P["A_PICCO"] if t >= t_eff else 0.0
+        a_att += max(-JERK * dt, min(JERK * dt, tgt - a_att))
+        v = max(0.0, v - a_att * dt); x += v * dt; t += dt
+    return round(c["s_linea"] - x + G.G["PF_RUOTA_DIETRO_MUSO"], 2)
+
+
+def fermate_d072(giri_caricati):
+    """le 11 fermate della tabella D062: vero (bordo v1.2.11) e modello (v1.2.11, v1.2.12 del 21/12, D072; anche con Daniele che pedala
+    e con la linea vista 0,3 m piu' lontana/vicina)."""
+    out = []
+    for g, tv in FERMATE_D062:
+        G_, fot = giri_caricati[g]
+        c = caso_fermata(G_, fot, tv)
+        r = dict(giro=g, tv=c["tv"], v0_kmh=round(c["v0"] * 3.6, 1), d0=c["d0"], d_min=c["d_min"], vero_m=c["vero_m"], freccia=c["freccia"],
+                 meglio_possibile_m=fermata_minima(c))
+        for ver in ("v1211", "v1212", "d072"):
+            for ped in (False, True):
+                r[f"{ver}{'_pedala' if ped else ''}"] = simula_fermata(c, ver, pedala=ped)
+        r["d072_err+0.3"] = simula_fermata(c, "d072", errore=0.3)
+        r["d072_err-0.3"] = simula_fermata(c, "d072", errore=-0.3)
+        out.append(r)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--giri", default="1003,1134,1655,1701")
     ap.add_argument("--json", default=os.path.join(OUT_LOCALE, "rigioco_guida.json"))
     a = ap.parse_args()
-    tutto, riass = {}, {}
+    tutto, riass, _caricati = {}, {}, {}
     for nome in a.giri.split(","):
         G_ = carica(nome)
         fot = rigioca(G_)
+        _caricati[nome] = (G_, fot)
         fsc = rigioca(G_, semichiuso=True)
         r = dict(d065=misura_d065(G_, fot), semichiuso=dict(ping_pong=len(ping_pong(corse(fsc, "dopo"))), discesa=finestra_pp(fsc, 37.0, 49.0)["dopo"]),fotogrammi=len(fot), minuti=round((G_["T1"] - G_["T0"]) / 60000.0, 1), frenate=misura_frenate(G_, fot), servo=misura_servo(G_, fot),
                  stop=misura_stop(G_, fot), sterzo=misura_sterzo(G_, fot), d059=misura_d059(G_))
@@ -591,6 +759,25 @@ def main():
                            **({"albero": r["albero"]} if "albero" in r else {}), **({"discesa_37_49": r["discesa_37_49"]} if "discesa_37_49" in r else {}))
         print(f"== {nome} ({r['minuti']} min, {len(fot)} fotogrammi)")
         print(json.dumps(riass[nome], ensure_ascii=False))
+    if all(g in a.giri.split(",") for g in ("1003", "1134")):
+        fm = fermate_d072(_caricati)
+        tutto["fermate_d072"] = fm
+        riass["fermate_d072"] = [dict(giro=f["giro"], tv=f["tv"], freccia=f["freccia"], vero=f["vero_m"],
+                                      **{k: f[k]["ruota_m"] for k in f if isinstance(f[k], dict)}) for f in fm]
+        # D072: gli scenari per la prova sul MOCK (catena intera col limiter e il servo finto): stessi casi, nessun dato di sicurezza
+        sc = []
+        for g, tv in FERMATE_D062:
+            c = caso_fermata(*_caricati[g], tv)
+            sc.append(dict(giro=g, tv=c["tv"], v0_ms=round(c["v0"], 2), linea_a_m=c["s_linea"], prima_vista_m=c["d0"], vista_fino_a_m=c["d_min"],
+                           errore_vista_per_distanza=c["viste"], freno_precaricato=c["pre"], freccia_d064=c["freccia"],
+                           atteso_ruota_m=[0.0, 1.0], modello_d072_ruota_m=next(f["d072"]["ruota_m"] for f in fm if f["tv"] == c["tv"] and f["giro"] == g)))
+        json.dump(dict(_nota="D072: scenari delle 11 fermate (RAPPORTO.md sezione D072) per asmile-mock-001: bici finta a v0 verso la linea a "
+                             "linea_a_m, la vista da' la linea (con l'errore misurato) finche' e' oltre vista_fino_a_m; anche con Daniele che "
+                             "ripedala a freno aperto (+0,4 m/s2 sotto 1 m/s). Atteso: ruota anteriore 0..1 m prima della linea, decel <= 1,6.",
+                       scenari=sc), open(os.path.join(QUI, "prova_mock_d072.json"), "w"), ensure_ascii=False, indent=1)
+        print("== fermate D072 (ruota anteriore, m prima della linea; < 0 = oltre)")
+        for f in riass["fermate_d072"]:
+            print(json.dumps(f, ensure_ascii=False))
     os.makedirs(os.path.dirname(a.json), exist_ok=True)
     json.dump(tutto, open(a.json, "w"), ensure_ascii=False, indent=1)
     json.dump(riass, open(os.path.join(QUI, "riassunto.json"), "w"), ensure_ascii=False, indent=1)

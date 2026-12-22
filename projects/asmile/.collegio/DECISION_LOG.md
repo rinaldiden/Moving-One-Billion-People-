@@ -904,3 +904,9 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - Regola: la ruota anteriore si ferma appena prima della linea (obiettivo 0,3 m, mai oltre, mai più di 1 m prima), dolce (≤ picco di
   Daniele 1,6 m/s²); la distanza si porta avanti con l'encoder ruota dall'ultima misura della linea (sotto la bici la linea non si vede più)
   e si conta dalla ruota anteriore, non dalla camera.
+- Fatto 22/12 (guida v1.2.12, `training/virtuale/guida_v1212.py` `_punto_fermata`, RAPPORTO §D072): punto di fermata fissato dalla linea
+  confermata (stime piu' vicine) e portato avanti con l'encoder ruota, decel necessaria ricalcolata a ogni ciclo, impegnati fino a ruota
+  ferma (il freno non si apre piu' a 1,5-2,4 m dalla linea: era la causa delle fermate oltre). Modello: 9 fermate su 9 con la linea vista
+  in tempo a 0,34-0,79 m prima, decel max 0,5-1,2; 337 s (linea vista a 4,6 m a 11,8 km/h) 0,80 oltre = il meglio possibile a 1,6.
+  La distanza della linea e' dalla punta del muso; camera -> ruota anteriore NON scritta (presunto 0,05 m dietro il muso): da misurare.
+  Prova "dove si ferma davvero" sul mock col limiter: scenari in `v1_2_12_guida/prova_mock_d072.json`.

@@ -32,6 +32,12 @@ def velocita_ruota(t_ms, cum, finestra_ms=500, min_ms=300):
     return out
 
 
+def metri_ruota(cum):
+    """strada fatta (m) dal conteggio cumulato dell'encoder ruota (enc_wheel_cum): la stessa fonte della velocita' (D072: il punto di
+    fermata dello STOP si porta avanti con questo). None se manca il dato."""
+    return None if cum is None else cum * M_PER_COUNT
+
+
 if __name__ == "__main__":
     t = [0, 100, 200, 300, 400, 500]
     c = [0, 4713, 9426, 14139, 18852, 23565]          # 4713 count ogni 100 ms = 1 m/s

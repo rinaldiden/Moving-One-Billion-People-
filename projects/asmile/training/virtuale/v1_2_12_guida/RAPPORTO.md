@@ -10,6 +10,7 @@ Rigioco a giro aperto: le decisioni vere della v1.2.11 di bordo (registri) e sop
 | richieste di frenata (episodi) nei 4 giri | 232 | 206 |
 | frenate "fino a fermi" dietro chi cammina e si allontana | 27+11+12+8 episodi SG | seguono rallentando (D064.4); la signora 16:57 resta fino a fermi |
 | rallenta della linea di STOP | fino a 2,2-2,4 km/h (fermate 3-6 m prima) | mai sotto 4,3 km/h, poi frena la linea |
+| **dove si ferma allo STOP (D072, 22/12)** | 0,41 m prima ... 1,09 m oltre; "solo rallenta" 1,7-5,4 m prima | **punto di fermata: ruota 0,34-0,79 m prima (modello), mai oltre dove la linea si vede in tempo; decel max 0,5-1,2** |
 | albero 10:03 / muro prima della signora 16:57 | nessuna frenata / O3 a 88,1 s | **frena a 385,4 s / a 86,9 s** |
 | frenata dopo il verde (10:03 829,7 s, quasi tamponato) | freno a 49 gradi sulle strisce | **niente** (memoria dell'intersezione, D069) |
 | Persone che entrano nel corridoio (P5) | rallenta | frena solo se la Persona entra davvero (1071,3 s) |
@@ -315,6 +316,86 @@ Distanza dalla linea quando la bici si ferma (encoder ruota dall'ultima misura d
 16:55 e 17:01: nessuna linea di STOP vista. Quando la L1 frena davvero si ferma entro ~1 m dalla linea (0,4-1,1 m, a volte oltre);
 le fermate lontane sono tutte "solo rallenta". Il "dove si ferma dopo" non lo posso misurare a giro aperto: va visto sul mock con il
 limiter (catena intera) e poi in strada. La vista degli stop (2 su 10 sul banco fisso, D062) è comparto 1, non questo lavoro.
+
+## D072: fermarsi APPENA PRIMA della linea (Daniele 22/12 ~11:30)
+«però gli stop a cui ci fermiamo dobbiamo fermarci appena prima della linea!» Obiettivo: ruota anteriore 0,30 m prima della linea, mai
+oltre, mai piu' di 1 m prima, dolce (<= 1,6 m/s2, il tuo picco).
+
+**Perche' oggi si sbaglia (numeri dai 4 giri, encoder ruota):**
+1. **Il freno si apre prima di fermarsi.** La L1 chiede la frenata solo finche' la decelerazione necessaria e' >= 0,10: frenando bene la
+   necessaria scende e la L1 tace con la bici ancora in moto. 10:03 229,5 s: tace a 2,4 m dalla linea a 3,9 km/h (servo da 38 a 0 gradi in
+   1 s); 715,0 s: a 2,0 m a 3,0 km/h; 1031,3 s: a 1,5 m a 2,6 km/h. Tu ripedali (da 0,34 a 0,96 m/s in 1,6 s), la L1 riparte a 1,1-1,8 m
+   col freno aperto e arriva tardi: **0,47 m e 1,09 m oltre** (226 s e 712 s). E' la causa principale delle fermate oltre la linea.
+2. **Il ritardo della catena.** Col freno aperto il servo arriva al morso (24 gradi) in ~0,7 s (226,6 -> 227,3 s; 743,0 -> 743,7 s) e la
+   decelerazione si vede sulla ruota dopo 1,2-1,6 s; dopo un rilascio, di nuovo 1,7 s (230,8 -> 232,5 s). La L1 conta 0,6 s.
+3. **"Solo rallenta" non chiude.** Il rallenta della linea (0,30 m/s2) chiedeva al limiter v - 1,4 m/s (fino a ~0): la bici quasi si
+   ferma lontano e la L1 non arriva mai a frenare. 751 s: rallenta da 11,5 m, a 5,7 m la L1 tace a 4,3 km/h -> fermi **5,4 m prima**;
+   284,7 s: tace a 3,9 m (3,9 km/h) e si arriva a passo d'uomo. (1022 s e 202 s: la fermata lontana era per l'auto davanti e il muretto,
+   giusta.) La v1.2.12 del 21/12 metteva un minimo di 4,3 km/h: chiudeva meglio ma frenava a 1,6 alla fine e si apriva lo stesso.
+4. **La linea che sparisce e le stime lontane.** Sotto la bici la linea non si vede (ultima vista da 0,0 a 5,7 m secondo il caso); a bordo la
+   memoria di asmile_nuovo la porta avanti con l'odometro, ma dall'ULTIMA vista. Le viste lontane sbagliano: a 10:03 1022-1026 s a 5-9 m
+   la linea "stava" a 9,2-10,5 m, da vicino a 12,0 m (2 m di errore); a 226 s le viste a 4-7 m scartano fino a 0,8 m, quelle sotto 3 m 0,05 m.
+5. **Camera o ruota?** La distanza della linea NON e' dalla camera: e' dalla **punta del muso** (Z della camera - 0,30 m, sporgenza_muso_cm
+   30 misurata, follow_me/asmile_config.yaml e config/corridoio_001.json). La distanza camera -> ruota anteriore **non e' scritta da
+   nessuna parte**: c'e' solo "camera sopra l'asse anteriore [presunto]" (training/traiettoria/traiettoria_vera.py) e il raggio della ruota
+   non e' nei config (la ruota dell'encoder fa 1,576 m di giro = raggio 0,25 m). Con questi la gomma anteriore sta ~0,05 m dietro la punta del
+   muso: la geometria pesa 5 cm, non spiega il metro oltre. **Da misurare col metro**: punta del muso -> davanti della gomma anteriore a terra.
+
+**Cosa cambia (guida_v1212.py, `_punto_fermata`, G['PF']):**
+- **Punto di fermata**: quando la linea e' confermata (la L1, sul Pi `linea_stop` di asmile_nuovo) si fissa la posizione della linea =
+  strada fatta dall'encoder ruota + distanza; ogni nuova vista lo raffina con le stime piu' VICINE (mediana di quelle entro 2 m dalla piu'
+  vicina). Quando la linea non si vede piu' resta il punto e la distanza la da' l'encoder ruota (nel rigioco i conteggi, `velocita_ruota.
+  metri_ruota`; sul Pi l'integrale della velocita' della ruota + v x 0,25 s, perche' la velocita' e' la media degli ultimi 0,5 s).
+- **Obiettivo**: muso 0,25 m prima della linea (= ruota 0,30 m, con la gomma 0,05 m dietro il muso: presunto).
+- **Decelerazione necessaria ricalcolata a ogni ciclo** (latenza 0,6 s a freno aperto, 0,3 s con la pinza in contatto). Si comincia quando
+  servono 0,30 m/s2 entro 12 m (lo STOP preso a ~10 m, v1.2.11) e da li' si e' **impegnati fino a ruota ferma**: >= 0,5 -> stop_linea con
+  la necessaria (max 1,6); 0,30-0,5 -> "rallenta" che frena con la necessaria (v_obiettivo = v - a x 1 s, ricalcolata ogni 0,2 s: il
+  freno non si apre); sotto 0,30 -> si arriva piano con la pinza pronta (pre-carica); ultimi 0,35 m sotto 1,4 km/h: "fermati adesso".
+- Fermi entro 1 m = fatto: alla ripartenza la stessa linea non frena piu' (10:03 581,7 s: la L1 chiedeva 1,6 m/s2 alla ripartenza a 0,4 m
+  dalla linea gia' fatta). Fermi lontano (auto davanti, tu) = alla ripartenza si arriva alla linea (3000015). Quasi fermi alla linea e tu
+  riparti = si molla (D068: ripartire lo decidi tu).
+- Restano: strisce (D061), freccia (D064.5: non e' una L1, la toglie la vista), semaforo (D069: verde niente, stato non noto al massimo
+  rallenta). Nessun angolo del freno: solo velocita' obiettivo e decelerazione; il tetto 50 gradi resta del limiter.
+
+**Dove si fermerebbe** (modello del freno del rigioco, `rigioca_stop_v1_2_11.ferma`: latenza 1,2/0,5/0,25 s, rampa 3 m/s3, + rotolamento
+0,05 m/s2; ruota anteriore, m PRIMA della linea, negativo = oltre; "ripedala" = col freno aperto tu ripedali piano):
+| giro | s | prima vista | vero (bordo) | v1.2.11 ripedala | v1.2.12 21/12 | **D072** | D072 ripedala | decel max v1.2.12 -> D072 |
+|---|---|---|---|---|---|---|---|---|
+| 10:03 | 226,6 | 10,3 m, 12,4 km/h | 0,47 oltre | 4,0 oltre | 0,24 | **0,49** | 0,51 | 1,6 -> 1,18 |
+| 10:03 | 337,0 | 4,6 m, 11,8 km/h | 0,41 prima | 4,0 oltre | 3,95 oltre | **0,80 oltre** | 0,80 oltre | 1,6 -> 1,6 |
+| 10:03 | 576,7 | 6,1 m, 9,4 km/h | 0,47 prima | 4,0 oltre | 0,17 | **0,38** | 0,14 | 1,6 -> 1,15 |
+| 10:03 | 712,4 | 7,8 m, 10,6 km/h | 1,09 oltre | 4,0 oltre | 0,32 | **0,34** | 0,10 | 1,6 -> 0,94 |
+| 10:03 | 743,0 (freccia) | 4,4 m, 9,5 km/h | 0,95 oltre | 0,39 | 0,39 | **0,39** | 0,39 | 1,6 -> 1,6 |
+| 10:03 | 751,3 | 11,5 m, 7,4 km/h | 5,4 prima | 4,0 oltre | 0,27 | **0,37** | 0,45 | 1,6 -> 0,5 |
+| 10:03 | 1022,7 | 9,4 m, 7,2 km/h | 4,7 prima (auto) | 0,37 | 0,46 | **0,79** | 0,64 | 1,6 -> 0,51 |
+| 11:34 | 202,4 | 7,3 m, 7,0 km/h | 2,3 prima (muretto) | 4,0 oltre | 0,40 | **0,42** | 0,26 | 1,6 -> 0,56 |
+| 11:34 | 209,4 | 1,4 m, 2,2 km/h | 1,7 prima | 0,30 | 0,30 | **0,54** | 0,32 | 1,6 -> 0,6 |
+| 11:34 | 284,7 | 11,4 m, 7,3 km/h | 0,6 prima | 4,0 oltre | 0,27 | **0,47** | 0,48 | 1,6 -> 0,5 |
+| 11:34 | 291,5 | 2,8 m, 3,4 km/h | 0,7 prima | 4,0 oltre | 0,29 | **0,37** | 0,53 | 1,6 -> 0,5 |
+- D072, le 9 fermate vere dove la linea si vede in tempo (senza 337 s e la freccia): ruota **0,34-0,79 m prima** (mediana 0,42) a ruota libera, 0,10-0,64 se ripedali;
+  decelerazione massima 0,5-1,2 m/s2 (prima 1,6 in tutte), media 0,3-0,65. "4,0 oltre" = il modello non si ferma: il freno si apre e
+  tu ripedali (sulla strada ti sei fermato tu).
+- **337 s: la linea si vede tardi** (4,6 m a 11,8 km/h): anche frenando a 1,6 dalla prima vista la ruota finirebbe 0,89 m oltre. D072 fa
+  0,80 oltre (il meglio possibile, prima 4 m); quel giorno ti sei fermato tu. Serve vedere la linea prima (vista degli stop, D062, comparto 1).
+- **743 s e' la freccia** (D064.5): la frenata la deve togliere la vista; qui resta come prima.
+- Sensibilita': se la vista mette la linea 0,3 m piu' lontana di dov'e' la ruota finisce da 0,01 m oltre (712 s) a 0,16 m prima; 0,3 m
+  piu' vicina: 0,58-1,10 m prima. Il modello e' ottimista sul ritardo (a bordo 1,2-1,6 s, nel modello ~0,7 s col freno aperto): per questo
+  il "dove si ferma davvero" va provato sul mock col limiter vero.
+
+**Rigioco dei 4 giri del 21/12 (giro aperto):** frenate giuste perse **0**; frenate nuove: le stesse 5+1+3+1 di prima (nessuna nuova);
+tolta 1: 10:03 581,7 s, la stessa linea dove la bici si era gia' fermata 0,4 m prima, richiesta di nuovo alla ripartenza a 1,6 m/s2.
+Richieste di frenata 10:03: 100 -> 99. Test: `test_guida_v1212.py` 55 (45 + 8 a tavolino D072 + 3 sulle 11 fermate; il vecchio test del
+minimo 4,3 km/h tolto: la regola e' sostituita).
+
+**Prova sul mock (da fare, niente Pi):** scenari pronti in `v1_2_12_guida/prova_mock_d072.json` (le 11 fermate: velocita', dove sta la
+linea, fin dove si vede, errore della vista per distanza). Per asmile-mock-001 serve: (1) l'albero della v1.2.12 con guida_v1212.py e
+velocita_ruota.py nuovi; (2) la bici finta a giro CHIUSO: la decelerazione del servo finto deve rallentare la ruota finta e l'encoder ruota
+finto deve contare quella strada (sul Pi il punto si porta avanti integrando la velocita' della ruota: va provato cosi', non coi conteggi
+del rigioco); (3) la linea finta data a `linea_stop` come asmile_nuovo (conferme, '(memoria)' sotto la bici); (4) il limiter vero con
+richiesta_v1: verificare che "rallenta" con v_obiettivo = v - a x 1 s ricalcolata ogni 0,2 s tenga la pinza in contatto senza aprirla
+(niente pulsazioni) e che stop_linea sotto 0,5 non fermi corto; (5) ogni scenario anche con "ripedala". Passa se: ruota 0..1 m prima della
+linea in tutti tranne 337 s (meglio di prima) e la freccia, decelerazione <= 1,6, servo <= 50 gradi, nessuna frenata dopo la fermata alla
+stessa linea. Poi in strada, a uno stop vero, con te.
 
 ## Dal cercatore (cose che toccano la guida)
 - 37 s (10:03) "cosa alta senza nome": è a sinistra fuori dal corridoio (x −1,2 m); le regole la trattano come muro di lato e a 37,5 s

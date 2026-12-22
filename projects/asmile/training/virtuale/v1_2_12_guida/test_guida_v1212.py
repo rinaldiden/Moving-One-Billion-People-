@@ -135,11 +135,84 @@ class Freni(unittest.TestCase):
         d = G.correggi(dict(fr, motivo="muri 1.1 m davanti in curva, niente passaggio"), st(10.2, v=1.5), m)
         self.assertEqual(d["azione"], "frena_dolce")
 
-    def test_stop_rallenta_mai_sotto_v_min(self):
-        d = G.correggi(dict(azione="rallenta", regola="L1", decel=0.3, motivo="STOP a 9.4 m: rallenta"), st(10.0, v=2.0), G.memoria_nuova())
-        self.assertEqual(d["v_obiettivo_min"], G.G["V_STOP_MIN"])
-        d = G.correggi(dict(azione="rallenta", regola="L1", decel=0.3, motivo="STOP a 5.0 m: rallenta"), st(10.0, v=1.2), G.memoria_nuova())
-        self.assertEqual(d["azione"], "allerta")                    # gia' piano: niente rallenta, frena la L1 alla linea
+    # ---- D072 (Daniele 22/12: «agli stop dobbiamo fermarci appena prima della linea!») ---------------------------------------------
+    def _l1(self, d, az="stop_linea", a=1.0):
+        return dict(azione=az, regola="L1", decel=a, motivo=f"STOP a {d:.1f} m: decel {a:.2f}" if az == "stop_linea" else
+                    f"STOP a {d:.1f} m: rallenta (decel necessaria 0.25 < 0.68)")
+
+    def test_d072_punto_fissato_e_portato_avanti_con_la_ruota(self):
+        """la linea vista a 6 m e poi mai piu' (sotto la bici): il punto resta, la distanza cala con l'encoder ruota, si frena fino a fermi."""
+        m = G.memoria_nuova()
+        d = G.correggi(self._l1(6.0, a=0.9), st(10.0, v=2.5, s_ruota=100.0), m)
+        self.assertEqual(d["regola"], "L1"); self.assertAlmostEqual(d["d072"]["d"], 6.0, places=2)
+        d = G.correggi(niente(), st(10.4, v=2.3, s_ruota=101.0), m)           # niente L1: la linea non si vede piu'
+        self.assertIn(d["azione"], ("stop_linea", "rallenta")); self.assertAlmostEqual(d["d072"]["d"], 5.0, places=2)
+        d = G.correggi(niente(), st(12.0, v=0.6, s_ruota=105.2), m)
+        self.assertIn(d["azione"], ("stop_linea", "rallenta")); self.assertAlmostEqual(d["d072"]["r"], 0.55, places=2)
+
+    def test_d072_la_distanza_conta_dalla_ruota_non_dalla_camera(self):
+        """d della L1 = dalla punta del muso (Z camera - 0,30 m); ruota anteriore 0,05 m dietro [presunto]: obiettivo muso a 0,25 m."""
+        self.assertAlmostEqual(G.G["PF_RUOTA_OBIETTIVO"] - G.G["PF_RUOTA_DIETRO_MUSO"], 0.25)
+        d = G.correggi(self._l1(4.0), st(10.0, v=2.0, s_ruota=0.0), G.memoria_nuova())
+        self.assertAlmostEqual(d["d072"]["r"], 3.75, places=2)
+
+    def test_d072_il_rallenta_finisce_sempre_in_fermata(self):
+        """10:03 229-231 s e 715-717 s: la L1 a decel necessaria < 0,1 taceva, il freno si apriva a 2 m dalla linea, Daniele ripedalava e
+        si finiva oltre. Ora impegnati non si torna MAI a 'niente' finche' la ruota non e' ferma: o si frena o si tiene la pinza pronta."""
+        m = G.memoria_nuova()
+        G.correggi(self._l1(7.8, a=0.7), st(10.0, v=2.9, s_ruota=0.0), m)
+        x, v = 0.0, 2.9
+        for i in range(1, 40):
+            v = max(0.0, v - 0.25); x += v * 0.2
+            d = G.correggi(niente(), st(10.0 + 0.2 * i, v=v, s_ruota=x), m)
+            if v < G.G["PF_FERMI_V"]:
+                break
+            self.assertIn(d["azione"], ("stop_linea", "rallenta", "allerta"), (i, d))
+            self.assertTrue(d.get("precarica"), (i, d))                  # la pinza resta pronta: niente latenza da freno aperto
+            if d["azione"] == "rallenta":
+                self.assertLess(d["v_obiettivo_min"], v)                  # il rallenta frena davvero (v_obiettivo sotto la velocita')
+            self.assertLessEqual(d["decel"], RA.P["A_PICCO"] + 1e-9)    # mai oltre il picco di Daniele
+
+    def test_d072_niente_angoli_del_freno(self):
+        """il freno lo comandano solo velocita' obiettivo e decelerazione (D: logica del freno), mai gradi."""
+        m = G.memoria_nuova()
+        for i, (dd, vv) in enumerate(((8.0, 2.5), (5.0, 2.0), (2.0, 1.0), (0.5, 0.4))):
+            d = G.correggi(self._l1(dd), st(10.0 + i, v=vv, s_ruota=8.0 - dd), m)
+            self.assertFalse([k for k in d if "grad" in k and "sterzo" not in k], d)
+            self.assertLessEqual(d.get("decel") or 0.0, RA.P["A_PICCO"] + 1e-9)
+
+    def test_d072_fermi_alla_linea_poi_si_riparte_senza_rifrenare(self):
+        """10:03 581,7 s: fermi a 0,4 m dalla linea, alla ripartenza la L1 rivede la stessa linea a 0,3 m e chiedeva 1,6 m/s2."""
+        m = G.memoria_nuova()
+        G.correggi(self._l1(2.0), st(10.0, v=1.5, s_ruota=0.0), m)
+        G.correggi(niente(), st(12.0, v=0.0, s_ruota=1.6), m)               # ferma: muso a 0,4 m
+        d = G.correggi(self._l1(0.3, a=1.6), st(13.0, v=0.3, s_ruota=1.7), m)
+        self.assertEqual(d["azione"], "allerta"); self.assertTrue(d.get("d072_fatto"))
+        self.assertFalse(G.giusta(d, 0.3))
+
+    def test_d072_fermi_prima_per_un_auto_poi_alla_linea(self):
+        """fermi 4 m prima (auto davanti, 3000015): alla ripartenza quella linea e' ancora lo stop da rispettare."""
+        m = G.memoria_nuova()
+        G.correggi(self._l1(6.0), st(10.0, v=2.0, s_ruota=0.0), m)
+        G.correggi(niente(), st(12.0, v=0.0, s_ruota=2.0), m)
+        d = G.correggi(niente(), st(16.0, v=1.2, s_ruota=3.5), m)
+        self.assertIn(d["azione"], ("stop_linea", "rallenta")); self.assertAlmostEqual(d["d072"]["d"], 2.5, places=2)
+
+    def test_d072_semaforo_e_strisce_restano(self):
+        """D069: col semaforo presente (stato non noto) la L1 al massimo rallenta, anche col punto di fermata; D061: strisce mai L1."""
+        m = G.memoria_nuova()
+        sem = [dict(classe="semaforo", d=9.0, xr0=1.0, xr1=1.3, tenuto=True)]
+        d = G.correggi(self._l1(4.0, a=1.2), st(10.0, v=2.5, s_ruota=0.0, oggetti_tutti=sem), m)
+        self.assertEqual(d["azione"], "rallenta"); self.assertTrue(d.get("d069"))
+        d = G.correggi(dict(azione="emergenza", regola="E1", decel=2.5, motivo="strisce 2.5 m: ostacolo"), st(20.0, s_ruota=50.0), m)
+        self.assertEqual(d["azione"], "allerta")
+
+    def test_d072_odometro_senza_conteggi(self):
+        """sul Pi (senza conteggi nello stato) la strada e' l'integrale della v della ruota + v x 0,25 s (media di 0,5 s)."""
+        m = G.memoria_nuova()
+        G.correggi(self._l1(5.0), st(10.0, v=2.0), m)
+        d = G.correggi(niente(), st(10.5, v=2.0), m)
+        self.assertAlmostEqual(d["d072"]["d"], 4.0, places=2)       # 5,0 + 0,5 (lag al primo) - (1,0 + 0,5) = 4,0
 
     def test_d061_strisce_senza_nessuno(self):
         d = G.correggi(dict(azione="frena_dolce", regola="X1", decel=1.6, motivo="persona 2.2 m sulle strisce (1.2 m): vicina"),
@@ -504,6 +577,44 @@ class GiriVeri(unittest.TestCase):
                 d = f["dopo"]
                 if d["azione"] in G.FRENI and any(w in G.classe_causa(d.get("motivo")) for w in G.VERNICE):
                     self.fail((g, f["tv"], d["motivo"]))
+
+
+class FermateD072(unittest.TestCase):
+    """D072 sulle 11 fermate della tabella D062 (RAPPORTO.md): dove si FERMEREBBE la bici col modello del freno del rigioco
+    (rigioca_stop_v1_2_11.ferma: latenza 1,2 / 0,5 / 0,25 s, rampa 3 m/s3) e la guida v1.2.12 + D072, a ruota libera e con Daniele che
+    ripedala col freno aperto. Obiettivo: ruota anteriore 0..1 m prima della linea, decel <= 1,6. Dove nemmeno 1,6 dalla prima vista basta
+    (linea vista tardi: 10:03 337 s a 4,6 m e 11,8 km/h) si chiede il meglio possibile; 743 s e' la freccia (D064.5), non uno stop."""
+    @classmethod
+    def setUpClass(cls):
+        import rigioca_guida_v1212 as R
+        cls.R = R
+        try:
+            gc = {g: (lambda G_: (G_, R.rigioca(G_)))(R.carica(g)) for g in ("1003", "1134")}
+        except (OSError, FileNotFoundError) as e:
+            raise unittest.SkipTest(f"registri dei giri non presenti: {e}")
+        cls.f = R.fermate_d072(gc)
+
+    def test_undici_fermate(self):
+        self.assertEqual(len(self.f), 11)
+        for c in self.f:
+            for k in ("d072", "d072_pedala"):
+                r = c[k]
+                self.assertTrue(r["fermo"], (c["tv"], k, r))
+                self.assertLessEqual(r["decel_max"], RA.P["A_PICCO"] + 1e-6, (c["tv"], k, r))
+                if c["meglio_possibile_m"] >= 0.0:
+                    self.assertGreaterEqual(r["ruota_m"], 0.0, (c["giro"], c["tv"], k, r))          # mai oltre
+                    self.assertLessEqual(r["ruota_m"], 1.0, (c["giro"], c["tv"], k, r))            # mai piu' di 1 m prima
+                else:                                                                              # vista tardi: il meglio possibile
+                    self.assertGreaterEqual(r["ruota_m"], c["meglio_possibile_m"] - 0.15, (c["tv"], k, r, c["meglio_possibile_m"]))
+                    self.assertGreaterEqual(r["ruota_m"], c[k.replace("d072", "v1212")]["ruota_m"], (c["tv"], k))
+
+    def test_solo_337_vista_tardi(self):
+        tardi = [(c["giro"], c["tv"]) for c in self.f if c["meglio_possibile_m"] < 0.0]
+        self.assertEqual(tardi, [("1003", 337.0)], tardi)
+
+    def test_media_vicina_all_obiettivo(self):
+        rr = sorted(c["d072"]["ruota_m"] for c in self.f if c["meglio_possibile_m"] >= 0.0)
+        self.assertLessEqual(abs(rr[len(rr) // 2] - G.G["PF_RUOTA_OBIETTIVO"]), 0.25, rr)
 
 
 if __name__ == "__main__":
