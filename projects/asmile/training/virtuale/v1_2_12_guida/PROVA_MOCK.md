@@ -2,9 +2,9 @@
 
 Pacchetto provato: albero v1.2.11 + file di bordo della proposta (con le 3 correzioni dell'audit, commit be49d731) + strato regole del repo
 (`guida_v1212.py`, `velocita_ruota.py`, `regole_asmile.py` con V1212). 249 file nel manifest, 9 diversi dalla v1.2.11: config, guida.py, sterzo.py (Asmile),
-**Lettura di #001 di oggi NON fatta: il Pi e' spento** (ultima lettura 19/12 23:33, dopo l'installazione della v1.2.11). Il mock e' costruito da quella lettura: va rifatta quando #001 e' acceso, prima dell'installazione.
-**Impronta di #001 NON riletta oggi: il Pi e' spento** (ultima lettura 19/12 23:33, dopo il deploy della v1.2.11). Il mock e' costruito da quella lettura:
-per il cancello "impronta di oggi = impronta provata" va rifatta la lettura quando #001 e' acceso, prima del deploy.
+sterzo_asmile.py, sterzo_vel_d041.py, nome versione nel controllo all'accensione, regole_asmile.py, guida_v1212.py (nuovo), velocita_ruota.py (nuovo).
+**Lettura di #001 di oggi NON fatta: il Pi e' spento** (ultima lettura 19/12 23:33, dopo l'installazione della v1.2.11). Il mock e' costruito da quella lettura:
+va rifatta quando #001 e' acceso, prima dell'installazione.
 
 ## Esito per punto
 | punto | esito | numeri |
