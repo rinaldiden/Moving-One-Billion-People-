@@ -16,7 +16,7 @@ Rigioco a giro aperto: le decisioni vere della v1.2.11 di bordo (registri) e sop
 | Persone che entrano nel corridoio (P5) | rallenta | frena solo se la Persona entra davvero (1071,3 s) |
 | ping-pong sulla discesa 16:55 (37-49 s) | 2 serie, 5 cambi di lato | **0 serie**, 1 cambio |
 | correzioni dai muri | ~12 gradi fissi, mollava dopo 0,3 s | proporzionali (si chiudono in 1 s di strada), **partono quando il muro si avvicina di lato e tengono la distanza di prima (D073, 22/12)**, tenute col lato ricordato 2 s |
-| sterzo sotto 8 km/h | max 20 gradi, 20 gradi/s | fino a 45 gradi, 60 gradi/s (D055); sopra 8 km/h sempre <= 20 |
+| sterzo sotto 8 km/h | max 20 gradi, 20 gradi/s | fino a 45 gradi (D055), velocita' sempre 20 gradi/s (D055.1, 22/12); sopra 8 km/h sempre <= 20 |
 | corse dello sterzo fermate dallo scarto motore/manubrio | 43 | 1 (D059) |
 Restano ai comparti della vista (nessuna regola li puo' frenare finche' non li vede): 11:34 318,8 s (muro letto "veicolo"), 447,9 s
 (ostacolo davanti non visto), 16:55 51,4 s (incrocio/stop), 10:03 129 s (stop non visto), 11:34 405 s, 16:55 102,2 s, 17:01 3,7 s.
@@ -35,8 +35,8 @@ segmentazione (comparto 1), non le regole.
    config/asmile_001.json, test). Il limiter NON cambia (D068 rimandata).
 2. **Mock D046** (asmile-mock-001): tutti i servizi verdi, ON a freddo, durata 20 min con file aperti piatti.
 3. **Catena intera D035** sul mock: freno (richiesta con `v_obiettivo_min` per SG e linea STOP -> limiter -> servo finto) e sterzo
-   (45 gradi / 60 gradi/s sotto 8 km/h, 20/20 sopra -> servizio -> VESC finto; D059 senza stop per lo scarto).
-4. **Banco a 45 gradi e 60 gradi/s** con te (D055: rapporto 11,25 e gioco motore/AMT22 da riprovare), motore solo col tuo «vai».
+   (45 gradi sotto 8 km/h, 20 sopra, sempre 20 gradi/s -> servizio -> VESC finto; D059 senza stop per lo scarto).
+4. **Banco a 45 gradi (a 20 gradi/s, D055.1)** con te (D055: rapporto 11,25 e gioco motore/AMT22 da riprovare), motore solo col tuo «vai».
 5. **asmile-sicurezza** sul diff di sterzo e freno; poi la schermata di firma con prima/dopo (questa tabella).
 6. Al primo giro: guardare il ping-pong a giro chiuso (il controllo semichiuso al 10:03 da' 4-10 serie: va visto in strada) e le
    correzioni sopra 20 gradi sotto 8 km/h.
@@ -271,7 +271,7 @@ Note alla tabella:
    due i lati si va verso il **centro**, solo quanto serve e **mai oltre metà dello spazio libero dall'altro lato**; varco troppo
    stretto = niente sterzo. Entro 3 s il lato opposto si corregge **solo se il suo margine è peggiore** di quello appena corretto, e
    nessuna altra regola (B1, B3, B4, sorpasso) sterza verso il lato appena protetto. Vale per tutte le correzioni laterali.
-3. **D055.** Sotto 8 km/h (ruota) fino a 45 gradi e 60 gradi/s; sopra 20 e 20; velocità ignota = 20/20. In regole, in `asmile/sterzo.py`,
+3. **D055.** Sotto 8 km/h (ruota) fino a 45 gradi; sopra 20; velocità della sterzata 20 gradi/s SEMPRE (D055.1, 22/12; prima 60 sotto 8 km/h); velocità ignota = 20/20. In regole, in `asmile/sterzo.py`,
    nel servizio (tetto per la velocità della ruota del sensor_hub) e nell'esecutore (taglio sulla seriale 787,5 ERPM sotto 8 km/h,
    262,5 sopra). Il tetto fisso di 30 gradi per i muri che avevo messo e' TOLTO (D064.6): decide la situazione fino a 45.
 4. **D059 esecutore.** Lo scarto motore/AMT22 non ferma più la corsa (si registra `scarto_max`). Restano tetto 35 A, finecorsa e limiti

@@ -64,8 +64,9 @@ G = dict(
     L_MIN=1.5,                # strada minima per la correzione (m): anche col muro vicino lo spostamento si fa in >= 1,5 m ...
     T_MIN_S=1.0, T_CHIUDE_S=1.0,              #   ... e in >= 1 s di strada (una correzione di Daniele dura ~0,5 s a meta' picco, intera ~1 s)
     RAPPORTO=0.55, PASSO=1.15,   # cinematica della bici (config/asmile_001.json, asmile/sterzo.py)
-    V_LENTO=8.0 / 3.6,        # D055: sotto 8 km/h (ruota) fino a 45 gradi e 60 gradi/s; sopra 20 e 20 (D051)
-    TETTO_LENTO=45.0, TETTO=20.0, VEL_LENTO=60.0, VEL=20.0,
+    V_LENTO=8.0 / 3.6,        # D055: sotto 8 km/h (ruota) fino a 45 gradi; sopra 20 (D051). Velocita' 20 gradi/s SEMPRE (D055.1, Daniele 22/12:
+                              #   «la velocita' max e' 20° sec come per le sterzate normali»)
+    TETTO_LENTO=45.0, TETTO=20.0, VEL_LENTO=20.0, VEL=20.0,
     D_CONF_MIN=1.2,           # 5(b): un ostacolo fisso entro 1,2 m frena subito, senza aspettare la conferma
     CONF_S=0.45,              # 5(b): "il fotogramma prima" = entro 0,45 s (le regole girano a ~5 Hz)
     V_STOP_MIN=1.2,           # 5(c): il rallenta della linea di STOP non scende sotto 1,2 m/s (4,3 km/h); poi la L1 frena fino alla linea
@@ -162,7 +163,7 @@ def tetto_gradi(v):
 
 
 def tetto_vel(v):
-    """D055: gradi di manubrio/s massimi: 60 sotto 8 km/h, 20 sopra (D051). v ignota = 20."""
+    """D055.1: gradi di manubrio/s massimi: 20 a ogni velocita' (D051, Daniele 22/12). v ignota = 20."""
     return G["VEL_LENTO"] if (v is not None and 0.0 <= v < G["V_LENTO"]) else G["VEL"]
 
 

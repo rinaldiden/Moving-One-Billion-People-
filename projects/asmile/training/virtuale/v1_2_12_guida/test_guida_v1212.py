@@ -118,7 +118,9 @@ class Margine(unittest.TestCase):
 
     def test_d055_tetti(self):
         self.assertEqual(G.tetto_gradi(1.5), 45.0); self.assertEqual(G.tetto_gradi(2.3), 20.0); self.assertEqual(G.tetto_gradi(None), 20.0)
-        self.assertEqual(G.tetto_vel(1.5), 60.0); self.assertEqual(G.tetto_vel(3.0), 20.0)
+        self.assertEqual(G.tetto_vel(1.5), 20.0); self.assertEqual(G.tetto_vel(3.0), 20.0)   # D055.1: 20 gradi/s anche sotto 8 km/h
+        for v in (0.0, 0.5, 1.5, 2.2, 3.0, None):
+            self.assertLessEqual(G.tetto_vel(v), 20.0)
         self.assertLessEqual(G.gradi_cinematica(0.5, 1.0, 3.0), 20.0)
         self.assertLessEqual(G.gradi_cinematica(0.5, 1.0, 1.0), 45.0)
 

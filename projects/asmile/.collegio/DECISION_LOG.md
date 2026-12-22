@@ -807,6 +807,11 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
 - «ok aumentiamo angolo di sterzo». Proposta accettata: fino a **45 gradi** di manubrio e **60 gradi/s** sotto **8 km/h** (dalla ruota); sopra restano 20 gradi e 20 gradi/s (D051).
 - Misura che lo chiede: parchetto del 21/12 (session_20261221_100308, t 430-660 s, 7 km/h mediana): Daniele da -44 a +48 gradi, 30% del tempo oltre 20 gradi, 15% oltre 20 gradi/s (picco 94).
 - Nella v1.2.12, con prove sul mock (D046) e firma. Rapporto motore 11,25 e gioco motore/AMT22 da riprovare a banco a 45 gradi prima.
+- **D055.1 (Daniele 22/12)**: «sei fuori a questa velocità? la velocità max è 20° sec come per le sterzate normali.» I 60 gradi/s erano
+  nella proposta, ma Daniele ha detto sì all'ANGOLO («ok aumentiamo angolo di sterzo»), non alla velocità: errore mio (intento letto
+  oltre le sue parole). Sotto 8 km/h fino a 45 gradi, velocità della sterzata SEMPRE <= 20 gradi/s (D051). Corretto in guida_v1212.py
+  (VEL_LENTO 20), nella proposta di bordo v1.2.12 (asmile/sterzo.py VEL_MAX_LENTO, sterzo_vel_d041.py VMAX_DURO_LENTO = 20, config
+  vel_max_gradi_s 20) con test che falliscono se una velocità supera 20 a qualunque velocità della bici.
 
 ## D056 — Cordoli, marciapiedi e simili sono OSTACOLI da vedere in segmentazione; testa dedicata subito (Daniele 21/12 ~11:50)
 - «ma sta lontano dagli ostacoli con lo sterzo - e questi sono ostacoli che deve vedere in segmentazione». Niente regola di corsia nuova: le regole di margine che già sterzano lontano dagli ostacoli devono ricevere cordoli e bordi del marciapiede come ostacoli.
