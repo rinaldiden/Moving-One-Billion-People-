@@ -46,11 +46,12 @@ fornitore, niente problemi di accoppiamento fra fornitori). Decide Daniele.
 
 - `cad/costruisci_v10.py` (FreeCAD/OCC, fuori da Fusion) → `cad/step/`: vite, alberi V1/V2, vasca, coperchio.
   Controlli: nessuna interferenza; parete di 2 mm fra le sedi della vite e la tasca della ruota.
-- Ruote V1/V2: in `cad/step/` ci sono i **grezzi prima della dentatura** (gola R5,30 sull'interasse, fori, cava).
-  È quello che un'officina di ingranaggi lavora: i denti li taglia il creatore dalla tabella. Pesi: anello V1 grezzo
-  239 g, ruota V2 grezza 365 g. Le ruote dentate in 3D **mancano**: la ruota v8 (STEP da 69 MB) in OpenCascade non è
-  un solido valido e le booleane danno «Null shape». Vanno fatte in Fusion (`cad/fusion/f1_importa.py`, documento
-  leggero nuovo), ma Fusion è stato occupato da un altro lavoro per tutta la sessione.
+- Ruote V1/V2: in `cad/step/` ci sono i **grezzi prima della dentatura** (gola R5,30 sull'interasse, fori, cava),
+  cioè quello che lavora un'officina di ingranaggi: i denti li taglia il creatore dalla tabella. Le ruote **dentate**
+  stanno nello stesso posto, ma fuori da git: `ASM-STZ-RV10-02_anello_V1_dentato.step` (28,1 cm³ = 214 g) e
+  `ASM-STZ-RV10-04_ruota_V2_dentata.step` (44,8 cm³ = 340 g), 83 MB ciascuna. Sono fatte in Fusion dalla ruota v8,
+  documento in cloud «Riduttore v10 ruote» (cartella riduttore vite reversibile), con `cad/fusion/f_ops.py`
+  (una booleana per chiamata). In OpenCascade la ruota v8 non è un solido valido, per questo i denti li ho fatti in Fusion.
 - `tavole/ASM-STZ-RV10-0x_revC.png` e `tavole/ASM-STZ-RV10_revC_tutte.pdf`: 7 tavole A3 (01 vite, 02 anello V1,
   03 albero V1, 04 ruota V2, 05 albero V2, 06 vasca, 07 coperchio). Generatore: `tavole/tavole_revC.py`.
 - `calcoli/dimensionamento_v10.py` + `calcoli/esito_v10.json`.

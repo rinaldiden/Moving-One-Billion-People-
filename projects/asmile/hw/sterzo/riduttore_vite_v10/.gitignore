@@ -3,3 +3,4 @@ cad/step/_*.brep
 cad/*.log
 cad/ispeziona.py
 cad/ruota_*.py
+cad/step/*dentat*.step
