@@ -52,7 +52,7 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
 # 18/12 (Daniele: "aggiorna su HF il modello nuovo ... descrivi corretto lo stato dell'arte ... tieni traccia dell'evoluzione"):
 # il codice di BORDO della release firmata piu' recente, preso dal pacchetto, SOLO visione/regole/corridoio/sterzo. Fuori di proposito
 # (sicurezza non pubblica): firma, A/B, deploy, arbitro e riserva del freno, limiter, avoid collision, controlli all'accensione, scrittura.
-RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.2.11/files"); BORDO_HF = "codice/bordo_v1_2_11"   # 19/12: era v1.2.8c
+RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.2.13/files"); BORDO_HF = "codice/bordo_v1_2_13"   # 22/12 (pronta); 19/12 v1.2.11; prima v1.2.8c
 BORDO = ["pi/autonomous/asmile/*.py", "pi/autonomous/policy/*.py", "pi/autonomous/piccolino/*.py", "pi/autonomous/corridoio.py",
          "pi/autonomous/controllo_sterzo.py", "pi/autonomous/object_depth.py", "pi/autonomous/montaggio.py",
          "pi/steering/sterzo_asmile.py", "pi/steering/sterzo_loop_001.py", "pi/steering/sterzo_fluido_001_1a5.py",
@@ -60,7 +60,14 @@ BORDO = ["pi/autonomous/asmile/*.py", "pi/autonomous/policy/*.py", "pi/autonomou
          "training/virtuale/tracce_asmile.py", "training/virtuale/asmile_nuovo.py", "training/traiettoria/*.py",
          "training/segmentation/modello_pi/*.json", "config/asmile_001.json", "config/corridoio_001.json", "config/policy_001.json",
          "config/soglie_attuazione_001.json", "config/epoche_sterzo_001.json", "config/epoche_camera_001.json",
-         "config/montaggio_camera_001.json", "config/controllo_sterzo_001.json", "config/modello_attuatore_sterzo_001.json"]
+         "config/montaggio_camera_001.json", "config/controllo_sterzo_001.json", "config/modello_attuatore_sterzo_001.json",
+         "training/virtuale/guida_v1212.py", "training/virtuale/velocita_ruota.py"]          # 22/12: strato di guida v1.2.12-13
+# 22/12 (Daniele: «pusha la nuova versione e gli errori della 12 così li abbiamo anche lì»): errori del giro v1.2.12, confronto con la
+# v1.2.11, prova a giro chiuso, test, pattern/antipattern di guida
+ERRORI_HF = "codice/errori_v1_2_12"
+ERRORI = ["training/virtuale/v1_2_12_guida/ERRORI_GIRO_1222.md", "training/virtuale/v1_2_12_guida/confronto_v11_v12_1222.py",
+          "training/virtuale/v1_2_12_guida/giro_chiuso_sterzo.py", "training/virtuale/v1_2_12_guida/test_guida_v1212.py",
+          "training/virtuale/v1_2_12_guida/riassunto.json", "training/driving_patterns.md"]
 TOGLIERE = ["codice/deploy/deploy_asmile_001_20261203.sh"]     # 18/12: script di deploy finito su HF il 03/12 -> via (Daniele: deploy mai su HF)
 
 # SICUREZZA FIRST (Daniele 03/12: "sui repo nessun indirizzo deve comparire"): un file di codice con indirizzi IP privati o
@@ -134,12 +141,17 @@ def main():
             if (dove := controlla_segreti(p)):
                 sporchi.append(dove); continue
             ops.append(CommitOperationAdd(f"{BORDO_HF}/{os.path.relpath(p, RILASCIO)}", p))
+    for pat in ERRORI:
+        for p in glob.glob(os.path.join(ASM, pat)):
+            if (dove := controlla_segreti(p)):
+                sporchi.append(dove); continue
+            ops.append(CommitOperationAdd(f"{ERRORI_HF}/{os.path.basename(p)}", p))
     if sporchi:
         raise SystemExit("STOP sicurezza: indirizzi/password/chiavi in " + ", ".join(sporchi) + " -> togliere prima di pubblicare")
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
-    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2_11.md")   # 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2_13.md")   # 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
     ops.append(CommitOperationAdd("EVOLUZIONE.md", os.path.join(HERE, "EVOLUZIONE.md")))   # storia versione per versione
     if not os.path.exists(sv1):
         sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")

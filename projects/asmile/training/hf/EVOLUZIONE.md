@@ -17,6 +17,8 @@ Legenda:
 
 | data | versione | cosa porta | dove è arrivata |
 |---|---|---|---|
+| 22/12 sera | **v1.2.13** | durata delle correzioni dai muri come Daniele (muso max 6 gradi), ritorno via dal muro non tolto, frena se la curva la fa lo sterzo di Asmile, STOP in curva preso e niente STOP dallo specchio, sterzo che non si spegne per una sbandata | pronta (rigioco + giro chiuso), firma e giro il 23/12 |
+| 21-22/12 | v1.2.12 | correzioni dai muri «più decise» con memoria dei lati, centro fra i muri, angoli fino a 45 gradi sotto 8 km/h, punto di fermata allo STOP | **strada 22/12 16:00: sbagliata** (sterzo troppo lungo, muretto, STOP mancato e falso, sterzo spento) |
 | 19/12 sera | **v1.2.11** | sensori mai fermi (il cicalino bloccava il bus dell'IMU), sterzo che arriva all'angolo con velocità scelta da Asmile, più margine dai lati, auto ferma in curva, STOP da più lontano, suono d'emergenza, ombra dello sterzo dalla strada vista (D053) | **su #001** dal 19/12 23:12, primo giro da fare |
 | 19/12 | v1.2.10 | verso dell'AMT22 corretto (D049), sterzo fino a 20 gradi a max 20 gradi/s (D047, D051), bip udibile, oggetti bassi (D048) | strada, giro 19/12 18:05 |
 | 18-19/12 | v1.2.9 (era la v1.2.8d) | sterzo con encoder sul motore e AMT22 sul piantone (D041) | strada 19/12: sterzo spento dopo 6 s (verso AMT22 al contrario) |
@@ -36,6 +38,31 @@ Legenda:
 | 03/12 | (Asmile a bordo) | Asmile gira sul Pi di #001: camere, distanza, segmentazione, decisioni | ombra |
 
 ## Le versioni nel dettaglio
+
+### v1.2.13: pronta il 22/12 sera (non ancora su strada)
+
+Dalle 8 risposte di Daniele sul video del giro v1.2.12 e dal confronto v1.2.11 / v1.2.12 sullo stesso giro (D075).
+- **Durata.** La correzione dura quanto serve a spostarsi dei metri chiesti, poi raddrizza (D074.1); il muso non gira oltre 6 gradi
+  (D075.10, trovato con la prima prova a giro chiuso). Muro oltre il bordo bici sul giro del 22/12: 28 → 9 (Daniele 9).
+- **Muri.** Corregge solo se un muro si avvicina, poco; dritti fra due muri niente (Daniele: «il centro non vuol dire continua a
+  sterzare per tenermi in centro. vuol dire che non devo passare troppo vicino ai muri»). Il ritorno via da un muro già vicino non lo
+  toglie più un muro ricordato dall'altro lato. Le distanze dai muri non si abbassano (D075.9: «asmile meglio più distante»).
+- **Muretto.** Se la curva la sta facendo lo sterzo di Asmile e il muro è entro 3,6 m, frena e sterza (D075.3).
+- **Auto ferme lontane.** Prima rallenta, frena più vicino se restano nel corridoio (D075.4).
+- **STOP.** Linea presa anche in curva (misurata sull'arco, D075.5); uno specchio non è più un cartello STOP (D075.6); fermi da soli
+  entro 2 m dalla linea = fermata fatta (D075.8).
+- **Sterzo spento.** In sbandata il controllo encoder-giroscopio non giudica; dopo un falso allarme lo sterzo torna da solo (D075.7).
+- **Provato e scartato:** togliere del tutto la memoria dei muri e il centro (rimetteva il ping-pong sui giri del 21/12, 0 → 5-9 serie).
+
+### v1.2.12: su strada il 22/12 16:00 (sbagliata)
+
+- Cosa è successo: sterzate tenute 2-3 s su una misura del muro ricordata (la v1.2.11 mollava in 0,3 s), ping-pong nei vicoli, bici
+  girata di 55-60 gradi verso un muretto e correzione di ritorno tolta da una «via stretta» fatta col muro ricordato; linea di STOP in
+  curva non vista; STOP falso da uno specchio (bici ferma in strada); sterzo spento da un falso allarme durante una sbandata.
+- Perché: la v1.2.12 = regole della v1.2.11 + uno strato nuovo per i muri, provato solo a giro aperto e senza confronto con la v1.2.11
+  sullo stesso giro. Ha rimesso un errore corretto il 16/12 (v1.2.8b). Da allora ogni versione nuova deve non tenere né cambiare lato più
+  della precedente sullo stesso giro vero, e passare la prova a giro chiuso.
+
 
 ### v1.2.11: su #001 dal 19/12 23:12
 
