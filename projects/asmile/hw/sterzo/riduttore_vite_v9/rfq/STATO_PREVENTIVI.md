@@ -38,3 +38,4 @@ DANIELE 18/12 sera: NON chiedere niente di più a nessuno (niente creatore a den
 - Mail (art.bike + daniele@mobp): ultimo arrivo 19/12 09:47 (Mia JLCCNC, ordine annullato). Rabbi, LIP, Microingranaggi, Xometry E-2251153-2179139: silenzio.
 - Echo Reducer WhatsApp (chat pk 818): ultimo loro msg 18/12 16:30 "catch you next week". Lunedì 21 nulla.
 - NB: casella insolitamente vuota dal 19/12 (zero mail in arrivo in 3 giorni, nemmeno newsletter): da verificare che la posta arrivi.
+22/12 tavole REV B vite + ruota per Rabbi (richiesta Daniele "rimetti in tavola"): `ASM-STZ-RV9-01_revB.pdf` (vite) e `ASM-STZ-RV9-02_revB.pdf` (ruota), generatore `tavole_vite_ruota_revB.py`, A3 primo diedro 2:1, ISO 2203 + tabella dati, rif. A-B, ISO 286/1101, trattamento. Corretto rispetto alla rev A: spessore assiale vite px/2 - 0,08 (non -0,04). Bozza mail `BOZZA_mail_rabbi_revB.txt`, parte solo col tap di Daniele.
