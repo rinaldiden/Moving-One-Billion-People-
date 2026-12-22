@@ -213,9 +213,10 @@ def main():
         for r in json.load(open(os.path.join(QUI, "esame_d071.json"))):
             per.setdefault(r["sessione"], []).append(r)
     elif a.quali == "allena2":                                               # 22/12: giri tenuti a occhio, fotogrammi in piu' (mai gli stessi)
-        sj = D71 + "scelti_allena2.json"
+        sj = D71 + os.environ.get("D071_LISTA", "scelti_allena2.json")
         if not os.path.exists(sj):
-            gia = {(r["sessione"], r["frame"]) for v in json.load(open(D71 + "scelti_allena.json")).values() for r in v}
+            import glob as _g
+            gia = {(r["sessione"], r["frame"]) for q in _g.glob(D71 + "scelti_allena*.json") for v in json.load(open(q)).values() for r in v}
             tutti = scegli_allena(10 ** 6); per = {}
             for sess in a.sessioni.split(","):
                 cand = [r for r in tutti.get(sess, []) if (sess, r["frame"]) not in gia]
