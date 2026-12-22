@@ -1234,6 +1234,7 @@ def correggi(dec, st, mem, raw=None):
     """-> la decisione v1.2.12. dec = uscita di regole_asmile.dopo(); raw = uscita di decidi() (prima della tenuta), None = dec.
     st: t, v (m/s ruota), k, tenuti (oggetti tenuti dai filtri con d/xr0/xr1/classe[/vx]), ferma, sterzo_ok."""
     t, v = st.get("t"), float(st.get("v") or 0.0)
+    v_ruota = None if st.get("v") is None else v          # velocita' ignota = tetti 20 (D055), mai 45 da uno 0 di comodo
     if t is None:
         return dec
     raw = dec if raw is None else raw
@@ -1252,9 +1253,9 @@ def correggi(dec, st, mem, raw=None):
     out = semaforo_d069(out, st, mem, t, v)
     out = semaforo(out, st, v)
     if out.get("sterzo_gradi") is not None:
-        out["sterzo_gradi"] = min(float(out["sterzo_gradi"]), tetto_gradi(v))
+        out["sterzo_gradi"] = min(float(out["sterzo_gradi"]), tetto_gradi(v_ruota))
     if giusta(out, v, st.get("k") or 0.0):
         mem["protetta_t"] = t
-    out["sterzo_tetto_d055"] = tetto_gradi(v)
+    out["sterzo_tetto_d055"] = tetto_gradi(v_ruota)
     out["sterzo_vel_max_d055"] = tetto_vel(v)
     return out
