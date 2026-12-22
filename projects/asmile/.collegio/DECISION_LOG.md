@@ -933,3 +933,20 @@ Misura del maestro sui giri v1.2.8 del 16/12 (15:25, 16:37, 16:42): l'ombra fino
   le due "avvicinate" a ~2 m/s (10:03 10,3 s, 11:34 312,1 s), dove Daniele non sterza, restano fuori col tetto 1 m/s.
 - Rigioco: correzioni dal muro lontano 33 -> 17 (tolte quelle da muri paralleli), anticipo sulla v1.2.11 16:55 0 -> 0,24 s, 17:01
   0 -> 0,2 s; ping-pong, frenate (0 giuste perse) e fermate allo STOP invariati. Test: 58 (3 nuovi D073, falliscono senza).
+
+## D074 — v1.2.12 in strada: sterza troppo, porta contro i muri; nello stretto manubrio DRITTO (Daniele 22/12 ~16:05, dopo il primo giro)
+Parole: «sterza troppi e invece che tenermi lontano dai muri mi sbatte contro i muri. quando la strada o il corrodoio dove passo è
+stretto invece che correggere dx e sx puoi anche tenere dritto il manubrio. e una certa hai tenuto troppo im manubrio e mi hai mandato
+contro un muretto. poi non è più andato sterzo. da rivedere completamente. andava meglio la v.11 - quindi va migliorata molto la v12.»
+E: «avresti già dovuto scaricare in automatico».
+- Dove stava l'errore: guida v1.2.12 (D058/D060/D073 correzioni dai muri) provata solo in rigioco a giro APERTO; in strada le correzioni
+  si sommano e la tenuta (`ten["obj"]`) tiene il manubrio troppo a lungo. Controllo mio mancato: nessuna prova a giro chiuso dello sterzo.
+- Regola: corridoio stretto (muri da entrambi i lati) = manubrio dritto, niente correzioni alternate dx/sx; una correzione si molla
+  appena il muro smette di avvicinarsi, mai tenuta fino al muro dall'altra parte.
+- D074.1 (Daniele 22/12 ~16:40, dopo la proposta di tornare a 12 gradi): «no. lascia angoli e tutto come la 12. MA deve capire meglio
+  come agire asmile. non deve sterzare fisso così tanto. ok che corregga, chiaramente. ma non così fino a buttarmi dall'altra parte.
+  c'è da correggere la durata in asmile». => ANGOLI della 1.2.12 invariati (fino a 45 sotto 8 km/h); si corregge la DURATA: la
+  correzione dura quanto serve a spostare la bici dei metri chiesti (cinematica: velocità, angolo, passo) e poi si raddrizza, anche
+  se il margine misurato non è ancora tornato (la bici gira prima di spostarsi). Errore mio: tenere finché il margine misurato torna.
+- Scarico: il giro di #001 delle ultime 48 h si scarica sempre fino a 3 GB liberi (prima: saltato sotto 15 GB) — loggers/pull_from_loggers.py.
+- Da fare: analisi del maestro sul giro 22/12 16:00 (perché lo sterzo si è fermato), correzione, prova a giro chiuso, poi rigioco.
