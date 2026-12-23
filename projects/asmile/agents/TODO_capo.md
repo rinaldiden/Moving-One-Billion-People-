@@ -239,3 +239,17 @@ Ordine di Daniele: fare ESCLUSIVAMENTE questo. Tutto sul Mac finché non c'è il
 ## TODO 15/12 — terza camera fisheye al centro (Daniele)
 - OV9281 USB M12 + fisheye al centro della coppia: anticipa chi arriva di lato (direzione, distanza piano strada, tempo d'ingresso nel corridoio). Limite proposto (da confermare, poi DECISION_LOG): anticipa (pre-carica/rallenta/niente sterzo verso quel lato), frenata forte solo con conferma stereo.
 - Carrello di prova (NON comprato, inviato su Telegram 15/12): agents/ricerche/campo_visivo/acquisti/carrello.md. Poi: banco (pedone 3-5 m, ritardo <0,2 s), 5 V EXT5V, porta USB, giro in ombra.
+
+## D076.2 — primario e secondario mancanti insieme: decide Daniele servizio per servizio (23/12)
+- Matrice in `agents/rapporti/fallback_sensori_20261223.md` (primario / secondario / entrambi per ogni servizio che legge sensori).
+- Per ogni riga «entrambi mancano» Daniele sceglie cosa fare. Finche' non decide resta il comportamento di oggi (scritto nella matrice).
+- Causa degli zeri IMU del limiter nei primi 30 s del giro 23/12 11:32 (hub sano sullo stesso bus): APERTA.
+- VIOLA_D076.1 n.4 (red team 23/12), DA DECIDERE Daniele: specchio interruttori vecchio di 2 s = comanda_ok falso -> limiter e backup
+  smettono di eseguire le frenate di Asmile (hw.py:705, backup_main.py:42-43). L'audit A2 l'aveva voluto cosi': tenere l'ultimo valore
+  vuol dire che togliendo il file a specchio fermo il freno di Asmile resta attivo. Opzioni nel rapporto fallback_sensori_20261223.md.
+- Le 6 righe «entrambi mancano» (c) del rapporto fallback: decisione di Daniele riga per riga.
+- Test del limiter/arbitro: la raccolta in proposte/limiter_muto_20261211 e' rimasta indietro (32 fallimenti gia' sulla 1.2.13): rifarla
+  contro il codice che gira (proposte/asmile_v1_2_8 + asmile_v1_2_14), cosi' ogni modifica al freno ha la sua prova vera.
+- Mock (23/12): il controllo «hub fresco a 50 Hz» dopo il riavvio D030 sul Mac carico sbaglia sistematicamente (64-173 ms; sul Pi 21-22 ms)
+  e ora il mock RIPETE il deploy fino a 3 volte: va sostituito con «DA RIFARE (Mac carico)» misurato, non con i tentativi. Deroga stretta
+  ASMILE_DEROGA_HUB_MOCK in firma_versione.sh e controlla_impronta.sh (D076.10) da togliere quando il mock e' corretto.

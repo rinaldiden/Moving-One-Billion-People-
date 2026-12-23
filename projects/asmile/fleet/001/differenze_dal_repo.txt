@@ -12,6 +12,7 @@
 solo-Pi ./pi/autonomous/asmile/suoni.py
 solo-Pi ./pi/autonomous/asmile/velocita.py
 ≠ ./pi/autonomous/avoid_collision/registro.py
+≠ ./pi/autonomous/policy/parametri.py
 solo-Pi ./pi/braking/speed_limiter.py
 ≠ ./pi/camera/test_camera_stream.py
 ≠ ./pi/power/health_logger.py

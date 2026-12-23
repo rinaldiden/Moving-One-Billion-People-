@@ -70,3 +70,5 @@
 - 2026-12-19 23:12 001: Asmile v1.2.11: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
 - 2026-12-22 15:59 001: Asmile v1.2.12: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
 - 2026-12-23 10:03 001: Asmile v1.2.13: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
+- 2026-12-23 16:34 001: RITORNO a Asmile v1.2.11 (firmata 19/12) dalla 1.2.12 per volonta' di Daniele 23/12; freno tenuto durante il deploy 
+- 2026-12-23 18:50 001: Asmile v1.2.14: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 

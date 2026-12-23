@@ -16,3 +16,5 @@ Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima
 - 2026-12-17 SBAGLIATO (`agents/ricerche/uno_q/calcolo_uno_q_20261217.md`): Chiedere subito il confronto ncnn nativo vs ORT sul Pi: il ratio da ncnn applicato a ms ORT e il punto debole
 - 2026-12-17 GIUSTO (`fonderia/hw15k_20261217/01_carico_previsto.md`): Ricalcolo G MAC dall'ONNX con venv nel scratchpad; confronto fonti Hailo/ST/HF
 - 2026-12-17 SBAGLIATO (`fonderia/hw15k_20261217/01_carico_previsto.md`): Datasheet Rev 11 non letto direttamente (PDF non raggiunto); non ho misurato NPU
+- 2026-12-23 GIUSTO (`fonderia/messa_a_terra_20261223/rete_processore`): coppie vere dal esame del metro: diff 3x piu' grande del report sintetico ma trascurabile
+- 2026-12-23 SBAGLIATO (`fonderia/messa_a_terra_20261223/rete_processore`): non ho potuto misurare ms su NPU; nessun int8
