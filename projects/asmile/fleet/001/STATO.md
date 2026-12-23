@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-19 23:12 dopo: Asmile v1.2.11: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy
+# 001 — stato fotografato 2026-12-23 10:03 dopo: Asmile v1.2.13: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si

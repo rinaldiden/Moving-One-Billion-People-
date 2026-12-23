@@ -6,7 +6,9 @@
 ≠ ./pi/autonomous/asmile/__main__.py
 ≠ ./pi/autonomous/asmile/camere.py
 ≠ ./pi/autonomous/asmile/depth.py
+≠ ./pi/autonomous/asmile/guida.py
 ≠ ./pi/autonomous/asmile/ritmo.py
+≠ ./pi/autonomous/asmile/sterzo.py
 solo-Pi ./pi/autonomous/asmile/suoni.py
 solo-Pi ./pi/autonomous/asmile/velocita.py
 ≠ ./pi/autonomous/avoid_collision/registro.py
@@ -20,12 +22,13 @@ solo-Pi ./pi/steering/buzzer_sterzo.py
 solo-Pi ./pi/steering/encoder_virtuale.py
 solo-Pi ./pi/steering/pronto_sterzo.py
 ≠ ./pi/steering/sterzo_asmile.py
-≠ ./pi/steering/sterzo_calib.py
 ≠ ./pi/steering/sterzo_fluido_001_1a5.py
 ≠ ./pi/steering/sterzo_loop_001.py
 solo-Pi ./pi/steering/sterzo_vel_d041.py
 solo-Pi ./pi/steering/sterzo_vesc_vel.py
 solo-Pi ./pi/steering/vesc_encoder_motore.py
 solo-Pi ./pi/steering/vesc_finto_sterzo.py
+≠ ./training/perception_pipeline/maestro_video.py
 ≠ ./training/shadow_analyzer.py
 ≠ ./training/virtuale/asmile_v1_ombra.py
+≠ ./training/virtuale/test_regole_v1211.py

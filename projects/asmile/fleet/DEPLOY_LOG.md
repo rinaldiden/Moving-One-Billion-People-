@@ -68,3 +68,5 @@
 - 2026-12-19 17:38 001: Asmile v1.2.10 (D047-D051: verso AMT22 SX, sterzo 20 gradi e 20 gradi/s duri, bip udibile, SN tolta, oggetti bassi D048; 51 file del codice vivo portati al firmato; encoder_saltato tolto); freno tenuto 46-50 durante il deploy; FINE rc=0
 - 2026-12-19 17:38 001: Asmile v1.2.10 (D047-D051): verso AMT22 SX, sterzo 20 gradi / 20 gradi/s, bip, SN tolta, D048; codice vivo = firmato fleet/DEPLOY_LOG.md
 - 2026-12-19 23:12 001: Asmile v1.2.11: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
+- 2026-12-22 15:59 001: Asmile v1.2.12: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
+- 2026-12-23 10:03 001: Asmile v1.2.13: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
