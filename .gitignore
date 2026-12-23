@@ -88,3 +88,8 @@ projects/asmile/agents/prove/asmile-regressione_*/serie/
 # censimenti con recapiti di persone: mai sul repo pubblico (Daniele 14/12)
 outreach/censimento-italia/**/*.csv
 projects/asmile/RSA-centri-disabili-Italia.csv
+
+# verify/: risultati e mappa restano in locale (percorsi del Mac, righe sulla sicurezza)
+projects/asmile/verify/results/
+projects/asmile/verify/feature-map.md
+projects/asmile/verify/__pycache__/
