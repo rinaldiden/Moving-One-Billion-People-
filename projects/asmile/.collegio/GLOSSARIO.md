@@ -6,7 +6,7 @@
 ## Linee rosse (violazione = terminazione in sim, no-go alla strada)
 - **`brake_angle > 60°` → MAI.** L'idraulico MTB inchioda meccanicamente, bici ribaltata.
   (`feedback_brake_angle_hydraulic`). Nel BAM freno il tratto >60° è saturazione/terminazione.
-- **Velocità autonoma > 14.4 km/h → MAI.** (umano osservato fino a 19.9; l'autonomo sta sotto).
+- **Velocità autonoma > 15 km/h → MAI** (Daniele 23/12, prima 14.4). (umano osservato fino a 19.9; l'autonomo sta sotto).
 - **Decelerazione > 0.8g (emergenza) / > 0.5g (normale) → fuori envelope.**
 - **GPIO diretto dalla policy → MAI.** L'owner unico del GPIO12 è speed_limiter v2
   (+ flag `/tmp/emergency_brake`). La policy parla all'owner, come i daemon microduck via socket.

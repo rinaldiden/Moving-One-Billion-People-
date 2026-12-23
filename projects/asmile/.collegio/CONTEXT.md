@@ -27,7 +27,7 @@ vive nella coppia scena→azione, non nell'azione da sola.
   continuo. Il modello dell'attuatore (BAM freno) deve rispecchiare questo, non un freno ideale.
 - **Owner unico del GPIO = speed_limiter v2** (+ flag `/tmp/emergency_brake`). La policy non
   pilota GPIO diretto: parla all'owner. Ispirazione: i daemon Rust di microduck via socket.
-- **Limiti autonomi < limiti umani osservati:** velocità autonoma ≤ 14.4 km/h (umano 19.9),
+- **Limiti autonomi < limiti umani osservati:** velocità autonoma ≤ 15 km/h (umano 19.9; Daniele 23/12: numero unico = `tetto_autonomo_kmh` in config/soglie_attuazione_001.json, prima 14,4),
   decel normale ≤ 0.5g / emergenza ≤ 0.8g (umano ha saturato a 2g in impuntata).
 - **Sterzo encoder→gyro_z è NON lineare e speed-dependent** (più veloce → meno sterzo). Lookup
   table o MLP, mai regressione lineare. Il centro encoder si calibra per ogni bici.
