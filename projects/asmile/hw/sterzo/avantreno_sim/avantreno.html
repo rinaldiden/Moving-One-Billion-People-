@@ -38,12 +38,18 @@ h2{font-family:var(--f-disp);font-weight:600;font-size:1.35rem;margin:0 0 8px;le
 .sl input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
 .sl small{grid-column:1/-1;color:var(--muted);font-size:.76rem;margin-top:-2px}
 .group{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:10px}
+.v3{background:var(--paper);border:1px solid var(--line);padding:10px;min-width:0}
+.v3 canvas{width:100%;display:block;aspect-ratio:16/9;max-width:100%;cursor:grab;touch-action:none}
+.v3 canvas:active{cursor:grabbing}
+.v3bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.v3bar .presets button{font-size:.78rem;padding:4px 8px}
+.v3bar label{font-size:.82rem;display:flex;gap:5px;align-items:center}
 .views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media (max-width:700px){.views{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}.views{grid-template-columns:minmax(0,1fr)}}
 .view{background:var(--paper);border:1px solid var(--line);padding:10px;min-width:0}
 .view canvas{width:100%;display:block;aspect-ratio:4/3;max-width:100%}
 .view .cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.read{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
 .read div{background:var(--paper);padding:9px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .read b{font-family:var(--f-mono);font-weight:500;font-size:1.15rem;font-variant-numeric:tabular-nums}
 .read i{font-style:normal;font-size:.78rem;color:var(--muted)}
@@ -104,6 +110,18 @@ table.cfr th{font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spaci
 </aside>
 
 <div class="stack">
+  <figure class="v3" style="margin:0">
+    <div class="v3bar">
+      <h2>Tutto il mezzo</h2>
+      <div class="presets" role="group" aria-label="Punto di vista">
+        <button type="button" id="cam34" aria-pressed="true">3/4</button><button type="button" id="camF" aria-pressed="false">davanti</button><button type="button" id="camS" aria-pressed="false">fianco</button><button type="button" id="camT" aria-pressed="false">alto</button>
+        <button type="button" id="play" aria-pressed="false">▶ sterza avanti e indietro</button>
+      </div>
+      <label for="ex"><input type="checkbox" id="ex" checked> rollio e beccheggio del telaio ×10</label>
+    </div>
+    <canvas id="c3d" width="1280" height="720" aria-label="Vista 3D del triciclo"></canvas>
+    <div class="legend" style="margin-top:6px"><span style="--c:var(--axis)">asse di sterzo</span><span style="--c:var(--accent)">impronte, baricentro → impronte (frenata)</span><span class="d" style="--c:var(--ghost)">traiettoria del centro del mezzo</span><span>trascina per girare · rotella per zoom</span></div>
+  </figure>
   <div class="read" id="read" aria-live="polite"></div>
   <div class="views">
     <figure class="view" style="margin:0"><div class="cap"><h2>Di fianco</h2><span class="lab">ruota sinistra · griglia 50 mm</span></div><canvas id="cSide" width="800" height="600" aria-label="Vista di fianco in scala"></canvas></figure>
@@ -345,11 +363,11 @@ function drawSide() {
 }
 
 function drawFront() {
-  const g = setup($("cFront"), [-700, 700, -60, 620]); grid(g, 50);
+  const g = setup($("cFront"), [-700, 700, -60, 660]); grid(g, 50);
   const ink = css("--ink"), ac = css("--accent"), gh = css("--ghost"), ax = css("--axis");
   poly(g, [[-700,0],[700,0]], ink, 2);
   const w = mk(st), k = G3.curva(w, st.d, st.L);
-  const fx = p => [-p[1], p[2]];           // da davanti: la sinistra del mezzo va a destra
+  const fx = p => [p[1], p[2]];            // da davanti: la sinistra del mezzo va a destra
   const inn = k.inn, out = k.out;
   // ghost oggi
   const k0 = G3.curva(today(), st.d, st.L);
@@ -363,10 +381,10 @@ function drawFront() {
   const AL = G3.add(inn.A, [0,0,inn.dh]), AR = mir(G3.add(out.A, [0,0,out.dh]));
   poly(g, [fx(AL), fx(AR)], ink, 4);
   dot2(g, fx(inn.P.map((v,i)=> i===2?0:v)), ac, 5); dot2(g, fx(mir(out.P).map((v,i)=> i===2?0:v)), ax, 5);
-  text(g, [-AL[1], AL[2] + 40], "interna", ac, "center");
-  text(g, [-AR[1], AR[2] + 40], "esterna", ax, "center");
-  text(g, [0, 600], "telaio "+(k.leanIn>0?"+":"")+k.leanIn.toFixed(2)+"° verso "+(k.leanIn>=0?"dentro":"fuori"), ink, "center");
-  text(g, [0, 572], "ruote: int "+(inn.camber>0?"+":"")+inn.camber.toFixed(1)+"°  est "+(out.camber>0?"+":"")+out.camber.toFixed(1)+"°", css("--muted"), "center");
+  text(g, [AL[1], AL[2] + 40], "interna", ac, "center");
+  text(g, [AR[1], AR[2] + 40], "esterna", ax, "center");
+  text(g, [0, 620], "telaio "+(k.leanIn>0?"+":"")+k.leanIn.toFixed(2)+"° verso "+(k.leanIn>=0?"dentro":"fuori"), ink, "center", 6);
+  text(g, [0, 620], "ruote: int "+(inn.camber>0?"+":"")+inn.camber.toFixed(1)+"°  est "+(out.camber>0?"+":"")+out.camber.toFixed(1)+"°", css("--muted"), "center", 24);
   text(g, [690, -45], "centro curva →", css("--muted"), "right");
 }
 
@@ -442,7 +460,103 @@ function charts() {
   chart("g4", [{y:K0.map(k=>k.dhMean), c:gh, dash:[6,5]}, {y:K.map(k=>k.dhMean), c:ac}], "Quota media telaio [mm]  (+ = sale: il peso riporta dritto)", [-1, 1]);
 }
 
-function draw() { readouts(); table(); drawSide(); drawFront(); drawTop(); drawBrake(); charts(); }
+
+// ---------- vista 3D di tutto il mezzo ----------
+const cam = {yaw: -0.85, pitch: 0.42, dist: 3600, tx: -520, ty: 0, tz: 380};
+let playing = false, t0 = 0, dAnim = 0;
+const CAMS = {cam34:{yaw:-0.85,pitch:0.42}, camF:{yaw:0,pitch:0.12}, camS:{yaw:-Math.PI/2,pitch:0.06}, camT:{yaw:-Math.PI/2,pitch:1.45}};
+for (const [id, c] of Object.entries(CAMS)) $(id).onclick = () => { Object.assign(cam, c); for (const k of Object.keys(CAMS)) $(k).setAttribute("aria-pressed", String(k === id)); draw3d(); };
+$("play").onclick = () => { playing = !playing; $("play").setAttribute("aria-pressed", String(playing)); $("play").textContent = playing ? "❚❚ ferma" : "▶ sterza avanti e indietro"; if (playing) { t0 = performance.now(); requestAnimationFrame(loop); } else draw3d(); };
+$("ex").onchange = () => draw3d();
+function loop(t) { if (!playing) return; dAnim = 30 * Math.sin((t - t0) / 1000 * 0.9); draw3d(); requestAnimationFrame(loop); }
+(() => { const cv = $("c3d"); let drag = null;
+  cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, cam.yaw, cam.pitch]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; cam.yaw = drag[2] - (e.clientX - drag[0]) * 0.008; cam.pitch = Math.max(-0.1, Math.min(1.55, drag[3] + (e.clientY - drag[1]) * 0.006)); if (!playing) draw3d(); });
+  cv.addEventListener("pointerup", () => drag = null);
+  cv.addEventListener("wheel", e => { e.preventDefault(); cam.dist = Math.max(1500, Math.min(8000, cam.dist * (1 + Math.sign(e.deltaY) * 0.08))); if (!playing) draw3d(); }, {passive:false});
+})();
+
+function wheelStates(w, d, L) {
+  const [di, dout] = G3.ackermann(Math.abs(d), L, w.p.T);
+  if (d >= 0) return {Ls: w.stato(di), Rs: w.stato(-dout), di, dout};
+  return {Ls: w.stato(-dout), Rs: w.stato(di), di, dout};   // curva a destra: la sx è esterna
+}
+function draw3d() {
+  const cv = $("c3d"), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(320, r.width * dpr); cv.height = Math.max(180, r.height * dpr);
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = css("--paper"); ctx.fillRect(0, 0, W, H);
+  const d = playing ? dAnim : st.d, E = $("ex").checked ? 10 : 1;
+  const w = mk(st), {Ls, Rs} = wheelStates(w, d, st.L);
+  const RsW = {...Rs, C: mir(Rs.C), P: mir(Rs.P), G: mir(Rs.G), A: mir(Rs.A), a: mir(Rs.a), f: mir(Rs.f), u: mir(Rs.u)};
+  // camera
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const F = 1.25 * Math.min(W, H * 1.6);
+  const P3 = p => { const x = p[0] - cam.tx, y = p[1] - cam.ty, z = p[2] - cam.tz;
+    const xr = x * cy - y * sy, yr = x * sy + y * cy;            // yaw attorno a z
+    const depth = xr * cp + z * sp, up = -xr * sp + z * cp;        // pitch
+    const zc = cam.dist - depth;                                    // camera guarda verso -x ruotato
+    return [W / 2 + F * yr / zc, H * 0.55 - F * up / zc]; };
+  const line = (pts, col, wd = 2, dash = null) => { ctx.strokeStyle = col; ctx.lineWidth = wd * dpr; ctx.setLineDash(dash ? dash.map(v => v * dpr) : []); ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = P3(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]); };
+  const ball = (p, col, rr) => { const [x, y] = P3(p); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, rr * dpr, 0, 7); ctx.fill(); };
+  const ink = css("--ink"), ac = css("--accent"), ax = css("--axis"), gh = css("--ghost"), gr = css("--grid"), gr2 = css("--grid2"), mu = css("--muted");
+  // terra
+  for (let x = -1800; x <= 800; x += 100) line([[x, -900, 0], [x, 900, 0]], x % 500 === 0 ? gr2 : gr, 1);
+  for (let y = -900; y <= 900; y += 100) line([[-1800, y, 0], [800, y, 0]], y % 500 === 0 ? gr2 : gr, 1);
+  // traiettoria: centro curva sull'asse posteriore
+  if (Math.abs(d) > 0.5) { const Rm = st.L / Math.tan(G3.rad(Math.abs(d))), sg = Math.sign(d), cx = -st.L, cyy = sg * Rm, pts = [];
+    for (let i = 0; i <= 60; i++) { const th = i / 60 * Math.min(1.6, 2600 / Rm); pts.push([cx + Rm * Math.sin(th), cyy - sg * Rm * Math.cos(th), 0]); }
+    line(pts, gh, 2, [10, 8]);
+    ctx.fillStyle = mu; ctx.font = `${12 * dpr}px ${css("--f-mono")}`; const [lx, ly] = P3(pts[Math.min(60, 25)]); ctx.fillText("raggio " + (Rm / 1000).toFixed(1) + " m", lx + 8 * dpr, ly); }
+  // assetto del telaio: piano per le due teste di sterzo e la ruota dietro
+  const yk = Math.abs(Ls.A[1]), hL = Ls.dh * E, hR = Rs.dh * E;
+  const lift = p => { const front = (hL + hR) / 2 + (hL - hR) / 2 * (p[1] / yk); const k = (p[0] + st.L) / st.L; return [p[0], p[1], p[2] + front * k]; };
+  const ch = pts => pts.map(lift);
+  const zh = Ls.A[2];                                   // quota mozzo/perno
+  const xs = -310, zs = 760, xb = 120;                  // sella, manubrio
+  // ruota dietro
+  const tyre = (C, a, f, col, wd) => { const up = G3.cross(a, f); for (const o of [-26, 26]) { const pts = []; for (let i = 0; i <= 48; i++) { const t = i / 48 * 2 * Math.PI; pts.push(G3.add(G3.add(C, G3.mul(a, o)), G3.add(G3.mul(f, st.R * Math.cos(t)), G3.mul(up, st.R * Math.sin(t))))); } line(pts, col, wd); }
+    line([G3.add(C, G3.mul(a, -40)), G3.add(C, G3.mul(a, 40))], col, 1.5); };
+  tyre([-st.L, 0, st.R], [0, 1, 0], [1, 0, 0], ink, 1.8);
+  // telaio (schema dalle foto: traversa davanti, due tubi bassi doppi, nodo centrale, tubo sella, piantone)
+  line(ch([G3.add(Ls.A, [0, 0, 0]), G3.add(mir(Rs.A).map((v, i) => i === 1 ? -Math.abs(v) : v), [0, 0, 0])]).map(p => p), ink, 4);
+  for (const yy of [-45, 45]) line(ch([[0, yy * 2.4, zh - 10], [-500, yy, zh - 30], [-st.L + 60, yy, st.R]]), ink, 3.2);
+  line(ch([[0, yk * 0.55, zh], [-480, 0, zh + 40], [0, -yk * 0.55, zh]]), ink, 2.4);
+  line(ch([[-st.L + 60, 0, st.R + 20], [xs, 0, zs - 60], [-480, 0, zh + 40]]), ink, 2.6);
+  line(ch([[xs - 120, -90, zs], [xs + 60, -60, zs], [xs + 60, 60, zs], [xs - 120, 90, zs]]), ink, 3);
+  line(ch([[xb - 60, 0, zh + 40], [xb - 60, 0, 1000]]), ink, 4);
+  line(ch([[xb - 60, -325, 1000], [xb - 60, 325, 1000]]), ink, 3);
+  line(ch([[-700, -40, zh + 120], [-700, 40, zh + 120], [-480, 40, zh + 120], [-480, -40, zh + 120]]), mu, 2);
+  // pilota a fil di ferro
+  const hip = [xs - 30, 0, zs + 40], sh = [xs + 20, 0, zs + 500], hd = [xs + 30, 0, zs + 640];
+  line(ch([hip, sh]), mu, 5); ball(lift(hd), mu, 9);
+  line(ch([[sh[0], -170, sh[2] - 20], [sh[0], 170, sh[2] - 20]]), mu, 4);
+  for (const yy of [-1, 1]) { line(ch([[sh[0], yy * 170, sh[2] - 20], [xb - 110, yy * 240, 880], [xb - 60, yy * 290, 1000]]), mu, 3);
+    line(ch([G3.add(hip, [0, yy * 100, 0]), [-90, yy * 110, 560], [-210, yy * 110, 300]]), mu, 3.5); }
+  // ruote davanti e assi di sterzo
+  const front = (S, col) => { const C = G3.add(S.C, [0, 0, S.dh]); tyre(C, S.a, S.f, col, 2.4);
+    const l0 = (-20 - S.A[2]) / S.u[2], l1 = (zh + 260 - S.A[2]) / S.u[2];
+    line([G3.add(G3.add(S.A, G3.mul(S.u, l0)), [0, 0, S.dh]), G3.add(G3.add(S.A, G3.mul(S.u, l1)), [0, 0, S.dh])], ax, 3);
+    ball([S.P[0], S.P[1], 0], ac, 5); };
+  const inL = d >= 0;
+  front(Ls, inL ? ac : ax); front(RsW, inL ? ax : ac);
+  // baricentro e linea di frenata
+  const xcg = today().stato(0).px - st.b, cg = lift([xcg, 0, st.h]);
+  const pm = [(Ls.P[0] + RsW.P[0]) / 2, 0, 0];
+  line([cg, pm], ac, 2.2, [8, 6]); ball(cg, ac, 8);
+  // testo
+  const k = G3.curva(w, Math.abs(d), st.L);
+  ctx.fillStyle = ink; ctx.font = `600 ${14 * dpr}px ${css("--f-body")}`; ctx.textAlign = "left";
+  ctx.fillText("sterzo " + (d >= 0 ? "sinistra " : "destra ") + Math.abs(d).toFixed(0) + "°", 14 * dpr, 24 * dpr);
+  ctx.font = `${12 * dpr}px ${css("--f-mono")}`; ctx.fillStyle = mu;
+  const rows = ["telaio " + (k.leanIn >= 0 ? "+" : "") + k.leanIn.toFixed(2) + "° verso " + (k.leanIn >= 0 ? "dentro" : "fuori") + (E > 1 ? "  (disegnato ×10)" : ""),
+    "ruote int " + (k.inn.camber >= 0 ? "+" : "") + k.inn.camber.toFixed(1) + "°  est " + (k.out.camber >= 0 ? "+" : "") + k.out.camber.toFixed(1) + "°",
+    "avancorsa int " + k.inn.trail.toFixed(0) + "  est " + k.out.trail.toFixed(0) + " mm",
+    "frenata prima di impuntarsi " + fisica(st).aLim.toFixed(2) + " g"];
+  rows.forEach((s, i) => ctx.fillText(s, 14 * dpr, (44 + i * 18) * dpr));
+}
+
+function draw() { readouts(); table(); draw3d(); drawSide(); drawFront(); drawTop(); drawBrake(); charts(); }
 sync(); draw();
 let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 120); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
