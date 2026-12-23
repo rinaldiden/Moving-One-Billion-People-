@@ -1,0 +1,384 @@
+<title>Avantreno Asmile</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: tavolo da disegno — colonna comandi a sinistra, tre viste in scala reale a destra, curve sotto */
+:root{
+  --bg:#eef0ec; --paper:#f8f9f6; --ink:#1d2421; --muted:#5d6862; --grid:#d9ded8; --grid2:#c6ccc5;
+  --accent:#c2410c; --ghost:#7b8a99; --axis:#1f5fa8; --good:#2f7d4f; --warn:#b7791f; --bad:#b42318; --line:#c9cfc8;
+  --f-disp:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --paper:#1b211e; --ink:#e4e9e5; --muted:#9aa59f; --grid:#26302b; --grid2:#33403a;
+  --accent:#f97316; --ghost:#8fa0b2; --axis:#6aa6ec; --good:#5cc08a; --warn:#e0a640; --bad:#f2675a; --line:#2f3a35; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --paper:#1b211e; --ink:#e4e9e5; --muted:#9aa59f; --grid:#26302b; --grid2:#33403a;
+  --accent:#f97316; --ghost:#8fa0b2; --axis:#6aa6ec; --good:#5cc08a; --warn:#e0a640; --bad:#f2675a; --line:#2f3a35; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1400px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+h1{font-family:var(--f-disp);font-weight:700;font-size:2.1rem;letter-spacing:.01em;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:70ch}
+h2{font-family:var(--f-disp);font-weight:600;font-size:1.35rem;margin:0 0 8px;letter-spacing:.02em}
+.lab{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border:1px solid var(--line);padding:14px}
+.ctrl{position:sticky;top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;gap:12px}
+@media (max-width:900px){.ctrl{position:static}}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:500 .82rem var(--f-body);border:1px solid var(--ink);background:transparent;color:var(--ink);padding:5px 9px;cursor:pointer}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.presets button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.sl label{font-size:.88rem}
+.sl output{font-family:var(--f-mono);font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--accent);min-width:64px;text-align:right}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.sl small{grid-column:1/-1;color:var(--muted);font-size:.76rem;margin-top:-2px}
+.group{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:10px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.views{grid-template-columns:minmax(0,1fr)}}
+.view{background:var(--paper);border:1px solid var(--line);padding:10px;min-width:0}
+.view canvas{width:100%;display:block;aspect-ratio:4/3;max-width:100%}
+.view .cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.read{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.read div{background:var(--paper);padding:9px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.read b{font-family:var(--f-mono);font-weight:500;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.read i{font-style:normal;font-size:.78rem;color:var(--muted)}
+.pill{display:inline-block;font:500 .7rem var(--f-mono);padding:1px 6px;border-radius:2px;margin-left:4px;vertical-align:middle;color:var(--paper)}
+.ok{background:var(--good)} .wa{background:var(--warn)} .ko{background:var(--bad)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.charts{grid-template-columns:minmax(0,1fr)}}
+.charts canvas{width:100%;aspect-ratio:16/9;display:block;max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:18px;height:0;border-top:2.5px solid var(--c);margin-right:5px;vertical-align:middle}
+.legend span.d::before{border-top-style:dashed}
+.prose{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.prose section{min-width:0}
+.prose p,.prose li{max-width:68ch}
+.prose ul{padding-left:18px;margin:6px 0}
+.prose a{color:var(--axis)}
+table.cfr{border-collapse:collapse;font-size:.86rem;width:100%}
+table.cfr th,table.cfr td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums}
+table.cfr th:first-child,table.cfr td:first-child{text-align:left}
+table.cfr th{font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tscroll{overflow-x:auto}
+.stack{display:flex;flex-direction:column;gap:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Avantreno Asmile</h1>
+  <p>Simulatore in scala reale del fuso di sterzo: incidenza, inclinazione del perno, posizione della ruota rispetto all'asse. Muovi i cursori e guarda cosa fanno le ruote, il telaio e la frenata. La linea tratteggiata grigia è sempre la geometria di oggi.</p>
+</header>
+
+<div class="main">
+<aside class="panel ctrl" aria-label="Comandi">
+  <div>
+    <div class="lab">Configurazioni</div>
+    <div class="presets" id="presets"></div>
+  </div>
+  <div class="group">
+    <div class="lab">Asse di sterzo e ruota</div>
+    <div class="sl"><label for="tau">Incidenza (angolo di sterzo)</label><output id="o_tau"></output><input type="range" id="tau" min="-15" max="25" step="0.5"><small>+ come la bici (sopra indietro) · − come oggi</small></div>
+    <div class="sl"><label for="e">Ruota rispetto all'asse</label><output id="o_e"></output><input type="range" id="e" min="-80" max="80" step="1"><small>+ davanti (offset forcella) · − dietro (oggi −60)</small></div>
+    <div class="sl"><label for="sigma">Inclinazione perno vista da davanti</label><output id="o_sigma"></output><input type="range" id="sigma" min="-5" max="20" step="0.5"><small>+ sopra verso l'interno (KPI)</small></div>
+    <div class="sl"><label for="s">Distanza perno → piano ruota</label><output id="o_s"></output><input type="range" id="s" min="0" max="90" step="1"><small>oggi 63 mm (perno a 400, ruota a 463)</small></div>
+  </div>
+  <div class="group">
+    <div class="lab">Sterzata</div>
+    <div class="sl"><label for="d">Sterzo medio (verso sinistra)</label><output id="o_d"></output><input type="range" id="d" min="0" max="35" step="0.5"><small>Ackermann ideale: la ruota interna gira di più</small></div>
+  </div>
+  <div class="group">
+    <div class="lab">Mezzo e baricentro</div>
+    <div class="sl"><label for="R">Raggio ruota</label><output id="o_R"></output><input type="range" id="R" min="200" max="300" step="1"><small>20" del 3D: 266 mm</small></div>
+    <div class="sl"><label for="T">Carreggiata</label><output id="o_T"></output><input type="range" id="T" min="700" max="1100" step="2"></div>
+    <div class="sl"><label for="L">Passo</label><output id="o_L"></output><input type="range" id="L" min="900" max="1400" step="5"></div>
+    <div class="sl"><label for="h">Altezza baricentro (con pilota)</label><output id="o_h"></output><input type="range" id="h" min="400" max="1000" step="5"><small>da misurare: stima 730</small></div>
+    <div class="sl"><label for="b">Baricentro dietro le impronte, oggi</label><output id="o_b"></output><input type="range" id="b" min="100" max="700" step="5"><small>da misurare (pesata con pilota): stima 300</small></div>
+    <div class="sl"><label for="m">Massa mezzo + pilota</label><output id="o_m"></output><input type="range" id="m" min="60" max="160" step="1"></div>
+  </div>
+</aside>
+
+<div class="stack">
+  <div class="read" id="read" aria-live="polite"></div>
+  <div class="views">
+    <figure class="view" style="margin:0"><div class="cap"><h2>Di fianco</h2><span class="lab">ruota sinistra · griglia 50 mm</span></div><canvas id="cSide" width="800" height="600" aria-label="Vista di fianco in scala"></canvas></figure>
+    <figure class="view" style="margin:0"><div class="cap"><h2>Da davanti</h2><span class="lab">in curva a sinistra · griglia 50 mm</span></div><canvas id="cFront" width="800" height="600" aria-label="Vista da davanti in scala"></canvas></figure>
+    <figure class="view" style="margin:0"><div class="cap"><h2>Dall'alto</h2><span class="lab">avanti è in alto · griglia 50 mm</span></div><canvas id="cTop" width="800" height="600" aria-label="Vista dall'alto in scala"></canvas></figure>
+    <figure class="view" style="margin:0"><div class="cap"><h2>Frenata</h2><span class="lab">di fianco · griglia 100 mm</span></div><canvas id="cBrake" width="800" height="600" aria-label="Schema frenata e baricentro"></canvas></figure>
+  </div>
+  <div class="panel">
+    <div class="cap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><h2>Al variare dello sterzo</h2>
+      <div class="legend"><span style="--c:var(--accent)">ruota interna / valore</span><span style="--c:var(--axis)">ruota esterna</span><span class="d" style="--c:var(--ghost)">oggi</span></div></div>
+    <div class="charts">
+      <canvas id="g1" width="640" height="360" aria-label="Rollio del telaio"></canvas>
+      <canvas id="g2" width="640" height="360" aria-label="Campanatura delle ruote"></canvas>
+      <canvas id="g3" width="640" height="360" aria-label="Avancorsa"></canvas>
+      <canvas id="g4" width="640" height="360" aria-label="Quota media del telaio"></canvas>
+    </div>
+  </div>
+
+  <div class="panel prose">
+    <section>
+      <h2>Cosa dicono i conti</h2>
+      <ul>
+        <li><b>Il telaio quasi non si piega.</b> Asmile è rigido, senza sospensioni: il telaio si inclina solo perché sterzando una impronta sale e l'altra scende. Oggi fa circa +0,4° verso l'interno a sterzo pieno; qualunque geometria sensata resta intorno a ±1°. Il pilota non lo sente.</li>
+        <li><b>Quello che cambia davvero è la piega delle ruote.</b> Con incidenza negativa (oggi) le ruote in curva si piegano verso fuori. Con incidenza positiva tipo bici si piegano verso il centro curva, come sulla 2CV (4° → 9°30′ a fondo): la gomma lavora meglio in appoggio.</li>
+        <li><b>La frenata si guadagna spostando l'impronta in avanti.</b> Da −60 a circa +40 mm sono 100 mm in più tra impronte e baricentro: la decelerazione a cui ti impunti sale di circa il 30%.</li>
+        <li><b>Lo specchio puro non va.</b> Incidenza +6,5° con ruota 60 davanti dà avancorsa −31 mm: lo sterzo non torna dritto da solo e scappa. Serve incidenza alta (14–18°) per tornare a un'avancorsa di 25–40 mm con la ruota davanti: è la ricetta della forcella.</li>
+        <li><b>Il perno inclinato (KPI) mette a posto il braccio a terra.</b> Con 63 mm tra perno e ruota servono circa 12–14° per portare il braccio a terra vicino a zero: freni che non tirano lo sterzo, meno sforzo per il motore da fermo.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Le configurazioni a confronto</h2>
+      <div class="tscroll"><table class="cfr" id="tab"></table></div>
+      <p class="lab" style="margin-top:8px">valori a 30° di sterzo medio · frenata con h e b dei cursori</p>
+    </section>
+    <section>
+      <h2>2CV: cosa prendere</h2>
+      <ul>
+        <li>Incidenza 15°, non regolabile; cresce col carico perché il perno è saldato sul braccio che ruota. Su Asmile il fuso è fisso al telaio: incidenza costante, meglio.</li>
+        <li>Kingpin vero Ø17 su boccole, gioco assiale 0,1–0,4 mm con spessori. Divergenza 1–3 mm. Angolo di sterzata 35°, cremagliera 1/14.</li>
+        <li>Il pilota che si piega dentro la curva non viene dall'incidenza: per quello serve un telaio che si inclina (parallelogramma tipo MP3, o attivo tipo i-Road).</li>
+        <li>Fonti e video: <a href="https://archive.org/details/rta-citroen-dyane-et-mehari" target="_blank" rel="noopener">RTA Dyane/Méhari</a>, <a href="https://www.youtube.com/watch?v=j7pFxgDmZXQ" target="_blank" rel="noopener">sospensione 2CV (J. Edgar)</a>, <a href="https://www.youtube.com/watch?v=ZcA6RKhwI0I" target="_blank" rel="noopener">kingpin</a>, <a href="https://www.franzose.de/en/Alle/Alle/front-axle/" target="_blank" rel="noopener">esplosi avantreno</a>.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+/*GEOM*/
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const PRESETS = {
+  "Oggi":            {tau:-6.5, e:-60, sigma:0,  s:63},
+  "Specchio puro":   {tau:6.5,  e:60,  sigma:0,  s:63},
+  "Bici":            {tau:18,   e:45,  sigma:0,  s:63},
+  "Bici + perno 13°":{tau:16,   e:40,  sigma:13, s:63},
+  "Incidenza 2CV":   {tau:15,   e:0,   sigma:0,  s:63}
+};
+const BASE = {R:266, T:926, L:1150, h:730, b:300, m:115, d:25};
+const KEYS = ["tau","e","sigma","s","d","R","T","L","h","b","m"];
+const UNITS = {tau:"°",sigma:"°",d:"°",e:" mm",s:" mm",R:" mm",T:" mm",L:" mm",h:" mm",b:" mm",m:" kg"};
+const st = Object.assign({}, BASE, PRESETS["Oggi"]);
+const pr = $("presets");
+for (const k of Object.keys(PRESETS)) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = k; b.id = "p_" + k.replace(/\W/g, "");
+  b.onclick = () => { Object.assign(st, PRESETS[k]); sync(); draw(); };
+  pr.appendChild(b);
+}
+for (const k of KEYS) $(k).addEventListener("input", ev => { st[k] = +ev.target.value; sync(false); draw(); });
+const fmt = (v, k) => (k==="tau"||k==="sigma"||k==="d" ? (v>0?"+":"")+v.toFixed(1) : (k==="e" && v>0?"+":"")+Math.round(v)) + UNITS[k];
+function sync(setInputs = true) {
+  for (const k of KEYS) { if (setInputs) $(k).value = st[k]; $("o_" + k).textContent = fmt(st[k], k); }
+  for (const [k, p] of Object.entries(PRESETS)) $("p_" + k.replace(/\W/g, "")).setAttribute("aria-pressed", String(["tau","e","sigma","s"].every(q => p[q] === st[q])));
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mk = c => G3.ruota({R:c.R, tau:c.tau, sigma:c.sigma, e:c.e, s:c.s, T:c.T});
+const today = () => mk(Object.assign({}, st, PRESETS["Oggi"]));
+
+function fisica(c) {
+  const w = mk(c), s0 = w.stato(0), pxRef = today().stato(0).px;
+  const b = c.b + (s0.px - pxRef), L = c.L + (s0.px - pxRef);
+  const N = c.m * 9.81 * (L - b) / L / 2;     // carico su una ruota davanti [N]
+  const k = G3.curva(w, c.d, c.L);
+  const dd = 0.5, kp = G3.curva(w, c.d + dd, c.L), km = G3.curva(w, Math.max(0, c.d - dd), c.L);
+  const dsum = ((kp.inn.dh + kp.out.dh) - (km.inn.dh + km.out.dh)) / G3.rad(c.d + dd - Math.max(0, c.d - dd));
+  return {w, s0, k, b, aLim: b / c.h, N, Mg: N * dsum / 1000, front: (L - b) / L};
+}
+
+function readouts() {
+  const f = fisica(st), f0 = fisica(Object.assign({}, st, PRESETS["Oggi"]));
+  const tr = f.s0.trail, sc = f.s0.scrub;
+  const tag = (ok, wa) => ok ? '<span class="pill ok">ok</span>' : wa ? '<span class="pill wa">attento</span>' : '<span class="pill ko">no</span>';
+  const items = [
+    ["Avancorsa", tr.toFixed(0)+" mm", tag(tr>=20&&tr<=60, tr>5&&tr<80), "impronta dietro l'asse a terra: lo sterzo torna dritto"],
+    ["Impronta rispetto all'asse", (f.s0.px>0?"+":"")+f.s0.px.toFixed(0)+" mm", tag(f.s0.px>=20, f.s0.px>-20), "+ davanti al perno"],
+    ["Braccio a terra", (sc>0?"+":"")+sc.toFixed(0)+" mm", tag(Math.abs(sc)<=20, Math.abs(sc)<=40), "piccolo = i freni non tirano lo sterzo"],
+    ["Frenata prima di impuntarsi", f.aLim.toFixed(2)+" g", tag(f.aLim>=f0.aLim*1.15, f.aLim>=f0.aLim*0.98), "oggi "+f0.aLim.toFixed(2)+" g · carico davanti "+Math.round(f.front*100)+"%"],
+    ["Telaio in curva", (f.k.leanIn>0?"+":"")+f.k.leanIn.toFixed(2)+"°", "", "+ = si piega verso l'interno"],
+    ["Piega ruote int / est", (f.k.inn.camber>0?"+":"")+f.k.inn.camber.toFixed(1)+"° / "+(f.k.out.camber>0?"+":"")+f.k.out.camber.toFixed(1)+"°", tag(f.k.inn.camber>0&&f.k.out.camber<0, false), "int + ed est − = verso il centro curva"],
+    ["Coppia del peso sullo sterzo", (f.Mg>0?"+":"")+f.Mg.toFixed(1)+" Nm/rad", tag(f.Mg>=0, f.Mg>-3), "+ = riporta dritto da fermo"],
+    ["Avancorsa ruota esterna", f.k.out.trail.toFixed(0)+" mm", tag(f.k.out.trail>5, f.k.out.trail>-5), "a "+st.d.toFixed(0)+"° di sterzo"]
+  ];
+  $("read").innerHTML = items.map(([a,b,c,d]) => `<div><span class="lab">${a}</span><b>${b}${c}</b><i>${d}</i></div>`).join("");
+}
+
+function table() {
+  const rows = Object.entries(PRESETS).map(([n,p]) => { const c = Object.assign({}, st, p, {d:30}); const f = fisica(c);
+    return `<tr><td>${n}</td><td>${f.s0.trail.toFixed(0)}</td><td>${f.s0.px.toFixed(0)}</td><td>${f.s0.scrub.toFixed(0)}</td><td>${f.aLim.toFixed(2)}</td><td>${f.k.leanIn.toFixed(2)}</td><td>${f.k.inn.camber.toFixed(1)} / ${f.k.out.camber.toFixed(1)}</td></tr>`; });
+  $("tab").innerHTML = `<tr><th>config.</th><th>avanc. mm</th><th>impronta mm</th><th>br. terra mm</th><th>frenata g</th><th>telaio °</th><th>ruote int/est °</th></tr>` + rows.join("");
+}
+
+// ---------- disegno in scala ----------
+function setup(cv, bounds) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(300, r.width * dpr); cv.height = Math.max(225, r.height * dpr);
+  const ctx = cv.getContext("2d"); const W = cv.width, H = cv.height, pad = 14 * dpr;
+  const [x0, x1, y0, y1] = bounds, k = Math.min((W - 2*pad)/(x1 - x0), (H - 2*pad)/(y1 - y0));
+  const ox = (W - k*(x1 - x0))/2 - k*x0, oy = (H + k*(y1 - y0))/2 + k*y0;
+  const T = (x, y) => [ox + k*x, oy - k*y];
+  ctx.fillStyle = css("--paper"); ctx.fillRect(0, 0, W, H);
+  return {ctx, T, k, dpr, W, H, bounds};
+}
+function grid(g, step) {
+  const {ctx, T, bounds:[x0,x1,y0,y1], dpr} = g;
+  ctx.lineWidth = 1*dpr;
+  for (let x = Math.ceil(x0/step)*step; x <= x1; x += step) { ctx.strokeStyle = x % (step*2) === 0 ? css("--grid2") : css("--grid"); const [a,b] = T(x,y0), [c,d] = T(x,y1); ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.stroke(); }
+  for (let y = Math.ceil(y0/step)*step; y <= y1; y += step) { ctx.strokeStyle = y % (step*2) === 0 ? css("--grid2") : css("--grid"); const [a,b] = T(x0,y), [c,d] = T(x1,y); ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.stroke(); }
+}
+function poly(g, pts, color, w = 2, dash = null, close = false) {
+  const {ctx, T, dpr} = g; ctx.strokeStyle = color; ctx.lineWidth = w*dpr; ctx.setLineDash(dash ? dash.map(v => v*dpr) : []);
+  ctx.beginPath(); pts.forEach((p, i) => { const [x,y] = T(p[0], p[1]); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }); if (close) ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot2(g, p, color, r = 4) { const {ctx, T, dpr} = g; const [x,y] = T(p[0],p[1]); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x,y,r*dpr,0,7); ctx.fill(); }
+function text(g, p, s, color, align = "left", dy = 0) { const {ctx, T, dpr} = g; const [x,y] = T(p[0],p[1]); ctx.fillStyle = color; ctx.font = `${12*dpr}px ${css("--f-mono")}`; ctx.textAlign = align; ctx.fillText(s, x, y + dy*dpr); }
+// cerchio ruota 3D -> punti 3D
+function wheel3(S, R, lift) {
+  const a = S.a, f = S.f, up = G3.cross(a, f); const out = [];
+  for (let i = 0; i <= 72; i++) { const t = i/72*2*Math.PI; out.push(G3.add(G3.add(S.C, G3.add(G3.mul(f, R*Math.cos(t)), G3.mul(up, R*Math.sin(t)))), [0,0,lift])); }
+  return out;
+}
+const mir = p => [p[0], -p[1], p[2]];
+function axisPts(S, lift, z0 = -10, z1 = 640) {
+  const A = S.A, u = S.u, l0 = (z0 - A[2])/u[2], l1 = (z1 - A[2])/u[2];
+  return [G3.add(G3.add(A, G3.mul(u, l0)), [0,0,lift]), G3.add(G3.add(A, G3.mul(u, l1)), [0,0,lift])];
+}
+
+function drawSide() {
+  const g = setup($("cSide"), [-420, 420, -60, 650]); grid(g, 50);
+  const ink = css("--ink"), ac = css("--accent"), gh = css("--ghost"), ax = css("--axis");
+  poly(g, [[-420,0],[420,0]], ink, 2);
+  const S0 = today().stato(0), w = mk(st), S = w.stato(0);
+  const sx = p => [p[0], p[2]];
+  poly(g, wheel3(S0, st.R, 0).map(sx), gh, 1.5, [6,5]); poly(g, axisPts(S0, 0).map(sx), gh, 1.5, [6,5]);
+  poly(g, wheel3(S, st.R, 0).map(sx), ink, 2.5);
+  poly(g, wheel3(S, st.R*0.75, 0).map(sx), css("--grid2"), 1);
+  poly(g, axisPts(S, 0).map(sx), ax, 2.5);
+  // offset ruota: dal centro ruota perpendicolare all'asse
+  const Cp = S.C, A = S.A, u = S.u, lam = G3.dot(G3.sub(Cp, A), u), foot = G3.add(A, G3.mul(u, lam));
+  poly(g, [sx(foot), sx(Cp)], ac, 2);
+  dot2(g, sx(Cp), ink, 4); dot2(g, sx(S.P), ac, 5); dot2(g, sx(S.G), ax, 5);
+  poly(g, [[S.G[0], -28],[S.P[0], -28]], ac, 2);
+  poly(g, [[S.G[0], -18],[S.G[0], -38]], ac, 1.5); poly(g, [[S.P[0], -18],[S.P[0], -38]], ac, 1.5);
+  text(g, [(S.G[0]+S.P[0])/2, -46], "avancorsa "+S.trail.toFixed(0)+" mm", ac, "center", 4);
+  text(g, [Cp[0] + 12, Cp[2] + 14], "ruota "+(st.e>0?"+":"")+st.e+" mm", ac);
+  const top = axisPts(S, 0)[1];
+  text(g, [top[0] + 10, top[2] - 6], "asse "+(st.tau>0?"+":"")+st.tau.toFixed(1)+"°", ax);
+  text(g, [-410, 625], "← dietro      avanti →", css("--muted"));
+}
+
+function drawFront() {
+  const g = setup($("cFront"), [-700, 700, -60, 620]); grid(g, 50);
+  const ink = css("--ink"), ac = css("--accent"), gh = css("--ghost"), ax = css("--axis");
+  poly(g, [[-700,0],[700,0]], ink, 2);
+  const w = mk(st), k = G3.curva(w, st.d, st.L);
+  const fx = p => [-p[1], p[2]];           // da davanti: la sinistra del mezzo va a destra
+  const inn = k.inn, out = k.out;
+  // ghost oggi
+  const k0 = G3.curva(today(), st.d, st.L);
+  poly(g, wheel3(k0.inn, st.R, k0.inn.dh).map(fx), gh, 1.3, [6,5]);
+  poly(g, wheel3(k0.out, st.R, k0.out.dh).map(mir).map(fx), gh, 1.3, [6,5]);
+  // ruote
+  poly(g, wheel3(inn, st.R, inn.dh).map(fx), ac, 2.5);
+  poly(g, wheel3(out, st.R, out.dh).map(mir).map(fx), css("--axis"), 2.5);
+  poly(g, axisPts(inn, inn.dh).map(fx), ink, 1.8);
+  poly(g, axisPts(out, out.dh).map(mir).map(fx), ink, 1.8);
+  const AL = G3.add(inn.A, [0,0,inn.dh]), AR = mir(G3.add(out.A, [0,0,out.dh]));
+  poly(g, [fx(AL), fx(AR)], ink, 4);
+  dot2(g, fx(inn.P.map((v,i)=> i===2?0:v)), ac, 5); dot2(g, fx(mir(out.P).map((v,i)=> i===2?0:v)), ax, 5);
+  text(g, [-AL[1], AL[2] + 40], "interna", ac, "center");
+  text(g, [-AR[1], AR[2] + 40], "esterna", ax, "center");
+  text(g, [0, 600], "telaio "+(k.leanIn>0?"+":"")+k.leanIn.toFixed(2)+"° verso "+(k.leanIn>=0?"dentro":"fuori"), ink, "center");
+  text(g, [0, 572], "ruote: int "+(inn.camber>0?"+":"")+inn.camber.toFixed(1)+"°  est "+(out.camber>0?"+":"")+out.camber.toFixed(1)+"°", css("--muted"), "center");
+  text(g, [690, -45], "centro curva →", css("--muted"), "right");
+}
+
+function drawTop() {
+  const g = setup($("cTop"), [-700, 700, -450, 520]); grid(g, 50);
+  const ink = css("--ink"), ac = css("--accent"), gh = css("--ghost"), ax = css("--axis");
+  const w = mk(st), k = G3.curva(w, st.d, st.L), k0 = G3.curva(today(), st.d, st.L);
+  const tx = p => [-p[1], p[0]];
+  const tyre = (S, color, m, wd, dash) => {
+    const P = m ? mir(S.C) : S.C, f = m ? mir(S.f) : S.f;
+    const a = G3.add(P, G3.mul(f, st.R)), b = G3.sub(P, G3.mul(f, st.R));
+    poly(g, [tx(a), tx(b)], color, wd, dash);
+  };
+  tyre(k0.inn, gh, false, 1.3, [6,5]); tyre(k0.out, gh, true, 1.3, [6,5]);
+  const {ctx} = g; ctx.globalAlpha = 0.28; tyre(k.inn, ac, false, 55*g.k/g.dpr); tyre(k.out, ax, true, 55*g.k/g.dpr); ctx.globalAlpha = 1;
+  tyre(k.inn, ac, false, 2.5); tyre(k.out, ax, true, 2.5);
+  const AL = k.inn.A, AR = mir(k.out.A);
+  poly(g, [tx(AL), tx(AR)], ink, 4);
+  dot2(g, tx(k.inn.P), ac, 5); dot2(g, tx(mir(k.out.P)), ax, 5);
+  dot2(g, tx(k.inn.G), ink, 3.5); dot2(g, tx(mir(k.out.G)), ink, 3.5);
+  text(g, [-AL[1], -420], "impronte: "+(k.inn.px>0?"+":"")+k.inn.px.toFixed(0)+" / "+(k.out.px>0?"+":"")+k.out.px.toFixed(0)+" mm dall'asse", ink, "center");
+  text(g, [0, 495], "sterzo int "+k.dIn.toFixed(1)+"°  est "+k.dOut.toFixed(1)+"°", css("--muted"), "center");
+  text(g, [-690, -420], "← sinistra (interno)", css("--muted"));
+}
+
+function drawBrake() {
+  const f = fisica(st), f0 = fisica(Object.assign({}, st, PRESETS["Oggi"]));
+  const pxRef = today().stato(0).px, xcg = pxRef - st.b;   // baricentro fisso sul telaio
+  const g = setup($("cBrake"), [-st.L - 120, 380, -80, Math.max(st.h, 600) + 140]); grid(g, 100);
+  const ink = css("--ink"), ac = css("--accent"), gh = css("--ghost");
+  poly(g, [[-st.L - 120, 0],[380, 0]], ink, 2);
+  const S = f.s0, S0 = today().stato(0);
+  const circ = (cx, r, col, w, dash) => { const p = []; for (let i = 0; i <= 64; i++) { const t = i/64*2*Math.PI; p.push([cx + r*Math.cos(t), r + r*Math.sin(t)]); } poly(g, p, col, w, dash); };
+  circ(S0.C[0], st.R, gh, 1.3, [6,5]); circ(S.C[0], st.R, ink, 2.2); circ(-st.L, st.R, ink, 2.2);
+  dot2(g, [xcg, st.h], ink, 7); text(g, [xcg - 14, st.h + 24], "baricentro", ink, "right");
+  poly(g, [[S0.P[0], 0],[xcg, st.h]], gh, 1.5, [6,5]);
+  poly(g, [[S.P[0], 0],[xcg, st.h]], ac, 2.5);
+  dot2(g, [S.P[0], 0], ac, 5);
+  poly(g, [[xcg, -40],[S.P[0], -40]], ac, 2);
+  text(g, [(xcg + S.P[0])/2, -58], "b = "+f.b.toFixed(0)+" mm", ac, "center", 4);
+  text(g, [-st.L - 100, Math.max(st.h, 600) + 110], "si impunta a  a/g = b/h = "+f.aLim.toFixed(2)+"   (oggi "+f0.aLim.toFixed(2)+")", ink);
+  text(g, [-st.L - 100, Math.max(st.h, 600) + 82], "più la linea arancione è sdraiata, più puoi frenare", css("--muted"));
+}
+
+// ---------- curve ----------
+function chart(id, series, yLabel, yfix) {
+  const cv = $(id), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(300, r.width*dpr); cv.height = Math.max(170, r.height*dpr);
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = css("--paper"); ctx.fillRect(0,0,W,H);
+  const L = 52*dpr, Rr = 12*dpr, Tp = 26*dpr, B = 30*dpr;
+  let lo = Infinity, hi = -Infinity; series.forEach(s => s.y.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+  if (yfix) { lo = Math.min(lo, yfix[0]); hi = Math.max(hi, yfix[1]); }
+  const span = hi - lo || 1; lo -= span*0.08; hi += span*0.08;
+  const X = x => L + (W - L - Rr)*x/35, Y = v => H - B - (H - B - Tp)*(v - lo)/(hi - lo);
+  const stepY = (() => { const raw = (hi - lo)/5, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1,2,5,10].map(m => m*p).find(s => s >= raw); })();
+  ctx.font = `${11*dpr}px ${css("--f-mono")}`; ctx.lineWidth = 1*dpr;
+  for (let v = Math.ceil(lo/stepY)*stepY; v <= hi; v += stepY) { ctx.strokeStyle = Math.abs(v) < 1e-9 ? css("--grid2") : css("--grid"); ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - Rr, Y(v)); ctx.stroke(); ctx.fillStyle = css("--muted"); ctx.textAlign = "right"; ctx.fillText((+v.toFixed(2)).toString(), L - 6*dpr, Y(v) + 4*dpr); }
+  for (let x = 0; x <= 35; x += 5) { ctx.fillStyle = css("--muted"); ctx.textAlign = "center"; ctx.fillText(x + "°", X(x), H - 10*dpr); }
+  ctx.fillStyle = css("--ink"); ctx.textAlign = "left"; ctx.font = `600 ${12*dpr}px ${css("--f-body")}`; ctx.fillText(yLabel, L, 16*dpr);
+  ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(X(st.d), Tp); ctx.lineTo(X(st.d), H - B); ctx.stroke();
+  series.forEach(s => { ctx.strokeStyle = s.c; ctx.lineWidth = (s.w || 2.2)*dpr; ctx.setLineDash(s.dash ? s.dash.map(v => v*dpr) : []); ctx.beginPath(); s.y.forEach((v, i) => { const x = X(i*0.5), y = Y(v); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); });
+  ctx.setLineDash([]);
+  series.filter(s => !s.dash).forEach(s => { const i = Math.round(st.d/0.5), v = s.y[i]; ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(X(st.d), Y(v), 4*dpr, 0, 7); ctx.fill(); });
+}
+function charts() {
+  const w = mk(st), w0 = today(), ds = []; for (let d = 0; d <= 35.001; d += 0.5) ds.push(d);
+  const K = ds.map(d => G3.curva(w, d, st.L)), K0 = ds.map(d => G3.curva(w0, d, st.L));
+  const ac = css("--accent"), ax = css("--axis"), gh = css("--ghost");
+  chart("g1", [{y:K0.map(k=>k.leanIn), c:gh, dash:[6,5]}, {y:K.map(k=>k.leanIn), c:ac}], "Telaio: rollio verso l'interno [°]", [-0.5, 0.5]);
+  chart("g2", [{y:K0.map(k=>k.inn.camber), c:gh, dash:[6,5]}, {y:K0.map(k=>k.out.camber), c:gh, dash:[2,4]}, {y:K.map(k=>k.inn.camber), c:ac}, {y:K.map(k=>k.out.camber), c:ax}], "Piega ruote [°]  (int + / est − = verso il centro curva)");
+  chart("g3", [{y:K0.map(k=>k.inn.trail), c:gh, dash:[6,5]}, {y:K.map(k=>k.inn.trail), c:ac}, {y:K.map(k=>k.out.trail), c:ax}], "Avancorsa [mm]", [0, 0]);
+  chart("g4", [{y:K0.map(k=>k.dhMean), c:gh, dash:[6,5]}, {y:K.map(k=>k.dhMean), c:ac}], "Quota media telaio [mm]  (+ = sale: il peso riporta dritto)", [-1, 1]);
+}
+
+function draw() { readouts(); table(); drawSide(); drawFront(); drawTop(); drawBrake(); charts(); }
+sync(); draw();
+let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new MutationObserver(draw).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+if (document.fonts) document.fonts.ready.then(draw);
+})();
+</script>
