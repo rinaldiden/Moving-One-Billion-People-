@@ -1,6 +1,6 @@
 # Decisore di Asmile (v2) — schema
 
-**Decisione:** D043 (Daniele 17/12). **Stato:** schema; si allena quando ci sono più giri di #001; entra dalla **v2, in OMBRA** (non comanda).
+**Decisione:** D043 (Daniele 17/12). Le scelte successive a questo schema stanno in locale, fuori da git (Daniele 24/12). **Stato:** schema; si allena quando ci sono più giri di #001; entra dalla **v2, in OMBRA** (non comanda).
 
 ## Cosa fa
 Una rete piccola accanto alle regole. Legge quello che Asmile ha già calcolato e propone **freno e sterzo**.

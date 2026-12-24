@@ -93,3 +93,5 @@ projects/asmile/RSA-centri-disabili-Italia.csv
 projects/asmile/verify/results/
 projects/asmile/verify/feature-map.md
 projects/asmile/verify/__pycache__/
+# decisore (D043): le scelte successive allo schema v2 restano in locale (Daniele 24/12)
+projects/asmile/decisore/
