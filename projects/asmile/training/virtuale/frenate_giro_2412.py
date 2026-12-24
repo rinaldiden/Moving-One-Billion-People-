@@ -627,6 +627,77 @@ def pagina():
     print(len(eps), "dubbi ->", f"http://localhost:8765/casi/{SESS}/")
 
 
+# ------------------------------------------------------------------------------------------------ fotogramma per fotogramma
+FINESTRE = {10000: 481.1, 10001: 414.9, 10002: 527.0, 10003: 559.8, 10004: 462.3}
+L_PASSO = 1.10          # passo della bici (m) per la curvatura dal manubrio, solo indicativo
+
+
+def fotogrammi(ns=(10001, 10002, 10003)):
+    """per ogni fotogramma deciso da Asmile (asmile_v1, ~5 Hz) nella finestra -4/+2,5 s: cosa ha visto, deciso, chiesto, cosa e' successo."""
+    D = sensori(); t = D["t"]
+    v1, cf, cs = {}, {}, {}
+    for d in righe(os.path.join(BO, BORDO)):
+        c = d.get("cosa")
+        if c == "asmile_v1":
+            v1[d["seq"]] = d
+        elif c == "asmile_comando_freno":
+            cf[d["seq"]] = d
+        elif c == "asmile_comando_sterzo":
+            cs[d["seq"]] = d
+    att = [d for d in righe(os.path.join(BO, STERZO)) if d.get("cosa") == "sterzo_attuazione"]
+    L = B.limiter(SESS); Lt = [x["t"] for x in L]
+    out = {}
+    for n in ns:
+        tc = T0V + FINESTRE[n]; a, b = tc - 4.0, tc + 2.5
+        rows = []
+        for seq in sorted(v1):
+            d = v1[seq]; tf = d["t_ms"] / 1000.0; tr = d["t_mono"]
+            if not a <= tf <= b:
+                continue
+            i, j = ix(t, tf), ix(t, tr); j3 = ix(t, tr + 0.3)
+            ten = [f"{o['classe']} {o['d']} [{o['xr0']:+.2f},{o['xr1']:+.2f}]" for o in d.get("oggetti", []) if o.get("tenuto")]
+            sca = [f"{o['classe']} {o['d']} {o.get('perche')}" for o in d.get("oggetti", []) if not o.get("tenuto")]
+            f = cf.get(seq, {}); s = cs.get(seq, {})
+            sv = D["servo"][j:j3 + 1]; smax = float(np.nanmax(sv)) if np.isfinite(sv).any() else float("nan")
+            li = min(max(bisect.bisect_left(Lt, tr + 0.1), 0), len(L) - 1); lr = L[li]
+            ang = float(deg(D["steer"][j])); vv = float(np.nan_to_num(D["v"][j]))
+            yaw = float(D["yaw"][j]); kv = math.radians(yaw) / vv if vv > 0.5 else float("nan")
+            k_st = math.tan(math.radians(ang)) / L_PASSO
+            corsa = next((c for c in att if c["t_ms"] / 1000.0 <= tr <= c["t_ms_fine"] / 1000.0 + 0.05), None)
+            dec = float(D["dec"][j]); sj = D["servo"][j]
+            dan = []
+            if dec >= 0.8 and (not np.isfinite(sj) or sj < 33):
+                dan.append(f"frena {dec:.2f} m/s²")
+            im = float(np.nan_to_num(D["imot"][j]))
+            if corsa and abs(im) >= 15:
+                vel = (float(deg(D["steer"][min(j + 5, len(t) - 1)])) - float(deg(D["steer"][max(j - 5, 0)]))) / max(t[min(j + 5, len(t) - 1)] - t[max(j - 5, 0)], 1e-3)
+                if vel * (1 if corsa["lato"] == "dx" else -1) < 2.0:
+                    dan.append(f"tiene il manubrio contro ({im:+.0f} A, {vel:+.0f}°/s)")
+            import re
+            km = re.search(r"k ([+-]?\d+\.\d+)", d.get("motivo") or "")
+            rows.append(dict(tv=tv(tf), ora=ora(tf), dec_s=round(tr - tf, 2), v=round(vv * 3.6, 1), ten="; ".join(ten[:4]) or "-", sca="; ".join(sca[:3]) or "-",
+                             cor=(f"k_manubrio {k_st:+.3f} (R {abs(1 / k_st):.0f} m {'dx' if k_st > 0 else 'sx'})" if abs(k_st) > 0.01 else "k_manubrio ~0 (dritto)")
+                                 + (f"; k_vera {kv:+.3f}" if np.isfinite(kv) else "") + (f"; k nel motivo {km.group(1)}" if km else ""),
+                             reg=f"{d['azione']} {d['regola']}", mot=(d.get("motivo") or "")[:150],
+                             lim=(f"{f.get('livello') or '-'}" + (f" v_ob {f['v_obiettivo'] * 3.6:.1f} km/h a {f.get('a_voluta')}" if f.get('v_obiettivo') is not None else "")) if f else "(stessa del fotogramma prima)",
+                             servo=f"{smax:.0f}° ({lr['vince']}, {lr['av'] or '-'})",
+                             st=(f"{s.get('lato')} {s.get('gradi')}° {s.get('regola')}" if s.get("lato") else f"niente ({s.get('regola', '-')})")
+                                + (f"; corsa {corsa['lato']} {corsa['gradi']}° {corsa['regola']} in atto" if corsa else ""),
+                             vesc=f"{im:+.1f} A, {float(np.nan_to_num(D['rpm'][j])):+.0f} erpm",
+                             enc=f"{ang:+.1f}°", yaw=f"{yaw:+.1f}°/s", dan="; ".join(dan) or "-"))
+        out[n] = rows
+    return out
+
+
+def tabella_md(rows):
+    h = ("| t video | ora | v km/h | oggetti tenuti (d m [xr]) | scartati | corridoio | Asmile: regola | motivo | al limiter (livello, v_ob, a) | servo eseguito (vince) "
+         "| sterzo chiesto | VESC | manubrio | giroscopio | Daniele |\n|" + "---|" * 15)
+    righe_ = [h]
+    for r in rows:
+        righe_.append("| " + " | ".join(str(r[k]).replace("|", "/") for k in ("tv", "ora", "v", "ten", "sca", "cor", "reg", "mot", "lim", "servo", "st", "vesc", "enc", "yaw", "dan")) + " |")
+    return "\n".join(righe_)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "tutto"
     print("video", ora(T0V), "->", ora(T1V), f"({T1V - T0V:.0f} s)", "bordo", BORDO, "sterzo", STERZO, flush=True)
@@ -642,3 +713,9 @@ if __name__ == "__main__":
         B.analizza()
     if cmd in ("pagina", "tutto"):
         pagina()
+    if cmd == "fotogrammi":
+        T = fotogrammi(tuple(int(x) for x in sys.argv[2:]) or (10001, 10002, 10003))
+        json.dump(T, open(os.path.join(OUT, "fotogrammi.json"), "w"), indent=1, ensure_ascii=False)
+        for n, rows in T.items():
+            open(os.path.join(OUT, f"fotogrammi_{n}.md"), "w").write(tabella_md(rows) + "\n")
+            print(n, len(rows), "fotogrammi")
