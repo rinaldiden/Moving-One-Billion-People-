@@ -1,0 +1,7 @@
+{
+ "gate": "D078",
+ "artefatto": "/Users/danielerinaldi/asmile_sicurezza_privata/deploy_v1_2_17_001.sh",
+ "visto_critico": "asmile-rollback-guardian",
+ "nota": "TIENI: tutto il resto gia' valutato (zeri solo verificati, BLE sola lettura tolto dal ritorno, freno tenuto, rollback con setsid nohup). Riverificati i 4 punti col diff: :775 rm -f encoder_saltato_prima e consenso_creato a inizio tentativo; :533-534 il ritorno non rimette encoder_saltato; :613-616 controllo positivo (consenso presente se c'era, scritto in V1 :785; encoder_saltato assente, altrimenti RB=1); :555 attesa 180 s dichiarata. bash -n e --prova rc 0. CORREGGI: nulla. NON VERIFICATO: rollback mai eseguito su Pi/mock, lo prova asmile-mock-001 con file vecchi presenti; il Pi oggi e' ancora 1.2.14 (zeri 10508), preflight P3/P4 KO finche' la 1.2.15 con zeri 9440 non e' buona; pacchetto non firmato.",
+ "quando": "2026-12-24T11:19:40"
+}
