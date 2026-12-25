@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CLIP = os.path.join(ROOT, "asmile-loggers", "_clip_frenate_001_20261125")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "risposte_daniele_frenate_001_20261125")
 CASI = os.path.join(ROOT, "asmile-loggers", "_clip_casi_001")
-SESS_RE = re.compile(r"^/casi/(session_\d{8}_\d{6})/(.*)$")
+SESS_RE = re.compile(r"^/casi/(session_\d{8}_\d{6}|v\d{4}_[a-z_]+)/(.*)$")   # 24/12: anche le pagine di versione (v1221_frenate)
 
 
 def out_sessione(sess):

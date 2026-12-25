@@ -1,0 +1,2 @@
+n,frame,t_ms,v0_kmh,v1_kmh,perche_regola,motivo_vlm_v2,conf_vlm_v2,accordo_vlm_regola,perche_vlm_v2,scena_vlm,oggetti_vlm,cose_nuove_vlm,fotogrammi,secondi
+1,845,21300459,9.78,7.76,rallentamento_libero_altro,stop_linea_a_terra,alta,False,La bici ha frenato perché ha visto una linea di stop bianca a terra prima di un incrocio o immissione laterale.,"Bici in un vicolo stretto notte, con illuminazione e alberi, si avvicina a un incrocio o immissione laterale.",linea di stop a terra centro medio 5-15 m,,785 800 815 830 845 860,10.9

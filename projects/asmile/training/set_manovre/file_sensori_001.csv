@@ -1,28 +1,40 @@
 file,esito,inizio,metri_moto,segmenti,frenate,sterzate,centro
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021.csv,ok,2026-11-30T11:17:01.481000,0,0,0,0,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_0d1dcd67.csv,ok,2026-12-21T08:58:42.413000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_49ec3dab.csv,ok,2026-12-03T15:56:33.316000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_5b6ad0db.csv,ok,2026-12-07T14:52:24.461000,13,1,2,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_5e823a72.csv,ok,2026-12-15T15:40:27.971000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_8a3e5c02.csv,ok,2026-12-24T17:13:03.817000,586,3,16,18,"10475 (epoca 24/12 zeri rifatti con Daniele (posizioni dichiarate), sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_d89ad986.csv,ok,2026-12-09T18:29:15.536000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_e49ffbba.csv,ok,2026-12-11T14:13:07.406000,1648,5,44,8,"8150 (epoca 08/12 encoder su 1:5, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180021_e6bc2f88.csv,errore array must not contain infs or NaNs,,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022.csv,ok,2026-12-01T21:15:17.098000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_33bd22cb.csv,ok,2026-12-10T16:51:00.937000,422,1,7,5,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_6824f070.csv,ok,2026-12-21T11:30:39.549000,1051,2,40,16,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_71f72a13.csv,ok,2026-12-17T15:26:59.866000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_bb83df95.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_85928fc5.csv,ok,2026-12-22T15:55:52.161000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_aeca7621.csv,ok,2026-12-24T08:49:23.525000,0,0,0,0,"9440 (epoca 23/12 sera AMT22 slittato di nuovo, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_bb83df95.csv,ok,2026-12-18T14:47:03.931000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180022_f37f2564.csv,ok,2026-12-23T13:12:38.142000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023.csv,ok,2026-12-02T11:33:06.756000,1744,4,40,11,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023_32edabd1.csv,errore array must not contain infs or NaNs,,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023_4ede29de.csv,"errore If mode is 'interp', window_length must be less than or equal to the size of x.",,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023_616225ba.csv,ok,2026-12-15T18:41:02.785000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023_74b658e8.csv,ok,2026-12-15T16:31:05.257000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023_bd22fb95.csv,errore array must not contain infs or NaNs,,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180023_c923b7d2.csv,"errore If mode is 'interp', window_length must be less than or equal to the size of x.",,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024.csv,ok,2026-12-16T09:41:20.043000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_126acf27.csv,errore array must not contain infs or NaNs,,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_21928cf7.csv,ok,2026-12-09T18:49:54.697000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_2c829e24.csv,errore array must not contain infs or NaNs,,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_2d7659ed.csv,ok,2026-12-07T12:26:57.830000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_40054bcd.csv,ok,2026-12-02T16:25:28.675000,6,2,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180024_99f37b44.csv,ok,2026-12-16T09:41:20.148000,258,2,8,4,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025.csv,"errore If mode is 'interp', window_length must be less than or equal to the size of x.",,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_0033bde0.csv,ok,2026-12-07T14:07:18.327000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_1cfc5e30.csv,errore array must not contain infs or NaNs,,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_6448dd86.csv,ok,2026-12-16T16:13:50.452000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_745bcfce.csv,ok,2026-12-23T09:14:29.101000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_82181057.csv,ok,2026-12-03T14:13:46.745000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_91296ecc.csv,ok,2026-12-14T09:52:02.894000,0,0,0,0,"8150 (epoca 08/12 encoder su 1:5, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_9880045e.csv,ok,2026-12-02T14:25:24.347000,1905,3,30,8,4112 (calib 13/11)
@@ -31,14 +43,19 @@ asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180025_d97a62c3.csv,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026.csv,ok,2026-12-02T10:49:01.220000,0,0,0,0,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_1cbf2c58.csv,ok,2026-12-03T10:54:51.800000,539,3,8,5,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_26aa6e6d.csv,ok,2026-12-17T16:55:14.741000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_67338b6c.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_811c02e2.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_38989c8c.csv,ok,2026-12-23T11:24:17.731000,299,1,13,4,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_60b598cd.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_62c331eb.csv,ok,2026-12-21T16:54:10.659000,625,2,25,7,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_67338b6c.csv,ok,2026-12-18T17:49:13.086000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_811c02e2.csv,ok,2026-12-18T11:43:04.986000,0,0,0,0,"12800 (epoca 17/12 AMT22 sotto il piantone 1:1, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_b32aa0af.csv,ok,2026-12-10T14:13:26.310000,0,0,0,0,"2440 (epoca dal 07/12 (rimontaggio 04/12, cinghia 12:45), sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_d6a83f9d.csv,ok,2026-12-14T13:50:12.147000,260,1,11,7,"6491 (epoca 14/12 encoder 1:5 richiuso, sale verso DX)"
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_dccc93f6.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_dccc93f6.csv,ok,2026-12-19T14:45:50.326000,522,2,21,4,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180026_e6fe4b44.csv,ok,2026-12-16T15:20:40.900000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180027.csv,ok,2026-11-30T09:07:29.094000,821,1,24,26,4112 (calib 13/11)
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180027_0040583b.csv,errore array must not contain infs or NaNs,,,,,,
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180027_a55f94ee.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180027_ef4b2abc.csv,ok,2026-12-23T08:58:17.395000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261030_180028.csv,ok,2026-11-25T08:55:48.117000,2095,8,61,23,4112 (calib 13/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261108_155947.csv,ok,2026-11-08T15:59:47.298000,0,0,0,0,6606 (calib 09/11)
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261108_160150.csv,ok,2026-11-08T16:01:50.847000,199,6,7,0,6606 (calib 09/11)
@@ -117,13 +134,54 @@ asmile-loggers/asmile-001/_sensors/sensors/sensors_20261216_152303.csv,ok,2026-1
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261216_162710.csv,ok,2026-12-16T16:27:10.029000,1082,5,39,7,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261216_172710.csv,ok,2026-12-16T17:27:10.035000,0,0,0,0,"7680 (epoca 14/12 sera centro dal giroscopio, sale verso DX)"
 asmile-loggers/asmile-001/_sensors/sensors/sensors_20261217_175514.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261217_185514.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_124304.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_134304.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_144305.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_153620.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_163620.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_154550.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_164550.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_173808.csv,errore array must not contain infs or NaNs,,,,,,
-asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_183808.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261217_185514.csv,ok,2026-12-17T18:55:14.761000,0,0,0,0,"12800 (epoca 17/12 AMT22 sotto il piantone 1:1, sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_124304.csv,ok,2026-12-18T12:43:04.988000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_134304.csv,ok,2026-12-18T13:43:04.993000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_144305.csv,ok,2026-12-18T14:43:05.014000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_153620.csv,ok,2026-12-18T15:36:20.281000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261218_163620.csv,ok,2026-12-18T16:36:20.301000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_154550.csv,ok,2026-12-19T15:45:50.346000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_164550.csv,ok,2026-12-19T16:45:50.366000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_173808.csv,ok,2026-12-19T17:38:08.673000,768,2,26,11,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_183808.csv,ok,2026-12-19T18:38:08.692000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_193808.csv,ok,2026-12-19T19:38:08.696000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_203808.csv,ok,2026-12-19T20:38:08.716000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_213808.csv,ok,2026-12-19T21:38:08.736000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_223808.csv,ok,2026-12-19T22:38:08.756000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261219_231149.csv,ok,2026-12-19T23:11:49.753000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_001149.csv,ok,2026-12-20T00:11:49.773000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_011149.csv,ok,2026-12-20T01:11:49.793000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_021149.csv,ok,2026-12-20T02:11:49.813000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_031149.csv,ok,2026-12-20T03:11:49.833000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_041149.csv,ok,2026-12-20T04:11:49.853000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_051149.csv,ok,2026-12-20T05:11:49.873000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_061149.csv,ok,2026-12-20T06:11:49.893000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_071149.csv,ok,2026-12-20T07:11:49.914000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_081149.csv,ok,2026-12-20T08:11:49.933000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_091149.csv,ok,2026-12-20T09:11:49.953000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_101149.csv,ok,2026-12-20T10:11:49.953000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261220_111149.csv,ok,2026-12-20T11:11:49.973000,0,0,0,0,"9223 (epoca 18/12 AMT22 rimontato sotto il piantone 1:1, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261221_095842.csv,ok,2026-12-21T09:58:42.418000,2245,4,79,30,"6072 (epoca 21/12 giro del mattino: zero spostato (centro 6072 dal giroscopio), sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261221_103804.csv,ok,2026-12-21T10:38:04.423000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261221_123039.csv,ok,2026-12-21T12:30:39.569000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261221_133039.csv,ok,2026-12-21T13:30:39.589000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261222_155837.csv,ok,2026-12-22T15:58:37.443000,434,1,17,12,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_100245.csv,ok,2026-12-23T10:02:45.262000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_113606.csv,ok,2026-12-23T11:36:06.498000,0,0,0,0,"9223 (epoca 21/12 encoder sterzo e motore fissati (Daniele): centro confermato, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_141238.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_151238.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_161238.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_163339.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_173339.csv,ok,2026-12-23T17:33:39.529000,0,0,0,0,"10508 (epoca 23/12 AMT22 rimesso dopo lo slittamento, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_183339.csv,ok,2026-12-23T18:33:39.549000,0,0,0,0,"10508 (epoca 23/12 AMT22 rimesso dopo lo slittamento, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_184916.csv,ok,2026-12-23T18:49:16.587000,525,3,13,5,"10508 (epoca 23/12 AMT22 rimesso dopo lo slittamento, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261223_194916.csv,ok,2026-12-23T19:49:16.602000,0,0,0,0,"9440 (epoca 23/12 sera AMT22 slittato di nuovo, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_094923.csv,ok,2026-12-24T09:49:23.545000,0,0,0,0,"9440 (epoca 23/12 sera AMT22 slittato di nuovo, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_104923.csv,ok,2026-12-24T10:49:23.545000,0,0,0,0,"9440 (epoca 23/12 sera AMT22 slittato di nuovo, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_114923.csv,ok,2026-12-24T11:49:23.565000,0,0,0,0,"9440 (epoca 23/12 sera AMT22 slittato di nuovo, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_115102.csv,ok,2026-12-24T11:51:02.111000,0,0,0,0,"9440 (epoca 23/12 sera AMT22 slittato di nuovo, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_124913.csv,ok,2026-12-24T12:49:13.090000,0,0,0,0,"9440 (epoca 23/12 sera AMT22 slittato di nuovo, sale verso SX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_134913.csv,ok,2026-12-24T13:49:13.109000,0,0,0,0,"10475 (epoca 24/12 zeri rifatti con Daniele (posizioni dichiarate), sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_142646.csv,errore array must not contain infs or NaNs,,,,,,
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_152646.csv,ok,2026-12-24T15:26:46.605000,0,0,0,0,"10475 (epoca 24/12 zeri rifatti con Daniele (posizioni dichiarate), sale verso DX)"
+asmile-loggers/asmile-001/_sensors/sensors/sensors_20261224_161541.csv,errore array must not contain infs or NaNs,,,,,,
