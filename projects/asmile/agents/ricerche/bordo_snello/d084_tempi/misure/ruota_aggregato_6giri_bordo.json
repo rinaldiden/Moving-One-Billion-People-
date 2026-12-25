@@ -1,0 +1,3164 @@
+{
+ "giri": [
+  "session_20261216_102929",
+  "session_20261221_100308",
+  "session_20261221_113424",
+  "session_20261221_165542",
+  "session_20261223_191153",
+  "session_20261224_172619"
+ ],
+ "eventi": 50,
+ "n_verita": 1406,
+ "n_con_gate": 1406,
+ "tabelle": {
+  "d_ampio": {
+   "PRIMA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.035,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.05,
+     "mediana_abs": 0.45,
+     "p90_abs": 3.61,
+     "sopra1m": 0.374,
+     "troppo_lontano_2m": 0.136,
+     "troppo_vicino_2m": 0.102
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.141,
+     "mediana_abs": 1.22,
+     "p90_abs": 99.0,
+     "sopra1m": 0.541,
+     "troppo_lontano_2m": 0.209,
+     "troppo_vicino_2m": 0.138
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.69,
+     "p90_abs": 99.0,
+     "sopra1m": 0.673,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.214
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.052,
+     "mediana_abs": 0.53,
+     "p90_abs": 3.65,
+     "sopra1m": 0.423,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.17,
+     "mediana_abs": 1.36,
+     "p90_abs": 99.0,
+     "sopra1m": 0.564,
+     "troppo_lontano_2m": 0.235,
+     "troppo_vicino_2m": 0.155
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 2.11,
+     "p90_abs": 99.0,
+     "sopra1m": 0.67,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.22
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.76,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.023,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.25,
+     "p90_abs": 2.15,
+     "sopra1m": 0.138,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.037
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "ACCOPPIA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.035,
+     "mediana_abs": 0.36,
+     "p90_abs": 1.51,
+     "sopra1m": 0.146,
+     "troppo_lontano_2m": 0.057,
+     "troppo_vicino_2m": 0.01
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.063,
+     "mediana_abs": 0.86,
+     "p90_abs": 4.27,
+     "sopra1m": 0.438,
+     "troppo_lontano_2m": 0.186,
+     "troppo_vicino_2m": 0.114
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.188,
+     "mediana_abs": 1.32,
+     "p90_abs": 99.0,
+     "sopra1m": 0.575,
+     "troppo_lontano_2m": 0.3,
+     "troppo_vicino_2m": 0.116
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.373,
+     "mediana_abs": 6.41,
+     "p90_abs": 99.0,
+     "sopra1m": 0.809,
+     "troppo_lontano_2m": 0.423,
+     "troppo_vicino_2m": 0.286
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.35,
+     "p90_abs": 1.61,
+     "sopra1m": 0.162,
+     "troppo_lontano_2m": 0.063,
+     "troppo_vicino_2m": 0.013
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.068,
+     "mediana_abs": 1.0,
+     "p90_abs": 4.54,
+     "sopra1m": 0.493,
+     "troppo_lontano_2m": 0.204,
+     "troppo_vicino_2m": 0.128
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.201,
+     "mediana_abs": 1.63,
+     "p90_abs": 99.0,
+     "sopra1m": 0.591,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.133
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.34,
+     "mediana_abs": 5.74,
+     "p90_abs": 99.0,
+     "sopra1m": 0.801,
+     "troppo_lontano_2m": 0.393,
+     "troppo_vicino_2m": 0.309
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.023,
+     "mediana_abs": 0.44,
+     "p90_abs": 0.87,
+     "sopra1m": 0.091,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.43,
+     "p90_abs": 2.21,
+     "sopra1m": 0.175,
+     "troppo_lontano_2m": 0.1,
+     "troppo_vicino_2m": 0.05
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.125,
+     "mediana_abs": 1.01,
+     "p90_abs": 99.0,
+     "sopra1m": 0.5,
+     "troppo_lontano_2m": 0.232,
+     "troppo_vicino_2m": 0.036
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.586,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 0.862,
+     "troppo_lontano_2m": 0.621,
+     "troppo_vicino_2m": 0.138
+    }
+   },
+   "PIEDE": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.035,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.043,
+     "mediana_abs": 0.57,
+     "p90_abs": 3.58,
+     "sopra1m": 0.402,
+     "troppo_lontano_2m": 0.13,
+     "troppo_vicino_2m": 0.112
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.128,
+     "mediana_abs": 1.62,
+     "p90_abs": 99.0,
+     "sopra1m": 0.606,
+     "troppo_lontano_2m": 0.194,
+     "troppo_vicino_2m": 0.247
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.223,
+     "mediana_abs": 6.48,
+     "p90_abs": 99.0,
+     "sopra1m": 0.718,
+     "troppo_lontano_2m": 0.245,
+     "troppo_vicino_2m": 0.364
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.044,
+     "mediana_abs": 0.74,
+     "p90_abs": 3.61,
+     "sopra1m": 0.446,
+     "troppo_lontano_2m": 0.141,
+     "troppo_vicino_2m": 0.123
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.155,
+     "mediana_abs": 1.52,
+     "p90_abs": 99.0,
+     "sopra1m": 0.58,
+     "troppo_lontano_2m": 0.216,
+     "troppo_vicino_2m": 0.205
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.194,
+     "mediana_abs": 6.38,
+     "p90_abs": 99.0,
+     "sopra1m": 0.717,
+     "troppo_lontano_2m": 0.22,
+     "troppo_vicino_2m": 0.377
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.77,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.023,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.39,
+     "p90_abs": 2.49,
+     "sopra1m": 0.188,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.062
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 2.39,
+     "p90_abs": 4.59,
+     "sopra1m": 0.732,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.446
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.414,
+     "mediana_abs": 9.72,
+     "p90_abs": 99.0,
+     "sopra1m": 0.724,
+     "troppo_lontano_2m": 0.414,
+     "troppo_vicino_2m": 0.276
+    }
+   },
+   "RUOTA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.035,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.05,
+     "mediana_abs": 0.45,
+     "p90_abs": 3.61,
+     "sopra1m": 0.374,
+     "troppo_lontano_2m": 0.136,
+     "troppo_vicino_2m": 0.102
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.141,
+     "mediana_abs": 1.22,
+     "p90_abs": 99.0,
+     "sopra1m": 0.531,
+     "troppo_lontano_2m": 0.203,
+     "troppo_vicino_2m": 0.153
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 3.19,
+     "p90_abs": 99.0,
+     "sopra1m": 0.691,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.236
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.052,
+     "mediana_abs": 0.53,
+     "p90_abs": 3.65,
+     "sopra1m": 0.423,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.17,
+     "mediana_abs": 1.31,
+     "p90_abs": 99.0,
+     "sopra1m": 0.545,
+     "troppo_lontano_2m": 0.227,
+     "troppo_vicino_2m": 0.17
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 2.71,
+     "p90_abs": 99.0,
+     "sopra1m": 0.691,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.246
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.76,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.023,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.25,
+     "p90_abs": 2.15,
+     "sopra1m": 0.138,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.037
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.464,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.071
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "CELLA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.03,
+     "mediana_abs": 0.36,
+     "p90_abs": 1.44,
+     "sopra1m": 0.156,
+     "troppo_lontano_2m": 0.047,
+     "troppo_vicino_2m": 0.012
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.058,
+     "mediana_abs": 0.86,
+     "p90_abs": 4.18,
+     "sopra1m": 0.46,
+     "troppo_lontano_2m": 0.184,
+     "troppo_vicino_2m": 0.134
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.156,
+     "mediana_abs": 1.23,
+     "p90_abs": 99.0,
+     "sopra1m": 0.55,
+     "troppo_lontano_2m": 0.259,
+     "troppo_vicino_2m": 0.138
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.323,
+     "mediana_abs": 5.76,
+     "p90_abs": 99.0,
+     "sopra1m": 0.809,
+     "troppo_lontano_2m": 0.395,
+     "troppo_vicino_2m": 0.3
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.34,
+     "p90_abs": 1.65,
+     "sopra1m": 0.178,
+     "troppo_lontano_2m": 0.06,
+     "troppo_vicino_2m": 0.016
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.065,
+     "mediana_abs": 1.07,
+     "p90_abs": 4.28,
+     "sopra1m": 0.52,
+     "troppo_lontano_2m": 0.204,
+     "troppo_vicino_2m": 0.157
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.167,
+     "mediana_abs": 1.5,
+     "p90_abs": 99.0,
+     "sopra1m": 0.572,
+     "troppo_lontano_2m": 0.277,
+     "troppo_vicino_2m": 0.155
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.293,
+     "mediana_abs": 5.25,
+     "p90_abs": 99.0,
+     "sopra1m": 0.801,
+     "troppo_lontano_2m": 0.372,
+     "troppo_vicino_2m": 0.325
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.0,
+     "mediana_abs": 0.45,
+     "p90_abs": 0.83,
+     "sopra1m": 0.08,
+     "troppo_lontano_2m": 0.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.025,
+     "mediana_abs": 0.37,
+     "p90_abs": 2.07,
+     "sopra1m": 0.175,
+     "troppo_lontano_2m": 0.087,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.107,
+     "mediana_abs": 0.92,
+     "p90_abs": 53.56,
+     "sopra1m": 0.446,
+     "troppo_lontano_2m": 0.179,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.517,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 0.862,
+     "troppo_lontano_2m": 0.552,
+     "troppo_vicino_2m": 0.138
+    }
+   },
+   "TUTTO": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.36,
+     "p90_abs": 1.44,
+     "sopra1m": 0.139,
+     "troppo_lontano_2m": 0.052,
+     "troppo_vicino_2m": 0.01
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.063,
+     "mediana_abs": 0.88,
+     "p90_abs": 4.25,
+     "sopra1m": 0.454,
+     "troppo_lontano_2m": 0.186,
+     "troppo_vicino_2m": 0.106
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.172,
+     "mediana_abs": 1.27,
+     "p90_abs": 99.0,
+     "sopra1m": 0.559,
+     "troppo_lontano_2m": 0.284,
+     "troppo_vicino_2m": 0.131
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.373,
+     "mediana_abs": 6.63,
+     "p90_abs": 99.0,
+     "sopra1m": 0.818,
+     "troppo_lontano_2m": 0.423,
+     "troppo_vicino_2m": 0.295
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.35,
+     "p90_abs": 1.61,
+     "sopra1m": 0.159,
+     "troppo_lontano_2m": 0.063,
+     "troppo_vicino_2m": 0.013
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.068,
+     "mediana_abs": 1.03,
+     "p90_abs": 4.54,
+     "sopra1m": 0.507,
+     "troppo_lontano_2m": 0.204,
+     "troppo_vicino_2m": 0.117
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.193,
+     "mediana_abs": 1.54,
+     "p90_abs": 99.0,
+     "sopra1m": 0.561,
+     "troppo_lontano_2m": 0.307,
+     "troppo_vicino_2m": 0.136
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.34,
+     "mediana_abs": 6.4,
+     "p90_abs": 99.0,
+     "sopra1m": 0.812,
+     "troppo_lontano_2m": 0.393,
+     "troppo_vicino_2m": 0.319
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.45,
+     "p90_abs": 0.8,
+     "sopra1m": 0.068,
+     "troppo_lontano_2m": 0.011,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.44,
+     "p90_abs": 2.21,
+     "sopra1m": 0.2,
+     "troppo_lontano_2m": 0.1,
+     "troppo_vicino_2m": 0.05
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.071,
+     "mediana_abs": 1.06,
+     "p90_abs": 6.88,
+     "sopra1m": 0.554,
+     "troppo_lontano_2m": 0.179,
+     "troppo_vicino_2m": 0.107
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.586,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 0.862,
+     "troppo_lontano_2m": 0.621,
+     "troppo_vicino_2m": 0.138
+    }
+   },
+   "DOPO": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.035,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.05,
+     "mediana_abs": 0.45,
+     "p90_abs": 3.61,
+     "sopra1m": 0.374,
+     "troppo_lontano_2m": 0.136,
+     "troppo_vicino_2m": 0.102
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.141,
+     "mediana_abs": 1.22,
+     "p90_abs": 99.0,
+     "sopra1m": 0.541,
+     "troppo_lontano_2m": 0.209,
+     "troppo_vicino_2m": 0.138
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.69,
+     "p90_abs": 99.0,
+     "sopra1m": 0.673,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.214
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.052,
+     "mediana_abs": 0.53,
+     "p90_abs": 3.65,
+     "sopra1m": 0.423,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.17,
+     "mediana_abs": 1.36,
+     "p90_abs": 99.0,
+     "sopra1m": 0.564,
+     "troppo_lontano_2m": 0.235,
+     "troppo_vicino_2m": 0.155
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 2.11,
+     "p90_abs": 99.0,
+     "sopra1m": 0.67,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.22
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.3,
+     "p90_abs": 0.76,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.023,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.25,
+     "p90_abs": 2.15,
+     "sopra1m": 0.138,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.037
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "BORDO": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.035,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.05,
+     "mediana_abs": 0.45,
+     "p90_abs": 3.61,
+     "sopra1m": 0.374,
+     "troppo_lontano_2m": 0.136,
+     "troppo_vicino_2m": 0.102
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.141,
+     "mediana_abs": 1.22,
+     "p90_abs": 99.0,
+     "sopra1m": 0.541,
+     "troppo_lontano_2m": 0.209,
+     "troppo_vicino_2m": 0.138
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.69,
+     "p90_abs": 99.0,
+     "sopra1m": 0.673,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.214
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.052,
+     "mediana_abs": 0.53,
+     "p90_abs": 3.65,
+     "sopra1m": 0.423,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.17,
+     "mediana_abs": 1.36,
+     "p90_abs": 99.0,
+     "sopra1m": 0.564,
+     "troppo_lontano_2m": 0.235,
+     "troppo_vicino_2m": 0.155
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 2.11,
+     "p90_abs": 99.0,
+     "sopra1m": 0.67,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.22
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.3,
+     "p90_abs": 0.76,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.023,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.25,
+     "p90_abs": 2.15,
+     "sopra1m": 0.138,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.037
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "PIEDE_BORDO": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.25,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.032,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.035,
+     "mediana_abs": 0.78,
+     "p90_abs": 3.55,
+     "sopra1m": 0.458,
+     "troppo_lontano_2m": 0.112,
+     "troppo_vicino_2m": 0.156
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.072,
+     "mediana_abs": 1.84,
+     "p90_abs": 7.35,
+     "sopra1m": 0.647,
+     "troppo_lontano_2m": 0.125,
+     "troppo_vicino_2m": 0.356
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.223,
+     "mediana_abs": 6.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.732,
+     "troppo_lontano_2m": 0.245,
+     "troppo_vicino_2m": 0.382
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.039,
+     "mediana_abs": 0.96,
+     "p90_abs": 3.61,
+     "sopra1m": 0.488,
+     "troppo_lontano_2m": 0.133,
+     "troppo_vicino_2m": 0.154
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.087,
+     "mediana_abs": 1.79,
+     "p90_abs": 7.62,
+     "sopra1m": 0.629,
+     "troppo_lontano_2m": 0.133,
+     "troppo_vicino_2m": 0.337
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.194,
+     "mediana_abs": 6.62,
+     "p90_abs": 99.0,
+     "sopra1m": 0.733,
+     "troppo_lontano_2m": 0.22,
+     "troppo_vicino_2m": 0.398
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.3,
+     "p90_abs": 0.77,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.011,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.013,
+     "mediana_abs": 0.49,
+     "p90_abs": 2.35,
+     "sopra1m": 0.312,
+     "troppo_lontano_2m": 0.013,
+     "troppo_vicino_2m": 0.163
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 2.39,
+     "p90_abs": 4.59,
+     "sopra1m": 0.732,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.446
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.414,
+     "mediana_abs": 9.98,
+     "p90_abs": 99.0,
+     "sopra1m": 0.724,
+     "troppo_lontano_2m": 0.414,
+     "troppo_vicino_2m": 0.276
+    }
+   },
+   "FINE": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.035,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.05,
+     "mediana_abs": 0.45,
+     "p90_abs": 3.61,
+     "sopra1m": 0.374,
+     "troppo_lontano_2m": 0.136,
+     "troppo_vicino_2m": 0.102
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.141,
+     "mediana_abs": 1.22,
+     "p90_abs": 99.0,
+     "sopra1m": 0.541,
+     "troppo_lontano_2m": 0.209,
+     "troppo_vicino_2m": 0.138
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.69,
+     "p90_abs": 99.0,
+     "sopra1m": 0.673,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.214
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.052,
+     "mediana_abs": 0.53,
+     "p90_abs": 3.65,
+     "sopra1m": 0.423,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.17,
+     "mediana_abs": 1.36,
+     "p90_abs": 99.0,
+     "sopra1m": 0.564,
+     "troppo_lontano_2m": 0.235,
+     "troppo_vicino_2m": 0.155
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 2.11,
+     "p90_abs": 99.0,
+     "sopra1m": 0.67,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.22
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.3,
+     "p90_abs": 0.76,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.023,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.25,
+     "p90_abs": 2.15,
+     "sopra1m": 0.138,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.037
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "FRESCA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.037,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.052,
+     "mediana_abs": 0.49,
+     "p90_abs": 3.61,
+     "sopra1m": 0.387,
+     "troppo_lontano_2m": 0.138,
+     "troppo_vicino_2m": 0.102
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.144,
+     "mediana_abs": 1.19,
+     "p90_abs": 99.0,
+     "sopra1m": 0.534,
+     "troppo_lontano_2m": 0.212,
+     "troppo_vicino_2m": 0.147
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.277,
+     "mediana_abs": 3.04,
+     "p90_abs": 99.0,
+     "sopra1m": 0.673,
+     "troppo_lontano_2m": 0.323,
+     "troppo_vicino_2m": 0.227
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.21,
+     "sopra1m": 0.111,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.052,
+     "mediana_abs": 0.63,
+     "p90_abs": 3.62,
+     "sopra1m": 0.436,
+     "troppo_lontano_2m": 0.151,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.174,
+     "mediana_abs": 1.43,
+     "p90_abs": 99.0,
+     "sopra1m": 0.557,
+     "troppo_lontano_2m": 0.239,
+     "troppo_vicino_2m": 0.167
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.246,
+     "mediana_abs": 2.72,
+     "p90_abs": 99.0,
+     "sopra1m": 0.67,
+     "troppo_lontano_2m": 0.298,
+     "troppo_vicino_2m": 0.236
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.29,
+     "p90_abs": 0.76,
+     "sopra1m": 0.057,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.05,
+     "mediana_abs": 0.24,
+     "p90_abs": 2.14,
+     "sopra1m": 0.15,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.037
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.79,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "FINE_FRESCA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.037,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.048,
+     "mediana_abs": 0.47,
+     "p90_abs": 3.6,
+     "sopra1m": 0.382,
+     "troppo_lontano_2m": 0.134,
+     "troppo_vicino_2m": 0.102
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.144,
+     "mediana_abs": 1.15,
+     "p90_abs": 99.0,
+     "sopra1m": 0.531,
+     "troppo_lontano_2m": 0.209,
+     "troppo_vicino_2m": 0.147
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.277,
+     "mediana_abs": 3.04,
+     "p90_abs": 99.0,
+     "sopra1m": 0.673,
+     "troppo_lontano_2m": 0.323,
+     "troppo_vicino_2m": 0.227
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.21,
+     "sopra1m": 0.111,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.052,
+     "mediana_abs": 0.61,
+     "p90_abs": 3.62,
+     "sopra1m": 0.436,
+     "troppo_lontano_2m": 0.151,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.174,
+     "mediana_abs": 1.43,
+     "p90_abs": 99.0,
+     "sopra1m": 0.557,
+     "troppo_lontano_2m": 0.239,
+     "troppo_vicino_2m": 0.167
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.246,
+     "mediana_abs": 2.72,
+     "p90_abs": 99.0,
+     "sopra1m": 0.67,
+     "troppo_lontano_2m": 0.298,
+     "troppo_vicino_2m": 0.236
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.29,
+     "p90_abs": 0.76,
+     "sopra1m": 0.057,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.025,
+     "mediana_abs": 0.25,
+     "p90_abs": 1.73,
+     "sopra1m": 0.125,
+     "troppo_lontano_2m": 0.05,
+     "troppo_vicino_2m": 0.037
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.74,
+     "p90_abs": 2.82,
+     "sopra1m": 0.411,
+     "troppo_lontano_2m": 0.071,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "PIX_PRIMA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.154,
+     "mediana_abs": 0.33,
+     "p90_abs": 99.0,
+     "sopra1m": 0.181,
+     "troppo_lontano_2m": 0.161,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.343,
+     "mediana_abs": 1.68,
+     "p90_abs": 99.0,
+     "sopra1m": 0.572,
+     "troppo_lontano_2m": 0.387,
+     "troppo_vicino_2m": 0.093
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.228,
+     "mediana_abs": 1.72,
+     "p90_abs": 99.0,
+     "sopra1m": 0.619,
+     "troppo_lontano_2m": 0.244,
+     "troppo_vicino_2m": 0.237
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.368,
+     "mediana_abs": 5.76,
+     "p90_abs": 99.0,
+     "sopra1m": 0.814,
+     "troppo_lontano_2m": 0.373,
+     "troppo_vicino_2m": 0.291
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.14,
+     "mediana_abs": 0.31,
+     "p90_abs": 99.0,
+     "sopra1m": 0.171,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.329,
+     "mediana_abs": 1.85,
+     "p90_abs": 99.0,
+     "sopra1m": 0.595,
+     "troppo_lontano_2m": 0.379,
+     "troppo_vicino_2m": 0.11
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.223,
+     "mediana_abs": 2.29,
+     "p90_abs": 99.0,
+     "sopra1m": 0.659,
+     "troppo_lontano_2m": 0.235,
+     "troppo_vicino_2m": 0.277
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.408,
+     "mediana_abs": 7.31,
+     "p90_abs": 99.0,
+     "sopra1m": 0.848,
+     "troppo_lontano_2m": 0.408,
+     "troppo_vicino_2m": 0.293
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.205,
+     "mediana_abs": 0.44,
+     "p90_abs": 99.0,
+     "sopra1m": 0.216,
+     "troppo_lontano_2m": 0.205,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.412,
+     "mediana_abs": 0.64,
+     "p90_abs": 99.0,
+     "sopra1m": 0.463,
+     "troppo_lontano_2m": 0.425,
+     "troppo_vicino_2m": 0.013
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.25,
+     "mediana_abs": 0.65,
+     "p90_abs": 99.0,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.286,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.103,
+     "mediana_abs": 1.33,
+     "p90_abs": 27.54,
+     "sopra1m": 0.586,
+     "troppo_lontano_2m": 0.138,
+     "troppo_vicino_2m": 0.276
+    }
+   },
+   "PIX_FRESCA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.171,
+     "mediana_abs": 0.34,
+     "p90_abs": 99.0,
+     "sopra1m": 0.206,
+     "troppo_lontano_2m": 0.184,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.417,
+     "mediana_abs": 2.4,
+     "p90_abs": 99.0,
+     "sopra1m": 0.639,
+     "troppo_lontano_2m": 0.456,
+     "troppo_vicino_2m": 0.08
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.25,
+     "mediana_abs": 2.0,
+     "p90_abs": 99.0,
+     "sopra1m": 0.625,
+     "troppo_lontano_2m": 0.272,
+     "troppo_vicino_2m": 0.228
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.368,
+     "mediana_abs": 6.35,
+     "p90_abs": 99.0,
+     "sopra1m": 0.75,
+     "troppo_lontano_2m": 0.368,
+     "troppo_vicino_2m": 0.291
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.152,
+     "mediana_abs": 0.31,
+     "p90_abs": 99.0,
+     "sopra1m": 0.197,
+     "troppo_lontano_2m": 0.168,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.402,
+     "mediana_abs": 2.4,
+     "p90_abs": 99.0,
+     "sopra1m": 0.661,
+     "troppo_lontano_2m": 0.449,
+     "troppo_vicino_2m": 0.097
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.246,
+     "mediana_abs": 2.56,
+     "p90_abs": 99.0,
+     "sopra1m": 0.67,
+     "troppo_lontano_2m": 0.269,
+     "troppo_vicino_2m": 0.265
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.398,
+     "mediana_abs": 6.64,
+     "p90_abs": 99.0,
+     "sopra1m": 0.775,
+     "troppo_lontano_2m": 0.398,
+     "troppo_vicino_2m": 0.298
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.239,
+     "mediana_abs": 0.48,
+     "p90_abs": 99.0,
+     "sopra1m": 0.239,
+     "troppo_lontano_2m": 0.239,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.487,
+     "mediana_abs": 1.71,
+     "p90_abs": 99.0,
+     "sopra1m": 0.537,
+     "troppo_lontano_2m": 0.487,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.268,
+     "mediana_abs": 0.7,
+     "p90_abs": 99.0,
+     "sopra1m": 0.411,
+     "troppo_lontano_2m": 0.286,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.172,
+     "mediana_abs": 1.38,
+     "p90_abs": 99.0,
+     "sopra1m": 0.586,
+     "troppo_lontano_2m": 0.172,
+     "troppo_vicino_2m": 0.241
+    }
+   }
+  },
+  "d_cat": {
+   "PRIMA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.0,
+     "sopra1m": 0.102,
+     "troppo_lontano_2m": 0.037,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.056,
+     "mediana_abs": 0.47,
+     "p90_abs": 3.66,
+     "sopra1m": 0.389,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.097
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.159,
+     "mediana_abs": 1.19,
+     "p90_abs": 99.0,
+     "sopra1m": 0.528,
+     "troppo_lontano_2m": 0.25,
+     "troppo_vicino_2m": 0.106
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.33,
+     "p90_abs": 99.0,
+     "sopra1m": 0.655,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.2
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.21,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.057,
+     "mediana_abs": 0.62,
+     "p90_abs": 3.7,
+     "sopra1m": 0.444,
+     "troppo_lontano_2m": 0.164,
+     "troppo_vicino_2m": 0.112
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.193,
+     "mediana_abs": 1.38,
+     "p90_abs": 99.0,
+     "sopra1m": 0.549,
+     "troppo_lontano_2m": 0.284,
+     "troppo_vicino_2m": 0.117
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 1.92,
+     "p90_abs": 99.0,
+     "sopra1m": 0.649,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.204
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.77,
+     "sopra1m": 0.045,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.05,
+     "mediana_abs": 0.25,
+     "p90_abs": 1.96,
+     "sopra1m": 0.125,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "ACCOPPIA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.035,
+     "mediana_abs": 0.36,
+     "p90_abs": 1.51,
+     "sopra1m": 0.144,
+     "troppo_lontano_2m": 0.057,
+     "troppo_vicino_2m": 0.01
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.063,
+     "mediana_abs": 0.85,
+     "p90_abs": 4.26,
+     "sopra1m": 0.436,
+     "troppo_lontano_2m": 0.19,
+     "troppo_vicino_2m": 0.099
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.2,
+     "mediana_abs": 1.49,
+     "p90_abs": 99.0,
+     "sopra1m": 0.594,
+     "troppo_lontano_2m": 0.334,
+     "troppo_vicino_2m": 0.091
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.382,
+     "mediana_abs": 5.83,
+     "p90_abs": 99.0,
+     "sopra1m": 0.795,
+     "troppo_lontano_2m": 0.432,
+     "troppo_vicino_2m": 0.255
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.34,
+     "p90_abs": 1.61,
+     "sopra1m": 0.162,
+     "troppo_lontano_2m": 0.063,
+     "troppo_vicino_2m": 0.013
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.068,
+     "mediana_abs": 1.0,
+     "p90_abs": 4.54,
+     "sopra1m": 0.496,
+     "troppo_lontano_2m": 0.209,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.216,
+     "mediana_abs": 1.74,
+     "p90_abs": 99.0,
+     "sopra1m": 0.614,
+     "troppo_lontano_2m": 0.356,
+     "troppo_vicino_2m": 0.102
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.351,
+     "mediana_abs": 5.28,
+     "p90_abs": 99.0,
+     "sopra1m": 0.785,
+     "troppo_lontano_2m": 0.403,
+     "troppo_vicino_2m": 0.272
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.023,
+     "mediana_abs": 0.44,
+     "p90_abs": 0.84,
+     "sopra1m": 0.08,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.43,
+     "p90_abs": 2.12,
+     "sopra1m": 0.15,
+     "troppo_lontano_2m": 0.1,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.125,
+     "mediana_abs": 1.01,
+     "p90_abs": 99.0,
+     "sopra1m": 0.5,
+     "troppo_lontano_2m": 0.232,
+     "troppo_vicino_2m": 0.036
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.586,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 0.862,
+     "troppo_lontano_2m": 0.621,
+     "troppo_vicino_2m": 0.138
+    }
+   },
+   "PIEDE": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.035,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.05,
+     "mediana_abs": 0.6,
+     "p90_abs": 3.61,
+     "sopra1m": 0.417,
+     "troppo_lontano_2m": 0.143,
+     "troppo_vicino_2m": 0.108
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.147,
+     "mediana_abs": 1.62,
+     "p90_abs": 99.0,
+     "sopra1m": 0.594,
+     "troppo_lontano_2m": 0.234,
+     "troppo_vicino_2m": 0.216
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.223,
+     "mediana_abs": 5.55,
+     "p90_abs": 99.0,
+     "sopra1m": 0.7,
+     "troppo_lontano_2m": 0.245,
+     "troppo_vicino_2m": 0.35
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.21,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.05,
+     "mediana_abs": 0.82,
+     "p90_abs": 3.65,
+     "sopra1m": 0.467,
+     "troppo_lontano_2m": 0.157,
+     "troppo_vicino_2m": 0.12
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.178,
+     "mediana_abs": 1.52,
+     "p90_abs": 99.0,
+     "sopra1m": 0.564,
+     "troppo_lontano_2m": 0.265,
+     "troppo_vicino_2m": 0.167
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.194,
+     "mediana_abs": 5.03,
+     "p90_abs": 99.0,
+     "sopra1m": 0.696,
+     "troppo_lontano_2m": 0.22,
+     "troppo_vicino_2m": 0.361
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.77,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.023,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.05,
+     "mediana_abs": 0.39,
+     "p90_abs": 2.42,
+     "sopra1m": 0.175,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.05
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 2.39,
+     "p90_abs": 4.59,
+     "sopra1m": 0.732,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.446
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.414,
+     "mediana_abs": 9.72,
+     "p90_abs": 99.0,
+     "sopra1m": 0.724,
+     "troppo_lontano_2m": 0.414,
+     "troppo_vicino_2m": 0.276
+    }
+   },
+   "RUOTA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.0,
+     "sopra1m": 0.102,
+     "troppo_lontano_2m": 0.037,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.056,
+     "mediana_abs": 0.47,
+     "p90_abs": 3.65,
+     "sopra1m": 0.389,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.097
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.159,
+     "mediana_abs": 1.16,
+     "p90_abs": 99.0,
+     "sopra1m": 0.519,
+     "troppo_lontano_2m": 0.244,
+     "troppo_vicino_2m": 0.122
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.79,
+     "p90_abs": 99.0,
+     "sopra1m": 0.673,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.223
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.21,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.057,
+     "mediana_abs": 0.62,
+     "p90_abs": 3.7,
+     "sopra1m": 0.444,
+     "troppo_lontano_2m": 0.164,
+     "troppo_vicino_2m": 0.112
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.193,
+     "mediana_abs": 1.33,
+     "p90_abs": 99.0,
+     "sopra1m": 0.53,
+     "troppo_lontano_2m": 0.277,
+     "troppo_vicino_2m": 0.133
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 2.5,
+     "p90_abs": 99.0,
+     "sopra1m": 0.67,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.23
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.77,
+     "sopra1m": 0.045,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.05,
+     "mediana_abs": 0.25,
+     "p90_abs": 1.96,
+     "sopra1m": 0.125,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.464,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.071
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "CELLA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.03,
+     "mediana_abs": 0.35,
+     "p90_abs": 1.44,
+     "sopra1m": 0.151,
+     "troppo_lontano_2m": 0.047,
+     "troppo_vicino_2m": 0.012
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.06,
+     "mediana_abs": 0.84,
+     "p90_abs": 4.08,
+     "sopra1m": 0.456,
+     "troppo_lontano_2m": 0.184,
+     "troppo_vicino_2m": 0.123
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.188,
+     "mediana_abs": 1.42,
+     "p90_abs": 99.0,
+     "sopra1m": 0.578,
+     "troppo_lontano_2m": 0.322,
+     "troppo_vicino_2m": 0.1
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.332,
+     "mediana_abs": 5.26,
+     "p90_abs": 99.0,
+     "sopra1m": 0.791,
+     "troppo_lontano_2m": 0.405,
+     "troppo_vicino_2m": 0.264
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.34,
+     "p90_abs": 1.65,
+     "sopra1m": 0.178,
+     "troppo_lontano_2m": 0.06,
+     "troppo_vicino_2m": 0.016
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.068,
+     "mediana_abs": 1.07,
+     "p90_abs": 4.26,
+     "sopra1m": 0.52,
+     "troppo_lontano_2m": 0.204,
+     "troppo_vicino_2m": 0.144
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.205,
+     "mediana_abs": 1.62,
+     "p90_abs": 99.0,
+     "sopra1m": 0.606,
+     "troppo_lontano_2m": 0.352,
+     "troppo_vicino_2m": 0.11
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.304,
+     "mediana_abs": 5.09,
+     "p90_abs": 99.0,
+     "sopra1m": 0.78,
+     "troppo_lontano_2m": 0.382,
+     "troppo_vicino_2m": 0.283
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.0,
+     "mediana_abs": 0.45,
+     "p90_abs": 0.83,
+     "sopra1m": 0.057,
+     "troppo_lontano_2m": 0.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.025,
+     "mediana_abs": 0.37,
+     "p90_abs": 2.07,
+     "sopra1m": 0.15,
+     "troppo_lontano_2m": 0.087,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.107,
+     "mediana_abs": 0.92,
+     "p90_abs": 53.56,
+     "sopra1m": 0.446,
+     "troppo_lontano_2m": 0.179,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.517,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 0.862,
+     "troppo_lontano_2m": 0.552,
+     "troppo_vicino_2m": 0.138
+    }
+   },
+   "TUTTO": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.36,
+     "p90_abs": 1.44,
+     "sopra1m": 0.136,
+     "troppo_lontano_2m": 0.052,
+     "troppo_vicino_2m": 0.01
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.063,
+     "mediana_abs": 0.88,
+     "p90_abs": 4.19,
+     "sopra1m": 0.451,
+     "troppo_lontano_2m": 0.19,
+     "troppo_vicino_2m": 0.091
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.184,
+     "mediana_abs": 1.34,
+     "p90_abs": 99.0,
+     "sopra1m": 0.572,
+     "troppo_lontano_2m": 0.312,
+     "troppo_vicino_2m": 0.106
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.382,
+     "mediana_abs": 6.73,
+     "p90_abs": 99.0,
+     "sopra1m": 0.805,
+     "troppo_lontano_2m": 0.432,
+     "troppo_vicino_2m": 0.264
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.34,
+     "p90_abs": 1.61,
+     "sopra1m": 0.159,
+     "troppo_lontano_2m": 0.063,
+     "troppo_vicino_2m": 0.013
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.068,
+     "mediana_abs": 1.03,
+     "p90_abs": 4.54,
+     "sopra1m": 0.509,
+     "troppo_lontano_2m": 0.209,
+     "troppo_vicino_2m": 0.104
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.208,
+     "mediana_abs": 1.6,
+     "p90_abs": 99.0,
+     "sopra1m": 0.576,
+     "troppo_lontano_2m": 0.341,
+     "troppo_vicino_2m": 0.106
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.351,
+     "mediana_abs": 6.04,
+     "p90_abs": 99.0,
+     "sopra1m": 0.796,
+     "troppo_lontano_2m": 0.403,
+     "troppo_vicino_2m": 0.283
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.45,
+     "p90_abs": 0.8,
+     "sopra1m": 0.057,
+     "troppo_lontano_2m": 0.011,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.037,
+     "mediana_abs": 0.44,
+     "p90_abs": 2.12,
+     "sopra1m": 0.175,
+     "troppo_lontano_2m": 0.1,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.071,
+     "mediana_abs": 1.06,
+     "p90_abs": 6.88,
+     "sopra1m": 0.554,
+     "troppo_lontano_2m": 0.179,
+     "troppo_vicino_2m": 0.107
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.586,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 0.862,
+     "troppo_lontano_2m": 0.621,
+     "troppo_vicino_2m": 0.138
+    }
+   },
+   "DOPO": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.0,
+     "sopra1m": 0.102,
+     "troppo_lontano_2m": 0.037,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.056,
+     "mediana_abs": 0.47,
+     "p90_abs": 3.66,
+     "sopra1m": 0.389,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.097
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.159,
+     "mediana_abs": 1.19,
+     "p90_abs": 99.0,
+     "sopra1m": 0.528,
+     "troppo_lontano_2m": 0.25,
+     "troppo_vicino_2m": 0.106
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.33,
+     "p90_abs": 99.0,
+     "sopra1m": 0.655,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.2
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.21,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.057,
+     "mediana_abs": 0.62,
+     "p90_abs": 3.7,
+     "sopra1m": 0.444,
+     "troppo_lontano_2m": 0.164,
+     "troppo_vicino_2m": 0.112
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.193,
+     "mediana_abs": 1.38,
+     "p90_abs": 99.0,
+     "sopra1m": 0.549,
+     "troppo_lontano_2m": 0.284,
+     "troppo_vicino_2m": 0.117
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 1.92,
+     "p90_abs": 99.0,
+     "sopra1m": 0.649,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.204
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.77,
+     "sopra1m": 0.045,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.05,
+     "mediana_abs": 0.25,
+     "p90_abs": 1.96,
+     "sopra1m": 0.125,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "BORDO": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.0,
+     "sopra1m": 0.102,
+     "troppo_lontano_2m": 0.037,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.056,
+     "mediana_abs": 0.47,
+     "p90_abs": 3.66,
+     "sopra1m": 0.389,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.097
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.159,
+     "mediana_abs": 1.19,
+     "p90_abs": 99.0,
+     "sopra1m": 0.528,
+     "troppo_lontano_2m": 0.25,
+     "troppo_vicino_2m": 0.106
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.33,
+     "p90_abs": 99.0,
+     "sopra1m": 0.655,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.2
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.21,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.057,
+     "mediana_abs": 0.62,
+     "p90_abs": 3.7,
+     "sopra1m": 0.444,
+     "troppo_lontano_2m": 0.164,
+     "troppo_vicino_2m": 0.112
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.193,
+     "mediana_abs": 1.38,
+     "p90_abs": 99.0,
+     "sopra1m": 0.549,
+     "troppo_lontano_2m": 0.284,
+     "troppo_vicino_2m": 0.117
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 1.92,
+     "p90_abs": 99.0,
+     "sopra1m": 0.649,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.204
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.77,
+     "sopra1m": 0.045,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.05,
+     "mediana_abs": 0.25,
+     "p90_abs": 1.96,
+     "sopra1m": 0.125,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "PIEDE_BORDO": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.24,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.032,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.039,
+     "mediana_abs": 0.74,
+     "p90_abs": 3.55,
+     "sopra1m": 0.447,
+     "troppo_lontano_2m": 0.121,
+     "troppo_vicino_2m": 0.138
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.131,
+     "mediana_abs": 1.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.616,
+     "troppo_lontano_2m": 0.219,
+     "troppo_vicino_2m": 0.247
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.223,
+     "mediana_abs": 5.55,
+     "p90_abs": 99.0,
+     "sopra1m": 0.7,
+     "troppo_lontano_2m": 0.245,
+     "troppo_vicino_2m": 0.35
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.044,
+     "mediana_abs": 0.87,
+     "p90_abs": 3.61,
+     "sopra1m": 0.48,
+     "troppo_lontano_2m": 0.141,
+     "troppo_vicino_2m": 0.136
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.159,
+     "mediana_abs": 1.72,
+     "p90_abs": 99.0,
+     "sopra1m": 0.591,
+     "troppo_lontano_2m": 0.246,
+     "troppo_vicino_2m": 0.205
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.194,
+     "mediana_abs": 5.03,
+     "p90_abs": 99.0,
+     "sopra1m": 0.696,
+     "troppo_lontano_2m": 0.22,
+     "troppo_vicino_2m": 0.361
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.3,
+     "p90_abs": 0.77,
+     "sopra1m": 0.034,
+     "troppo_lontano_2m": 0.011,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.013,
+     "mediana_abs": 0.46,
+     "p90_abs": 2.19,
+     "sopra1m": 0.287,
+     "troppo_lontano_2m": 0.025,
+     "troppo_vicino_2m": 0.15
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 2.39,
+     "p90_abs": 4.59,
+     "sopra1m": 0.732,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.446
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.414,
+     "mediana_abs": 9.98,
+     "p90_abs": 99.0,
+     "sopra1m": 0.724,
+     "troppo_lontano_2m": 0.414,
+     "troppo_vicino_2m": 0.276
+    }
+   },
+   "FINE": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.0,
+     "sopra1m": 0.102,
+     "troppo_lontano_2m": 0.037,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.056,
+     "mediana_abs": 0.47,
+     "p90_abs": 3.66,
+     "sopra1m": 0.389,
+     "troppo_lontano_2m": 0.149,
+     "troppo_vicino_2m": 0.097
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.159,
+     "mediana_abs": 1.19,
+     "p90_abs": 99.0,
+     "sopra1m": 0.528,
+     "troppo_lontano_2m": 0.25,
+     "troppo_vicino_2m": 0.106
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.273,
+     "mediana_abs": 2.33,
+     "p90_abs": 99.0,
+     "sopra1m": 0.655,
+     "troppo_lontano_2m": 0.314,
+     "troppo_vicino_2m": 0.2
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.21,
+     "p90_abs": 1.18,
+     "sopra1m": 0.117,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.057,
+     "mediana_abs": 0.62,
+     "p90_abs": 3.7,
+     "sopra1m": 0.444,
+     "troppo_lontano_2m": 0.164,
+     "troppo_vicino_2m": 0.112
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.193,
+     "mediana_abs": 1.38,
+     "p90_abs": 99.0,
+     "sopra1m": 0.549,
+     "troppo_lontano_2m": 0.284,
+     "troppo_vicino_2m": 0.117
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.241,
+     "mediana_abs": 1.92,
+     "p90_abs": 99.0,
+     "sopra1m": 0.649,
+     "troppo_lontano_2m": 0.288,
+     "troppo_vicino_2m": 0.204
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.28,
+     "p90_abs": 0.77,
+     "sopra1m": 0.045,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.05,
+     "mediana_abs": 0.25,
+     "p90_abs": 1.96,
+     "sopra1m": 0.125,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.73,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "FRESCA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 0.032,
+     "mediana_abs": 0.22,
+     "p90_abs": 1.0,
+     "sopra1m": 0.099,
+     "troppo_lontano_2m": 0.037,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 0.052,
+     "mediana_abs": 0.5,
+     "p90_abs": 3.61,
+     "sopra1m": 0.395,
+     "troppo_lontano_2m": 0.147,
+     "troppo_vicino_2m": 0.099
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 0.15,
+     "mediana_abs": 1.08,
+     "p90_abs": 99.0,
+     "sopra1m": 0.519,
+     "troppo_lontano_2m": 0.231,
+     "troppo_vicino_2m": 0.109
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 0.295,
+     "mediana_abs": 2.89,
+     "p90_abs": 99.0,
+     "sopra1m": 0.668,
+     "troppo_lontano_2m": 0.341,
+     "troppo_vicino_2m": 0.2
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 0.038,
+     "mediana_abs": 0.21,
+     "p90_abs": 1.21,
+     "sopra1m": 0.111,
+     "troppo_lontano_2m": 0.038,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 0.052,
+     "mediana_abs": 0.7,
+     "p90_abs": 3.62,
+     "sopra1m": 0.452,
+     "troppo_lontano_2m": 0.162,
+     "troppo_vicino_2m": 0.115
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 0.182,
+     "mediana_abs": 1.3,
+     "p90_abs": 99.0,
+     "sopra1m": 0.538,
+     "troppo_lontano_2m": 0.261,
+     "troppo_vicino_2m": 0.121
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 0.267,
+     "mediana_abs": 2.5,
+     "p90_abs": 99.0,
+     "sopra1m": 0.665,
+     "troppo_lontano_2m": 0.319,
+     "troppo_vicino_2m": 0.204
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 0.011,
+     "mediana_abs": 0.29,
+     "p90_abs": 0.76,
+     "sopra1m": 0.057,
+     "troppo_lontano_2m": 0.034,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 0.05,
+     "mediana_abs": 0.25,
+     "p90_abs": 1.96,
+     "sopra1m": 0.125,
+     "troppo_lontano_2m": 0.075,
+     "troppo_vicino_2m": 0.025
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 0.0,
+     "mediana_abs": 0.79,
+     "p90_abs": 3.32,
+     "sopra1m": 0.429,
+     "troppo_lontano_2m": 0.089,
+     "troppo_vicino_2m": 0.054
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 0.483,
+     "mediana_abs": 9.77,
+     "p90_abs": 99.0,
+     "sopra1m": 0.69,
+     "troppo_lontano_2m": 0.483,
+     "troppo_vicino_2m": 0.172
+    }
+   },
+   "FINE_FRESCA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    }
+   },
+   "PIX_PRIMA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    }
+   },
+   "PIX_FRESCA": {
+    "tutto_0-3": {
+     "n": 403,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_3-6": {
+     "n": 463,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_6-10": {
+     "n": 320,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "tutto_10-15": {
+     "n": 220,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_0-3": {
+     "n": 315,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_3-6": {
+     "n": 383,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_6-10": {
+     "n": 264,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "giorno_10-15": {
+     "n": 191,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_0-3": {
+     "n": 88,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_3-6": {
+     "n": 80,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_6-10": {
+     "n": 56,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    },
+    "notte_10-15": {
+     "n": 29,
+     "non_visto": 1.0,
+     "mediana_abs": 99.0,
+     "p90_abs": 99.0,
+     "sopra1m": 1.0,
+     "troppo_lontano_2m": 1.0,
+     "troppo_vicino_2m": 0.0
+    }
+   }
+  }
+ },
+ "pendenza": {
+  "mediana": 0.976,
+  "iqr": [
+   0.804,
+   1.046
+  ],
+  "n": 1265,
+  "per_fascia": {
+   "0-3": {
+    "n": 390,
+    "mediana_con_segno_m": -0.18,
+    "rel_pct": -13.4
+   },
+   "3-6": {
+    "n": 440,
+    "mediana_con_segno_m": -0.0,
+    "rel_pct": -0.1
+   },
+   "6-10": {
+    "n": 275,
+    "mediana_con_segno_m": 0.23,
+    "rel_pct": 3.1
+   },
+   "10-15": {
+    "n": 160,
+    "mediana_con_segno_m": -0.18,
+    "rel_pct": -1.6
+   }
+  }
+ },
+ "frenate": {
+  "PRIMA": {
+   "episodi": 590,
+   "per_minuto": 14.804
+  },
+  "ACCOPPIA": {
+   "episodi": 624,
+   "per_minuto": 15.657
+  },
+  "PIEDE": {
+   "episodi": 790,
+   "per_minuto": 19.822
+  },
+  "FINE": {
+   "episodi": 591,
+   "per_minuto": 14.829
+  },
+  "DOPO": {
+   "episodi": 591,
+   "per_minuto": 14.829
+  },
+  "BORDO": {
+   "episodi": 591,
+   "per_minuto": 14.829
+  },
+  "FRESCA": {
+   "episodi": 586,
+   "per_minuto": 14.703
+  },
+  "minuti_in_moto": 39.9
+ },
+ "notte": {
+  "n_notte_6_10": 56,
+  "n_notte_totale": 253
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "rip": 11,
+ "s3": "stereo_new_d084_S3.onnx",
+ "ordine": [
+  "P0_oggi_serie_bordo2t_reg40",
+  "P1_serie_S3_2t_reg40",
+  "P7_catena_S3_2t_c23_reg40_c3_nice0",
+  "P9_catena_S3_2t_c23_reg40_c3_nice5",
+  "V0_solo_carico"
+ ],
+ "inizio": "09:09:06",
+ "finestre": {
+  "P7_catena_S3_2t_c23_reg40_c3_nice0": [
+   39947.865546061,
+   39977.900839469
+  ],
+  "V0_solo_carico": [
+   39979.363550218,
+   40009.363657
+  ]
+ },
+ "P7_catena_S3_2t_c23_reg40_c3_nice0": {
+  "attesa": {
+   "n": 452,
+   "p50": 1.7,
+   "p90": 10.3,
+   "p99": 21.9,
+   "max": 65.7
+  },
+  "decisione": {
+   "n": 451,
+   "p50": 77.3,
+   "p90": 97.1,
+   "p99": 122.3,
+   "max": 147.0
+  },
+  "depth": {
+   "n": 452,
+   "p50": 32.7,
+   "p90": 50.5,
+   "p99": 70.1,
+   "max": 89.9
+  },
+  "seg": {
+   "n": 92,
+   "p50": 203.8,
+   "p90": 252.4,
+   "p99": 336.4,
+   "max": 367.4
+  },
+  "decisioni": 451,
+  "fotogrammi": 451,
+  "hub_vero": {
+   "file": "sensors_20261225_090336.csv",
+   "n": 1501,
+   "p50": 20.0,
+   "p99": 21.0,
+   "max": 24.0,
+   "sopra_30ms": 0
+  },
+  "temp": 67.75,
+  "sonde": {
+   "hub": {
+    "n": 1501,
+    "p50": 20.0,
+    "p99": 22.34,
+    "max": 28.8,
+    "sopra_30ms": 0,
+    "sopra_2P": 0
+   },
+   "limiter": {
+    "n": 1500,
+    "p50": 20.0,
+    "p99": 23.15,
+    "max": 30.9,
+    "sopra_30ms": 1,
+    "sopra_2P": 0
+   },
+   "sterzo": {
+    "n": 11928,
+    "p50": 2.5,
+    "p99": 5.34,
+    "max": 9.7,
+    "sopra_30ms": 0,
+    "sopra_2P": 165
+   }
+  }
+ },
+ "V0_solo_carico": {
+  "attesa": null,
+  "decisione": null,
+  "depth": null,
+  "seg": {
+   "n": 93,
+   "p50": 138.4,
+   "p90": 165.0,
+   "p99": 184.4,
+   "max": 187.1
+  },
+  "decisioni": 0,
+  "fotogrammi": 0,
+  "hub_vero": {
+   "file": "sensors_20261225_090336.csv",
+   "n": 1499,
+   "p50": 20.0,
+   "p99": 21.0,
+   "max": 22.0,
+   "sopra_30ms": 0
+  },
+  "temp": 64.45,
+  "sonde": {
+   "hub": {
+    "n": 1499,
+    "p50": 20.0,
+    "p99": 21.94,
+    "max": 24.9,
+    "sopra_30ms": 0,
+    "sopra_2P": 0
+   },
+   "limiter": {
+    "n": 1499,
+    "p50": 20.0,
+    "p99": 21.96,
+    "max": 23.5,
+    "sopra_30ms": 0,
+    "sopra_2P": 0
+   },
+   "sterzo": {
+    "n": 11963,
+    "p50": 2.5,
+    "p99": 4.78,
+    "max": 11.1,
+    "sopra_30ms": 0,
+    "sopra_2P": 76
+   }
+  }
+ }
+}

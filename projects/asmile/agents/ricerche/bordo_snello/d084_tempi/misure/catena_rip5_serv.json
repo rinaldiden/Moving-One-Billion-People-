@@ -1,0 +1,85 @@
+{
+ "rip": 5,
+ "s3": "stereo_new_d084_S3.onnx",
+ "switch_ms": 5,
+ "ordine": [
+  "P5_serie_S3_2t_reg20",
+  "P6_catena_S3_1t_c2_reg60_c3",
+  "P7_catena_S3_2t_c23_reg40_c3_nice0",
+  "P8_oggi_serie_bordo2t_reg40_nice0",
+  "P0_oggi_serie_bordo2t_reg40",
+  "P1_serie_S3_2t_reg40",
+  "P2_catena_S3_1t_c2_reg40_c3",
+  "P3_catena_S3_2t_c23_reg40_c3",
+  "P4_catena_bordo2t_reg40_c3"
+ ],
+ "inizio": "00:27:58",
+ "P0_oggi_serie_bordo2t_reg40": {
+  "attesa": {
+   "n": 233,
+   "p50": 40.3,
+   "p90": 64.6,
+   "p99": 73.1,
+   "max": 76.7
+  },
+  "decisione": {
+   "n": 233,
+   "p50": 167.3,
+   "p90": 202.8,
+   "p99": 237.6,
+   "max": 260.5
+  },
+  "depth": {
+   "n": 233,
+   "p50": 86.3,
+   "p90": 116.3,
+   "p99": 157.4,
+   "max": 175.0
+  },
+  "seg": {
+   "n": 93,
+   "p50": 202.6,
+   "p90": 265.7,
+   "p99": 312.2,
+   "max": 351.2
+  },
+  "decisioni": 233,
+  "fotogrammi": 451,
+  "depth_su_fotogrammi": 0.517,
+  "temp": 71.05
+ },
+ "P3_catena_S3_2t_c23_reg40_c3": {
+  "attesa": {
+   "n": 450,
+   "p50": 5.5,
+   "p90": 13.1,
+   "p99": 32.3,
+   "max": 62.6
+  },
+  "decisione": {
+   "n": 449,
+   "p50": 88.4,
+   "p90": 109.6,
+   "p99": 145.6,
+   "max": 179.1
+  },
+  "depth": {
+   "n": 450,
+   "p50": 41.1,
+   "p90": 59.5,
+   "p99": 78.0,
+   "max": 114.1
+  },
+  "seg": {
+   "n": 92,
+   "p50": 198.7,
+   "p90": 261.0,
+   "p99": 323.2,
+   "max": 326.9
+  },
+  "decisioni": 449,
+  "fotogrammi": 451,
+  "depth_su_fotogrammi": 0.998,
+  "temp": 70.5
+ }
+}

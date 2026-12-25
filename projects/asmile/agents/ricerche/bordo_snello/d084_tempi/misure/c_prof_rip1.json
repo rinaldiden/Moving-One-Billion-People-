@@ -1,0 +1,394 @@
+{
+ "fase": "prof",
+ "rip": 1,
+ "ort": "1.32.0",
+ "inizio": "23:18:40",
+ "vuoto": {
+  "ms": {
+   "n": 222,
+   "p50": 51.7,
+   "p90": 65.4,
+   "p99": 90.0,
+   "max": 99.2
+  },
+  "run_nel_profilo": 237,
+  "pezzi_ms": {
+   "0_ingresso": 0.44,
+   "1_feature": 16.44,
+   "2_correlazione_1/8": 1.94,
+   "3_aggregazione": 10.42,
+   "4_ritocco_1/4": 9.72,
+   "5_ritocco_locale": 11.68,
+   "?MatMul": 0.41,
+   "?MatMul_1": 2.59
+  },
+  "pezzi_quota": {
+   "0_ingresso": 0.008,
+   "1_feature": 0.306,
+   "2_correlazione_1/8": 0.036,
+   "3_aggregazione": 0.194,
+   "4_ritocco_1/4": 0.181,
+   "5_ritocco_locale": 0.218,
+   "?MatMul": 0.008,
+   "?MatMul_1": 0.048
+  },
+  "nodi_top": [
+   [
+    "/r4/r4.0/r4.0.0/Conv",
+    3.91
+   ],
+   [
+    "/rit/rit.0/rit.0.0/Conv",
+    3.03
+   ],
+   [
+    "/f4.1/f4.1.0_1/Conv",
+    2.93
+   ],
+   [
+    "/rit/rit.1/b/b.0/Conv",
+    2.8
+   ],
+   [
+    "/rit/rit.1/a/a.0/Conv",
+    2.8
+   ],
+   [
+    "/f4.1/f4.1.0/Conv",
+    2.79
+   ],
+   [
+    "/MatMul_1/MatmulTransposeFusion/",
+    2.59
+   ],
+   [
+    "/agg/agg.1/b/b.0/Conv",
+    2.4
+   ],
+   [
+    "/agg/agg.0/agg.0.0/Conv",
+    2.38
+   ],
+   [
+    "/agg/agg.1/a/a.0/Conv",
+    2.35
+   ],
+   [
+    "/f4.0/f4.0.0_1/Conv",
+    1.49
+   ],
+   [
+    "/f4.0/f4.0.0/Conv",
+    1.46
+   ],
+   [
+    "/agg/agg.2/Conv",
+    1.43
+   ],
+   [
+    "/f8/f8.0/f8.0.0_1/Conv",
+    1.21
+   ],
+   [
+    "/f8/f8.1/b/b.0/Conv",
+    1.19
+   ]
+  ],
+  "seg": null,
+  "temp": 61.15
+ },
+ "solo_video": {
+  "ms": {
+   "n": 211,
+   "p50": 61.7,
+   "p90": 84.9,
+   "p99": 113.4,
+   "max": 132.3
+  },
+  "run_nel_profilo": 224,
+  "pezzi_ms": {
+   "0_ingresso": 0.54,
+   "1_feature": 21.75,
+   "2_correlazione_1/8": 2.37,
+   "3_aggregazione": 12.46,
+   "4_ritocco_1/4": 10.93,
+   "5_ritocco_locale": 13.27,
+   "?MatMul": 0.5,
+   "?MatMul_1": 2.86
+  },
+  "pezzi_quota": {
+   "0_ingresso": 0.008,
+   "1_feature": 0.336,
+   "2_correlazione_1/8": 0.037,
+   "3_aggregazione": 0.193,
+   "4_ritocco_1/4": 0.169,
+   "5_ritocco_locale": 0.205,
+   "?MatMul": 0.008,
+   "?MatMul_1": 0.044
+  },
+  "nodi_top": [
+   [
+    "/r4/r4.0/r4.0.0/Conv",
+    4.46
+   ],
+   [
+    "/f4.1/f4.1.0_1/Conv",
+    3.8
+   ],
+   [
+    "/f4.1/f4.1.0/Conv",
+    3.75
+   ],
+   [
+    "/rit/rit.0/rit.0.0/Conv",
+    3.4
+   ],
+   [
+    "/rit/rit.1/a/a.0/Conv",
+    3.22
+   ],
+   [
+    "/rit/rit.1/b/b.0/Conv",
+    3.09
+   ],
+   [
+    "/agg/agg.0/agg.0.0/Conv",
+    2.99
+   ],
+   [
+    "/agg/agg.1/a/a.0/Conv",
+    2.87
+   ],
+   [
+    "/MatMul_1/MatmulTransposeFusion/",
+    2.86
+   ],
+   [
+    "/agg/agg.1/b/b.0/Conv",
+    2.8
+   ],
+   [
+    "/f4.0/f4.0.0/Conv",
+    1.92
+   ],
+   [
+    "/f4.0/f4.0.0_1/Conv",
+    1.81
+   ],
+   [
+    "/f8/f8.0/f8.0.0/Conv",
+    1.66
+   ],
+   [
+    "/agg/agg.2/Conv",
+    1.64
+   ],
+   [
+    "/f8/f8.1/a/a.0_1/Conv",
+    1.6
+   ]
+  ],
+  "seg": null,
+  "temp": 62.25
+ },
+ "solo_seg": {
+  "ms": {
+   "n": 218,
+   "p50": 57.6,
+   "p90": 75.9,
+   "p99": 95.3,
+   "max": 110.5
+  },
+  "run_nel_profilo": 233,
+  "pezzi_ms": {
+   "0_ingresso": 0.52,
+   "1_feature": 17.89,
+   "2_correlazione_1/8": 2.09,
+   "3_aggregazione": 11.05,
+   "4_ritocco_1/4": 10.61,
+   "5_ritocco_locale": 12.82,
+   "?MatMul": 0.4,
+   "?MatMul_1": 2.72
+  },
+  "pezzi_quota": {
+   "0_ingresso": 0.009,
+   "1_feature": 0.308,
+   "2_correlazione_1/8": 0.036,
+   "3_aggregazione": 0.19,
+   "4_ritocco_1/4": 0.183,
+   "5_ritocco_locale": 0.221,
+   "?MatMul": 0.007,
+   "?MatMul_1": 0.047
+  },
+  "nodi_top": [
+   [
+    "/r4/r4.0/r4.0.0/Conv",
+    4.26
+   ],
+   [
+    "/rit/rit.0/rit.0.0/Conv",
+    3.28
+   ],
+   [
+    "/f4.1/f4.1.0/Conv",
+    3.13
+   ],
+   [
+    "/rit/rit.1/b/b.0/Conv",
+    3.09
+   ],
+   [
+    "/f4.1/f4.1.0_1/Conv",
+    3.04
+   ],
+   [
+    "/rit/rit.1/a/a.0/Conv",
+    2.97
+   ],
+   [
+    "/MatMul_1/MatmulTransposeFusion/",
+    2.72
+   ],
+   [
+    "/agg/agg.0/agg.0.0/Conv",
+    2.64
+   ],
+   [
+    "/agg/agg.1/a/a.0/Conv",
+    2.44
+   ],
+   [
+    "/agg/agg.1/b/b.0/Conv",
+    2.42
+   ],
+   [
+    "/f4.0/f4.0.0/Conv",
+    1.78
+   ],
+   [
+    "/f4.0/f4.0.0_1/Conv",
+    1.7
+   ],
+   [
+    "/agg/agg.2/Conv",
+    1.53
+   ],
+   [
+    "/p4/Conv",
+    1.28
+   ],
+   [
+    "/f8/f8.0/f8.0.0/Conv",
+    1.27
+   ]
+  ],
+  "seg": {
+   "n": 53,
+   "p50": 135.0,
+   "p90": 159.1,
+   "p99": 192.5,
+   "max": 203.7
+  },
+  "temp": 61.7
+ },
+ "video+seg": {
+  "ms": {
+   "n": 202,
+   "p50": 67.5,
+   "p90": 91.4,
+   "p99": 125.6,
+   "max": 137.0
+  },
+  "run_nel_profilo": 217,
+  "pezzi_ms": {
+   "0_ingresso": 0.55,
+   "1_feature": 21.16,
+   "2_correlazione_1/8": 2.46,
+   "3_aggregazione": 13.53,
+   "4_ritocco_1/4": 12.48,
+   "5_ritocco_locale": 14.76,
+   "?MatMul": 0.49,
+   "?MatMul_1": 3.15
+  },
+  "pezzi_quota": {
+   "0_ingresso": 0.008,
+   "1_feature": 0.309,
+   "2_correlazione_1/8": 0.036,
+   "3_aggregazione": 0.197,
+   "4_ritocco_1/4": 0.182,
+   "5_ritocco_locale": 0.215,
+   "?MatMul": 0.007,
+   "?MatMul_1": 0.046
+  },
+  "nodi_top": [
+   [
+    "/r4/r4.0/r4.0.0/Conv",
+    4.84
+   ],
+   [
+    "/rit/rit.0/rit.0.0/Conv",
+    3.78
+   ],
+   [
+    "/rit/rit.1/b/b.0/Conv",
+    3.65
+   ],
+   [
+    "/f4.1/f4.1.0_1/Conv",
+    3.55
+   ],
+   [
+    "/f4.1/f4.1.0/Conv",
+    3.55
+   ],
+   [
+    "/rit/rit.1/a/a.0/Conv",
+    3.42
+   ],
+   [
+    "/MatMul_1/MatmulTransposeFusion/",
+    3.15
+   ],
+   [
+    "/agg/agg.1/b/b.0/Conv",
+    3.11
+   ],
+   [
+    "/agg/agg.0/agg.0.0/Conv",
+    3.05
+   ],
+   [
+    "/agg/agg.1/a/a.0/Conv",
+    3.02
+   ],
+   [
+    "/f4.0/f4.0.0_1/Conv",
+    2.0
+   ],
+   [
+    "/f4.0/f4.0.0/Conv",
+    1.99
+   ],
+   [
+    "/agg/agg.2/Conv",
+    1.91
+   ],
+   [
+    "/f8/f8.1/a/a.0_1/Conv",
+    1.57
+   ],
+   [
+    "/f8/f8.0/f8.0.0_1/Conv",
+    1.56
+   ]
+  ],
+  "seg": {
+   "n": 52,
+   "p50": 186.7,
+   "p90": 233.7,
+   "p99": 295.8,
+   "max": 309.4
+  },
+  "temp": 63.35
+ }
+}

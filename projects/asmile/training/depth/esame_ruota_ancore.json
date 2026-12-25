@@ -1,0 +1,6 @@
+{
+ "_cosa": "ANCORE VERIFICATE a mano dal maestro (guardando il video e la ruota) per l'esame fisso delle distanze: dove la bici si ferma contro un oggetto che la stereo da vicino non misura (sotto ~1 m o al buio). t_video_s = secondi dall'inizio del video della sessione; d_m = distanza dal muso dell'oggetto all'arresto. Ogni riga e' un caso di test fisso (D084, D082.11).",
+ "session_20261224_172619": [
+  {"t_video_s": 465.6, "d_m": 0.03, "nota": "arresto contro il cordolo dell'aiuola dopo lo stop (D082.11): ruota 5,86 m dal 461,9 s; piede del cordolo a 0,33 m dalla camera"}
+ ]
+}

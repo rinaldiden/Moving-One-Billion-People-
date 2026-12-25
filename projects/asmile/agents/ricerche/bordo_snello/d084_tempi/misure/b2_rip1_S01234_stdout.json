@@ -1,0 +1,6 @@
+{"rip": 1, "nota": "copiato dallo stdout della corsa (il file sul Pi e' stato sovrascritto dalla corsa S5-S7)",
+"S1_seg1t_c1_senza_tetto": {"decisione": {"p50": 160.7, "p99": 239.9}, "eta_maschera": {"p50": 349.3, "p99": 478.1}, "depth": {"p50": 80.8, "p99": 150.0}, "seg": {"p50": 178.6, "p99": 239.5}, "seg_s": 5.67},
+"S2_seg144_1t_c1_senza_tetto": {"decisione": {"p50": 173.2, "p99": 246.1}, "eta_maschera": {"p50": 311.1, "p99": 456.9}, "depth": {"p50": 92.8, "p99": 158.8}, "seg": {"p50": 153.4, "p99": 225.1}, "seg_s": 6.33},
+"S3_seg144_2t_c01_senza_tetto": {"decisione": {"p50": 179.4, "p99": 288.8}, "eta_maschera": {"p50": 281.4, "p99": 408.6}, "depth": {"p50": 102.5, "p99": 197.6}, "seg": {"p50": 123.8, "p99": 188.7}, "seg_s": 8.03},
+"S4_seg144_1t_c1_3Hz": {"decisione": {"p50": 140.8, "p99": 200.2}, "eta_maschera": {"p50": 335.7, "p99": 529.7}, "depth": {"p50": 63.5, "p99": 110.3}, "seg": {"p50": 151.1, "p99": 202.7}, "seg_s": 3.1},
+"S0_oggi_seg1t_c1_3Hz": {"decisione": {"p50": 143.2, "p99": 207.8}, "eta_maschera": {"p50": 340.6, "p99": 561.1}, "depth": {"p50": 68.1, "p99": 114.9}, "seg": {"p50": 163.1, "p99": 228.8}, "seg_s": 3.1}}

@@ -1,0 +1,85 @@
+{
+ "rip": 21,
+ "s3": "stereo_new_d084_S3n.onnx",
+ "ordine": [
+  "P0_oggi_serie_bordo2t_reg40",
+  "P1_serie_S3_2t_reg40",
+  "P7_catena_S3_2t_c23_reg40_c3_nice0",
+  "P9_catena_S3_2t_c23_reg40_c3_nice5",
+  "V0_solo_carico"
+ ],
+ "inizio": "09:28:50",
+ "finestre": {
+  "P7_catena_S3_2t_c23_reg40_c3_nice0": [
+   41131.918018092,
+   41161.935233408
+  ]
+ },
+ "P7_catena_S3_2t_c23_reg40_c3_nice0": {
+  "attesa": {
+   "n": 451,
+   "p50": 0.2,
+   "p90": 10.0,
+   "p99": 14.0,
+   "max": 16.6
+  },
+  "decisione": {
+   "n": 450,
+   "p50": 73.0,
+   "p90": 91.5,
+   "p99": 112.3,
+   "max": 118.4
+  },
+  "depth": {
+   "n": 451,
+   "p50": 30.1,
+   "p90": 44.9,
+   "p99": 60.9,
+   "max": 72.0
+  },
+  "seg": {
+   "n": 92,
+   "p50": 189.4,
+   "p90": 227.9,
+   "p99": 280.9,
+   "max": 327.8
+  },
+  "decisioni": 450,
+  "fotogrammi": 450,
+  "hub_vero": {
+   "file": "sensors_20261225_090336.csv",
+   "n": 1500,
+   "p50": 20.0,
+   "p99": 21.0,
+   "max": 24.0,
+   "sopra_30ms": 0
+  },
+  "temp": 60.6,
+  "sonde": {
+   "hub": {
+    "n": 1500,
+    "p50": 20.0,
+    "p99": 23.92,
+    "max": 29.7,
+    "sopra_30ms": 0,
+    "sopra_2P": 0
+   },
+   "limiter": {
+    "n": 1500,
+    "p50": 20.0,
+    "p99": 23.78,
+    "max": 27.4,
+    "sopra_30ms": 0,
+    "sopra_2P": 0
+   },
+   "sterzo": {
+    "n": 11944,
+    "p50": 2.5,
+    "p99": 5.17,
+    "max": 12.5,
+    "sopra_30ms": 0,
+    "sopra_2P": 136
+   }
+  }
+ }
+}

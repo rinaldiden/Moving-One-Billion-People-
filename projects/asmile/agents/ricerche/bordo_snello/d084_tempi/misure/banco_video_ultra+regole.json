@@ -1,0 +1,109 @@
+{
+ "carico": "video_ultra,regole",
+ "D_serie_c123_dep3t_poi_seg3t": {
+  "tot": {
+   "n": 100,
+   "p50": 173.1,
+   "p90": 224.0,
+   "p99": 257.5,
+   "max": 278.5
+  },
+  "asmile_piccolino_stere.._veloce.onnx|3t[1, 2, 3]": {
+   "n": 100,
+   "p50": 70.6,
+   "p90": 90.7,
+   "p99": 129.0,
+   "max": 141.6
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|3t[1, 2, 3]": {
+   "n": 100,
+   "p50": 97.6,
+   "p90": 136.9,
+   "p99": 175.6,
+   "max": 176.3
+  },
+  "temp": 58.95
+ },
+ "E_serie_4core_dep4t_poi_seg4t": {
+  "tot": {
+   "n": 100,
+   "p50": 183.4,
+   "p90": 231.2,
+   "p99": 264.9,
+   "max": 273.6
+  },
+  "asmile_piccolino_stere.._veloce.onnx|4t[0, 1, 2, 3]": {
+   "n": 100,
+   "p50": 74.2,
+   "p90": 102.6,
+   "p99": 131.3,
+   "max": 146.6
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|4t[0, 1, 2, 3]": {
+   "n": 100,
+   "p50": 105.7,
+   "p90": 130.4,
+   "p99": 152.7,
+   "max": 173.6
+  },
+  "temp": 61.7
+ },
+ "G_serie_c123_dep3t_poi_seg72_3t": {
+  "tot": {
+   "n": 100,
+   "p50": 158.3,
+   "p90": 206.4,
+   "p99": 236.0,
+   "max": 255.5
+  },
+  "asmile_piccolino_stere.._veloce.onnx|3t[1, 2, 3]": {
+   "n": 100,
+   "p50": 70.7,
+   "p90": 99.5,
+   "p99": 122.5,
+   "max": 128.9
+  },
+  "asmile_seg_ddrnet23sli.._coda72.onnx|3t[1, 2, 3]": {
+   "n": 100,
+   "p50": 85.0,
+   "p90": 119.3,
+   "p99": 136.7,
+   "max": 144.6
+  },
+  "temp": 61.7
+ },
+ "I_solo_dep2t_c23": {
+  "tot": {
+   "n": 100,
+   "p50": 64.1,
+   "p90": 85.0,
+   "p99": 108.3,
+   "max": 116.6
+  },
+  "asmile_piccolino_stere.._veloce.onnx|2t[2, 3]": {
+   "n": 100,
+   "p50": 63.9,
+   "p90": 84.9,
+   "p99": 107.8,
+   "max": 116.1
+  },
+  "temp": 62.8
+ },
+ "J_solo_seg1t_c1": {
+  "tot": {
+   "n": 100,
+   "p50": 138.7,
+   "p90": 160.2,
+   "p99": 186.5,
+   "max": 208.0
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|1t[1]": {
+   "n": 100,
+   "p50": 138.3,
+   "p90": 159.6,
+   "p99": 186.2,
+   "max": 208.0
+  },
+  "temp": 62.25
+ }
+}

@@ -1,0 +1,331 @@
+{
+ "giri": [
+  "session_20261130_090751",
+  "session_20261125_095037",
+  "session_20261202_113802",
+  "session_20261125_100852",
+  "session_20261130_155957_39cced83",
+  "session_20261202_115849",
+  "session_20261125_093152"
+ ],
+ "fotogrammi_per_giro": 200,
+ "totale": {
+  "persona": {
+   "<80": {
+    "persa_falsa": 162,
+    "in_uso": 728,
+    "presa": 532,
+    "fusa": 18,
+    "nuova": 45,
+    "nuova_falsa": 39,
+    "persa_vera": 16,
+    "nuova_vera": 6
+   },
+   "80-400": {
+    "presa": 293,
+    "in_uso": 295,
+    "fusa": 2
+   },
+   ">400": {
+    "presa": 369,
+    "in_uso": 373,
+    "fusa": 4
+   }
+  },
+  "palo": {
+   "<80": {
+    "presa": 4220,
+    "in_uso": 6016,
+    "persa_falsa": 1489,
+    "persa_vera": 221,
+    "fusa": 86,
+    "nuova": 67,
+    "nuova_falsa": 59,
+    "nuova_vera": 8
+   },
+   "80-400": {
+    "presa": 2373,
+    "in_uso": 2429,
+    "fusa": 54,
+    "persa_vera": 1,
+    "persa_falsa": 1
+   },
+   ">400": {
+    "presa": 1596,
+    "in_uso": 1658,
+    "fusa": 62
+   }
+  },
+  "paracarro": {
+   "<80": {
+    "presa": 565,
+    "in_uso": 745,
+    "persa_vera": 14,
+    "persa_falsa": 153,
+    "fusa": 13,
+    "nuova": 31,
+    "nuova_falsa": 30,
+    "nuova_vera": 1
+   },
+   "80-400": {
+    "presa": 396,
+    "in_uso": 403,
+    "fusa": 7
+   },
+   ">400": {
+    "presa": 271,
+    "in_uso": 273,
+    "fusa": 2
+   }
+  },
+  "cordolo": {
+   "<80": {
+    "persa_falsa": 647,
+    "in_uso": 1852,
+    "presa": 1013,
+    "nuova": 260,
+    "nuova_falsa": 224,
+    "persa_vera": 131,
+    "fusa": 61,
+    "nuova_vera": 36
+   },
+   "80-400": {
+    "presa": 660,
+    "in_uso": 674,
+    "fusa": 14
+   },
+   ">400": {
+    "presa": 786,
+    "in_uso": 803,
+    "fusa": 17
+   }
+  }
+ },
+ "per_giro": {
+  "session_20261130_090751": {
+   "persona": {
+    "persa_falsa": 21,
+    "in_uso": 141,
+    "presa": 109,
+    "fusa": 6,
+    "nuova": 7,
+    "persa_vera": 5
+   },
+   "palo": {
+    "presa": 861,
+    "in_uso": 1059,
+    "persa_falsa": 141,
+    "persa_vera": 37,
+    "fusa": 20,
+    "nuova": 10
+   },
+   "paracarro": {
+    "presa": 459,
+    "in_uso": 514,
+    "persa_vera": 5,
+    "persa_falsa": 38,
+    "fusa": 12,
+    "nuova": 9
+   },
+   "cordolo": {
+    "persa_falsa": 67,
+    "in_uso": 386,
+    "presa": 288,
+    "nuova": 32,
+    "persa_vera": 15,
+    "fusa": 16
+   }
+  },
+  "session_20261125_095037": {
+   "persona": {
+    "presa": 158,
+    "in_uso": 186,
+    "persa_falsa": 23,
+    "persa_vera": 1,
+    "nuova": 7,
+    "fusa": 4
+   },
+   "palo": {
+    "presa": 1320,
+    "in_uso": 1610,
+    "persa_falsa": 233,
+    "fusa": 39,
+    "persa_vera": 18,
+    "nuova": 7
+   },
+   "paracarro": {
+    "presa": 100,
+    "in_uso": 113,
+    "persa_falsa": 13,
+    "nuova": 1
+   },
+   "cordolo": {
+    "presa": 395,
+    "in_uso": 497,
+    "persa_falsa": 90,
+    "nuova": 37,
+    "fusa": 8,
+    "persa_vera": 4
+   }
+  },
+  "session_20261202_113802": {
+   "persona": {
+    "presa": 238,
+    "in_uso": 261,
+    "fusa": 2,
+    "persa_vera": 5,
+    "persa_falsa": 16,
+    "nuova": 11
+   },
+   "palo": {
+    "presa": 1253,
+    "in_uso": 1546,
+    "persa_falsa": 221,
+    "fusa": 24,
+    "persa_vera": 48,
+    "nuova": 15
+   },
+   "paracarro": {
+    "presa": 170,
+    "in_uso": 190,
+    "nuova": 2,
+    "fusa": 4,
+    "persa_falsa": 14,
+    "persa_vera": 2
+   },
+   "cordolo": {
+    "persa_falsa": 80,
+    "in_uso": 409,
+    "presa": 290,
+    "nuova": 25,
+    "fusa": 21,
+    "persa_vera": 18
+   }
+  },
+  "session_20261125_100852": {
+   "persona": {
+    "presa": 159,
+    "in_uso": 176,
+    "persa_falsa": 13,
+    "fusa": 4
+   },
+   "palo": {
+    "presa": 1383,
+    "in_uso": 1678,
+    "persa_falsa": 246,
+    "fusa": 30,
+    "nuova": 5,
+    "persa_vera": 19
+   },
+   "paracarro": {
+    "presa": 110,
+    "in_uso": 132,
+    "persa_falsa": 22
+   },
+   "cordolo": {
+    "presa": 562,
+    "in_uso": 756,
+    "persa_falsa": 138,
+    "nuova": 60,
+    "persa_vera": 42,
+    "fusa": 14
+   }
+  },
+  "session_20261130_155957_39cced83": {
+   "persona": {
+    "presa": 70,
+    "in_uso": 88,
+    "persa_falsa": 18,
+    "nuova": 5
+   },
+   "palo": {
+    "persa_falsa": 83,
+    "in_uso": 466,
+    "presa": 351,
+    "persa_vera": 30,
+    "nuova": 2,
+    "fusa": 2
+   },
+   "paracarro": {
+    "presa": 51,
+    "in_uso": 71,
+    "persa_vera": 1,
+    "persa_falsa": 17,
+    "nuova": 3,
+    "fusa": 2
+   },
+   "cordolo": {
+    "persa_vera": 15,
+    "in_uso": 368,
+    "presa": 249,
+    "persa_falsa": 98,
+    "fusa": 6,
+    "nuova": 41
+   }
+  },
+  "session_20261202_115849": {
+   "persona": {
+    "presa": 202,
+    "in_uso": 218,
+    "nuova": 5,
+    "persa_falsa": 16
+   },
+   "palo": {
+    "presa": 1357,
+    "in_uso": 1645,
+    "persa_falsa": 210,
+    "nuova": 21,
+    "persa_vera": 56,
+    "fusa": 22
+   },
+   "paracarro": {
+    "presa": 210,
+    "in_uso": 239,
+    "persa_falsa": 23,
+    "nuova": 12,
+    "persa_vera": 6
+   },
+   "cordolo": {
+    "presa": 210,
+    "in_uso": 295,
+    "persa_falsa": 45,
+    "fusa": 6,
+    "nuova": 20,
+    "persa_vera": 34
+   }
+  },
+  "session_20261125_093152": {
+   "persona": {
+    "presa": 258,
+    "in_uso": 326,
+    "fusa": 8,
+    "persa_falsa": 55,
+    "nuova": 10,
+    "persa_vera": 5
+   },
+   "palo": {
+    "presa": 1664,
+    "in_uso": 2099,
+    "fusa": 65,
+    "persa_falsa": 356,
+    "persa_vera": 14,
+    "nuova": 7
+   },
+   "paracarro": {
+    "presa": 132,
+    "in_uso": 162,
+    "nuova": 4,
+    "persa_falsa": 26,
+    "fusa": 4
+   },
+   "cordolo": {
+    "presa": 465,
+    "in_uso": 618,
+    "persa_falsa": 129,
+    "nuova": 45,
+    "fusa": 21,
+    "persa_vera": 3
+   }
+  }
+ }
+}

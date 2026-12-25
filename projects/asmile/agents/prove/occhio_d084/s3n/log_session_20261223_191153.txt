@@ -1,0 +1,15 @@
+session_20261223_191153 164 frame 6 s
+[vost#0:0/rawvideo @ 0x10ae04c70] Error submitting a packet to the muxer: Broken pipe
+    Last message repeated 1 times
+[out#0/rawvideo @ 0x600001d500c0] Error muxing a packet
+[out#0/rawvideo @ 0x600001d500c0] Task finished with error: Broken pipe
+[out#0/rawvideo @ 0x600001d500c0] Terminating thread with error: Broken pipe
+[vost#0:0/rawvideo @ 0x105604c70] Error submitting a packet to the muxer: Broken pipe
+    Last message repeated 1 times
+[out#0/rawvideo @ 0x6000030ec0c0] Error muxing a packet
+[out#0/rawvideo @ 0x6000030ec0c0] Task finished with error: Broken pipe
+[out#0/rawvideo @ 0x600001d500c0] Error writing trailer: Broken pipe
+[out#0/rawvideo @ 0x6000030ec0c0] Terminating thread with error: Broken pipe
+[out#0/rawvideo @ 0x600001d500c0] Error closing file: Broken pipe
+[out#0/rawvideo @ 0x6000030ec0c0] Error writing trailer: Broken pipe
+[out#0/rawvideo @ 0x6000030ec0c0] Error closing file: Broken pipe

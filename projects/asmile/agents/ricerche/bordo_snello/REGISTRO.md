@@ -680,3 +680,86 @@ etichetta_d071.py, accordo_736.py, prova_muri.py, prepara_d071.py, studente_d071
 | esame: controllo a occhio dei gruppi | 16/12 17:00 5/5 sbagliati, 19/12 5/8, 16/12 10:29 4/4; parchetto: video spariti | nessun esame valido |
 Lezione: la ricetta geometrica (gradino 6-40 cm) anche con la stereo fine regge solo su strade aperte di giorno; nei vicoli e di sera
 la base dei muri, i paracarri e le canalette sembrano gradini. Il cordolo nei vicoli non si insegna con questa etichetta.
+
+## 23/12 — Rete x processore (Fonderia, fonderia/messa_a_terra_20261223/rete_processore/STUDIO.md)
+- Prova 0 (Mac CPU, 0 €): correlazione 1/8 della distanza (MatMul+Gather+GatherElements+ReduceL2) riscritta con soli
+  Conv/Mul/Sqrt/Max/Div/Concat: uguale 3,0e-7; A+M1_conv+B in una rete NPU (0,585 G MAC) + T su CPU: disparita' uguale alla
+  rete di bordo intera 4,4e-5 px (5 coppie sintetiche). Su CPU M1_conv e' piu' lenta (1,66 contro 0,18 ms): serve solo per le NPU.
+- Zoo: DDRNet-23-slim e' nello zoo Hailo (8L 24,2 fps a 1024x2048, int8 -0,4 mIoU); StereoNet solo Hailo-8, 10,8 fps, EPE int8 +25%;
+  CREStereo 144-810 ms su NPU Qualcomm; Light ESS 13 ms su Orin Nano Super. Regola: a bordo solo stereo 2D a Conv.
+- Finaliste: CM5+Hailo-8L e AM67A con le reti di oggi (nessun riallenamento). Prova per decidere: TI Model Analyzer remoto + profiler
+  Hailo su x86, criterio C1-C4 scritto prima.
+
+## 24/12 sera — D084 tempi: dove vanno i ms dal fotogramma al freno, e cosa fa il Pi 5 a CPU (agents/ricerche/bordo_snello/d084_tempi/)
+Solo lettura: registri di bordo + limiter (copiati da /data/logging/limiter_v3) + banco in /tmp su #001 acceso, fermo, master OFF
+(/tmp e' tmpfs, verificato con mount). Banco: si ferma con Asmile/camere/rpicam o /run/asmile_master_on (provato con un file finto:
+uscita 3, ffmpeg uccisi). Nessun servizio toccato.
+**1. Bilancio per pezzo** (`bilancio_giri.py`, 5 giri letti ma in moto solo 3: 23/12 19:06 e 19:11, 24/12 17:26; 16:26 e 17:08 da fermi; 1 599 decisioni in moto;
+p50 / p99 ms): camera->arrivo 19 / 40; attesa che il ciclo prenda il fotogramma 28 / 64; ingresso+controllo sterzo 4 / 15;
+**depth 135 / 232**; **regole v1 (comparti 3-7) 58 / 147**; scrittura 0 / 4; limiter (lettura a 50 Hz) 12 / 24.
+Fotogramma->comando 271 / 465, ->limiter 285 / 479 (17:26: 314 / 481 e 326 / 496, come il maestro).
+Seg (thread a parte, 1 thread sul core 1 delle camere, nice 10, 3 Hz) 257 / 442; maschera piu' vecchia della disparita' 470 / 801.
+Calcolo = depth + regole (~75%); code/attese = 28-64 (fotogramma) + 12-24 (limiter). Stessi modelli: 17:26 2x piu' lento dei giri
+23/12 (depth 163 contro 85) con load medio 8,3 contro 4,0 (`carico_giri.py`): contesa di CPU, non temperatura (max 70 °C, 2,4 GHz).
+**2. Banco sul Pi** (`banco_d084.py`, 15 Hz, stesso fotogramma; `misure/banco_*.json`). Carico finto = 2 ffmpeg libx264
+ultrafast/zerolatency 1280x800 15 fps (= encoder di picamera2) sui core 0-1 + regole finte sul core 3: rifa' i ms del giro
+(come oggi: depth 104/173, seg 172/227 contro giro 135/232 e 257/442; col superfast 129/210 e 230/333).
+Sotto carico (p50/p99, depth + seg sullo stesso fotogramma):
+- oggi (seg a parte): depth 104/173, seg 172/227, maschera vecchia;
+- serie core 1-3, 3 thread: 168/246 (depth 69/131 + seg 98/155);
+- serie 3 thread + coda144: **155/240** (depth 66/117 + seg 85/138);
+- serie 3 thread + coda72: 148/221; parallelo (depth core 2-3, seg core 0-1): 193/298 (memoria condivisa: peggio della serie);
+- 4 thread: 183/265 (peggio di 3: il core 0 e' delle camere). Pi vuoto (senza camere) serie 3 thread 110/150.
+- video a 640x400 al posto di 1280x800: serie 3 thread 148/254 (-15% p50): il video software e' la meta' del carico.
+**Coda della seg** (`coda_seg.py`, stessi pesi, classi riportate a 288x512 NEAREST; `valuta_coda.py` su 658 fotogrammi di prova):
+coda144: 61 classi 0,2398 -> 0,2393, persona 0,302 -> 0,301, linea di stop 0,376 -> 0,375, cartello stop uguale, muri -0,001,
+pali -0,003, bordi macro 0,1398 -> 0,1387, accordo pixel 98,4% -> TIENI (candidata). coda72: linea di stop 0,376 -> 0,354,
+pali -0,010 -> SCARTATA (stop a terra peggio).
+**Depth int8** (`depth_int8.py`, QDQ per canale, solo Conv, 20 coppie vere per tarare, 20 per misurare): distanza p90 +6,8%,
+p99 +41%; Mac 7,3 -> 10,7 ms (piu' lenta) -> SCARTATA senza provarla sul Pi.
+XNNPACK: l'onnxruntime 1.32.0 di bordo non lo ha (solo CPU): servirebbe una build nostra, NON provato.
+**Verdetto 1/3 (seg <= ~100, depth <= ~55, p50 a pieno carico)**: con serie 3 thread + coda144 seg 85 (si', p99 138) e depth 66
+(no, mancano 11 ms p50; p99 117). **< 150 ms p99 dal fotogramma all'attuatore: il Pi 5 a CPU NON ci arriva**: la sola visione
+sullo stesso fotogramma e' 240 ms p99 a carico; con camera 40, regole 147, limiter 24 si resta sopra 400 p99. Per i 150: visione
+<= ~40 p99 (6x meno del migliore misurato) -> NPU (Hailo-8L sul Pi 5, criterio STUDIO 23/12 seg+distanza <= 25 ms p99, STIMA
+8-19, NON misurato) + regole <= ~40 p99 (comparti 3-7) + limiter svegliato dalla richiesta (24 -> ~1) + decisione all'arrivo
+del fotogramma (28/64 -> 0).
+**VETO di asmile-bordo-misura (24/12 22:59) e correzione.** Giusto: la serie seg+depth ALLUNGA fotogramma->decisione; carico finto
+ottimista (banco/giro depth 0,75, seg 0,5-0,67); 1 corsa sola; 1 599 da 3 giri; coda144 da guardare sulle cose piccole.
+Direzione del maestro: seg FUORI dal percorso critico (decisione a ogni fotogramma con la depth, maschera applicata alla disparita'
+del SUO fotogramma: asmile-depth, distanze_d084/). Rifatto:
+- `banco_d084b.py`: struttura di bordo (camere 15 Hz, ultimo fotogramma; ciclo core 2-3: depth 2 thread + regole Python 40 ms che
+  tengono il GIL; seg in un thread suo), coppie VERE, 2 ffmpeg ultrafast sui core 0-1, 30 s, 3 ripetizioni a ordine ruotato,
+  stop su master_on. Fotogramma->decisione p99 (3 corse): oggi S0 208/243/234; coda144 a 3 Hz S4 200/226/237 (uguale, rumore);
+  seg senza tetto S2 234-251 (p50 +15..+25: cresce -> NO); seg SCHED_IDLE 3 thread core 1-3 S5 217-242 (p50 +6..+10 -> NO: la
+  contesa e' di memoria, non di turni). Eta' maschera p99: S0 561-607, S2 432-457, S5 496-697. Fattore banco->giro dichiarato
+  (S0 contro i 3 giri): depth p50 1,8 / p99 1,7, decisione p50 1,7 / p99 1,8 (le regole vere sono 58/147, qui 40 fisse).
+  Sul Pi a CPU l'eta' della maschera scende solo pagando ms sul percorso critico: con la maschera sul suo fotogramma (asmile-depth)
+  si tiene il ritmo di oggi (3 Hz, 1 thread, core 1).
+- `piccole_componenti.py` (7 giri #001 del set round4, 1 400 fotogrammi, componenti in uso -> coda144, contro SAM 3):
+  >= 80 px: persona 0/668 perse, palo 2/4 087, paracarro 0/676, cordolo 0/1 477. < 80 px: persona 178/728 perse (16 vere per SAM 3,
+  162 false), nuove 45 (6 vere) -> -10 'persone piccole vere' per SAM 3; palo -213 vere nette, paracarro -13, cordolo -95. Sono quasi tutte
+  PERDITE di macchie piccolissime (fusioni 1-3%), per lo piu' false. CORRETTO (asmile-bordo-misura, PASSA 24/12): le 'perdite vere'
+  sotto 80 px sono frammenti di 2-11 px ai bordi o ai piedi di Persone grandi, che la coda144 vede ancora (1 caso su 6 forse lontana).
+  -> coda144 SCARTATA: nessun guadagno in ms sulla decisione (solo -7..-9% sulla seg, 151-182 contro 163-199 ms), e perde
+  frammenti di bordo. Tolta da V1_2_CANDIDATI (riga 7).
+- Attese (tutte fuori dai comparti 1-2, per il capo): attesa del fotogramma 28/64 (il ciclo e' piu' lento del fotogramma: scende
+  solo con un ciclo < 66 ms o camere a 30 fps, che raddoppiano il video); limiter che legge a 50 Hz 12/24 (svegliato dalla
+  richiesta ~1); tetto seg 3 Hz = fino a 333 ms di eta' della maschera (non sul percorso critico); camera->arrivo 19/40 (fisso).
+
+## 25/12 mattina — D084.2/D084.3: rete stereo piccola distillata (S3 -> S3n) + catena a due stadi (d084_tempi/depth/)
+Ripresa dopo il disco pieno della notte (budget 8 GB: cache `_reti.pkl` dell'esame ruota, ~10 GB, cancellate; esame rifatto senza cache
+con `NO_RETI_CACHE=1`). Nell'esame copiato in `esame_ruota_studente.py` corretta una riga troncata del CSV del hub (IndexError).
+| prova | numeri | esito |
+|---|---|---|
+| S3 distillata (30 ep, 39 min Mac) — etichette di prova | 01/12 2,95% -> 2,78%, 0,5-2 m 1,95% -> 5,1% | giro 1 |
+| S3 — metro | 1,7% -> 1,5% | ok |
+| S3 — esame ruota appaiato (7 giri, stessa verita', solo arresti) | giorno 0-10 m uguale o meglio; **notte 3-6 m >1 m 13,8% -> 23,7%, notte 6-10 m troppo lontano 8,9% -> 14,3%** | NON basta (notte) |
+| S3n = S3 + 12 ep con NOTTE FINTA solo sullo studente (6 min) | metro 1,5%; ruota appaiato 6 giri: mediana e %>1 m meglio in tutte le fasce 0-10 m giorno e notte (giorno 6-10: 1,11 -> 0,71 m); troppo lontano >2 m uguale entro 1-3 fotogrammi; frenate a vuoto 14,8 -> 13,0/min | **TENUTA (candidata)** |
+| S3n sul Pi contro Mac | uscita uguale entro 7e-6 relativo | ok |
+| banco_v1222 sul Pi (master OFF, /tmp, 2 ffmpeg + seg + servizi finti, sonde hub/limiter/sterzo, hub vero; 3-4 corse) | depth 93-111/158-212 -> S3 serie 36-44/76-98 -> **catena nice 0 30-40/61-83**; decisione 167-192/238-295 -> 115-122/167-191 -> **73-86/112-142**; attesa 24-35/70-80 -> **0-5/14-34**; catena a nice 5: 95-102/165-195 (peggio di nice 0); sonde e hub vero uguali (hub vero p99 21, max 24-25, 0 giri > 30 ms) | **TENUTA** |
+| esame sui giri 22/12 16:00, 23/12 11:32 e 19:06 (+19/12 per S3n) | video caricati su TeraBox e tolti dal Mac DURANTE il lavoro | NON rifatti |
+Lezione: la piccola rete perde di notte perche' nel train non c'e' notte (7% sotto luma 70, 0% sotto 45; notti dell'esame p50 32-67):
+la notte finta sul solo studente col maestro sul pulito la recupera in 6 minuti. Il verdetto di notte si regge su 56-88 fotogrammi per fascia.
+Proposte: `pi/autonomous/proposte/depth_piccola_d084/` + `pi/autonomous/proposte/ciclo_d084/` (LEGGIMI_UNIONE.md, mappa core/nice, test).
+Banco fermo dalle 09:28 (firma della v1.2.22 aperta dal capo); vigile esteso a deploy_v1222*/deploy_v122.

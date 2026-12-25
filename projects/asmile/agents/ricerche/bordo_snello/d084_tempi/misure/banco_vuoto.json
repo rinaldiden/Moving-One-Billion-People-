@@ -1,0 +1,263 @@
+{
+ "carico": false,
+ "A_come_bordo_seg_a_parte": {
+  "tot": {
+   "n": 120,
+   "p50": 126.4,
+   "p90": 141.2,
+   "p99": 159.8,
+   "max": 171.1
+  },
+  "asmile_piccolino_stere.._veloce.onnx|2t[2, 3]": {
+   "n": 120,
+   "p50": 79.5,
+   "p90": 95.2,
+   "p99": 119.2,
+   "max": 122.7
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|1t[1]": {
+   "n": 120,
+   "p50": 126.2,
+   "p90": 141.2,
+   "p99": 159.7,
+   "max": 171.0
+  },
+  "temp": 55.65
+ },
+ "B_serie_c23_dep2t_poi_seg2t": {
+  "tot": {
+   "n": 120,
+   "p50": 119.1,
+   "p90": 141.4,
+   "p99": 153.1,
+   "max": 161.6
+  },
+  "asmile_piccolino_stere.._veloce.onnx|2t[2, 3]": {
+   "n": 120,
+   "p50": 43.9,
+   "p90": 52.0,
+   "p99": 68.0,
+   "max": 77.3
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|2t[2, 3]": {
+   "n": 120,
+   "p50": 73.7,
+   "p90": 85.7,
+   "p99": 95.2,
+   "max": 99.9
+  },
+  "temp": 58.95
+ },
+ "C_parallelo_dep2t_c23_seg2t_c01": {
+  "tot": {
+   "n": 120,
+   "p50": 110.6,
+   "p90": 127.2,
+   "p99": 144.5,
+   "max": 145.2
+  },
+  "asmile_piccolino_stere.._veloce.onnx|2t[2, 3]": {
+   "n": 120,
+   "p50": 98.3,
+   "p90": 119.8,
+   "p99": 142.2,
+   "max": 143.8
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|2t[0, 1]": {
+   "n": 120,
+   "p50": 107.5,
+   "p90": 125.7,
+   "p99": 143.3,
+   "max": 145.1
+  },
+  "temp": 60.6
+ },
+ "D_serie_c123_dep3t_poi_seg3t": {
+  "tot": {
+   "n": 120,
+   "p50": 110.3,
+   "p90": 127.6,
+   "p99": 150.1,
+   "max": 162.8
+  },
+  "asmile_piccolino_stere.._veloce.onnx|3t[1, 2, 3]": {
+   "n": 120,
+   "p50": 39.2,
+   "p90": 53.8,
+   "p99": 66.0,
+   "max": 81.1
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|3t[1, 2, 3]": {
+   "n": 120,
+   "p50": 67.4,
+   "p90": 79.1,
+   "p99": 92.1,
+   "max": 94.3
+  },
+  "temp": 60.05
+ },
+ "E_serie_4core_dep4t_poi_seg4t": {
+  "tot": {
+   "n": 120,
+   "p50": 115.8,
+   "p90": 138.4,
+   "p99": 158.7,
+   "max": 165.6
+  },
+  "asmile_piccolino_stere.._veloce.onnx|4t[0, 1, 2, 3]": {
+   "n": 120,
+   "p50": 44.6,
+   "p90": 58.2,
+   "p99": 73.7,
+   "max": 74.8
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|4t[0, 1, 2, 3]": {
+   "n": 120,
+   "p50": 67.2,
+   "p90": 79.5,
+   "p99": 96.3,
+   "max": 98.0
+  },
+  "temp": 61.7
+ },
+ "F_parallelo_dep2t_c23_seg72_2t_c01": {
+  "tot": {
+   "n": 120,
+   "p50": 99.1,
+   "p90": 117.5,
+   "p99": 130.4,
+   "max": 132.6
+  },
+  "asmile_piccolino_stere.._veloce.onnx|2t[2, 3]": {
+   "n": 120,
+   "p50": 91.2,
+   "p90": 113.6,
+   "p99": 130.2,
+   "max": 132.5
+  },
+  "asmile_seg_ddrnet23sli.._coda72.onnx|2t[0, 1]": {
+   "n": 120,
+   "p50": 94.9,
+   "p90": 110.4,
+   "p99": 125.6,
+   "max": 128.1
+  },
+  "temp": 62.25
+ },
+ "G_serie_c123_dep3t_poi_seg72_3t": {
+  "tot": {
+   "n": 120,
+   "p50": 100.7,
+   "p90": 123.8,
+   "p99": 136.1,
+   "max": 141.1
+  },
+  "asmile_piccolino_stere.._veloce.onnx|3t[1, 2, 3]": {
+   "n": 120,
+   "p50": 40.4,
+   "p90": 54.4,
+   "p99": 66.3,
+   "max": 68.5
+  },
+  "asmile_seg_ddrnet23sli.._coda72.onnx|3t[1, 2, 3]": {
+   "n": 120,
+   "p50": 56.9,
+   "p90": 71.2,
+   "p99": 79.2,
+   "max": 81.2
+  },
+  "temp": 62.25
+ },
+ "H_parallelo_dep1t_c3_seg72_2t_c12": {
+  "tot": {
+   "n": 120,
+   "p50": 102.3,
+   "p90": 118.9,
+   "p99": 130.5,
+   "max": 130.6
+  },
+  "asmile_piccolino_stere.._veloce.onnx|1t[3]": {
+   "n": 120,
+   "p50": 102.2,
+   "p90": 118.7,
+   "p99": 130.2,
+   "max": 130.5
+  },
+  "asmile_seg_ddrnet23sli.._coda72.onnx|2t[1, 2]": {
+   "n": 120,
+   "p50": 77.3,
+   "p90": 95.2,
+   "p99": 107.3,
+   "max": 124.7
+  },
+  "temp": 61.7
+ },
+ "I_solo_dep2t_c23": {
+  "tot": {
+   "n": 120,
+   "p50": 44.7,
+   "p90": 53.5,
+   "p99": 69.7,
+   "max": 71.4
+  },
+  "asmile_piccolino_stere.._veloce.onnx|2t[2, 3]": {
+   "n": 120,
+   "p50": 44.7,
+   "p90": 53.4,
+   "p99": 69.1,
+   "max": 71.3
+  },
+  "temp": 59.5
+ },
+ "J_solo_seg1t_c1": {
+  "tot": {
+   "n": 120,
+   "p50": 102.2,
+   "p90": 108.6,
+   "p99": 122.6,
+   "max": 126.9
+  },
+  "asmile_seg_ddrnet23sli..nhwc_rs.onnx|1t[1]": {
+   "n": 120,
+   "p50": 102.1,
+   "p90": 108.5,
+   "p99": 122.5,
+   "max": 126.8
+  },
+  "temp": 56.75
+ },
+ "K_solo_seg72_1t_c1": {
+  "tot": {
+   "n": 120,
+   "p50": 89.3,
+   "p90": 99.7,
+   "p99": 113.8,
+   "max": 123.4
+  },
+  "asmile_seg_ddrnet23sli.._coda72.onnx|1t[1]": {
+   "n": 120,
+   "p50": 89.2,
+   "p90": 99.7,
+   "p99": 113.5,
+   "max": 123.3
+  },
+  "temp": 58.4
+ },
+ "L_solo_seg144_2t_c23": {
+  "tot": {
+   "n": 120,
+   "p50": 67.7,
+   "p90": 82.2,
+   "p99": 97.5,
+   "max": 100.7
+  },
+  "asmile_seg_ddrnet23sli..coda144.onnx|2t[2, 3]": {
+   "n": 120,
+   "p50": 67.6,
+   "p90": 82.0,
+   "p99": 97.2,
+   "max": 100.6
+  },
+  "temp": 60.6
+ }
+}

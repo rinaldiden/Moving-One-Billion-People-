@@ -1,0 +1,7 @@
+{
+ "gate": "D084",
+ "artefatto": "agents/ricerche/bordo_snello/d084_tempi/banco_d084b.py",
+ "visto_critico": "asmile-bordo-misura",
+ "nota": "Rifatto: p99 decisione 3 corse dai json: S0 oggi 207.8/243.4/233.8, S4 coda144 200.2/226.3/237.2 (uguali nel rumore); S2 senza tetto 246/251/234 e p50 +15..25, S5 IDLE 238/242 p50 +6..10: NO. Fattore banco->giro 1,7-1,8 dichiarato e coerente (208-243 x1,8 ~ 375-440 vs giro 465 con regole vere 147 contro 40 finte): onesto, se mai prudente. Perdite <80 px ricampionate da me (4 giri, 12 vere/75 false, stesso rapporto del totale 16/162): le 'vere' sono pezzetti di 2-11 px ai bordi/piedi di persone grandi GIA' prese (>=80 px: 0 perse su 668), non Persone sparite; solo 1 su 6 sembra una persona lontana vera. Quindi '-10 persone vere' e 'pali -213' SOVRASTIMANO la perdita; lo scarto di coda144 regge solo perche' il guadagno sulla decisione e' zero, non per perdita di vista. Conclusioni negative (nessuna variante seg a CPU scende sotto ~200 p99; per <150 ms NPU+regole<=40+limiter svegliato) sostenute. TIENI: banco b, scarto coda72/depth int8, seg fuori dal percorso, buffer disparita'. CORREGGI: nel registro riscrivere il motivo dello scarto coda144 (nessun guadagno ms, frammenti di bordo persi) e non 'persone lontane perse'; la riga V1_2_CANDIDATI idem. Ms Pi: misurati dal produttore sul Pi, io non rifatti (Pi non toccato).",
+ "quando": "2026-12-24T23:14:31"
+}
