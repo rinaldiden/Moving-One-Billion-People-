@@ -72,3 +72,11 @@
 - 2026-12-23 10:03 001: Asmile v1.2.13: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
 - 2026-12-23 16:34 001: RITORNO a Asmile v1.2.11 (firmata 19/12) dalla 1.2.12 per volonta' di Daniele 23/12; freno tenuto durante il deploy 
 - 2026-12-23 18:50 001: Asmile v1.2.14: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
+- 2026-12-24 11:52 001: Asmile v1.2.15: sterzo (velocita' decisa da Asmile), regole, sensor_hub con thread I2C, ombra strada, notte; freno tenuto durante il deploy 
+- 2026-12-24 14:27 001: Asmile v1.2.15b: 1.2.15 + zeri sterzo nuovi 10475/DX 12777/SX 8179 verso DX (Daniele 24/12, D078.7); ritorno alla 1.2.15 con sterzo in OMBRA e zeri nuovi tenuti; freno tenuto durante il deploy 
+- 2026-12-24 16:17 001: Asmile v1.2.17: canale sterzo che si riapre, stato Bluetooth per l'app Android, zeri sterzo nuovi 10475/DX 12777/SX 8179 verso DX (Daniele 24/12), ritorno alla 1.2.15b con sterzo ATTIVO (stessi zeri) e controllo positivo; freno tenuto durante il deploy 
+- 2026-12-24 16:17 001: v1.2.17: 1.2.15b + canale sterzo che si riapre + BLE stato sola lettura + APK 0.1; zeri 10475 verso DX; promossa rc=0 
+- 2026-12-24 17:07 001: Asmile v1.2.18 (D079): battiti letti da Asmile ogni 30 ms in un thread + letti da chi decide (falsi freno/sterzo mancante del 24/12 16:26), sterzo battito 30 ms; freno non toccato 
+- 2026-12-24 18:56 001: Asmile v1.2.19: Bluetooth (gesto OFF-ON-OFF per abbinare, chiavi persistenti su /data/asmile/bluetooth, DEV a 10 Hz) + app 0.2; freno e sterzo non toccati 
+- 2026-12-24 22:21 001: Asmile v1.2.20b: DEV completa (registro di Asmile dall'anello in RAM, VESC dalla telemetria dello sterzo, nessun n.d.) + app 0.4; freno, sterzo e Asmile non toccati 
+- 2026-12-25 09:35 001: Asmile v1.2.22: regole D082 + regole veloci D084.2 + vecchio avoid tolto D087 (7 moduli di Asmile, al prossimo ON) + angolo sterzo nella DEV; freno, sterzo e chiavi BLE non toccati 

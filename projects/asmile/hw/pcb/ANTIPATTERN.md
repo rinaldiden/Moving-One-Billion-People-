@@ -70,3 +70,17 @@
 - **A25 — energia di carica dei condensatori dimenticata nel MOSFET di un hot-swap.** ½CV² finisce tutta nel MOSFET (9,8 J con 6,6 mF
   a 54,6 V). Regola: SOA dal grafico del datasheet con derating in temperatura; banchi grandi caricati da una resistenza fuori dal
   MOSFET con diodo di scarica. (Registro 17/12, veto 2)
+- **A22 — scegliere il calcolo dai TOPS dell'NPU senza incrociare la CPU richiesta dal carico.** File hw15k/04 (17/12): AM67A per la
+  flotta ha 4×A53 1,4 GHz, il carico (hw15k/01) chiede 4 core classe A76. Regola: ogni candidato calcolo va nella tabella di punteggio con
+  TUTTE le righe dei requisiti (NPU, CPU, RAM/banda, ingressi camera, encoder video, tempo reale), non solo l'NPU. (Registro 2026-12-23)
+- **A26 — quota "con fonte" contata per riga e non per quantità.** v0 della scheda dedicata (23/12): 45% dichiarato, in realtà il prezzo
+  letto valeva solo a 10 pz; a 100 pz la quota vera era 7%. Regola: tipo F/S per quantità, quota calcolata dallo script (`bom_v1.py`), costo
+  sempre come banda. (Registro 2026-12-23)
+- **A27 — numero scritto a mano in DESIGN diverso dallo script** (px di una persona a 15 m: "19 a 512" che era a 640). Regola: i numeri escono
+  dallo script con un `assert` che fallisce se cambiano (`campo_v1.py`). (Registro 2026-12-23)
+- **A28 — budget di latenza senza dire da dove a dove e con quale schema** (attuazione sommata a R2, coda contata come se la catena fosse
+  seriale). Regola: R2 e R2b separati, schema scritto, conto in `latenza.py`; il numero di sicurezza ha una guardia nel firmware che reagisce.
+  (Registro 2026-12-23)
+- **A29 — guardia che si fida dell'orario scritto dal sorvegliato, e pipeline a canne senza l'attesa dello slot** (scheda dedicata v1, 23/12,
+  critico v1 + asmile-sicurezza). Regola: chi sorveglia misura con il suo orologio (A calcola l'età dal numero di FSIN); in una pipeline a
+  periodo fisso si conta l'attesa fra stadi (`latenza.py` ATTESA_STADI). (Registro 2026-12-23)

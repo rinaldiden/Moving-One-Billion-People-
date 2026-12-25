@@ -125,3 +125,12 @@ Ogni riga rimanda al `REGISTRO.md` (quando/fonte) — qui sta solo la regola.
 - Daniele: per l'HW definitivo tenere come possibile il **Pololu U3V40F5** (step-up 5 V, fino a 4 A). Riferimento di margine anche per
   l'alimentazione su scheda dell'HW4: deve reggere i picchi wifi della P4 con la cella a 3,0-3,5 V senza far cadere il 5 V/3V3.
 - Non confondere: i crash con firmware a 6 Mbps erano il wifi della A sotto scarico pesante, non l'alimentazione.
+
+## MPU-6050 a 5 V? (domanda di Daniele 24/12 sera)
+- Il CHIP MPU-6050 vuole VDD 2,375–3,46 V (InvenSense PS-MPU-6000A rev 3.4): a 5 V diretto si rompe.
+- Il MODULO GY-521 (quello comune) ha a bordo un regolatore 3,3 V (SOT-23, marcato p.es. «662K»/XC6206) e le resistenze di pull-up
+  di SDA/SCL (2,2–4,7 kΩ) collegate ai 3,3 V del regolatore: VCC 5 V va bene e l'I2C resta a 3,3 V (sicuro per il Pi). L'INT esce a VLOGIC = 3,3 V.
+- Come riconoscerlo: piedino VCC + il piccolo regolatore a 3 piedini accanto. Modulo senza regolatore = solo 3,3 V.
+- NON per il sonno del Pi: un IMU sul bus I2C del Pi alimentato da un 5 V sempre acceso, col Pi spento, rimanda corrente nei pin
+  SDA/SCL del Pi senza alimentazione (attraverso le pull-up) e tiene vivo a meta' il bus con l'INA219. Per la sveglia serve un IMU
+  separato (o un piccolo ESP32) fuori dal bus del Pi, il cui INT chiude i pad del tasto J2 (piano del doppio, TODO_capo 24/12).

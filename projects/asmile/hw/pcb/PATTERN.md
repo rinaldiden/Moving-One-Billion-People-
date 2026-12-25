@@ -25,3 +25,14 @@ Ogni pattern: regola · prova (righe del registro) · quando si applica.
   giudice, misure (MIPI, SW, larghezze) in un file. Prova: registro 00:40-01:55 (DRC 0 / 0 aperti riproducibile).
 - **P10 — Preventivo coi file prima di chiedere il login.** JLC e PCBWay leggono i gerber e danno il prezzo PCB senza
   account: si verifica subito che i file siano accettati (strati, misure). Prova: registro 02:10-02:15.
+- **Allargare l'angolo della coppia stereo allargando anche la baseline** (23/12): f·B (px·m) resta uguale a oggi, quindi la profondità a
+  15 m non peggiora; il costo si sposta sui pixel per grado, che si recuperano con la seg a risoluzione più alta sull'NPU. Si controlla con
+  un calcolo scritto in uno script (geometria), mai a mano.
+- **Dividere una rete dove cambiano gli operatori e provare sul Mac che la catena dei pezzi dà lo stesso numero** (23/12, distanza di bordo):
+  4 pezzi con `onnx.utils.Extractor`, diff massima 0,0 contro la rete intera, 84% dei MAC sui pezzi da NPU. Si sa cosa va sull'acceleratore
+  prima di avere il compilatore; nessun peso cambia, il comparto 2 resta quello di oggi.
+- **Per una coppia stereo larga guardare il gradiente termico, non la vibrazione** (23/12, `meccanica.py`): l'imbardata relativa non si vede
+  nel dy; in alluminio 1 K fra le facce vale la tolleranza intera, in carbonio il 2%. La barra sta fuori dal percorso del calore.
+- **Una guardia di sicurezza si scrive con la sua tabella e la si prova sul modello prima del firmware** (23/12, `guardia_tetto.py`): formula
+  del tetto, controllo contro lo spazio di arresto del redteam, simulazione dell'isteresi. Si vede subito cosa conta (qui il buco > 250 ms,
+  non i 50 ms di latenza in più: meno di 1 km/h).
