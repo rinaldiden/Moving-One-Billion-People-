@@ -24,7 +24,7 @@ bdf09c7047480647f4bc84f30b6e4557247abe2f0bda0b501b8c010c26c7dee2  ./follow_me/gp
 b0461cda372c65466d9762c70e314f258c92e114f728866ea2ded8f3209f141c  ./follow_me/tracker.py
 a709880011b41862a01ef71b0149a375f0f9c78e8d78eadd14cd7ffc1bd5ca2e  ./logger/depth/stereo_common.py
 a751d4e9171e472b8aaa3a3a2385919f2dba527f888ca0a1047cb0fc9f8ccc62  ./pi/autonomous/asmile/__init__.py
-e8fcac8b07240e73a0c68d6e8fac134bfb6807641f3705fcfb82c6c0f7883187  ./pi/autonomous/asmile/__main__.py
+0e8d893ec4cda10bf767dcd2a67a4e2bcfc00f799b06a5b0dbd52db6cbc5c351  ./pi/autonomous/asmile/__main__.py
 82eec5de0f4648646ffee1c7505225bd61dacde74a7d4e741261fb85bb32d183  ./pi/autonomous/asmile/camere.py
 199e143f6266003bb23ca4d3ba445fdc88d227789e9228ce34735232ef29ad3d  ./pi/autonomous/asmile/conferme.py
 c6124369c7efc9e876a298401d8321b8be8dadd00c7ede46cadf20764e647c23  ./pi/autonomous/asmile/depth.py
@@ -201,7 +201,7 @@ a9ba34fa33229f40920fca274808a9b0767e911006c577f9d101c44463951183  ./training/tra
 a6163a2988b185d824c42eb170d5c396fe78fff753afceed872eb010a7727834  ./training/train_v4.py
 55857cf9f53319fa7a5e5d04fb5f7b5f83eb3e000bfa9804cd98fc88af47387b  ./training/training_dataset.py
 38a1da438592293ba54263e3d35a441a15bbafc02cb5ec8c1b14d97a0df9e317  ./training/virtuale/asmile_nuovo.py
-1c317e87a69fae3b00508e6f1330a798d18e42a77f47b94c0631666560a4d0cb  ./training/virtuale/asmile_v1_ombra.py
+1bc89bd0f835cfbd2fb479970bd3c0d5c62e6179282dabf2033cfb4e714b28e5  ./training/virtuale/asmile_v1_ombra.py
 40aac4ab2fc2e2cd8d03bf1a9ad07d41b09f3d0fa1ee663ce82c759022078e6c  ./training/virtuale/ferma_asmile.py
 d6c2a14491e1903b906889a2024010f55d58792d5cef3f046d21f4b554f54c2b  ./training/virtuale/guida_v1212.py
 082f8f0ee86c0bfa525f0394d135c6debcab61ffa7a6585a72725159146fd38c  ./training/virtuale/regole_asmile.py

@@ -1,0 +1,39 @@
+# Asmile — server BLE dello STATO DI SALUTE per l'app Android (fase 1, 24/12). PREPARATO, NON INSTALLATO: lo installa solo il deploy firmato.
+# Sola lettura: nessuna caratteristica scrivibile, nessun bus (I2C/SPI/UART/GPIO), nessuna scrittura su disco (D030: file system di sola
+# lettura per questo processo), bassa priorita', core 0 (la guida gira sui core 1-3). Se cade, la guida non se ne accorge.
+[Unit]
+Description=Asmile #001 stato di salute via Bluetooth LE per l'app Android (sola lettura)
+After=bluetooth.service data.mount
+Wants=bluetooth.service
+
+[Service]
+SyslogIdentifier=asmile-ble-stato
+Type=simple
+User=root
+Environment=PYTHONPATH=/data/asmile/attiva/files/pi/autonomous
+Environment=PYTHONDONTWRITEBYTECODE=1
+# Facoltativo: comando che riceve il codice di abbinamento come ultimo argomento (es. lo script che scrive a Daniele su Telegram).
+# Environment=ASMILE_BLE_AVVISO_CMD=/usr/bin/python3 /percorso/scrivi_a_daniele.py
+ExecStart=/usr/bin/python3 -B -m ble_stato
+Nice=10
+CPUAffinity=0
+CPUSchedulingPolicy=batch
+IOSchedulingClass=idle
+MemoryMax=80M
+# D030: niente scritture su SD (tutto il file system in sola lettura per questo processo; /dev/shm resta leggibile)
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=no
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+LogRateLimitIntervalSec=60
+LogRateLimitBurst=20
+
+[Install]
+WantedBy=multi-user.target

@@ -80,3 +80,4 @@
 - 2026-12-24 18:56 001: Asmile v1.2.19: Bluetooth (gesto OFF-ON-OFF per abbinare, chiavi persistenti su /data/asmile/bluetooth, DEV a 10 Hz) + app 0.2; freno e sterzo non toccati 
 - 2026-12-24 22:21 001: Asmile v1.2.20b: DEV completa (registro di Asmile dall'anello in RAM, VESC dalla telemetria dello sterzo, nessun n.d.) + app 0.4; freno, sterzo e Asmile non toccati 
 - 2026-12-25 09:35 001: Asmile v1.2.22: regole D082 + regole veloci D084.2 + vecchio avoid tolto D087 (7 moduli di Asmile, al prossimo ON) + angolo sterzo nella DEV; freno, sterzo e chiavi BLE non toccati 
+- 2026-12-25 22:34 001: Asmile v1.3.0: rete stereo piccola S3n + ciclo a due stadi (D088/D090), regole = 1.2.22 (al prossimo ON); freno, sterzo, BLE e chiavi non toccati 

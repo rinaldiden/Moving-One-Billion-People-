@@ -1,0 +1,15 @@
+# Asmile v1.2.19 — salva le chiavi Bluetooth nuove su /data/asmile/bluetooth SOLO col master OFF (D030: mai SD durante la guida).
+# Col master ON systemd non lancia nemmeno il programma (ConditionPathExists). Chiavi uguali = nessuna scrittura. Mai cancellazioni.
+[Unit]
+Description=Asmile: salva le chiavi Bluetooth su /data (solo col master OFF)
+RequiresMountsFor=/data
+After=bluetooth.service asmile-ble-chiavi-carica.service
+ConditionPathExists=!/run/asmile_master_on
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B -I /usr/local/lib/asmile-ble/chiavi.py --salva
+TimeoutStartSec=20
+Nice=19
+CPUAffinity=0
+IOSchedulingClass=idle

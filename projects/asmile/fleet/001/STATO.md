@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-25 09:35 dopo: Asmile v1.2.22: regole D082 + regole veloci D084.2 + vecchio avoid tolto D087 (7 moduli di Asmile, al prossimo ON) + angolo sterzo nella DEV; freno, sterzo e chiavi BLE non toccati
+# 001 — stato fotografato 2026-12-25 22:34 dopo: Asmile v1.3.0: rete stereo piccola S3n + ciclo a due stadi (D088/D090), regole = 1.2.22 (al prossimo ON); freno, sterzo, BLE e chiavi non toccati
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si

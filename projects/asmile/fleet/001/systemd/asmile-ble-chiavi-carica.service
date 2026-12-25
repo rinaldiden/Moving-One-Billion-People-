@@ -1,0 +1,17 @@
+# Asmile v1.2.19 — chiavi Bluetooth persistenti (Daniele 24/12: «deve durare per tutte le prossime volte il ble»). Installata dal deploy
+# FUORI dalle versioni (resta anche dopo un ritorno). All'avvio copia /data/asmile/bluetooth -> /var/lib/bluetooth (RAM, overlay)
+# PRIMA che parta bluetoothd: il telefono abbinato si ricollega senza chiedere il codice. Solo lettura della SD, una volta.
+[Unit]
+Description=Asmile: chiavi Bluetooth da /data/asmile/bluetooth a /var/lib/bluetooth prima di bluetoothd
+RequiresMountsFor=/data /var/lib
+Before=bluetooth.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -B -I /usr/local/lib/asmile-ble/chiavi.py --carica
+TimeoutStartSec=20
+Nice=10
+
+[Install]
+WantedBy=bluetooth.service
