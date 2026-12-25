@@ -46,6 +46,19 @@ if $SSH true 2>/dev/null; then
   # sha256 del codice sul Pi, confrontato col repo del Mac: "≠" = sul Pi gira una versione diversa
   $SSH "cd $R && find . -path ./node_modules -prune -o \( -name '*.py' -o -name '*.sh' -o -name '*.hex' \) -print0 2>/dev/null | xargs -0 sha256sum" \
     | sort -k2 > "$OUT/codice_sul_pi.sha256"
+  # 25/12 (capo): i file privati per git (percorsi_vietati.txt, la lista del pre-commit) non entrano nella fotografia: prima la fermavano
+  # a ogni deploy (righe di file privati). Lista assente = fotografia del codice vuota (fail-closed).
+  python3 - "$OUT/codice_sul_pi.sha256" "$HOME/asmile_sicurezza_privata/percorsi_vietati.txt" <<'PYV'
+import os, re, sys
+f, v = sys.argv[1], sys.argv[2]
+righe = open(f).read().splitlines()
+if not os.path.exists(v):
+    open(f, "w").write(""); print("   fotografia del codice vuota: manca", v); sys.exit(0)
+reg = [re.compile(r.strip()) for r in open(v) if r.strip() and not r.lstrip().startswith("#")]
+tieni = [r for r in righe if not any(x.search("projects/asmile/" + r.split(None, 1)[-1].lstrip("./")) for x in reg)]
+open(f, "w").write("\n".join(tieni) + ("\n" if tieni else ""))
+print("   fotografia del codice: %d file, %d privati tolti" % (len(tieni), len(righe) - len(tieni)))
+PYV
   # file di sicurezza: mai su GitHub pubblico. REGISTRA_ESCLUDI = regex (la passa lo script di deploy locale) delle righe/file da togliere dalla fotografia
   if [ -n "${REGISTRA_ESCLUDI:-}" ]; then
     for f in "$OUT/codice_sul_pi.sha256" "$OUT/STATO.md"; do grep -Ev "$REGISTRA_ESCLUDI" "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done

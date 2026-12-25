@@ -70,6 +70,23 @@ ERRORI = ["training/virtuale/v1_2_12_guida/ERRORI_GIRO_1222.md", "training/virtu
           "training/virtuale/v1_2_12_guida/riassunto.json", "training/driving_patterns.md"]
 TOGLIERE = ["codice/deploy/deploy_asmile_001_20261203.sh"]     # 18/12: script di deploy finito su HF il 03/12 -> via (Daniele: deploy mai su HF)
 
+# 25/12 (capo): UNA sola lista dei percorsi privati per git E per HF. Su HF erano finiti controllo_sterzo.py e config/controllo_sterzo_*
+# (bordo_v1_2_8c, _11, _13) mentre per git sono privati. Ogni file da caricare si confronta con percorsi_vietati.txt (stessi regex del
+# pre-commit, percorso relativo alla radice del repo): se la lista manca il caricamento NON parte (fail-closed).
+VIETATI_F = os.path.expanduser("~/asmile_sicurezza_privata/percorsi_vietati.txt")
+
+
+def vietati():
+    if not os.path.exists(VIETATI_F):
+        raise SystemExit("STOP sicurezza: manca %s: senza la lista dei percorsi privati non si pubblica niente" % VIETATI_F)
+    return [re.compile(r.strip()) for r in open(VIETATI_F) if r.strip() and not r.lstrip().startswith("#")]
+
+
+def privato(rel, regole):
+    """rel = percorso relativo a projects/asmile (anche dentro un pacchetto di rilascio, stesso albero)"""
+    return any(x.search("projects/asmile/" + rel) or x.search(rel) for x in regole)
+
+
 # SICUREZZA FIRST (Daniele 03/12: "sui repo nessun indirizzo deve comparire"): un file di codice con indirizzi IP privati o
 # Tailscale, password o sudo con password, chiavi o token NON si carica (il caricamento si ferma e dice dove).
 SEGRETI = re.compile(r"((?<![\d.])(192\.168|10\.\d{1,3}|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?![\d.]))"
@@ -130,22 +147,30 @@ def main():
         p = os.path.join(PI, m)
         if os.path.exists(p):
             ops.append(CommitOperationAdd(f"modelli/{os.path.basename(m)}", p))
-    sporchi = []
+    sporchi = []; regole = vietati(); saltati = []
     for pat in CODICE:
         for p in glob.glob(os.path.join(ASM, pat)):
+            if privato(os.path.relpath(p, ASM), regole):
+                saltati.append(os.path.relpath(p, ASM)); continue
             if (dove := controlla_segreti(p)):
                 sporchi.append(dove); continue
             ops.append(CommitOperationAdd(f"codice/{os.path.relpath(p, ASM)}", p))
     for pat in BORDO:
         for p in glob.glob(os.path.join(RILASCIO, pat)):
+            if privato(os.path.relpath(p, RILASCIO), regole):
+                saltati.append(os.path.relpath(p, RILASCIO)); continue
             if (dove := controlla_segreti(p)):
                 sporchi.append(dove); continue
             ops.append(CommitOperationAdd(f"{BORDO_HF}/{os.path.relpath(p, RILASCIO)}", p))
     for pat in ERRORI:
         for p in glob.glob(os.path.join(ASM, pat)):
+            if privato(os.path.relpath(p, ASM), regole):
+                saltati.append(os.path.relpath(p, ASM)); continue
             if (dove := controlla_segreti(p)):
                 sporchi.append(dove); continue
             ops.append(CommitOperationAdd(f"{ERRORI_HF}/{os.path.basename(p)}", p))
+    if saltati:
+        print("privati (percorsi_vietati.txt), NON caricati:", ", ".join(sorted(set(saltati))))
     if sporchi:
         raise SystemExit("STOP sicurezza: indirizzi/password/chiavi in " + ", ".join(sporchi) + " -> togliere prima di pubblicare")
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
