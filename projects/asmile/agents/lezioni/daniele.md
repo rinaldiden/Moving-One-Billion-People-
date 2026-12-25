@@ -235,3 +235,22 @@ nell'insieme e con i sensori per capire come guidare." Vale anche per i prossimi
 - 2026-12-18 D044: obiettivo Asmile intera a ~3.000 € per la Persona («democratizzare il movimento»); tetto per la Fonderia hw; le linee rosse non si barattano col prezzo.
 
 - 2026-12-18 D045: scheda nostra per Asmile (non Pi 5); camera->freno al minimo in ms, 200 è solo il tetto; dettagli di sicurezza solo in locale, audit della Fonderia anche su git.
+- 23/12: «stai facendo errori gravissimi» (pacchetti con valori per-versione a mano, rollback sbagliato, fallback mai cercati): ogni valore per-versione va controllato da prepara_versione; il codice vivo si verifica contro il firmato dopo deploy E rollback (D076.7).
+
+- 2026-12-24 D081: camere perse in corsa = niente bip, frena dolce fino a fermi e resta col freno chiuso; bip dello sterzo perfetti cosi.
+
+- 2026-12-24 D082.1 (giro 17:26, dubbio 2): «bisogna valutare in base alla v lo spazio e frenare di conseguenza. pensavo avessimo gia' fatto cosi'» -> in curva il «frena fino a fermi» non ha piu' la soglia fissa di 3,2 m: conta lo spazio di frenata alla velocita' del momento.
+- 2026-12-24 D082.2: «la porta dov'e' finita? si la porta trattiamola al meglio» -> porta/portone/cancello = struttura come il muro, F2 non la scarta piu'.
+- 2026-12-24 D082.3: «errore nella distanza del muro. guarda i punti attorno» -> la distanza di un muro si confronta coi pezzi attorno; F10 non butta le misure vicine coerenti.
+- 2026-12-24 D082.4: «allontanarmi dal muro giusto di un pochino e invece mi ha sbattuto dall'altra tenendomi troppo» -> correzione piccola, gradi che calano con la velocita', molla appena il margine misurato e' tornato.
+- 2026-12-24 D082.5: «sistemiamo» -> dubbio 2 chiuso: D020 da k 0,05, S8/B4 mai verso un ostacolo davanti, prima il freno.
+- 2026-12-24 D082.6: «questo deve essere cosi per ogni volta che si frena ovviamente!» -> ogni frenata sullo spazio di frenata alla v, nessuna soglia in metri fissi.
+- 2026-12-24 D082.4 precisata: «S8 nel resto ha funzionato benino ... miglioriamo quando aziona per distanziare» -> si tocca solo la correzione per distanziarsi (4 corse su 8 troppo), non il centro fra i muri. Lezione per il maestro: prima di proporre di cambiare una regola, misurare dove funziona.
+- 2026-12-24 D082.5: «prima il freno poi lo sterzo quando? se non c'era prima non aggiunge» -> non si aggiungono regole nuove se il caso e' gia' coperto.
+- 2026-12-24 D082.7: «e' sbagliato i 3 cm. c'era almeno un metro a sx prima dello spigolo» -> il margine laterale si controlla coi punti attorno e con la strada segmentata di lato.
+- 2026-12-24 D082.8: «qui doveva essere in emergenza, altro che dolce ... non valutava velocita' e distanza per frenare in tempo» -> se la dolce non basta (decel necessaria > 1,6) emergenza subito, per ogni regola e segmento, anche in curva.
+- 2026-12-24 D082.9: «come proponi. veicoli o altri ostacoli da evitare» -> ostacolo/veicolo fermo al centro: fermarsi dritti; di lato solo con la strada vista libera fino oltre, mai di notte alla cieca.
+- 2026-12-24 D082.10: «all'inizio di questo pezzo di video ha mancato uno stop» -> cartello STOP + strada che finisce/incrocio a T = stop anche senza linea vista (di notte).
+- 2026-12-24 D082.11: «ha sbagliato di netto la depth ... guarda le distanze» -> distanza di un oggetto fermo che cresce mentre la ruota avanza = misura sbagliata; strada che finisce nel corridoio = ostacolo.
+- 24/12 sera (D084): «sistemiamo la visione e depth di asmile prima di tutto. ora. [...] da immagine a attuazione [...] meno di 150 ms - questo è obiettivo. [...] non sbagliamo più le distanze, a bordo dobbiamo fare meglio. molto meglio, da ora.»
+- 2026-12-24 D085: 10 frenate nuove v1.2.21: giuste 2-5 e 10, la 6 per ora così; la 1 «non frenare qui» (si toglie prima del deploy); 7-9 «sterzerei per allontanarmi invece di frenare» / «rallenta e sterza ... c'è margine» -> regola nuova: col margine laterale ci si allontana sterzando e rallentando invece di frenare soltanto.

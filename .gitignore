@@ -95,3 +95,20 @@ projects/asmile/verify/feature-map.md
 projects/asmile/verify/__pycache__/
 # decisore (D043): le scelte successive allo schema v2 restano in locale (Daniele 24/12)
 projects/asmile/decisore/
+
+# 25/12 (push «di tutto»): restano in locale
+# dati grezzi dei logger alla radice di projects/ (radio LTE .iq, video): mai su git, come projects/asmile/asmile-loggers/
+projects/asmile-loggers/
+*.iq
+# uscite di YOLO/ultralytics (predict-N): generate, restano sul Mac
+projects/asmile/runs/
+# copie complete dell'albero di bordo usate dalle prove di regressione (dentro c'e' tutto il codice del Pi): locali
+projects/asmile/agents/prove/asmile-regressione_*/tmp/
+# APK compilati (si rifanno dal sorgente in app_android/); registro delle richieste di Daniele (indirizzi e note di rete)
+projects/asmile/app_android/*.apk
+projects/asmile/agents/richieste_daniele.jsonl
+# stato e lock dei monitor
+projects/asmile/logger02/.sonno_monitor_avvisati.json
+*.csv.lock
+# esiti del guardiano del ritorno indietro (deploy): sicurezza, restano in locale
+projects/asmile/agents/prove/rollback.json

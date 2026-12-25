@@ -1,0 +1,8 @@
+# Lezioni di senior-engineer
+
+Scritte da palla.py (VETO dei critici + bilanci giusto/sbagliato). Leggile prima di ogni lavoro.
+
+- 2026-12-25 GIUSTO (`pi/autonomous/proposte/regole_veloci_d084`): Profilo per funzione prima di toccare codice (il costo stava in misura/_blob, nei cicli per riga e in scena_cambiata, non nelle regole); prova di identita' sullo STATO INTERNO di ogni fotogramma (non solo sul registro arrotondato) su 6 giri, controllo negativo che fa fallire il test; rifiutato il vettoriale dove non e' identico (spazio_libero del Corridoio di bordo: cache della griglia).
+- 2026-12-25 SBAGLIATO (`pi/autonomous/proposte/regole_veloci_d084`): Primo tentativo coi percentili a lista: cambiava il dtype (float32 -> float64) di z50/z80 e la prova sul registro arrotondato non se ne accorgeva; trovato rileggendo numpy, ora replica scalare verificata al bit all'avvio con ripiego. Tempi presi in parallelo sul Mac carico: numeri sporchi, rifatti in serie (minimo di 5). Avevo assunto fattore Pi/Mac ~4: misurato 7-10, il bersaglio 40 ms p99 sul Pi non e' raggiunto in stima.
+- 2026-12-25 GIUSTO (`pi/autonomous/proposte/regole_veloci_d084`): D087: banco della guida intera (banco_guida.py) con limiter e sterzo finti: messaggi identici su 6 giri; test DEV con rigioco vero e RegistroAsmile; ripiego se v1 manca.
+- 2026-12-25 SBAGLIATO (`pi/autonomous/proposte/regole_veloci_d084`): Il primo banco guardava solo le regole e non vedeva guida.py: il vecchio avoid pesava piu' delle regole e l'ho scoperto solo misurando Guida.passo. Bersaglio 40 ms p99 sul Pi non raggiunto: non ho provato codice compilato.

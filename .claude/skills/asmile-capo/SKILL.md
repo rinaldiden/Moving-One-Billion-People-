@@ -60,6 +60,9 @@ Per ogni lavoro del piano:
    `asmile-vtest-banco-virtuale`) dentro la verticale giusta, con i contro-agenti della sezione palla.
 
 ## 5. Chiudi il giro
+- **Ogni parola di Daniele (24/12: «di quello che ti dico non devi perdere una singola parola! ogni volta verifica se hai eseguito,
+  salvato o passato all'agente giusto»):** ogni richiesta va subito in `python3 projects/asmile/agents/richieste.py nuova "<parole>" --cosa ..`
+  e prima di dire «fatto» o di chiudere un giro: `richieste.py aperte` e rispondi di ognuna (fatto con prova / passato a chi / salvato dove).
 - `python3 projects/asmile/agents/stato.py` di nuovo: cosa è cambiato.
 - Commit del lavoro verificato (codice + prove + lavagna; mai video).
 - Quando un livello ha tutti i gate FATTO: prepara la voce DECISION_LOG (non firmarla) e chiedi a Daniele di firmare.
