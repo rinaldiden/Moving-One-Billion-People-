@@ -1,0 +1,45 @@
+{
+ "id": "q",
+ "query": "OV9281 USB camera M12 lens holder 1280x800",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "web",
+   "negozio": "rtagligo.com",
+   "distributore": null,
+   "id": "https://rtagligo.com/prodotto/arducam-1mp-ov9281-usb-camera-module-w-low-distortion-m12-lens/",
+   "titolo": "Arducam 1MP OV9281 USB Camera Module w/ Low Distortion M12 Lens - Rtagligo",
+   "url": "https://rtagligo.com/prodotto/arducam-1mp-ov9281-usb-camera-module-w-low-distortion-m12-lens/",
+   "prezzo": 20.13,
+   "spedizione": null,
+   "soglia_gratis": null,
+   "disponibilita": "InStock",
+   "pezzi_conf": 1,
+   "unitario": 20.13,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 20.13
+  },
+  {
+   "fonte": "web",
+   "negozio": "robotics-3d.com",
+   "distributore": null,
+   "id": "https://www.robotics-3d.com/arducam/8132-ov9281-mipi-1mp-monochrome-with-m12.html",
+   "titolo": "OV9281 MIPI 1MP Monochrome Global Shutter Camera Module with M12 Mount lens for Raspberry Pi",
+   "url": "https://www.robotics-3d.com/arducam/8132-ov9281-mipi-1mp-monochrome-with-m12.html",
+   "prezzo": 54.0,
+   "spedizione": null,
+   "soglia_gratis": null,
+   "disponibilita": null,
+   "pezzi_conf": 1,
+   "unitario": 54.0,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 54.0
+  }
+ ],
+ "scartate": 1,
+ "lette": 3
+}
