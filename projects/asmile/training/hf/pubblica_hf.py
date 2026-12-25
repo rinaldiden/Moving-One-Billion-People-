@@ -151,7 +151,7 @@ def main():
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
-    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2_13.md")   # 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2_22.md")   # 25/12 v1.2.22 + candidati D084 in prova (solo testo); 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
     ops.append(CommitOperationAdd("EVOLUZIONE.md", os.path.join(HERE, "EVOLUZIONE.md")))   # storia versione per versione
     if not os.path.exists(sv1):
         sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")

@@ -17,6 +17,11 @@ Legenda:
 
 | data | versione | cosa porta | dove è arrivata |
 |---|---|---|---|
+| 25/12 | **candidati D084** (IN PROVA, NON a bordo) | rete stereo piccola S3n (metro 1,7% → 1,5%, distanza ~3 volte più veloce sul Pi) e ciclo a due stadi (fotogramma→decisione p99 238-295 → 112-142 ms al banco) | banco sul Pi e esami al computer; aspettano il PASSA dei critici |
+| 25/12 | **v1.2.22** | regole circa **4 volte più veloci** con le **stesse decisioni** della v1.2.21 (D084.2), vecchio avoid tolto da dentro Asmile (D087), regole della v1.2.21 | **installata su #001 il 25/12**, attiva dalla prossima accensione; PASSA di asmile-regressione (al computer) |
+| 24/12 sera | v1.2.21 | frenata sullo spazio di frenata alla velocità del momento con un ostacolo ricordato, emergenza subito se la frenata dolce non basta, portoni come muri, fine della strada nel corridoio, correzioni dai muri più piccole sopra 10 km/h (D082, D085) | rigioco; mai installata da sola (entra nella v1.2.22) |
+| 24/12 | v1.2.17-v1.2.20b | canale dello sterzo che si riapre, battiti letti ogni 30 ms (D079), zeri dello sterzo rifatti con Daniele, stato in sola lettura per l'app Android | strada 24/12 17:26 (v1.2.18); 1.2.19 e 1.2.20b solo app, guida non toccata |
+| 23-24/12 | v1.2.14-v1.2.16 | dopo il ritorno alla v1.2.11 voluto da Daniele (23/12): sterzo, regole, sensori; conferme e battito (D077) | v1.2.14 installata il 23/12 18:50 (giri 23/12 19:06 e 19:11), v1.2.15 e 15b il 24/12 |
 | 22/12 sera | **v1.2.13** | durata delle correzioni dai muri come Daniele (muso max 6 gradi), ritorno via dal muro non tolto, frena se la curva la fa lo sterzo di Asmile, STOP in curva preso e niente STOP dallo specchio, sterzo che non si spegne per una sbandata | pronta (rigioco + giro chiuso), firma e giro il 23/12 |
 | 21-22/12 | v1.2.12 | correzioni dai muri «più decise» con memoria dei lati, centro fra i muri, angoli fino a 45 gradi sotto 8 km/h, punto di fermata allo STOP | **strada 22/12 16:00: sbagliata** (sterzo troppo lungo, muretto, STOP mancato e falso, sterzo spento) |
 | 19/12 sera | **v1.2.11** | sensori mai fermi (il cicalino bloccava il bus dell'IMU), sterzo che arriva all'angolo con velocità scelta da Asmile, più margine dai lati, auto ferma in curva, STOP da più lontano, suono d'emergenza, ombra dello sterzo dalla strada vista (D053) | **su #001** dal 19/12 23:12, primo giro da fare |
@@ -38,6 +43,24 @@ Legenda:
 | 03/12 | (Asmile a bordo) | Asmile gira sul Pi di #001: camere, distanza, segmentazione, decisioni | ombra |
 
 ## Le versioni nel dettaglio
+
+### v1.2.22: installata il 25/12 (attiva dalla prossima accensione)
+
+- **Regole più veloci, decisioni uguali (D084.2).** Oggetti, macchie e percentili si calcolano una volta per fotogramma. Sul Mac un passo
+  della guida passa da 11,0 a 2,3 ms a metà dei casi e da 19,5 a 5,3 ms nel 99% (giro del 24/12 17:26); le sole regole da 7,5/12,3 a
+  2,3/5,2 ms. Su 4 giri veri di #001 (24/12 17:26, 23/12 19:06, 21/12 11:34 e 16:55) frenate, emergenze e sterzate sono **identiche**
+  alla v1.2.21, con tolleranza zero. Il controllore asmile-regressione ha dato **PASSA** (solo al computer).
+- **Vecchio avoid tolto da dentro Asmile (D087).** Non gira più a ogni fotogramma (Daniele: «è uno zombie»).
+- **Regole della v1.2.21 (D082, D085)** dalle risposte di Daniele sul giro del 24/12 17:26 e sulle 10 frenate nuove.
+- **Non ancora misurato:** i ms veri sul Pi. Si leggono dal primo giro (stima ~85 ms nel 99%; il tetto di 40 ms non è sicuro).
+
+**Candidati D084 (IN PROVA, non sono nella v1.2.22).**
+- Rete stereo piccola **S3n**, distillata dal maestro (143 M MAC contro 490, stesso ingresso e uscita): esame del metro 1,7% → 1,5%;
+  esame con la ruota su 6 giri tenuti fuori: meglio in tutte le fasce 0-10 m, di giorno e di notte (giorno 6-10 m: 1,11 → 0,71 m);
+  frenate a vuoto 14,8 → 13,0 al minuto. La notte persa dalla prima versione (S3) si è recuperata con notte finta sul solo studente.
+- **Ciclo a due stadi**: al banco sul Pi a pieno carico la distanza passa da 93-111 a 30-40 ms a metà dei casi (~3 volte più veloce),
+  dal fotogramma alla decisione da 238-295 a 112-142 ms nel 99%.
+- Entrano a bordo solo dopo il PASSA dei loro critici e un giro vero.
 
 ### v1.2.13: pronta il 22/12 sera (non ancora su strada)
 
