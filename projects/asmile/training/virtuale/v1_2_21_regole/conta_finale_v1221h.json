@@ -1,0 +1,38 @@
+{
+ "g1134": {
+  "emergenza_MR": 10,
+  "emergenza_ferma": 5,
+  "emergenza_passa": 1,
+  "emergenza_rallenta": 4,
+  "frena_MR": 13,
+  "frena_O1": 5,
+  "frena_V1": 3,
+  "frena_ferma": 7,
+  "frena_passa": 4,
+  "frena_rallenta": 10
+ },
+ "g1637": {
+  "frena_MR": 2,
+  "frena_O1": 1,
+  "frena_V1": 1,
+  "frena_ferma": 2,
+  "frena_rallenta": 2
+ },
+ "g1642": {
+  "frena_MR": 1,
+  "frena_SG": 1,
+  "frena_ferma": 1,
+  "frena_rallenta": 1
+ },
+ "g1726": {
+  "emergenza_MR": 2,
+  "emergenza_ferma": 2,
+  "frena_B3": 1,
+  "frena_MR": 7,
+  "frena_O1": 1,
+  "frena_V1": 3,
+  "frena_ferma": 6,
+  "frena_passa": 5,
+  "frena_rallenta": 1
+ }
+}

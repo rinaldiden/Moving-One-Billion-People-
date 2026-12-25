@@ -1,0 +1,278 @@
+# Rigioco regole base -> n055
+
+## g1637 (decisioni 475/475, frenate vere 1)
+- freno: 6 -> 15 episodi; nuovi 9, tolti 0
+  - NUOVO 58.3 s (0.3 s, 3.9 km/h, MR): muri 1.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.8 m: serve 9.90 m/s2:
+  - NUOVO 69.8 s (0.0 s, 9.7 km/h, MR): muri 3.3 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 4, t
+  - NUOVO 88.5 s (1.2 s, 8.6 km/h, MR): muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 90.4 s (0.9 s, 6.1 km/h, MR): muri 2.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.3 m: serve 2.09 m/s2:
+  - NUOVO 135.4 s (1.0 s, 9.0 km/h, MR): muri 6.8 m nel corridoio curvo, visto 9 volte coerente con la ruota, spazio di frenata 6.8 m: serve 1.14 m/s2:
+  - NUOVO 138.9 s (0.0 s, 6.6 km/h, MR): muri 3.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.7 m: serve 0.78 m/s2:
+  - NUOVO 139.7 s (0.3 s, 6.9 km/h, MR): muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.0 m: serve 9.90 m/s2:
+  - NUOVO 144.8 s (0.7 s, 12.1 km/h, MR): muri 2.1 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 156.3 s (0.0 s, 2.4 km/h, MR): muri 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.0 m: serve 3.20 m/s2:
+- emergenza: 0 -> 10 episodi; nuovi 10, tolti 0
+  - NUOVO 1.5 s (0.0 s, 2.3 km/h, MR): muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.0 m: serve 9.90 m/s2:
+  - NUOVO 2.1 s (0.0 s, 3.4 km/h, MR): muri 2.0 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2:
+  - NUOVO 58.6 s (0.0 s, 3.7 km/h, MR): muri 1.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.7 m: serve 4.20 m/s2:
+  - NUOVO 76.1 s (0.0 s, 9.1 km/h, MR): muri 4.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 6.9 m: serve 3.67 m/s2:
+  - NUOVO 76.9 s (1.3 s, 9.2 km/h, MR): muri 3.5 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 7.1 m: serve 1.84 m/s2:
+  - NUOVO 90.4 s (0.9 s, 6.1 km/h, MR): muri 2.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.3 m: serve 2.09 m/s2:
+  - NUOVO 139.7 s (0.3 s, 6.9 km/h, MR): muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.0 m: serve 9.90 m/s2:
+  - NUOVO 149.9 s (0.2 s, 10.3 km/h, MR) [Daniele frena]: muri 3.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 8.2 m: serve 2.07 m/s2:
+  - NUOVO 150.9 s (0.6 s, 8.0 km/h, MR) [Daniele frena]: muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.9 m: serve 9.90 m/s2:
+  - NUOVO 156.3 s (0.0 s, 2.4 km/h, MR): muri 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.0 m: serve 3.20 m/s2:
+- stop: 2 -> 2 episodi; nuovi 0, tolti 0
+- sterzo: 14 -> 15 episodi; nuovi 1, tolti 0
+  - NUOVO 73.8 s (0.0 s, 8.1 km/h, S8): margine dx 0.26 m < 0.37: 7.4 gradi
+
+## g1642 (decisioni 535/535, frenate vere 2)
+- freno: 9 -> 17 episodi; nuovi 8, tolti 0
+  - NUOVO 52.4 s (0.0 s, 6.2 km/h, MR): fioriera 4.3 m nel corridoio curvo, visto 9 volte coerente con la ruota, spazio di frenata 4.4 m: serve 1.16 m
+  - NUOVO 53.1 s (0.0 s, 5.3 km/h, MR): fioriera 2.3 m nel corridoio curvo, visto 12 volte coerente con la ruota, spazio di frenata 3.8 m: serve 1.25 
+  - NUOVO 53.9 s (0.9 s, 3.7 km/h, MR): fioriera 2.4 m nel corridoio curvo, visto 16 volte coerente con la ruota, spazio di frenata 2.7 m: serve 3.44 
+  - NUOVO 84.7 s (0.2 s, 12.2 km/h, MR): paletto 6.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 10.2 m: serve 1.41 m
+  - NUOVO 86.5 s (0.6 s, 9.2 km/h, MR): porta 5.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.1 m: serve 2.67 m/s2
+  - NUOVO 100.6 s (0.7 s, 8.2 km/h, MR): muri 4.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.1 m: serve 3.32 m/s2:
+  - NUOVO 105.3 s (0.5 s, 10.4 km/h, MR) [Daniele frena]: porta 7.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.3 m: serve 1.22 m/s2
+  - NUOVO 111.5 s (0.0 s, 10.0 km/h, MR): porta 5.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.8 m: serve 0.95 m/s2
+- emergenza: 0 -> 5 episodi; nuovi 5, tolti 0
+  - NUOVO 15.9 s (0.7 s, 5.9 km/h, MR): muri 1.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 4.2 m: serve 2.94 m/s2:
+  - NUOVO 53.9 s (0.9 s, 3.7 km/h, MR): fioriera 2.4 m nel corridoio curvo, visto 16 volte coerente con la ruota, spazio di frenata 2.7 m: serve 3.44 
+  - NUOVO 94.3 s (0.7 s, 8.5 km/h, MR): muri 3.3 m nel corridoio curvo, visto 11 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, 
+  - NUOVO 95.7 s (0.7 s, 6.7 km/h, MR): muri 1.9 m nel corridoio curvo, visto 15 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, 
+  - NUOVO 100.6 s (0.0 s, 8.2 km/h, MR): muri 4.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.1 m: serve 3.32 m/s2:
+- stop: 0 -> 0 episodi; nuovi 0, tolti 0
+- sterzo: 21 -> 22 episodi; nuovi 3, tolti 2
+  - NUOVO 100.2 s (0.0 s, 7.9 km/h, B4): porta 7.4 m al centro, passaggio a dx: sposta 0.62 m
+  - NUOVO 106.7 s (0.2 s, 10.5 km/h, O2) [Daniele frena]: passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: porta 6.2
+  - NUOVO 108.7 s (0.7 s, 8.9 km/h, S8): margine sx 0.36 m < 0.37: 2.5 gradi
+  - TOLTO 51.3 s (0.2 s, 5.7 km/h, S8): centro fra i muri (sx 0.80 dx -0.11): sposta 0.40 m (D060, max meta' del libero a sx): 36.8 gradi
+  - TOLTO 107.8 s (0.0 s, 6.2 km/h, S8) [Daniele frena]: muro sx si avvicina di lato (0.71 -> 0.57 m, 0.18 m/s): tiene la distanza (D073): 19.6 gradi
+
+## g1134 (decisioni 2803/2803, frenate vere 8)
+- freno: 55 -> 120 episodi; nuovi 70, tolti 0
+  - NUOVO 9.8 s (0.0 s, 4.6 km/h, MR): muri 1.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 3.3 m: serve 9.90 m/s2:
+  - NUOVO 23.9 s (0.0 s, 8.4 km/h, MR): muri 4.3 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 26.3 s (2.0 s, 9.1 km/h, MR): muri 6.5 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 29.5 s (0.9 s, 7.5 km/h, MR): muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.5 m: serve 3.07 m/s2:
+  - NUOVO 34.2 s (3.4 s, 9.8 km/h, MR) [Daniele frena]: muri 7.4 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 41.1 s (1.7 s, 8.9 km/h, MR): muri 6.0 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 56.3 s (2.6 s, 8.6 km/h, MR): muri 5.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.5 m: serve 0.82 m/s2:
+  - NUOVO 60.5 s (0.0 s, 3.7 km/h, MR): fioriera 1.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.7 m: serve 9.90 m
+  - NUOVO 64.8 s (0.2 s, 7.1 km/h, MR): muri 3.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 5.2 m: serve 9.90 m/s2:
+  - NUOVO 97.8 s (1.5 s, 2.4 km/h, MR): muri 1.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.0 m: serve 9.90 m/s2:
+  - NUOVO 100.1 s (0.3 s, 4.0 km/h, MR): muri 1.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.9 m: serve 9.90 m/s2:
+  - NUOVO 120.9 s (3.5 s, 6.1 km/h, MR): muri 3.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.3 m: serve 3.31 m/s2:
+  - NUOVO 126.3 s (0.5 s, 5.7 km/h, MR): muri 1.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.0 m: serve 9.90 m/s2:
+  - NUOVO 147.5 s (3.4 s, 12.7 km/h, MR): muri 9.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 10.9 m: serve 1.68 m/s2
+  - NUOVO 153.9 s (1.5 s, 9.5 km/h, MR): muri 6.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.4 m: serve 1.49 m/s2:
+  - NUOVO 202.9 s (0.0 s, 2.4 km/h, MR): muri 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 205.0 s (2.2 s, 3.4 km/h, MR): muri 2.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2:
+  - NUOVO 218.5 s (0.0 s, 2.6 km/h, MR): porta 2.0 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 2.1 m: serve 2.06 m/s2
+  - NUOVO 220.9 s (1.4 s, 4.5 km/h, MR): muri 3.0 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 3.2 m: serve 1.53 m/s2:
+  - NUOVO 260.1 s (0.0 s, 2.2 km/h, MR): porta 1.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 1.9 m: serve 9.90 m/s2
+  - NUOVO 271.8 s (0.4 s, 3.3 km/h, MR): muri 1.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2:
+  - NUOVO 344.5 s (2.7 s, 8.8 km/h, MR): cancello 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.6 m: serve 1.66 m
+  - NUOVO 349.5 s (1.0 s, 8.7 km/h, MR): muri 1.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.6 m: serve 9.90 m/s2:
+  - NUOVO 352.8 s (1.0 s, 9.1 km/h, MR): muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.9 m: serve 9.90 m/s2:
+  - NUOVO 357.3 s (2.6 s, 9.5 km/h, MR): muri 6.8 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.4 m: serve 1.34 m/s2:
+  - NUOVO 386.5 s (0.7 s, 6.8 km/h, MR): muri 3.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.9 m: serve 4.60 m/s2:
+  - NUOVO 388.2 s (0.0 s, 7.6 km/h, MR): muri -0.1 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, 
+  - NUOVO 392.6 s (0.9 s, 10.0 km/h, MR): muri 5.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.8 m: serve 4.52 m/s2:
+  - NUOVO 398.8 s (0.0 s, 4.8 km/h, MR): muri 3.3 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 401.3 s (2.1 s, 7.5 km/h, MR): porta 4.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.5 m: serve 2.04 m/s2
+  - NUOVO 410.8 s (0.8 s, 11.5 km/h, MR): muri 2.2 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 412.5 s (0.5 s, 11.9 km/h, MR): muri 1.3 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 415.4 s (1.1 s, 13.3 km/h, MR): muri 3.4 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 418.1 s (1.6 s, 13.0 km/h, MR): muri 8.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 11.3 m: serve 2.49 m/s2
+  - NUOVO 425.5 s (0.4 s, 11.0 km/h, MR): porta 7.5 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, 
+  - NUOVO 430.5 s (0.0 s, 10.6 km/h, MR): porta 8.4 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 8.5 m: serve 1.12 m/s2
+  - NUOVO 433.8 s (0.5 s, 11.1 km/h, MR): muri 2.8 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 437.9 s (1.7 s, 10.4 km/h, MR): muri 4.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.2 m: serve 1.38 m/s2:
+  - NUOVO 442.4 s (0.0 s, 9.1 km/h, MR): muri 3.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.9 m: serve 9.90 m/s2:
+  - NUOVO 443.6 s (0.0 s, 10.0 km/h, MR): muri 3.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.8 m: serve 9.90 m/s2:
+  - NUOVO 445.6 s (0.5 s, 10.0 km/h, MR): porta 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, 
+  - NUOVO 448.1 s (2.8 s, 9.7 km/h, MR): muri 5.6 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.5 m: serve 2.60 m/s2:
+  - NUOVO 459.9 s (0.5 s, 6.5 km/h, MR): muri 2.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.6 m: serve 9.90 m/s2:
+  - NUOVO 468.9 s (1.0 s, 6.8 km/h, MR): fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 7.22 m
+  - NUOVO 490.3 s (2.5 s, 6.6 km/h, MR): muri 3.2 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.7 m: serve 9.90 m/s2:
+  - NUOVO 494.9 s (0.0 s, 7.0 km/h, MR): porta 4.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.0 m: serve 1.17 m/s2
+  - NUOVO 515.6 s (0.5 s, 4.9 km/h, MR): muri 3.4 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 3.5 m: serve 1.22 m/s2:
+  - NUOVO 523.0 s (0.2 s, 9.4 km/h, MR): muri 6.8 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 535.6 s (0.2 s, 9.4 km/h, MR): muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.2 m: serve 9.90 m/s2:
+  - NUOVO 539.4 s (0.2 s, 9.8 km/h, MR): porta 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.6 m: serve 0.83 m/s2
+  - NUOVO 582.2 s (1.5 s, 8.2 km/h, MR): muri 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 584.6 s (1.7 s, 8.3 km/h, MR): muri 3.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.2 m: serve 2.04 m/s2:
+  - NUOVO 596.4 s (0.3 s, 5.6 km/h, MR): muri 2.8 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 4.0 m: serve 9.90 m/s2:
+  - NUOVO 597.8 s (0.0 s, 6.7 km/h, MR): muri 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 601.4 s (1.5 s, 9.2 km/h, MR): muri 7.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.1 m: serve 1.12 m/s2:
+  - NUOVO 604.3 s (0.3 s, 8.3 km/h, MR): muri 3.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.2 m: serve 9.90 m/s2:
+  - NUOVO 605.8 s (0.0 s, 8.1 km/h, MR): muri 5.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.0 m: serve 1.33 m/s2:
+  - NUOVO 608.3 s (1.9 s, 9.8 km/h, MR): muri 7.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.7 m: serve 1.28 m/s2:
+  - NUOVO 611.9 s (0.7 s, 8.0 km/h, MR): muri 3.3 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 619.4 s (0.0 s, 9.1 km/h, MR): muri 6.8 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 3, t
+  - NUOVO 625.6 s (0.5 s, 9.8 km/h, MR): muri 6.6 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.6 m: serve 1.59 m/s2:
+  - NUOVO 632.7 s (1.0 s, 9.3 km/h, MR): muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.1 m: serve 1.52 m/s2:
+  - NUOVO 636.8 s (1.1 s, 11.2 km/h, MR): porta 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.1 m: serve 9.90 m/s2
+  - NUOVO 640.3 s (0.0 s, 7.9 km/h, MR): muri 2.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 5.8 m: serve 9.90 m/s2:
+  - NUOVO 641.2 s (0.0 s, 7.0 km/h, MR): muri 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.0 m: serve 7.91 m/s2:
+  - NUOVO 650.6 s (0.7 s, 8.6 km/h, MR): muri 2.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.5 m: serve 3.51 m/s2:
+  - NUOVO 652.2 s (0.7 s, 7.7 km/h, MR): muri 5.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 5.6 m: serve 1.34 m/s2:
+  - NUOVO 656.0 s (0.0 s, 9.3 km/h, MR): muri 6.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.1 m: serve 1.22 m/s2:
+  - NUOVO 661.4 s (0.4 s, 5.4 km/h, MR): muri 3.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 3.8 m: serve 0.69 m/s2:
+  - NUOVO 662.4 s (0.5 s, 4.0 km/h, MR): muri 2.3 m nel corridoio curvo, visto 7 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+- emergenza: 5 -> 72 episodi; nuovi 67, tolti 0
+  - NUOVO 8.0 s (0.0 s, 2.8 km/h, MR): muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.2 m: serve 9.90 m/s2:
+  - NUOVO 16.1 s (0.0 s, 7.6 km/h, MR): edifici 4.5 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1
+  - NUOVO 16.9 s (1.5 s, 7.4 km/h, MR): porta 2.3 m nel corridoio curvo, visto 7 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, 
+  - NUOVO 27.9 s (0.5 s, 7.9 km/h, MR): muri 2.9 m nel corridoio curvo, visto 9 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 29.5 s (0.9 s, 7.5 km/h, MR): muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.5 m: serve 3.07 m/s2:
+  - NUOVO 35.8 s (1.1 s, 9.3 km/h, MR) [Daniele frena]: muri 3.2 m nel corridoio curvo, visto 7 volte coerente con la ruota (misure che crescevano mentre avanzo: 4, t
+  - NUOVO 57.3 s (1.7 s, 7.3 km/h, MR): muri 2.7 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 5.3 m: serve 1.94 m/s2:
+  - NUOVO 68.1 s (1.1 s, 7.4 km/h, MR) [Daniele frena]: muri 2.9 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 5.4 m: serve 1.71 m/s2:
+  - NUOVO 74.1 s (0.0 s, 4.0 km/h, MR): muri 1.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.9 m: serve 1.77 m/s2:
+  - NUOVO 98.7 s (0.5 s, 3.5 km/h, MR): muri 1.6 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 115.5 s (0.0 s, 3.5 km/h, MR): muri 1.8 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 116.6 s (0.7 s, 3.8 km/h, MR): muri 1.6 m nel corridoio curvo, visto 9 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 121.1 s (0.0 s, 6.0 km/h, MR): muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.2 m: serve 2.45 m/s2:
+  - NUOVO 121.8 s (0.5 s, 4.4 km/h, MR): muri 1.7 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 126.7 s (0.0 s, 4.6 km/h, MR): muri 1.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 3.3 m: serve 2.43 m/s2:
+  - NUOVO 149.0 s (0.0 s, 10.3 km/h, MR): muri 4.2 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 8.2 m: serve 1.78 m/s2:
+  - NUOVO 150.3 s (0.5 s, 8.0 km/h, MR): muri 2.4 m nel corridoio curvo, visto 14 volte coerente con la ruota, spazio di frenata 5.9 m: serve 3.18 m/s2
+  - NUOVO 154.5 s (0.9 s, 10.3 km/h, MR): muri 3.4 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 164.7 s (0.5 s, 8.2 km/h, MR): alberi 3.2 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 2,
+  - NUOVO 197.9 s (0.6 s, 5.4 km/h, MR): muri 1.9 m nel corridoio curvo, visto 17 volte coerente con la ruota, spazio di frenata 3.8 m: serve 2.69 m/s2
+  - NUOVO 202.9 s (0.0 s, 2.4 km/h, MR): muri 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 206.2 s (1.0 s, 4.8 km/h, MR): muri 1.3 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 3.4 m: serve 9.90 m/s2:
+  - NUOVO 218.5 s (0.0 s, 2.6 km/h, MR): porta 2.0 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 2.1 m: serve 2.06 m/s2
+  - NUOVO 221.3 s (0.9 s, 4.5 km/h, MR): muri 2.0 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 3.2 m: serve 9.90 m/s2:
+  - NUOVO 272.0 s (0.2 s, 3.3 km/h, MR): muri 1.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2:
+  - NUOVO 334.4 s (0.3 s, 2.6 km/h, MR): edifici 1.3 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1
+  - NUOVO 345.6 s (1.5 s, 8.5 km/h, MR): cancello 3.4 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 
+  - NUOVO 349.7 s (0.7 s, 8.7 km/h, MR): muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.6 m: serve 9.90 m/s2:
+  - NUOVO 352.8 s (1.0 s, 9.1 km/h, MR): muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.9 m: serve 9.90 m/s2:
+  - NUOVO 359.3 s (0.5 s, 7.2 km/h, MR): muri 2.4 m nel corridoio curvo, visto 12 volte coerente con la ruota, spazio di frenata 5.2 m: serve 2.44 m/s2
+  - NUOVO 366.6 s (0.7 s, 7.4 km/h, MR): muri 2.7 m nel corridoio curvo, visto 15 volte coerente con la ruota, spazio di frenata 5.4 m: serve 1.95 m/s2
+  - NUOVO 374.0 s (0.9 s, 5.7 km/h, MR) [Daniele frena]: muri 2.1 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 4.0 m: serve 1.82 m/s2:
+  - NUOVO 387.2 s (0.0 s, 7.2 km/h, MR): muri 2.0 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 5.2 m: serve 4.52 m/s2:
+  - NUOVO 388.2 s (0.0 s, 7.6 km/h, MR): muri -0.1 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, 
+  - NUOVO 393.1 s (0.4 s, 10.0 km/h, MR): muri 3.6 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 394.9 s (0.7 s, 7.4 km/h, MR): muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 401.3 s (0.0 s, 7.5 km/h, MR): porta 4.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.5 m: serve 2.04 m/s2
+  - NUOVO 402.3 s (1.0 s, 9.0 km/h, MR): porta 2.2 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 6.8 m: serve 6.65 m/s2
+  - NUOVO 411.0 s (0.6 s, 11.4 km/h, MR): muri 1.6 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 415.6 s (0.9 s, 12.9 km/h, MR): muri 3.0 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 418.9 s (0.7 s, 12.7 km/h, MR): muri 5.6 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 10.9 m: serve 1.75 m/s2
+  - NUOVO 438.6 s (1.0 s, 10.3 km/h, MR): muri 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 443.6 s (0.0 s, 10.0 km/h, MR): muri 3.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.8 m: serve 9.90 m/s2:
+  - NUOVO 449.1 s (1.9 s, 10.2 km/h, MR): muri 4.0 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 8.0 m: serve 1.85 m/s2:
+  - NUOVO 460.1 s (0.0 s, 6.6 km/h, MR): muri 2.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.7 m: serve 1.62 m/s2:
+  - NUOVO 461.9 s (1.3 s, 6.6 km/h, MR): muri 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 468.9 s (0.0 s, 6.8 km/h, MR): fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 7.22 m
+  - NUOVO 469.6 s (0.3 s, 6.0 km/h, MR): fioriera 2.2 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 
+  - NUOVO 483.8 s (2.4 s, 7.1 km/h, MR): muri 2.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 3.18 m/s2:
+  - NUOVO 490.3 s (2.5 s, 6.6 km/h, MR): muri 3.2 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.7 m: serve 9.90 m/s2:
+  - NUOVO 497.5 s (2.4 s, 8.1 km/h, E3/MR): muri 4.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.0 m: serve 3.61 m/s2:
+  - NUOVO 507.3 s (0.7 s, 5.4 km/h, MR): muri 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.8 m: serve 9.90 m/s2:
+  - NUOVO 512.4 s (0.0 s, 2.7 km/h, MR): muri 1.8 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 2.1 m: serve 9.90 m/s2:
+  - NUOVO 525.0 s (1.8 s, 10.7 km/h, MR): muri 4.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 8.6 m: serve 1.80 m/s2:
+  - NUOVO 535.6 s (0.2 s, 9.4 km/h, MR): muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.2 m: serve 9.90 m/s2:
+  - NUOVO 582.4 s (1.3 s, 8.4 km/h, MR): muri 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 584.8 s (1.5 s, 7.9 km/h, MR): muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.8 m: serve 6.99 m/s2:
+  - NUOVO 596.4 s (0.3 s, 5.6 km/h, MR): muri 2.8 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 4.0 m: serve 9.90 m/s2:
+  - NUOVO 602.5 s (0.4 s, 9.2 km/h, MR): muri 3.6 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 609.4 s (0.7 s, 10.4 km/h, MR): muri 4.2 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 8.2 m: serve 1.78 m/s2:
+  - NUOVO 612.4 s (0.2 s, 7.5 km/h, MR): muri 2.8 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 636.8 s (1.1 s, 11.2 km/h, MR): porta 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.1 m: serve 9.90 m/s2
+  - NUOVO 641.2 s (0.0 s, 7.0 km/h, MR): muri 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.0 m: serve 7.91 m/s2:
+  - NUOVO 651.0 s (0.3 s, 8.1 km/h, MR): muri 1.6 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 652.8 s (0.0 s, 8.9 km/h, MR): muri 3.6 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 662.4 s (0.5 s, 4.0 km/h, MR): muri 2.3 m nel corridoio curvo, visto 7 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 668.2 s (0.5 s, 4.0 km/h, MR): muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.9 m: serve 9.90 m/s2:
+- stop: 1 -> 1 episodi; nuovi 0, tolti 0
+- sterzo: 111 -> 114 episodi; nuovi 8, tolti 5
+  - NUOVO 401.5 s (0.5 s, 7.9 km/h, MR): porta 4.2 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.8 m: serve 0.95 m/s2
+  - NUOVO 406.5 s (0.3 s, 11.6 km/h, S8): margine sx 0.11 m < 0.40: 7.7 gradi
+  - NUOVO 579.8 s (0.0 s, 7.9 km/h, B4): porta 7.7 m al centro, passaggio a dx: sposta 0.70 m | sterzo ridotto a 0.25 m: meta' del libero a dx (D060)
+  - NUOVO 602.0 s (0.0 s, 9.4 km/h, MR): muri 5.0 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 608.3 s (0.0 s, 9.8 km/h, MR): muri 7.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.7 m: serve 1.28 m/s2:
+  - NUOVO 630.8 s (0.6 s, 8.4 km/h, B4/S8): porta 7.8 m al centro, passaggio a sx: sposta 0.85 m | sterzo ridotto a 0.10 m: meta' del libero a sx (D060)
+  - NUOVO 650.8 s (0.0 s, 8.5 km/h, MR): muri 2.1 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 652.6 s (0.0 s, 8.4 km/h, MR): muri 4.3 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - TOLTO 424.3 s (0.0 s, 11.8 km/h, B4): strada 11.9 m al centro, passaggio a sx: sposta 0.81 m | sterzo ridotto a 0.55 m: meta' del libero a sx (D060)
+  - TOLTO 429.3 s (0.5 s, 11.1 km/h, S8): centro fra i muri (sx 0.21 dx 0.54): sposta 0.17 m (D060, max meta' del libero a dx): 4.1 gradi
+  - TOLTO 498.9 s (0.8 s, 6.6 km/h, B2/O2/O3): muri 2.0 m dritto davanti entro 2 m: frena (decel 1.60) + sterzo dx 0.50 m (S8)
+  - TOLTO 500.3 s (0.0 s, 3.8 km/h, CC): curva, accanto sx 0.19 dx - m dal bordo bici: c'e' passaggio: sterza dx 0.14 m (margine 0.33)
+  - TOLTO 653.4 s (0.0 s, 8.7 km/h, S8): centro fra i muri (sx 1.30 dx -0.16): sposta 0.50 m (D060, max meta' del libero a sx): 20.0 gradi
+
+## g1726 (decisioni 1162/1162, frenate vere 9)
+- freno: 29 -> 63 episodi; nuovi 35, tolti 0
+  - NUOVO 14.0 s (0.0 s, 3.1 km/h, MR): muri 2.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.4 m: serve 1.84 m/s2:
+  - NUOVO 14.8 s (1.0 s, 3.4 km/h, MR): muri 1.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2:
+  - NUOVO 114.1 s (1.0 s, 3.1 km/h, MR): muri 1.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.4 m: serve 9.90 m/s2:
+  - NUOVO 116.7 s (0.9 s, 5.6 km/h, MR): muri 3.2 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 119.3 s (0.0 s, 5.0 km/h, MR): muri 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 3.5 m: serve 1.53 m/s2:
+  - NUOVO 144.3 s (0.6 s, 5.3 km/h, MR/V1): varco 0.75 m < 1,10 a 1.9 m + sterzo dx 0.50 m (B3) | sterzo tolto: lato dx libero solo 0.11 m (D060)
+  - NUOVO 157.9 s (0.0 s, 3.3 km/h, MR): muri 1.6 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2:
+  - NUOVO 163.9 s (1.5 s, 9.4 km/h, MR): muri 4.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.2 m: serve 5.10 m/s2:
+  - NUOVO 166.3 s (0.7 s, 9.6 km/h, MR): muri 2.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.4 m: serve 9.90 m/s2:
+  - NUOVO 169.2 s (0.9 s, 9.6 km/h, MR): muri 2.1 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 172.5 s (0.0 s, 10.6 km/h, MR): muri 6.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.5 m: serve 3.02 m/s2:
+  - NUOVO 185.3 s (0.9 s, 10.7 km/h, MR): muri 5.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.5 m: serve 7.09 m/s2:
+  - NUOVO 193.1 s (0.3 s, 9.9 km/h, MR): muri 4.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.7 m: serve 1.23 m/s2:
+  - NUOVO 197.7 s (1.1 s, 10.0 km/h, MR): muri 7.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.8 m: serve 1.43 m/s2:
+  - NUOVO 205.3 s (1.0 s, 11.1 km/h, MR): muri 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 9.0 m: serve 4.86 m/s2:
+  - NUOVO 207.7 s (0.3 s, 13.1 km/h, MR): porta 8.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 11.4 m: serve 1.05 m/s
+  - NUOVO 240.7 s (0.0 s, 9.3 km/h, MR) [Daniele frena]: muri 3.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.1 m: serve 9.90 m/s2:
+  - NUOVO 247.6 s (1.1 s, 3.5 km/h, MR): ostacolo (non auto: forma) 1.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2
+  - NUOVO 267.3 s (0.0 s, 5.6 km/h, MR): muri 1.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.0 m: serve 9.90 m/s2:
+  - NUOVO 270.7 s (0.6 s, 8.9 km/h, MR): ringhiera 6.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.7 m: serve 1.33 
+  - NUOVO 318.1 s (1.5 s, 10.8 km/h, MR): muri 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.7 m: serve 4.09 m/s2:
+  - NUOVO 337.3 s (0.0 s, 5.9 km/h, MR) [Daniele frena]: muri 4.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.2 m: serve 1.32 m/s2:
+  - NUOVO 340.9 s (0.6 s, 2.4 km/h, MR) [Daniele frena]: muri 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.0 m: serve 1.61 m/s2:
+  - NUOVO 342.1 s (0.3 s, 3.6 km/h, MR): muri 1.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2:
+  - NUOVO 345.0 s (0.0 s, 2.6 km/h, MR): porta 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.1 m: serve 1.53 m/s2
+  - NUOVO 345.7 s (0.3 s, 3.4 km/h, MR): muri 1.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2:
+  - NUOVO 362.3 s (0.0 s, 2.0 km/h, MR): muri 1.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 1.8 m: serve 9.90 m/s2:
+  - NUOVO 363.9 s (1.4 s, 3.5 km/h, B3/MR): muri 1.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2:
+  - NUOVO 395.1 s (0.3 s, 8.6 km/h, MR): muri 3.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.4 m: serve 9.90 m/s2:
+  - NUOVO 398.6 s (0.0 s, 9.5 km/h, MR): muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.3 m: serve 1.63 m/s2:
+  - NUOVO 404.1 s (0.3 s, 10.9 km/h, MR): muri 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.8 m: serve 4.44 m/s2:
+  - NUOVO 406.3 s (0.0 s, 11.8 km/h, MR): muri 7.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 9.8 m: serve 2.25 m/s2:
+  - NUOVO 412.3 s (0.0 s, 10.9 km/h, MR): edifici 8.7 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.8 m: serve 1.13 m/
+  - NUOVO 413.1 s (1.6 s, 9.8 km/h, MR): muri 6.5 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 7.6 m: serve 1.64 m/s2:
+  - NUOVO 416.5 s (0.3 s, 10.7 km/h, MR): muri 5.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.6 m: serve 7.48 m/s2:
+- emergenza: 0 -> 25 episodi; nuovi 25, tolti 0
+  - NUOVO 14.8 s (0.0 s, 3.4 km/h, MR): muri 1.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2:
+  - NUOVO 117.5 s (0.0 s, 6.5 km/h, MR): muri 2.0 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 154.8 s (0.3 s, 5.2 km/h, MR) [Daniele frena]: muri 2.1 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 3.7 m: serve 1.63 m/s2:
+  - NUOVO 164.5 s (0.9 s, 8.9 km/h, MR): muri 2.5 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 6.7 m: serve 4.18 m/s2:
+  - NUOVO 185.6 s (0.6 s, 10.8 km/h, MR): muri 4.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 8.7 m: serve 1.74 m/s2:
+  - NUOVO 187.8 s (1.9 s, 8.9 km/h, MR): muri 2.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.7 m: serve 3.97 m/s2:
+  - NUOVO 193.4 s (0.0 s, 9.6 km/h, MR): muri 3.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.5 m: serve 1.75 m/s2:
+  - NUOVO 241.4 s (0.9 s, 6.9 km/h, MR) [Daniele frena]: ostacolo (non auto: forma) 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5
+  - NUOVO 247.9 s (0.8 s, 4.1 km/h, MR): ostacolo (non auto: forma) 1.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3
+  - NUOVO 325.3 s (0.5 s, 6.0 km/h, MR) [Daniele frena]: porta 2.2 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 4.3 m: serve 1.89 m/s2
+  - NUOVO 331.7 s (0.7 s, 3.5 km/h, MR): muri 2.0 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 338.3 s (0.3 s, 5.8 km/h, MR) [Daniele frena]: muri 2.0 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 4.1 m: serve 2.56 m/s2:
+  - NUOVO 341.5 s (0.0 s, 3.0 km/h, MR): muri 2.0 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.3 m: serve 9.90 m/s2:
+  - NUOVO 342.1 s (0.0 s, 3.6 km/h, MR): muri 1.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2:
+  - NUOVO 345.7 s (0.0 s, 3.4 km/h, MR): muri 1.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2:
+  - NUOVO 357.3 s (1.5 s, 11.1 km/h, MR) [Daniele frena]: muri 4.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 9.0 m: serve 2.23 m/s2:
+  - NUOVO 364.1 s (0.0 s, 4.7 km/h, MR): muri 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.3 m: serve 1.62 m/s2:
+  - NUOVO 365.0 s (0.3 s, 5.1 km/h, MR): porta 1.8 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 3.6 m: serve 3.04 m/s2
+  - NUOVO 382.7 s (0.7 s, 8.0 km/h, MR): muri 2.9 m nel corridoio curvo, visto 9 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, t
+  - NUOVO 392.4 s (0.3 s, 6.7 km/h, MR): muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.8 m: serve 3.58 m/s2:
+  - NUOVO 395.5 s (0.0 s, 9.0 km/h, MR): muri 2.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.9 m: serve 7.38 m/s2:
+  - NUOVO 398.6 s (0.0 s, 9.5 km/h, MR): muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.3 m: serve 1.63 m/s2:
+  - NUOVO 413.1 s (0.0 s, 9.8 km/h, MR): muri 6.5 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 7.6 m: serve 1.64 m/s2:
+  - NUOVO 414.7 s (0.0 s, 9.6 km/h, MR): muri 2.5 m nel corridoio curvo, visto 13 volte coerente con la ruota, spazio di frenata 7.4 m: serve 4.96 m/s2
+  - NUOVO 422.9 s (0.0 s, 10.7 km/h, MR): porta 6.8 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 8.6 m: serve 2.04 m/s2
+- stop: 0 -> 0 episodi; nuovi 0, tolti 0
+- sterzo: 49 -> 52 episodi; nuovi 4, tolti 1
+  - NUOVO 145.3 s (0.0 s, 5.1 km/h, CC): curva, accanto sx 0.09 dx - m dal bordo bici: c'e' passaggio: sterza dx 0.25 m (margine 0.34)
+  - NUOVO 322.1 s (0.0 s, 9.9 km/h, B4): porta 10.8 m al centro, passaggio a sx: sposta 0.68 m
+  - NUOVO 324.7 s (0.0 s, 7.7 km/h, V1) [Daniele frena]: varco 0.34 m < 1,10 a 4.0 m + sterzo sx 0.50 m (S8)
+  - NUOVO 334.9 s (0.0 s, 5.8 km/h, S8): centro fra i muri (sx 1.28 dx -0.17): sposta 0.50 m (D060, max meta' del libero a sx): 43.5 gradi
+  - TOLTO 422.3 s (0.0 s, 10.5 km/h, B4): muri 10.2 m al centro, passaggio a sx: sposta 0.78 m | sterzo ridotto a 0.62 m (muro sx) | sterzo ridotto a 0.

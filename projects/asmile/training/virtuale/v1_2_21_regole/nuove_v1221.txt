@@ -1,0 +1,41 @@
+g1637   76.9 frena_dol MR   9.2-> 0.1 ferma    k-0.15 base rallenta B3   | muri 3.5 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano
+g1637  109.4 frena_dol O1  12.8-> 9.5 rallenta k+0.01 base rallenta B4   | veicolo 8.1 m fermo al centro: decel 1.60
+g1637  134.4 frena_dol MR   8.9-> 6.7 rallenta k+0.03 base allerta A1   | fine della strada 5.8 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio d
+g1637  137.9 frena_dol MR   7.2-> 6.3 passa    k+0.08 base allerta B3   | muri 4.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2
+g1637  149.9 frena_dol V1  10.3-> 0.2 ferma    k-0.10 base allerta S8   | varco -0.08 m < 1,10 a 5.0 m + sterzo sx 0.50 m (B3) | sterzo tolto: muro sx a 0.12 m dal 
+g1642    9.4 frena_dol SG   5.1-> 1.5 ferma    k-0.33 base sterzo_c B2   | persona 1.7 m davanti a 1.7 m, chiudo a 1.5 m/s: tengo 4.0 m (decel 1.60) (tenuta 0.3 s, c
+g1642   52.4 frena_dol MR   6.2-> 3.6 rallenta k+0.05 base allerta B3   | fioriera 4.3 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata
+g1134   23.7 frena_dol V1   6.8-> 4.5 rallenta k+0.03 base sterzo_c B3   | varco 0.10 m < 1,10 a 2.3 m + sterzo dx 0.50 m (B3)
+g1134   33.3 frena_dol MR   8.7-> 7.3 passa    k+0.06 base rallenta V1   | muri 5.1 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano
+g1134   74.1 frena_dol MR   8.0-> 0.1 ferma    k-0.13 base allerta S8   | muri 3.8 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.9
+g1134  155.1 frena_dol MR  11.1-> 7.6 rallenta k+0.00 base rallenta O1   | muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.0
+g1134  172.3 frena_dol O1   8.1-> 0.0 ferma    k-0.10 base allerta B1   | veicolo 6.3 m fermo al centro: decel 0.98
+g1134  202.4 frena_dol MR   7.2-> 3.7 rallenta k-0.11 base allerta B3   | fine della strada 4.6 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio d
+g1134  218.5 frena_dol MR   8.1-> 4.7 rallenta k-0.12 base allerta B3   | porta 5.9 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 6.
+g1134  259.4 frena_dol MR   7.6-> 0.0 ferma    k+0.04 base rallenta O1   | ringhiera 5.3 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenat
+g1134  310.3 frena_dol O1   6.4-> 5.6 passa    k-0.08 base sterzo_c B4   | veicolo 5.8 m fermo al centro: decel 0.74 (tenuta 0.6 s) | prima: veicolo 6.1 m fermo al c
+g1134  364.4 emergenza MR   9.7-> 6.4 rallenta k-0.11 base niente -    | muri 4.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.5
+g1134  371.5 frena_dol MR   7.8-> 5.9 rallenta k-0.10 base sterzo_c S8   | muri 5.1 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 5.7
+g1134  387.6 frena_dol V1   7.8-> 1.6 ferma    k-0.03 base sterzo_c S8   | varco 0.10 m < 1,10 a 3.8 m + sterzo dx 0.50 m (S8)
+g1134  425.5 frena_dol O1  12.7->11.8 passa    k-0.01 base sterzo_c B4   | muri 5.6 m al centro: decel 1.60
+g1134  455.6 emergenza MR  10.2-> 6.7 rallenta k-0.12 base rallenta B3   | muri 4.0 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.0
+g1134  475.4 emergenza MR   6.8-> 0.0 ferma    k+0.06 base rallenta B3   | fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata
+g1134  506.2 emergenza MR   5.2-> 3.0 rallenta k+0.17 base sterzo_c B2   | porta 1.8 m nel corridoio curvo, visto 10 volte coerente con la ruota, spazio di frenata 3
+g1134  532.0 frena_dol V1  10.5-> 7.6 rallenta k+0.04 base rallenta O2   | varco -0.01 m < 1,10 a 4.4 m + sterzo sx 0.50 m (S8)
+g1134  534.1 frena_dol O1  10.5-> 6.6 rallenta k+0.03 base allerta B4   | veicolo 6.9 m fermo al centro: decel 1.40
+g1134  542.3 frena_dol O1   9.3-> 9.1 passa    k+0.05 base sterzo_c B4   | veicolo 9.8 m al centro: decel 0.91 + sterzo sx 0.28 m (S8) | sterzo ridotto a 0.13 m: met
+g1134  548.7 emergenza MR   8.9-> 0.0 ferma    k+0.02 base rallenta O2   | veicolo 3.2 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 
+g1134  595.7 emergenza MR   8.7-> 0.0 ferma    k+0.03 base rallenta E1   | muri 4.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 6.5
+g1726  347.2 frena_dol V1   5.3-> 4.3 passa    k+0.08 base allerta B3   | varco 0.75 m < 1,10 a 1.9 m + sterzo dx 0.50 m (B3) | sterzo tolto: lato dx libero solo 0.
+g1726  369.5 frena_dol MR   9.8-> 9.1 passa    k-0.13 base niente -    | muri 1.6 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 7.6
+g1726  462.8 frena_dol MR   7.8-> 0.0 ferma    k+0.01 base niente -    | fine della strada 3.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio d
+g1726  481.9 frena_dol O1   9.6-> 1.3 ferma    k+0.01 base sterzo_c B4   | veicolo 6.2 m fermo al centro: decel 1.60
+g1726  526.9 frena_dol MR   8.7-> 0.0 ferma    k-0.07 base rallenta V1   | muri 5.3 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 6.6
+g1726  528.5 frena_dol V1   5.6-> 0.0 ferma    k+0.02 base niente -    | varco 1.01 m < 1,10 a 1.8 m
+g1726  533.5 frena_dol V1   3.5-> 3.1 passa    k-0.11 base allerta S8   | varco 0.72 m < 1,10 a 2.3 m + sterzo sx 0.25 m (S8) | sterzo tolto: passo d'uomo
+g1726  540.9 frena_dol MR   6.4-> 0.0 ferma    k+0.15 base rallenta B3   | muri 3.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 4.6
+g1726  560.1 emergenza MR  11.1-> 0.7 ferma    k-0.05 base rallenta B3   | muri 4.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 9.0
+g1726  566.9 frena_dol B3   4.7-> 4.5 passa    k-0.21 base allerta B3   | porta 2.8 m davanti in curva, niente passaggio: frena fino a fermi
+g1726  584.0 frena_dol MR   8.7-> 2.6 rallenta k-0.01 base rallenta O1   | muri 6.3 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 6.5
+g1726  616.3 frena_dol MR   9.3-> 8.9 passa    k+0.01 base allerta A2   | muri 6.3 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 7.1
+{'g1637': {'ferma': 2, 'rallenta': 2, 'passa': 1}, 'g1642': {'ferma': 1, 'rallenta': 1}, 'g1134': {'rallenta': 10, 'passa': 4, 'ferma': 7}, 'g1726': {'passa': 5, 'ferma': 6, 'rallenta': 1}}

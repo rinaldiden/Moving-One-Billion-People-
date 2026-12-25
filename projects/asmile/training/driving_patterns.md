@@ -271,3 +271,38 @@ Il modello Asmile deve imparare la relazione visione→sterzata che l'optical fl
 - Accel_x positivo = decelerazione (frenata), negativo = accelerazione
 - Stop line detection: soglia white > 1.5% nel road zone, confermata con Hough horizontal lines
 - I pattern migliorano con ogni sessione di guida aggiunta al dataset
+
+### M — angolo freno -> decelerazione su #001 (misura 23/12, 28 giri 14-23/12, fonte ENC, v > 1,5 m/s, limiter attivo_*.csv)
+Mediana decel (m/s²): <=32° ~0-0,1 | 32-36° 0,20 | 36-40° 0,37 | 40-44° 0,63 | 44-48° 0,90 | 48-51° 1,29. Cresce sempre; fra giri ±0,3
+(pedalata, pendenza, pastiglie). Uso: frenata senza velocita' a 40° ~0,6 m/s² (D077.10).
+
+### M — GPS appena riagganciato mente (23/12 19:06-19:08)
+Dopo 11 min al chiuso: fix con 4-6 satelliti e HDOP 3-10, velocita' 0,4 m/s con la ruota a 3,2; al chiuso fino a 8,6 m/s con la ruota
+ferma. A posto dopo ~2 min (11-12 sat, HDOP ~1). Regola: GPS solo con >= 6 satelliti e HDOP < 2 (D077.6).
+
+### M — Come correlare encoder sterzo, IMU e motore del VESC (24/12, Daniele: «salva come correlare anche encoder con imu. può servire»)
+Serve a sapere il VERSO dell'encoder (sale a DX o a SX), il segno del motore e se l'encoder e' slittato, SENZA muovere il motore.
+Fonte: agents/rapporti/fallback_sterzo_vesc_tach_20261224.md §4.2 e stima_angolo_sterzo_senza_encoder_20261224.md; script
+training/sterzo_stima/ (carica.py, stima.py, vesc_tach.py). Dati: hub 50 Hz (enc_steer_raw, imu_gz_dps, imu_gx_dps, vesc_*, ruota).
+- Finestre buone: bici in moto v > 2 m/s (ruota) e |gz| > 8 °/s; finestre da ~120 s; tagliare al primo salto dell'encoder (> 300 passi).
+- VERSO encoder: correlazione fra variazione di enc_steer_raw e imu_gz_dps. Su #001 gz POSITIVO = curva a SX (concorde col GPS
+  heading, debole). Epoche vecchie: corr +0,87..+0,98 (sale verso SX); dal rimontaggio 23/12 17:25: corr -0,94 (sale verso DX).
+  Correlazione col segno sbagliato rispetto all'epoca = verso/zeri sbagliati (il 23/12 19:30 sarebbe stato visto cosi').
+- SEGNO motore: tach del VESC che cresce = manubrio a SX (corr tach-gz +0,93..+0,98 in 4 file); ERPM/corrente positivi fanno crescere
+  il tach (corr +0,97) -> corrente positiva porta a SX. Vale anche a manubrio guidato dal pilota (il tach e' meccanico).
+- Angolo da IMU: delta ≈ atan(L·gz/v), errore 2-3° sopra 1 m/s, inutile sotto 1 m/s e da fermo.
+- Angolo dal tach: K = 0,7619 °/passo, errore mediana ~1°, p99 4,6°, gioco ~1°; il tach riparte a 0 all'accensione: va ancorato
+  all'AMT22 quando e' coerente (se l'AMT22 e' gia' sbagliato all'accensione serve un terzo testimone: gz in moto).
+- Inclinazione verso l'interno curva (rollio da gx integrato): concorda solo 57-70% (orientamento IMU non verificato): conferma debole.
+- Da fermo: si fa solo con Daniele che dichiara centro/DX/SX (registrazione dal hub) — mai dedurre il verso dal min/max (D078.7).
+
+## Giro 24/12 17:26 (v1.2.18) — dal maestro (agents/rapporti/maestro_giro_20261224_1726.md)
+- A (antipattern) S8 «centro fra i muri» in curva: il muro INTERNO vicino (3 cm) spinge fuori, verso il muro di fronte (527,0 s: curva a
+  sx corretta 12,9° a dx, poi «libero» col portone davanti). Segni giusti: e' la regola. Daniele: «mi ha corretto male verso dx».
+- A D020 nelle vie strette: «frena se resta nel corridoio curvo e si avvicina» non diventa mai frenata se la decisione salta a ogni
+  fotogramma (rallenta/libero/rallenta); in curva chiede solo RALLENTA = servo 19,6° (precarica), non morde. 411-416 s: muro di fondo a
+  7,2 m a 13 km/h, Daniele frena tardi a 3,46 m/s² e c'e' l'impuntata (anti_impuntata, tetto 14°).
+- A sterzo contro la mano: 23 corse su 55 spingono fino al tempo massimo; 6,4 s su 61 con >= 15 A e manubrio fermo (559,8 s: 25 A, 0,2° su 5,5°).
+- P sterzo perfetto: corse B4/S8 piccole (3-8°, 5-12 A) arrivano senza contrasto (15 su 55).
+- M battiti 1.2.18: letture ogni 30,0 ms (p95 42,8, max 123), eta' max freno 59 / sterzo 83 ms, 0 mancanti in moto, 1 all'OFF (vero).
+- M emergenze: le righe `emergenza` dello stato vecchio (146) non comandano il freno; contano solo `asmile_v1` azione emergenza (2).

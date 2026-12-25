@@ -1,0 +1,86 @@
+{
+ "22/12 giro pulito (zero 21/12 fissato)": {
+  "video": "session_20261222_160043_left.h264",
+  "fotogrammi_validi": 4181,
+  "s_con_v>=1": 195.5,
+  "corr_yaw_camera_vs_imu": 0.972,
+  "guadagno_camera/imu": 1.131,
+  "ms_per_fotogramma_Mac_mediana": 2.7,
+  "ms_p95": 3.2,
+  "camera_vs_AMT22": {
+   "med": 3.2,
+   "p95": 12.66,
+   "p99": 19.67,
+   "bias": -1.81
+  },
+  "imu_vs_AMT22": {
+   "med": 2.68,
+   "p95": 9.03,
+   "p99": 13.84,
+   "bias": -1.77
+  },
+  "camera_vs_imu": {
+   "med": 0.88,
+   "p95": 6.87,
+   "p99": 14.5,
+   "bias": 0.13
+  },
+  "camera_vs_AMT22_v0.3-1": {
+   "n": 27,
+   "med": 7.1,
+   "p95": 37.96
+  },
+  "camera_vs_AMT22_v1-2": {
+   "n": 1248,
+   "med": 3.94,
+   "p95": 15.73
+  },
+  "camera_vs_AMT22_v2-9": {
+   "n": 1670,
+   "med": 2.89,
+   "p95": 10.57
+  }
+ },
+ "23/12 11:32, tratto in cui AMT22 e IMU divergono": {
+  "video": "session_20261223_113243_8ec29ada_left.h264",
+  "fotogrammi_validi": 2929,
+  "s_con_v>=1": 140.2,
+  "corr_yaw_camera_vs_imu": 0.921,
+  "guadagno_camera/imu": 1.237,
+  "ms_per_fotogramma_Mac_mediana": 3.0,
+  "ms_p95": 3.8,
+  "camera_vs_AMT22": {
+   "med": 4.87,
+   "p95": 63.41,
+   "p99": 71.02,
+   "bias": -2.55
+  },
+  "imu_vs_AMT22": {
+   "med": 3.44,
+   "p95": 62.69,
+   "p99": 67.93,
+   "bias": -1.97
+  },
+  "camera_vs_imu": {
+   "med": 1.22,
+   "p95": 13.22,
+   "p99": 24.93,
+   "bias": -0.02
+  },
+  "camera_vs_AMT22_v0.3-1": {
+   "n": 33,
+   "med": 6.19,
+   "p95": 75.39
+  },
+  "camera_vs_AMT22_v1-2": {
+   "n": 904,
+   "med": 7.24,
+   "p95": 63.4
+  },
+  "camera_vs_AMT22_v2-9": {
+   "n": 1188,
+   "med": 3.81,
+   "p95": 63.38
+  }
+ }
+}

@@ -1,0 +1,148 @@
+# Rigioco regole base -> t2s5
+
+## g1637 (decisioni 475/475, frenate vere 1)
+- freno: 6 -> 10 episodi; nuovi 4, tolti 0
+  - NUOVO 76.9 s (0.0 s, 9.2 km/h, MR): muri 3.5 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 109.4 s (0.0 s, 12.8 km/h, O1): veicolo 8.1 m fermo al centro: decel 1.60
+  - NUOVO 134.4 s (0.8 s, 8.9 km/h, MR): fine della strada 5.8 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 6.7 m: ser
+  - NUOVO 137.9 s (0.0 s, 7.2 km/h, MR): muri 4.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 0.81 m/s2:
+- emergenza: 0 -> 1 episodi; nuovi 1, tolti 0
+  - NUOVO 76.9 s (0.0 s, 9.2 km/h, MR): muri 3.5 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+- stop: 2 -> 2 episodi; nuovi 0, tolti 0
+- sterzo: 14 -> 18 episodi; nuovi 5, tolti 4
+  - NUOVO 62.0 s (0.0 s, 8.7 km/h, S8): margine previsto sx 0.19 m < 0.37 a 4.2 m (D058 prima): 4.0 gradi
+  - NUOVO 74.6 s (0.0 s, 8.8 km/h, S8): margine previsto dx 0.30 m < 0.37 a 4.5 m (D058 prima): 2.0 gradi
+  - NUOVO 87.1 s (0.6 s, 7.9 km/h, S8): margine previsto dx 0.12 m < 0.37 a 6.7 m (D058 prima): 2.0 gradi
+  - NUOVO 149.7 s (0.0 s, 10.2 km/h, V1) [Daniele frena]: varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prim
+  - NUOVO 150.3 s (0.6 s, 9.8 km/h, SG/V1) [Daniele frena]: varco 0.66 m < 1,10 a 3.5 m + sterzo sx 0.50 m (B3) | sterzo tolto: muro sx a 0.13 m dal bordo bici (margine 0
+  - TOLTO 108.5 s (0.2 s, 13.2 km/h, B4): veicolo 11.7 m al centro, passaggio a dx: sposta 0.82 m
+  - TOLTO 109.4 s (0.0 s, 12.8 km/h, B4): veicolo 8.1 m al centro, passaggio a dx: sposta 0.60 m
+  - TOLTO 117.2 s (0.3 s, 10.4 km/h, S8): centro fra i muri (sx 0.01 dx 1.05): sposta 0.43 m (D060, max meta' del libero a dx): 12.3 gradi
+  - TOLTO 141.2 s (0.2 s, 9.1 km/h, S8): centro fra i muri (sx -0.15 dx 1.13): sposta 0.50 m (D060, max meta' del libero a dx): 18.7 gradi
+
+## g1642 (decisioni 535/535, frenate vere 2)
+- freno: 9 -> 11 episodi; nuovi 2, tolti 0
+  - NUOVO 52.4 s (0.0 s, 6.2 km/h, MR): fioriera 4.3 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 4.4 m: serve 1.16 m
+  - NUOVO 53.1 s (0.0 s, 5.3 km/h, MR): fioriera 2.3 m nel corridoio curvo, visto 9 volte coerente con la ruota, spazio di frenata 3.8 m: serve 1.25 m
+- emergenza: 0 -> 0 episodi; nuovi 0, tolti 0
+- stop: 0 -> 0 episodi; nuovi 0, tolti 0
+- sterzo: 21 -> 22 episodi; nuovi 6, tolti 6
+  - NUOVO 24.6 s (0.0 s, 11.7 km/h, S8): margine previsto sx 0.23 m < 0.40 a 6.6 m (D058 prima): 2.0 gradi
+  - NUOVO 52.2 s (1.3 s, 6.2 km/h, B3/MR/S8): margine previsto dx -0.22 m < 0.35 a 7.7 m (D058 prima): 2.3 gradi
+  - NUOVO 87.1 s (0.0 s, 9.6 km/h, S8): margine previsto dx 0.10 m < 0.38 a 7.4 m (D058 prima): 2.0 gradi
+  - NUOVO 100.2 s (0.0 s, 7.9 km/h, B4): porta 7.4 m al centro, passaggio a dx: sposta 0.62 m
+  - NUOVO 106.7 s (0.4 s, 10.5 km/h, O2/S8) [Daniele frena]: passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: porta 6.2
+  - NUOVO 111.5 s (0.0 s, 10.0 km/h, S8): margine previsto sx 0.31 m < 0.38 a 5.9 m (D058 prima): 2.0 gradi
+  - TOLTO 43.3 s (0.0 s, 6.3 km/h, S8) [Daniele frena]: muro dx si avvicina di lato (0.88 -> 0.42 m, 0.54 m/s): tiene la distanza (D073): 37.4 gradi
+  - TOLTO 51.3 s (0.2 s, 5.7 km/h, S8): centro fra i muri (sx 0.80 dx -0.11): sposta 0.40 m (D060, max meta' del libero a sx): 36.8 gradi
+  - TOLTO 54.7 s (0.2 s, 4.1 km/h, S8): margine sx 0.11 m < 0.33: 28.4 gradi
+  - TOLTO 83.4 s (0.0 s, 13.2 km/h, O2): paletto a 11.0 m, ancora lontano: prima rallenta: rallenta (D065) | prima: paletto 11.0 m al centro, passaggio
+  - TOLTO 107.8 s (0.0 s, 6.2 km/h, S8) [Daniele frena]: muro sx si avvicina di lato (0.71 -> 0.57 m, 0.18 m/s): tiene la distanza (D073): 19.6 gradi
+  - TOLTO 112.2 s (0.2 s, 9.4 km/h, S8): centro fra i muri (sx 0.10 dx 0.76): sposta 0.33 m (D060, max meta' del libero a dx): 11.5 gradi
+
+## g1134 (decisioni 2803/2803, frenate vere 8)
+- freno: 55 -> 64 episodi; nuovi 11, tolti 0
+  - NUOVO 26.8 s (1.1 s, 8.7 km/h, MR): muri 5.1 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 148.5 s (0.0 s, 11.1 km/h, MR): muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.0 m: serve 1.09 m/s2:
+  - NUOVO 195.9 s (0.0 s, 7.2 km/h, MR): fine della strada 4.6 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 5.2 m: ser
+  - NUOVO 212.0 s (0.0 s, 8.1 km/h, MR): porta 5.9 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 6.0 m: serve 1.18 m/s2
+  - NUOVO 357.9 s (0.0 s, 9.7 km/h, MR): muri 4.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.5 m: serve 7.07 m/s2:
+  - NUOVO 359.3 s (0.0 s, 7.2 km/h, MR): muri 2.4 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.2 m: serve 2.44 m/s2:
+  - NUOVO 419.5 s (0.2 s, 12.4 km/h, MR): muri 4.6 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 449.1 s (0.0 s, 10.2 km/h, MR): muri 4.0 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.0 m: serve 9.90 m/s2:
+  - NUOVO 468.9 s (0.7 s, 6.8 km/h, MR): fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 7.22 m
+  - NUOVO 535.8 s (0.2 s, 9.3 km/h, O1): veicolo 9.8 m al centro: decel 0.91 + sterzo sx 0.28 m (S8)
+  - NUOVO 589.2 s (0.0 s, 8.7 km/h, MR) [Daniele frena]: muri 4.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 6.5 m: serve 2.85 m/s2:
+- emergenza: 5 -> 18 episodi; nuovi 13, tolti 0
+  - NUOVO 27.9 s (0.0 s, 7.9 km/h, MR): muri 2.9 m nel corridoio curvo, visto 7 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 68.1 s (0.0 s, 7.4 km/h, MR) [Daniele frena]: muri 2.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 5.4 m: serve 1.71 m/s2:
+  - NUOVO 68.8 s (0.0 s, 6.6 km/h, MR) [Daniele frena]: muri 2.3 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 4.7 m: serve 2.12 m/s2:
+  - NUOVO 196.6 s (0.0 s, 7.0 km/h, MR): muri 4.4 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 5.0 m: serve 1.71 m/s2:
+  - NUOVO 197.9 s (0.2 s, 5.4 km/h, MR): muri 1.9 m nel corridoio curvo, visto 13 volte coerente con la ruota, spazio di frenata 3.8 m: serve 2.69 m/s2
+  - NUOVO 357.9 s (0.0 s, 9.7 km/h, MR): muri 4.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.5 m: serve 7.07 m/s2:
+  - NUOVO 359.3 s (0.0 s, 7.2 km/h, MR): muri 2.4 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.2 m: serve 2.44 m/s2:
+  - NUOVO 419.5 s (0.0 s, 12.4 km/h, MR): muri 4.6 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, t
+  - NUOVO 449.1 s (0.0 s, 10.2 km/h, MR): muri 4.0 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.0 m: serve 9.90 m/s2:
+  - NUOVO 468.9 s (0.0 s, 6.8 km/h, MR): fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 7.22 m
+  - NUOVO 484.1 s (0.3 s, 6.9 km/h, MR): muri 2.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.0 m: serve 3.60 m/s2:
+  - NUOVO 498.7 s (1.3 s, 6.8 km/h, E3/MR): porta 2.4 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 2.31 m/s2
+  - NUOVO 589.2 s (0.0 s, 8.7 km/h, MR) [Daniele frena]: muri 4.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 6.5 m: serve 2.85 m/s2:
+- stop: 1 -> 1 episodi; nuovi 0, tolti 0
+- sterzo: 111 -> 135 episodi; nuovi 34, tolti 12
+  - NUOVO 23.5 s (0.0 s, 8.3 km/h, S8): margine previsto dx 0.21 m < 0.37 a 5.2 m (D058 prima): 2.3 gradi
+  - NUOVO 35.1 s (1.7 s, 9.4 km/h, B4/O1/S8) [Daniele frena]: margine previsto dx 0.21 m < 0.38 a 4.9 m (D058 prima): 2.7 gradi
+  - NUOVO 64.5 s (0.0 s, 6.7 km/h, S8): margine previsto dx -0.19 m < 0.36 a 5.0 m (D058 prima): 6.0 gradi
+  - NUOVO 66.9 s (0.0 s, 7.7 km/h, B3) [Daniele frena]: muri 4.8 m davanti in curva: sterza piano sx (passaggio) | frenata tenuta (cancello) mollata: causa sparita e 
+  - NUOVO 89.8 s (0.0 s, 3.9 km/h, S8): margine previsto dx -0.19 m < 0.33 a 6.1 m (D058 prima): 2.0 gradi
+  - NUOVO 154.1 s (0.0 s, 9.9 km/h, O1): muri a 6.5 m, ancora lontano: prima rallenta: rallenta (D065) | prima: muri 6.5 m al centro: decel 1.49 (tenut
+  - NUOVO 166.0 s (0.0 s, 7.8 km/h, B4): veicolo 5.7 m al centro, passaggio a sx: sposta 0.92 m
+  - NUOVO 197.7 s (0.3 s, 5.5 km/h, MR): muri 2.2 m nel corridoio curvo, visto 12 volte coerente con la ruota, spazio di frenata 3.9 m: serve 1.51 m/s2
+  - NUOVO 212.7 s (0.3 s, 8.1 km/h, O1/V1): varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prim
+  - NUOVO 253.1 s (0.9 s, 7.6 km/h, S8/V1): varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prim
+  - NUOVO 312.9 s (0.0 s, 4.3 km/h, S8): margine previsto dx 0.28 m < 0.34 a 6.9 m (D058 prima): 2.0 gradi
+  - NUOVO 346.2 s (0.0 s, 8.3 km/h, O2): cancello 1.8 m dentro la sagoma sul bordo sx: frena | CC: curva, accanto sx -0.32 dx - m dal bordo bici: c'e' 
+  - NUOVO 357.9 s (0.7 s, 9.7 km/h, MR/V1): muri 4.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.5 m: serve 7.07 m/s2:
+  - NUOVO 382.7 s (0.0 s, 6.8 km/h, B4) [Daniele frena]: muri 5.6 m al centro, passaggio a dx: sposta 0.58 m
+  - NUOVO 399.8 s (0.5 s, 6.3 km/h, S8): margine sx 0.23 m < 0.35: 13.3 gradi
+  - NUOVO 401.5 s (0.8 s, 7.9 km/h, B4/S8): porta 4.9 m al centro, passaggio a sx: sposta 0.58 m
+  - NUOVO 427.1 s (0.2 s, 12.1 km/h, S8): margine previsto dx 0.28 m < 0.40 a 5.0 m (D058 prima): 2.0 gradi
+  - NUOVO 434.6 s (0.0 s, 11.5 km/h, B4): muri 12.3 m al centro, passaggio a sx: sposta 0.60 m | sterzo ridotto a 0.20 m: meta' del libero a sx (D060)
+  - NUOVO 438.9 s (0.3 s, 9.9 km/h, S8): margine sx 0.10 m < 0.38: 10.5 gradi
+  - NUOVO 448.1 s (0.0 s, 9.7 km/h, B4): muri 6.2 m al centro, passaggio a sx: sposta 0.92 m
+  - NUOVO 457.9 s (0.0 s, 7.2 km/h, S8): margine previsto sx 0.32 m < 0.36 a 4.2 m (D058 prima): 2.0 gradi
+  - NUOVO 461.9 s (0.3 s, 6.6 km/h, B3V): muri 2.9 m dentro la sagoma, resta (3 fotogrammi, 0.5 s) e si avvicina (+1.06 m): per uscirne serve 1.08 m, fr
+  - NUOVO 468.4 s (0.0 s, 7.2 km/h, B3): fioriera 4.3 m 4.3 m davanti in curva, niente passaggio: rallenta (frena se resta nel corridoio curvo e si avv
+  - NUOVO 479.1 s (0.0 s, 5.7 km/h, S8): margine previsto dx 0.23 m < 0.35 a 5.2 m (D058 prima): 2.0 gradi
+  - NUOVO 526.8 s (0.5 s, 10.9 km/h, B3/O1): veicolo 7.4 m 7.4 m davanti in curva, niente passaggio: rallenta (frena se resta nel corridoio curvo e si avvi
+  - NUOVO 538.1 s (0.2 s, 9.1 km/h, S8): margine dx 0.15 m < 0.38: 10.4 gradi
+  - NUOVO 579.8 s (0.0 s, 7.9 km/h, B4): porta 7.7 m al centro, passaggio a dx: sposta 0.70 m | sterzo ridotto a 0.25 m: meta' del libero a dx (D060)
+  - NUOVO 602.0 s (0.0 s, 9.4 km/h, B4): porta 9.3 m al centro, passaggio a sx: sposta 0.59 m
+  - NUOVO 608.3 s (0.0 s, 9.8 km/h, B4): porta 9.7 m al centro, passaggio a sx: sposta 0.63 m
+  - NUOVO 609.0 s (0.0 s, 10.1 km/h, B3): muri 5.6 m 5.6 m davanti in curva, niente passaggio: rallenta (frena se resta nel corridoio curvo e si avvicin
+  - NUOVO 621.5 s (0.3 s, 9.4 km/h, S8): margine previsto dx 0.15 m < 0.38 a 5.0 m (D058 prima): 3.2 gradi
+  - NUOVO 630.8 s (0.4 s, 8.4 km/h, B4/S8): porta 7.8 m al centro, passaggio a sx: sposta 0.85 m
+  - NUOVO 648.2 s (0.2 s, 9.1 km/h, S8): centro fra i muri (sx 0.25 dx 0.79): sposta 0.18 m (D060, max meta' del libero a dx): 6.6 gradi
+  - NUOVO 650.8 s (0.0 s, 8.5 km/h, B4): porta 7.2 m al centro, passaggio a dx: sposta 0.47 m
+  - TOLTO 14.5 s (0.4 s, 6.8 km/h, S8): centro fra i muri (sx 0.15 dx 1.07): sposta 0.26 m (D060, max meta' del libero a dx): 17.2 gradi
+  - TOLTO 19.2 s (0.0 s, 4.6 km/h, S8): margine sx 0.02 m < 0.34: 37.5 gradi
+  - TOLTO 301.1 s (0.0 s, 6.9 km/h, B4): veicolo 7.0 m al centro, passaggio a sx: sposta 0.81 m
+  - TOLTO 314.8 s (0.5 s, 4.2 km/h, O1): veicolo 4.3 m fermo al centro: decel 0.69 + sterzo sx 0.15 m 16.4 gradi (centro fra i muri (sx 0.41 dx 0.10): 
+  - TOLTO 339.3 s (0.3 s, 7.3 km/h, S8): centro fra i muri (sx 0.90 dx 0.07): sposta 0.34 m (D060, max meta' del libero a sx): 19.8 gradi
+  - TOLTO 355.7 s (0.2 s, 9.7 km/h, S8): margine dx 0.15 m < 0.38: 9.2 gradi
+  - TOLTO 424.3 s (0.0 s, 11.8 km/h, B4): strada 11.9 m al centro, passaggio a sx: sposta 0.81 m | sterzo ridotto a 0.55 m: meta' del libero a sx (D060)
+  - TOLTO 429.3 s (0.5 s, 11.1 km/h, S8): centro fra i muri (sx 0.21 dx 0.54): sposta 0.17 m (D060, max meta' del libero a dx): 4.1 gradi
+  - TOLTO 432.2 s (0.3 s, 10.5 km/h, S8): centro fra i muri (sx -0.47 dx 1.65): sposta 0.50 m (D060, max meta' del libero a dx): 13.9 gradi
+  - TOLTO 437.9 s (0.3 s, 10.4 km/h, S8): centro fra i muri (sx -0.22 dx 1.02): sposta 0.50 m (D060, max meta' del libero a dx): 14.4 gradi
+  - TOLTO 440.1 s (0.5 s, 10.8 km/h, S8): centro fra i muri (sx 0.10 dx 0.75): sposta 0.33 m (D060, max meta' del libero a dx): 8.6 gradi
+  - TOLTO 500.3 s (0.0 s, 3.8 km/h, CC): curva, accanto sx 0.19 dx - m dal bordo bici: c'e' passaggio: sterza dx 0.14 m (margine 0.33)
+
+## g1726 (decisioni 1162/1162, frenate vere 9)
+- freno: 29 -> 36 episodi; nuovi 7, tolti 0
+  - NUOVO 144.3 s (0.3 s, 5.3 km/h, V1): varco 0.75 m < 1,10 a 1.9 m + sterzo dx 0.50 m (B3) | sterzo tolto: lato dx libero solo 0.11 m (D060)
+  - NUOVO 166.7 s (0.3 s, 9.8 km/h, MR): muri 1.6 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 7.6 m: serve 9.90 m/s2:
+  - NUOVO 259.9 s (1.2 s, 7.8 km/h, MR) [Daniele frena]: fine della strada 3.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.7 m: ser
+  - NUOVO 279.1 s (0.3 s, 9.6 km/h, O1): veicolo 6.2 m fermo al centro: decel 1.60
+  - NUOVO 364.1 s (0.6 s, 4.7 km/h, B3): porta 2.8 m davanti in curva, niente passaggio: frena fino a fermi
+  - NUOVO 381.1 s (0.3 s, 8.7 km/h, MR): muri 6.3 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 6.5 m: serve 1.19 m/s2:
+  - NUOVO 413.5 s (0.4 s, 9.3 km/h, MR): muri 6.3 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 7.1 m: serve 0.73 m/s2:
+- emergenza: 0 -> 2 episodi; nuovi 2, tolti 0
+  - NUOVO 155.1 s (0.0 s, 3.8 km/h, MR) [Daniele frena]: muri 1.7 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 2.8 m: serve 1.64 m/s2:
+  - NUOVO 357.3 s (0.0 s, 11.1 km/h, MR) [Daniele frena]: muri 4.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 9.0 m: serve 2.23 m/s2:
+- stop: 0 -> 0 episodi; nuovi 0, tolti 0
+- sterzo: 49 -> 60 episodi; nuovi 13, tolti 3
+  - NUOVO 144.6 s (0.0 s, 5.2 km/h, V1): varco 0.20 m < 1,10 a 2.5 m + sterzo dx 0.50 m 45.0 gradi (margine sx -0.17 m < 0.34)
+  - NUOVO 145.3 s (0.0 s, 5.1 km/h, CC): curva, accanto sx 0.09 dx - m dal bordo bici: c'e' passaggio: sterza dx 0.25 m (margine 0.34)
+  - NUOVO 152.3 s (0.0 s, 7.3 km/h, S8): margine previsto dx 0.11 m < 0.36 a 6.5 m (D058 prima): 2.0 gradi
+  - NUOVO 153.7 s (0.0 s, 6.4 km/h, V1) [Daniele frena]: varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prim
+  - NUOVO 176.1 s (0.0 s, 10.9 km/h, O2): passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: edifici 6
+  - NUOVO 198.4 s (0.0 s, 10.5 km/h, V1): varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prim
+  - NUOVO 228.5 s (0.0 s, 8.6 km/h, SG) [Daniele frena]: persona 6.2 m davanti a 6.2 m, chiudo a 2.4 m/s: tengo 4.9 m (decel 1.60) + sterzo sx 0.15 m (B1)
+  - NUOVO 322.1 s (0.0 s, 9.9 km/h, B4): porta 10.8 m al centro, passaggio a sx: sposta 0.68 m
+  - NUOVO 325.6 s (0.0 s, 5.6 km/h, V1) [Daniele frena]: varco 1.01 m < 1,10 a 1.8 m + sterzo sx 0.48 m 45.0 gradi (margine dx -0.22 m < 0.35)
+  - NUOVO 330.9 s (0.0 s, 4.4 km/h, V1): varco 0.86 m < 1,10 a 2.1 m + sterzo sx 0.50 m (B3)
+  - NUOVO 332.0 s (0.0 s, 4.9 km/h, S8): margine dx -0.06 m < 0.34: 45.0 gradi
+  - NUOVO 335.1 s (0.0 s, 5.9 km/h, S8): centro fra i muri (sx 1.28 dx -0.17): sposta 0.50 m (D060, max meta' del libero a sx): 41.6 gradi
+  - NUOVO 382.4 s (0.3 s, 8.2 km/h, V1): varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prim
+  - TOLTO 178.9 s (0.0 s, 9.7 km/h, S8): margine sx -0.17 m < 0.38: 16.4 gradi
+  - TOLTO 278.6 s (0.5 s, 10.0 km/h, B4): veicolo 7.7 m al centro, passaggio a dx: sposta 0.76 m
+  - TOLTO 395.5 s (0.3 s, 9.0 km/h, S8): margine dx 0.11 m < 0.38: 11.9 gradi

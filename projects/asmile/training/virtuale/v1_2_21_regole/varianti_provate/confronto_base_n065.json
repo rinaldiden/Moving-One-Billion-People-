@@ -1,0 +1,3065 @@
+{
+ "g1637": {
+  "decisioni": [
+   475,
+   475
+  ],
+  "frenate_vere_daniele": 1,
+  "freno": {
+   "prima": 6,
+   "dopo": 17,
+   "nuovi": [
+    {
+     "tv": 58.3,
+     "dur": 0.3,
+     "kmh": 3.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.8 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 63.7,
+     "dur": 0.0,
+     "kmh": 8.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.6 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.4 m: serve 0.73 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 68.9,
+     "dur": 1.1,
+     "kmh": 9.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 4.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.4 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 88.0,
+     "dur": 0.9,
+     "kmh": 8.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.6 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 4, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 90.0,
+     "dur": 1.3,
+     "kmh": 7.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 5.09 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 117.7,
+     "dur": 0.2,
+     "kmh": 10.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 8.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.3 m: serve 1.19 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 135.4,
+     "dur": 0.6,
+     "kmh": 9.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.8 m nel corridoio curvo, visto 9 volte coerente con la ruota, spazio di frenata 6.8 m: serve 1.14 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 136.7,
+     "dur": 1.5,
+     "kmh": 7.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.2 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 138.9,
+     "dur": 1.1,
+     "kmh": 6.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.7 m: serve 4.25 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 144.8,
+     "dur": 0.7,
+     "kmh": 12.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 156.3,
+     "dur": 0.0,
+     "kmh": 2.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.0 m: serve 3.20 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "emergenza": {
+   "prima": 0,
+   "dopo": 10,
+   "nuovi": [
+    {
+     "tv": 1.5,
+     "dur": 0.0,
+     "kmh": 2.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.0 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 58.6,
+     "dur": 0.0,
+     "kmh": 3.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.7 m: serve 4.20 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 69.1,
+     "dur": 0.9,
+     "kmh": 9.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.4 m: serve 3.01 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 76.1,
+     "dur": 0.0,
+     "kmh": 9.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 6.9 m: serve 3.67 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 76.9,
+     "dur": 1.3,
+     "kmh": 9.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.5 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 7.1 m: serve 1.84 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 90.0,
+     "dur": 1.3,
+     "kmh": 7.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 5.09 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 137.6,
+     "dur": 0.5,
+     "kmh": 7.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 3, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 139.1,
+     "dur": 0.9,
+     "kmh": 6.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.6 m: serve 3.63 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 149.7,
+     "dur": 1.9,
+     "kmh": 10.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "edifici 3.7 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.1 m: serve 2.19 m/s2: la dolce non basta, EMERGE",
+     "daniele_frena": true
+    },
+    {
+     "tv": 156.3,
+     "dur": 0.0,
+     "kmh": 2.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.0 m: serve 3.20 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "sterzo": {
+   "prima": 14,
+   "dopo": 15,
+   "nuovi": [
+    {
+     "tv": 73.8,
+     "dur": 0.0,
+     "kmh": 8.1,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine dx 0.26 m < 0.37: 7.4 gradi",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "stop": {
+   "prima": 2,
+   "dopo": 2,
+   "nuovi": [],
+   "tolti": []
+  }
+ },
+ "g1642": {
+  "decisioni": [
+   535,
+   535
+  ],
+  "frenate_vere_daniele": 2,
+  "freno": {
+   "prima": 9,
+   "dopo": 18,
+   "nuovi": [
+    {
+     "tv": 52.4,
+     "dur": 0.0,
+     "kmh": 6.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 4.3 m nel corridoio curvo, visto 9 volte coerente con la ruota, spazio di frenata 4.4 m: serve 1.16 m/s2: frena (D082.1/D082.6) | p",
+     "daniele_frena": false
+    },
+    {
+     "tv": 53.1,
+     "dur": 0.0,
+     "kmh": 5.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 2.3 m nel corridoio curvo, visto 12 volte coerente con la ruota, spazio di frenata 3.8 m: serve 1.25 m/s2: frena (D082.1/D082.6) | ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 53.9,
+     "dur": 0.9,
+     "kmh": 3.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 2.4 m nel corridoio curvo, visto 16 volte coerente con la ruota, spazio di frenata 2.7 m: serve 3.44 m/s2: la dolce non basta, EMER",
+     "daniele_frena": false
+    },
+    {
+     "tv": 56.3,
+     "dur": 0.6,
+     "kmh": 5.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 2.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.1 m: serve 9.90 m/s2: frena (D082.1/D082.6) | p",
+     "daniele_frena": false
+    },
+    {
+     "tv": 84.7,
+     "dur": 0.2,
+     "kmh": 12.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "paletto 6.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 10.2 m: serve 1.41 m/s2: frena (D082.1/D082.6) | p",
+     "daniele_frena": false
+    },
+    {
+     "tv": 91.9,
+     "dur": 1.0,
+     "kmh": 11.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "edifici 3.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 9.9 m: serve 9.90 m/s2: frena (D082.1/D082.6) | pr",
+     "daniele_frena": false
+    },
+    {
+     "tv": 100.4,
+     "dur": 1.9,
+     "kmh": 7.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.5 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 105.3,
+     "dur": 0.5,
+     "kmh": 10.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 7.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.3 m: serve 1.22 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": true
+    },
+    {
+     "tv": 111.5,
+     "dur": 0.0,
+     "kmh": 10.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 5.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.8 m: serve 0.95 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "emergenza": {
+   "prima": 0,
+   "dopo": 6,
+   "nuovi": [
+    {
+     "tv": 9.1,
+     "dur": 0.3,
+     "kmh": 5.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.9 m: serve 3.76 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 15.9,
+     "dur": 0.7,
+     "kmh": 5.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "edifici 1.8 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 4.2 m: serve 4.84 m/s2: la dolce non basta, EMERGE",
+     "daniele_frena": false
+    },
+    {
+     "tv": 53.9,
+     "dur": 0.5,
+     "kmh": 3.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 2.4 m nel corridoio curvo, visto 16 volte coerente con la ruota, spazio di frenata 2.7 m: serve 3.44 m/s2: la dolce non basta, EMER",
+     "daniele_frena": false
+    },
+    {
+     "tv": 92.1,
+     "dur": 0.8,
+     "kmh": 11.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "edifici 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.4 m: serve 9.90 m/s2: la dolce non basta, EMERGE",
+     "daniele_frena": false
+    },
+    {
+     "tv": 93.8,
+     "dur": 2.3,
+     "kmh": 8.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.3 m: serve 5.98 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 100.8,
+     "dur": 1.5,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "sterzo": {
+   "prima": 21,
+   "dopo": 22,
+   "nuovi": [
+    {
+     "tv": 100.2,
+     "dur": 0.0,
+     "kmh": 7.9,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 7.4 m al centro, passaggio a dx: sposta 0.62 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 106.7,
+     "dur": 0.2,
+     "kmh": 10.5,
+     "regole": [
+      "O2"
+     ],
+     "motivo": "passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: porta 6.2 m dentro la sagoma sul bordo ",
+     "daniele_frena": true
+    },
+    {
+     "tv": 108.7,
+     "dur": 0.7,
+     "kmh": 8.9,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine sx 0.36 m < 0.37: 2.5 gradi",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": [
+    {
+     "tv": 51.3,
+     "dur": 0.2,
+     "kmh": 5.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.80 dx -0.11): sposta 0.40 m (D060, max meta' del libero a sx): 36.8 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 107.8,
+     "dur": 0.0,
+     "kmh": 6.2,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "muro sx si avvicina di lato (0.71 -> 0.57 m, 0.18 m/s): tiene la distanza (D073): 19.6 gradi",
+     "daniele_frena": true
+    }
+   ]
+  },
+  "stop": {
+   "prima": 0,
+   "dopo": 0,
+   "nuovi": [],
+   "tolti": []
+  }
+ },
+ "g1134": {
+  "decisioni": [
+   2803,
+   2803
+  ],
+  "frenate_vere_daniele": 8,
+  "freno": {
+   "prima": 55,
+   "dopo": 131,
+   "nuovi": [
+    {
+     "tv": 9.8,
+     "dur": 0.0,
+     "kmh": 4.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 3.3 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 11.5,
+     "dur": 1.1,
+     "kmh": 4.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 18.7,
+     "dur": 0.7,
+     "kmh": 4.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 23.9,
+     "dur": 0.0,
+     "kmh": 8.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.3 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 27.1,
+     "dur": 1.3,
+     "kmh": 8.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "alberi 3.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.3 m: serve 1.51 m/s2: frena (D082.1/D082.6) | pri",
+     "daniele_frena": false
+    },
+    {
+     "tv": 29.5,
+     "dur": 0.9,
+     "kmh": 7.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.5 m: serve 3.07 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 34.2,
+     "dur": 3.4,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 7.4 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": true
+    },
+    {
+     "tv": 41.1,
+     "dur": 3.2,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.0 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 45.1,
+     "dur": 0.5,
+     "kmh": 8.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.3 m: serve 1.40 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 56.5,
+     "dur": 0.7,
+     "kmh": 8.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.1 m: serve 4.15 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 60.5,
+     "dur": 0.2,
+     "kmh": 3.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 1.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.7 m: serve 9.90 m/s2: frena (D082.1/D082.6) | p",
+     "daniele_frena": false
+    },
+    {
+     "tv": 64.8,
+     "dur": 0.2,
+     "kmh": 7.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 71.2,
+     "dur": 0.0,
+     "kmh": 3.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.8 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 80.5,
+     "dur": 0.9,
+     "kmh": 4.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 0.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.0 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 82.1,
+     "dur": 0.0,
+     "kmh": 4.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 3.5 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 97.8,
+     "dur": 2.7,
+     "kmh": 2.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.0 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 120.9,
+     "dur": 3.7,
+     "kmh": 6.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.3 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 126.3,
+     "dur": 0.9,
+     "kmh": 5.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.0 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 147.5,
+     "dur": 3.4,
+     "kmh": 12.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 9.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 10.9 m: serve 1.68 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 153.9,
+     "dur": 0.0,
+     "kmh": 9.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.4 m: serve 1.49 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 154.5,
+     "dur": 1.1,
+     "kmh": 10.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.4 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 202.9,
+     "dur": 0.0,
+     "kmh": 2.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.0 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 205.0,
+     "dur": 2.2,
+     "kmh": 3.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 218.5,
+     "dur": 0.0,
+     "kmh": 2.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 2.0 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 2.1 m: serve 2.06 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 220.9,
+     "dur": 1.4,
+     "kmh": 4.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.0 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 3.2 m: serve 1.53 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 260.1,
+     "dur": 0.0,
+     "kmh": 2.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 1.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 1.9 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 271.8,
+     "dur": 0.6,
+     "kmh": 3.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 344.5,
+     "dur": 2.7,
+     "kmh": 8.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "cancello 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.6 m: serve 1.66 m/s2: frena (D082.1/D082.6) | p",
+     "daniele_frena": false
+    },
+    {
+     "tv": 349.5,
+     "dur": 1.0,
+     "kmh": 8.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.6 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 351.7,
+     "dur": 0.0,
+     "kmh": 8.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.4 m: serve 5.55 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 352.8,
+     "dur": 1.0,
+     "kmh": 9.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.9 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 357.3,
+     "dur": 2.6,
+     "kmh": 9.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.8 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.4 m: serve 1.34 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 387.0,
+     "dur": 0.2,
+     "kmh": 7.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 388.2,
+     "dur": 0.0,
+     "kmh": 7.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri -0.1 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fre",
+     "daniele_frena": false
+    },
+    {
+     "tv": 398.8,
+     "dur": 0.4,
+     "kmh": 4.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.3 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 401.3,
+     "dur": 2.1,
+     "kmh": 7.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 4.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.5 m: serve 2.04 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 404.4,
+     "dur": 0.2,
+     "kmh": 9.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.4 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 407.1,
+     "dur": 0.7,
+     "kmh": 11.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 410.5,
+     "dur": 0.7,
+     "kmh": 11.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.7 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 411.9,
+     "dur": 1.2,
+     "kmh": 11.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 9.4 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 415.1,
+     "dur": 1.7,
+     "kmh": 13.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 11.2 m: serve 3.31 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 418.1,
+     "dur": 1.6,
+     "kmh": 13.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 8.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 11.3 m: serve 2.49 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 425.2,
+     "dur": 0.7,
+     "kmh": 11.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 9.0 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fre",
+     "daniele_frena": false
+    },
+    {
+     "tv": 430.5,
+     "dur": 0.0,
+     "kmh": 10.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 8.4 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 8.5 m: serve 1.12 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 437.9,
+     "dur": 0.0,
+     "kmh": 10.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.2 m: serve 1.38 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 438.6,
+     "dur": 0.3,
+     "kmh": 10.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.0 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 441.3,
+     "dur": 0.9,
+     "kmh": 10.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.3 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 443.1,
+     "dur": 0.5,
+     "kmh": 9.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.4 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 445.6,
+     "dur": 0.5,
+     "kmh": 10.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fre",
+     "daniele_frena": false
+    },
+    {
+     "tv": 448.1,
+     "dur": 2.8,
+     "kmh": 9.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.6 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.5 m: serve 2.60 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 457.3,
+     "dur": 0.7,
+     "kmh": 7.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "paletto 4.2 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di f",
+     "daniele_frena": false
+    },
+    {
+     "tv": 459.3,
+     "dur": 1.1,
+     "kmh": 6.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.6 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 468.9,
+     "dur": 0.3,
+     "kmh": 6.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 7.22 m/s2: la dolce non basta, EMERG",
+     "daniele_frena": false
+    },
+    {
+     "tv": 490.3,
+     "dur": 3.0,
+     "kmh": 6.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.2 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.7 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 494.9,
+     "dur": 0.0,
+     "kmh": 7.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 4.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.0 m: serve 1.17 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 515.2,
+     "dur": 2.0,
+     "kmh": 4.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 2.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 3.0 m: serve 1.93 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 523.0,
+     "dur": 0.2,
+     "kmh": 9.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.8 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 527.3,
+     "dur": 0.0,
+     "kmh": 10.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 8.6 m: serve 1.23 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 534.5,
+     "dur": 0.2,
+     "kmh": 9.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.7 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 535.6,
+     "dur": 0.4,
+     "kmh": 9.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 576.4,
+     "dur": 0.0,
+     "kmh": 4.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.8 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 582.6,
+     "dur": 1.1,
+     "kmh": 8.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.3 m: serve 9.90 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 584.6,
+     "dur": 2.0,
+     "kmh": 8.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.2 m: serve 2.04 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 587.6,
+     "dur": 1.1,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.7 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 596.6,
+     "dur": 1.2,
+     "kmh": 6.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.3 m: serve 1.65 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 601.4,
+     "dur": 0.8,
+     "kmh": 9.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 7.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.1 m: serve 1.12 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 602.9,
+     "dur": 0.6,
+     "kmh": 9.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.9 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 604.3,
+     "dur": 0.5,
+     "kmh": 8.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.2 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 605.8,
+     "dur": 0.0,
+     "kmh": 8.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.0 m: serve 1.33 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 608.3,
+     "dur": 1.9,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 7.2 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 611.9,
+     "dur": 0.7,
+     "kmh": 8.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.9 m: serve 1.48 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 621.8,
+     "dur": 0.0,
+     "kmh": 9.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.2 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 625.6,
+     "dur": 0.5,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.6 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.6 m: serve 1.59 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 630.1,
+     "dur": 1.1,
+     "kmh": 8.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.6 m: serve 3.54 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 632.7,
+     "dur": 1.0,
+     "kmh": 9.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.1 m: serve 1.52 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 636.8,
+     "dur": 1.1,
+     "kmh": 11.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.1 m: serve 9.90 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 639.8,
+     "dur": 1.9,
+     "kmh": 7.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 5.8 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 642.7,
+     "dur": 0.3,
+     "kmh": 7.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 5.3 m: serve 1.25 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 652.2,
+     "dur": 0.7,
+     "kmh": 7.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 5.6 m: serve 1.34 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 656.0,
+     "dur": 0.0,
+     "kmh": 9.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.1 m: serve 1.22 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 661.4,
+     "dur": 2.5,
+     "kmh": 5.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 3.8 m: serve 0.69 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "emergenza": {
+   "prima": 5,
+   "dopo": 88,
+   "nuovi": [
+    {
+     "tv": 3.4,
+     "dur": 0.5,
+     "kmh": 3.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.7 m: serve 1.89 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 4.7,
+     "dur": 0.0,
+     "kmh": 2.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 0.7 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 8.0,
+     "dur": 0.0,
+     "kmh": 2.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 11.5,
+     "dur": 0.0,
+     "kmh": 4.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 16.5,
+     "dur": 1.1,
+     "kmh": 7.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.3 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 18.7,
+     "dur": 0.5,
+     "kmh": 4.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 27.6,
+     "dur": 0.7,
+     "kmh": 7.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "alberi 2.8 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.3 m: serve 1.71 m/s2: la dolce non basta, EMERGEN",
+     "daniele_frena": false
+    },
+    {
+     "tv": 29.5,
+     "dur": 0.9,
+     "kmh": 7.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.5 m: serve 3.07 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 35.8,
+     "dur": 1.1,
+     "kmh": 9.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.2 m nel corridoio curvo, visto 7 volte coerente con la ruota (misure che crescevano mentre avanzo: 4, tengo la ruota), spazio di fren",
+     "daniele_frena": true
+    },
+    {
+     "tv": 42.6,
+     "dur": 1.7,
+     "kmh": 8.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.2 m nel corridoio curvo, visto 8 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 56.5,
+     "dur": 0.7,
+     "kmh": 8.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.1 m: serve 4.15 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 64.8,
+     "dur": 0.0,
+     "kmh": 7.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 68.1,
+     "dur": 1.5,
+     "kmh": 7.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.9 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 5.4 m: serve 1.71 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 71.2,
+     "dur": 0.0,
+     "kmh": 3.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.8 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 74.1,
+     "dur": 0.0,
+     "kmh": 4.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.9 m: serve 1.77 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 80.5,
+     "dur": 0.9,
+     "kmh": 4.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 0.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.0 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 98.7,
+     "dur": 0.3,
+     "kmh": 3.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 99.8,
+     "dur": 0.3,
+     "kmh": 4.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.4 m nel corridoio curvo, visto 7 volte coerente con la ruota (misure che crescevano mentre avanzo: 3, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 116.6,
+     "dur": 1.0,
+     "kmh": 3.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.6 m nel corridoio curvo, visto 11 volte coerente con la ruota, spazio di frenata 2.8 m: serve 2.32 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 121.1,
+     "dur": 1.2,
+     "kmh": 6.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.2 m: serve 2.45 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 126.7,
+     "dur": 0.3,
+     "kmh": 4.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 3.3 m: serve 2.43 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 149.0,
+     "dur": 1.9,
+     "kmh": 10.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.2 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 8.2 m: serve 1.78 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 154.7,
+     "dur": 0.9,
+     "kmh": 10.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.2 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 164.7,
+     "dur": 0.5,
+     "kmh": 8.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "alberi 3.2 m nel corridoio curvo, visto 5 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fr",
+     "daniele_frena": false
+    },
+    {
+     "tv": 197.7,
+     "dur": 0.9,
+     "kmh": 5.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 16 volte coerente con la ruota, spazio di frenata 3.9 m: serve 1.62 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 202.9,
+     "dur": 0.0,
+     "kmh": 2.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.0 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 205.3,
+     "dur": 1.9,
+     "kmh": 4.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.9 m: serve 3.41 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 218.5,
+     "dur": 0.0,
+     "kmh": 2.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 2.0 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 2.1 m: serve 2.06 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 221.5,
+     "dur": 0.7,
+     "kmh": 5.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 6 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 254.3,
+     "dur": 0.0,
+     "kmh": 6.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "ringhiera 2.3 m nel corridoio curvo, visto 16 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio d",
+     "daniele_frena": false
+    },
+    {
+     "tv": 270.7,
+     "dur": 0.0,
+     "kmh": 3.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.1 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 272.0,
+     "dur": 0.2,
+     "kmh": 3.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 334.4,
+     "dur": 0.3,
+     "kmh": 2.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "palo 1.2 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 345.6,
+     "dur": 1.5,
+     "kmh": 8.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "cancello 3.4 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 3, tengo la ruota), spazio di ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 349.7,
+     "dur": 0.7,
+     "kmh": 8.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.6 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 352.8,
+     "dur": 1.0,
+     "kmh": 9.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.9 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 359.3,
+     "dur": 0.5,
+     "kmh": 7.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.4 m nel corridoio curvo, visto 12 volte coerente con la ruota, spazio di frenata 5.2 m: serve 2.44 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 366.6,
+     "dur": 0.7,
+     "kmh": 7.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.7 m nel corridoio curvo, visto 15 volte coerente con la ruota, spazio di frenata 5.4 m: serve 1.95 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 373.1,
+     "dur": 0.0,
+     "kmh": 5.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.1 m: serve 4.21 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 374.0,
+     "dur": 0.9,
+     "kmh": 5.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 4.0 m: serve 1.82 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 387.0,
+     "dur": 0.2,
+     "kmh": 7.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 388.2,
+     "dur": 0.0,
+     "kmh": 7.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri -0.1 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fre",
+     "daniele_frena": false
+    },
+    {
+     "tv": 393.1,
+     "dur": 1.7,
+     "kmh": 10.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.5 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.8 m: serve 2.25 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 399.2,
+     "dur": 0.0,
+     "kmh": 5.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.4 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 401.3,
+     "dur": 0.0,
+     "kmh": 7.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 4.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.5 m: serve 2.04 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 402.1,
+     "dur": 1.3,
+     "kmh": 8.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 3.0 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 6.4 m: serve 2.23 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 404.4,
+     "dur": 0.2,
+     "kmh": 9.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.4 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 410.5,
+     "dur": 0.7,
+     "kmh": 11.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.7 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 412.1,
+     "dur": 1.0,
+     "kmh": 11.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "edifici 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.8 m: serve 9.90 m/s2: la dolce non basta, EMERGE",
+     "daniele_frena": false
+    },
+    {
+     "tv": 415.4,
+     "dur": 1.4,
+     "kmh": 13.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 11.6 m: serve 5.48 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 418.9,
+     "dur": 0.7,
+     "kmh": 12.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.6 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 10.9 m: serve 1.75 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 443.3,
+     "dur": 0.3,
+     "kmh": 9.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.4 m: serve 3.40 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 449.1,
+     "dur": 1.9,
+     "kmh": 10.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.0 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 8.0 m: serve 1.85 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 459.5,
+     "dur": 0.7,
+     "kmh": 6.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.6 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 461.6,
+     "dur": 1.5,
+     "kmh": 6.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.9 m: serve 5.01 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 468.9,
+     "dur": 0.0,
+     "kmh": 6.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 7.22 m/s2: la dolce non basta, EMERG",
+     "daniele_frena": false
+    },
+    {
+     "tv": 483.8,
+     "dur": 1.5,
+     "kmh": 7.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 3.18 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 490.3,
+     "dur": 3.0,
+     "kmh": 6.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.2 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.7 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 497.5,
+     "dur": 2.4,
+     "kmh": 8.1,
+     "regole": [
+      "E3",
+      "MR"
+     ],
+     "motivo": "muri 4.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.0 m: serve 3.61 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 507.3,
+     "dur": 0.7,
+     "kmh": 5.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.8 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 512.4,
+     "dur": 0.0,
+     "kmh": 2.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 2.1 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 516.1,
+     "dur": 0.2,
+     "kmh": 5.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 4.1 m: serve 1.70 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 524.5,
+     "dur": 1.9,
+     "kmh": 10.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 8.3 m: serve 4.00 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 534.5,
+     "dur": 0.2,
+     "kmh": 9.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.7 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 535.6,
+     "dur": 0.4,
+     "kmh": 9.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 539.4,
+     "dur": 2.4,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 3.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.6 m: serve 1.80 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": true
+    },
+    {
+     "tv": 565.7,
+     "dur": 0.0,
+     "kmh": 2.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.1 m: serve 1.68 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 576.4,
+     "dur": 0.0,
+     "kmh": 4.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.8 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 582.6,
+     "dur": 1.1,
+     "kmh": 8.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.3 m: serve 9.90 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 584.8,
+     "dur": 1.8,
+     "kmh": 7.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.6 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.8 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 587.6,
+     "dur": 1.1,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.7 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 596.8,
+     "dur": 1.0,
+     "kmh": 6.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.8 m: serve 3.45 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 604.6,
+     "dur": 0.3,
+     "kmh": 8.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.2 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 609.4,
+     "dur": 0.7,
+     "kmh": 10.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.2 m nel corridoio curvo, visto 8 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 612.2,
+     "dur": 0.4,
+     "kmh": 7.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.0 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.7 m: serve 1.70 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 631.2,
+     "dur": 0.0,
+     "kmh": 8.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.8 m nel corridoio curvo, visto 6 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 636.8,
+     "dur": 1.1,
+     "kmh": 11.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.1 m: serve 9.90 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 640.3,
+     "dur": 1.4,
+     "kmh": 7.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.4 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 652.8,
+     "dur": 0.0,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.6 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 656.9,
+     "dur": 2.7,
+     "kmh": 9.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.1 m: serve 4.85 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 662.4,
+     "dur": 0.0,
+     "kmh": 4.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 9 volte coerente con la ruota, spazio di frenata 2.9 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 663.2,
+     "dur": 0.7,
+     "kmh": 3.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.5 m nel corridoio curvo, visto 11 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fre",
+     "daniele_frena": false
+    },
+    {
+     "tv": 668.2,
+     "dur": 1.2,
+     "kmh": 4.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.9 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "sterzo": {
+   "prima": 111,
+   "dopo": 114,
+   "nuovi": [
+    {
+     "tv": 401.5,
+     "dur": 0.5,
+     "kmh": 7.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 3.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.8 m: serve 1.17 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 406.5,
+     "dur": 0.3,
+     "kmh": 11.6,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine sx 0.11 m < 0.40: 7.7 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 579.8,
+     "dur": 0.0,
+     "kmh": 7.9,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 7.7 m al centro, passaggio a dx: sposta 0.70 m | sterzo ridotto a 0.25 m: meta' del libero a dx (D060)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 602.0,
+     "dur": 0.0,
+     "kmh": 9.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.0 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 608.3,
+     "dur": 0.0,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 7.2 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 630.8,
+     "dur": 0.6,
+     "kmh": 8.4,
+     "regole": [
+      "MR",
+      "S8"
+     ],
+     "motivo": "muri 3.6 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 6.2 m: serve 1.44 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 650.8,
+     "dur": 0.0,
+     "kmh": 8.5,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 7.2 m al centro, passaggio a dx: sposta 0.47 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 652.6,
+     "dur": 0.0,
+     "kmh": 8.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.3 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": [
+    {
+     "tv": 424.3,
+     "dur": 0.0,
+     "kmh": 11.8,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "strada 11.9 m al centro, passaggio a sx: sposta 0.81 m | sterzo ridotto a 0.55 m: meta' del libero a sx (D060)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 429.3,
+     "dur": 0.5,
+     "kmh": 11.1,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.21 dx 0.54): sposta 0.17 m (D060, max meta' del libero a dx): 4.1 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 498.9,
+     "dur": 0.8,
+     "kmh": 6.6,
+     "regole": [
+      "B2",
+      "O2",
+      "O3"
+     ],
+     "motivo": "muri 2.0 m dritto davanti entro 2 m: frena (decel 1.60) + sterzo dx 0.50 m (S8)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 500.3,
+     "dur": 0.0,
+     "kmh": 3.8,
+     "regole": [
+      "CC"
+     ],
+     "motivo": "curva, accanto sx 0.19 dx - m dal bordo bici: c'e' passaggio: sterza dx 0.14 m (margine 0.33)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 653.4,
+     "dur": 0.0,
+     "kmh": 8.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 1.30 dx -0.16): sposta 0.50 m (D060, max meta' del libero a sx): 20.0 gradi",
+     "daniele_frena": false
+    }
+   ]
+  },
+  "stop": {
+   "prima": 1,
+   "dopo": 1,
+   "nuovi": [],
+   "tolti": []
+  }
+ },
+ "g1726": {
+  "decisioni": [
+   1162,
+   1162
+  ],
+  "frenate_vere_daniele": 9,
+  "freno": {
+   "prima": 29,
+   "dopo": 65,
+   "nuovi": [
+    {
+     "tv": 14.0,
+     "dur": 0.0,
+     "kmh": 3.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.4 m: serve 1.84 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 14.8,
+     "dur": 1.0,
+     "kmh": 3.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 114.1,
+     "dur": 1.0,
+     "kmh": 3.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.4 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 116.7,
+     "dur": 2.7,
+     "kmh": 5.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.2 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 149.7,
+     "dur": 0.6,
+     "kmh": 6.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.5 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 152.3,
+     "dur": 0.8,
+     "kmh": 7.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 5.3 m: serve 4.78 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": true
+    },
+    {
+     "tv": 157.9,
+     "dur": 1.0,
+     "kmh": 3.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.6 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.5 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 163.5,
+     "dur": 2.0,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.7 m: serve 2.09 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 166.3,
+     "dur": 0.7,
+     "kmh": 9.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.5 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.4 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 169.0,
+     "dur": 0.0,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.8 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.6 m: serve 1.45 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 172.5,
+     "dur": 0.0,
+     "kmh": 10.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.5 m: serve 3.02 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 177.1,
+     "dur": 0.6,
+     "kmh": 10.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.2 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 185.3,
+     "dur": 0.9,
+     "kmh": 10.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.5 m: serve 7.09 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 193.1,
+     "dur": 0.9,
+     "kmh": 9.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.7 m: serve 1.23 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 197.7,
+     "dur": 1.1,
+     "kmh": 10.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 7.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.8 m: serve 1.43 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 201.2,
+     "dur": 0.7,
+     "kmh": 10.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.1 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 205.3,
+     "dur": 1.0,
+     "kmh": 11.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 9.0 m: serve 4.86 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 207.7,
+     "dur": 0.3,
+     "kmh": 13.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 8.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 11.4 m: serve 1.05 m/s2: frena (D082.1/D082.6) | pri",
+     "daniele_frena": false
+    },
+    {
+     "tv": 209.4,
+     "dur": 0.7,
+     "kmh": 13.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 12.5 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 240.7,
+     "dur": 0.0,
+     "kmh": 9.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.9 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 7.1 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": true
+    },
+    {
+     "tv": 247.6,
+     "dur": 1.1,
+     "kmh": 3.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "ostacolo (non auto: forma) 1.1 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2: frena (",
+     "daniele_frena": false
+    },
+    {
+     "tv": 267.3,
+     "dur": 0.0,
+     "kmh": 5.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 4.0 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 270.7,
+     "dur": 0.6,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "ringhiera 6.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.7 m: serve 1.33 m/s2: frena (D082.1/D082.6) | ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 318.1,
+     "dur": 1.5,
+     "kmh": 10.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.7 m: serve 4.09 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 340.9,
+     "dur": 1.2,
+     "kmh": 2.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.4 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.0 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": true
+    },
+    {
+     "tv": 345.0,
+     "dur": 1.4,
+     "kmh": 2.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.1 m: serve 1.53 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 362.3,
+     "dur": 0.0,
+     "kmh": 2.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 1.8 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 363.9,
+     "dur": 1.7,
+     "kmh": 3.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 388.9,
+     "dur": 0.0,
+     "kmh": 4.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 3.4 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 395.1,
+     "dur": 1.5,
+     "kmh": 8.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 6.4 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 398.6,
+     "dur": 0.0,
+     "kmh": 9.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.3 m: serve 1.63 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 402.3,
+     "dur": 0.0,
+     "kmh": 9.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.4 m nel corridoio curvo, visto 2 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 404.1,
+     "dur": 0.3,
+     "kmh": 10.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.7 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.8 m: serve 4.44 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 406.3,
+     "dur": 0.0,
+     "kmh": 11.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 7.3 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 9.8 m: serve 2.25 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 412.3,
+     "dur": 0.0,
+     "kmh": 10.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "edifici 8.7 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.8 m: serve 1.13 m/s2: frena (D082.1/D082.6) | pr",
+     "daniele_frena": false
+    },
+    {
+     "tv": 413.1,
+     "dur": 1.6,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.5 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 7.6 m: serve 1.64 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 416.5,
+     "dur": 0.3,
+     "kmh": 10.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.2 m nel corridoio curvo, visto 2 volte coerente con la ruota, spazio di frenata 8.6 m: serve 7.48 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "emergenza": {
+   "prima": 0,
+   "dopo": 31,
+   "nuovi": [
+    {
+     "tv": 14.8,
+     "dur": 0.0,
+     "kmh": 3.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 114.7,
+     "dur": 0.5,
+     "kmh": 3.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.3 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 117.5,
+     "dur": 0.0,
+     "kmh": 6.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 118.2,
+     "dur": 1.1,
+     "kmh": 6.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.8 m nel corridoio curvo, visto 6 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 142.9,
+     "dur": 0.0,
+     "kmh": 4.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.4 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.4 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 143.6,
+     "dur": 1.3,
+     "kmh": 4.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 3.5 m: serve 1.96 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 154.8,
+     "dur": 0.3,
+     "kmh": 5.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 3.7 m: serve 1.63 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 164.5,
+     "dur": 0.9,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 6.7 m: serve 4.18 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 182.1,
+     "dur": 0.9,
+     "kmh": 9.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.3 m: serve 5.00 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 185.6,
+     "dur": 0.6,
+     "kmh": 10.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 8.7 m: serve 1.74 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 187.8,
+     "dur": 1.9,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.5 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.7 m: serve 3.97 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 193.4,
+     "dur": 0.6,
+     "kmh": 9.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.9 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.5 m: serve 1.75 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 241.4,
+     "dur": 0.3,
+     "kmh": 6.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "ostacolo (non auto: forma) 1.8 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.0 m: serve 8.43 m/s2: la dolc",
+     "daniele_frena": true
+    },
+    {
+     "tv": 247.9,
+     "dur": 0.8,
+     "kmh": 4.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "ostacolo (non auto: forma) 1.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.0 m: serve 9.90 m/s2: la dolc",
+     "daniele_frena": false
+    },
+    {
+     "tv": 318.9,
+     "dur": 0.7,
+     "kmh": 10.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.9 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 325.3,
+     "dur": 0.5,
+     "kmh": 6.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 2.2 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 4.3 m: serve 1.89 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": true
+    },
+    {
+     "tv": 331.7,
+     "dur": 0.7,
+     "kmh": 3.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 2.6 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 338.0,
+     "dur": 0.6,
+     "kmh": 6.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.3 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 4.6 m: serve 2.02 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 341.1,
+     "dur": 0.9,
+     "kmh": 3.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 2.4 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 346.4,
+     "dur": 0.0,
+     "kmh": 4.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.5 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 3.0 m: serve 5.53 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 357.3,
+     "dur": 1.5,
+     "kmh": 11.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 3.9 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 9.0 m: serve 2.42 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": true
+    },
+    {
+     "tv": 362.3,
+     "dur": 0.0,
+     "kmh": 2.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 1.8 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 364.1,
+     "dur": 1.5,
+     "kmh": 4.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 3.3 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 382.7,
+     "dur": 1.3,
+     "kmh": 8.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.9 m nel corridoio curvo, visto 10 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fre",
+     "daniele_frena": false
+    },
+    {
+     "tv": 392.4,
+     "dur": 0.3,
+     "kmh": 6.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.0 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 4.8 m: serve 3.58 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 395.5,
+     "dur": 1.1,
+     "kmh": 9.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 6.9 m: serve 7.38 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 398.6,
+     "dur": 0.0,
+     "kmh": 9.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 7.3 m: serve 1.63 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 413.1,
+     "dur": 0.0,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.5 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 7.6 m: serve 1.64 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 414.7,
+     "dur": 0.0,
+     "kmh": 9.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.5 m nel corridoio curvo, visto 13 volte coerente con la ruota, spazio di frenata 7.4 m: serve 4.96 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 422.9,
+     "dur": 0.0,
+     "kmh": 10.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 6.8 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.6 m: serve 2.04 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 427.0,
+     "dur": 0.0,
+     "kmh": 9.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "edifici 2.7 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 2, tengo la ruota), spazio di f",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "sterzo": {
+   "prima": 49,
+   "dopo": 52,
+   "nuovi": [
+    {
+     "tv": 145.3,
+     "dur": 0.0,
+     "kmh": 5.1,
+     "regole": [
+      "CC"
+     ],
+     "motivo": "curva, accanto sx 0.09 dx - m dal bordo bici: c'e' passaggio: sterza dx 0.25 m (margine 0.34)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 322.1,
+     "dur": 0.0,
+     "kmh": 9.9,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 10.8 m al centro, passaggio a sx: sposta 0.68 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 324.7,
+     "dur": 0.0,
+     "kmh": 7.7,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco 0.34 m < 1,10 a 4.0 m + sterzo sx 0.50 m (S8)",
+     "daniele_frena": true
+    },
+    {
+     "tv": 334.9,
+     "dur": 0.0,
+     "kmh": 5.8,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 1.28 dx -0.17): sposta 0.50 m (D060, max meta' del libero a sx): 43.5 gradi",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": [
+    {
+     "tv": 422.3,
+     "dur": 0.0,
+     "kmh": 10.5,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "muri 10.2 m al centro, passaggio a sx: sposta 0.78 m | sterzo ridotto a 0.62 m (muro sx) | sterzo ridotto a 0.24 m: meta' del libero a sx (D",
+     "daniele_frena": false
+    }
+   ]
+  },
+  "stop": {
+   "prima": 0,
+   "dopo": 0,
+   "nuovi": [],
+   "tolti": []
+  }
+ }
+}

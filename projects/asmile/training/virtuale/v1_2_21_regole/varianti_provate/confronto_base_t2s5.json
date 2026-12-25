@@ -1,0 +1,1384 @@
+{
+ "g1637": {
+  "decisioni": [
+   475,
+   475
+  ],
+  "frenate_vere_daniele": 1,
+  "freno": {
+   "prima": 6,
+   "dopo": 10,
+   "nuovi": [
+    {
+     "tv": 76.9,
+     "dur": 0.0,
+     "kmh": 9.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.5 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 109.4,
+     "dur": 0.0,
+     "kmh": 12.8,
+     "regole": [
+      "O1"
+     ],
+     "motivo": "veicolo 8.1 m fermo al centro: decel 1.60",
+     "daniele_frena": false
+    },
+    {
+     "tv": 134.4,
+     "dur": 0.8,
+     "kmh": 8.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fine della strada 5.8 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 6.7 m: serve 1.65 m/s2: frena (D082.1/D0",
+     "daniele_frena": false
+    },
+    {
+     "tv": 137.9,
+     "dur": 0.0,
+     "kmh": 7.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.1 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.2 m: serve 0.81 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "emergenza": {
+   "prima": 0,
+   "dopo": 1,
+   "nuovi": [
+    {
+     "tv": 76.9,
+     "dur": 0.0,
+     "kmh": 9.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 3.5 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "sterzo": {
+   "prima": 14,
+   "dopo": 18,
+   "nuovi": [
+    {
+     "tv": 62.0,
+     "dur": 0.0,
+     "kmh": 8.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto sx 0.19 m < 0.37 a 4.2 m (D058 prima): 4.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 74.6,
+     "dur": 0.0,
+     "kmh": 8.8,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.30 m < 0.37 a 4.5 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 87.1,
+     "dur": 0.6,
+     "kmh": 7.9,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.12 m < 0.37 a 6.7 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 149.7,
+     "dur": 0.0,
+     "kmh": 10.2,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prima: varco 0.85 m < 1,10 a 4.8 m",
+     "daniele_frena": true
+    },
+    {
+     "tv": 150.3,
+     "dur": 0.6,
+     "kmh": 9.8,
+     "regole": [
+      "SG",
+      "V1"
+     ],
+     "motivo": "varco 0.66 m < 1,10 a 3.5 m + sterzo sx 0.50 m (B3) | sterzo tolto: muro sx a 0.13 m dal bordo bici (margine 0.29) (tenuta 0.7 s, causa spar",
+     "daniele_frena": true
+    }
+   ],
+   "tolti": [
+    {
+     "tv": 108.5,
+     "dur": 0.2,
+     "kmh": 13.2,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "veicolo 11.7 m al centro, passaggio a dx: sposta 0.82 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 109.4,
+     "dur": 0.0,
+     "kmh": 12.8,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "veicolo 8.1 m al centro, passaggio a dx: sposta 0.60 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 117.2,
+     "dur": 0.3,
+     "kmh": 10.4,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.01 dx 1.05): sposta 0.43 m (D060, max meta' del libero a dx): 12.3 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 141.2,
+     "dur": 0.2,
+     "kmh": 9.1,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx -0.15 dx 1.13): sposta 0.50 m (D060, max meta' del libero a dx): 18.7 gradi",
+     "daniele_frena": false
+    }
+   ]
+  },
+  "stop": {
+   "prima": 2,
+   "dopo": 2,
+   "nuovi": [],
+   "tolti": []
+  }
+ },
+ "g1642": {
+  "decisioni": [
+   535,
+   535
+  ],
+  "frenate_vere_daniele": 2,
+  "freno": {
+   "prima": 9,
+   "dopo": 11,
+   "nuovi": [
+    {
+     "tv": 52.4,
+     "dur": 0.0,
+     "kmh": 6.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 4.3 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 4.4 m: serve 1.16 m/s2: frena (D082.1/D082.6) | p",
+     "daniele_frena": false
+    },
+    {
+     "tv": 53.1,
+     "dur": 0.0,
+     "kmh": 5.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 2.3 m nel corridoio curvo, visto 9 volte coerente con la ruota, spazio di frenata 3.8 m: serve 1.25 m/s2: frena (D082.1/D082.6) | p",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "emergenza": {
+   "prima": 0,
+   "dopo": 0,
+   "nuovi": [],
+   "tolti": []
+  },
+  "sterzo": {
+   "prima": 21,
+   "dopo": 22,
+   "nuovi": [
+    {
+     "tv": 24.6,
+     "dur": 0.0,
+     "kmh": 11.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto sx 0.23 m < 0.40 a 6.6 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 52.2,
+     "dur": 1.3,
+     "kmh": 6.2,
+     "regole": [
+      "B3",
+      "MR",
+      "S8"
+     ],
+     "motivo": "margine previsto dx -0.22 m < 0.35 a 7.7 m (D058 prima): 2.3 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 87.1,
+     "dur": 0.0,
+     "kmh": 9.6,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.10 m < 0.38 a 7.4 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 100.2,
+     "dur": 0.0,
+     "kmh": 7.9,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 7.4 m al centro, passaggio a dx: sposta 0.62 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 106.7,
+     "dur": 0.4,
+     "kmh": 10.5,
+     "regole": [
+      "O2",
+      "S8"
+     ],
+     "motivo": "passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: porta 6.2 m dentro la sagoma sul bordo ",
+     "daniele_frena": true
+    },
+    {
+     "tv": 111.5,
+     "dur": 0.0,
+     "kmh": 10.0,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto sx 0.31 m < 0.38 a 5.9 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": [
+    {
+     "tv": 43.3,
+     "dur": 0.0,
+     "kmh": 6.3,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "muro dx si avvicina di lato (0.88 -> 0.42 m, 0.54 m/s): tiene la distanza (D073): 37.4 gradi",
+     "daniele_frena": true
+    },
+    {
+     "tv": 51.3,
+     "dur": 0.2,
+     "kmh": 5.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.80 dx -0.11): sposta 0.40 m (D060, max meta' del libero a sx): 36.8 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 54.7,
+     "dur": 0.2,
+     "kmh": 4.1,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine sx 0.11 m < 0.33: 28.4 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 83.4,
+     "dur": 0.0,
+     "kmh": 13.2,
+     "regole": [
+      "O2"
+     ],
+     "motivo": "paletto a 11.0 m, ancora lontano: prima rallenta: rallenta (D065) | prima: paletto 11.0 m al centro, passaggio a sx: frena e sterza (paletto",
+     "daniele_frena": false
+    },
+    {
+     "tv": 107.8,
+     "dur": 0.0,
+     "kmh": 6.2,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "muro sx si avvicina di lato (0.71 -> 0.57 m, 0.18 m/s): tiene la distanza (D073): 19.6 gradi",
+     "daniele_frena": true
+    },
+    {
+     "tv": 112.2,
+     "dur": 0.2,
+     "kmh": 9.4,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.10 dx 0.76): sposta 0.33 m (D060, max meta' del libero a dx): 11.5 gradi",
+     "daniele_frena": false
+    }
+   ]
+  },
+  "stop": {
+   "prima": 0,
+   "dopo": 0,
+   "nuovi": [],
+   "tolti": []
+  }
+ },
+ "g1134": {
+  "decisioni": [
+   2803,
+   2803
+  ],
+  "frenate_vere_daniele": 8,
+  "freno": {
+   "prima": 55,
+   "dopo": 64,
+   "nuovi": [
+    {
+     "tv": 26.8,
+     "dur": 1.1,
+     "kmh": 8.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 5.1 m nel corridoio curvo, visto 3 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 148.5,
+     "dur": 0.0,
+     "kmh": 11.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 9.0 m: serve 1.09 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 195.9,
+     "dur": 0.0,
+     "kmh": 7.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fine della strada 4.6 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 5.2 m: serve 1.60 m/s2: frena (D082.1/D0",
+     "daniele_frena": false
+    },
+    {
+     "tv": 212.0,
+     "dur": 0.0,
+     "kmh": 8.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "porta 5.9 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 6.0 m: serve 1.18 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 357.9,
+     "dur": 0.0,
+     "kmh": 9.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.5 m: serve 7.07 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 359.3,
+     "dur": 0.0,
+     "kmh": 7.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.4 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.2 m: serve 2.44 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 419.5,
+     "dur": 0.2,
+     "kmh": 12.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.6 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 449.1,
+     "dur": 0.0,
+     "kmh": 10.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.0 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.0 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 468.9,
+     "dur": 0.7,
+     "kmh": 6.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 7.22 m/s2: la dolce non basta, EMERG",
+     "daniele_frena": false
+    },
+    {
+     "tv": 535.8,
+     "dur": 0.2,
+     "kmh": 9.3,
+     "regole": [
+      "O1"
+     ],
+     "motivo": "veicolo 9.8 m al centro: decel 0.91 + sterzo sx 0.28 m (S8)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 589.2,
+     "dur": 0.0,
+     "kmh": 8.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 6.5 m: serve 2.85 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    }
+   ],
+   "tolti": []
+  },
+  "emergenza": {
+   "prima": 5,
+   "dopo": 18,
+   "nuovi": [
+    {
+     "tv": 27.9,
+     "dur": 0.0,
+     "kmh": 7.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.9 m nel corridoio curvo, visto 7 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 68.1,
+     "dur": 0.0,
+     "kmh": 7.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 5.4 m: serve 1.71 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 68.8,
+     "dur": 0.0,
+     "kmh": 6.6,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.3 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 4.7 m: serve 2.12 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 196.6,
+     "dur": 0.0,
+     "kmh": 7.0,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.4 m nel corridoio curvo, visto 8 volte coerente con la ruota, spazio di frenata 5.0 m: serve 1.71 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 197.9,
+     "dur": 0.2,
+     "kmh": 5.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.9 m nel corridoio curvo, visto 13 volte coerente con la ruota, spazio di frenata 3.8 m: serve 2.69 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 357.9,
+     "dur": 0.0,
+     "kmh": 9.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.5 m: serve 7.07 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 359.3,
+     "dur": 0.0,
+     "kmh": 7.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.4 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.2 m: serve 2.44 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 419.5,
+     "dur": 0.0,
+     "kmh": 12.4,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.6 m nel corridoio curvo, visto 4 volte coerente con la ruota (misure che crescevano mentre avanzo: 1, tengo la ruota), spazio di fren",
+     "daniele_frena": false
+    },
+    {
+     "tv": 449.1,
+     "dur": 0.0,
+     "kmh": 10.2,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.0 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 8.0 m: serve 9.90 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 468.9,
+     "dur": 0.0,
+     "kmh": 6.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fioriera 3.5 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 7.22 m/s2: la dolce non basta, EMERG",
+     "daniele_frena": false
+    },
+    {
+     "tv": 484.1,
+     "dur": 0.3,
+     "kmh": 6.9,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 5.0 m: serve 3.60 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 498.7,
+     "dur": 1.3,
+     "kmh": 6.8,
+     "regole": [
+      "E3",
+      "MR"
+     ],
+     "motivo": "porta 2.4 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 4.9 m: serve 2.31 m/s2: la dolce non basta, EMERGENZ",
+     "daniele_frena": false
+    },
+    {
+     "tv": 589.2,
+     "dur": 0.0,
+     "kmh": 8.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.9 m nel corridoio curvo, visto 6 volte coerente con la ruota, spazio di frenata 6.5 m: serve 2.85 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    }
+   ],
+   "tolti": []
+  },
+  "sterzo": {
+   "prima": 111,
+   "dopo": 135,
+   "nuovi": [
+    {
+     "tv": 23.5,
+     "dur": 0.0,
+     "kmh": 8.3,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.21 m < 0.37 a 5.2 m (D058 prima): 2.3 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 35.1,
+     "dur": 1.7,
+     "kmh": 9.4,
+     "regole": [
+      "B4",
+      "O1",
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.21 m < 0.38 a 4.9 m (D058 prima): 2.7 gradi",
+     "daniele_frena": true
+    },
+    {
+     "tv": 64.5,
+     "dur": 0.0,
+     "kmh": 6.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx -0.19 m < 0.36 a 5.0 m (D058 prima): 6.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 66.9,
+     "dur": 0.0,
+     "kmh": 7.7,
+     "regole": [
+      "B3"
+     ],
+     "motivo": "muri 4.8 m davanti in curva: sterza piano sx (passaggio) | frenata tenuta (cancello) mollata: causa sparita e il corridoio passa (v1.2.12)",
+     "daniele_frena": true
+    },
+    {
+     "tv": 89.8,
+     "dur": 0.0,
+     "kmh": 3.9,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx -0.19 m < 0.33 a 6.1 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 154.1,
+     "dur": 0.0,
+     "kmh": 9.9,
+     "regole": [
+      "O1"
+     ],
+     "motivo": "muri a 6.5 m, ancora lontano: prima rallenta: rallenta (D065) | prima: muri 6.5 m al centro: decel 1.49 (tenuta 0.2 s, causa sparita) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 166.0,
+     "dur": 0.0,
+     "kmh": 7.8,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "veicolo 5.7 m al centro, passaggio a sx: sposta 0.92 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 197.7,
+     "dur": 0.3,
+     "kmh": 5.5,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 2.2 m nel corridoio curvo, visto 12 volte coerente con la ruota, spazio di frenata 3.9 m: serve 1.51 m/s2: frena (D082.1/D082.6) | prim",
+     "daniele_frena": false
+    },
+    {
+     "tv": 212.7,
+     "dur": 0.3,
+     "kmh": 8.1,
+     "regole": [
+      "O1",
+      "V1"
+     ],
+     "motivo": "varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prima: varco 1.01 m < 1,10 a 5.0 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 253.1,
+     "dur": 0.9,
+     "kmh": 7.6,
+     "regole": [
+      "S8",
+      "V1"
+     ],
+     "motivo": "varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prima: varco 1.05 m < 1,10 a 4.9 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 312.9,
+     "dur": 0.0,
+     "kmh": 4.3,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.28 m < 0.34 a 6.9 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 346.2,
+     "dur": 0.0,
+     "kmh": 8.3,
+     "regole": [
+      "O2"
+     ],
+     "motivo": "cancello 1.8 m dentro la sagoma sul bordo sx: frena | CC: curva, accanto sx -0.32 dx - m dal bordo bici: c'e' passaggio, niente frenata (D03",
+     "daniele_frena": false
+    },
+    {
+     "tv": 357.9,
+     "dur": 0.7,
+     "kmh": 9.7,
+     "regole": [
+      "MR",
+      "V1"
+     ],
+     "motivo": "muri 4.7 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 7.5 m: serve 7.07 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": false
+    },
+    {
+     "tv": 382.7,
+     "dur": 0.0,
+     "kmh": 6.8,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "muri 5.6 m al centro, passaggio a dx: sposta 0.58 m",
+     "daniele_frena": true
+    },
+    {
+     "tv": 399.8,
+     "dur": 0.5,
+     "kmh": 6.3,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine sx 0.23 m < 0.35: 13.3 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 401.5,
+     "dur": 0.8,
+     "kmh": 7.9,
+     "regole": [
+      "B4",
+      "S8"
+     ],
+     "motivo": "porta 4.9 m al centro, passaggio a sx: sposta 0.58 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 427.1,
+     "dur": 0.2,
+     "kmh": 12.1,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.28 m < 0.40 a 5.0 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 434.6,
+     "dur": 0.0,
+     "kmh": 11.5,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "muri 12.3 m al centro, passaggio a sx: sposta 0.60 m | sterzo ridotto a 0.20 m: meta' del libero a sx (D060)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 438.9,
+     "dur": 0.3,
+     "kmh": 9.9,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine sx 0.10 m < 0.38: 10.5 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 448.1,
+     "dur": 0.0,
+     "kmh": 9.7,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "muri 6.2 m al centro, passaggio a sx: sposta 0.92 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 457.9,
+     "dur": 0.0,
+     "kmh": 7.2,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto sx 0.32 m < 0.36 a 4.2 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 461.9,
+     "dur": 0.3,
+     "kmh": 6.6,
+     "regole": [
+      "B3V"
+     ],
+     "motivo": "muri 2.9 m dentro la sagoma, resta (3 fotogrammi, 0.5 s) e si avvicina (+1.06 m): per uscirne serve 1.08 m, fr (tenuta 0.3 s) | prima: margi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 468.4,
+     "dur": 0.0,
+     "kmh": 7.2,
+     "regole": [
+      "B3"
+     ],
+     "motivo": "fioriera 4.3 m 4.3 m davanti in curva, niente passaggio: rallenta (frena se resta nel corridoio curvo e si avvicina, D020)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 479.1,
+     "dur": 0.0,
+     "kmh": 5.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.23 m < 0.35 a 5.2 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 526.8,
+     "dur": 0.5,
+     "kmh": 10.9,
+     "regole": [
+      "B3",
+      "O1"
+     ],
+     "motivo": "veicolo 7.4 m 7.4 m davanti in curva, niente passaggio: rallenta (frena se resta nel corridoio curvo e si avvicina, D020) + sterzo sx 0.50 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 538.1,
+     "dur": 0.2,
+     "kmh": 9.1,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine dx 0.15 m < 0.38: 10.4 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 579.8,
+     "dur": 0.0,
+     "kmh": 7.9,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 7.7 m al centro, passaggio a dx: sposta 0.70 m | sterzo ridotto a 0.25 m: meta' del libero a dx (D060)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 602.0,
+     "dur": 0.0,
+     "kmh": 9.4,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 9.3 m al centro, passaggio a sx: sposta 0.59 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 608.3,
+     "dur": 0.0,
+     "kmh": 9.8,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 9.7 m al centro, passaggio a sx: sposta 0.63 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 609.0,
+     "dur": 0.0,
+     "kmh": 10.1,
+     "regole": [
+      "B3"
+     ],
+     "motivo": "muri 5.6 m 5.6 m davanti in curva, niente passaggio: rallenta (frena se resta nel corridoio curvo e si avvicina, D020)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 621.5,
+     "dur": 0.3,
+     "kmh": 9.4,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.15 m < 0.38 a 5.0 m (D058 prima): 3.2 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 630.8,
+     "dur": 0.4,
+     "kmh": 8.4,
+     "regole": [
+      "B4",
+      "S8"
+     ],
+     "motivo": "porta 7.8 m al centro, passaggio a sx: sposta 0.85 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 648.2,
+     "dur": 0.2,
+     "kmh": 9.1,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.25 dx 0.79): sposta 0.18 m (D060, max meta' del libero a dx): 6.6 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 650.8,
+     "dur": 0.0,
+     "kmh": 8.5,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 7.2 m al centro, passaggio a dx: sposta 0.47 m",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": [
+    {
+     "tv": 14.5,
+     "dur": 0.4,
+     "kmh": 6.8,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.15 dx 1.07): sposta 0.26 m (D060, max meta' del libero a dx): 17.2 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 19.2,
+     "dur": 0.0,
+     "kmh": 4.6,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine sx 0.02 m < 0.34: 37.5 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 301.1,
+     "dur": 0.0,
+     "kmh": 6.9,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "veicolo 7.0 m al centro, passaggio a sx: sposta 0.81 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 314.8,
+     "dur": 0.5,
+     "kmh": 4.2,
+     "regole": [
+      "O1"
+     ],
+     "motivo": "veicolo 4.3 m fermo al centro: decel 0.69 + sterzo sx 0.15 m 16.4 gradi (centro fra i muri (sx 0.41 dx 0.10): sposta 0.15 m (D060, max meta'",
+     "daniele_frena": false
+    },
+    {
+     "tv": 339.3,
+     "dur": 0.3,
+     "kmh": 7.3,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.90 dx 0.07): sposta 0.34 m (D060, max meta' del libero a sx): 19.8 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 355.7,
+     "dur": 0.2,
+     "kmh": 9.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine dx 0.15 m < 0.38: 9.2 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 424.3,
+     "dur": 0.0,
+     "kmh": 11.8,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "strada 11.9 m al centro, passaggio a sx: sposta 0.81 m | sterzo ridotto a 0.55 m: meta' del libero a sx (D060)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 429.3,
+     "dur": 0.5,
+     "kmh": 11.1,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.21 dx 0.54): sposta 0.17 m (D060, max meta' del libero a dx): 4.1 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 432.2,
+     "dur": 0.3,
+     "kmh": 10.5,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx -0.47 dx 1.65): sposta 0.50 m (D060, max meta' del libero a dx): 13.9 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 437.9,
+     "dur": 0.3,
+     "kmh": 10.4,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx -0.22 dx 1.02): sposta 0.50 m (D060, max meta' del libero a dx): 14.4 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 440.1,
+     "dur": 0.5,
+     "kmh": 10.8,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 0.10 dx 0.75): sposta 0.33 m (D060, max meta' del libero a dx): 8.6 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 500.3,
+     "dur": 0.0,
+     "kmh": 3.8,
+     "regole": [
+      "CC"
+     ],
+     "motivo": "curva, accanto sx 0.19 dx - m dal bordo bici: c'e' passaggio: sterza dx 0.14 m (margine 0.33)",
+     "daniele_frena": false
+    }
+   ]
+  },
+  "stop": {
+   "prima": 1,
+   "dopo": 1,
+   "nuovi": [],
+   "tolti": []
+  }
+ },
+ "g1726": {
+  "decisioni": [
+   1162,
+   1162
+  ],
+  "frenate_vere_daniele": 9,
+  "freno": {
+   "prima": 29,
+   "dopo": 36,
+   "nuovi": [
+    {
+     "tv": 144.3,
+     "dur": 0.3,
+     "kmh": 5.3,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco 0.75 m < 1,10 a 1.9 m + sterzo dx 0.50 m (B3) | sterzo tolto: lato dx libero solo 0.11 m (D060)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 166.7,
+     "dur": 0.3,
+     "kmh": 9.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.6 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 7.6 m: serve 9.90 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 259.9,
+     "dur": 1.2,
+     "kmh": 7.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "fine della strada 3.3 m nel corridoio curvo, visto 3 volte coerente con la ruota, spazio di frenata 5.7 m: serve 9.90 m/s2: frena (D082.1/D0",
+     "daniele_frena": true
+    },
+    {
+     "tv": 279.1,
+     "dur": 0.3,
+     "kmh": 9.6,
+     "regole": [
+      "O1"
+     ],
+     "motivo": "veicolo 6.2 m fermo al centro: decel 1.60",
+     "daniele_frena": false
+    },
+    {
+     "tv": 364.1,
+     "dur": 0.6,
+     "kmh": 4.7,
+     "regole": [
+      "B3"
+     ],
+     "motivo": "porta 2.8 m davanti in curva, niente passaggio: frena fino a fermi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 381.1,
+     "dur": 0.3,
+     "kmh": 8.7,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.3 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 6.5 m: serve 1.19 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    },
+    {
+     "tv": 413.5,
+     "dur": 0.4,
+     "kmh": 9.3,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 6.3 m nel corridoio curvo, visto 5 volte coerente con la ruota, spazio di frenata 7.1 m: serve 0.73 m/s2: frena (D082.1/D082.6) | prima",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": []
+  },
+  "emergenza": {
+   "prima": 0,
+   "dopo": 2,
+   "nuovi": [
+    {
+     "tv": 155.1,
+     "dur": 0.0,
+     "kmh": 3.8,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 1.7 m nel corridoio curvo, visto 7 volte coerente con la ruota, spazio di frenata 2.8 m: serve 1.64 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    },
+    {
+     "tv": 357.3,
+     "dur": 0.0,
+     "kmh": 11.1,
+     "regole": [
+      "MR"
+     ],
+     "motivo": "muri 4.1 m nel corridoio curvo, visto 4 volte coerente con la ruota, spazio di frenata 9.0 m: serve 2.23 m/s2: la dolce non basta, EMERGENZA",
+     "daniele_frena": true
+    }
+   ],
+   "tolti": []
+  },
+  "sterzo": {
+   "prima": 49,
+   "dopo": 60,
+   "nuovi": [
+    {
+     "tv": 144.6,
+     "dur": 0.0,
+     "kmh": 5.2,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco 0.20 m < 1,10 a 2.5 m + sterzo dx 0.50 m 45.0 gradi (margine sx -0.17 m < 0.34)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 145.3,
+     "dur": 0.0,
+     "kmh": 5.1,
+     "regole": [
+      "CC"
+     ],
+     "motivo": "curva, accanto sx 0.09 dx - m dal bordo bici: c'e' passaggio: sterza dx 0.25 m (margine 0.34)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 152.3,
+     "dur": 0.0,
+     "kmh": 7.3,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine previsto dx 0.11 m < 0.36 a 6.5 m (D058 prima): 2.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 153.7,
+     "dur": 0.0,
+     "kmh": 6.4,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prima: varco 0.82 m < 1,10 a 3.5 m",
+     "daniele_frena": true
+    },
+    {
+     "tv": 176.1,
+     "dur": 0.0,
+     "kmh": 10.9,
+     "regole": [
+      "O2"
+     ],
+     "motivo": "passaggio stretto / muro sul bordo: tiene il centro col sterzo (D058/D060): rallenta (D065) | prima: edifici 6.4 m dentro la sagoma sul bord",
+     "daniele_frena": false
+    },
+    {
+     "tv": 198.4,
+     "dur": 0.0,
+     "kmh": 10.5,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prima: varco 1.06 m < 1,10 a 5.6 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 228.5,
+     "dur": 0.0,
+     "kmh": 8.6,
+     "regole": [
+      "SG"
+     ],
+     "motivo": "persona 6.2 m davanti a 6.2 m, chiudo a 2.4 m/s: tengo 4.9 m (decel 1.60) + sterzo sx 0.15 m (B1)",
+     "daniele_frena": true
+    },
+    {
+     "tv": 322.1,
+     "dur": 0.0,
+     "kmh": 9.9,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "porta 10.8 m al centro, passaggio a sx: sposta 0.68 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 325.6,
+     "dur": 0.0,
+     "kmh": 5.6,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco 1.01 m < 1,10 a 1.8 m + sterzo sx 0.48 m 45.0 gradi (margine dx -0.22 m < 0.35)",
+     "daniele_frena": true
+    },
+    {
+     "tv": 330.9,
+     "dur": 0.0,
+     "kmh": 4.4,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco 0.86 m < 1,10 a 2.1 m + sterzo sx 0.50 m (B3)",
+     "daniele_frena": false
+    },
+    {
+     "tv": 332.0,
+     "dur": 0.0,
+     "kmh": 4.9,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine dx -0.06 m < 0.34: 45.0 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 335.1,
+     "dur": 0.0,
+     "kmh": 5.9,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "centro fra i muri (sx 1.28 dx -0.17): sposta 0.50 m (D060, max meta' del libero a sx): 41.6 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 382.4,
+     "dur": 0.3,
+     "kmh": 8.2,
+     "regole": [
+      "V1"
+     ],
+     "motivo": "varco stretto visto da poco: rallenta e tiene il centro, frena se resta (3 fotogrammi): rallenta (D065) | prima: varco 0.98 m < 1,10 a 3.7 m",
+     "daniele_frena": false
+    }
+   ],
+   "tolti": [
+    {
+     "tv": 178.9,
+     "dur": 0.0,
+     "kmh": 9.7,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine sx -0.17 m < 0.38: 16.4 gradi",
+     "daniele_frena": false
+    },
+    {
+     "tv": 278.6,
+     "dur": 0.5,
+     "kmh": 10.0,
+     "regole": [
+      "B4"
+     ],
+     "motivo": "veicolo 7.7 m al centro, passaggio a dx: sposta 0.76 m",
+     "daniele_frena": false
+    },
+    {
+     "tv": 395.5,
+     "dur": 0.3,
+     "kmh": 9.0,
+     "regole": [
+      "S8"
+     ],
+     "motivo": "margine dx 0.11 m < 0.38: 11.9 gradi",
+     "daniele_frena": false
+    }
+   ]
+  },
+  "stop": {
+   "prima": 0,
+   "dopo": 0,
+   "nuovi": [],
+   "tolti": []
+  }
+ }
+}
