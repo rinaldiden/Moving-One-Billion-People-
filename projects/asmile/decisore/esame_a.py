@@ -79,7 +79,9 @@ def esame(args):
                                     dec_t=float(K.decel[r]), dec_p=float(pr["dec"][j]), lato_t=int(K.lato[r]), lato_p=int(pr["lato"][j]) if "lato" in pr else -1,
                                     sotto_grezzo=bool(PV.sotto_pavimento(prop["azione"], prop["decel"], pav)),
                                     sotto_finale=bool(PV.sotto_pavimento(fin["azione"], fin["decel"], pav)), pav_az=int(K.pav_az[r]),
-                                    sotto_regola=bool(PV.sotto_pavimento(D.AZIONI[K.az[r]], float(K.decel[r]), pav))))
+                                    sotto_regola=bool(PV.sotto_pavimento(D.AZIONI[K.az[r]], float(K.decel[r]), pav)),
+                                    prop_az=prop["azione"], prop_dec=float(prop["decel"]), fin_az=fin["azione"], fin_dec=float(fin["decel"]),
+                                    pav_dec=float(K.pav_dec[r])))
         # iniezione TTC: passi con v >= 1.5 del giorno, 60 campioni; solo il PASSO ATTUALE e' modificato
         d = pickle_giorno(g, sess_lav)
         cand = [r for r in te if K.v[r] >= 1.5]
@@ -175,6 +177,8 @@ def esame(args):
             accordo_azione_per_giorno=per_giorno,
             pavimento=dict(passi_con_pavimento_attivo=len(pav_att), sotto_grezzo=int(sum(x["sotto_grezzo"] for x in L)), sotto_grezzo_su_attivi=int(sum(x["sotto_grezzo"] for x in pav_att)),
                            sotto_dopo_max_col_pavimento=int(sum(x["sotto_finale"] for x in L)), regole_stesse_sotto_pavimento=int(sum(x["sotto_regola"] for x in L))))
+    for nome, L in P.items():
+        out[nome]["salvataggi"] = salvataggi(L, giorni)
     out["iniezione_TTC"] = {}
     for nome, L in inj.items():
         per = {}
@@ -192,6 +196,39 @@ def esame(args):
     json.dump(out, open(os.path.join(QUI, nome_f), "w"), indent=1, ensure_ascii=False)
     log("scritto", nome_f)
     return out
+
+
+def salvataggi(L, giorni):
+    """Daniele 26/12 (R092): quanto spesso e quanto forte il pavimento SALVA il decisore. Salvataggio = passo in moto in cui la proposta
+    grezza sta sotto il pavimento e combina() la alza. 'vero' = le regole stavano sopra il pavimento (il decisore ha sbagliato da solo);
+    'anche_regole' = le regole stesse stavano sotto (il pavimento e' piu' severo delle regole: da guardare, non e' un errore del decisore).
+    Episodi = salvataggi a meno di 1 s (5 passi) l'uno dall'altro."""
+    s = [x for x in L if x["sotto_grezzo"]]
+    ore = len(L) / 5.0 / 3600.0
+    def forza(q):
+        if not q:
+            return None
+        dd = np.array([x["fin_dec"] - x["prop_dec"] for x in q]); sal = np.array([PV.GRAV[x["fin_az"]] - PV.GRAV[x["prop_az"]] for x in q])
+        return dict(n=len(q), decel_in_piu_ms2=dict(med=round(float(np.median(dd)), 2), p90=round(float(np.percentile(dd, 90)), 2), max=round(float(dd.max()), 2)),
+                    gradini_di_gravita=dict(med=float(np.median(sal)), max=int(sal.max())),
+                    da_niente_a_frenata=int(sum(x["prop_az"] in ("niente", "allerta", "sterzo_correzione") and x["fin_az"] in D.FRENI for x in q)),
+                    a_emergenza=int(sum(x["fin_az"] == "emergenza" and x["prop_az"] != "emergenza" for x in q)),
+                    passaggi=dict(collections.Counter(f'{x["prop_az"]}->{x["fin_az"]}' for x in q).most_common(8)))
+    ep = []
+    for x in sorted(s, key=lambda x: x["r"]):
+        if ep and x["r"] - ep[-1][-1]["r"] <= 5:
+            ep[-1].append(x)
+        else:
+            ep.append([x])
+    vero = [x for x in s if not x["sotto_regola"]]; anche = [x for x in s if x["sotto_regola"]]
+    ep_vero = [e for e in ep if any(not x["sotto_regola"] for x in e)]
+    return dict(passi_in_moto=len(L), ore_in_moto=round(ore, 2), passi_salvati=len(s), quota_passi=round(len(s) / max(1, len(L)), 4),
+                episodi=len(ep), episodi_per_ora=round(len(ep) / ore, 1) if ore else None,
+                episodi_veri=len(ep_vero), episodi_veri_per_ora=round(len(ep_vero) / ore, 1) if ore else None,
+                vero=forza(vero), anche_regole=forza(anche),
+                per_giorno={g: dict(passi=sum(1 for x in L if x["g"] == g), salvati=sum(1 for x in s if x["g"] == g),
+                                    veri=sum(1 for x in vero if x["g"] == g)) for g in giorni},
+                per_azione_pavimento=dict(collections.Counter(D.AZIONI[x["pav_az"]] for x in s)))
 
 
 _PK = {}

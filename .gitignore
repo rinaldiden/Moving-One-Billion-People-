@@ -114,6 +114,7 @@ projects/asmile/decisore/*
 !projects/asmile/decisore/conta_dati.py
 !projects/asmile/decisore/test_codifica.py
 !projects/asmile/decisore/test_pavimento.py
+!projects/asmile/decisore/criteri_a_b.py
 projects/asmile/agents/rapporti/decisore_*.md
 
 # 25/12 (push «di tutto»): restano in locale
