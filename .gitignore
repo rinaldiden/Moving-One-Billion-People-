@@ -94,7 +94,27 @@ projects/asmile/verify/results/
 projects/asmile/verify/feature-map.md
 projects/asmile/verify/__pycache__/
 # decisore (D043): le scelte successive allo schema v2 restano in locale (Daniele 24/12)
-projects/asmile/decisore/
+# 26/12 (R090, «pusha su git il sorgente pulito del decision model»): solo codice e test; dati, pesi, esami, piani restano in locale
+projects/asmile/decisore/*
+!projects/asmile/decisore/README.md
+!projects/asmile/decisore/codifica.py
+!projects/asmile/decisore/rete.py
+!projects/asmile/decisore/rete_numpy.py
+!projects/asmile/decisore/pavimento.py
+!projects/asmile/decisore/albero.py
+!projects/asmile/decisore/dataset.py
+!projects/asmile/decisore/addestra_a.py
+!projects/asmile/decisore/finale_a.py
+!projects/asmile/decisore/esame_a.py
+!projects/asmile/decisore/versioni.py
+!projects/asmile/decisore/estrai_st.py
+!projects/asmile/decisore/rietichetta.py
+!projects/asmile/decisore/stato_regole.py
+!projects/asmile/decisore/valida_pavimento.py
+!projects/asmile/decisore/conta_dati.py
+!projects/asmile/decisore/test_codifica.py
+!projects/asmile/decisore/test_pavimento.py
+projects/asmile/agents/rapporti/decisore_*.md
 
 # 25/12 (push «di tutto»): restano in locale
 # dati grezzi dei logger alla radice di projects/ (radio LTE .iq, video): mai su git, come projects/asmile/asmile-loggers/
