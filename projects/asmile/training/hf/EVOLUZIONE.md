@@ -17,7 +17,7 @@ Legenda:
 
 | data | versione | cosa porta | dove è arrivata |
 |---|---|---|---|
-| 25/12 | **candidati D084** (IN PROVA, NON a bordo) | rete stereo piccola S3n (metro 1,7% → 1,5%, distanza ~3 volte più veloce sul Pi) e ciclo a due stadi (fotogramma→decisione p99 238-295 → 112-142 ms al banco) | banco sul Pi e esami al computer; aspettano il PASSA dei critici |
+| 25/12 sera | **v1.3.0** | rete stereo piccola **S3n** (metro 1,7% → 1,5%) e **ciclo a due stadi**: dal fotogramma alla richiesta al freno 125-142 → **38-55 ms** a metà dei casi, 207-244 → 85-187 ms nel 99%; regole della v1.2.22 (D088, D090) | **installata su #001 il 25/12 22:34**, attiva dalla prossima accensione; PASSA di asmile-bordo-misura (banco sul Pi) |
 | 25/12 | **v1.2.22** | regole circa **4 volte più veloci** con le **stesse decisioni** della v1.2.21 (D084.2), vecchio avoid tolto da dentro Asmile (D087), regole della v1.2.21 | **installata su #001 il 25/12**, attiva dalla prossima accensione; PASSA di asmile-regressione (al computer) |
 | 24/12 sera | v1.2.21 | frenata sullo spazio di frenata alla velocità del momento con un ostacolo ricordato, emergenza subito se la frenata dolce non basta, portoni come muri, fine della strada nel corridoio, correzioni dai muri più piccole sopra 10 km/h (D082, D085) | rigioco; mai installata da sola (entra nella v1.2.22) |
 | 24/12 | v1.2.17-v1.2.20b | canale dello sterzo che si riapre, battiti letti ogni 30 ms (D079), zeri dello sterzo rifatti con Daniele, stato in sola lettura per l'app Android | strada 24/12 17:26 (v1.2.18); 1.2.19 e 1.2.20b solo app, guida non toccata |
@@ -43,6 +43,20 @@ Legenda:
 | 03/12 | (Asmile a bordo) | Asmile gira sul Pi di #001: camere, distanza, segmentazione, decisioni | ombra |
 
 ## Le versioni nel dettaglio
+
+### v1.3.0: installata il 25/12 sera (attiva dalla prossima accensione)
+
+- **Rete stereo piccola S3n (D084, D088).** Distillata dal maestro, 143 M MAC contro 490, stesso ingresso e uscita. Esame del metro
+  1,7% → 1,5%; esame con la ruota su 6 giri tenuti fuori meglio fra 2 e 10 m, di giorno e di notte; frenate a vuoto 14,8 → 13,0
+  al minuto. Sul Pi fermo, durante l'installazione, 15,5 ms contro 38 della rete di prima.
+- **Ciclo a due stadi (D084.2).** La distanza del fotogramma dopo si calcola mentre le regole decidono quello di adesso; velocità,
+  sensori e orologio si rileggono freschi quando si decide. La distanza gira a priorità piena e la guida su un core suo.
+- **Banco sul Pi con le regole vere** (6 corse alternate, asmile-bordo-misura PASSA): fotogramma → richiesta al freno 125-142 →
+  38-55 ms a metà dei casi, 207-244 → 85-187 ms nel 99%; decisioni su 450 fotogrammi 260-301 → 428-443; CPU per core 64-81%
+  contro 70-95%.
+- **Cosa peggiora (deroga di Daniele, D090).** Sotto 2 m "più lontano del vero" un fotogramma in più per fascia; dallo scatto della
+  camera al freno nel 99% 150-227 ms (obiettivo 150). Regole uguali alla v1.2.22.
+- **Prossima (v1.3.1).** Se il secondo stadio si blocca, Asmile se ne accorge subito, suona e frena dolce.
 
 ### v1.2.22: installata il 25/12 (attiva dalla prossima accensione)
 

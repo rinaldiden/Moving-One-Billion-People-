@@ -24,7 +24,8 @@ MODELLI = ["asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx", "asmil
            # 10/12 v1.2 (Daniele: "push su git e su hf della nuova release"): visione dal maestro M3 + c1 con la coda veloce
            "bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_s4m_s0_int8_nhwc_rs.onnx",
            "bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8_nhwc_rs.onnx",
-           "asmile_piccolino_stereo_fine4_v3d_veloce.onnx"]      # 18/12: distanza veloce della v1.2.7-1.2.8 (stessi pesi, -47% calcolo)
+           "asmile_piccolino_stereo_fine4_v3d_veloce.onnx",      # 18/12: distanza veloce della v1.2.7-1.2.8 (stessi pesi, -47% calcolo)
+           "asmile_piccolino_stereo_d084_S3n.onnx"]              # 26/12: rete stereo piccola S3n della v1.3.0 (D090, dopo il deploy)
 CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modello_pi/*.json", "training/segmentation/modello_pi/*.sh",
           "training/segmentation/internet/*.py", "training/segmentation/internet/*.json", "training/segmentation/dataset_corridoio/*.py",
           "training/depth/esame_metro.py", "training/depth/stima_montaggio.py", "training/depth/allineamento_stereo.py",
@@ -52,7 +53,7 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
 # 18/12 (Daniele: "aggiorna su HF il modello nuovo ... descrivi corretto lo stato dell'arte ... tieni traccia dell'evoluzione"):
 # il codice di BORDO della release firmata piu' recente, preso dal pacchetto, SOLO visione/regole/corridoio/sterzo. Fuori di proposito
 # (sicurezza non pubblica): firma, A/B, deploy, arbitro e riserva del freno, limiter, avoid collision, controlli all'accensione, scrittura.
-RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.2.13/files"); BORDO_HF = "codice/bordo_v1_2_13"   # 22/12 (pronta); 19/12 v1.2.11; prima v1.2.8c
+RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.3.0/files"); BORDO_HF = "codice/bordo_v1_3_0"   # 26/12 v1.3.0 (su #001); 22/12 v1.2.13; 19/12 v1.2.11; prima v1.2.8c
 BORDO = ["pi/autonomous/asmile/*.py", "pi/autonomous/policy/*.py", "pi/autonomous/piccolino/*.py", "pi/autonomous/corridoio.py",
          "pi/autonomous/controllo_sterzo.py", "pi/autonomous/object_depth.py", "pi/autonomous/montaggio.py",
          "pi/steering/sterzo_asmile.py", "pi/steering/sterzo_loop_001.py", "pi/steering/sterzo_fluido_001_1a5.py",
@@ -85,6 +86,17 @@ def vietati():
 def privato(rel, regole):
     """rel = percorso relativo a projects/asmile (anche dentro un pacchetto di rilascio, stesso albero)"""
     return any(x.search("projects/asmile/" + rel) or x.search(rel) for x in regole)
+
+
+def privato_su_hf(f, regole):
+    """26/12: un file GIA' su HF e' privato se lo e' il suo percorso d'origine: codice/<rel>, codice/bordo_*/<rel>, codice/errori_*/<nome>
+    (cosi' i controllo_sterzo di bordo_v1_2_8c/_11/_13 si tolgono da soli, e ogni copia futura che la lista vieta)"""
+    if not f.startswith("codice/"):
+        return False
+    rel = f[len("codice/"):]
+    if re.match(r"(bordo|errori)_v[\w]+/", rel):
+        rel = rel.split("/", 1)[1]
+    return privato(rel, regole)
 
 
 # SICUREZZA FIRST (Daniele 03/12: "sui repo nessun indirizzo deve comparire"): un file di codice con indirizzi IP privati o
@@ -138,6 +150,7 @@ Aggiornato: {time.strftime("%Y-%m-%d %H:%M")} (training/hf/pubblica_hf.py).
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--tutto", action="store_true"); ap.add_argument("--solo-modello", action="store_true")
+    ap.add_argument("--prova", action="store_true", help="elenca cosa caricherebbe e cosa toglierebbe, senza caricare")
     a = ap.parse_args()
     api = HfApi()
     api.create_repo(REPO_M, private=True, exist_ok=True)
@@ -176,7 +189,7 @@ def main():
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
-    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_2_22.md")   # 25/12 v1.2.22 + candidati D084 in prova (solo testo); 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_3_0.md")    # 26/12 v1.3.0 (S3n + ciclo a due stadi, su #001); 25/12 v1.2.22 + candidati D084 in prova (solo testo); 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
     ops.append(CommitOperationAdd("EVOLUZIONE.md", os.path.join(HERE, "EVOLUZIONE.md")))   # storia versione per versione
     if not os.path.exists(sv1):
         sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")
@@ -188,7 +201,16 @@ def main():
             ops.append(CommitOperationAdd(f"v1/{nome}", json.dumps(j, ensure_ascii=False, indent=1).encode()))
     from huggingface_hub import CommitOperationDelete
     presenti = set(api.list_repo_files(REPO_M))
-    ops += [CommitOperationDelete(t) for t in TOGLIERE if t in presenti]
+    via = sorted(t for t in presenti if t in TOGLIERE or privato_su_hf(t, regole))
+    caricati = {o.path_in_repo for o in ops}
+    if (dentro := sorted(x for x in caricati if privato_su_hf(x, regole))):
+        raise SystemExit("STOP sicurezza: file privati fra quelli da caricare: " + ", ".join(dentro))
+    ops += [CommitOperationDelete(t) for t in via]
+    if a.prova:
+        print("\n".join(["CARICA " + x for x in sorted(caricati)] + ["TOGLIE " + x for x in via]))
+        print(f"prova: {len(caricati)} da caricare, {len(via)} da togliere (niente caricato)"); return
+    if via:
+        print("tolti da HF (privati):", ", ".join(via))
     api.create_commit(REPO_M, operations=ops, commit_message=f"Asmile: modelli, codice e risultati ({time.strftime('%Y-%m-%d %H:%M')})")
     print(f"{REPO_M}: {len(ops)} file", flush=True)
     if a.solo_modello:
