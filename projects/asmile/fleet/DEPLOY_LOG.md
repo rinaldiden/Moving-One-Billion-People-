@@ -82,3 +82,4 @@
 - 2026-12-25 09:35 001: Asmile v1.2.22: regole D082 + regole veloci D084.2 + vecchio avoid tolto D087 (7 moduli di Asmile, al prossimo ON) + angolo sterzo nella DEV; freno, sterzo e chiavi BLE non toccati 
 - 2026-12-25 22:34 001: Asmile v1.3.0: rete stereo piccola S3n + ciclo a due stadi (D088/D090), regole = 1.2.22 (al prossimo ON); freno, sterzo, BLE e chiavi non toccati 
 - 2026-12-27 08:10 001: Asmile v1.3.1: corridoio senza giroscopio, guardia IMU/I2C nel hub, ble_stato nuovo, Bluetooth solo LE (R074); controllo IMU prima/durante/dopo; freno e sterzo non toccati 
+- 2026-12-27 16:11 001: Asmile v1.3.2: corridoio senza giroscopio, guardia IMU/I2C nel hub, ble_stato nuovo, Bluetooth solo LE (R074); controllo IMU prima/durante/dopo; freno e sterzo non toccati 
