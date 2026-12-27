@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CLIP = os.path.join(ROOT, "asmile-loggers", "_clip_frenate_001_20261125")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "risposte_daniele_frenate_001_20261125")
 CASI = os.path.join(ROOT, "asmile-loggers", "_clip_casi_001")
-SESS_RE = re.compile(r"^/casi/(session_\d{8}_\d{6}|v\d{4}_[a-z_]+)/(.*)$")   # 24/12: anche le pagine di versione (v1221_frenate)
+SESS_RE = re.compile(r"^/casi/(session_\d{8}_\d{6}|v\d{4}_[a-z_]+|mattino_\d{8})/(.*)$")   # 24/12: pagine di versione (v1221_frenate); 27/12: pagina del mattino
 
 
 def out_sessione(sess):
@@ -68,7 +68,12 @@ class H(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.split("?")[0] in ("/casi", "/casi/"):
             sess = sorted(d for d in os.listdir(CASI) if os.path.exists(os.path.join(CASI, d, "index.html"))) if os.path.isdir(CASI) else []
-            righe = "".join(f'<li><a href="/casi/{s}/">{s}</a> ({len(json.load(open(os.path.join(CASI, s, "casi.json"))))} casi, '
+            def n_casi(s):                     # le pagine di domande fatte a mano non hanno casi.json: si elencano lo stesso
+                try:
+                    return f"{len(json.load(open(os.path.join(CASI, s, 'casi.json'))))} casi"
+                except (OSError, ValueError):
+                    return "domande"
+            righe = "".join(f'<li><a href="/casi/{s}/">{s}</a> ({n_casi(s)}, '
                             f'{len(leggi(out_sessione(s)))} risposte)</li>' for s in reversed(sess))
             b = f"<!doctype html><meta charset=utf-8><title>Casi dubbi</title><h1>Casi dubbi del maestro</h1><ul>{righe or '<li>nessuno</li>'}</ul>".encode()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
