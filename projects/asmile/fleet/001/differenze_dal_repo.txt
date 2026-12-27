@@ -8,6 +8,7 @@
 solo-Pi ./pi/autonomous/asmile/conferme.py
 ≠ ./pi/autonomous/asmile/depth.py
 ≠ ./pi/autonomous/asmile/guida.py
+solo-Pi ./pi/autonomous/asmile/riga_st.py
 ≠ ./pi/autonomous/asmile/ritmo.py
 ≠ ./pi/autonomous/asmile/sterzo.py
 solo-Pi ./pi/autonomous/asmile/suoni.py
@@ -20,6 +21,7 @@ solo-Pi ./pi/autonomous/ble_stato/dev.py
 solo-Pi ./pi/autonomous/ble_stato/girano.py
 solo-Pi ./pi/autonomous/ble_stato/registro_asmile.py
 ≠ ./pi/autonomous/ble_stato/server.py
+≠ ./pi/autonomous/ble_stato/stato.py
 ≠ ./pi/autonomous/piccolino/oggetti.py
 ≠ ./pi/autonomous/policy/parametri.py
 ≠ ./pi/autonomous/seg_ombra/servizio.py
@@ -29,6 +31,8 @@ solo-Pi ./pi/braking/speed_limiter.py
 ≠ ./pi/camera/test_camera_stream.py
 ≠ ./pi/power/health_logger.py
 ≠ ./pi/power/safe_shutdown.py
+solo-Pi ./pi/sensors/i2c_sblocco.py
+solo-Pi ./pi/sensors/imu_guardia.py
 ≠ ./pi/sensors/sensor_hub.py
 solo-Pi ./pi/steering/allarme_errore_sterzo.py
 solo-Pi ./pi/steering/buzzer_sterzo.py
@@ -43,6 +47,7 @@ solo-Pi ./pi/steering/vesc_encoder_motore.py
 solo-Pi ./pi/steering/vesc_finto_sterzo.py
 ≠ ./training/perception_pipeline/maestro_video.py
 ≠ ./training/shadow_analyzer.py
+≠ ./training/traiettoria/corridoio_due_letture.py
 ≠ ./training/virtuale/asmile_nuovo.py
 ≠ ./training/virtuale/asmile_v1_ombra.py
 ≠ ./training/virtuale/ferma_asmile.py

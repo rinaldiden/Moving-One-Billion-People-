@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-25 22:34 dopo: Asmile v1.3.0: rete stereo piccola S3n + ciclo a due stadi (D088/D090), regole = 1.2.22 (al prossimo ON); freno, sterzo, BLE e chiavi non toccati
+# 001 — stato fotografato 2026-12-27 08:10 dopo: Asmile v1.3.1: corridoio senza giroscopio, guardia IMU/I2C nel hub, ble_stato nuovo, Bluetooth solo LE (R074); controllo IMU prima/durante/dopo; freno e sterzo non toccati
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si
