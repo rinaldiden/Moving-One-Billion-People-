@@ -17,7 +17,8 @@ Legenda:
 
 | data | versione | cosa porta | dove è arrivata |
 |---|---|---|---|
-| 25/12 sera | **v1.3.0** | rete stereo piccola **S3n** (metro 1,7% → 1,5%) e **ciclo a due stadi**: dal fotogramma alla richiesta al freno 125-142 → **38-55 ms** a metà dei casi, 207-244 → 85-187 ms nel 99%; regole della v1.2.22 (D088, D090) | **installata su #001 il 25/12 22:34**, attiva dalla prossima accensione; PASSA di asmile-bordo-misura (banco sul Pi) |
+| 27/12 | **v1.3.1** | **corridoio che curva anche senza giroscopio** (encoder sterzo + ruota, D099), **freno con la ruota come primario** (GPS/IMU in disaccordo non abbassano il freno, D094), guardia dell'IMU, sentinella dello stadio 2 (frena se la parte che decide si blocca), riga `st` per il decisore v2 (D089), anello di registrazione senza fotogrammi persi; rete, ciclo e regole della v1.3.0 | **installata su #001 il 27/12 mattina**, attiva dalla prossima accensione; rigioco + banco sul Pi a bici ferma; frenata fino al servo, suoni e prima uscita da provare |
+| 25/12 sera | **v1.3.0** | rete stereo piccola **S3n** (metro 1,7% → 1,5%) e **ciclo a due stadi**: dal fotogramma alla richiesta al freno 125-142 → **38-55 ms** a metà dei casi, 207-244 → 85-187 ms nel 99%; regole della v1.2.22 (D088, D090) | **installata su #001 il 25/12 22:34**; strada 26/12 15:42 col giroscopio muto (troppe sterzate e frenate, corrette nella v1.3.1) |
 | 25/12 | **v1.2.22** | regole circa **4 volte più veloci** con le **stesse decisioni** della v1.2.21 (D084.2), vecchio avoid tolto da dentro Asmile (D087), regole della v1.2.21 | **installata su #001 il 25/12**, attiva dalla prossima accensione; PASSA di asmile-regressione (al computer) |
 | 24/12 sera | v1.2.21 | frenata sullo spazio di frenata alla velocità del momento con un ostacolo ricordato, emergenza subito se la frenata dolce non basta, portoni come muri, fine della strada nel corridoio, correzioni dai muri più piccole sopra 10 km/h (D082, D085) | rigioco; mai installata da sola (entra nella v1.2.22) |
 | 24/12 | v1.2.17-v1.2.20b | canale dello sterzo che si riapre, battiti letti ogni 30 ms (D079), zeri dello sterzo rifatti con Daniele, stato in sola lettura per l'app Android | strada 24/12 17:26 (v1.2.18); 1.2.19 e 1.2.20b solo app, guida non toccata |
@@ -43,6 +44,27 @@ Legenda:
 | 03/12 | (Asmile a bordo) | Asmile gira sul Pi di #001: camere, distanza, segmentazione, decisioni | ombra |
 
 ## Le versioni nel dettaglio
+
+### v1.3.1: installata il 27/12 mattina (attiva dalla prossima accensione)
+
+- **Cosa è successo il 26/12 (v1.3.0, giro 15:42).** Il giroscopio era muto da più di un giorno senza un avviso. Senza giroscopio il
+  corridoio restava dritto anche in curva: i muri della curva finivano davanti, 66 sterzate e 70 frenate. Allo stop della piazza il
+  freno è restato a zero per 3,5 s mentre Asmile chiedeva di fermarsi, perché il GPS non era d'accordo con la ruota e l'IMU taceva.
+- **Corridoio senza giroscopio (D099, D091).** La curva viene dall'encoder dello sterzo e dalla ruota; il giroscopio è secondario e,
+  se manca, Asmile lo scrive e suona. Rigioco del 26/12: frenate 70 → 55, curva non valida 53 → 0; sterzate 66 → 72 ed emergenze
+  11 → 13 (le regole che seguono la curva ora lavorano; le 2 emergenze in più vengono dalla vista, non dal corridoio). Col giroscopio
+  (24/12): 3 284 decisioni, 1 diversa di 1 cm.
+- **Freno con la ruota come primario (D094).** Velocità e decelerazione sempre dall'encoder della ruota; GPS e IMU in disaccordo si
+  segnalano e basta. Test coi sensori veri dello stop della piazza: con la v1.3.0 il freno restava a zero, con la v1.3.1 no.
+- **Guardia dell'IMU.** Valori impossibili scartati, suono di avviso, il bus dei sensori si prova a sbloccare da solo (solo software).
+- **Sentinella dello stadio 2 (D090.1).** Se la parte che decide si blocca o si ferma mentre arrivano i fotogrammi, Asmile suona e
+  chiede il freno (dolce o d'emergenza secondo lo spazio). Al banco sul Pi: bloccata vista in 0,35 s, ferma in 0,06 s.
+- **Riga `st` (D089).** Tutto quello che le regole hanno visto, a ogni decisione, per allenare il decisore v2. Decisioni identiche;
+  non ritarda la richiesta al freno (banco sul Pi, 99% dei casi 108 contro 143 ms).
+- **Anello di registrazione.** Sotto carico 117 e 71 fotogrammi persi → 0.
+- **Non provato ancora.** Frenata vera fino al servo e catena sentinella → servo, guardia dell'IMU sul bus vero, suoni nuovi sul
+  cicalino, il gesto all'interruttore, la prima uscita.
+- **Non dentro.** Regole di distanza dai muri (D093, D101) e comparto 8 «verifica delle attuazioni» (D095, D096): nella v1.3.2.
 
 ### v1.3.0: installata il 25/12 sera (attiva dalla prossima accensione)
 

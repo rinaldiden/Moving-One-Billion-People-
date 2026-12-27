@@ -53,7 +53,7 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
 # 18/12 (Daniele: "aggiorna su HF il modello nuovo ... descrivi corretto lo stato dell'arte ... tieni traccia dell'evoluzione"):
 # il codice di BORDO della release firmata piu' recente, preso dal pacchetto, SOLO visione/regole/corridoio/sterzo. Fuori di proposito
 # (sicurezza non pubblica): firma, A/B, deploy, arbitro e riserva del freno, limiter, avoid collision, controlli all'accensione, scrittura.
-RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.3.0/files"); BORDO_HF = "codice/bordo_v1_3_0"   # 26/12 v1.3.0 (su #001); 22/12 v1.2.13; 19/12 v1.2.11; prima v1.2.8c
+RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.3.1/files"); BORDO_HF = "codice/bordo_v1_3_1"   # 27/12 v1.3.1 (su #001); 26/12 v1.3.0; 22/12 v1.2.13; 19/12 v1.2.11; prima v1.2.8c
 BORDO = ["pi/autonomous/asmile/*.py", "pi/autonomous/policy/*.py", "pi/autonomous/piccolino/*.py", "pi/autonomous/corridoio.py",
          "pi/autonomous/controllo_sterzo.py", "pi/autonomous/object_depth.py", "pi/autonomous/montaggio.py",
          "pi/steering/sterzo_asmile.py", "pi/steering/sterzo_loop_001.py", "pi/steering/sterzo_fluido_001_1a5.py",
@@ -189,7 +189,7 @@ def main():
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
-    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_3_0.md")    # 26/12 v1.3.0 (S3n + ciclo a due stadi, su #001); 25/12 v1.2.22 + candidati D084 in prova (solo testo); 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_3_1.md")    # 27/12 v1.3.1 (corridoio senza giroscopio, ruota primaria, sentinella; stesso modello); 26/12 v1.3.0 (S3n + ciclo a due stadi, su #001); 25/12 v1.2.22 + candidati D084 in prova (solo testo); 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
     ops.append(CommitOperationAdd("EVOLUZIONE.md", os.path.join(HERE, "EVOLUZIONE.md")))   # storia versione per versione
     if not os.path.exists(sv1):
         sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")
