@@ -17,6 +17,9 @@ Legenda:
 
 | data | versione | cosa porta | dove è arrivata |
 |---|---|---|---|
+| 29/12 sera | **v1.3.4a** | **PILOTA dal telefono** (frecce e FRENA, un solo telefono, video solo con la scheda PILOTA aperta, mai in marcia finché non c'è il banco), **tensione della batteria e camere per il video a bici spenta**, app 0.13, correzioni a mano del 29/12 rese ufficiali (E542, E608, E609); freno, sterzo, regole e percezione della v1.3.3 | **installata su #001 il 29/12 17:39**, attiva dalla prossima accensione; video con camera vera, batteria a bici spenta e prova a ruota alzata ancora da fare |
+| 29/12 mattina | **v1.3.3** | correzioni ai giri del 27-28/12: sterzo (richiesta scartata scritta, giudizio del motore), muro fermo fuori corridoio = frenata dolce (E236), paletto tenuto 1,2 s (E256), **varco fra paletti e frenare un po' prima** (D119, D120), sirena e cicalino a volume 50 (E381, D128), semaforo confermato da 3 fotogrammi, **camera che conferma lo sterzo** (E382), **pendenza dall'IMU per le fermate corte** (E375), **rete di segmentazione nuova per gli stop mancati** (E374 v5) | **installata su #001 il 29/12 mattina**, poi assorbita nella v1.3.4a la sera; nessun giro su strada con la v1.3.3 |
+| 27/12 pomeriggio | **v1.3.2** | **comparto 8**: voto di ogni frenata dalla decelerazione e controllo dello sterzo (comando, encoder, motore), smorzatore dello sterzo dalla visione, regole dei muri del maestro (D091, D101, D103), suoni come la v1.2 (D107), Bluetooth di sola lettura più chiuso, app 0.10 | **installata su #001 il 27/12 16:11**; giri 27 e 28/12 su strada |
 | 27/12 | **v1.3.1** | **corridoio che curva anche senza giroscopio** (encoder sterzo + ruota, D099), **freno con la ruota come primario** (GPS/IMU in disaccordo non abbassano il freno, D094), guardia dell'IMU, sentinella dello stadio 2 (frena se la parte che decide si blocca), riga `st` per il decisore v2 (D089), anello di registrazione senza fotogrammi persi; rete, ciclo e regole della v1.3.0 | **installata su #001 il 27/12 mattina**, attiva dalla prossima accensione; rigioco + banco sul Pi a bici ferma; frenata fino al servo, suoni e prima uscita da provare |
 | 25/12 sera | **v1.3.0** | rete stereo piccola **S3n** (metro 1,7% → 1,5%) e **ciclo a due stadi**: dal fotogramma alla richiesta al freno 125-142 → **38-55 ms** a metà dei casi, 207-244 → 85-187 ms nel 99%; regole della v1.2.22 (D088, D090) | **installata su #001 il 25/12 22:34**; strada 26/12 15:42 col giroscopio muto (troppe sterzate e frenate, corrette nella v1.3.1) |
 | 25/12 | **v1.2.22** | regole circa **4 volte più veloci** con le **stesse decisioni** della v1.2.21 (D084.2), vecchio avoid tolto da dentro Asmile (D087), regole della v1.2.21 | **installata su #001 il 25/12**, attiva dalla prossima accensione; PASSA di asmile-regressione (al computer) |
@@ -44,6 +47,51 @@ Legenda:
 | 03/12 | (Asmile a bordo) | Asmile gira sul Pi di #001: camere, distanza, segmentazione, decisioni | ombra |
 
 ## Le versioni nel dettaglio
+
+### v1.3.4a: installata il 29/12 sera (attiva dalla prossima accensione)
+
+- **PILOTA (D104, D111, D112, D135-D137).** Comandi e video dal telefono: un solo telefono abbinato, solo le frecce e il tasto FRENA.
+  Il video si apre solo con la scheda PILOTA in primo piano e si chiude da solo se si esce dalla scheda, si mette l'app in
+  background o si spegne lo schermo. Con il telefono in tasca (sensore di prossimità coperto) i comandi sono ignorati; la prima
+  attivazione chiede un tocco tenuto 0,6 s. In marcia il video resta vietato finché non si fa il banco a bici ferma.
+  Se il collegamento col telefono cade con la bici in moto, il freno è dolce.
+- **Batteria e camere a bici spenta.** La tensione della batteria si legge 1 volta al secondo a bici ferma e la linea torna allo
+  sterzo appena si accende (R176, E558). Le camere si accendono a bici spenta solo se la scheda PILOTA le chiede, senza scrivere
+  sulla SD (R177, E554).
+- **App 0.13**, aggiornamento dall'app via Bluetooth a bici spenta.
+- **Correzioni a mano del 29/12 rese ufficiali** (E542, E608, E609).
+- **Freno, sterzo, regole, corridoio e percezione: come la v1.3.3.** Rete stereo S3n come dalla v1.3.0.
+- **Non provato:** video con una camera vera e p99 della catena col video acceso; batteria a bici spenta sul Pi vero; sensore di
+  prossimità e aggiornamento dell'app su un telefono vero; prova a ruota alzata con Daniele; primo giro su strada.
+
+### v1.3.3: installata il 29/12 mattina, assorbita nella v1.3.4a
+
+- **Sterzo.** Una richiesta scartata nella pausa di 0,5 s lascia una riga nel registro, la bici non cambia (E242; la pausa a 0,3 s,
+  D123, non è entrata). Il motore non resta «non disponibile» se gira; se è guasto per più di 2 s suona un bip (E244: 28 decisioni
+  del 28/12 tornano disponibili).
+- **Regole.** Muro o ostacolo fermo fuori dal corridoio = frenata dolce, non emergenza (E236: tolte 2 emergenze false di Daniele,
+  0 vere perse). Paletto tenuto 1,2 s invece di 0,6 s (E256). **Varco fra due paletti e frenare un po' prima** (D119, D120, Daniele
+  28/12): sul giro del 28/12 51 righe diverse, 2 frenate nuove, 0 emergenze perse.
+- **Semaforo confermato**: serve una traccia di almeno 3 fotogrammi per zittire la linea di STOP (il 28/12 prima ne bastava 1 e
+  si erano persi 20 cicli di STOP vero).
+- **Suoni.** Sirena che sta sopra il bip dello sterzo (E381); bip dello sterzo da volume 10 a 50 (D128).
+- **La camera conferma lo sterzo (E382).** Sfasamento dell'imbardata 0,48 → 0,01 s (12 giri, correlazione 0,98): «camera non segue»
+  col giroscopio 54 → 1, ombre false senza giroscopio 55 → 2.
+- **Fermate corte (E375).** Pendenza dall'IMU a bici ferma: la fermata alla linea di STOP è onorata e non c'è la seconda frenata
+  alla ripartenza solo con IMU sana e pendenza almeno -1%; altrimenti come la v1.3.2. 10 692 casi per modo: 0 peggio.
+- **Stop mancati recuperati (E374 v5).** Rete di segmentazione nuova con le stesse classi (0 pixel diversi) e un'uscita per la
+  linea di stop; sul 28/12 scatta solo sugli stop veri. Sul Pi il tempo mediano sale del 2-3%.
+- **Non provato:** p99 sul Pi con tutto acceso, semaforo vero, E375 e E382 su strada, suoni col volume nuovo.
+
+### v1.3.2: installata il 27/12 pomeriggio
+
+- **Comparto 8, verifica delle attuazioni (D095, D096).** Ogni frenata riceve un voto (ok, poca, niente) dalla decelerazione
+  misurata; lo sterzo si controlla confrontando comando, encoder del manubrio e motore. Il voto scrive e avvisa, non abbassa mai
+  il freno (D094).
+- **Smorzatore dello sterzo dalla visione (D100.7).** Può solo far mollare prima una correzione già decisa; sui giri veri 0 smorzi.
+- **Vista e muri (D091, D101, D103).** Rigioco 26/12: emergenze 13 → 11, sterzate 71 → 69, gradi massimi 45 → 12,9; 0 vere perse.
+- **Suoni come la v1.2 (D107).** Spenti i 4 suoni nati dopo la v1.2; l'avviso resta nel registro e nell'app.
+- **App 0.10** e Bluetooth di sola lettura più chiuso.
 
 ### v1.3.1: installata il 27/12 mattina (attiva dalla prossima accensione)
 

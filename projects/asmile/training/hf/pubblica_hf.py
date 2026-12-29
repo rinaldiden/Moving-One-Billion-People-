@@ -26,6 +26,9 @@ MODELLI = ["asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8.onnx", "asmil
            "bordo_snello/chirurgia/asmile_seg_ddrnet23slim_r4_512x288_61cl_c1_guaina_int8_nhwc_rs.onnx",
            "asmile_piccolino_stereo_fine4_v3d_veloce.onnx",      # 18/12: distanza veloce della v1.2.7-1.2.8 (stessi pesi, -47% calcolo)
            "asmile_piccolino_stereo_d084_S3n.onnx"]              # 26/12: rete stereo piccola S3n della v1.3.0 (D090, dopo il deploy)
+# 29/12: dentro sterzo_asmile.py della v1.3.4a c'e' il canale della PILOTA (flag, gruppi, socket): non si pubblica (sicurezza); resta quello della v1.3.1
+ESCLUSI_BORDO = ["pi/steering/sterzo_asmile.py"]
+MODELLI_PACCHETTO = ["asmile_seg_s4m_e374_v5_stopmask09.onnx"]
 CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modello_pi/*.json", "training/segmentation/modello_pi/*.sh",
           "training/segmentation/internet/*.py", "training/segmentation/internet/*.json", "training/segmentation/dataset_corridoio/*.py",
           "training/depth/esame_metro.py", "training/depth/stima_montaggio.py", "training/depth/allineamento_stereo.py",
@@ -53,7 +56,7 @@ CODICE = ["training/segmentation/modello_pi/*.py", "training/segmentation/modell
 # 18/12 (Daniele: "aggiorna su HF il modello nuovo ... descrivi corretto lo stato dell'arte ... tieni traccia dell'evoluzione"):
 # il codice di BORDO della release firmata piu' recente, preso dal pacchetto, SOLO visione/regole/corridoio/sterzo. Fuori di proposito
 # (sicurezza non pubblica): firma, A/B, deploy, arbitro e riserva del freno, limiter, avoid collision, controlli all'accensione, scrittura.
-RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.3.1/files"); BORDO_HF = "codice/bordo_v1_3_1"   # 27/12 v1.3.1 (su #001); 26/12 v1.3.0; 22/12 v1.2.13; 19/12 v1.2.11; prima v1.2.8c
+RILASCIO = os.path.expanduser("~/asmile_rilasci/asmile-v1.3.4a/files"); BORDO_HF = "codice/bordo_v1_3_4a"   # 29/12 v1.3.4a (su #001, include 1.3.2 e 1.3.3); prima:   # 27/12 v1.3.1 (su #001); 26/12 v1.3.0; 22/12 v1.2.13; 19/12 v1.2.11; prima v1.2.8c
 BORDO = ["pi/autonomous/asmile/*.py", "pi/autonomous/policy/*.py", "pi/autonomous/piccolino/*.py", "pi/autonomous/corridoio.py",
          "pi/autonomous/controllo_sterzo.py", "pi/autonomous/object_depth.py", "pi/autonomous/montaggio.py",
          "pi/steering/sterzo_asmile.py", "pi/steering/sterzo_loop_001.py", "pi/steering/sterzo_fluido_001_1a5.py",
@@ -160,6 +163,11 @@ def main():
         p = os.path.join(PI, m)
         if os.path.exists(p):
             ops.append(CommitOperationAdd(f"modelli/{os.path.basename(m)}", p))
+    # 29/12: modello di segmentazione della v1.3.3/1.3.4a (E374 v5), preso dal pacchetto installato (D090: solo dopo il deploy)
+    for m in MODELLI_PACCHETTO:
+        p = os.path.join(RILASCIO, "modelli", m)
+        if os.path.exists(p):
+            ops.append(CommitOperationAdd(f"modelli/{m}", p))
     sporchi = []; regole = vietati(); saltati = []
     for pat in CODICE:
         for p in glob.glob(os.path.join(ASM, pat)):
@@ -170,7 +178,7 @@ def main():
             ops.append(CommitOperationAdd(f"codice/{os.path.relpath(p, ASM)}", p))
     for pat in BORDO:
         for p in glob.glob(os.path.join(RILASCIO, pat)):
-            if privato(os.path.relpath(p, RILASCIO), regole):
+            if privato(os.path.relpath(p, RILASCIO), regole) or os.path.relpath(p, RILASCIO) in ESCLUSI_BORDO:
                 saltati.append(os.path.relpath(p, RILASCIO)); continue
             if (dove := controlla_segreti(p)):
                 sporchi.append(dove); continue
@@ -189,7 +197,7 @@ def main():
     for p in glob.glob(os.path.join(PI, "runs", "*", "risultati.json")) + glob.glob(os.path.join(PI, "runs", "*", "confronto.json")):
         ops.append(CommitOperationAdd(f"risultati/{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)}", p))
     # 06/12: dalla v1 la scheda e' training/hf/scheda_v1.md (scritta a mano, senza dettagli di sicurezza) + la v1 fissata
-    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_3_1.md")    # 27/12 v1.3.1 (corridoio senza giroscopio, ruota primaria, sentinella; stesso modello); 26/12 v1.3.0 (S3n + ciclo a due stadi, su #001); 25/12 v1.2.22 + candidati D084 in prova (solo testo); 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
+    sv1 = os.path.join(ASM, "training", "hf", "scheda_v1_3_4a.md")    # 29/12 v1.3.4a (PILOTA, batteria e camere a master OFF, 1.3.2 e 1.3.3 incluse); 27/12 v1.3.1 (corridoio senza giroscopio, ruota primaria, sentinella; stesso modello); 26/12 v1.3.0 (S3n + ciclo a due stadi, su #001); 25/12 v1.2.22 + candidati D084 in prova (solo testo); 22/12 v1.2.13; 19/12 v1.2.11; 18/12 scheda_v1_2_8.md: stato dell'arte (v1.2.8b su #001); prima scheda_v1_2.md
     ops.append(CommitOperationAdd("EVOLUZIONE.md", os.path.join(HERE, "EVOLUZIONE.md")))   # storia versione per versione
     if not os.path.exists(sv1):
         sv1 = os.path.join(ASM, "training", "hf", "scheda_v1.md")
