@@ -1,0 +1,58 @@
+# 29/12 «solo camere» (Daniele: «le cam le vedo con master su 0 o su 1»): PREPARATO, installa il deploy firmato (L2: firma di Daniele + sicurezza-redteam).
+# A master OFF accende UNA camera per il video della scheda PILOTA, SOLO se la PILOTA lo chiede (telefono collegato al video, scheda dichiarata) e il master e' OFF.
+# Non e' un padrone di niente: niente freno, niente sterzo, niente UART0, niente SD (anello in RAM in /dev/shm/asmile_camoff). Al master ON si ferma e libera le camere
+# prima che il master parta col recorder (il master aspetta /run/asmile_camere_off_attiva, passaggi_on.py).
+# E596.5: codice dal pacchetto firmato (/data/asmile/attiva/files, come la PILOTA), utente NON root, sandbox come le altre unit. Richiede che l'utente asmile veda
+# /run/asmile/pilota/camere_richieste (cartella 0750 asmile-pilota): vale col gruppo asmile-pilota dato ad asmile dal deploy (deploy/gruppi_pilota.sh, E565).
+[Unit]
+Description=Asmile solo-camere a master OFF per il video della PILOTA (core 0, niente SD)
+After=local-fs.target data.mount
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=asmile
+Group=asmile
+SupplementaryGroups=video asmile-pilota
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStartPre=/bin/mkdir -p /dev/shm/asmile_camoff
+# E605: /run e' di root: il file «attiva» sta in /run/asmile_camoff, cartella del servizio (utente asmile), cancellata quando il servizio si ferma
+RuntimeDirectory=asmile_camoff
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=no
+ExecStart=/usr/bin/python3 -B /data/asmile/attiva/files/pi/camera/camere_off.py
+# core 0 come la PILOTA, bassa priorita': mai prima della guida
+CPUAffinity=0
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=60%
+MemoryMax=200M
+TasksMax=64
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=3
+# sandbox (come asmile-pilota-sandbox.conf): scrive solo in /dev/shm/asmile_camoff (/dev e' scrivibile anche con ProtectSystem=strict) e nella sua RuntimeDirectory (file «attiva»); niente SD, niente rete
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# NIENTE ReadWritePaths per /dev/shm/asmile_camoff: /dev e' gia' scrivibile con ProtectSystem=strict, e ReadWritePaths su un percorso che ancora non esiste fa fallire il namespace (226/NAMESPACE, come E547).
+# La cartella la crea ExecStartPre (come asmile); l'unica altra scrittura e' la RuntimeDirectory.
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+# AF_NETLINK: il monitor udev di libcamera/rpicam (finche' non e' provato a banco che non serve)
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+# NON messo (NON VERIFICATO sul Pi, rischio di rompere libcamera): DevicePolicy=closed + DeviceAllow dei nodi /dev/video* /dev/media* /dev/dma_heap/* /dev/v4l-subdev*.
+# Da provare a banco col mock e poi a #001 prima di aggiungerlo.
+
+[Install]
+WantedBy=multi-user.target

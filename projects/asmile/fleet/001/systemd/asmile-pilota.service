@@ -2,11 +2,14 @@
 # NON e' un padrone di niente: scrive solo pilota_freno.json (il limiter lo UNISCE a quello di Asmile), pilota_master.json (firmato, decide il master),
 # manda datagrammi al servizio sterzo. Se muore, lento o inondato, il limiter e lo sterzo restano come nella 1.3.2 (prova: test_prova_servizio.py).
 # Utente DEDICATO non root (red-team 9; il codice rifiuta anche di girare come root). Sandbox come ble_stato (asmile-pilota-sandbox.conf, drop-in).
-# Ritorno alla 1.3.2: pilota/systemd/ritorno_132.sh (ferma e disabilita il servizio, toglie unita' e drop-in, pulisce /run/asmile/pilota*).
+# Ritorno alla 1.3.2: pilota/systemd/ritorno_132.sh (ferma e disabilita il servizio, toglie unita' e drop-in, pulisce /run/asmile-pilota*).
 [Unit]
 Description=Asmile PILOTA: comandi e video dal telefono abbinato (non guida: unisce al freno di Asmile, sterzo via servizio sterzo)
 After=bluetooth.service data.mount asmile-ble-chiavi-carica.service
 Wants=bluetooth.service
+# StartLimit* in [Unit]: nella sezione [Service] systemd li ignora (nessuna protezione crash-loop, trovato sul Pi 29/12). Niente commenti sulla stessa riga: systemd non li ammette.
+StartLimitIntervalSec=60
+StartLimitBurst=5
 ConditionPathExists=/data/asmile_pilota_ok
 
 [Service]
@@ -14,13 +17,20 @@ SyslogIdentifier=asmile-pilota
 Type=simple
 User=asmile-pilota
 Group=asmile-pilota
-SupplementaryGroups=bluetooth
+SupplementaryGroups=bluetooth asmile-pilota-chiave
 Environment=PYTHONPATH=/data/asmile/attiva/files/pi/autonomous
 Environment=PYTHONDONTWRITEBYTECODE=1
-# uscite nella cartella DEL servizio (le possiede lui); /run/asmile/pilota_freno.json e pilota_master.json sono link verso qui (li crea prepara.sh),
-# cosi' limiter e master leggono i path di sempre senza che il servizio possa scrivere in /run/asmile
-Environment=ASMILE_PILOTA_FRENO=/run/asmile/pilota/pilota_freno.json
-Environment=ASMILE_PILOTA_MASTER=/run/asmile/pilota/pilota_master.json
+# B2 (E611): la cartella del servizio e' /run/asmile-pilota = RuntimeDirectory (la crea systemd, di proprieta' di asmile-pilota, padre /run di root: nessuno la sostituisce con un link).
+# Il freno di Asmile la legge tramite il LINK /run/asmile/pilota_freno.json (creato da root con pulisci.py link, senza seguire link) cosi' il limiter legge il path di sempre.
+# K1 (E610): la RICHIESTA al master e la sua CHIAVE stanno in /run/asmile_master (root:asmile-pilota-chiave 0770, fuori da /run/asmile che e' dell'utente asmile): niente file ne' link
+# del master dentro /run/asmile. Il servizio ci scrive per il gruppo della chiave (SupplementaryGroups sopra); la cartella la crea tmpfiles.d (pi/power/asmile-master-tmpfiles.conf)
+Environment=ASMILE_PILOTA_FRENO=/run/asmile-pilota/pilota_freno.json
+Environment=ASMILE_PILOTA_MASTER=/run/asmile_master/pilota_master.json
+Environment=ASMILE_PILOTA_MASTER_CHIAVE=/run/asmile_master/pilota_master.chiave
+RuntimeDirectory=asmile-pilota
+RuntimeDirectoryMode=0750
+# Preserve=yes: il freno dolce TENUTO (pilota_freno.json) deve sopravvivere a uno stop/crash del servizio (N3): lo toglie solo pulisci/guardia al master OFF
+RuntimeDirectoryPreserve=yes
 ExecStartPre=+/bin/sh /data/asmile/attiva/files/pi/autonomous/pilota/systemd/prepara.sh
 ExecStart=/usr/bin/python3 -B -m pilota.servizio
 ExecStopPost=+/usr/bin/python3 -B -I /data/asmile/attiva/files/pi/autonomous/pilota/systemd/pulisci.py
@@ -33,8 +43,6 @@ MemoryMax=120M
 # crash-loop protection: al massimo 5 riavvii in 60 s, poi resta fermo (non guida: fermo = la 1.3.2)
 Restart=on-failure
 RestartSec=3
-StartLimitIntervalSec=60
-StartLimitBurst=5
 LogRateLimitIntervalSec=60
 LogRateLimitBurst=20
 ProtectSystem=strict
@@ -46,7 +54,9 @@ CapabilityBoundingSet=
 RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
 LockPersonality=yes
 # scrive solo nella sua cartella RAM e nell'anello del registro D030 (RAM)
-ReadWritePaths=/run/asmile/pilota
+# B2: /run/asmile-pilota e' una RuntimeDirectory: scrivibile dal servizio senza ReadWritePaths. Il percorso con «-» (E547) resta solo per la cartella del master.
+# Il drop-in live zz-cartella.conf va TOLTO (o sostituito con systemd/zz-cartella.conf di questo pacchetto: azzera la lista dei percorsi).
+ReadWritePaths=-/run/asmile_master
 
 [Install]
 WantedBy=multi-user.target

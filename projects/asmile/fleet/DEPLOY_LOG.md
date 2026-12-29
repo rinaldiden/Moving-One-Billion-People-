@@ -84,3 +84,4 @@
 - 2026-12-27 08:10 001: Asmile v1.3.1: corridoio senza giroscopio, guardia IMU/I2C nel hub, ble_stato nuovo, Bluetooth solo LE (R074); controllo IMU prima/durante/dopo; freno e sterzo non toccati 
 - 2026-12-27 16:11 001: Asmile v1.3.2: corridoio senza giroscopio, guardia IMU/I2C nel hub, ble_stato nuovo, Bluetooth solo LE (R074); controllo IMU prima/durante/dopo; freno e sterzo non toccati 
 - 2026-12-29 07:55 001: Asmile v1.3.2: corridoio senza giroscopio, guardia IMU/I2C nel hub, ble_stato nuovo, Bluetooth solo LE (R074); controllo IMU prima/durante/dopo; freno e sterzo non toccati 
+- 2026-12-29 17:39 001: Asmile v1.3.4a: PILOTA (video solo con la scheda aperta, D137), tensione batteria a master OFF (HUB_VESC), solo-camere a master OFF, app 0.13, correzioni a mano del 29/12 rese ufficiali (SC on, drop-in PILOTA, permessi, flag); freno e sterzo non toccati 
