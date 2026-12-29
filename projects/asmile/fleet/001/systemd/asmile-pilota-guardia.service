@@ -1,0 +1,26 @@
+# Asmile v1.3.3 — guardia del freno tenuto della PILOTA (giro 4, N9). PREPARATO, NON INSTALLATO (L2: firma di Daniele + sicurezza-redteam).
+# Guarda SOLO /run/asmile_master_on: file assente (master OFF) da >= 0,3 s = toglie il file del freno tenuto (pilota_freno.json), cosi' un servizio PILOTA
+# morto per sempre non lascia una frenata che riparte al master ON successivo. Non legge ne' scrive altro; non e' un padrone di niente.
+[Unit]
+ConditionPathExists=/data/asmile_pilota_ok
+Description=Asmile PILOTA: guardia del freno tenuto (toglie il file al master OFF)
+After=local-fs.target
+
+[Service]
+SyslogIdentifier=asmile-pilota-guardia
+Type=simple
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -B -I /data/asmile/attiva/files/pi/autonomous/pilota/systemd/pulisci.py guardia
+Nice=15
+CPUAffinity=0
+Restart=always
+RestartSec=2
+StartLimitIntervalSec=0
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ReadWritePaths=-/run/asmile/pilota
+
+[Install]
+WantedBy=multi-user.target

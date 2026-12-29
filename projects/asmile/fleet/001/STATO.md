@@ -1,4 +1,4 @@
-# 001 — stato fotografato 2026-12-27 16:11 dopo: Asmile v1.3.2: corridoio senza giroscopio, guardia IMU/I2C nel hub, ble_stato nuovo, Bluetooth solo LE (R074); controllo IMU prima/durante/dopo; freno e sterzo non toccati
+# 001 — stato fotografato 2026-12-29 07:55 dopo: Asmile v1.3.2: corridoio senza giroscopio, guardia IMU/I2C nel hub, ble_stato nuovo, Bluetooth solo LE (R074); controllo IMU prima/durante/dopo; freno e sterzo non toccati
 kernel: 6.12.75+rpt-rpi-2712
 git sul Pi: 1967cbf 2026-05-13 fix: separate boot config for asmile (ov9281 dual cam, no arducam HAT)
 overlay: si

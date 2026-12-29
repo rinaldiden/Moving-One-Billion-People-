@@ -1,0 +1,52 @@
+# Asmile v1.3.3 — servizio PILOTA (D104/D111/D112). PREPARATO, NON INSTALLATO: lo installa solo il deploy firmato (L2: firma di Daniele + sicurezza-redteam).
+# NON e' un padrone di niente: scrive solo pilota_freno.json (il limiter lo UNISCE a quello di Asmile), pilota_master.json (firmato, decide il master),
+# manda datagrammi al servizio sterzo. Se muore, lento o inondato, il limiter e lo sterzo restano come nella 1.3.2 (prova: test_prova_servizio.py).
+# Utente DEDICATO non root (red-team 9; il codice rifiuta anche di girare come root). Sandbox come ble_stato (asmile-pilota-sandbox.conf, drop-in).
+# Ritorno alla 1.3.2: pilota/systemd/ritorno_132.sh (ferma e disabilita il servizio, toglie unita' e drop-in, pulisce /run/asmile/pilota*).
+[Unit]
+Description=Asmile PILOTA: comandi e video dal telefono abbinato (non guida: unisce al freno di Asmile, sterzo via servizio sterzo)
+After=bluetooth.service data.mount asmile-ble-chiavi-carica.service
+Wants=bluetooth.service
+ConditionPathExists=/data/asmile_pilota_ok
+
+[Service]
+SyslogIdentifier=asmile-pilota
+Type=simple
+User=asmile-pilota
+Group=asmile-pilota
+SupplementaryGroups=bluetooth
+Environment=PYTHONPATH=/data/asmile/attiva/files/pi/autonomous
+Environment=PYTHONDONTWRITEBYTECODE=1
+# uscite nella cartella DEL servizio (le possiede lui); /run/asmile/pilota_freno.json e pilota_master.json sono link verso qui (li crea prepara.sh),
+# cosi' limiter e master leggono i path di sempre senza che il servizio possa scrivere in /run/asmile
+Environment=ASMILE_PILOTA_FRENO=/run/asmile/pilota/pilota_freno.json
+Environment=ASMILE_PILOTA_MASTER=/run/asmile/pilota/pilota_master.json
+ExecStartPre=+/bin/sh /data/asmile/attiva/files/pi/autonomous/pilota/systemd/prepara.sh
+ExecStart=/usr/bin/python3 -B -m pilota.servizio
+ExecStopPost=+/usr/bin/python3 -B -I /data/asmile/attiva/files/pi/autonomous/pilota/systemd/pulisci.py
+# core 0 (la guida sta sui core 1-3), bassa priorita', mai prima di Asmile
+Nice=15
+CPUAffinity=0
+CPUSchedulingPolicy=batch
+IOSchedulingClass=idle
+MemoryMax=120M
+# crash-loop protection: al massimo 5 riavvii in 60 s, poi resta fermo (non guida: fermo = la 1.3.2)
+Restart=on-failure
+RestartSec=3
+StartLimitIntervalSec=60
+StartLimitBurst=5
+LogRateLimitIntervalSec=60
+LogRateLimitBurst=20
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+# BlueZ (D-Bus di sistema) e L2CAP (video) = AF_UNIX + AF_BLUETOOTH; niente rete
+RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
+LockPersonality=yes
+# scrive solo nella sua cartella RAM e nell'anello del registro D030 (RAM)
+ReadWritePaths=/run/asmile/pilota
+
+[Install]
+WantedBy=multi-user.target
