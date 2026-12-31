@@ -77,3 +77,20 @@ alimentazione…), oppure l'IMU che torna nello stato guasto anche con la guardi
 - **Risultato atteso:** errore Ackermann ≤ 0,75°, rapporto 1,52; a 40° di piantone 29° / 22°.
 - **Da verificare sul mezzo:** le aste devono passare sopra o sotto il motore DTN085. Dopo il montaggio vanno rifatti gli zeri dello sterzo, perché la corsa delle ruote cambia rispetto al piantone.
 - Fonte: `hw/sterzo_geometria/ACKERMANN_110_155.md`, `sintesi_110_155.py --test`.
+
+## Voce 8 — Case nuovo #001: Uno sulla seriale dei pin al posto della USB (31/12/2026, R237/R239, Daniele «finiscilo!!!»)
+La USB fra Pi e Uno nel case v11 non ci sta: fra la pila USB del Pi e la presa dell'Uno ci sono 25 mm, e le spine vere sporgono 20–25 + 15 mm.
+**Hardware** (scheda fili in `~/progetti/doppio/fusion/tavolo/case-001/MONTAGGIO_v12.md`):
+- Uno D1 (TX) → partitore 1k/2k nella guaina vicino al Pi → **pin 29, GPIO5 = RX di UART2**. Il Pi non trasmette all'Uno: il firmware non legge la seriale.
+- **Pin 31, GPIO6** → diodo 1N4148 (catodo verso il Pi) → **RESET dell'Uno**. Prende il posto del reset DTR della USB che usa il watchdog del bridge.
+- Uno 5V e GND dalla scheda di distribuzione al pettine alimentazione dell'Uno. Il 5V entra dal pin 5V, quindi il regolatore dell'Uno resta escluso.
+- **Cicalino**: il driver passa dal **GPIO4 (pin 7) al GPIO26 (pin 37)**, perché il GPIO4 diventa il TX di UART2 (resta scollegato).
+**Software**, da fare PRIMA di accendere #001 col case nuovo:
+- `config.txt` (root viva + /media/root-ro + copia in `config/asmile001_hw1/boot`): aggiungere `dtoverlay=uart2-pi5`. Dopo il riavvio va controllato che ttyAMA0 (sterzo), ttyAMA3 (GPS) e ttyAMA1 (BBS02) non cambino nome. Gate come §2.5 di VERIFICA_DENTRO.
+- `pi/steering/usb_encoder_bridge.py`:
+  - porta `/dev/ttyAMA2` a 500000 baud al posto di `ttyACM*`;
+  - reset del watchdog: impulso basso di 100 ms su GPIO6 al posto del DTR.
+  - Padrone: asmile-attuazione, con critico e test.
+- **Cicalino**: GPIO4 → GPIO26 in ogni file che lo pilota (hub/guardie/servizi). La v1.2.11 aveva un timeout I2C da 20 ms: il cicalino resta lontano da SDA/SCL.
+- **Mock di #001**: porta e pin nuovi, regola D132.
+Niente va sul Pi finché il case non è montato: si fa nel pacchetto della versione che accompagna il cambio di case.
