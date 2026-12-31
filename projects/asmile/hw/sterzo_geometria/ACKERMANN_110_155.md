@@ -1,0 +1,58 @@
+# Ackermann con biella centrale 110 e braccetti a 155 davanti al perno (R225, 31/12/2026)
+
+Daniele: «considera biella centrale 110 mm e fissaggio sulla ruota davanti al perno circa 155 mm per avere il rapporto bello in guida. ridammi punti esatti dove fissare aste di sterzo per avere sterzata perfetta».
+
+Calcolo: `sintesi_110_155.py`. Il test `--test` fallisce se l'errore supera 1 grado o se l'angolo fra asta e braccio scende sotto 40 gradi.
+Dati da `MISURE_3D.md` (Fusion v96): perni a ±395, piantone a 55 davanti all'asse, passo 1150, ruota nel foro dietro (−61,6) come su #001.
+Ackermann «esatto»: le due ruote girano attorno allo stesso punto della linea dell'asse dietro, contando che le impronte si spostano quando la ruota gira.
+
+## Il risultato: le aste vanno INCROCIATE
+Con le aste «aperte» (asta sinistra alla biella di sinistra) non si arriva all'Ackermann.
+- Perché funzioni, il braccetto a 155 dovrebbe stare 53 mm più in fuori del perno (y 448), cioè dentro la gomma (che inizia a y 433).
+- Il migliore possibile così ha le ruote quasi parallele: a 50 gradi di piantone la ruota interna fa 34,8 invece di 47,5 (errore 12,6 gradi).
+
+Incrociando le aste, cioè l'asta della ruota sinistra attaccata allo snodo destro della biella e viceversa, l'errore resta sotto 0,75 gradi su tutta la corsa.
+
+## Punti esatti (a ruote dritte, vista dall'alto)
+**Biella centrale** (sul piantone): i due snodi sono **102,5 mm davanti all'asse del piantone e 40,0 mm a destra e a sinistra** (110 mm dall'asse).
+- I due snodi stanno su **due quote diverse**, uno sopra e uno sotto la biella: le aste si incrociano al centro e devono passare una sopra l'altra.
+
+**Braccetto sul fuso**: lo snodo è **155,0 mm davanti all'asse del perno e 5,0 mm più in fuori del perno**, verso la ruota.
+- È a 400 dal centro bici: resta 33 mm dentro la faccia della gomma e 18 mm dentro la piastra del fuso.
+
+**Aste**: due uguali, **440,0 mm da centro snodo a centro snodo**.
+- Asta della ruota SINISTRA: dallo snodo DESTRO della biella al braccetto sinistro.
+- Asta della ruota DESTRA: dallo snodo SINISTRO della biella al braccetto destro.
+
+Coordinate (mm; x avanti, y verso sinistra; origine a terra sotto il centro dell'asse davanti):
+| snodo | x | y | in Fusion (X_f = −y, Y_f = x) |
+|---|---|---|---|
+| biella, per l'asta sinistra | 157,5 | −40,0 | X_f +40,0, Y_f 157,5 |
+| biella, per l'asta destra | 157,5 | +40,0 | X_f −40,0, Y_f 157,5 |
+| fuso sinistro | 155,0 | +400,0 | X_f −400,0, Y_f 155,0 |
+| fuso destro | 155,0 | −400,0 | X_f +400,0, Y_f 155,0 |
+
+## Come sterza
+| piantone (gradi) | ruota interna | ruota esterna | interna ideale | errore |
+|---|---|---|---|---|
+| 10 | 6,8 | 6,4 | 6,9 | −0,13 |
+| 20 | 13,9 | 12,2 | 14,4 | −0,45 |
+| 30 | 21,4 | 17,4 | 22,1 | −0,73 |
+| 40 (PILOTA oggi) | **29,0** | **21,9** | 29,5 | −0,52 |
+| 50 (fine corsa) | **36,8** | **25,5** | 36,0 | +0,71 |
+
+- **Rapporto piantone/ruote al centro: 1,52**, cioè 10 gradi di manubrio danno circa 6,6 gradi di ruota.
+- **Angolo fra asta e braccio**: sempre fra 65 e 89 gradi, quindi nessun punto morto e lo sterzo non si indurisce a fondo corsa.
+- **Formula classica** (cot − cot = 790/1150): differisce dall'esatta di meno di 0,7 gradi.
+
+## Variante, se per «biella 110» intendevi la distanza fra i due snodi
+Snodi a 95,3 davanti al piantone e ±55 di lato, braccetto a 155 davanti e 53,6 più DENTRO il perno (y 341,4), aste da 396,4, sempre incrociate.
+- Errore massimo 1,5 gradi; a 50 gradi di piantone interna 32,9 ed esterna 23,0.
+
+## Da controllare [V]
+- **Altezze**: biella e aste passano a x 150–160, dove nel 3D v96 c'è il motore DTN085, da Y_f 142 a 256.
+  Le aste devono stare sopra o sotto il motore. Anche il vecchio leveraggio lavorava lì, quindi nel 3D sono su quote diverse: da verificare sul mezzo.
+- **Incidenza −12 gradi (tacca −1)**: NON VERIFICATO in 3D, il calcolo è in pianta.
+  Stima: con il perno inclinato di 12 gradi il braccetto lavora più corto del 2% circa (1 − cos 12), quindi le ruote girano un po' di più a parità di piantone.
+  L'Ackermann cambia di pochi decimi di grado. Per il numero vero va aggiunto il leveraggio a `cinematica.py`.
+- **Snodi della biella su due quote**: le due aste sono leggermente inclinate (per esempio 20 mm di dislivello su 440 = 2,6 gradi). Con le testine sferiche va bene.
