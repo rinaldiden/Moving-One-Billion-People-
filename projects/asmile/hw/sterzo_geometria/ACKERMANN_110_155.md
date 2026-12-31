@@ -93,3 +93,13 @@ Le migliori, tutte con errore ≥ 6:
 - **Biella a 120 mm**, fulcro 220 avanti (davanti alla gomma) e 85 fuori, aste da 482: errore 7,0. Rapporto 1,77.
 
 Per l'Ackermann vero (sotto 1 grado) servono **due perni sulla biella** con le aste incrociate.
+
+## Già provate all'inizio e poi scartate: perché? (R235, 31/12)
+Daniele: «lo avevo già fatto all'inizio, poi l'avevo scartato, chissà perché».
+Nel repo non c'è nessuna traccia di quella prova né del motivo: ho cercato in DECISION_LOG, lezioni, rapporti, memorie e storia git.
+Prima della biella c'era una cremagliera (`docs/ackermann_calc.py`, aprile).
+Possibili motivi, da controllare prima di rifarle:
+1. **Motore DTN085** davanti al piantone (x 142–256): biella e aste lavorano a x 150–160. È il candidato più probabile.
+2. **Aste che si toccano dove si incrociano**: con i perni della biella a ±10 mm di quota, all'incrocio le aste sono a circa 18 mm una dall'altra. Con aste da Ø8 c'è gioco, se sono più grosse no.
+3. **Aste lunghe (440) e sottili**: si flettono quando le spinge il motore. Servono tubo o tondo pieno adeguati.
+4. **Finecorsa**: a 50° di piantone le ruote fanno 37° / 25,5°. Se a fondo corsa qualcosa toccava (gomma contro telaio), la corsa del piantone va limitata.
