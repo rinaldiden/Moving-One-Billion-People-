@@ -56,3 +56,17 @@ Snodi a 95,3 davanti al piantone e ±55 di lato, braccetto a 155 davanti e 53,6 
   Stima: con il perno inclinato di 12 gradi il braccetto lavora più corto del 2% circa (1 − cos 12), quindi le ruote girano un po' di più a parità di piantone.
   L'Ackermann cambia di pochi decimi di grado. Per il numero vero va aggiunto il leveraggio a `cinematica.py`.
 - **Snodi della biella su due quote**: le due aste sono leggermente inclinate (per esempio 20 mm di dislivello su 440 = 2,6 gradi). Con le testine sferiche va bene.
+
+## Con le aste «classiche», cioè aperte (R229, 31/12)
+Daniele: «con aste classiche non riesco? i fulcri dovrei metterle in pratica dentro le ruote? o perdendo qualcosa posso avvicinarmi?»
+Calcolo: `aste_aperte.py`. Stessa biella da 110 e stesso piantone. Ho provato i braccetti a 155 davanti e dietro al perno, con la biella che punta in avanti o indietro.
+- **Braccetti davanti a 155, biella davanti**:
+  - per l'Ackermann vero lo snodo sul fuso dovrebbe stare a y 448, cioè dentro la gomma (che inizia a 433);
+  - fermandosi a 415 le ruote restano quasi parallele: errore 13,9 gradi, a 50 gradi di piantone 34,3 / 31,8;
+  - è circa 1/6 dell'Ackermann.
+- **Braccetti davanti, biella che punta indietro** (snodi 106 dietro al piantone, ±28; braccetto a 80 mm dentro il perno): Ackermann perfetto (0,2 gradi), ma **lo sterzo va al contrario**. Gira il manubrio a destra e le ruote vanno a sinistra: con la guida a mano non si può.
+- **Braccetti dietro al perno** (Jeantaud classico, punta verso il centro dell'asse dietro, a x −155 y 342):
+  - con la biella davanti l'Ackermann esce al contrario;
+  - con la biella dietro, a ±50 gradi di piantone, asta e biella si allineano (punto morto);
+  - in più dietro al perno ci sono i traversi Ø35.
+Conclusione: con biella 110, braccetti 155 e manubrio che gira nel verso giusto, l'Ackermann si ottiene solo **incrociando le aste**. È lo stesso quadrilatero «classico», con le aste che si passano sopra e sotto. Con le aste aperte si arriva al massimo a ruote quasi parallele.
