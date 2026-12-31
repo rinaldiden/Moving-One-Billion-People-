@@ -70,3 +70,26 @@ Calcolo: `aste_aperte.py`. Stessa biella da 110 e stesso piantone. Ho provato i 
   - con la biella dietro, a ±50 gradi di piantone, asta e biella si allineano (punto morto);
   - in più dietro al perno ci sono i traversi Ø35.
 Conclusione: con biella 110, braccetti 155 e manubrio che gira nel verso giusto, l'Ackermann si ottiene solo **incrociando le aste**. È lo stesso quadrilatero «classico», con le aste che si passano sopra e sotto. Con le aste aperte si arriva al massimo a ruote quasi parallele.
+
+## Biella a perno unico: ricerca completa (R233, 31/12)
+Daniele: «non c'è verso di farlo in questa configurazione? provale tutte».
+Calcolo: `perno_unico.py`. Ho provato la biella col perno unico in tutte le posizioni:
+- perno da 200 mm dietro a 200 mm davanti al piantone;
+- fulcro dell'asta sul fuso da 260 mm dietro a 260 mm davanti al perno, da 145 mm dentro a 85 mm fuori;
+- anche davanti alla gomma, dove il fulcro può andare più in fuori.
+Vincoli:
+- verso giusto;
+- nessun punto morto (35 gradi);
+- aste lontane dal piantone;
+- fulcro fuori dalla gomma;
+- rapporto fra 1,2 e 2.
+
+Risultato: con il perno unico l'errore non scende sotto i 6 gradi. Con 110/155 e fulcro 30–40 fuori l'errore è di 10–12 gradi.
+Il motivo: con le due aste sullo stesso perno i due lati sono uno lo specchio dell'altro. La differenza fra le ruote viene solo dall'inclinazione delle aste, e resta piccola.
+
+Le migliori, tutte con errore ≥ 6:
+- **Biella a 60 mm**, fulcro asta 100 avanti e 25 fuori, aste da 420: errore 6,9. Rapporto 1,68. A 50 gradi di piantone 29,4 / 25,7, con l'ideale 36: circa un terzo dell'Ackermann.
+- **Biella a 60 mm**, fulcro 120 avanti: errore 6,1, ma rapporto 2 e ruote solo a 23,6 / 22.
+- **Biella a 120 mm**, fulcro 220 avanti (davanti alla gomma) e 85 fuori, aste da 482: errore 7,0. Rapporto 1,77.
+
+Per l'Ackermann vero (sotto 1 grado) servono **due perni sulla biella** con le aste incrociate.
