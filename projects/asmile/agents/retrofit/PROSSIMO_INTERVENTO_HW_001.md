@@ -37,5 +37,43 @@ alimentazione…), oppure l'IMU che torna nello stato guasto anche con la guardi
 - Fino ad allora: posizione del freno = «comandata» (`/run/freno_angolo`), corrente dell'INA219 = ripiego di misura.
 - Se si cambia il servo, si cambia nello STESSO intervento dell'IMU (voce 1): una sola apertura, una sola corsia H.
 
+### 4. [ ] Seconda UART per il VESC del BBS02 (D113) — SCELTA, CORRETTA il 28/12: il PAS NON sta su RX/TX
+- **Conflitto trovato dal capo (28/12):** `pas_A/B.lisp` leggono il PAS su `pin-rx`/`pin-tx` (come la v4 del 04/12), ma quei due pin sono la UART COMM del VESC su cui il Pi manda il consenso. Non possono fare le due cose. Strada scelta: **PAS su `pin-adc1` + `pin-adc2` (COMM port, stessa presa ma pin diversi), RX/TX liberi per il Pi**; `pin-ppm` resta al sensore ruota (piano 07, DA CABLARE). Ripieghi se ADC1/2 non vanno: `pin-ppm`+`pin-adc1` (ruota allora al Pi/CooSpo), poi `pin-swdio`/`pin-swclk` (a scheda aperta; dopo non funziona il programmatore SWD fino al reset).
+- **Fonte Lisp:** vedderb/bldc, tag `release_6_05`, lispBM/README.md: `gpio-configure`/`gpio-read` ESC "6.00+", pin ammessi rx, tx, swdio, swclk, hall1-3, adc1, adc2, ppm; modi `pin-mode-in-pu`/`in-pd`/`in`, "analog solo sui pin ADC" ([README](https://raw.githubusercontent.com/vedderb/bldc/release_6_05/lispBM/README.md), sezione GPIO). `get-adc 0/1` legge ADC1/2 come tensione (6.00+), ma per un PAS a impulsi basta `gpio-read` digitale. Hall1-3: occupati dal motore, non usarli.
+- **Tensioni:** la presa COMM porta 5 V e i segnali ADC sono 3,3 V (STM32); su ADC il massimo e' 3,3 V (solo forum vesc-project/esk8, NON primaria; 5 V tolleranza NON VERIFICATA). Il PAS ha girato il 04/12 alimentato a **3,3 V** (07_piano, riga "Rosso 3,3V"): alimentarlo a 3,3 V, mai 5 V (come invece scrive 01_wiring_pin_to_pin). Pull-up interno sui pin ADC/PPM del Flipsky Mini 6.7 Pro e filtro RC in ingresso: NON VERIFICATI (nessuno schema trovato). A 100 rpm sono ~80 fronti/s, un RC da qualche kohm x nF non dovrebbe contare, da misurare a banco.
+- **Due punti da non dare per scontati (codice, non hardware):** (1) con `app-to-use 0` (come in pas_A/B) l'app UART e' spenta e il Pi non parla: serve `app-to-use` = UART (3), NON ADC_UART (che accende l'app ADC sui nostri pin); NON VERIFICATO sul fw 7.00 del VESC; (2) il Lisp resta padrone del motore e il Pi manda solo consenso/tetti via `event-data-rx` (COMM_CUSTOM_APP_DATA) con heartbeat 200 ms, come in 07_piano §6: mai due padroni di `set-current`. Serve cambiare in `pas_A/B.lisp` (genera_lisp.py) `pin-rx/tx` -> `pin-adc1/adc2` e rifare il test sul banco del 04/12: lavoro sw, lo fa il capo/pedalata, non ancora fatto.
+- **Le tre strade:**
+  - **A. PAS su ADC1/2 + UART1 al Pi (raccomandata):** affidabilita' alta (fronti letti dal VESC a ~0,3 ms, anello 2 ms misurati il 04/12; Pi guasto = heartbeat scade = si torna a 0 A); ritardo consenso ~1 ms (UART 115200, calcolato); cablaggio: 2 fili PAS in piu' sulla presa COMM + 3 fili UART (TX, RX, massa) + 100 ohm in serie, 5 V COMM NON collegato; rischio: pull-up/RC dei pin ADC (NON VERIFICATO), cambio di 2 nomi nel Lisp.
+  - **B. consenso via USB o CAN, PAS resta su RX/TX:** USB: il 04/12 la connessione CADEVA col motore acceso (EMI, ~15.000 ERPM) e il VESC andava riavviato dalla batteria; ritardo ~1 ms ma sparisce il device; inoltre anello di massa e Arduino gia' su ttyACM0: scartata per il motore. CAN: robusto (differenziale) ma serve scheda MCP2515 o adattatore USB-CAN (10-25 euro, stima di Daniele nel 07_piano) e Daniele ha detto "niente scheda CAN dedicata"; resta come definitivo futuro, non adesso.
+  - **C. PAS sul Pi, solo Python:** costo e fili: 2 fili PAS fino al Pi (cavo lungo, 3,3 V sul Pi) e ritardo/jitter di Python non real-time (scheduler, GC) sul giro di controllo; il Lisp gia' misurato (<1% di inseguimento) andrebbe rifatto in Python e tarato di nuovo; un Pi che si pianta toglie l'assistenza ma anche il PAS e' dentro quel guasto. Va bene come ripiego/sim (esiste `pedalata.py`), non come strada di bordo.
+- **Risposta ai vecchi punti:** costo ~0 euro (fili/connettore), nulla da ordinare. Scelta UART1 su GPIO0/1 (`dtoverlay=uart1-pi5`, ~`/dev/ttyAMA1`) invariata: UART2 (GPIO4) e UART4 (GPIO12) scartate per cicalino e servo freno. Prima di collegare: tester sul TX del VESC (3,3 V?), pull-up GPIO0/1, nessun HAT sul Pi, e a banco il PAS su ADC1/2 con tester/oscilloscopio. Dopo: overlay in root viva e `/media/root-ro`, riavvio fatto da Daniele, controllo `/dev/serial/by-path`. Dettagli UART: `agents/rapporti/uart_bbs02_001.md`.
+
+### 5. [ ] Altoparlante 8 ohm 2 W al posto/accanto al cicalino (#001 e #002) — PROPOSTA, decide Daniele
+- Domanda di Daniele 27/12: stessi suoni di oggi (D107) + voce. Fonte vie e pin: RP-009699 (I2S su Pi SBC, tab. 3-4) e overlay README rpi-6.12.y.
+- I2S (MAX98357A): BCLK/WS/DOUT = GPIO18/19/21 (fissi) = CS e MISO/SCLK di SPI1 (encoder/sterzo): SCARTATA su #001. PWM audio: `audremap-pi5` solo GPIO12/13, GPIO12 = servo freno: SCARTATA.
+- Scelta: GPIO4 (stessi suoni, stesso codice, stesso lock) -> attenuatore + C di accoppiamento -> ampli classe D mono (PAM8302-class) -> altoparlante; in parallelo ingresso USB audio (dongle) per la voce, sommato con 2 resistenze. Ampli alimentato da Pololu VOUT (prima del supercap), cicalino piezo resta per allarme stacco batteria (safe_shutdown).
+- Voce: solo frasi fisse pre-renderizzate sul Mac (WAV), a bordo solo `aplay` a bassa priorita'; mai TTS a bordo durante la guida. Mai allarmi di sicurezza a voce.
+- Da misurare prima: attenuazione (onda quadra piena in 8 ohm ~3 W > 2 W), consumo sul supercap, enumerazione USB al boot, ritardo aplay. Dettagli: risposta asmile-hw 27/12 (decisione registrata).
+- #002: pin e SPI NON VERIFICATI (asmile2 non raggiungibile 27/12); stesso schema, filo lontano da I2C (voce 2).
+
+### 6. [ ] Modulo ampli per altoparlante 8 ohm (cicalino #001) - R143, offerte pronte, decide Daniele
+- Scelta: PAM8302A mono (2 pz, 5,39 euro AliExpress con spedizione; 1,3 W all'1% / 1,5 W al 10% su 8 ohm a 5 V, datasheet Diodes). 2 W puliti su 8 ohm NON si fanno a 5 V: servono ~7-9 V (opzione TPA3110 + MT3608, ~8 euro in piu, da verificare).
+- Montaggio: 5 V dal Pololu VOUT (prima del supercap) + 220 uF, GPIO4 -> 10k/2,2k + 1 uF, massa corta; piezo resta per stacco batteria. Concretizza la voce 5 senza voce/dongle.
+- CONDIZIONE DI MONTAGGIO (critico-scettico 28/12): il condensatore sul Pololu VOUT rallenta la scarica del bleed 10k che serve al safe_shutdown (<2 ms). Prima di montare misurare VOUT -> GPIO26 LOW con l'ampli collegato; se sale oltre pochi ms usare 100 uF, un diodo in serie al ramo ampli (il condensatore non torna su VOUT) o il pin SHDN. Misurare anche il calo di EXT5V sul picco 0,6 A (I2C).
+- Offerte e carrello: `hw/acquisti/ampli_cicalino_20261228/` (carrello.md, sezione TESTO TELEGRAM). Nulla comprato.
+
 ## Registro
 - 27/12/2026 — lista aperta dal doppio con le risposte di Daniele alla proposta v3 (D106, R126).
+- 27/12/2026 — voce 4 (UART BBS02) aggiunta da asmile-hw, D113/F5.
+- 27/12/2026 — voce 5 (altoparlante 8 ohm) aggiunta da asmile-hw, domanda di Daniele.
+
+- 28/12 Daniele: «per la voce adesso non mi interessa» -> si monta SOLO ampli classe D (PAM8302A) sul GPIO4 per gli stessi suoni; dongle USB e voce rimandati.
+- 28/12/2026 — voce 6 (modulo ampli 8 ohm, offerte) aggiunta da asmile-hw, R143.
+
+## Voce 7 — Sterzo: leveraggio Ackermann ad aste incrociate (Daniele 31/12/2026, R234: «quindi aste incrociate e via. lo facciamo prossimamente»)
+- **Biella sul piantone:** due perni a 102,5 mm davanti all'asse e 40 mm a destra e a sinistra (110 dall'asse), uno sopra e uno sotto la biella.
+- **Aste:** due da 440 mm, centro snodo a centro snodo, INCROCIATE (la ruota sinistra va al perno destro della biella).
+- **Fulcro dell'asta sul fuso:** 155 mm davanti al perno, 5 mm fuori dal perno (a 400 dal centro).
+- **Risultato atteso:** errore Ackermann ≤ 0,75°, rapporto 1,52; a 40° di piantone 29° / 22°.
+- **Da verificare sul mezzo:** le aste devono passare sopra o sotto il motore DTN085. Dopo il montaggio vanno rifatti gli zeri dello sterzo, perché la corsa delle ruote cambia rispetto al piantone.
+- Fonte: `hw/sterzo_geometria/ACKERMANN_110_155.md`, `sintesi_110_155.py --test`.
