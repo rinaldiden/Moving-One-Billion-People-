@@ -9,7 +9,7 @@ Ackermann «esatto»: le due ruote girano attorno allo stesso punto della linea 
 ## Il risultato: le aste vanno INCROCIATE
 Con le aste «aperte» (asta sinistra alla biella di sinistra) non si arriva all'Ackermann.
 - Perché funzioni, il braccetto a 155 dovrebbe stare 53 mm più in fuori del perno (y 448), cioè dentro la gomma (che inizia a y 433).
-- Il migliore possibile così ha le ruote quasi parallele: a 50 gradi di piantone la ruota interna fa 34,8 invece di 47,5 (errore 12,6 gradi).
+- Il migliore possibile così ha le ruote quasi parallele: a 50 gradi di piantone la ruota interna fa 34,5 invece di 48,0 (errore 13,5 gradi).
 
 Incrociando le aste, cioè l'asta della ruota sinistra attaccata allo snodo destro della biella e viceversa, l'errore resta sotto 0,75 gradi su tutta la corsa.
 
