@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avantreno Asmile - modello angoli di sterzo</title>
+<style>
+body{font:14px/1.35 system-ui,sans-serif;margin:0;background:#f4f4f2;color:#222}
+header{padding:10px 16px;background:#223;color:#fff}header h1{font-size:17px;margin:0}header small{opacity:.8}
+main{display:flex;flex-wrap:wrap;gap:12px;padding:12px}
+.box{background:#fff;border:1px solid #ccc;border-radius:6px;padding:10px}
+#ctrl{width:340px}#ctrl label{display:block;margin-top:7px}#ctrl .v{float:right;font-weight:600}
+input[type=range]{width:100%}
+button{margin:2px 2px 0 0;padding:4px 8px;border:1px solid #889;border-radius:4px;background:#eef;cursor:pointer}
+canvas{background:#fff}
+#stato{font-size:15px;font-weight:700;padding:6px 8px;border-radius:5px;margin-bottom:6px}
+.ok{background:#d6f5d6}.no{background:#f9d4d4}
+table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #ccc;padding:2px 6px;text-align:right}th:first-child,td:first-child{text-align:left}
+.warn{font-size:12px;color:#733}
+</style></head><body>
+<header><h1>Avantreno Asmile: angoli del perno e sterzata</h1>
+<small>Modello 3D rigido a 3 appoggi. MISURATI dal 3D (Fusion v96): braccio a terra 68,1, carreggiata 926,2, R 266, passo 1150, tacca 12 gradi, fori fuso +58,4 / -61,6. STIME: baricentro, massa, gomma. Leveraggio Ackermann NON nel 3D: Ackermann e' un parametro. Passo 1150 asse-asse; nel modello 1090 (impronta 60 mm dietro l'asse). <b>Prima di decidere: misurare la tacca vera su #001 con una livella sul perno (12 gradi da 30 denti, da verificare).</b></small></header>
+<main>
+<div class="box" id="ctrl">
+<div id="stato"></div>
+<div>
+<button data-p="oggi">#001 di oggi (-12, foro dietro)</button><button data-p="m6">Confronto -6, foro dietro</button><button data-p="neg">-12, foro davanti</button><button data-p="spec">Specchio: +12, foro davanti</button>
+<button data-p="t2">+24, foro davanti</button><button data-p="kpi">+24, foro davanti, KPI 15 (parte nuova)</button><button data-p="off">+22, KPI 15, fuso vicino (parte nuova)</button><button data-p="tras">Oggi, avantreno +95 avanti</button>
+</div>
+<div id="sl"></div>
+<p class="warn">Incidenza + = asse col sopra indietro (forcella da bici). Offset ruota + = ruota DAVANTI all'asse (avancorsa), - = ruota dietro (retrocorsa).</p>
+</div>
+<div class="box"><b>Vista da dietro (a sterzo selezionato)</b><br><canvas id="cf" width="420" height="330"></canvas></div>
+<div class="box"><b>Vista laterale (ruota sinistra, ruote dritte)</b><br><canvas id="cl" width="420" height="330"></canvas></div>
+<div class="box"><b>Numeri allo sterzo selezionato</b><table id="tab"></table></div>
+<div class="box"><b>Campanatura (+ = sopra fuori)</b><br><canvas id="g1" width="420" height="250"></canvas></div>
+<div class="box"><b>Rollio del telaio (+ = verso sinistra)</b><br><canvas id="g2" width="420" height="250"></canvas></div>
+<div class="box"><b>Ritorno al centro (N m, + = riporta al centro). Zona grigia: la curva alla velocita' scelta ribalterebbe (oltre il 90% di T/2h), valori non fisici</b><br><canvas id="g3" width="420" height="250"></canvas></div>
+<div class="box"><b>Angolo di sterzo reale di ogni ruota (convergenza)</b><br><canvas id="g4" width="420" height="250"></canvas></div>
+</main>
+<script>
+/*CIN*/
+</script>
+<script>
+(function(){
+const C=CIN, base=Object.assign({},C.OGGI);
+let p=Object.assign({},base), dm=20;
+const defs=[['tau','Incidenza (gradi; una tacca = 12)',-40,40,0.5],['sigma','KPI, inclinazione perno (gradi)',-5,25,0.5],['e','Offset ruota (foro dietro -61,6 / davanti +58,4) mm',-120,120,0.2],
+ ['s','Distanza perno-piano ruota (mm; misurata 68,1)',-20,120,0.1],['ack','Ackermann (0 = parallelo, 1 = ideale)',0,1.5,0.05],['toe0','Convergenza statica per ruota (gradi)',-3,3,0.1],
+ ['v','Velocita (m/s)',0.5,8,0.1],['L_ass','Avantreno avanti/indietro: distanza asse-impronta posteriore (mm)',1000,1500,5]];
+const sl=document.getElementById('sl');
+const inputs={};
+function mk(k,lab,mn,mx,st){const d=document.createElement('label');d.innerHTML=lab+' <span class="v"></span><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'">';
+ const i=d.querySelector('input');i.value=p[k];i.oninput=()=>{p[k]=+i.value;draw()};inputs[k]=i;sl.appendChild(d);}
+defs.forEach(d=>mk(...d));
+const dl=document.createElement('label');dl.innerHTML='Angolo di sterzo medio (gradi, + = sinistra) <span class="v"></span><input type="range" min="-30" max="30" step="1" value="20">';
+dl.querySelector('input').oninput=e=>{dm=+e.target.value;draw()};sl.appendChild(dl);
+const PRE={oggi:{},m6:{tau:-6},neg:{e:58.4},spec:{tau:12,e:58.4},t2:{tau:24,e:58.4},kpi:{tau:24,sigma:15,e:58.4},off:{tau:22,sigma:15,e:80,s:40},tras:{L_ass:base.L_ass+95}};
+const K0=C.rigidezze(base).tot,LIM0=C.impuntata(base).limite_g;
+document.querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{p=Object.assign({},base,PRE[b.dataset.p]);for(const k in inputs)inputs[k].value=p[k];draw()});
+const f1=x=>(Math.round(x*10)/10).toFixed(1);
+function chart(id,xs,series,opt){const cv=document.getElementById(id),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:46,r:8,t:10,b:24};
+ g.clearRect(0,0,W,H);let lo=Infinity,hi=-Infinity;series.forEach(s=>s.y.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)}));
+ if(opt&&opt.min!==undefined)lo=Math.min(lo,opt.min);if(opt&&opt.max!==undefined)hi=Math.max(hi,opt.max);lo=Math.min(lo,0);hi=Math.max(hi,0);
+ if(hi-lo<1e-6){hi+=1;lo-=1}const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+ const X=x=>m.l+(x+30)/60*(W-m.l-m.r),Y=y=>H-m.b-(y-lo)/(hi-lo)*(H-m.t-m.b);
+ if(opt&&opt.shade!==undefined){g.fillStyle='rgba(120,120,120,.22)';g.fillRect(X(opt.shade),m.t,X(30)-X(opt.shade),H-m.t-m.b);g.fillRect(X(-30),m.t,X(-opt.shade)-X(-30),H-m.t-m.b);}
+ g.strokeStyle='#ddd';g.fillStyle='#555';g.font='11px sans-serif';
+ for(let i=0;i<=5;i++){const y=lo+(hi-lo)*i/5;g.beginPath();g.moveTo(m.l,Y(y));g.lineTo(W-m.r,Y(y));g.stroke();g.fillText(Math.abs(y)>=100?y.toFixed(0):y.toFixed(2),2,Y(y)+3)}
+ for(let x=-30;x<=30;x+=10){g.fillText(x,X(x)-8,H-8)}
+ g.strokeStyle='#000';g.beginPath();g.moveTo(m.l,Y(0));g.lineTo(W-m.r,Y(0));g.moveTo(X(0),m.t);g.lineTo(X(0),H-m.b);g.stroke();
+ series.forEach((s,k)=>{g.strokeStyle=s.c;g.lineWidth=2;g.beginPath();xs.forEach((x,i)=>{i?g.lineTo(X(x),Y(s.y[i])):g.moveTo(X(x),Y(s.y[i]))});g.stroke();g.fillStyle=s.c;g.fillText(s.n,m.l+6+k*120,m.t+10)});g.lineWidth=1;
+ g.strokeStyle='#c0c';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(dm),m.t);g.lineTo(X(dm),H-m.b);g.stroke();g.setLineDash([]);}
+function rotPt(x,y,cx,cy,a){const c=Math.cos(a),s=Math.sin(a);return[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c]}
+function draw(){
+ for(const k in inputs)inputs[k].parentNode.querySelector('.v').textContent=(+inputs[k].value).toFixed(2).replace(/\.?0+$/,'');
+ dl.querySelector('.v').textContent=dm;
+ const S=C.sintesi(p,Math.abs(dm)||1),st=C.pilota(p,dm),k=C.rigidezze(p),s0=C.ruota(p).stato(0);
+ const el=document.getElementById('stato'),ritorna=C.ritornaAlCentro(p);
+ let txt=k.tot<0?'INSTABILE (avancorsa '+f1(s0.trail)+' mm): lo sterzo non torna al centro, non si guida senza mani':
+  (ritorna?'RITORNA AL CENTRO (rigidezza '+f1(k.tot)+' N m/rad; #001 di oggi '+f1(K0)+')':'DEBOLE: non torna al centro a tutti gli angoli');
+ el.textContent=txt;el.className=(k.tot>0&&ritorna)?'ok':'no';
+ // grafici
+ const xs=[];for(let d=-30;d<=30;d+=2)xs.push(d);
+ const P=xs.map(d=>C.pilota(p,d));
+ chart('g1',xs,[{n:'sinistra',c:'#c33',y:P.map(q=>q.L.camber)},{n:'destra',c:'#36c',y:P.map(q=>q.R.camber)}]);
+ chart('g2',xs,[{n:'rollio telaio (gradi)',c:'#363',y:P.map(q=>q.rollio)}]);
+ const Ms=xs.map(d=>-C.coppiaStatica(p,d)*Math.sign(d||1)*(d===0?0:1)),Md=xs.map(d=>-C.coppiaDinamica(p,d)*Math.sign(d||1)*(d===0?0:1));
+ // per d>0 sinistra: riporta se positivo; per d<0 il segno e' ribaltato di nuovo (curva simmetrica)
+ chart('g3',xs,[{n:'gravita',c:'#c80',y:Ms},{n:'forza laterale',c:'#06a',y:Md},{n:'totale',c:'#000',y:Ms.map((v,i)=>v+Md[i])}],{shade:C.angoloFisicoMax(p)});
+ chart('g4',xs,[{n:'ruota sx',c:'#c33',y:P.map(q=>q.L.yaw)},{n:'ruota dx',c:'#36c',y:P.map(q=>q.R.yaw)}]);
+ // tabella
+ const cl=C.cambTerra(st);
+ const rows=[['Angolo ruota sx / dx (gradi)',f1(st.L.yaw)+' / '+f1(st.R.yaw)],['Campanatura sx / dx, sul telaio',f1(st.L.camber)+' / '+f1(st.R.camber)],
+  ['Campanatura sx / dx, sul terreno',f1(cl[0])+' / '+f1(cl[1])],['Rollio telaio (+ sinistra)',st.rollio.toFixed(2)+' gradi'],['Beccheggio telaio',st.beccheggio.toFixed(2)+' gradi'],
+  ['Alzata media telaio',st.alzata_media.toFixed(1)+' mm'],['Avancorsa a ruote dritte',f1(s0.trail)+' mm'],['Avancorsa sx / dx a questo sterzo',f1(st.L.trail)+' / '+f1(st.R.trail)+' mm'],
+  ['Braccio a terra',f1(s0.scrub)+' mm'],['Impronta rispetto all\'asse',f1(s0.px)+' mm'],['Rigidezza ritorno: gravita / forza laterale / totale',f1(k.stat)+' / '+f1(k.din)+' / '+f1(k.tot)+' N m/rad'],
+  ['Limite di impuntata in frenata davanti',C.impuntata(p).limite_g.toFixed(2)+' g (#001 di oggi '+LIM0.toFixed(2)+')'],['Passo',f1(C.passo(p))+' mm'],['Accelerazione laterale a questo sterzo e velocita',C.ayG(p,dm).toFixed(2)+' g (ribaltamento '+C.ayRibalta(p).toFixed(2)+' g'+(C.ayG(p,dm)>0.9*C.ayRibalta(p)?' - OLTRE: curva non possibile)':')')]];
+ document.getElementById('tab').innerHTML='<tr><th>grandezza</th><th>valore</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+ // vista da dietro: schermo x = -y (sinistra del veicolo a sinistra)
+ let g=document.getElementById('cf').getContext('2d');const W=420,H=330,sc=0.27,ox=W/2,gy=H-30;g.clearRect(0,0,W,H);
+ const X=y=>ox-y*sc,Y=z=>gy-z*sc;
+ g.strokeStyle='#888';g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke();
+ const roll=st.rollio*Math.PI/180; // + = sinistra piu' bassa
+ const wheels=[[st.L,+1],[st.R,-1]];
+ wheels.forEach(([w,sg])=>{const yc=sg*p.T/2,cam=(sg>0?cl[0]:cl[1])*Math.PI/180; // camber + = sopra fuori: sx -> sopra verso +y
+  const hw=34,R=p.R;
+  // rettangolo gomma ruotato attorno al contatto: sopra verso +y per sx se cam>0 (in schermo x=-y)
+  const pts=[[-hw,0],[hw,0],[hw,2*R],[-hw,2*R]];
+  const a=sg*cam; // rotazione verso +y della parte alta (a>0: sopra verso +y)
+  const T=pts.map(([u,v])=>[yc+u*Math.cos(a)+v*Math.sin(a),v*Math.cos(a)-u*Math.sin(a)]);
+  g.fillStyle='rgba(60,60,60,.35)';g.strokeStyle='#333';g.beginPath();T.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.closePath();g.fill();g.stroke();
+  // asse del perno: passa da G con KPI (sopra verso l'interno = verso y=0)
+  const sgm=Math.tan(p.sigma*Math.PI/180),gG=w.G[1];
+  g.strokeStyle='#d00';g.beginPath();g.moveTo(X(gG),Y(0));g.lineTo(X(gG-sg*sgm*600),Y(600));g.stroke();
+  g.fillStyle='#d00';g.fillRect(X(gG)-3,Y(0)-3,6,6);g.fillStyle='#000';g.fillRect(X(w.Pc[1])-3,Y(0)-3,6,6);});
+ g.strokeStyle='#060';g.lineWidth=3;g.beginPath();const zb=620,dz=Math.tan(roll)*p.T/2;
+ g.moveTo(X(p.T/2),Y(zb-dz));g.lineTo(X(-p.T/2),Y(zb+dz));g.stroke();g.lineWidth=1;
+ g.fillStyle='#000';g.font='11px sans-serif';g.fillText('verde = telaio (rollio '+st.rollio.toFixed(2)+' gradi)',6,14);g.fillText('rosso = asse del perno, nero = impronta; sx a sinistra',6,28);
+ // vista laterale: x avanti a destra
+ g=document.getElementById('cl').getContext('2d');g.clearRect(0,0,W,H);
+ const Xs=x=>W/2+x*0.55,Ys=z=>H-30-z*0.55;g.strokeStyle='#888';g.beginPath();g.moveTo(0,Ys(0));g.lineTo(W,Ys(0));g.stroke();
+ const c0=s0.Pc;g.strokeStyle='#333';g.beginPath();g.arc(Xs(c0[0]),Ys(p.R),p.R*0.55,0,7);g.stroke();
+ const tt=Math.tan(p.tau*Math.PI/180),gx=s0.G[0];g.strokeStyle='#d00';g.beginPath();g.moveTo(Xs(gx),Ys(0));g.lineTo(Xs(gx-tt*(p.R*2.2)),Ys(p.R*2.2));g.stroke();
+ g.fillStyle='#d00';g.fillRect(Xs(gx)-3,Ys(0)-3,6,6);g.fillStyle='#000';g.fillRect(Xs(c0[0])-3,Ys(0)-3,6,6);
+ g.strokeStyle='#06a';g.beginPath();g.moveTo(Xs(gx),Ys(0)+10);g.lineTo(Xs(c0[0]),Ys(0)+10);g.stroke();
+ g.fillStyle='#06a';g.fillText('avancorsa '+f1(s0.trail)+' mm (+ = impronta dietro l\'asse)',6,H-8);
+ g.fillStyle='#000';g.fillText('davanti = destra; rosso = asse del perno (incidenza '+p.tau+' gradi), nero = impronta',6,14);
+ g.fillText('impronta rispetto all\'asse: '+f1(s0.px)+' mm',6,28);
+}
+draw();
+})();
+</script></body></html>
