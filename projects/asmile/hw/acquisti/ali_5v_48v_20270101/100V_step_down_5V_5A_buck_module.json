@@ -1,0 +1,62 @@
+{
+ "id": "q",
+ "query": "100V step down 5V 5A buck module",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "aliexpress",
+   "id": "1005003670864380",
+   "titolo": "LM2596 DC-DC modulo step-down regolabile con display voltmetro",
+   "url": "https://it.aliexpress.com/item/1005003670864380.html",
+   "prezzo": 2.17,
+   "spedizione": null,
+   "voto": 4.8,
+   "venduti": 1000,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 2.17,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 2.17
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005007023583675",
+   "titolo": "2/5/10pcs 5V A 3.3V DC-DC Step Imbottiture Modulo Buck di Alimentazione AMS1117 800MA Automatico Regolabile Scheda Boost Avvio Limite di Tensione",
+   "url": "https://it.aliexpress.com/item/1005007023583675.html",
+   "prezzo": 2.39,
+   "spedizione": "choice_10",
+   "voto": 4.9,
+   "venduti": 486,
+   "choice": true,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 2.39,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 2.39
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005010168773022",
+   "titolo": "Modulo step down ad alta potenza DC-DC Alimentatore Convertitore buck Stabilizzatore non isolato da 10 V-110 V a 5 V/9 V/12 V/24 V 5 A",
+   "url": "https://it.aliexpress.com/item/1005010168773022.html",
+   "prezzo": 3.94,
+   "spedizione": null,
+   "voto": 4.9,
+   "venduti": 1000,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 3.94,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 3.94
+  }
+ ],
+ "scartate": 17,
+ "lette": 20
+}

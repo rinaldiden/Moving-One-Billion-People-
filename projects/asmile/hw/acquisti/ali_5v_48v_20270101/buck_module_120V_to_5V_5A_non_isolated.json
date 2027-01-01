@@ -1,0 +1,62 @@
+{
+ "id": "q",
+ "query": "buck module 120V to 5V 5A non isolated",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "aliexpress",
+   "id": "1005001711248152",
+   "titolo": "3A 5A 10A 20A DC-DC Buck convertitore Step Down modulo di alimentazione uscita costante corrente LED Driver modulo regolatore di tensione",
+   "url": "https://it.aliexpress.com/item/1005001711248152.html",
+   "prezzo": 3.14,
+   "spedizione": "choice_10",
+   "voto": 4.7,
+   "venduti": 1000,
+   "choice": true,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 3.14,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 3.14
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005007014032926",
+   "titolo": "Modulo step down CC Alimentatore Convertitore buck Stabilizzatore non isolato 9V 12V 24V 36V 48V 72V 84V 120V a 5V 9V/ 12V24V 3A/5A",
+   "url": "https://it.aliexpress.com/item/1005007014032926.html",
+   "prezzo": 5.81,
+   "spedizione": null,
+   "voto": 4.9,
+   "venduti": 91,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 5.81,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 5.81
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005006839063490",
+   "titolo": "Scheda Amplificatore di Segnale PLC 4-16 Canali 5A DC 3.3V 5V 12V 24V, Modulo Tubo MOS Isolato NPN PNP IO, Convertitore di Livello Logico Digitale",
+   "url": "https://it.aliexpress.com/item/1005006839063490.html",
+   "prezzo": 5.92,
+   "spedizione": 0.0,
+   "voto": 4.9,
+   "venduti": 1000,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 5.92,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 5.92
+  }
+ ],
+ "scartate": 17,
+ "lette": 20
+}

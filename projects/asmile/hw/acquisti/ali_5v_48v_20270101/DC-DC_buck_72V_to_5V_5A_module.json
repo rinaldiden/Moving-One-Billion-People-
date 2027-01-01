@@ -1,0 +1,45 @@
+{
+ "id": "q",
+ "query": "DC-DC buck 72V to 5V 5A module",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "aliexpress",
+   "id": "1005006404687234",
+   "titolo": "Convertitore DC-DC Mini560 ad Alta Efficienza, Regolatore di Tensione Step-Down 3.3V 5V 9V 12V 5A, Modulo di Alimentazione Stabilizzata",
+   "url": "https://it.aliexpress.com/item/1005006404687234.html",
+   "prezzo": 0.55,
+   "spedizione": null,
+   "voto": 4.5,
+   "venduti": 462,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 0.55,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 0.55
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005007014032926",
+   "titolo": "Modulo step down CC Alimentatore Convertitore buck Stabilizzatore non isolato 9V 12V 24V 36V 48V 72V 84V 120V a 5V 9V/ 12V24V 3A/5A",
+   "url": "https://it.aliexpress.com/item/1005007014032926.html",
+   "prezzo": 5.81,
+   "spedizione": null,
+   "voto": 4.9,
+   "venduti": 91,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 5.81,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 5.81
+  }
+ ],
+ "scartate": 18,
+ "lette": 20
+}

@@ -1,0 +1,62 @@
+{
+ "id": "q",
+ "query": "LM5116 step down module 5V",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "aliexpress",
+   "id": "1005007023583675",
+   "titolo": "2/5/10pcs 5V A 3.3V DC-DC Step Imbottiture Modulo Buck di Alimentazione AMS1117 800MA Automatico Regolabile Scheda Boost Avvio Limite di Tensione",
+   "url": "https://it.aliexpress.com/item/1005007023583675.html",
+   "prezzo": 2.39,
+   "spedizione": "choice_10",
+   "voto": 4.9,
+   "venduti": 486,
+   "choice": true,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 2.39,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 2.39
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005009516551580",
+   "titolo": "Uscita ad alta efficienza 8A DC-DC 25V a 3.3V/5V/9V/12V Buck Step Down Converter Modulo scheda Regolatore di tensione Modulo scheda PCB",
+   "url": "https://it.aliexpress.com/item/1005009516551580.html",
+   "prezzo": 3.17,
+   "spedizione": "choice_10",
+   "voto": 4.8,
+   "venduti": 7000,
+   "choice": true,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 3.17,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 3.17
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005009754511775",
+   "titolo": "Convertitore buck DC-DC da 4,5-30 V a ±5 V ±9 V ±12 V ±15 V 3 A 30 W Modulo di alimentazione step down a doppia uscita positiva e negativa",
+   "url": "https://it.aliexpress.com/item/1005009754511775.html",
+   "prezzo": 6.17,
+   "spedizione": null,
+   "voto": 4.5,
+   "venduti": 108,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 6.17,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 6.17
+  }
+ ],
+ "scartate": 17,
+ "lette": 20
+}
