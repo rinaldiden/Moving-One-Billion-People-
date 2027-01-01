@@ -80,16 +80,19 @@ alimentazione…), oppure l'IMU che torna nello stato guasto anche con la guardi
 
 ## Voce 8 — Case nuovo #001: Uno sulla seriale dei pin al posto della USB (31/12/2026, R237/R239, Daniele «finiscilo!!!»)
 La USB fra Pi e Uno nel case v11 non ci sta: fra la pila USB del Pi e la presa dell'Uno ci sono 25 mm, e le spine vere sporgono 20–25 + 15 mm.
-**Hardware** (scheda fili in `~/progetti/doppio/fusion/tavolo/case-001/MONTAGGIO_v12.md`):
-- Uno D1 (TX) → partitore 1k/2k nella guaina vicino al Pi → **pin 29, GPIO5 = RX di UART2**. Il Pi non trasmette all'Uno: il firmware non legge la seriale.
+**Hardware** (scheda fili in `~/progetti/doppio/fusion/tavolo/case-001/MONTAGGIO_v13.md`, che sostituisce la v12):
+- **Aggiornato 01/01/2027 (R244, case v13, scheda `MONTAGGIO_v13.md`):** sketch e riga dell'Uno invariati (sull'Uno USB e D0/D1 sono la stessa `Serial`); in più un filo per programmare l'Uno dal Pi.
+- Uno D1 (TX) → partitore 1k/2k nella guaina vicino al Pi → **pin 29, GPIO5 = RX di UART2**. Il firmware non legge la seriale: il Pi trasmette all'Uno **solo per la programmazione**.
+- **Pin 7, GPIO4 = TX di UART2** → diodo 1N4148 (catodo verso il Pi) nella guaina → **D0 (RX) dell'Uno**, spina Dupont a 2 poli D0+D1. Aggiornare lo sketch: impulso basso su GPIO6, poi `avrdude -c arduino -p m328p -P /dev/ttyAMA2 -b 115200` (da provare a banco [V]).
 - **Pin 31, GPIO6** → diodo 1N4148 (catodo verso il Pi) → **RESET dell'Uno**. Prende il posto del reset DTR della USB che usa il watchdog del bridge.
 - Uno 5V e GND dalla scheda di distribuzione al pettine alimentazione dell'Uno. Il 5V entra dal pin 5V, quindi il regolatore dell'Uno resta escluso.
-- **Cicalino**: il driver passa dal **GPIO4 (pin 7) al GPIO26 (pin 37)**, perché il GPIO4 diventa il TX di UART2 (resta scollegato).
+- **Cicalino**: il driver passa dal **GPIO4 (pin 7) al GPIO26 (pin 37)**, perché il GPIO4 diventa il TX di UART2 (dalla v13 collegato a D0 dell'Uno tramite diodo, usato solo per la programmazione).
 **Software**, da fare PRIMA di accendere #001 col case nuovo:
 - `config.txt` (root viva + /media/root-ro + copia in `config/asmile001_hw1/boot`): aggiungere `dtoverlay=uart2-pi5`. Dopo il riavvio va controllato che ttyAMA0 (sterzo), ttyAMA3 (GPS) e ttyAMA1 (BBS02) non cambino nome. Gate come §2.5 di VERIFICA_DENTRO.
 - `pi/steering/usb_encoder_bridge.py`:
-  - porta `/dev/ttyAMA2` a 500000 baud al posto di `ttyACM*`;
-  - reset del watchdog: impulso basso di 100 ms su GPIO6 al posto del DTR.
+  - porta `/dev/ttyAMA2` a 500000 baud fra le porte candidate (oggi cerca solo `ttyACM*`/`ttyUSB*`);
+  - reset del watchdog: impulso basso di 100 ms su GPIO6 al posto del DTR;
+  - NON modificato oggi (01/01): si fa col pacchetto del cambio di case.
   - Padrone: asmile-attuazione, con critico e test.
 - **Cicalino**: GPIO4 → GPIO26 in ogni file che lo pilota (hub/guardie/servizi). La v1.2.11 aveva un timeout I2C da 20 ms: il cicalino resta lontano da SDA/SCL.
 - **Mock di #001**: porta e pin nuovi, regola D132.
