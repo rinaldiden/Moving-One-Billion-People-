@@ -261,3 +261,5 @@ L'IMU ora sta a circa 8 mm dietro i Pololu: è da guardare la deriva del girosco
 - **Colli vicino al morso**: sono la forma del canale R33 del piantone, la tua mezzaluna. Gli spigoli sono già tangenti: Fusion non trova niente da raccordare.
 - **Piega di circa 10° fra il cuscino della scatola e il dorso**: il raccordo è fallito per la terza volta (R15, R8, R6). Per toglierla va rifatto il dorso a monte. È una questione estetica e non tocca né acqua né montaggio.
 - **Spigolo vivo del cuneo** (chiusura): raccordato R3.
+
+> **01/01/2027 (D153):** l UBEC Hobbywing 10A del servo sta FUORI, sotto il case: il Pololu 6 V sulla scheda di distribuzione non si monta; i fili del servo dall UBEC entrano nel camino. La v14 (UBEC dentro) e superata.
