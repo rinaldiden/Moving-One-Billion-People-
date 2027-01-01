@@ -54,3 +54,8 @@ Rame 0,0175 ohm mm2 / m, andata e ritorno = 0,6 m:
 - Corrente continua reale, ondulazione, carico minimo e tenuta ai picchi della batteria: solo dati di scheda/PDF del venditore.
 - Il Bauer ha il PDF con piu' modelli (01-40 ... 03-41): la riga del 5 V 48 V e' stata letta dalle colonne, non da una tabella singola.
 - Venditore preciso e politica resi oltre il testo letto.
+
+## Comprato da Daniele (01/01/2027 sera, AliExpress, ordine 8218076718438453 e altro)
+- Modulo buck 9-120 V, variante 5V, ZC Technology Store, 5,99 € (tot. 9,06 €)
+- TPS54360-5V «60V 5A» Ze Jie Store, 5,10 € (tot. 8,15 €): ATTENZIONE il TPS54360 è da 3,5 A (il TPS54560 è il 5 A); il Pi tira 1,7 A, basta ma con meno margine.
+All arrivo: tester su uscita a vuoto e col Pi sotto carico (5,0-5,2 V).
