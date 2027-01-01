@@ -1,0 +1,11 @@
+→ q: XL4015 60V
+{
+ "id": "q",
+ "query": "XL4015 60V",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [],
+ "scartate": 20,
+ "lette": 20
+}

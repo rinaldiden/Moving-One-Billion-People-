@@ -1,0 +1,63 @@
+→ q: DC-DC buck 6.5-60V 5A module
+{
+ "id": "q",
+ "query": "DC-DC buck 6.5-60V 5A module",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "aliexpress",
+   "id": "1005006404687234",
+   "titolo": "Convertitore DC-DC Mini560 ad Alta Efficienza, Regolatore di Tensione Step-Down 3.3V 5V 9V 12V 5A, Modulo di Alimentazione Stabilizzata",
+   "url": "https://it.aliexpress.com/item/1005006404687234.html",
+   "prezzo": 0.55,
+   "spedizione": null,
+   "voto": 4.5,
+   "venduti": 462,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 0.55,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 0.55
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005009874876367",
+   "titolo": "Modulo step-down CC-CC Modulo di alimentazione step-down CC da 6,5 V-60 V a 5 V/12 V CC ad alta potenza 5 A",
+   "url": "https://it.aliexpress.com/item/1005009874876367.html",
+   "prezzo": 3.87,
+   "spedizione": null,
+   "voto": 4.9,
+   "venduti": 434,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 3.87,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 3.87
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005008126708411",
+   "titolo": "Di alta Qualità 72V 60V 36V 48V a 24V 5A 10A Step Imbottiture Convertitore DC Regolatore Buck Modulo Auto Riduttore di Tensione",
+   "url": "https://it.aliexpress.com/item/1005008126708411.html",
+   "prezzo": 14.29,
+   "spedizione": 0.0,
+   "voto": 4.9,
+   "venduti": 3000,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 14.29,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 14.29
+  }
+ ],
+ "scartate": 17,
+ "lette": 20
+}

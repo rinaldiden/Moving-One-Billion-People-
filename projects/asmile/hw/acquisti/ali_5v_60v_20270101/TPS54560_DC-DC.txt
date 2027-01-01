@@ -1,0 +1,46 @@
+→ q: TPS54560 DC-DC
+{
+ "id": "q",
+ "query": "TPS54560 DC-DC",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "aliexpress",
+   "id": "1005007174957390",
+   "titolo": "10 pz/1 pz Modulo di alimentazione switching DC-DC Buck Step Down TPS54560 a bassa ondulazione e alta corrente 5.5-60V a 3.3V/5V/9V/12V/15V/24V",
+   "url": "https://it.aliexpress.com/item/1005007174957390.html",
+   "prezzo": 4.23,
+   "spedizione": null,
+   "voto": 5.5,
+   "venduti": 2000,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 10,
+   "unitario": 0.423,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 4.23
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005009760482444",
+   "titolo": "TPS54560 Modulo di alimentazione switching step down DC-DC Buck Corrente ad alta tensione a bassa ondulazione da 5,5-60 V a 3,3 V/5 V/9 V/12 V/15 V/24 V",
+   "url": "https://it.aliexpress.com/item/1005009760482444.html",
+   "prezzo": 4.52,
+   "spedizione": "choice_10",
+   "voto": 5.5,
+   "venduti": 166,
+   "choice": true,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 4.52,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 4.52
+  }
+ ],
+ "scartate": 18,
+ "lette": 20
+}

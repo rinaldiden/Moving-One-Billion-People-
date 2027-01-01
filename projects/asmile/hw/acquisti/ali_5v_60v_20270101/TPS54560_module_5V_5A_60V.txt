@@ -1,0 +1,11 @@
+→ q: TPS54560 module 5V 5A 60V
+{
+ "id": "q",
+ "query": "TPS54560 module 5V 5A 60V",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [],
+ "scartate": 20,
+ "lette": 20
+}

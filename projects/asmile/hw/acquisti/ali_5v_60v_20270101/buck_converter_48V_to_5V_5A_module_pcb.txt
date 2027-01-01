@@ -1,0 +1,63 @@
+→ q: buck converter 48V to 5V 5A module pcb
+{
+ "id": "q",
+ "query": "buck converter 48V to 5V 5A module pcb",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "aliexpress",
+   "id": "1005009870682321",
+   "titolo": "5 pz MP1584EN DC-DC 3A Modulo Convertitore Buck Step-Down Regolabile da 24 V a 12 V 9 V 5 V 3 V per Arduino FAI DA TE",
+   "url": "https://it.aliexpress.com/item/1005009870682321.html",
+   "prezzo": 3.64,
+   "spedizione": null,
+   "voto": 4.7,
+   "venduti": 644,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 5,
+   "unitario": 0.728,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 3.64
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005006621462999",
+   "titolo": "Modulo Step-Down da 12V/24V/36V/48V/60V/72V a 5V 3A/5A, Convertitore di Tensione, Regolatore di Tensione 15W, Alimentatore LED per Auto",
+   "url": "https://it.aliexpress.com/item/1005006621462999.html",
+   "prezzo": 5.79,
+   "spedizione": "choice_10",
+   "voto": 4.7,
+   "venduti": 700,
+   "choice": true,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 5.79,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 5.79
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005007014032926",
+   "titolo": "Modulo step down CC Alimentatore Convertitore buck Stabilizzatore non isolato 9V 12V 24V 36V 48V 72V 84V 120V a 5V 9V/ 12V24V 3A/5A",
+   "url": "https://it.aliexpress.com/item/1005007014032926.html",
+   "prezzo": 5.81,
+   "spedizione": null,
+   "voto": 4.9,
+   "venduti": 91,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 5.81,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 5.81
+  }
+ ],
+ "scartate": 17,
+ "lette": 20
+}

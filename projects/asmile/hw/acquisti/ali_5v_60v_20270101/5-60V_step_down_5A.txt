@@ -1,0 +1,63 @@
+→ q: 5-60V step down 5A
+{
+ "id": "q",
+ "query": "5-60V step down 5A",
+ "deve": "",
+ "escludi": "",
+ "qty": "1",
+ "offerte": [
+  {
+   "fonte": "aliexpress",
+   "id": "1005002843829663",
+   "titolo": "DC 5V 12V 24V 36V 48V 60V Alimentatore Switching 2A 3A 4A 5A 8A 10A 15A 20A 25A 30A 40A 50A 60A 100A Adattatore di Alimentazione del Trasformatore",
+   "url": "https://it.aliexpress.com/item/1005002843829663.html",
+   "prezzo": 42.69,
+   "spedizione": 0.0,
+   "voto": 4.6,
+   "venduti": 1000,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 42.69,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 42.69
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005008362962180",
+   "titolo": "Alimentatore da Laboratorio DC Wanptek 30V 10A 60V 5A 120V 3A, Tensione e Corrente Regolabili, Compatibile con 110V 220V",
+   "url": "https://it.aliexpress.com/item/1005008362962180.html",
+   "prezzo": 57.39,
+   "spedizione": 0.0,
+   "voto": 4.8,
+   "venduti": 563,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 57.39,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 57.39
+  },
+  {
+   "fonte": "aliexpress",
+   "id": "1005007951151888",
+   "titolo": "Alimentatore DC Wanptek 30V 10A 60V 5A 120V 3A Regolabile, Alimentatore da Laboratorio con Ricarica Rapida USB, Alimentatori da Banco",
+   "url": "https://it.aliexpress.com/item/1005007951151888.html",
+   "prezzo": 60.39,
+   "spedizione": 0.0,
+   "voto": 4.8,
+   "venduti": 401,
+   "choice": false,
+   "da_italia": false,
+   "pezzi_conf": 1,
+   "unitario": 60.39,
+   "scarto": "",
+   "confezioni": 1,
+   "totale_merce": 60.39
+  }
+ ],
+ "scartate": 17,
+ "lette": 20
+}
